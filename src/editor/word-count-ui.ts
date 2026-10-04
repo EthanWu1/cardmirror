@@ -8,7 +8,7 @@
 
 import type { EditorView } from 'prosemirror-view';
 import { settings } from './settings.js';
-import { countReadAloudSplit, totalWords, formatReadTimeFor, formatNumber } from './word-count.js';
+import { countCards, countReadAloudSplit, totalWords, formatReadTimeFor, formatNumber } from './word-count.js';
 import { setIcon } from './icons';
 import { pushOverlay, popOverlay } from './overlay-stack.js';
 import {
@@ -16,6 +16,7 @@ import {
   armDialogFocus,
   captureFocusForDialog,
 } from './text-prompt.js';
+import { isBackdropClick } from './backdrop-click.js';
 
 class WordCountModal {
   private overlay: HTMLDivElement;
@@ -38,7 +39,7 @@ class WordCountModal {
     this.overlay.appendChild(this.dialog);
 
     this.overlay.addEventListener('click', (e) => {
-      if (e.target === this.overlay) this.close();
+      if (isBackdropClick(e, this.overlay)) this.close();
     });
 
     document.body.appendChild(this.overlay);
@@ -100,12 +101,16 @@ class WordCountModal {
       ? countReadAloudSplit(view.state.doc, sel.from, sel.to)
       : countReadAloudSplit(view.state.doc);
     const words = totalWords(counts);
+    const cards = hasSelection
+      ? countCards(view.state.doc, sel.from, sel.to)
+      : countCards(view.state.doc);
+    const cardLabel = `${formatNumber(cards)} ${cards === 1 ? 'card' : 'cards'}`;
 
     const scope = document.createElement('p');
     scope.className = 'pmd-wc-scope';
     scope.textContent = hasSelection
-      ? `Selection: ${formatNumber(words)} read-aloud words`
-      : `Full document: ${formatNumber(words)} read-aloud words`;
+      ? `Selection: ${formatNumber(words)} read-aloud words · ${cardLabel}`
+      : `Full document: ${formatNumber(words)} read-aloud words · ${cardLabel}`;
     body.appendChild(scope);
 
     const readers = settings.get('readers');

@@ -15,6 +15,8 @@
  * exactly the intended no-op under jsdom.
  */
 
+import { transferableAbortController } from 'node:util';
+
 interface RectLike {
   top: number;
   bottom: number;
@@ -59,4 +61,30 @@ if (typeof Element !== 'undefined') {
   if (typeof proto['scrollIntoView'] !== 'function') {
     proto['scrollIntoView'] = function scrollIntoView(): void {};
   }
+}
+
+// jsdom replaces the global AbortController/AbortSignal with its own, but
+// `fetch` stays Node's (undici). Node 22's undici duck-types a request's
+// signal; Node 24's insists on its OWN AbortSignal class and rejects the
+// jsdom one ("Expected signal to be an instance of AbortSignal"), which
+// fails every relay request in the collab suites under jsdom for a reason
+// that has nothing to do with the code under test. Browsers and Electron
+// never see a foreign signal, so bridge it here: hand fetch a native signal
+// that aborts whenever the jsdom one does.
+if (typeof window !== 'undefined' && typeof globalThis.fetch === 'function') {
+  const NativeAbortSignal = transferableAbortController().signal.constructor as typeof AbortSignal;
+  const nodeFetch = globalThis.fetch;
+  const bridgeSignal = (signal: AbortSignal): AbortSignal => {
+    const native = transferableAbortController();
+    if (signal.aborted) native.abort(signal.reason);
+    else signal.addEventListener('abort', () => native.abort(signal.reason), { once: true });
+    return native.signal;
+  };
+  globalThis.fetch = ((input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    const signal = init?.signal;
+    if (signal && !(signal instanceof NativeAbortSignal)) {
+      return nodeFetch(input, { ...init, signal: bridgeSignal(signal) });
+    }
+    return nodeFetch(input, init);
+  }) as typeof fetch;
 }

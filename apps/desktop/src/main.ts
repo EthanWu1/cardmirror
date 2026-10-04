@@ -15,7 +15,25 @@
  *     journals, and auto-update.
  */
 
-import { BrowserWindow, Menu, MenuItemConstructorOptions, MessageChannelMain, app, clipboard, crashReporter, dialog, ipcMain, nativeTheme, screen, session, shell, utilityProcess } from 'electron';
+import { arrangementRects, type ArrangeOptions } from './arrange-windows.js';
+import {
+  app,
+  BrowserWindow,
+  Menu,
+  MenuItemConstructorOptions,
+  MessageChannelMain,
+  clipboard,
+  crashReporter,
+  dialog,
+  ipcMain,
+  screen,
+  shell,
+  utilityProcess,
+  session,
+  nativeImage,
+  nativeTheme,
+} from 'electron';
+import { existsSync } from 'node:fs';
 import { autoUpdater } from 'electron-updater';
 import { bundlePathFromExe, launchSwapHelper, macBundleSelfUpdatable } from './mac-swap-update.js';
 import { registerVoiceIpc } from './voice/ipc';
@@ -29,14 +47,35 @@ import {
 import { installMacAccessibilitySuppression } from './ax-suppress-mac.js';
 import { resolveCmirCandidates, isWithin } from './transclusion-path.js';
 import {
+  storeHistorySnapshot,
+  listHistorySnapshots,
+  readHistorySnapshot,
+  historyUsage,
+  clearHistory,
+  type HistoryPolicy,
+} from './doc-history.js';
+import {
   saveExistingDoc,
   saveNewDoc,
   DocExistsError,
   recordDiskStateFromDisk,
+  refreshOwnedBaseline,
+  claimBaseline,
+  releaseBaseline,
+  releaseBaselinesForWindow,
+  baselineFor,
+  ownedBaselines,
+  conflictedCopyPath,
   nearestExistingDir,
+  type DiskState,
+  type ClaimResult,
 } from './doc-writes.js';
+import { detectCloudProvider, type CloudProvider } from './cloud-roots.js';
+import { createDiskWatch } from './disk-watch.js';
+import * as os from 'node:os';
 import {
   inspectFromGithub,
+  fetchPluginDirectory,
   commitPendingInstall,
   discardPendingInstall,
   setCommunityInstallsUnlocked,
@@ -54,6 +93,12 @@ import {
   isReadAllowed,
 } from './read-scope.js';
 import { promises as fs } from 'node:fs';
+import {
+  parseHistoryEnvelope,
+  readHistoryHeader,
+  type HistoryEnvelopeIpc,
+  type HistoryHeader,
+} from './session-history-file.js';
 import * as path from 'node:path';
 import { gzip as zlibGzip, gunzip as zlibGunzip } from 'node:zlib';
 import { promisify } from 'node:util';
@@ -167,6 +212,10 @@ interface InitialDocPayload {
   handle: string | null;
   format: 'cmir' | 'docx' | null;
   uid: string | null;
+  /** True when the file was GENUINELY 0 bytes on disk (stat size 0 — see
+   *  isEmptyOnDisk); the renderer opens it as a blank document. Only the
+   *  OS-open path sets this; renderer-spawned payloads omit it. */
+  emptyOnDisk?: boolean;
   /** New Speech Document flow: spawned window self-marks the new
    *  doc as the speech doc after mounting. Optional / absent for
    *  normal Open + New spawns. */
@@ -179,6 +228,9 @@ interface InitialDocPayload {
    *  the original journal savedAt for the stale-overwrite guard. Passed
    *  through opaquely. */
   recoveredFromSavedAt?: string;
+  /** Journal-carried on-disk baseline of a recovered doc (see
+   *  doc-writes.ts `claimBaseline`). Passed through opaquely. */
+  diskBase?: DiskState;
   /** "Show in context": spawned window scrolls + selects this anchor
    *  after mounting. Passed through opaquely (stored + returned via
    *  get-initial-doc); the renderer resolves it. */
@@ -290,6 +342,24 @@ async function readDocumentBytes(filePath: string): Promise<Buffer> {
   return bytes;
 }
 
+/** True when the file is GENUINELY zero bytes on disk — a stat size of 0,
+ *  as Explorer's "New > Microsoft Word Document" (Office's ShellNew
+ *  template is 0 bytes by design) or `touch` creates. The renderer opens
+ *  such a file as a blank document, like Word does. A cloud placeholder
+ *  that hasn't downloaded is the OPPOSITE shape — it stats at the file's
+ *  REAL size while reading short (the Cloud Files API requires the size
+ *  in placeholder metadata; macOS dataless files keep true st_size) — so
+ *  it stays false here and keeps the "hasn't finished downloading"
+ *  error. Computed per open, next to the read it describes. */
+async function isEmptyOnDisk(filePath: string, bytes: Buffer): Promise<boolean> {
+  if (bytes.length !== 0) return false;
+  try {
+    return (await fs.stat(filePath)).size === 0;
+  } catch {
+    return false;
+  }
+}
+
 /** Open a file the OS handed us (macOS `open-file`, Windows / Linux
  *  argv at launch or second-instance — e.g. "Open with… CardMirror").
  *  Multi-pane reuses an open window and routes the file through its
@@ -325,6 +395,7 @@ async function openExternalFile(filePath: string): Promise<void> {
       handle: filePath,
       format,
       uid: null,
+      emptyOnDisk: await isEmptyOnDisk(filePath, buf),
     });
   } catch (err) {
     console.warn('Failed to open external file:', filePath, err);
@@ -644,6 +715,31 @@ ipcMain.handle('host:open-crash-dumps', async () => {
 /** Open the OS file manager at the crash-recovery journals folder
  *  ({userData}/journals). Ensures the folder exists first so the
  *  command works even before any journal has been written. */
+/** Reveal a document in the OS file manager (Finder / Explorer),
+ *  highlighted inside its containing folder. The handle IS the
+ *  absolute path on desktop (same contract as host:save-existing). */
+ipcMain.handle('host:show-item-in-folder', (_event, handle: unknown) => {
+  if (typeof handle !== 'string' || handle.length === 0) return;
+  shell.showItemInFolder(handle);
+});
+
+/** Native drag of a saved document out of the window — the status-bar
+ *  CardMirror mark (renderer: file-drag-mark.ts), the cross-platform twin
+ *  of the macOS title-bar proxy icon. `startDrag` has to run in response
+ *  to the renderer's own dragstart, hence `on` + `send` rather than
+ *  `handle`. The path is the doc's handle (absolute on desktop); anything
+ *  else, or a file that no longer exists, is ignored. The drag image is
+ *  the mark itself — Windows refuses a drag without a real icon. */
+ipcMain.on('host:drag-file-out', (event, payload: unknown) => {
+  const p = payload as { path?: unknown; iconDataUrl?: unknown } | null;
+  const file = typeof p?.path === 'string' ? p.path : '';
+  if (!file || !path.isAbsolute(file) || !existsSync(file)) return;
+  const icon =
+    typeof p?.iconDataUrl === 'string' ? nativeImage.createFromDataURL(p.iconDataUrl) : nativeImage.createEmpty();
+  if (icon.isEmpty()) return;
+  event.sender.startDrag({ file, icon: icon.resize({ width: 32, height: 32 }) });
+});
+
 ipcMain.handle('host:open-journals-folder', async () => {
   await ensureJournalsDir();
   await shell.openPath(journalsDir());
@@ -746,7 +842,37 @@ ipcMain.handle('host:open-file', async (event, opts: { filters?: FileFilter[] })
     name: path.basename(filePath),
     bytes: new Uint8Array(bytes),
     handle: filePath,
+    emptyOnDisk: await isEmptyOnDisk(filePath, bytes),
   };
+});
+
+// Multi-select variant of host:open-file: the Open command lets the user
+// pick several documents at once. Each pick gets the same read grant and
+// empty-on-disk flag as the single open; a file that can't be read is
+// dropped rather than failing the whole batch.
+ipcMain.handle('host:open-files', async (event, opts: { filters?: FileFilter[] }) => {
+  const win = ownerWindow(event.sender);
+  const result = await dialog.showOpenDialog(win ?? new BrowserWindow({ show: false }), {
+    properties: ['openFile', 'multiSelections'],
+    filters: opts?.filters?.length ? opts.filters : [],
+  });
+  if (result.canceled || result.filePaths.length === 0) return [];
+  const files = [];
+  for (const filePath of result.filePaths) {
+    grantReadPath(filePath);
+    try {
+      const bytes = await readDocumentBytes(filePath);
+      files.push({
+        name: path.basename(filePath),
+        bytes: new Uint8Array(bytes),
+        handle: filePath,
+        emptyOnDisk: await isEmptyOnDisk(filePath, bytes),
+      });
+    } catch (err) {
+      console.error('Open failed for', filePath, err);
+    }
+  }
+  return files;
 });
 
 // ── Card-cutter local plugin (experimental; NEVER bundled in the
@@ -789,6 +915,8 @@ ipcMain.handle('host:cardcutter-read', async (_event, explicit: string | null) =
 ipcMain.handle('host:plugin-install-inspect', async (_e, ref: string) =>
   inspectFromGithub(String(ref)),
 );
+// The relay's browsable plugin directory (allowlist-filtered main-side).
+ipcMain.handle('host:plugin-browse', async () => fetchPluginDirectory());
 ipcMain.handle('host:plugin-install-commit', async (_e, token: string) =>
   commitPendingInstall(String(token)),
 );
@@ -865,6 +993,7 @@ ipcMain.handle('host:read-file-at-path', async (_event, filePath: string) => {
       bytes: new Uint8Array(bytes),
       handle: filePath,
       format,
+      emptyOnDisk: await isEmptyOnDisk(filePath, bytes),
     };
   } catch {
     return null;
@@ -1064,9 +1193,10 @@ ipcMain.handle(
         await fh.close();
       }
       await fs.rename(tmpPath, real);
-      // In-app write — refresh the changed-on-disk baseline so a doc
-      // that has this file open doesn't get a false conflict prompt.
-      await recordDiskStateFromDisk(real, buf);
+      // In-app write — refresh the owning window's changed-on-disk
+      // baseline so a doc that has this file open isn't refused its
+      // next save.
+      await refreshOwnedBaseline(real, buf);
       return { ok: true, name: path.basename(real) };
     } catch {
       try {
@@ -1217,9 +1347,9 @@ ipcMain.handle(
         // Restore the original mtime so recency sorting isn't disturbed.
         await fs.utimes(file, st.atime, st.mtime).catch(() => {});
         // In-app rewrite (mtime restored but SIZE changed) — refresh the
-        // changed-on-disk baseline so an open doc in this folder doesn't
-        // get a false conflict prompt on its next save.
-        await recordDiskStateFromDisk(file, gz);
+        // owning window's changed-on-disk baseline so an open doc in this
+        // folder isn't refused its next save.
+        await refreshOwnedBaseline(file, gz);
         summary.compressed++;
         summary.bytesAfter += gz.length;
       } catch (err) {
@@ -1358,18 +1488,59 @@ ipcMain.handle(
 
 ipcMain.handle(
   'host:save-existing',
-  async (_event, handle: string, bytes: unknown, opts?: { force?: boolean }) => {
+  async (event, handle: string, bytes: unknown, opts?: { force?: boolean }) => {
     if (typeof handle !== 'string' || handle.length === 0) {
       throw new Error('host:save-existing: handle must be a non-empty path string.');
     }
     // Throws ENOENT when the file was renamed/deleted out from under
     // us (→ the renderer's Save-As rescue) and an EMODIFIED-marked
-    // error when it changed on disk since we last read/wrote it
-    // (→ the renderer's overwrite / Save As / cancel prompt, whose
-    // "Overwrite" choice retries with force). See doc-writes.ts.
-    await saveExistingDoc(handle, bytesToBuffer(bytes), { force: opts?.force === true });
+    // error when it changed on disk since THIS window's baseline, or
+    // when this window holds no baseline for the path (→ the renderer
+    // keeps both as a conflicted copy; its double-confirmed "Overwrite"
+    // retries with force). See doc-writes.ts.
+    const win = BrowserWindow.fromWebContents(event.sender);
+    await saveExistingDoc(handle, bytesToBuffer(bytes), {
+      force: opts?.force === true,
+      ...(win ? { ownerId: win.id } : {}),
+    });
   },
 );
+
+/** Keep both: write the caller's bytes as a conflicted copy beside the
+ *  original (Dropbox-style name, never overwriting an existing copy).
+ *  The renderer switches the window to the copy and registers it, which
+ *  promotes the candidate baseline this write records. `userName` is the
+ *  renderer's pick (co-editing display name, else comment author name);
+ *  empty → the computer account username. */
+ipcMain.handle(
+  'host:save-conflicted-copy',
+  async (_event, handle: string, bytes: unknown, userName: unknown) => {
+    if (typeof handle !== 'string' || handle.length === 0) {
+      throw new Error('host:save-conflicted-copy: handle must be a non-empty path string.');
+    }
+    let user = typeof userName === 'string' ? userName.trim() : '';
+    if (!user) {
+      try {
+        user = os.userInfo().username;
+      } catch {
+        user = 'user';
+      }
+    }
+    const d = new Date();
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const target = await conflictedCopyPath(handle, user, day);
+    await saveNewDoc(target, bytesToBuffer(bytes));
+    grantReadPath(target);
+    return { name: path.basename(target), handle: target };
+  },
+);
+
+/** Cloud-sync provider for a path (null = local) — the badge's
+ *  `synced` state. Cached per canonical path by the poller wiring. */
+ipcMain.handle('host:cloud-provider', async (_event, p: unknown): Promise<CloudProvider | null> => {
+  if (typeof p !== 'string' || !p) return null;
+  return cloudProviderFor(canonicalOpenPath(p));
+});
 
 // ─── Crash-recovery journals ───────────────────────────────────────
 // Each open doc gets one journal file at
@@ -1389,6 +1560,10 @@ interface JournalEntryIpc {
    *  not-yet-manually-saved draft — the stale-overwrite guard's baseline.
    *  Passed through opaquely. */
   recoveredFromSavedAt?: string;
+  /** On-disk baseline of the doc's file at journal time (main fills it
+   *  from the owning window's baseline; the renderer passes it back when
+   *  it registers the recovered doc, see doc-writes.ts). */
+  diskBase?: DiskState;
   bytes: unknown;
 }
 
@@ -1419,10 +1594,15 @@ async function ensureJournalsDir(): Promise<void> {
 // the previous one's settle keeps the on-disk file always valid.
 const journalWriteTails = new Map<string, Promise<void>>();
 
-ipcMain.handle('host:write-journal', (_event, entry: JournalEntryIpc) => {
+ipcMain.handle('host:write-journal', (event, entry: JournalEntryIpc) => {
   if (!entry || typeof entry.uid !== 'string' || !entry.uid) {
     throw new Error('host:write-journal: entry.uid is required.');
   }
+  // Carry the owning window's on-disk baseline so a recovered doc
+  // knows whether its file moved while the app was down.
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const base = typeof entry.handle === 'string' && entry.handle ? baselineFor(entry.handle) : undefined;
+  const diskBase = base && win && base.owner === win.id ? base.state : undefined;
   const previous = journalWriteTails.get(entry.uid) ?? Promise.resolve();
   const next = previous.catch(() => {}).then(async () => {
     await ensureJournalsDir();
@@ -1440,6 +1620,7 @@ ipcMain.handle('host:write-journal', (_event, entry: JournalEntryIpc) => {
       ...(typeof entry.recoveredFromSavedAt === 'string'
         ? { recoveredFromSavedAt: entry.recoveredFromSavedAt }
         : {}),
+      ...(diskBase ? { diskBase } : {}),
       bytesB64: buf.toString('base64'),
     };
     // Atomic write: stage into a sibling .tmp file then rename
@@ -1491,6 +1672,9 @@ ipcMain.handle('host:read-journals', async () => {
         ...(typeof parsed.recoveredFromSavedAt === 'string'
           ? { recoveredFromSavedAt: parsed.recoveredFromSavedAt }
           : {}),
+        ...(parsed.diskBase && typeof parsed.diskBase.mtimeMs === 'number' && typeof parsed.diskBase.size === 'number'
+          ? { diskBase: parsed.diskBase as DiskState }
+          : {}),
         bytes: new Uint8Array(Buffer.from(parsed.bytesB64, 'base64')),
       });
     } catch (err) {
@@ -1525,16 +1709,6 @@ const HISTORY_EXTENSION = '.cmir-history';
 const HISTORY_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const HISTORY_MAX_TOTAL_BYTES = 500 * 1024 * 1024;
 
-interface HistoryEnvelopeIpc {
-  v: 1;
-  roomId: string;
-  docTitle: string;
-  startedAt: number;
-  updatedAt: number;
-  changeTimes: { peer: string; counter: number; at: number }[];
-  snapshotB64: string;
-}
-
 /** Write-side IPC shape: raw snapshot bytes. Encoding happens HERE —
  *  Buffer's native base64 costs ~2ms where the renderer's JS encoder
  *  cost 463ms per write on a 20 MB tournament master. */
@@ -1553,38 +1727,6 @@ function historyPathFor(roomId: string): string {
   // this string becomes a filename.
   const safe = roomId.replace(/[^a-zA-Z0-9_-]/g, '_');
   return path.join(journalsDir(), `${safe}${HISTORY_EXTENSION}`);
-}
-
-function parseHistoryEnvelope(text: string): HistoryEnvelopeIpc | null {
-  try {
-    const p = JSON.parse(text) as Partial<HistoryEnvelopeIpc>;
-    if (
-      p?.v !== 1 ||
-      typeof p.roomId !== 'string' ||
-      !p.roomId ||
-      typeof p.snapshotB64 !== 'string' ||
-      !p.snapshotB64 ||
-      typeof p.startedAt !== 'number' ||
-      typeof p.updatedAt !== 'number' ||
-      !Array.isArray(p.changeTimes)
-    ) {
-      return null;
-    }
-    return {
-      v: 1,
-      roomId: p.roomId,
-      docTitle: typeof p.docTitle === 'string' ? p.docTitle : 'Untitled',
-      startedAt: p.startedAt,
-      updatedAt: p.updatedAt,
-      changeTimes: p.changeTimes.filter(
-        (t): t is { peer: string; counter: number; at: number } =>
-          typeof t?.peer === 'string' && typeof t?.counter === 'number' && typeof t?.at === 'number',
-      ),
-      snapshotB64: p.snapshotB64,
-    };
-  } catch {
-    return null;
-  }
 }
 
 // Same per-key write chain as journals: two in-flight writes to one
@@ -1625,6 +1767,58 @@ ipcMain.handle('host:write-history', (_event, entry: HistoryWriteIpc) => {
   return next;
 });
 
+// ─── Version-history snapshots (userData/history/{docId}/) ─────────
+// The solo-document counterpart of session history: complete .cmir
+// snapshots per doc, written by the renderer's version-history module
+// on save triggers, policy (tier caps) supplied per call. Storage
+// mechanics — dedup, retention, per-doc + global caps — live in
+// doc-history.ts.
+
+function versionHistoryRoot(): string {
+  return path.join(app.getPath('userData'), 'history');
+}
+
+function validHistoryPolicy(raw: unknown): HistoryPolicy | null {
+  const p = raw as Partial<HistoryPolicy> | null;
+  if (!p || typeof p !== 'object') return null;
+  const num = (v: unknown): number | null =>
+    typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null;
+  const retentionDays = num(p.retentionDays);
+  const maxDocBytes = num(p.maxDocBytes);
+  const maxTotalBytes = num(p.maxTotalBytes);
+  if (retentionDays === null || maxDocBytes === null || maxTotalBytes === null) return null;
+  return { retentionDays, maxDocBytes, maxTotalBytes };
+}
+
+ipcMain.handle(
+  'host:history-snapshot',
+  async (_event, docId: string, bytes: unknown, policy: unknown, trigger?: unknown) => {
+    if (typeof docId !== 'string' || !docId) return { stored: false, reason: 'bad-doc-id' };
+    const pol = validHistoryPolicy(policy);
+    if (!pol) return { stored: false, reason: 'bad-doc-id' };
+    const buf = bytesToBuffer(bytes);
+    if (buf.length === 0) return { stored: false, reason: 'bad-doc-id' };
+    const trig =
+      trigger === 'manual' || trigger === 'auto' || trigger === 'close' ? trigger : undefined;
+    return storeHistorySnapshot(versionHistoryRoot(), docId, buf, pol, trig);
+  },
+);
+
+ipcMain.handle('host:history-list', async (_event, docId: string) => {
+  if (typeof docId !== 'string' || !docId) return [];
+  return listHistorySnapshots(versionHistoryRoot(), docId);
+});
+
+ipcMain.handle('host:history-read', async (_event, docId: string, id: string) => {
+  if (typeof docId !== 'string' || typeof id !== 'string') return null;
+  const buf = await readHistorySnapshot(versionHistoryRoot(), docId, id);
+  return buf ? new Uint8Array(buf) : null;
+});
+
+ipcMain.handle('host:history-usage', async () => historyUsage(versionHistoryRoot()));
+
+ipcMain.handle('host:history-clear', async () => clearHistory(versionHistoryRoot()));
+
 ipcMain.handle('host:list-history', async () => {
   let entries: string[];
   try {
@@ -1633,21 +1827,14 @@ ipcMain.handle('host:list-history', async () => {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw err;
   }
-  const rows: { roomId: string; docTitle: string; startedAt: number; updatedAt: number; sizeBytes: number }[] = [];
+  const rows: HistoryHeader[] = [];
   for (const name of entries) {
     if (!name.endsWith(HISTORY_EXTENSION)) continue;
     const fullPath = path.join(journalsDir(), name);
     try {
-      const text = await fs.readFile(fullPath, 'utf8');
-      const env = parseHistoryEnvelope(text);
-      if (!env) continue;
-      rows.push({
-        roomId: env.roomId,
-        docTitle: env.docTitle,
-        startedAt: env.startedAt,
-        updatedAt: env.updatedAt,
-        sizeBytes: Buffer.byteLength(text),
-      });
+      // Header only: the snapshot (most of the file) isn't needed to list it.
+      const header = await readHistoryHeader(fullPath);
+      if (header) rows.push(header);
     } catch (err) {
       console.warn(`Skipping unreadable history file ${name}:`, err);
     }
@@ -1756,34 +1943,41 @@ void app.whenReady().then(() => {
   timer.unref?.();
 });
 
-// ─── Learn store (local annotation layer) — whole-blob KV ──────────
-function learnStorePath(): string {
-  return path.join(app.getPath('userData'), 'learn-store.json');
+// ─── Learn store (local annotation layer) — single owner ───────────
+// Main holds the canonical store: windows send operations, main applies
+// them, writes `{userData}/learn-store.json` (debounced, tmp → rename,
+// a daily backup kept for two weeks, an unreadable file set aside rather
+// than overwritten) and broadcasts the resulting blob to every window.
+// Windows used to write the whole blob themselves — last-writer-wins
+// between two windows silently dropped flashcards. The owner is
+// esbuild-bundled (learn-store-owner.cjs, next to the file-index
+// service) because it imports the shared LearnStore from src/editor,
+// outside this tsconfig's rootDir.
+interface LearnStoreOwnerLike {
+  read(): Promise<string>;
+  apply(op: unknown): Promise<string>;
+  flush(): Promise<void>;
 }
-
-ipcMain.handle('host:read-learn-store', async (): Promise<string | null> => {
-  try {
-    return await fs.readFile(learnStorePath(), 'utf8');
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    console.warn('Failed to read learn-store.json:', err);
-    return null;
+let learnStoreOwner: LearnStoreOwnerLike | null = null;
+function getLearnStoreOwner(): LearnStoreOwnerLike {
+  if (!learnStoreOwner) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require(path.join(__dirname, 'learn-store-owner.cjs')) as {
+      createLearnStoreOwner(opts: { dir: string; onChanged: (json: string) => void }): LearnStoreOwnerLike;
+    };
+    learnStoreOwner = mod.createLearnStoreOwner({
+      dir: app.getPath('userData'),
+      onChanged: (json) => {
+        for (const w of BrowserWindow.getAllWindows()) {
+          if (!w.isDestroyed()) w.webContents.send('host:learn-store-changed', json);
+        }
+      },
+    });
   }
-});
-
-// Serialize writes (tmp → atomic rename) so quick consecutive saves can't
-// tear the file — same discipline as the journal / quick-cards writers.
-let learnStoreWriteTail: Promise<void> = Promise.resolve();
-ipcMain.handle('host:write-learn-store', (_event, json: string) => {
-  if (typeof json !== 'string') return learnStoreWriteTail;
-  learnStoreWriteTail = learnStoreWriteTail.catch(() => {}).then(async () => {
-    const finalPath = learnStorePath();
-    const tmpPath = `${finalPath}.tmp`;
-    await fs.writeFile(tmpPath, json);
-    await fs.rename(tmpPath, finalPath);
-  });
-  return learnStoreWriteTail;
-});
+  return learnStoreOwner;
+}
+ipcMain.handle('host:read-learn-store', (): Promise<string> => getLearnStoreOwner().read());
+ipcMain.handle('host:learn-op', (_event, op: unknown): Promise<string> => getLearnStoreOwner().apply(op));
 
 // ─── Multi-window: spawn + initial-doc handshake ──────────────────
 // Renderers in "windows mode" (multiDocWorkspace = false on
@@ -1847,6 +2041,15 @@ ipcMain.handle('host:is-first-window', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   if (!win) return false;
   return win.id === firstWindowId;
+});
+
+/** Synchronous on purpose: a renderer asks this from `pagehide`, where
+ *  nothing can be awaited. `quitInitiated` is set in `before-quit` and
+ *  cleared when the user backs out of the confirmation, so during a
+ *  quit every closing window sees true and an ordinary window close
+ *  sees false (the workspace store keeps or forgets accordingly). */
+ipcMain.on('host:is-app-quitting', (event) => {
+  event.returnValue = quitInitiated;
 });
 
 // ─── Mode-switch: journal-and-close other windows ─────────────────
@@ -2066,6 +2269,20 @@ ipcMain.handle(
   },
 );
 
+/** macOS title-bar proxy icon: the renderer pushes the focused doc's
+ *  on-disk path (or null for untitled / no doc). With a represented
+ *  file set, AppKit shows the document icon beside the window title;
+ *  dragging it (or the title, after the hover reveal) drops the file
+ *  into another app — Slack, Mail, Finder — and Cmd-click shows the
+ *  path menu. Empty string clears it. No-op off macOS (Electron has
+ *  no equivalent there). */
+ipcMain.handle('host:set-represented-file', async (event, p: unknown) => {
+  if (process.platform !== 'darwin') return;
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win || win.isDestroyed()) return;
+  win.setRepresentedFilename(typeof p === 'string' && path.isAbsolute(p) ? p : '');
+});
+
 /** List every open doc across every window. The Select Speech Doc
  *  modal calls this to populate its row list. Stale entries
  *  (windowless uids) are filtered out so the modal never offers
@@ -2099,6 +2316,51 @@ ipcMain.handle('host:list-docs', async (event) => {
     });
   }
   return out;
+});
+
+// ─── Switch Window ─────────────────────────────────────────────────
+// The `switchWindow` command's `w ` palette source lists every
+// document window, most recently focused first (Alt+Tab order), so
+// opening it and pressing Enter goes back to the previous window.
+// Focus order is recorded here because only main sees every window's
+// focus changes; closed windows drop out when listed.
+const windowFocusOrder: number[] = []; // window ids, most recent first
+
+app.on('browser-window-focus', (_event, win) => {
+  const i = windowFocusOrder.indexOf(win.id);
+  if (i !== -1) windowFocusOrder.splice(i, 1);
+  windowFocusOrder.unshift(win.id);
+});
+
+ipcMain.handle('host:list-windows', async (event) => {
+  const senderId = BrowserWindow.fromWebContents(event.sender)?.id ?? -1;
+  const rank = (id: number): number => {
+    const i = windowFocusOrder.indexOf(id);
+    return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  return BrowserWindow.getAllWindows()
+    .filter((w) => !w.isDestroyed() && !isTimerWindow(w))
+    .sort((a, b) => rank(a.id) - rank(b.id))
+    .map((w) => ({
+      windowId: w.id,
+      title: w.getTitle(),
+      docNames: [...(windowDocs.get(w.id) ?? [])]
+        .map((uid) => docInfo.get(uid)?.filename ?? null)
+        .filter((n): n is string => !!n),
+      isSpeech: speechRegistration?.windowId === w.id,
+      isOwnWindow: w.id === senderId,
+      isMinimized: w.isMinimized(),
+    }));
+});
+
+ipcMain.handle('host:focus-window', async (_event, windowId: unknown) => {
+  if (typeof windowId !== 'number') return false;
+  const win = BrowserWindow.fromId(windowId);
+  if (!win || win.isDestroyed() || isTimerWindow(win)) return false;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+  return true;
 });
 
 // ─── Dropzone shelf (cross-window scratch space) ───────────────────
@@ -2301,28 +2563,71 @@ ipcMain.handle(
   },
 );
 
-// Register `p` as owned by the caller's window. Idempotent — if
-// the caller already owns it, no-op. If another window owns it,
-// we overwrite (the caller's pre-load check should have caught
-// the conflict; this is best-effort for paths picked up via
-// Save-As / recovery where no check happened).
-ipcMain.handle('host:open-path-register', async (event, p: string) => {
-  const win = BrowserWindow.fromWebContents(event.sender);
-  if (!win || typeof p !== 'string' || !p) return;
-  const norm = canonicalOpenPath(p);
-  const prevOwner = openPathOwners.get(norm);
-  if (prevOwner === win.id) return;
-  if (prevOwner !== undefined) {
-    windowOpenPaths.get(prevOwner)?.delete(norm);
-  }
-  openPathOwners.set(norm, win.id);
-  let set = windowOpenPaths.get(win.id);
-  if (!set) {
-    set = new Set();
-    windowOpenPaths.set(win.id, set);
-  }
-  set.add(norm);
+// ─── Cloud badge + poller ───────────────────────────────────────────
+// Which registered documents live in a cloud-synced folder (provider
+// per canonical path, null = local), and the single stat-only timer
+// that watches those for changes made on another machine. Starts with
+// the first cloud registration; a change is pushed to the OWNING
+// window as `host:disk-changed`.
+const cloudProviders = new Map<string, CloudProvider | null>();
+async function cloudProviderFor(norm: string): Promise<CloudProvider | null> {
+  const cached = cloudProviders.get(norm);
+  if (cached !== undefined) return cached;
+  const provider = await detectCloudProvider(norm);
+  cloudProviders.set(norm, provider);
+  return provider;
+}
+const diskWatch = createDiskWatch({
+  list: () =>
+    ownedBaselines()
+      .filter((b) => !!cloudProviders.get(b.path))
+      .map((b) => ({ path: b.path, owner: b.owner, state: { mtimeMs: b.state.mtimeMs, size: b.state.size } })),
+  onChanged: (change) => {
+    const win = BrowserWindow.fromId(change.owner);
+    if (!win || win.isDestroyed()) return;
+    win.webContents.send('host:disk-changed', { path: change.path, mtimeMs: change.mtimeMs, size: change.size });
+  },
 });
+
+// Register `p` as owned by the caller's window and claim the
+// changed-on-disk BASELINE for it (see doc-writes.ts `claimBaseline`):
+// the candidate from the read that preceded the mount, else the
+// journal-carried baseline of a recovered doc, else none. Ownership is
+// idempotent; the baseline claim always runs, so a Reload from disk
+// (read, then re-register) takes the fresh read. If another window
+// owns the path we overwrite (the caller's pre-load check should have
+// caught the conflict; best-effort for Save-As / recovery paths).
+// Resolves with how the baseline was obtained + the cloud provider, for
+// the renderer's badge.
+ipcMain.handle(
+  'host:open-path-register',
+  async (
+    event,
+    p: string,
+    opts?: { journaledBase?: DiskState | null },
+  ): Promise<{ claim: ClaimResult; provider: CloudProvider | null } | null> => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win || typeof p !== 'string' || !p) return null;
+    const norm = canonicalOpenPath(p);
+    const prevOwner = openPathOwners.get(norm);
+    if (prevOwner !== win.id) {
+      if (prevOwner !== undefined) {
+        windowOpenPaths.get(prevOwner)?.delete(norm);
+      }
+      openPathOwners.set(norm, win.id);
+      let set = windowOpenPaths.get(win.id);
+      if (!set) {
+        set = new Set();
+        windowOpenPaths.set(win.id, set);
+      }
+      set.add(norm);
+    }
+    const claim = await claimBaseline(norm, win.id, opts?.journaledBase ?? null);
+    const provider = await cloudProviderFor(norm);
+    if (provider) diskWatch.start();
+    return { claim, provider };
+  },
+);
 
 // Release a previously-registered path. No-op if the caller
 // doesn't own it (defensive — shouldn't happen in normal flow).
@@ -2334,6 +2639,7 @@ ipcMain.handle('host:open-path-release', async (event, p: string) => {
   if (owner !== win.id) return;
   openPathOwners.delete(norm);
   windowOpenPaths.get(win.id)?.delete(norm);
+  releaseBaseline(norm, win.id);
 });
 
 // Voice recognition service (SPEC-voice.md §12 item 2): session
@@ -2447,6 +2753,7 @@ app.on('browser-window-created', (_event, win) => {
       for (const p of paths) openPathOwners.delete(p);
       windowOpenPaths.delete(win.id);
     }
+    releaseBaselinesForWindow(win.id);
     // Last window gone → let the next created window claim
     // first-window status (and with it the startup-recovery UI).
     // While other windows remain, firstness stays retired — a
@@ -2998,6 +3305,50 @@ function isTimerWindow(w: BrowserWindow): boolean {
   return timerWindow !== null && w === timerWindow;
 }
 
+/** Arrange Windows (Verbatim's Window Arranger): the speech doc's window
+ *  takes one side of the invoking window's display, every other
+ *  CardMirror window the other side — all of them the same rectangle,
+ *  stacked, full height — and the invoking window ends up in front.
+ *  Speech window = the registered speech doc's, or failing that a
+ *  window holding a doc whose filename says "speech" (Verbatim's own
+ *  fallback). Windows are taken out of full-screen / maximized /
+ *  minimized first; Linux window managers and macOS both ignore
+ *  `setBounds` on a window that is not in the normal state. */
+ipcMain.handle('host:arrange-windows', async (event, opts: ArrangeOptions) => {
+  const sender = BrowserWindow.fromWebContents(event.sender);
+  if (!sender || sender.isDestroyed()) return { speechFound: false, arranged: 0 };
+  const windows = BrowserWindow.getAllWindows().filter((w) => !w.isDestroyed() && !isTimerWindow(w));
+  let speechWindowId: number | null = speechRegistration?.windowId ?? null;
+  if (speechWindowId === null) {
+    for (const [uid, windowId] of docOwners.entries()) {
+      if (/speech/i.test(docInfo.get(uid)?.filename ?? '')) {
+        speechWindowId = windowId;
+        break;
+      }
+    }
+  }
+  const area = screen.getDisplayMatching(sender.getBounds()).workArea;
+  const rects = arrangementRects(area, opts);
+  let leftFullScreen = false;
+  for (const w of windows) {
+    if (w.isFullScreen()) {
+      w.setFullScreen(false);
+      leftFullScreen = true;
+    }
+    if (w.isMinimized()) w.restore();
+    if (w.isMaximized()) w.unmaximize();
+  }
+  // macOS animates the exit from full-screen; bounds set during the
+  // animation are dropped. Give it a beat when any window needed it.
+  if (leftFullScreen) await new Promise((r) => setTimeout(r, 700));
+  for (const w of windows) {
+    if (w.isDestroyed()) continue;
+    w.setBounds(w.id === speechWindowId ? rects.speech : rects.docs, false);
+  }
+  if (!sender.isDestroyed()) sender.focus();
+  return { speechFound: speechWindowId !== null, arranged: windows.length };
+});
+
 /** Close the pop-out when the last DOCUMENT window goes away — a
  *  lone floating timer must not keep the app alive on Windows/Linux
  *  (`window-all-closed` counts every BrowserWindow) or linger
@@ -3157,6 +3508,17 @@ function setUpdateChip(next: Exclude<UpdateChipState, null>): void {
   }
 }
 
+/** Dev aid: `CM_FAKE_UPDATE=ready` (or `available`, optionally with a
+ *  version: `ready:9.9.9`) shows the update chip in an UNPACKAGED build so
+ *  its surfaces (status bar, home screen) can be looked at without a real
+ *  release. Clicking the fake chip does nothing. Ignored when packaged. */
+const fakeUpdateChip: UpdateChipState = (() => {
+  if (app.isPackaged) return null;
+  const m = /^(ready|available)(?::(.+))?$/.exec(process.env['CM_FAKE_UPDATE'] ?? '');
+  return m ? { state: m[1] as 'ready' | 'available', version: m[2] ?? '9.9.9' } : null;
+})();
+if (fakeUpdateChip) updateChip = fakeUpdateChip;
+
 /** Late-opened windows pull the current chip state at boot. */
 ipcMain.handle('host:update-chip-state', () => updateChip);
 
@@ -3164,6 +3526,10 @@ ipcMain.handle('host:update-chip-state', () => updateChip);
  *  (macOS, not stageable yet) → open the release page. */
 ipcMain.handle('host:update-chip-action', () => {
   if (!updateChip) return;
+  if (fakeUpdateChip) {
+    console.log('Update chip clicked (CM_FAKE_UPDATE): no action in a dev build.');
+    return;
+  }
   if (updateChip.state === 'ready') {
     if (process.platform === 'darwin') {
       // Bundle swap (Squirrel can't install into unsigned builds): hand
@@ -3398,7 +3764,23 @@ app.on('before-quit', () => {
 // teardown here instead of in `before-quit` keeps the bridge and
 // both discovery files alive for the rest of the session after a
 // cancelled quit. Stale-file tolerance still covers a hard exit.
-app.on('will-quit', () => {
+let learnStoreFlushed = false;
+app.on('will-quit', (event) => {
+  // The learn store owner debounces its file write; a quit inside that
+  // window would drop the last grade or card. Hold the quit until the
+  // pending write lands, then quit again (this handler then falls
+  // through to the teardown below).
+  if (learnStoreOwner && !learnStoreFlushed) {
+    event.preventDefault();
+    learnStoreOwner
+      .flush()
+      .catch(() => {})
+      .finally(() => {
+        learnStoreFlushed = true;
+        app.quit();
+      });
+    return;
+  }
   void stopFastPasteBridge();
   // Clears only the SESSION half (port/token); the identity file persists
   // so flow-app pickers can still list a closed CardMirror.

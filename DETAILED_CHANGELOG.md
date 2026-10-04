@@ -5,6 +5,2527 @@ behavior, rationale, and (where useful) the implementation context
 behind a change. For a shorter, jargon-free summary of what's new
 in each release, see `CHANGELOG.md`.
 
+## 1.14.0 — 2026-10-03
+
+### Added: nav pane search, as a results view
+
+Brian's PR #92 adds a search bar to the nav pane header (level select,
+"Hide non-matches", "Search content"; `computeSearch` over the heading
+entries, cached per doc + query + options; matches revealed even below the
+level filter or inside a collapsed section; ancestors kept as a skeleton).
+State is per panel, so each pane of the three-pane workspace searches its
+own document.
+
+The PR left the filtered outline fully editable, which is where it went
+wrong: a Shift-click range was resolved against the whole document, so it
+selected every same-level heading the search had HIDDEN between the two
+clicks, and a drag, Cut, Delete or Send then acted on blocks the user could
+not see; a drop "between" two results landed among hidden headings.
+
+Merged with the outline treated as SEARCH RESULTS while a query is active
+(`searchResultsShown()`):
+
+- Drags started from a result row are `absorbOnly` (new `DragSession`
+  flag): the controller's `dispatchHit` skips any surface hit without an
+  `absorb`, `commitInner` refuses a non-absorbing target, and the nav and
+  editor surfaces render no in-document slots for such a drag. The
+  dropzone and the Send pill are the only places it can end. A panel
+  showing results offers no slots to ANY drag (including one from another
+  pane). A refused release toasts why.
+- Shift-click ranges run over the rows shown (`liEntries` order); a
+  search re-render prunes selected ids whose rows are gone.
+- The context menu is Select and Copy only.
+- Collapse arrows, click-to-jump and keyboard stepping are unchanged.
+
+Also fixed at merge: the caret highlight lit the nearest shown row above
+the caret even when that row did not contain it (now only a row whose
+range holds the caret, else none); "Search content" credited text to the
+nearest searched heading above it even across a shallower heading (a Hat
+named "Solvency" lit the last Block of the previous Hat) — a heading's
+section now ends at the next heading of its level or shallower; typing is
+debounced 90 ms (each render rebuilds the list); closing from the × or
+the magnifier returns focus to the editor. Tests:
+nav-panel-search.test.ts, drag-absorb-only.test.ts.
+
+### Added: file-search folder priority (highest / preferred)
+
+There are two new `pathList` settings, `fileSearchHighestFolders` and
+`fileSearchPreferredFolders`, shown in Settings as the same folder-or-file
+list editor that exclusions use. They reach the index as an optional
+`folderPriority: { highest, preferred }` on `FileIndexQueryParams` and
+`FileBrowseParams`, and both lists are part of the palette's query and
+browse params keys, so editing them re-queries. Ranking lives in
+`searchFiles`, which the index service, the `/` folder browse
+(`deriveBrowse`) and the test fake all share. When either list is
+non-empty, `searchFilesByPriority` sorts by:
+
+1. highest-priority matches first;
+2. then match tier;
+3. then preferred before normal within a tier;
+4. then the tiebreak.
+
+So Highest priority beats better matches, while Preferred only wins
+ties. With an empty query, results list highest, then preferred, then
+normal. `folderPriorityFor` takes the deepest matching entry across both
+lists (a single file path works too), using the separator-aware prefix
+test that exclusions use, now shared as `isAtOrUnder`. Pins still
+partition after ranking. With both lists empty, the old `rank` path runs
+unchanged, so there is no per-keystroke cost. Tests:
+file-search-folder-priority.test.ts, plus a file-index-core query and
+browse case.
+
+### Fixed: session undo walled off by one blocked step; exact steps for partner edits
+
+**The undo wall.** `undo-guard.ts` protects a card a partner has edited
+from an undo that would delete it (a CRDT container delete takes every
+concurrent edit inside it). It did so by letting the undo run and then
+reversing it with `redo()`, which puts the step straight back on top of
+the undo stack. Every later Ctrl+Z retried the same step and was reversed
+again, so nothing older was reachable for the rest of the session. Two
+things made it worse: the manager merges edits that land within a second,
+so unrelated typing in other cards was trapped inside the blocked step;
+and every blocked press deleted and rebuilt the partner's card as new
+containers.
+
+A blocked undo is now SKIPPED. The guard writes the document back exactly
+with a commit the manager excludes (origin `cm-undo-skip`; Loro still
+rebases the rest of the stack over excluded-origin commits), clears the
+redo stack, and continues to the step before, up to 25 skips per
+keypress, with one toast counting them. Container-creating and
+container-deleting edits are isolated into undo steps of their own
+(`setMergeInterval(0)` around the commit), so a skip drops only the
+structural action. A blocked redo is still reversed and stays on the redo
+stack. The binding patch gains a `cmCommitOrigin` transaction meta so a
+write can name its commit origin.
+
+Known limit, pinned by a test: Loro cannot discard a step without running
+it, so a skip still rebuilds the partner's card once, and their own undo
+steps for edits inside it go dead. Before, that happened on every blocked
+press. Tests: tests/collab/undo-chain.test.ts (real peers, the session's
+plugin stack, the app's merge interval); the probes that mapped the
+behaviour are tests/collab/undo-chain-explore*.test.ts (`UNDO_PROBES=1`).
+
+**Collateral rescue and move isolation (2026-10-03, found in a two-person
+hands-on test).** Loro's undo of a section drag deletes a card a partner
+inserted right after the moved run (reproduced on raw Loro with no guard:
+the partner's card is gone on every peer). The guard saw a partner-touched
+container vanish and skipped the undo, so "undo my drag" appeared to do
+nothing. The ledger now also records containers that FIRST APPEARED in a
+remote transaction (`partnerCreated`): no step of mine created those, so
+when every partner-touched container an undo removed is of that kind the
+undo stands and they are written back after their nearest surviving
+sibling (`rescueContainers`, same excluded commit). The redo of that undo
+is cleared, because it would re-create what the undo deleted. A local
+transaction that only changes the ORDER of containers (a drag) is isolated
+into its own undo step like a create or delete. Upstream report owed.
+
+**Dragging a header mid-edit moved the header alone.** The identity
+re-resolution in `drag-controller.ts` (`resolveUnit`) compared the mapped
+span with ONE node's size. A header's drag unit is a section — the heading
+plus everything under it — so the check always failed and the unit fell
+back to "the node with this heading id": the heading by itself. Any
+transaction landing mid-drag (a partner's edit anywhere, or one's own)
+left the cards behind on drop. Units now carry a kind (`node`, `section`,
+`range`) captured at pickup, and a section's extent is recomputed from the
+document as it stands, so a partner's edit inside it, or a card they add
+to it, travels with the drop. Tests: tests/collab/drag-section-during-
+session.test.ts (5 of 6 fail on the old code).
+
+**Exact remote steps.** The binding rendered a remote batch as ONE
+replace from the first difference to the last. A batch with an edit in
+card 1 and an edit in card 9 therefore told every position in between
+that its content was replaced, and a document comparison could not tell
+which of two equal characters a partner deleted. `collab/remote-steps.ts`
+builds the same result from what changed: children aligned by Loro
+container id (prefix/suffix by identity, then the heaviest in-order
+subsequence, so a reorder keeps the most document in place), Loro's text
+delta inside each text block, mark steps for mark changes and
+`setNodeMarkup` for attribute changes. It compares its transaction's
+document with the materialized one and returns null on any mismatch; the
+binding's bounded replace remains the fallback. The binding calls it via
+`globalThis.__CM_REMOTE_STEPS__`; `CollabSession.plugins()` installs it.
+A moved card still reads as removed and re-inserted, since the editor
+has no move step.
+
+Measured: 1,959 of 1,959 renders exact in the new randomized test
+(80 seeds); 6,547 of 6,550 across every collab test; 813 of 813 in the
+real-relay chaos rig, which fails the same three seeds as before. No
+measurable cost on a 3,000-card document. One drag test changed meaning:
+a drop slot now survives a partner inserting a card elsewhere.
+
+### Added: Switch Window (`w ` palette source, Mod-Tab)
+
+Main records window focus order (`browser-window-focus`) and answers
+`host:list-windows` with every document window except the timer, most
+recently focused first, with each window's saved doc names, speech flag,
+minimized flag and an `isOwnWindow` marker; `host:focus-window` restores
+and focuses one. The palette gains a `w ` source (`searchWindowSource`:
+other windows only, every typed word must hit the label or title; Enter
+closes the palette and focuses, toasting if the window has gone) and an
+`initialQuery` open option. The `switchWindow` command (Window/Help
+group, view-less so it works from the home screen) opens the palette on
+`w `, steps the selection when already open on that source, and in the
+three-pane workspace drives the existing slot doc switcher
+(`stepFocusedSlotDocSwitcher`), whose Ctrl-Tab listener was refactored
+to share `stepDocSwitcher`. Default key Mod-Tab — the first default on a
+new command in a while, chosen because the Windows users it serves will
+not visit the keybindings editor; Ctrl folds into Mod in
+`ribbonKeyStringFor`, so Ctrl+Tab works on macOS too. Merge fixup:
+`formatKeyForDisplay` renders a Mod chord on Tab as ⌃ on macOS instead
+of ⌘ (⌘Tab is the OS app switcher and never reaches the app), so the
+keybindings editor and tooltips say ⌃Tab. Tests: switch-window.test.ts.
+Brian's PR #87.
+
+### Changed: find pre-fills a short highlight; a larger selection still scopes
+
+`FindReplaceBar.open` used to turn the ⌖ "search within selection only"
+toggle on for any non-empty selection and never seeded the input from it
+(eb289b9b, reversing the MVP's Word-style seeding "per user feedback").
+That made the commonest gesture — highlight a word, Ctrl-F — open an
+empty box searching inside that one word.
+
+The rule is now decided by WHAT is selected (`classifyFindSelection`),
+never by how it was selected:
+
+- **term** — text inside one paragraph, at most `SELECTION_SEED_MAX` = 200
+  characters after trimming paragraph breaks at the edges (a drag to the
+  end of a line, or a triple-click, picks one up): the thing to look FOR.
+  It pre-fills the input, takes precedence over the "remember last query"
+  seed, and the toggle opens off. Also on a re-open while the bar is up
+  when something new is highlighted.
+- **region** — anything else holding text: several paragraphs or cards,
+  a passage over 200 characters, a node-selected card, a section from the
+  nav pane's "Select heading and contents", or a highlight containing an
+  inline atom (footnote marker, inline image — read as `\u0000`, the same
+  placeholder the find engine sees, so it can never become a query that
+  matches nothing). The place to look IN: the toggle opens on, the input
+  is seeded as if nothing were selected. Replace All after dragging across
+  cards therefore stays inside them, as it always has.
+- **none** — no selection, or one with no text (a selected image). The
+  whole document is searched and Alt-L has nothing to scope to; before,
+  such a selection scoped the search to nothing.
+
+A re-open over the CURRENT MATCH (stepping through matches moves the
+editor selection onto it; Ctrl-F → Ctrl-H) changes neither the input nor
+the captured scope — it used to be able to overwrite "smith" with "SMITH".
+On a re-open the toggle keeps the user's own setting.
+
+Brian's PR #97 pre-filled a one-line highlight and scoped only after the
+nav pane's "Select heading and contents", tracked with a per-view mark
+that any document change expired (so a partner's edit in a session
+silently unscoped it), and left a dragged multi-card selection unscoped —
+Replace All would then have hit the whole document. Merged with the rule
+above in place of the mark (heading-content-selection.ts removed). Tests:
+find-bar-scope-default.test.ts.
+
+### Fixed: sending a discontinuous (shadow) selection
+
+Since 3e160efe a scattered nav-pane multi-select becomes the
+discontinuous shadow selection, which parks the caret in the doc-level
+gap before its first range; `resolveSendRange` read only the real
+selection, found no enclosing structure there and returned null, so
+every send command was a silent no-op. `shadowSendRanges` in speech-doc-
+send.ts now reads the shadow ranges the way `getOperatingRanges` does,
+normalizes each (zone-child range inside a live zone, else
+`normalizeSelectionForSend`), merges overlaps and concatenates the
+closed per-range slices in doc order with live views materialized per
+range; a non-empty real selection still wins, and the shadow set is left
+on screen (`takeSendSlice` never removed the source — it only reflects
+the normalized range as the selection). Also makes the manual Ctrl/Cmd
+selection and Select Similar sendable. Tests: send-shadow-
+selection.test.ts. Cora's PR #84.
+
+### Fixed: header drags during a co-editing session
+
+Partner edits rebuild the nav list, which wiped its drop slots mid-drag,
+and the source ranges and hovered insert position captured at pickup
+went stale. `dragController.mapThrough(view, mapping)` — called from
+both the single-doc and the multi-pane dispatch on every doc change —
+remaps the session's items and the hover target and emits a `refresh`
+event; the nav pane and the editor surface rebuild their indicators on
+it, the nav pane also restores slots and dragged-row greying after any
+list rebuild (`restoreDragChrome` / `markDraggingRows`), a dragged unit
+whose range collapses under the mapping cancels the drag with a toast,
+and the drop's own transaction is excluded via a `committing` flag.
+Early-returns when no drag is active. Tests: drag-remap.test.ts. Cora's
+PR #90.
+
+Driven against the real binding after the merge (2026-09-27, two peers
+on the Loro sync plugin in one process, tests/collab/drag-during-
+session.test.ts) and position mapping alone did not survive it: a
+partner's structural edit (a new card) arrives as ONE ReplaceStep over
+the whole document, so every dragged range collapsed and the guard
+cancelled falsely; and the binding's minimal diff for a deleted card
+sits one position off the node's own bounds, so the mapped range shrank
+to a single position, the guard stayed quiet, and the drop moved that
+sliver — an empty node at the top of the doc. The controller now
+captures each unit's identity at pickup (node type + head id,
+`unitHeadId`) and after every remap re-resolves it (`resolveUnit`): the
+mapped range is kept only if it still holds exactly that unit, else the
+unit is found by head id wherever it now sits, else the drag cancels. A
+hover slot whose position was inside replaced content
+(`mapResult().deletedAcross`) is dropped; the next pointer move hit-
+tests a fresh one. `commitInner` runs the same check as a last line
+before slicing. The two-peer test covers: typing above, a card inserted
+beside the dragged one, typing inside the dragged card (the edit travels
+with it), the dragged card deleted (cancel, nothing moved), the drop
+slot following an edit, a slot inside replaced content being dropped,
+and the nav pane's indicators and greying surviving a partner-triggered
+rebuild.
+
+### Fixed: F2 paste of a cut-in-place card duplicated it
+
+In a shared document a whole-card cut only marks the card; F2 and paste-
+and-condense read text/plain only, so the HTML marker never reached
+`handleCutInPlacePaste` and the paste duplicated the card. The pending
+cut now keeps its text payload; `takePendingCutForPlainPaste` recognizes
+our own cut by that text (line endings normalized), and
+`applyPlainPasteFromText` deletes the marked units in the paste's own
+transaction (delete + insert — a plain paste drops structure, so it
+cannot be the move; this reopens the concurrent-edit window cut-in-place
+avoids, for this path only). Any other text clears the mark and removes
+nothing; pasting into the marked card keeps it; the plugin's apply
+spreads the pending record so the text survives remapping. Tests in cut-
+in-place.test.ts. Cora's PR #91.
+
+## 1.13.0 — 2026-09-25
+
+### Added: Read mode: show background color
+
+User request 2026-09-24: after Lock Highlighting (or Create Reference)
+turns an earlier pass into background color and the card is
+re-highlighted, read mode hid the locked pass entirely, since it keeps
+only `highlight` (plus `cite_mark` in cites). Setting
+`readModeShowBackground` (General → Editor behavior, under show
+undertags, off by default) adds `shading` to what `isReadKept` accepts,
+for every read-aloud paragraph kind — body, paragraph, undertag and
+cite. Read at decoration time; both shells add it to the diff that
+rebuilds the decoration set on a flip. No stylesheet change: block
+collapse keys off `.pmd-rm-keep`, which the shaded runs now carry, so a
+body paragraph holding only background-colored text shows rather than
+collapsing. Convert Cards to Read Mode, scroll anchoring
+(`nearestReadKeptPos` / `firstReadKeptPos`) and the card preview follow
+through the shared predicate.
+
+Counting: untouched. `readAloudBucket` (word-count.ts) excludes shaded
+text by design and never consults the setting;
+read-mode-show-background.test.ts pins that the count is unchanged with
+the setting on. Not changed: the export-side read-mode transform
+(`transformContainerForReadMode`), which follows neither this nor the
+other read-mode display settings. Cora's PR #71.
+
+### Added: Emphasis + Background Color
+
+User request 2026-09-24: one key for emphasis and background together,
+e.g. for re-highlighting over a pass that was locked to background.
+`applyEmphasisAndShading` (ribbon command, Character styles group,
+unbound) is `applyBodyMark('emphasis_mark')` with a new `thenShading`
+option. After the emphasis apply and its direct-formatting strip, it
+paints `shading` in the Mod-F11 pen's color over the same ranges, in
+the same transaction, so it is one undo. The order matters: the apply
+strip (`APPLY_DIRECT_FORMATTING_STRIP_NAMES`) removes `shading`, so
+Mod-F11 then F10 dropped the background, and a two-command chain would
+have to run in the right order. The command inherits everything else
+from F10: word-at-cursor on an empty selection, shadow-selection
+ranges, the structural-block skip, and the gap bridge (`withGapFix`).
+It always applies, like F10, so pressing it on text that already has
+the background repaints it instead of toggling it off. A null pen
+("No background") leaves the text with no background, since the strip
+already removed it. Tests: emphasis-and-shading.test.ts. Cora's PR #73.
+
+### Added: Navigation pane depth commands
+
+`setNavDepth1`–`4` (View group, no default keys) call
+`NavigationPanel.setMaxLevel`, made public, through the pane-aware
+`activeNavPanelResolver`, so the change is the same transient, per-panel
+one a button click makes (never written to settings; pressing the active
+level re-collapses manual expansions; follows-cursor honoured) and lands
+on the focused document's pane in three-pane mode. Tests in ribbon-
+commands.test.ts. Cora's PR #72.
+
+### Added: Go to Next / Previous Pocket, Hat, Block, Tag
+
+`moveToHeadingOfType(type, dir)` in word-selection-keymap.ts reuses the
+PageUp / PageDown machinery: `collectHeadingPositions` takes an optional
+node-type filter and the commands come from the same `commandPair` (same
+clamping, same scroll-into-view). Previous keeps PageUp's shape — from
+inside a card, that card's own tag first, then the one before. Matching
+is by node type, so Next Tag skips analytics although both sit at
+outline level 4. Headings inside live views and linked copies count as
+stops. New Navigate group in the shortcuts editor. Tests in word-
+selection-keymap.test.ts. Cora's PR #74.
+Fixup from the first pass: the minimal `tr.scrollIntoView()` left the
+heading flush with whichever edge the caret came from; the commands now
+scroll through `scrollToHeadingId` / `preciseScrollIntoView` (the
+nav-pane click path — `commandPair` takes an optional `scroll` hook),
+so the heading lands just under the ribbon. PageUp / PageDown keep the
+minimal scroll. Tests: heading-jump-scroll.test.ts.
+
+### Added: Clear (F12) also removes highlighting
+
+Setting `clearRemovesHighlighting` (Editing → Formatting operations,
+off). `clearToNormal()` takes an optional reader (the
+`clearFormattingOnNamedStyleToggleOff` pattern) and, when it returns
+true, adds `highlight` to the strip set in every regime — cursor, whole-
+paragraph, partial, shadow-selection (Select Similar) and the tag /
+analytic dissolve path. Shading is never stripped. Read at run time, so
+a flip applies at once. Tests: clear-removes-highlighting.test.ts.
+Cora's PR #75.
+
+### Added: Condense With Warning and Shrink
+
+`condenseAndShrink(condense, shrink)` runs Condense With Warning into a
+captured transaction, maps the original selection's ends through it
+(positions inside the replaced range map to its edges, so the span
+covers pause marker, merged paragraph and resume marker), runs
+`shrinkText` on a bare `EditorState` over the condensed doc with that
+span selected, and appends its steps to the same transaction — one
+dispatch, one undo. A bare state rather than `state.apply(tr)`, so
+plugin appendTransaction steps can't shift positions. Shrink's own
+settings apply, including marker protection, which keeps the markers at
+Normal. Refuses wherever Condense With Warning refuses. Alias "fast
+condense" (CardMirrorPlus's name for it). Tests: condense-and-
+shrink.test.ts. Cora's PR #80.
+
+### Added: three-pane — opening a file replaces an untouched Untitled doc
+
+Setting `openReplacesUntitled` (Workspace, off). In `loadOpenedIntoSlot`
+— the one path every three-pane open takes (dialog, slot button,
+palette, drag-drop, OS association, workspace restore) — the slot's
+visible doc gives up its place when `isReplaceableUntitled` holds: never
+saved (`handle` and `format` null), not dirty, not the speech doc, not
+co-edited, and `isUntouchedBlank(state)` (blank-doc.ts): one empty
+paragraph AND `undoDepth === 0`, so typed-then-deleted keeps the doc.
+The file is pushed first and the Untitled record closed with
+`Slot.closeRecord`, by then hidden and clean, so silently. Tests: blank-
+doc-untouched.test.ts. Cora's PR #76.
+
+### Added: three-pane — New Speech Document opens on the speech doc side
+
+Setting `newSpeechDocInSpeechSlot` (Workspace, off):
+`createNewSpeechDocument` skips `promptForSlot` and uses
+`slotPlanForSpeech(arrangeSpeechSide).speechSlot` (slot 3 for right,
+slot 1 for left), stacking on whatever is there. Name prompt, filename
+template, format, Pocket seeding and speech-doc marking are unchanged.
+Cora's PR #78.
+
+### Added: three-pane — mark the first document in the speech doc slot
+
+Setting `autoMarkSpeechSlotDoc` (Workspace, off): `maybeAutoMarkSpeech`
+runs after the push in `loadOpenedIntoSlot` (every open path, workspace
+restore included) and in `createNewDoc`, and marks the record only when
+it landed in the speech-side slot and no speech doc is marked. Moving
+between slots and Arrange Windows use neither path, so they never mark;
+an existing mark is never replaced. With the Untitled-replacement
+setting also on, a blank New in that slot gets marked and so is no
+longer replaceable by a later Open — consistent, and worth knowing.
+Cora's PR #79.
+
+### Added: three-pane — Hide Slot / Reveal All Slots
+
+`Slot.paneHidden` plus one visibility rule, `slotShown(slot)`: in expand
+mode only the expanded slot; otherwise a slot with docs that isn't
+hidden. `applyExpandedState`, `reconcileNavRail`, the layout's `data-
+active` count, the wide-layout scroll check and the focus hand-off on
+empty all use it, so width sharing and the outline rail treat a hidden
+slot like an empty one. `hideSlot` ends expand mode first, refuses the
+last slot showing (toast) and moves focus to a slot still showing. The
+flag clears on Reveal All Slots, on a push into the slot
+(`notifySlotPopulated`), on Arrange Windows (which reveals everything
+first) and when the slot empties; it is not persisted in the workspace
+snapshot. Title-bar Hide button behind `showHideSlotButton` (Workspace,
+off; `minus` icon). Merge fixup: `focusSlot` now clears `paneHidden`
+ahead of its focus-follows-visibility guard, because every surface-
+before-prompt path goes through it (closeRecord / closeAllExcept on a
+dirty doc, the quit prompt, surfaceDuplicateIfOpen, show-in-context) —
+without that, a dirty doc in a hidden slot drew a save prompt for a doc
+you couldn't see, with Save routed to the doc you could.
+`focusSlotByIndex`'s own reveal is folded into it. Second fixup
+(field bug, first three-pane pass): `handleSlotEmptied` reveals every
+hidden slot when the last shown slot empties while hidden slots still
+hold docs — hideSlot guards the last shown slot, but closing docs could
+empty all the shown ones, leaving a blank workspace with nothing
+focused. Cora's PR #81.
+
+### Added: open several files at once
+
+Setting `openMultipleFiles` (Workspace, off, desktop only). A new
+`host:open-files` IPC runs the dialog with `multiSelections`; each pick
+gets the same read grant and empty-on-disk flag as `host:open-file`, and
+an unreadable pick is dropped rather than failing the batch.
+`Host.openFiles?` is implemented by `ElectronHost` (falls back to
+`openFile` on an older preload); `BrowserHost` leaves it out, so the web
+build keeps the single picker. `runOpenFlow` offers multi-select only
+where every pick has somewhere to go (three-pane, or a host that can
+spawn windows). Three-pane: `routeOpenedFilesToSlot` runs the journal
+decode and cross-window guard per file, then `onFilesOpen` shows one
+slot picker for the batch and `loadBatchIntoSlot` loads in dialog order,
+skipping already-open files with a toast and reporting a failed load
+without stopping. A slot's Open button loads the batch into that slot
+with no picker; window mode routes each file through `routeOpenedFile`.
+Merge fixup: a `NativeDamagedError` in the batch is collected and, after
+the rest have loaded, gets the same `offerDamagedSalvage` a single
+damaged file does (now exported from index.ts) instead of a per-file
+toast. Cora's PR #77.
+
+### Added: status-bar mark drags the document's file out
+
+User request 2026-09-25, the cross-platform twin of the macOS title-bar
+proxy icon (PR #82): Windows has no title-bar equivalent, and the
+ribbon's filename chip is hidden by default, so the handle is a
+CardMirror mark after the zoom controls (`#file-drag-mark`,
+file-drag-mark.ts). The folder mark from logo.png, wordmark cropped and
+background flood-filled to transparent, ships as a 48px data URL that
+serves as both the status-bar glyph and the drag icon (Windows refuses
+a drag without one). `installFileDragMark` wires dragstart →
+`ElectronHost.dragFileOut(path, icon)` → preload `send` →
+`host:drag-file-out` → `webContents.startDrag` (which must run in
+response to the renderer's own dragstart, hence `on`/`send` rather than
+`invoke`; main checks the path is absolute and exists). Click →
+`showItemInFolder`. `updateWindowTitle` — the one path every
+doc-identity change already takes — syncs it with the focused doc's
+handle: hidden without a desktop host (web) or on a shell whose preload
+lacks the surface; dimmed and inert (`data-inert`, 0.35 opacity,
+default cursor) when there is no file on disk (untitled, recovered
+draft, home). Tests: file-drag-mark.test.ts.
+
+### Added: title-bar proxy icon (macOS)
+
+Word lets you drag an open document out of its title bar into another
+app, such as a Slack message. CardMirror now does the same on macOS
+through AppKit's represented-file proxy icon
+(`BrowserWindow.setRepresentedFilename`). With it, dragging the icon
+(revealed on title hover since Big Sur) supplies the file URL to the
+drop target, and Cmd-click on the title opens the path menu.
+
+The renderer pushes the focused doc's on-disk path over the new
+`host:set-represented-file` IPC from `updateWindowTitle`, which every
+doc-identity change already goes through (open, Save / Save As, close to
+home, new doc, pane focus, multi-pane mount / detach). `null` (untitled,
+recovered draft, home screen) clears the icon. Pushes are deduped on the
+renderer side because the title path is hot. In the multi-doc workspace
+the title lists every slot, but the icon names the focused doc. Main
+ignores the call off macOS; Electron has no Windows or Linux equivalent.
+The preload method is optional in `ElectronAPI`, so a newer renderer
+against an older shell skips it.
+
+### Added: invisible provenance in .docx exports
+
+User request 2026-09-25 (after asking whether a Word file could say it
+came from CardMirror without any risk to Word or later CardMirror
+users). Exports already carried the `cmirDocId` custom property (since
+0.1.0-alpha.5, Learn's identity key, verified to survive a Word
+round-trip); it says "CardMirror touched this" but not which version
+or whether CardMirror was the last writer. `ExportOptions.generator`
+({ application, version }, supplied by the editor — core stays free of
+the app version and the byte-stable round-trip tests are unaffected)
+now drives `Docx.writeGenerator`: `docProps/app.xml` gets
+`<Application>CardMirror</Application>` and `<AppVersion>` — the
+standard generator fields, shown nowhere in Word's UI and overwritten
+by Word on its own save, so they mean "last written by" — merged into
+an existing app.xml (a Word-authored file re-saved here keeps its Pages
+/ Company / …), with the content-type override and package
+relationship added on first write; plus a `cmirGenerator` custom
+property ("CardMirror 1.13.0") beside `cmirDocId`, which Word preserves.
+`AppVersion` is encoded `NN.NNNN` (`wordAppVersion`: 1.13.0 → 01.1300)
+because Word validates that shape and a free-form string there can
+make it report the file damaged. `writeDocId` / `readDocId` are now
+thin wrappers over generic `writeCustomProperty` / `readCustomProperty`.
+Nothing touches `document.xml`. Tests: round-trip/generator.test.ts.
+
+### Changed: one popup anatomy for the dropzone, Send and Receive pills
+
+User request 2026-09-25. Before: the dropzone morphed in place (its root
+grew into a panel, capped at the editor width by an inline max-width,
+with Clear in the bar — so its rows were squeezed between a fixed-width
+Preview button and the count), the Receive list popped up above the
+pill at a fixed 260–380px (off the window's edge when narrow), and only
+the Send bar showed a blue border on hover / open.
+
+Now every expansion is a `.pmd-pill-popup` (style.css, "Pill popups"):
+absolutely positioned at `left: 0; bottom: 100%` of the TRAY — the pills
+are `position: static` inside `.pmd-pill-tray`, so the tray is every
+popup's containing block and each one starts at the leftmost visible
+pill, whichever pill opened it. `min-width: 100%` spans the pill row;
+`width: min(420px, --pmd-pill-popup-max)` where `positionDropzone`
+(index.ts) now sets that variable on the tray from the editor's rect
+(replacing the dropzone-only inline max-width), so a narrow window
+narrows the popup. The popup floats `--pmd-pill-popup-gap` (8px) above
+the row with a neutral border; the open pill keeps its own shape with
+the accent border, and that alone says which pill is open. (Two earlier
+cuts merged the bar into the popup as a tab, then joined them with a
+translucent bridge; the user wanted the pill distinct and the outline
+alone.) Hover: accent border on all three bars; the Send bar's drag-hot
+ring outranks the open rule (`.pmd-pill-bar.pmd-send-bar-hot`).
+
+Dropzone: the root is now a plain `.pmd-pill`; the list carries
+`pmd-pill-popup`; Clear moved into a `.pmd-dropzone-actions` footer
+rendered only with items; the drag surface's hit test measures the bar
+and, while open, the list separately (an absolute popup no longer sits
+inside the root's rect). Send: the recent-senders flyout anchors on its
+`offsetParent` (the tray, or the pill in the home dock) instead of the
+root. Receive: in the home dock the pill stays `position: relative`, so
+its popup hangs off the pill as before. `pill-scroll-clearance` measures
+the tray, whose height is now just the bar row — an open popup never
+inflates the typing clearance. Icons (user request, same day): the
+bars carried hand-drawn inline SVGs — the dropzone an up-arrow tray and
+Receive a down-arrow tray drawn to different geometry, Send a paper
+plane. They now use the icon set through `setIcon`: `archive` (lidded
+storage box) for the dropzone, `upload` (out-tray) for Send and
+`download` (in-tray) for Receive, the set's matched pair; `.pmd-icon`
+sized to 16px inside the bars. Footer parity: the shelf's Clear is now a
+`.pmd-send-action`-style button (trash icon + label, the same dashed
+full-width footprint as Add contact / Join session — the selector lists
+gained `.pmd-dropzone-actions` / `.pmd-dropzone-clear`), and the
+Receive footer gains its own Clear (`inboxStore.clear()`, no prompt —
+a resend is always possible) beside Join session, each button hidden on
+its own condition and the row hidden only when both are. Fixed on the
+way: `.pmd-dropzone-count { display: inline-block }` beat the UA
+`[hidden]` rule, so the empty shelf showed "0". Both counts are now one
+`.pmd-pill-badge` (Receive's metrics: 0.72rem, 0.45em side padding,
+1.1em min-width, grey base, no `display` of its own so `hidden` falls
+through to the UA rule); the dropzone gave up its blue tint (near
+invisible in dark mode anyway) for the same grey, and Receive's unread
+state recolors on top as before. The unused `.pmd-pill-count` rule is
+gone. Tests: pill-popup-anatomy.test.ts.
+
+### Changed: no browser focus ring
+
+User call 2026-09-25: Chromium's `outline: auto` on keyboard focus
+follows the macOS accent color and showed up on pill bars, nav rows and
+chips after any keyboard activation, carrying no information. A base
+rule `:focus, :focus-visible { outline: none }` (style.css, next to the
+`button` reset) suppresses it everywhere. The app's own focus outlines
+— the "input focus ring" scaffolding on text fields, `.pmd-confirm-btn`,
+`.pmd-home-action`, `.pmd-list-pick-row`, the ribbon color controls and
+font-size input, transclusion glyphs — are more specific and unchanged.
+Pinned in pill-popup-anatomy.test.ts.
+
+## 1.12.0 — 2026-09-21
+
+### Added: URLs → links (Link URLs, autolink, Mod+click)
+
+Prompted by a community plugin (UnderAK/cardmirror-autolinks, 2026-09-20)
+that autolinked by editing the contenteditable DOM with `execCommand`
+and letting ProseMirror reconcile — safe, but the wrong layer: it
+rescanned every text node on every keystroke, only ever found the
+first editor on the page, and clobbered the selection. The plugin API
+exposes no transactions, so it could not be done right as a plugin;
+the feature moved into core (`autolink.ts`).
+
+The detection rule (`findUrls`): an `http://` / `https://` address or
+a `www.` address (href gets `https://`), running to the next whitespace,
+angle bracket or quote, straight or curly; the host must contain a dot,
+a port, or be localhost; trailing `. , ; : ! ?` stay outside, and so
+does a closing bracket with no opening partner inside the address
+(`(see https://x.org/a)` links the address alone; a Wikipedia-style
+`…/Foo_(bar)` keeps its parenthesis). Text already carrying the link
+mark is never re-linked.
+
+`linkUrls()` (ribbon command `linkUrls`, Doc menu beside Remove
+Hyperlinks, unbound) uses the classic scope — the selection, else the
+whole document — and links every unlinked address in it in one
+transaction; a partially selected address is linked whole. The
+`autoLinkUrls` setting (Typing, OFF by default per the user) drives
+`autolinkPlugin`: on a typed space the address before the caret is
+linked in the same transaction as the space (one Undo takes both
+back); on Enter the link is its own step and Enter proceeds. The plugin
+sits after the autocorrect rules so a claimed space wins. Pastes are not
+touched. `linkModClickPlugin` opens a link on Cmd-click (Mac) / Ctrl-click
+(elsewhere) through the same opener the link context menu uses (now
+exported); a plain click does nothing, as before. Tests: autolink.test.ts.
+
+Dev-build find, same day: Enter never autolinked live, because the
+plugin sat after the editor's Enter keymap, which claims the key, so
+its `handleKeyDown` never ran (the unit test had driven the hook
+directly). The Enter hook is now its own plugin (`autolinkEnterPlugin`)
+registered right after the Repeat recorder, ahead of every Enter
+keymap; the space hook stays after the autocorrect rules. A real-view
+test with a claiming keymap and a source-order guard pin the placement.
+Its link transaction carries the recorder's new `REPEAT_IGNORE_META`
+(look through an edit that accompanies a key), so Repeat still records
+the Enter.
+
+### Added: Reset to Default Colors + Default colors settings
+
+User request 2026-09-21. The color panel already persists each picker's
+active color in settings (`lastHighlightColor`, a Word highlight name or
+null for the "none" pen; `lastShadingColor`, a bare hex or null) and
+redraws its indicator bars on any settings change, so the command is
+settings-only: `resetDefaultColors` (ribbon command in the Color
+pickers & menus group, unbound, viewless so it works with no document
+open) writes the two new settings into the two active-color settings
+and toasts. `defaultHighlightColor` (Word name, `yellow`) and
+`defaultShadingColor` (hex, `C0C0C0` — the shading picker's own default
+light gray, not Verbatim's D2D2D2 protected grey) live in a new
+Editing-tab section, Default colors, placed between Standardize
+exceptions and Acronym marking as asked. Their editors are the
+standardize-exception editors generalized to take a key
+(`buildHighlightNameEditor` / `buildShadingHexEditor`); sanitizers
+mirror the exception ones. Tests: default-colors.test.ts.
+
+### Changed: "Distinguish background color from highlighting" on by default
+
+User request 2026-09-21. DEFAULTS flipped to `true`, and — because
+`persist()` snapshots every key, so a defaults change alone reaches only
+fresh installs — `migrateDistinguishShadingDefault` flips a stored
+`false` to `true` exactly once per install (marker
+`cm-distinguish-shading-migrated` outside the blob), on every edition
+since the cue is a stylesheet class. Same shape and caveat as the
+update-check migration: a deliberate "off" is flipped once too, and the
+re-toggle then sticks. No notice — it is display-only.
+
+### Added: Read mode: show undertags
+
+User request 2026-09-21, "implemented the same way in the same place"
+as keep-entire-cite. Setting `readModeShowUndertags` (General → Editor
+behavior, right under keep-entire-cite, off by default). Two halves,
+because read mode hides undertags at two levels: the stylesheet's
+per-container allowlists (`.pmd-card > *`, `.pmd-analytic-unit > *`,
+`.ProseMirror > *` are `display: none` with the audible children
+re-shown) drop the BLOCK, and the plugin's per-run decorations would
+hide its unhighlighted text even if the block showed. So: the host
+class `pmd-rm-show-undertags` (stamped beside `pmd-rm-para-integrity`
+in `applyReadMode`, `applyReadModeToTarget` — new parameter — the
+multi-pane shell's per-pane re-stamp, and the card preview) brings the
+undertag blocks back in all three containers, and `keepsWholeParagraph`
+returns the setting for `undertag` paragraphs so every run is kept.
+Both shells add the setting to the diff that rebuilds the decoration
+set on a flip. Convert Cards to Read Mode follows automatically: it
+already visits undertag paragraphs through `isReadModeKeptText`.
+
+Counting: untouched by construction. `readAloudBucket` (word-count.ts)
+is mark-based — in an undertag only highlighted unshaded text counts,
+at body speed — and never consults either read-mode setting, so the
+revealed text adds nothing to the status-bar count, the selection count
+or the live read time. read-mode-show-undertags.test.ts pins both the
+display and that the count is unchanged with the setting on. (Noted in
+passing, not changed: highlighted undertag text has always counted even
+though read mode hid the block until now.)
+
+### Added: a Settings tile on the home screen
+
+The home screen reached Settings only through the command bar. A
+Settings labeled group (`HomeScreenCallbacks.openSettings`, wired to
+the lazy settings-UI loader) now fills the third column of the Learn
+row — Learn spans two — with its own heading like the other utility
+groups, and its runner is appended last to the number-key list, so it
+is 9 in the normal layout and reflows with the gated tiles as they do.
+Omitted callback → no tile. Tests in home-screen-shortcuts.test.ts.
+
+### Fixed: classic icons — the nav pane's expanded arrow matched nothing
+
+The classic icon set maps chevron-down to the small U+25BE (right for
+the dropdown buttons) and chevron-right to the large U+25B6, so the nav
+pane's twisty changed size between collapsed and expanded. A nav-pane-
+scoped stylesheet override (`.pmd-nav-chevron .pmd-icon-chevron-down`)
+uses U+25BC, the large down-pointing mate — the icon generator and
+every other arrow are untouched. The content escape is ASCII-only, as
+the icon-coverage guard requires.
+
+### Changed: context menus open on a right-click only
+
+Field request 2026-09-21: Ctrl+click on macOS opened the editor's text
+menu, the nav pane's row menu and the palette's row actions, because
+the browser synthesizes `contextmenu` for it. `context-menu-gate.ts`'s
+`isRightClickContextMenu` accepts `button === 2` and a keyboard-invoked
+menu (`button === 0`, no Ctrl — not a click, kept for accessibility) and
+refuses anything with Ctrl held; every `contextmenu` listener asks it
+first (text / link / image / misspelling plugins, nav rows, the four
+palette row actions, the formatting panel's select-all buttons) and,
+when refused, cancels the browser's own menu and opens nothing. A
+right-click with Ctrl held is refused too — a small cost that keeps the
+rule sound even if a browser reports Ctrl+click as the right button.
+Tests: context-menu-gate.test.ts.
+
+## 1.11.0 — 2026-09-19
+
+### Added: folder browsing in the Search Everything palette
+
+The palette's file search finds a document by name; when you know
+where a file lives but not what it is called, that is the wrong tool.
+PR #56 (chips, @cheepsahoy) added a folder browser over the same index,
+reworked here into the palette's prefix model. `/ ` is the prefix: it
+starts at the configured file-search roots, Enter/Tab steps into a
+folder, Esc steps up (and closes from the roots), and text after the
+prefix searches the folder you are in. `/c ` is the same browser
+started in the launching document's own folder. Three rules keep the
+bar and the location in step: only a CHANGE of prefix relocates (typing
+after `/c ` landed you somewhere, then navigating away, never snaps
+back; deleting the `c` returns to the roots), a keystroke in the query
+only filters, and stepping into or out of a folder clears the query. A
+bare `/` or `/c` with no space yet shows a hint instead of running the
+everything search, which would otherwise match every file path.
+
+Nothing new reaches the filesystem. The index service derives the
+listing from its in-memory entries (`file-browse.ts`, a pure helper
+shared with the palette test fake so the two cannot drift): a folder
+exists only while an indexed, non-excluded file sits beneath it,
+relative directories are rejected on any `..` or absolute segment, and
+the root must be one of the configured roots. With a query, every file
+beneath the folder is ranked by the shared file matcher (folder-path
+hits included, as in `f` search) and carries the sub-path it sits in;
+subfolders appear only when their name matches. Pins float first in
+both views. `/c` resolves the deepest configured root containing the
+document and reports "outside the roots" or "excluded" otherwise; the
+current-document path comes from the per-view lookup, so three-pane
+mode browses from the focused pane's document.
+
+### Added: Undo and Redo are rebindable commands
+
+Undo and Redo were the one pair of editing keys missing from
+Settings → Keyboard shortcuts. They were never in the command registry:
+the right command is decided per document at run time — a live
+collaboration session's own undo manager (which reverts only this
+peer's edits, something prosemirror-history cannot guarantee once
+remote transactions interleave) versus history with read mode's
+marker-only limits — so each editor got a fixed ProseMirror keymap
+built for its case, outside the rebindable ribbon keymap.
+
+Now `undo` and `redo` are ribbon commands (Editing utilities group;
+defaults `Mod-z` and `Mod-y` + `Mod-Shift-z`; command-bar aliases
+ctrl-z / cmd-y / etc.). The per-document routing moved into two
+optional `RibbonContext` hooks, `undoCommand` / `redoCommand`, which
+the editor host resolves at PRESS time from the focused document's
+session (`activeDocIdentity`), so a session document and a plain one
+in three-pane mode each get their own stack under the same key. The
+fixed keymaps are gone; only the `history()` plugin stays conditional
+on whether a session owns undo. A bare context (tests, previews) falls
+back to plain history undo/redo. Repeat already excludes `undo` and
+`redo` from what it records, so no repeat loop is possible.
+
+One behaviour change: with the Repeat setting on, the repeat fallback
+belongs to the Redo COMMAND, so every key bound to it (Mod-Shift-Z by
+default) repeats when nothing is left to redo; before, only Mod-Y did
+and Mod-Shift-Z stayed plain Redo. The setting (`repeatWithModY`,
+Settings → General → Editor behavior) is relabelled "Redo repeats the
+last action" and its description and manual entry say so; the key name
+stays in the setting's id and search aliases.
+The other editor keys still fixed outside the registry are the
+navigation and structure conventions — word/paragraph jumps with
+Ctrl/Alt-Arrow, PageUp/Down, Tab/Shift-Tab indent, and the Enter,
+Backspace and Delete rules inside tags — which no editor lets you
+rebind.
+
+### Added: Copy All Cards With Matching Cite
+
+Field request 2026-09-19: gather every card with the same source into a
+speech at once. `copy-matching-cite.ts` derives a query from the
+selection — a cursor in a cite paragraph, or a selection covering a
+whole cite (a whole card selected), asks for cards whose cite EQUALS
+it; a selection of part of a cite asks for cards whose cite CONTAINS
+that text; a selection that runs into other content is clipped to the
+first cite paragraph it reaches; touching no cite yields null and the
+command no-ops with a hint toast. Comparison uses Find's
+`normalizeForMatch` (curly quotes, dashes, ellipses folded) plus
+whitespace collapse and case folding, so a re-pasted cite with one
+smart quote still matches. `cardsWithMatchingCite` walks the document
+in order, skipping live-view mirrors (the source card matches) and
+descending into linked copies, and returns each card or analytic unit
+with a cite paragraph that matches, with `numRole` / `numRestart`
+cleared so the paste carries no numbers. The clipboard write goes
+through a new `serializeNodesForClipboard` in clipboard-slice.ts — the
+same serializer (comment payloads, frozen styles) and live-view
+materialization as a range copy, for nodes that are not a document
+range. Registered as `copyCardsWithMatchingCite` beside Copy Current
+Heading, unbound, with command-bar aliases. Tests:
+copy-matching-cite.test.ts.
+
+### Added: stopwatch — Start at 0:00 counts up
+
+Field request 2026-09-19. `startTimer` no-op'd when the active clock's
+base was zero ("nothing to count down"), so a reset speech clock was
+dead until a preset was loaded. Now, in speech mode, Start with the
+base at 0 — a reset clock, a typed 0:00, or a ran-out countdown after
+its pause — enters STOPWATCH state (`TimerState.stopwatch`, with
+`speechStopwatchBaseMs` as the elapsed snapshot, the count-up twin of
+`speechBaseRemainingMs`), and `getVisibleRemainingMs` returns elapsed
+= base + (now − runningSince). Pause snapshots elapsed; Start resumes
+it; a preset, a typed time (even 0:00, which arms a fresh count) and
+Reset clear it. Invariant: stopwatch ⇒ speech base is 0. Prep clocks
+never count up — a prep balance at zero is spent — and switching to a
+prep clock pauses the stopwatch as it pauses any clock, so coming back
+resumes it. State is sanitized and broadcast like every other field,
+so the pop-out and other windows agree.
+
+Everything that assumed a countdown keys on `isStopwatch(s)`:
+`markTimerExpired` returns early (a count-up never runs out, and the
+render tick reads 0:00 on the first frame), the flash window is
+skipped, and `timer-audio`'s `reschedule` returns before computing a
+plan (the schedule would have read the elapsed value as time remaining
+and beeped through every alert point on a resume). The display rounds
+DOWN while counting up (`formatMs(ms, up)`) — 0:01 once a full second
+has elapsed — and carries `pmd-timer-up`, which the CSS turns into a
+small ▲ before the time so 0:07 elapsed cannot be read as 0:07
+remaining. Overtime after an expiry keeps the ran-out red: `expiredMode`
+is not cleared by starting the stopwatch, only by the same re-arms as
+before. Tests: timer-state.test.ts, the stopwatch describe.
+
+### Added: copied HTML carries the copier's appearance as inline styles
+
+Field report 2026-09-19: copying from CardMirror and pasting into an
+email body arrived as plain text. The clipboard `text/html` is the
+schema's own DOM — `pmd-*` classes and `data-*` attributes styled by the
+app's stylesheet — so any app without that stylesheet had only bold,
+italic and heading tags to work with.
+
+`clipboard-styles.ts` adds a pass over the serialized DOM that writes
+the look those classes have on this machine as inline styles: display
+sizes per style, analytic / undertag colors, the typography flags (hat
+double underline, cite underline, emphasis and pocket boxes with their
+thickness, underline thickness), the body font, the 16 highlight fills
+with their black / white band text, shading band text, and the pilcrow
+size. Always the light palette. It is applied by wrapping the one
+clipboard serializer (`withFrozenStyles`, in comment-clipboard's
+`buildClipboardSerializer`), which every producer of clipboard HTML
+goes through — native copy / cut / drag, the outline pane, Copy
+Current Heading, the card preview, cut in place, the discontinuous
+copy — plus Create Reference's own serializer. `text/plain` and
+`data-pm-slice` are untouched.
+
+The invariant, and why the pass is shaped as it is: a paste back into
+CardMirror, this version or an earlier one, must produce the same
+document as before. The schema's parseDOM (byte-identical since 1.6.0)
+reads a few inline properties into marks and attrs — `font-weight`,
+`font-style`, a `line-through` text-decoration, `vertical-align`,
+`padding-left`, and `text-align` on paragraphs — so the pass never
+writes those and never overwrites a property an element already
+carries (an indent, a run size, a color). A cite inside a sized run
+takes the run size, as the CSS does. The dialect router still sees
+CardMirror HTML (the `pmd-*` check precedes the Word / haku
+fingerprints). The cost is that style-borne bold (tags, cites,
+analytics, headings) cannot be conveyed except through the receiving
+app's own h1–h4 defaults, because every CardMirror version would read
+`font-weight` as a Bold mark. clipboard-styles.test.ts round-trips a
+fragment touching every node and mark through the schema parser and
+asserts the styled and unstyled HTML parse identically, scans the
+output for the forbidden properties, checks the dialect routing, and
+pins the settings-to-style mapping.
+
+### Changed: lossy exports freeze card numbers into heading text
+
+Numbering is display-only: the document stores a skeleton (`numRole` /
+`numRestart` on cards and analytic units, `numRestart` on blocks) and
+the numbers are computed from position at render, in the nav pane and
+at docx export (as native Word numbering). The Send Doc and
+Marked Doc presets strip analytics or unmarked cards before export, so
+the survivors renumbered: a speech prepped as 1, 3, 5 saved as 1, 2, 3,
+and any card deleted from the copy during the round shifted the rest
+again. Field request 2026-09-19.
+
+Now `serializeForSave` bakes the numbers before the strips when the
+export drops numbered content (`exportFreezesNumbering`: analytics
+stripped outside read mode, or marked cards only — the Send and Marked
+presets and any custom save that unticks analytics; a Read Doc keeps
+every heading, so nothing renumbers and it keeps the live skeleton, as
+a full save does). `bakeCardNumbers` (numbering-bake.ts) runs `computeNumbering`
+on the FULL document, inserts each glyph as literal text at the head of
+its heading — the user's display separators via the plugin's
+`glyphText`, e.g. "3. " / "b) ", no marks, so it takes the heading's
+own style as a Word number takes the paragraph's — and clears the
+unit's role, so neither the docx exporter (no `numPr`, no
+`numbering.xml`) nor a later CardMirror session numbers it a second
+time. Descending positions, so inserts never shift a position still to
+be visited; live-view and linked-copy children are real nodes and are
+baked at their host positions like everything else. The working
+document is untouched: the transform runs on the export copy, as the
+other export transforms do. Tests: numbering-bake.test.ts, including
+the 1, 3 → 1, 2 scenario and the read-mode strip.
+
+Follow-up the same day: a `remove` alternative (`removeCardNumbers`:
+roles cleared, nothing written) behind two Files settings —
+`sendDocNumbering` / `markedDocNumbering`, each `freeze` (default) or
+`remove`, rendered as a radio pair (`numberingExport` kind) directly
+under the type's format setting — read by the silent Save Send / Marked
+commands and by the Save As dialog's presets (the Read Doc preset passes
+`keep`: read mode drops no heading, so nothing renumbers). The dialog's Custom save
+offers "Freeze card numbers as text" and "Remove card numbers" as
+checkboxes that untick each other; neither means `keep`, the live
+skeleton (so an As-Is-like custom copy is exact). `serializeForSave`
+takes an explicit `numbering` mode (`applyNumberingExport`); a caller
+that passes none gets the earlier rule, so autosave and the plain save
+are untouched. A custom save with freeze or remove ticked is a derived
+export (the working document keeps its identity), like the other lossy
+options. Tests: numbering-bake.test.ts (remove + dispatcher),
+numbering-export-setting.test.ts, save-as-numbering.test.ts.
+
+### Fixed: Repeat skipped Enter, Tab, macro text and autocorrect
+
+Field observation (2026-09-18): with "Redo repeats the last action" on,
+pressing Enter to make a new heading and then Repeat did nothing. The
+recorder (`repeat-last-action.ts`) knew four actions — a typed burst
+through the text-input hook, a Backspace or Delete keydown, a paste,
+and a command run through the command runner — and treated every other
+document change as "don't guess": not recorded, and the previous record
+cleared. Enter, Tab and Shift-Tab are fixed app keymaps, and a keyboard
+macro inserts its text with its own transaction, so all four fell into
+that bucket. A fifth gap was quieter: a typed burst was recorded as the
+raw keystrokes and replayed with a direct insert, which bypasses the
+text-input hooks where the autocorrect engine lives, so Repeat after an
+autocorrected burst typed the uncorrected keystrokes back (a straight
+quote for a curled one, a lowercase tag).
+
+Now the key hook announces Enter, Tab and Shift-Tab (without Ctrl, Alt
+or Mod) alongside Backspace and Delete, and Repeat replays any of them
+as one more press through the app's own handlers, so the enter-style
+settings, tag-boundary rules and table cells behave as on a real press.
+A macro's transaction carries its text in a meta the recorder counts as
+typing, extending a burst it follows. Typing replays through
+`typeThroughInputRules`, moved out of voice landing into the shared
+`type-through-hooks.ts` and chunked as the keyboard delivers it, so
+every autocorrect rule fires on the replay as it did originally. Two
+hardenings came with it: an announcement is consumed by the first
+transaction after the hook (a key that changed nothing, such as Delete
+at the end of the document, no longer lingers to be recorded on a later
+caret move), and a command run clears the announcement of the keystroke
+that triggered it (a command bound to Tab or Enter records as the
+command, not the key). Cut, spellcheck picks, Find & Replace, drag/drop
+and remote edits still clear the record by design.
+
+### Fixed: Reading View clipped the last page's final column under the flip lane
+
+Field report (2026-09-14, with screenshots): on the last
+page of Reading View the words at the far right were cut off by the
+arrow lane. Root cause: flips are native scrolls of the clipped host,
+and the browser clamps `scrollLeft` to `scrollWidth - clientWidth`.
+When the final page holds fewer columns than a full page, the strip
+ends inside the viewport, the flip to the last page is clamped one
+column pitch short, the previous page's tail column appears on the
+left, and the document's last column lands flush with the host's
+right edge — under the opaque 48 px right gutter that hosts the flip
+button, which covered its last words. Both screenshots showed exactly
+that: a "left column" that was the prior page's tail and a right
+column ending at the window edge.
+
+Fix (`reader-view.ts`): a 1×1 absolutely positioned sentinel inside
+the host (`.pmd-reader-tail`) parks the scrollable extent at
+`(pages - 1) × stride + viewport` (`scrollExtentNeeded`, unit-tested)
+so every page, the last included, can be scrolled to its own boundary.
+The sentinel sits at 0 while the strip is measured so it never inflates
+the page count, and is placed before the relayout's own `goTo`. No
+transform, no layer: the strip still flips by native scroll.
+
+### Fixed: the last of several selected headings carries its section
+
+`normalizeSelectionForSend` rounded the selection end to the nearest
+top-level boundary. Headings are flat siblings of their cards, not
+containers, so rounding to a heading's boundary never picked up its
+section: a drag ending in the last heading's second half sent that
+heading bare, and one ending in its first half dropped it entirely. The
+bare-cursor path (`enclosingStructureRange`) already expanded a heading
+to its section through `sectionEndFromHeading`; the selection path now
+does the same. Three rules: a heading with any of its text selected is
+included (a caret parked at its very start, as after shift-down onto the
+next line, is not); a heading that ends the range extends to the end of
+its section, up to the next heading at the same or a higher level; and
+the collapsed-selection fallback expands a heading likewise. Every
+send-to command shares the normalizer through `takeSendSlice`, which
+also reflects the widened range back as the visible selection. Deleting
+a heading is unaffected: Delete Current Heading resolves its range from
+the bare cursor, never from this normalizer. The start side keeps its
+half-of-the-heading rule, so the two ends are deliberately asymmetric.
+PR #51 by Cora (@coralynnkc).
+
+## 1.10.0 — 2026-09-10
+
+### Added: Last workspace (reopen the documents you had open)
+
+Recents reopened one file at a time; the only machinery that ever
+reopened a SET of documents was the internal mode-switch reload. This
+generalizes that idea into a user-facing feature, without touching the
+mode-switch path.
+
+`workspace-store.ts` keeps two localStorage records. The LIVE map is
+windowId → the docs that window currently has open: every window
+rewrites its own entry whenever its open set changes (single-doc from
+`updateWindowTitle` / `setCurrentDocHandle`, which every doc-identity
+change funnels through — memoized on a path|name|format key so the
+hot dirty-marker refresh doesn't hammer storage; three-pane from
+`refreshLayout`, where every open / close / send-to-slot already
+lands, plus `setFocusedFile` for Save As). A window that closes on its own drops
+its entry — `installWindowCloseForget` asks main's `quitInitiated` flag
+synchronously from `pagehide`, the one place nothing can be awaited —
+so the offer is what was open at the QUIT; a quit, or a killed app,
+leaves entries exactly as they were, which is the point. The roll-over
+is skipped on a mode-switch reload, which is not a session boundary.
+The first window of an app session folds LIVE into the LAST snapshot
+at boot (`rolloverLastWorkspace`) and empties it, so LAST is always
+"the previous session", and the roll-over runs BEFORE this window
+mounts anything (then re-reports) so a doc mounted first isn't swept
+back out. A fold that finds nothing open CLEARS the snapshot —
+closing every document before quitting is taken at face value — with
+one exception: a snapshot written by the explicit Save Workspace
+command is `pinned` and survives an empty quit, which is the whole
+reason to reach for that command. Pinning protects against erasure,
+it doesn't freeze the row: a session that ends WITH documents open
+replaces the snapshot either way. Windows merge oldest-first,
+de-duplicated by path and capped at 24; live entries older than 30
+days are dropped on read, bounding the map against windows that
+vanished on a machine whose next launch never came.
+
+Restoring is mode-aware. Three-pane hands the whole set to the shell,
+which reads each file by path and loads it into the slot it was saved
+from (a snapshot taken in single-doc mode has no slots, so those fill
+slot1 → slot2 → slot3 in turn). Single-doc mounts the first document
+in place when this window still holds the pristine starter and spawns
+a window for each of the rest — the one-doc-per-window convention every
+other desktop flow follows. Both paths run the existing duplicate-open
+guards (`findOpenRecordByHandle` / `openPathCheck`), so a document
+already open here or in another window is skipped rather than opened
+twice, and both substitute blank-document bytes for a genuinely-empty
+file the way the Open dialog's `resolveOpenedFile` does. Files that
+moved or were deleted are counted and reported in one toast.
+
+The home-screen section lists the whole set as a checklist rather than
+a single all-or-nothing row: reopening 15 documents (15 windows, in
+single-doc mode) is rarely what the user wants, and seeing what's in
+the set is half the value. Ticks are tracked as an EXCLUSION set keyed
+to the snapshot's `savedAt`, so a snapshot that gains documents
+defaults them to ticked and a genuinely new snapshot resets the
+selection; All / None flip every row at once, and the summary label
+plus the Reopen button's disabled state are re-derived in place rather
+than by re-rendering (which would rebuild the list under the user's
+cursor). The button hands the callback a snapshot carrying only the
+ticked documents, so the renderer opens exactly what it's given. The
+list scrolls past ~18rem, like the sessions list, so a 24-document
+workspace can't push the utilities off screen.
+
+Ticks are durable, not a per-click filter: the untick list (`excluded`)
+lives on the snapshot in the store, carried across roll-overs for paths
+still in the set and pruned of everything else — so a document that
+leaves the set and returns months later comes back ticked rather than
+silently suppressed. One wrinkle worth recording: ticking a box
+deliberately does NOT re-render the list (that would rebuild it under
+the user's cursor), so the captured snapshot's `excluded` is stale by
+the time Reopen is clicked; the button sends what's on screen rather
+than what it was rendered from. A unit test covers exactly that (it
+caught the bug).
+
+Nothing reopens at launch. An at-launch restore was built first, behind
+an opt-in setting, and then removed after field use: with it on you
+never land on the home screen, so the checklist that decides WHAT comes
+back is somewhere you have to go hunting for — and a status-bar notice
+pointing at it was a workaround for a design that shouldn't need one.
+The roll-over now only MINTS the snapshot; the home screen is the single
+place that decides what reopens, which is also what a blank launch has
+always shown. `reopenWorkspaceOnLaunch` is gone with it.
+
+The feature is gated on the Electron host throughout: the web edition can't
+serialize a `FileSystemFileHandle`, exactly as in `recents-store.ts`,
+so docs with no string path are never recorded and the Home screen
+section is omitted rather than shown dead.
+
+### Changed: voice control v2 — mouse targets, voice acts
+
+v1 assumed no manual input, which forced an open-ended spoken targeting
+layer (decode a quoted phrase under a dynamic grammar of near-cursor
+words, align it against the document, disambiguate with badges) on a
+2022 Kaldi recognizer; that layer was where the frustration lived, and
+the engine made it worse. v2 assumes a pointing device: the mouse
+supplies the span, voice supplies the verb.
+
+**Engine.** Vosk is gone (models, libvosk binaries, koffi binding for
+voice, the downloaded Node runtime, the fetch script). Recognition is
+sherpa-onnx (N-API addon `sherpa-onnx-node`, per-platform packages
+asar-unpacked; `scripts/fetch-sherpa-cross.sh` materializes the non-host
+ones for the mac universal build) running Parakeet TDT 0.6B v2 int8 plus
+Silero VAD, downloaded once into `userData/voice-models` from the
+sherpa-onnx GitHub releases (`voice/ipc.ts`; legacy Vosk assets are
+removed on first run). The recognizer worker (`voice/worker.ts`, bundled
+by esbuild because it shares `src/editor/voice/vocabulary.ts`) runs
+under Electron-as-Node; the VAD wrapper asks for copied segments because
+Electron forbids N-API external buffers. Measured on Apple Silicon:
+~1 s model load, 30–45 ms per single word, ~120 ms per four seconds of
+speech.
+
+**Service (`voice/service.ts`).** Two channels over one 16 kHz PCM
+stream. Commands: Silero VAD (threshold 0.35) closes a segment after
+200 ms of silence; the segment is re-read from a ring buffer with 250 ms
+pre-roll and 120 ms post-roll (the detector opens late on soft onsets —
+"line" decoded as "fine" without it), padded with 300 ms of silence
+(+3/36 words in the spike), decoded in one shot, and matched with the
+whole-utterance rule (`matchCommand`: exact word, built-in homophone
+aliases such as site→cite and low→glow, per-user aliases, one character
+off for the six-letter-plus words only). Segments over 3 s are speech,
+not commands. While speech keeps the VAD open past 1.5 s, the trailing
+1.2 s is decoded every 400 ms so a command still lands in a noisy room,
+once per span. `voice sleep` / `voice wake` remain as phrases; auto-sleep
+as before. Dictation: `setDictation(true)` buffers PCM and stops feeding
+the VAD (structural suppression), `false` decodes the whole hold once
+and emits a `dictation` event; a tap under 300 ms lands nothing.
+
+**Renderer.** `dispatch.ts` maps the twelve words onto existing ribbon
+commands (applyUnderline / applyEmphasis / applyHighlight, shrink,
+condenseDefault, setTag, applyCite, a fresh card with a real tag id,
+delete-selection, the editor's own collab-aware undo). A mark word with
+no selection arms the sticky pen; `bare` clears marks or disarms.
+`landing.ts` types dictated text through the view's `handleTextInput`
+prop chunk by chunk (words whole, every other character alone) so the
+autocorrect engine and custom expansions fire as for typing; the pen is
+set as a stored mark before typing (underline via the ribbon's typing
+toggle, emphasis/highlight directly, highlight in the ribbon's color) so
+the utterance stays one adjacent history group — a mark step applied
+afterwards opens a second undo step. `cleanup.ts` runs the transcript
+through the existing AI provider (`callLlm`, user key, Haiku-class
+budget, 2.5 s timeout, falls back to the raw transcript; off in Lite,
+setting `voiceCleanupEnabled`). `hold-key.ts` is a capture-phase
+keydown/keyup pair on the configured chord (`voiceDictateKey`, default
+Mod-Shift-Space; auto-repeat swallowed; a modifier release or a window
+blur ends the hold). `calibrate.ts` prompts each word twice (optionally
+whispered), learns the recognizer's spellings as aliases
+(`learnAliases`, collisions reported not learned) into
+`voiceProfiles[deviceId]`, and pushes the profile to the live worker.
+Settings: `voiceDictationModel` removed; `voiceDictateKey`,
+`voiceCleanupEnabled`, `voiceModelEngine`, `voiceProfiles` added, with
+Accessibility rows for the model download, the hold key, cleanup and
+calibration. New ribbon command `calibrateVoice` (unbound, Voice group).
+Removed modules: align, paint-align, scopes, please-match, and the
+targeting verbs of dispatch; plugin state shrank to listening / mode /
+pen / log / ghost.
+
+**Tests.** vocabulary (matcher, aliases, phrases, learning), service
+(fake engine + scripted VAD: pre/post-roll, rejection, too-long,
+rolling fire with dedupe, sleep/wake, auto-sleep, held dictation and
+mutual exclusion), hold key, landing (chunking, input rules, pen,
+single undo step, spoken punctuation), dispatch, atomicity.
+
+## 1.9.0 — 2026-09-09
+
+### Added: Word-style Repeat on Mod-Y (setting, off by default)
+
+In Word, Ctrl+Y is Redo while there is something to redo and Repeat
+otherwise: the last action runs again at the current selection. A
+recorder plugin, placed ahead of every keymap and the paste plugin so
+its hooks see events first, remembers the last editing action per
+view: the last contiguous burst of typed text (a caret move ends the
+burst; the next keystroke starts a new one), Backspace or Delete
+(replayed as one more press of the same key, through the app's own
+tag-boundary and node-select handlers, which is Word's "Repeat Clear"
+rather than "delete the same text"), a paste (the same slice replaces
+the selection), or a ribbon command that changed the document,
+remembered by id so user key overrides and buttons are covered alike.
+Command runs are reported by the runner, which also wraps the
+keyboard-bound ribbon commands; the document is compared before and
+after, so a command that opened a dialog and changed nothing is not
+recorded. Any other document change (drag and drop, autocorrect's own
+fix-ups, remote edits) clears the record rather than being replayed
+wrong; undo and redo leave it alone, so after undoing and redoing
+everything Mod-Y repeats again, as in Word. Mod-Y falls through to
+Repeat only when redo is empty, checked against the plain history
+outside a session and the CRDT undo manager inside one; Mod-Shift-Z
+stays plain Redo; read mode claims the key and does nothing. Gated
+behind `repeatWithModY` (Settings → General → Editor behavior), off by
+default so Mod-Y behaves exactly as before. F4, Word's other Repeat
+key, converts blocks here and stays that way.
+
+### Added: Preview for shelf and received cards
+
+The only way to see what a Dropzone row or a Receive-pill row held was to
+insert it into a document. Each card row now carries a Preview button in
+the compact accent-outline style of the Receive pill's Join button
+(`previewRowButton`, shared by both pills; the click never starts the
+row's drag-out). `card-preview-modal.ts` rebuilds the stored slice through
+the validated parser, fits it into an empty document, and mounts the same
+read-only preview Recover Previous Version uses (`mountVersionPreview`: a
+real ProseMirror view under the document stylesheet with the real nav
+pane in read-only mode beside it) in a dialog sized to most of the
+window. Copy to clipboard puts the cards on the clipboard through the
+shared clipboard path (`serializeRangesForClipboard`, so the payload is
+exactly what a copy from a document produces), toasts the card count and
+closes; a busy clipboard toasts and keeps the preview open. Close, the ×,
+Esc and a click outside dismiss it. The dialog follows the modal
+conventions: overlay-stack token, `installModalKeys` (Escape handled;
+keys aimed at the preview's own surfaces run natively; nothing falls
+through to the document), `armDialogFocus` and focus restore on close.
+A payload that cannot be rebuilt toasts instead of opening.
+
+### Added: favorites in the in-document section picker
+
+Inserting a live view of a section you use often meant filtering the
+whole outline every time. `self-ref-picker.ts` rows now carry a star
+(☆/★, `aria-pressed`, a click never picks) and a Favorites block sits
+above the filter listing the starred sections in starring order, each
+with its own star to un-star and disabled (like its outline row) when
+the cursor sits inside it; a favorite whose heading is gone is simply
+not listed (kept in storage in case it comes back). Keyboard
+navigation moved from a row index to an element-based active slot so
+the arrows walk favorites first, then the visible outline; Left/Right
+still collapse and expand outline rows only; Enter picks the active
+slot. `self-ref-favorites.ts` holds the store: favorites are a UI
+preference, not document content, so they live outside the file —
+keyed by the document's path in localStorage (like the per-document
+autosave memory; capped at 300 documents, oldest-touched dropped) so
+starring never dirties the document or reaches collaborators — and in
+a per-view WeakMap for a document without a path (unsaved, or a web
+handle). Heading ids are the identity (stored in the file, stable
+through edits and moves). Tests cover the star round-trip from both
+places, persistence per path, the pathless fallback, missing and
+guarded favorites, and the arrow order.
+
+### Added: per-type format for the silent Send Doc / Marked Cards saves
+
+`runSaveSendDocFlow` and `runSaveMarkedCardsFlow` took their format from
+`defaultSaveFormat`, the Save As dialog's default for never-saved docs,
+so a user who keeps backfiles in .cmir but hands judges .docx had to go
+through the dialog every time. Two settings, `sendDocFormat` and
+`markedDocFormat` (`DocTypeFormat` = `docx` | `cmir` | `default`, default
+`docx` by user decision — what judges and opponents open — with `default`
+= follow `defaultSaveFormat` kept as an explicit choice; sanitized to
+`docx` on anything else), sit in the Send /
+Read / Marked docs section after each command's folder row, rendered by
+the new `docTypeFormat` kind (the default-format editor's radio chrome
+with a "Same as new documents" first choice). `effectiveDocTypeFormat`
+resolves `default` to `defaultSaveFormat`; both flows call it, so the
+filename extension, the serializer and the dialog-fallback filters all
+follow the per-type choice. The Save As dialog's presets are untouched
+by design (user decision).
+
+### Added: Save Read Doc (silent), for symmetry with Save Send Doc
+
+The Read Doc preset (read-mode export: what is read aloud, comments /
+analytics / undertags stripped) had no silent command. `saveReadDoc`
+joins the registry (label, aliases, ribbon Files group next to Save Send
+Doc, dispatcher, context) with an EMPTY default keybinding (user
+decision: symmetry, unbound), and `runSaveReadDocFlow` mirrors Save Send
+Doc through a shared `runSilentExportFlow(spec)` — the Send Doc flow's
+body, parameterized by the type's format / prefix / destination / folder
+settings and the preset's export options (taken verbatim from
+save-as-ui.ts) — so the two flows cannot drift. New settings
+`readDocDestination` (kind `readDocDestination`, the shared destination
+radio), `readDocFolder` and `readDocFormat`, sanitized like their Send
+Doc twins, sit after the Send Doc rows. The desktop `saveSendDoc` IPC is
+generic (folder-or-sibling target with a source-collision refusal) and
+serves both.
+
+### Added: "Underlines follow font color" (Appearance, off by default)
+
+In the editor an underline is painted by the element that declares it —
+the underline / emphasis / underlined-cite span (ordered outside
+`font_color` in the schema) or the hat / block heading itself — in that
+element's color, so colored words get a body-colored line; Word paints
+its colorless underlines (`<w:u>` with no color, as the exporter and the
+Heading 2 / 3 styles emit) in the run's color. `underlineFollowsFontColor`
+(boolean, default false, sanitized to `=== true`) mirrors to a root
+predicate class `pmd-underline-follows-color` from the settings
+subscriber and the initial apply, beside the typography flags. Under it,
+a `[data-color]` span (the font_color mark; the 000000 automatic run is
+excluded, it inherits) nested inside `.pmd-underline`, `.pmd-emphasis`,
+a direct `<u>`, an underlined `.pmd-cite`, `.pmd-block` or `.pmd-hat`
+re-declares the underline on itself with `currentColor` — the same
+inner-repaint technique the highlight / shading band rules use — so the
+line takes the run's displayed color (the dark-mode dark-band override
+changes that color, and currentColor follows). Hats get the double
+variant, single under `pmd-hat-underline-single`. Display-only: files
+and exports are untouched. A test pins the setting's placement and the
+stylesheet rules.
+
+### Changed: three-letter type chips on shelf and inbox rows
+
+`typeBadge` (dropzone-ui.ts, shared by the Receive pill) returned labels
+from three to eight letters (TAG … UNDERTAG), so the chips were ragged
+and the labels shifted every row's content. Every label is now three
+letters: the heading ones equal the search toolbar's file-object badges
+(POC / HAT / BLK / TAG), and the rest follow suit (CRD card, BDY card
+body, ANL analytic, CIT cite, UND undertag, TXT text, ITM other); the
+session-invite row's chip is SES (`SESSION_BADGE_LABEL`). Styling is
+unchanged. A test holds every label to three letters.
+
+### Fixed: live views escaped the clipboard as dangling references
+
+A live view (`self_ref`) holds no cards of its own: its children are
+derived from the source section on every render, and its DOM parses
+back as a live view. A plain copy runs the editor's `transformCopied`
+hook, which materializes each view against the source document and
+remembers the link-bearing original for a paste back into the same
+document. Several copy commands built their clipboard HTML themselves
+with the bare schema serializer and skipped that hook: the outline's
+Copy and Cut heading-and-contents, Copy Current Heading, the Cmd-click
+discontinuous copy, and cut-in-place's payload in a shared document
+(which probed the view for ProseMirror's clipboard serializer, a
+module function that is never a method, so it always fell through to
+the bare serializer). Pasting any of them into the speech document
+landed a view pointing at a heading that lives in the backfile, hence
+"Source section not found in this document" (field reports). Two
+capture-side paths leaked the same way: the quick-card palette's
+file-object insert sliced the browsed file and handed the slice to the
+insert path, which unwraps linked copies but cannot materialize a view
+without the source doc; and the Send pill's drag capture bundled the
+raw slice, so the receiver got a reference into a document it does not
+have. One helper (`clipboard-slice.ts`) now produces what the editor's
+own copy produces, views materialized and the same-document link
+remembered, and all four copy commands use it; the palette materializes
+against the file it browsed and the Send pill against the source view
+before bundling (a received card dragged onward is already
+materialized by its sender). A drift test pins each call site.
+
+### Fixed: bulk operations were silent no-ops in a document with a live view
+
+A live view's children are derived from its source section and re-derived
+after every change, so the view is read-only by way of a transaction filter
+that rejected any transaction with a step inside a view. Every bulk
+operation, condense, repair paragraph integrity, replace-all, shrink, the
+highlight and formatting sweeps, builds one transaction of per-range steps,
+so the moment one step reached into a view the whole batch was dropped,
+nothing anywhere changed, and nothing said why. The filter now rejects a
+transaction only when every ranged step lands inside a view, which is what
+typing into one, or replacing a single match inside one, looks like. A
+mixed transaction passes; the re-derive that runs in the same dispatch
+restores each view from its source, so the in-view steps cannot leave a
+mark, and the rest of the document gets the operation. Find does not skip
+view content (user decision): a match inside a view still counts and a
+single replace on it is still refused, since its twin at the source is the
+one to replace. Linked copies are unaffected: they are editable and were
+never filtered.
+
+### Fixed: the cloud pill's bottom runway in three-pane
+
+The Send / Receive / Dropzone tray adds bottom padding under the pane
+it sits over so the last line can scroll clear of the pills; when the
+cloud pill moved to the bottom-right, single-pane got the same runway
+but the three-pane case was left out. The right-tray positioning pass
+now tags the rightmost visible pane the way the left pass tags the
+leftmost, and a rule pads that pane's editor by the same amount while
+the pill is showing. A stylesheet test pins both rules to the left
+tray's value.
+
+### Fixed: the cloud pill froze across document switches
+
+The pill is deliberately frozen while the focused pane is in read mode
+or the timer is popped out, so a change of disk state cannot draw the
+eye mid-speech. The freeze covered every re-render, including the one
+for a change of active document, so in the three-pane workspace
+clicking into a read-mode pane, or into any pane with the timer out,
+kept the previous pane's pill: a local document showed "Dropbox"
+(field report 2026-09-09, reproduced live). The pill now records which
+document it last rendered for and re-renders whenever that changes,
+regardless of suppression; only same-document state transitions are
+held back. A second, quieter gap closed with it: the active-file lookup
+in three-pane mode fell back to the single-pane variables when the
+focused slot reported no visible document (an empty focused pane, or
+no focused slot after a close). Those variables are never cleared in
+three-pane mode and still named the pre-switch document, so the pill,
+and Save, could act on a document nobody was looking at. The lookup
+now reports no active document in that case.
+
+## 1.8.0 — 2026-09-06
+
+### Added + Fixed: disk-conflict guard rework and the cloud badge
+
+Users on shared Dropbox folders overwrote each other's `.cmir` edits
+silently. Dropbox creates no conflicted copy when the winning version
+has already synced down before the losing write, so nothing warned
+anyone. The changed-on-disk guard existed, but its baseline was a
+single main-process map keyed by path that EVERY read refreshed: the
+quick-card warm pass (every window boot and every palette open reads
+every pinned file, and every open file is pinned through recents),
+transclusion resolution, the docId stamp, a second window's open. Any
+of those, after a teammate's version had synced down, made that
+version the baseline, and the next save passed the guard. The prompt
+that did fire had Overwrite as the primary button.
+
+The baseline now belongs to the window that owns the document. Reads
+record only a candidate; a window promotes the candidate when it
+registers the path after mounting (the same registration the
+cross-window duplicate-open guard already required), and its own
+writes refresh it. A save by a window that holds no baseline for the
+path is refused the same way as a changed file: unknown is no longer a
+bypass. Crash journals carry the owner's baseline, so a recovered
+document registers with it; main adopts it when the file still
+matches and otherwise reports the file as changed, so the first save
+keeps both instead of overwriting whatever landed while the app was
+down. Just before the rename that replaces the file, the writer stats
+it a second time, which shrinks the check-then-write gap to the rename
+itself.
+
+Cloud detection classifies the resolved path against Dropbox's
+info.json roots, the legacy `~/Dropbox`, macOS File Provider mounts
+under `~/Library/CloudStorage`, iCloud Drive, the OneDrive environment
+roots and Google Drive's letter mounts. For those documents one
+main-process timer stats every open file every four seconds and pushes
+a change to the owning window. It never reads bytes: a byte read of an
+online-only placeholder on Windows forces hydration, the stall from the
+August support case. A sync client touching a timestamp therefore shows
+as a change; the save-time byte comparison corrects it.
+
+The badge is a pill in its own fixed tray at the editor's bottom-right
+corner, the mirror of the Send / Receive / Dropzone tray at the
+bottom-left and styled as the same family (it started beside the
+filename chip in the ribbon, which is opt-in and off by default, so it
+floated beside nothing and was easy to miss; moved on review). One per
+window, showing the active document's state (three-pane switches it
+with focus). Cloud glyph plus the provider's name when synced, amber
+with a relative time when changed, a "Conflicted copy" label when the
+window is editing one. No toast,
+modal or animation on a transition; the badge is frozen while read
+mode or the timer pop-out is active and catches up afterwards. Clicking
+the amber badge opens the route-style decision, in this order: Keep
+their changes (load from disk; withheld while hosting a co-editing
+session, with a note to end the session first; its caption says
+whether unsaved changes are discarded), Keep my changes (overwrite),
+Keep both (a conflicted copy in the same folder). No secondary
+confirmations, by design call on live review. A refused save, manual or autosave, writes the in-memory
+document beside the original as `<name> (<user>'s conflicted copy
+<date>).<ext>` with a numeric suffix on collision, and switches the
+window to the copy so a second save cannot mint a second copy. The
+pill's "Conflicted copy" state is the only announcement (a status-bar
+notice was tried and dropped on review as redundant); the recovery
+sidebar's Save, which mounts nothing, toasts the copy's name instead.
+A copy of a conflicted copy, when someone changes the copy under the
+window, is named as the next numbered copy of the original rather than
+a nested name. The user name is the co-editing display name, else
+the comment author name, else the computer account username, never
+anything from the Debate Decoded account. Tests cover the owner-keyed
+guard, the journaled baseline, the pre-rename recheck, copy naming, the
+cloud classifier, the poller and the badge state machine. The web build
+is out of scope: it has no equivalent guard and cannot poll a folder.
+
+### Fixed: Space stacked the "Nothing due right now" review panel
+
+The review session's capture-phase key handler swallowed propagation
+but, in the finished state, never called preventDefault, and the
+session never moved keyboard focus off the button that opened it. So
+with nothing due, a Space keydown reached the still-focused Review
+button as an activation, which opened another session, each with its
+own overlay and its own darker backdrop, on every press until a click
+moved focus. Three changes: the session panel takes focus on open (a
+focusable dialog surface) and hands it back to the opener on close;
+Space and Enter in the finished state act as the Done button with the
+default prevented; and a second session cannot open while one is up
+whatever path asks for it. A jsdom test emulates the button's Space
+activation and asserts one overlay, then none.
+
+### Fixed: the cloud pill cleared the editor's scrollbar
+
+The bottom-right tray was pinned a fixed distance from the window
+edge, so on a machine that draws a persistent scrollbar the pill sat
+on top of it. The tray is now positioned by the same pass that anchors
+the left tray, measured against the editor's scroll container: its
+client width excludes the vertical scrollbar at whatever width the OS
+draws it, so the pill clears the bar by 8px, and overlay scrollbars
+(which report no width) get a 16px inset for the transient thumb.
+Three-pane measures the rightmost visible pane.
+
+### Fixed: flashcards lost between windows (single-owner learn store)
+
+The flashcard store (cards, schedules, anchors, notes, AI threads,
+decks, the document registry) was one JSON blob that every window
+loaded once at launch and rewrote in full on any change. Nothing told
+other windows. Because merely opening a file registers it in the store,
+a window that had loaded before another window created cards overwrote
+those cards the next time it opened or saved a file; the first window
+kept showing them until it restarted, so the loss surfaced at the next
+launch, which is often an update. A read that failed for any reason
+other than a missing file also started the app with an empty store and
+let the next change overwrite the file with it.
+
+Windows no longer write the store. A mutation on the window's copy is
+applied locally, so callers can read back synchronously as before, and
+the same call is sent as an operation (method name plus arguments) to
+the single owner of the canonical copy. On desktop the owner is the
+main process: it applies the operation, writes the file (debounced,
+serialized, temp-and-rename), and broadcasts the resulting blob to
+every window; a quit is held until a pending write lands. On the web
+the owner is whichever tab holds a Web Lock for the write; the others
+follow through the storage event. A window adopts a canonical blob only
+while none of its own operations are in flight, so a reply that
+predates a later local change never rolls that change back. The owner
+keeps one backup per local day for two weeks, and a file it cannot read
+or parse is set aside under an `.unreadable-` name before the first
+write instead of being overwritten. The owner is bundled with esbuild
+like the file-index service because it imports the shared store from
+the editor tree, outside the desktop tsconfig's root. A test guards
+that every store method which persists is in the operation list.
+
+## 1.7.0 — 2026-09-05
+
+### Added: choose which machine to unlink (seat picker)
+
+A membership carries two machine seats. Linking a third used to evict
+the least-recently-renewed seat with a yes/no confirm — which, for a
+member who set up a laptop, a desktop and then a school machine, was
+usually the machine they use most. The relay's seat-limit refusal now
+carries the machines already linked (a device label the client reports
+at link and refreshes on every renewal, the link date, and last
+activity), and the client's Settings → Collaboration flow shows them as
+a route-style list: pick the one to unlink, or cancel. The retry names
+the chosen seat; if that seat vanished in between (unlinked from its
+own machine, or evicted by a parallel link), the relay refuses again
+with a fresh list rather than guessing. The web client offers the same
+pick. Older clients keep working against the new relay — the legacy
+"would evict" field is still sent, and a retry without a named target
+still evicts the oldest. The relay side of this went live on 2026-09-04
+ahead of the client.
+
+Two adjacent seat fixes ride along. Regenerating a pairing code now
+releases the old code's seat first (its identity row was left held, so
+a regenerated machine's re-link counted as a THIRD machine and pushed
+out one you still use). And a machine whose renewal the relay refuses
+backs off — the client used to retry every few minutes for the life of
+the process, which showed up in relay logs as a steady stream of 403s
+from lapsed or unlinked machines.
+
+Server-side, and independent of the client build: a membership that
+lapses and later re-subscribes recovers its linked machines without
+re-linking. Ghost now notifies the relay on member edits and deletions
+(the relay's seat-eviction state is left alone by those notifications;
+an earlier handler would have resurrected evicted seats), so the next
+renewal after re-subscribing succeeds on its own.
+
+### Added: Send to Recipient
+
+Send to Starred sends the focused card or selection to the starred
+contact. Send to Recipient is its keyboard sibling for everyone else:
+it lists contacts and groups (type to filter), then sends the same
+payload through the same path. Unbound by default; run it from the
+command bar or bind a key in Keyboard settings.
+
+### Fixed: the Send pill scrolls during a drag
+
+Dragging a card onto the Send pill opens the recipient list, but a
+native drag never fires scroll events, so any recipient past the first
+screenful was unreachable. Holding the drag near the top or bottom
+edge now scrolls the list on a frame loop and re-dispatches the hit
+test as it moves, so the highlighted target follows the pointer.
+
+### Fixed: co-editing — undo can no longer delete a partner's typing
+
+Undo in a shared session is per-author, but a container is not: undo
+your Enter-in-tag, card insert or card paste after a partner had
+already typed into the card it created, and the card went away with
+their text inside it, silently, on every peer. Undo/redo now run
+through a guard that keeps a ledger of containers a partner has touched
+(from the sync layer's import events; your own later edits clear a
+mark). After each undo it checks which heading ids left the document;
+if any of them is partner-touched, it reverses the undo on the spot and
+shows a note. Undoing your own untouched edits is unchanged, and the
+check is a microtask, not a keystroke cost. The chaos rig described
+below drove this: the mechanism is deterministic, not a race.
+
+### Fixed: co-editing — moves and splits keep cards' identities
+
+When a card was moved or split while a partner was editing it, the sync
+layer could fail to recognise the moved card as the same container and
+rebuild it from scratch: a delete plus a fresh insert. The partner's
+concurrent edit was addressed to the deleted container and vanished, or
+their copy of the card survived alongside the rebuilt one. The binding
+now reconciles a rebuilt container against the existing one in tiers —
+equality, then a unique heading id, then text similarity, then
+positional pairing of the same type — and reuses the existing
+identity, so a move stays a move and a split keeps the first half.
+
+### Fixed: co-editing — typed text no longer tears under a concurrent split or delete
+
+The root cause behind most of the "lost a few characters" reports from
+shared sessions. The sync layer turned every local edit into CRDT
+operations by diffing the paragraph's before and after strings: common
+prefix, common suffix, replace the middle. When the text you typed
+began or ended with the same letters as its neighbour, the diff reused
+part of the neighbour as "your" text and inserted a different slice as
+new — visually identical, but the character identities were shuffled.
+A partner splitting or deleting that neighbour at the same moment then
+took a piece of your word with it, and the merge converged on the
+damage. Deterministic reproduction: insert "«tk16» " before "«tk3»"
+while a partner splits before "«tk3»" and you get "16» «tk" in one
+paragraph and "«tk3» end" in the other. In prose that is any word
+sharing its first or last letters with the next or previous one.
+
+The ProseMirror transaction already says what changed, so the binding
+now records each inline replace and each split per final paragraph and
+applies them as exact delete/insert operations. A replace is first
+trimmed to its changed middle WITHIN its own range — a command that
+rewrites a whole tag head to drop the first word is a prefix delete,
+and treating it literally would re-mint the kept tail on every peer
+that runs it — and that bounded trim is the only place existing
+identity is reused; it can never borrow from outside the step. Block
+steps in the same batch (card inserts, moves, attribute changes) stay
+with the container diff. Anything else (marks, joins, plugin repairs)
+sends the whole batch to the old diff, and every exact result is
+replayed against the ProseMirror text before it is written, falling
+back on mismatch.
+
+Verification: a new opt-in chaos rig runs real clients against a local
+copy of the production relay through a fault-injecting proxy
+(disconnects, reconnects, delayed deliveries, concurrent moves, splits,
+duplicate pastes and undo), and an in-memory pairwise-sync fuzz runs
+alongside it. Across the campaign nothing diverged, no heading id
+duplicated and no schema-invalid document appeared; every loss traced
+to the two mechanisms fixed above. One residual is documented rather
+than hidden: two peers splitting the SAME paragraph before syncing each
+copy its tail into their own new paragraph (a split is delete-plus-copy
+in the CRDT, not a text move), so the overlap shows twice — visible,
+and a one-keystroke fix for the user, unlike a loss.
+
+### Fixed: Enter mid-tag keeps the number on the first half
+
+Splitting a numbered tag or heading with Enter built the NEW container
+with default attributes and inserted it before the original, so the
+number rode the post-cursor half (field report 2026-09-02). The
+pre-cursor half now inherits the original's attributes (numRole,
+numRestart, and a block's numRestart) and the original — now the
+second, new unit — resets to the type defaults. Same rule in
+enterMidTag (cards, analytics) and enterInHeading (blocks, pockets,
+hats).
+
+### Fixed: co-editing liveness — deadlines, stall watchdog, restart debounce
+
+Three wedge classes from the 2026-09-01 collaboration review, each
+pinned by a reproduction that failed before the fix. No rooms request
+had a deadline, and the send mutex and the correctness catch-up's
+running flag clear only in `finally`, so a fetch that never settled
+(half-open TCP after a lid close or a NAT rebind) wedged sending or
+catch-up permanently: chip stuck on "queued N", no retry. Every request
+now composes an abort timeout — 15 s for reads and small posts, 120 s
+for the multi-megabyte update and snapshot posts, and (a knock-on found
+in the audit that followed) the same long deadline for update PAGES,
+which run to 4 MB and carry the room snapshot on the first one; under
+the short deadline a big room on a slow link re-fetched the same page
+into the same timeout forever. A deadline surfaces as the same
+retryable error shape as a dropped connection. Second, the live stream
+had no stall detection: heartbeats were dropped unnoted and the
+self-echo watchdog arms only after WE post, so a reader-only peer never
+noticed a dead socket. A silence watchdog (70 s, about 2.8 relay
+heartbeats) restarts the stream, arming only after the first byte
+following hello so a heartbeat-less relay degrades to the old behavior
+rather than restart-looping. Third, restart() was undebounced: a wake
+fires the power-resume and online events a beat apart and the second
+aborted the handshake the first had just started; a 2 s window makes
+the in-flight reconnect the restart, and tab-visible joined the wake
+sources (a throttled background tab is where sockets go stale).
+
+### Fixed: co-editing reconnect policy — backoff on survival, jitter inside the cap, crowded-out signal
+
+Backoff reset on every hello meant a draining relay (accept, hello,
+close — a Railway deploy) turned every client into a 1 Hz reconnect
+plus catch-up loop, and the ghost streams that rate leaves behind
+(reaped only per heartbeat) filled the room. The reset now waits for
+the connection to survive 15 s; connections that die sooner keep
+escalating. Jitter was applied after the clamp (a 60 s cap became 78 s)
+and its ±30 % band put a whole fleet's first retry inside roughly
+600 ms after a relay restart; it is now 30–100 % of the capped delay.
+A reconnect refused as "room full" retried forever with the room-full
+callback unreachable after the first hello, so a peer shut out of an
+established session saw only a bare offline chip; after four
+consecutive refusals a crowded-out notice fires once while retrying
+continues. Joining gained the same resilience: the one strict initial
+catch-up now retries up to three times with jittered backoff on
+connection failures and 5xx only (a relay deploy's 502/503 used to fail
+the join outright or, with a prefetched seed, silently open a possibly
+stale offline copy); 401/403/404/409/410 stay terminal. All four
+update-paging loops (catch-up, full resync, audit scan, invite
+prefetch) now stop, with one warning, when a page says "more" without
+advancing the cursor — a proxy-mangled body or a half-deployed relay
+used to be an unbounded, undelayed fetch loop pinning the relay. On
+web, an expired entitlement resolves to an empty credential by design,
+but every request then went out as a literal empty bearer token and
+401'd all night; an empty credential now fails locally and the stream
+signals auth-dead immediately, keeping the backoff so a renewal or
+re-link reconnects.
+
+### Fixed: co-editing egress — coalesced sends, smarter catch-up, bucketed audit ledger
+
+The outbound path pushed one queue entry per 500 ms tick and drained
+them strictly one at a time, so ten offline minutes became ~1200
+sequential posts, 1200 relay rows, and 1200 rows for every other peer
+to fetch and decrypt. Every entry carries its starting version, so a
+run now collapses into one export from the head's version (remote ops
+imported since ride along; idempotent), with ack bookkeeping and
+oversized-result chunking unchanged. Coalescing runs once per drain,
+before the loop — per-iteration it re-merged the chunks it had just
+split, forever. Catch-up used to re-fetch, re-decrypt and re-import
+every row the stream had already pushed since its cursor, one awaited
+decrypt at a time (up to 200 per page on the join path); frames the
+stream delivered are now remembered by sequence and skipped, and the
+rest decrypt in parallel. The half-hourly history audit had its own
+timer, unaligned with catch-up, so its opening probe fetched every row
+since a cursor that was minutes stale; it now runs behind a fresh
+catch-up. The audit's tail ledger kept one entry per relay row with a
+4000-entry cap, past which a busy five-typist room (about ten rows a
+second, under ten minutes to the cap) forced the audit into a download
+of the whole room — a partial return of the egress problem the
+incremental audit was built to kill; rows now fold into buckets of 64,
+pruned only once the verified snapshot covers them. Two unbounded
+synchronous imports were bounded at 8 MB: the inbound micro-batch
+buffer (a reconnect repost or the audit's full-history chunks landed as
+one import of everything a 120 ms window collected) and the full-resync
+escalation (which buffered every decrypted blob of the whole room and
+then blocked the main thread on one giant import). Hiding the tab now
+flushes unsent edits at once instead of waiting for the next tick, and
+an oversized queue entry exports only up to its own version rather than
+the live one.
+
+### Fixed: the room log grew without bound (pending-imports latch)
+
+The flag that blocks snapshot compaction while updates are still
+missing was set on any import with parked ops but cleared in exactly
+one place, inside the full-resync escalation. The common heal — a shed
+frame's dependencies fetched by the ordinary catch-up — never reached
+that block, so the flag stayed latched for the session and snapshot
+upload returned early forever: the room log grew without bound, giving
+slower joins, more egress and longer catch-ups for every peer, and a
+likely contributor to the August volume incident. The session now keeps
+the parked spans per peer, folds every import's status into that
+ledger, prunes a span once the document's version vector covers its
+end, and derives the flag from the ledger; the compaction guard itself
+is unchanged. Two related holes: a catch-up requested while one was
+running was discarded outright, including the "expect missing
+dependencies" signal that forces a full resync, so recovery waited for
+the five-minute timer — a concurrent request is now latched and re-run
+once; and the catch-up skip list was populated BEFORE the import ran,
+so a batch that failed on one corrupt frame had every row in it skipped
+by every later catch-up, a permanent gap — sequences are recorded only
+after the import succeeds.
+
+### Fixed: co-editing performance on big documents
+
+The repair plugin runs on every remote binding batch (up to ~8 per
+second at the default receive window) and each pass walked the ENTIRE
+document three to five times on a tournament master: exclusive-mark
+sweep, table normalization, heal-sentinel canonicalization, the
+leader's first-child sweep, and the sentinel notice scan — whose
+"cooldown gate" was not a gate, because its timestamp was stamped only
+after a heal was found. Every sweep is now bounded to the batch's
+changed ranges (the soundness argument fixTables' bounded path already
+rests on: a violation a merge creates lies inside that merge's changed
+region), with import and open keeping the full scan as the backstop.
+The causal heal's first pass decoded the full op log inside the ~10 s
+join freeze because the binding's init transaction has the whole
+document as its changed range; that transaction is skipped (verdicts
+are a pure function of op history and the fail-safe direction is
+keep), the history index is built at idle after mount, and per-pass
+costs that grew with session length are now flat. The vendored cursor
+plugin decoded every peer's anchor and focus in wasm several times per
+rebuild and built a fresh caret element per peer per rebuild, so
+ProseMirror re-inserted every remote caret on every remote keystroke;
+the store now memoizes until the next mutation and the same caret
+element is returned while a peer's name and color are unchanged.
+Status notifications while typing rebuilt every slot footer and the
+chip's presence dots on every keystroke; copresence notifications
+coalesce leading plus trailing per 150 ms, byte-identical statuses are
+skipped, and the dot roster is signature-compared before touching the
+DOM. Crash-recovery persistence wrote on a flat 2.5 s interval
+regardless of size, structured-cloning a multi-megabyte record and
+rebasing onto a full snapshot export every 40th write (0.3–0.8 s of
+synchronous wasm on a 20 MB master); it now slows to 10 s past 4 MB and
+shares one memoized snapshot export with version history. Both durable
+writers treated tab-in as "flush now" as well as tab-out, so
+alt-tabbing back to a big co-edited document froze the renderer; they
+fire on hide only. Base64 decoding of compaction snapshots uses the
+platform's native codec when present. Credentials are resolved once per
+request instead of three times (at cursor-presence rates on the typing
+thread), with no memo, so a settings write still reaches the very next
+request. Comments no longer dispatch a transaction on every peer when a
+remote event derives an identical thread set, and the session-history
+dialog imports its source snapshot once per open instead of once per
+preview click.
+
+### Fixed: co-editing problems are reported, not swallowed
+
+A send that kept failing retried the same queue head forever while the
+queue grew behind it and nothing told the user; the session now counts
+consecutive failures and, past a threshold of about a minute, the UI
+posts a keyed "Edits aren't reaching the session" notice that clears
+when a later send succeeds. Offline showed only as chip text (five
+seconds and forty minutes read identically), so after three minutes
+disconnected a notice names the duration and the queued edit count.
+Both durable writers swallowed storage errors by design, so a full disk
+or a denied IndexedDB quota silently disabled crash recovery and
+Recover Previous Version for the whole session; three consecutive
+failures now post an "isn't being saved" notice. Relay errors carry the
+relay's own detail (a 413 alone covers "update too large" and "room
+storage cap reached"; pool exhaustion is a distinct 503), and the
+stream's early-return branches cancel the response body instead of
+holding a pool connection until garbage collection, one per retry, for
+hours during an outage. The transport and stream keep live counters
+(requests, failures by class, last error, last success) folded into the
+debug state, and the failure paths that used to be bare catches warn on
+first occurrence and every fifth after. A comment edit the room silently
+dropped (its thread container gone) now warns and is counted.
+
+### Fixed: co-editing presence and lifecycle races
+
+Leaving a session sent no departure: the ephemeral store's 45 s expiry
+was the only thing that removed a departed peer's caret and "who's
+here" dot, during exactly the "did they leave?" moment. A farewell
+frame is pushed synchronously before the stream comes down, on every
+terminal path, and presence is re-announced on the disconnected-to-
+connected edge (nothing re-announced until the 15 s keepalive before).
+A farewell that aborted — a host End that failed to tombstone, a
+keep-resumable close whose flush failed — used to leave nothing to
+re-announce; the parting state is now stashed and restored. Join and
+resume had no in-flight guard, so a double-click (or an invite pill
+plus a Sessions row) ran two sessions on one room, with two persist
+writers on one key and a history writer silently overwritten but still
+writing; both flows are now per-room single-flight and an existing live
+history writer is kept. The room-full and join-failure paths tore down
+the UI without stopping the session, leaving an orphan polling a room
+this window was no longer in, every five minutes, for the life of the
+window. stop() called a drain that returned at once whenever a post
+was in flight and never set a stopping flag, so that request's failure
+re-armed a retry timer after stop() had cleared it; it now awaits the
+live drain under a stopping flag. The mode-switch and quit handoff
+flushed the recovery record but not version history, dropping up to a
+minute of history on exactly the events that precede "let me recover".
+A start already in flight now toasts instead of returning silently; the
+session-preparation veil has a 120 s failsafe; a history writer's
+dispose no longer leaves one stray timer; and the seven call sites that
+discarded a teardown rejection now route it through the error surface
+with a subsystem name, instead of a generic "Something went wrong" chip
+on top of "Session ended".
+
+### Fixed: web account renewals — single-flight, deadline, wake triggers, portal-safe unlink
+
+Four gaps in the web entitlement renewal path, each with a shipped
+counter-example elsewhere in the repo: no in-flight guard (a forced
+renewal racing the 30-minute tick posted twice and the loser could
+overwrite the newer entitlement, and a 401/403/409 on either arm
+dropped a live credential); no timeout on the renewal fetch; only the
+timer drove it, so a laptop asleep past the 12-hour margin woke to up
+to 30 minutes of 401s; and a captive portal's HTML 401 unlinked the
+account. Renewals are single-flight, carry a 10 s deadline, run on
+online and tab-visible (margin-gated), and unlink only when the body is
+relay-shaped JSON.
+
+### Added: cut in place — a whole-card cut in a shared document is a move
+
+A nav-pane drag has always been safe in a session: it is one
+transaction, delete plus insert, which the binding turns into a real
+move that keeps the card's container identity. Cut then paste was not:
+the container died on the cut and a fresh copy (fresh ids — the paste
+path stamps them) appeared on the paste. Racing a partner, the chaos rig
+showed the three shapes of that: their concurrent typing into the card
+vanished with the delete, a delete of theirs was resurrected by the
+paste, and against their move of the same card the merge kept both the
+moved original and the pasted copy.
+
+So in a document bound to a live session, a cut whose every operating
+range is exactly a whole card, analytic unit or outline subtree deletes
+nothing. It marks the units (dimmed, dashed, "Cut — paste to move"),
+writes them to the clipboard with a marker (an opaque document key and
+a nonce) and waits. A paste in the same document that carries the
+marker resolves the units by their head ids in the current document,
+so partner edits and moves since the cut are honored, and moves them in
+one transaction, the drag transaction, to the nearest outline slot for
+the caret. Ids stay continuous, so live views and linked copies never
+see a dangling window.
+
+The rules that keep a cut that no longer deletes legible: Esc, or Cmd-Z
+while a mark is pending, clears the mark (a reflexive "undo the cut"
+must not undo the last real edit); Delete removes the marked unit as
+always, and a drag of it is already the move and clears the mark; a
+paste of anything else clears it (the paste event is the observation
+point, so an external copy the app cannot see costs nothing); our own
+payload pasted after the mark cleared inserts a copy, as before. A
+partner deleting the marked unit makes the paste refuse with a note
+rather than quietly re-inserting what someone removed; pasting again
+inserts a copy on purpose. Cross-document paste is Word-like: a fresh
+copy lands there, and the unit is removed from the source when that
+document is open in the window; a closed source, or one in another
+window, keeps it and the note says so. Marks are transient editor state
+and deliberately survive the session ending: a paste in the now-solo
+document still moves the unit, which beats clearing the mark and
+pasting a copy. A first-time notice explains the mode once.
+
+### Added: Ctrl/Cmd-triple-click adds a whole paragraph to a discontinuous selection
+
+Adding to a selection with Ctrl/Cmd (the discontinuous "add to
+selection" gesture) ignored the click count: the modifier branch in the
+mouse-selection plugin ran before the double- and triple-click checks,
+so every Ctrl/Cmd-click added the word under the pointer and a
+Ctrl/Cmd-triple-click added the same word three times, which the shadow
+merge collapsed to nothing new. Selecting several separate paragraphs
+therefore meant dragging each one out by hand.
+
+The gesture now follows the same ladder as plain clicking. A single
+decision, `discontinuousRangeFor`, takes the pointer-down position, the
+release position and the click count and returns the range to add: a
+click or double-click adds the word (with its trailing space, as
+before), a triple-click adds the containing paragraph, and a drag adds
+the dragged range snapped outward to whole words after a double-click
+or whole paragraphs after a triple-click. The drag preview is snapped
+the same way, so what is outlined while dragging is exactly what the
+release adds. The second and third clicks of a sequence each add their
+own range and the existing overlap merge folds the earlier words into
+the paragraph, so nothing needed to change in the shadow-selection
+plugin. Tests drive the decision directly with document positions
+(`tests/editor/discontinuous-click-ladder.test.ts`); the manual's
+mouse-selection section now documents the gesture, which it had not
+mentioned before.
+
+### Added: "Read mode: keep entire cite"
+
+Read mode keeps, of a cite paragraph, only the runs carrying the cite
+mark or a highlight; the qualifications, source and date between them
+collapse. Some readers want the whole citation on screen at the podium.
+A new General setting next to "Read mode: preserve paragraph
+integrity", off by default, keeps every text node of a cite paragraph
+that has at least one read-aloud run. A cite with nothing marked still
+collapses, the same principle as a body paragraph with nothing
+highlighted under paragraph integrity, so an unmarked cite never shows
+as a stray line.
+
+The rule lives in one place in the read-mode plugin
+(`keepsWholeParagraph`) and is consulted by the decoration builder, the
+two read-mode scroll-anchor searches, and `isReadModeKeptText`, which
+Convert Cards to Read Mode uses, so the destructive conversion cannot
+drift from the display. The setting is read when decorations are
+built: the single-document path already re-sends the read-mode toggle
+whenever a read-mode display setting changes, which rebuilds the set,
+and the multi-pane shell now does the same for every pane currently in
+read mode when this setting flips, diff-gated like its mark-unread
+nudge because the rebuild is O(doc). Tests cover the whole-cite keep,
+the unmarked-cite collapse, the rebuild on a flip and the anchor search,
+plus the conversion command.
+
+### Fixed: empty pockets shrank in read mode
+
+Read mode hides ProseMirror's trailing line break (the `<br>` it places
+in every empty textblock so the caret has somewhere to sit) so that
+empty body and cite paragraphs flow away instead of each costing a
+line. The rule was unscoped and so also hit heading blocks, where an
+empty pocket, hat, block or tag has nothing else to set its height: the
+box collapsed to its padding in read mode while a pocket with text kept
+its full line. The trailing break is now left alone inside heading
+blocks (`display: revert`), so an empty pocket is the same height in
+both modes. Headings never flow inline, so nothing else changes.
+
+### Fixed: merge-born duplicate heading ids are repaired in a session
+
+The heading-id guard heals local transactions only, deliberately: it
+must not fight an older client edit for edit. Pasted cards get fresh
+ids, so a duplicate id normally cannot arise, but an older client's
+paste or a merge edge case could leave two cards sharing one id, and
+nothing looked at remote edits to repair it. The session repair pass
+now keeps a heading-id count index in its plugin state, maintained from
+each transaction's step ranges (a body keystroke visits no heading, so
+the hot path is untouched; one full walk at install). After a binding
+batch the leader checks the merged region's bearers against the index
+and re-mints every bearer after the first in document order, the
+guard's own fallback rule and identical on every peer once documents
+converge, so followers agree with the fix that arrives.
+
+### Fixed: the binding's mapping went stale under the caret after every bounded render
+
+The loro-prosemirror binding builds a fresh ProseMirror tree from the
+CRDT on every incoming batch and maps each Loro container to the node
+objects it just built. Upstream then replaced the whole document with
+that tree, so those objects became the document and the mapping held.
+A CardMirror patch from August replaced the whole-document replace with
+a bounded one, splicing only the changed span in so plugin positions
+survive remote batches (the "card moved — cut not applied" fix). The
+cost nobody saw: ProseMirror rebuilds the ancestors around the splice
+boundary as new node objects, typically the card and the paragraph
+being edited, and the mapping kept pointing at objects that never
+entered the document. Every cursor conversion under the caret then
+failed, one "Cannot find the loroNode" per transaction, until a local
+edit happened to re-map that paragraph; the undo path renders this way
+every time, so the undo guard's extra dispatches made it loud in the
+1.7.0 test build. The render now walks the built tree and the document
+in parallel and points the mapping at the document's own objects
+wherever they differ; identical subtrees are skipped, so the walk is
+bounded to the splice's ancestors. Pinned by a test that undoes an edit
+and checks every container is mapped and no error is logged.
+
+Two more sources of the same message turned out to be noise rather than
+staleness, and are silenced by construction: the binding's own init
+runs on a timer after the view is built, so a selection dispatched in
+that window met an empty mapping; and a selection-only transaction
+appended after another plugin's document change in the same batch was
+converted against a document the sync had not yet seen. The selection
+stash now runs only against a document the binding has synced, and so
+does the undo plugin's per-transaction selection capture, which had the
+same exposure whenever a plugin ahead of the sync appended a document
+change (the app's own numbering, heading-id and autocorrect plugins all
+do). One real case of staleness remained beyond the bounded render: a
+remote batch that produced exactly what this peer already showed (both
+peers moved the same card the same way) rebuilt the touched containers'
+mapping entries as fresh objects and then, having nothing to render,
+never re-pointed them; the re-map now runs after every render, visible
+change or not.
+
+The chaos rig gained a silent-failure battery from this: a
+console-error oracle, a per-round check that every container in every
+live document is in the binding's mapping, schema validity per round, a
+guard that the session repair pass never full-scans, a check that no
+peer ends with pending imports latched, and an end-of-seed comparison
+between each peer's live document and a fresh render of its own CRDT
+state; selection-only transactions and undo/redo are now in the default
+op mix, and a last-position plugin on every rig peer records the first
+batch that leaves a container unmapped, so a future stale mapping
+arrives with its own attribution. Every "Cannot find the loroNode" the
+rig had been printing — 65 per undo sweep, unread — resolved to the
+causes above.
+
+### Fixed: a comments pane could keep a lost resolved toggle on screen
+
+The comment sync's pull skips its editor dispatch when the room's thread
+set has the same signature as the last one it pulled, so a same-value
+last-write-wins rewrite on a partner's side does not re-render every
+thread on every peer. A local write, though, moves the pane past that
+last pull without touching the signature. When this peer's "resolved"
+toggle lost a last-write-wins race with a partner's toggle of the same
+thread, the room settled back to exactly the state this peer had pulled
+before its write; the next pull matched the old signature and skipped,
+and the pane kept the losing value while every peer's map agreed on the
+other (the chaos rig's comments oracle, 2026-09-05; never a CRDT
+divergence, and any later comment change or a reload cleared it). Every
+local write now resets the pulled signature, so the next pull renders.
+
+### Added: community PRs — card count in Word Count; Convert Cards to Read Mode
+
+Two contributions from Shreeram. The Word Count window's scope line now
+ends with the number of cards in the document, or intersecting the
+selection (cards only — analytics are not cards); a nested card inside a
+pocket or block counts. And a new command, Convert Cards to Read Mode
+(aliases: zap card), is the destructive counterpart of read mode, in the
+spirit of the ZapCard macro: the selected cards, or the card at the
+cursor, are reduced in one undoable transaction to what read mode
+displays. Every rule is read mode's own — which text is audible comes
+from the read-mode plugin's kept-text function (highlights, cites, the
+reading-marker color, whatever the settings say), the paragraph shape
+follows the "Read mode: preserve paragraph integrity" setting (off, a
+card's body paragraphs flow together; on, each paragraph with audible
+text keeps its line and empty ones collapse), undertags and cites keep
+their own node with only their audible text, tables fold their cell
+text in, and inline images go the way read mode hides them. Analytics
+are skipped; heading ids and numbering attributes survive, so live
+views and a co-editing partner's container pairing are unaffected.
+
+### Fixed: web tab return and tab close (web-build audit)
+
+The web build and the desktop build are one bundle; the differences are
+runtime branches, and an audit of those branches against this release's
+co-editing changes found two. First, the visibility wake hook added
+with the liveness work called restart on every return to the tab, and
+restart aborts the live stream unconditionally outside its two-second
+debounce. Electron only flips visibility on minimize or occlusion, so
+desktop testing barely exercised it; in a browser it is every tab
+switch: a reconnect, a catch-up fetch, a presence rebroadcast, a chip
+flicker for the user and their partners, and a ghost stream the relay
+reaps a heartbeat later. The hook now asks the stream to restart only
+if it is stale: sitting out a backoff wait (connect now), or helloed but
+silent past the stall threshold, which is the dead-socket case the hook
+exists for. A healthy, byte-fresh stream is left alone; an in-flight
+handshake too. Sleep and network-return keep their unconditional
+restart, since those sockets are dead in practice.
+
+Second, a web tab close had no unload path at all. Desktop's close flow
+says goodbye and drains the queue before the window goes; on the web,
+the hidden-tab flush started an ordinary fetch that the browser cancels
+at unload, and no departure frame went out, so partners kept the ghost
+caret for 45 seconds. A pagehide hook now sends the departure frame and
+re-posts the queue head as keepalive requests, which the browser
+finishes after the page is gone. The handler cannot wait on WebCrypto,
+so only a blob the drain has already encrypted can go out from the
+handler itself; the drain therefore keeps each entry's encryption, and
+while the document is hidden it posts with keepalive in the first
+place, so the send started by the hide-time flush survives the close.
+Browsers cap keepalive bodies at about 64 KB, so larger blobs stay on
+the ordinary path. Everything here is idempotent for the CRDT and
+best-effort by nature: the crash-recovery record still re-sends
+whatever did not make it on the next resume, and partners still expire
+a silent caret.
+
+## 1.6.0 — 2026-09-01
+
+### Added: Reading view (Word-style paginated columns)
+
+The ribbon's permanent nav-pane toggle gave way to a book button that
+flips the focused document into full-screen column pages for reading a
+speech (the nav-pane toggle lives on as a command / custom ribbon
+button / bindable key). The live ProseMirror element becomes a
+height-capped CSS multicolumn strip whose extra columns overflow
+horizontally; the host clips to exactly one screenful and page flips
+are NATIVE scrolls of that clipped host, driven by a fast ~120 ms
+ease-out animator. The naive alternative — translating a
+`will-change: transform` strip — was tried and reverted: a
+pages-wide compositor layer blows Chromium's layer budget on real
+tournament files, silently demoting every flip to a main-thread paint
+of the whole strip (multi-second clicks that got *faster* when read
+mode shrank the doc — the tell that led to the rewrite). Native
+scrolling uses the browser's tiled raster path, which only ever paints
+near the viewport.
+
+Geometry is measured, not assumed: relayout derives the visible band
+from the scroller, reserves flip lanes so the edge buttons never sit
+on text, measures the strip's real offset and compensates, and
+calibrates scroll units (CSS zoom makes them engine-dependent).
+Repagination triggers cover the cases layout can't see coming: doc
+edits, resizes, and — via class observation — read-mode toggles (the
+rendered doc collapses with no doc change; without this, flipping into
+the phantom tail looked like a freeze), the send/receive pill tray
+(columns end above it), and three-pane doc swaps. Drop targets don't
+render on a reading-view host: its transaction lock (read mode's
+allowances minus the drag exception) would reject the drop anyway.
+
+Interaction follows Word: 1–3 columns from pane width (the
+maximum-text-width cap bounds column width), arrows / PgUp / PgDn /
+Space / Home / End, one mouse-wheel detent or trackpad swipe = one
+flip, click zones at each edge, a page indicator, nav-pane clicks land
+on the containing page. Combinable with read mode; per-document in the
+three-pane workspace (each doc in a slot keeps its own state).
+Animations flatten to instant flips under the new "Reduce animations
+in reading view" accessibility setting or the global reduce-motion
+preference.
+
+### Added: Recover Previous Version overhaul (preview, digests, save triggers)
+
+Version rows used to be a timestamp and a size; seeing what a version
+held meant opening it in a new window. Both dialogs — the solo
+document's snapshot list and the shared session's history — are now
+two-pane: the version list on the left, and a click-to-preview pane on
+the right that renders the version read-only with the real document
+stylesheet AND a real navigation pane (an actual NavigationPanel
+instance in a new read-only mode: level buttons, chevron and
+double-click expand/collapse, per-type styling — but it never starts
+drags or registers as a drop target, and the preview view drops any
+doc-changing transaction by construction).
+
+Rows carry digests: word and card counts, a delta line vs the previous
+version ("+3 cards · −1 card · +1,240 words"), and a badge counting
+cards that version holds which the current document lacks — computed
+from tag-id set differences, answering the actual recovery question
+("which version has the thing I lost?"). The solo dialog digests all
+its snapshots progressively in the background (one parse at a time,
+cached for the session — snapshot content is immutable); the session
+dialog computes digests lazily on preview clicks instead, because
+reconstructing a session version is a synchronous CRDT checkout that
+must never run as an eager background sweep.
+
+Snapshots now also record their save trigger — manual save vs
+autosave — encoded in the snapshot filename (no sidecar for pruning to
+manage; pre-existing snapshots still parse, they just show no chip).
+Dedup stays purely content-based, so identical content saved twice
+keeps the first snapshot's chip.
+
+### Added: Drag to rearrange setting (Settings → General)
+
+A teacher's iPad classroom kept triggering nav-pane drags when
+students scrolled with a finger. The new toggle (default on) gates the
+content-move drag surfaces — nav-pane row drags and the editor's
+pickup drag — in both the single-doc and three-pane editors. Clicking
+still navigates; pane resizing is unrelated and unaffected.
+
+### Added: Open Containing Folder command
+
+Reveals the focused document, highlighted, in Finder / File Explorer
+(`shell.showItemInFolder`; the desktop file handle is the absolute
+path). Unbound by default; command-bar aliases cover "reveal in
+finder" / "show in folder" / "file location", and it sits in the File
+group for custom ribbon buttons. Focus-aware in the three-pane
+workspace; toasts when the document has never been saved, and on the
+web edition.
+
+### Fixed: heading identities can no longer duplicate or vanish mid-edit
+
+1.5.1 healed duplicate heading ids arriving from docx round trips;
+this release closes the doors that could mint them (or their opposite,
+null ids) during native editing. A purpose-built fuzzer — real command
+chains against a live view, clipboard HTML round-trips included —
+found the actual culprits: pasting into the middle of a heading
+duplicates the heading node around the paste (ProseMirror's
+replace-split copies attrs, ids included), and several
+cross-container selection shapes crashed the keystroke instead of
+editing. Three layers shipped: a schema-level appendTransaction guard
+that re-mints duplicate/null ids in the same transaction that would
+create them (provenance-aware — the ORIGINAL heading keeps its id,
+the copy gets the new one, so nav selection and collab cursors stay
+put; sync-origin transactions are exempt, since remote peers heal
+their own), crash-free paste and deletion fallbacks that produce the
+sensible merge instead of throwing (deleting across a card boundary
+now carries the tail content up into the surviving container, exactly
+as if the intervening structure had been deleted first), and the
+fuzzer graduated into the suite as a regression fence.
+
+### Fixed: timer threshold flash lagged typing on big documents
+
+The flash animated `background-color` and `color` — paint properties
+that cannot run on the compositor (their keyframes resolve CSS
+variables, forcing per-frame style resolution too). For the whole
+flash window the main thread ran a style → paint → commit cycle at
+~60 fps, and on large documents those frames interleaved with
+ProseMirror's keystroke layout work: visible input hiccups every time
+the timer flashed. The pulse is now the opacity of a promoted overlay
+pseudo-element behind the time text — compositor-only after the first
+frame, so typing cost is untouched. Visual delta: the flash peak shows
+the normal text color on red rather than white on red.
+
+### Fixed: small UI polish (community PR)
+
+Elli (@0-elli): color-picker triggers now toggle their picker closed
+instead of reopening it; Doc / Card / Table menu chevrons align
+consistently; the settings theme buttons gained proper hover and
+selected contrast (selected text now uses the shared on-accent token,
+so it stays correct across themes); and switching settings tabs no
+longer shifts the tab bar's layout. Thanks, Elli!
+
+## 1.5.1 — 2026-08-29
+
+### Fixed: duplicate heading ids from docx round trips (nav misjumps)
+
+The importer adopted `pmd-heading-*` bookmark ids verbatim; Word
+enforces bookmark uniqueness but the tools around it (Verbatim OOXML
+ops, LibreOffice, Google Docs) duplicate a bookmarked heading
+paragraph happily — e.g. a heading line copied as a style template
+and retyped. Two headings then shared one id, and every id-keyed
+lookup (the nav pane's [data-id] jump, transclusion's extractSection,
+the docx anchor locator) resolves first-match-in-document-order, so
+clicking one heading navigated to the other. `dedupeHeadingIds` now
+walks in document order and re-mints later occurrences — first wins,
+which is exactly behavior-preserving for anything that resolved
+before. Runs in both fromDocx variants and in the `.cmir` load chain,
+so already-infected files heal on open, and re-export writes each
+bookmark once again instead of propagating the duplicate.
+
+### Fixed: long-session credential staleness killed collab sync
+
+The rooms client froze its bearer into a closure at construction,
+defeating the interface's own re-read-per-request entitlement seam.
+Entitlements expire after 72 hours and renew in the background; the
+fresh token landed in the store while a long-running session kept
+presenting the old one — every room call 401'd (updates, presence,
+stream) until an app restart, and even unlink + relink couldn't reach
+the frozen closure. Credentials now resolve per request, with the
+routing code paired to the credential source at call time; on desktop
+the renderer's cached baked defaults refresh on the main process's
+entitlement-changed broadcast. An entitlement that expires with no
+renewal also stops being presented rather than 401ing as a dead
+bearer.
+
+### Fixed: a dead gzip worker hung every .cmir save forever
+
+`.cmir` serialization compresses on fflate's worker thread; the
+fallback only caught a worker that failed to SPAWN. One that spawned
+and then died (a weeks-old renderer under memory pressure) never
+called back, stranding the save promise BEFORE the save watchdog
+(which wraps only the disk write) and before Save As even opened the
+OS file picker — while `.docx` saves, which zip synchronously, worked
+throughout. A 5-second timeout now falls back to synchronous
+compression (byte-identical output) and latches the session to the
+sync path — fflate spawns a fresh worker per call, so there is
+nothing to restart, and re-probing would tax every save with the
+timeout while the killing condition persists. The save flows'
+serialization phase is now also covered by a slow-save notice, so any
+future pre-write hang surfaces instead of ambering silently.
+
+### Fixed: editing over a head-tail cross-container selection threw
+
+A selection ending INSIDE a container's required head block (a card's
+tag, an analytic unit's head) is the one range shape ProseMirror's
+replace cannot fit — closing it must join the tail container's
+remainder onto the from-side container, which no depth combination
+allows. Typing or deleting over such a selection threw "Cannot join
+card onto analytic_unit" uncaught and did nothing. The rebuild now
+applies merge-up semantics, exactly as if the boundary had been
+deleted first: the head's remaining text flows up inline into the cut
+block and the tail container's remaining body blocks follow it into
+the from-side container. Engaged only after the direct replace
+throws; every legal selection (including body-to-body, which always
+merged correctly) keeps ProseMirror's existing behavior.
+
+## 1.5.0 — 2026-08-28
+
+### Added: rich payloads on the local insert bridge
+
+The `/insert` bridge accepts an optional `html` field alongside the
+(still required) plain `text`. When present and usable, the HTML is
+parsed through the editor schema's own parseDOM inside an inert
+detached document, with script/style/iframe/object/embed stripped
+before parsing — so CardMirror-native markup round-trips at full
+fidelity (cards, highlight colors, cite/underline marks), generic
+formatted HTML maps to the nearest schema constructs, and hostile
+markup is inert. Whole cards land at a valid outline slot via the
+same nearest-valid-position logic as internal pastes, never splitting
+the card under the cursor. Anything unusable (empty, over the 2 MiB
+cap, nothing parseable) falls back to the `text` path, which is also
+what older CardMirror versions do with the same payload — senders
+need no version detection. The insert consent prompt now says
+"insert content" rather than "insert text."
+
+### Fixed: the Windows .docx association, done right
+
+electron-builder's fileAssociations mechanism overwrites an
+extension's DEFAULT ProgId, and Explorer only shows the "New >" menu
+entry belonging to the current default — so installing (or updating)
+CardMirror removed Word's "New > Microsoft Word Document" right-click
+entry, and uninstalling left .docx pointing at a deleted class. The
+installer now registers .docx by hand: a properly-namespaced
+CardMirror.docx class listed under OpenWithProgids ONLY — CardMirror
+appears in "Open with" and default-apps UI while Word keeps its
+default, its New-menu entry, and double-click. A healing pass runs on
+every install/update and on uninstall: machines the old installers
+broke (default still reading our old "Word Document" class name) get
+Word.Document.12 restored when Word is present, or the dangling value
+deleted so Windows re-resolves. `.cmir` also gains its own ShellNew
+template ("New > CardMirror Document"). Verified in a real Windows
+VM, both healing branches. Thanks to
+[Q Cooper](https://github.com/mosuqc) for diagnosing the mechanism
+and sketching out the fix.
+
+### Fixed: genuinely empty files open as blank documents
+
+A zero-byte file — Explorer's "New > Microsoft Word Document"
+(Office's ShellNew template is literally 0 bytes by design), `touch`,
+some export tools — was refused with "This file is empty or hasn't
+finished downloading," a guard meant for cloud placeholders. The two
+cases are distinguishable on disk: a not-yet-downloaded placeholder
+stats at the file's REAL size while reading short (the Windows Cloud
+Files API requires the size in placeholder metadata; macOS dataless
+files keep true st_size — verified empirically against Dropbox and
+Google Drive), so stat size 0 means genuinely empty. The host flags
+such files at read time and every open path substitutes canonical
+blank-document bytes for the format, so the file mounts as a blank
+doc bound to its path — exactly Word's behavior — and saves write
+real content back to it. Short reads with a non-zero stat keep the
+placeholder message, and a 0-byte journal still reports corrupt.
+
+### Fixed: account seats release on unlink; web confirm-evict loop
+
+Disconnecting a Debate Decoded account only wiped local state; the
+server-side seat stayed occupied until another machine evicted it, so
+the seat-limit dialog kept naming machines the user had already
+unlinked. A new relay endpoint releases the caller's own seat, and
+both editions fire it best-effort on Disconnect — after the local
+wipe (so a quick re-link can't be clobbered), authenticated by the
+machine's own entitlement (desktop) or a purpose-scoped key proof
+(web); a bare routing code can never release a seat. Offline
+disconnects simply leave the seat held until an evict, the previous
+behavior. Separately, the web edition's seat-limit dialog retried
+with the confirmation flag unset, so "Link This Browser" consumed the
+fresh retry code, hit the limit again, and re-showed the same dialog
+forever; the confirmation now rides the retry (the desktop dialog was
+always correct).
+
+### Fixed: guest sessions end cleanly when the invite expires
+
+Room-data authentication runs before the room lookup server-side, so
+once a guest's invite pass (immutable, 7-day lifetime, not
+refreshable by guests) expires, the client only ever sees 401 — the
+"session ended" answers it treats as terminal are unreachable — and
+it retried forever, indistinguishable from being offline (observed as
+all-night presence/stream churn in relay logs). The stream now
+detects credential death conservatively: only a 401/403 whose body is
+the relay's JSON shape counts (a captive portal's HTML login page
+never does — school-wifi sign-in pages self-heal through ordinary
+retry), and only on the second consecutive refusal, a full backoff
+interval apart; being offline can't trigger it at all. Guest-pass
+sessions then end with a "Session invite expired" notice, keep the
+document as a local copy, and clear the persisted record so they
+can't auto-resume against a dead pass. Member sessions keep the
+notify-once-and-retry behavior, since an expired entitlement can
+quietly renew mid-session. Presence also posts only while the stream
+is connected — presence is delivered over the stream, so posting into
+a dead one was pure waste.
+
+## 1.4.0 — 2026-08-25
+
+### Added: version history for saved documents
+
+A new snapshot store (`userData/history/{docId}/`) keeps complete
+`.cmir` snapshots per saved document: content-hash dedup (an unchanged
+doc costs zero new bytes), tmp+rename writes, per-doc write chains,
+and three-way pruning — retention age, per-doc byte cap, global byte
+cap — with the invariant that a doc's newest snapshot is never
+size-pruned (a doc bigger than its own cap keeps one version, not
+none). Both save paths (manual and autosave) offer their serialized
+bytes to the store BEFORE the disk write is awaited, so a save whose
+destination folder hangs still leaves a recoverable version in app
+data. Interval-gated per doc (5 min standard / 2 min extended),
+fire-and-forget, never blocks a save. Deliberately NOT a replacement
+for the crash journals (always-on, seconds-fresh, self-clearing,
+covers never-saved drafts) — the journal is the hot copy, history the
+capped browsable trail behind it. The `versionHistory` setting
+defaults to Standard — insurance that is opt-in fails the people it
+exists for — with Extended, Custom (user caps in MB, 0 = uncapped,
+sent as a finite stand-in because the policy crosses IPC and main
+validates isFinite), and Off; a live disk-usage readout and a
+clear-history button sit with the radios. Recover Previous Version,
+with no session active, now lists the focused doc's snapshots
+directly by docId (no history-file picking); the manual envelope
+picker remains as the escape hatch for orphaned session history.
+
+### Fixed: the silent hung save (watchdog + in-flight button state)
+
+Field case (Windows + Dropbox): a save to a cloud-sync online-only
+placeholder whose hydration stalls BLOCKS the write syscall — no
+error, no UI, and every later save queues silently behind it on the
+per-path chain, indistinguishable from a dead Save button. Node
+cannot cancel a blocked fs call, so the fix converts silence into
+feedback: a coalesced warning notice at 10s (phrased as in-progress —
+a slow-but-healthy write may still land), and on manual saves a
+route-style dialog at 30s offering Save As… (the one real exit; the
+abandoned write stays queued, so a recovering folder yields two
+copies, never zero). The dialog closes itself the moment the write
+settles — `promptForRouteChoice` gained an optional AbortSignal
+(abort ≡ cancel) for prompts whose question goes moot while open.
+Rejections propagate unchanged, so EMODIFIED/ENOENT/ELOCKED handling
+is untouched. Alongside it, the save button now pulses amber (the
+pre-reserved `--pmd-c-warning` tokens) from click until the save
+settles, behind a 250ms flicker guard so healthy saves jump straight
+to the ✓ flash; the close-window flows inherit both behaviors because
+they route through the same save flow.
+
+### Added: plugin directory + Browse picker
+
+The relay serves a public plugin directory — the browsable, admin-
+curated SUBSET of the install allowlist — at `/plugin-directory`,
+each entry carrying name/description/author/version read server-side
+from the repo's latest-release `cardmirror-plugin.json` (the same
+asset the installer fetches, so the card shows what installs; cached
+6h, served stale on fetch failure). Main fetches it and filters
+through the effective allowlist so Browse can never offer what
+install would refuse. Settings → Plugins gains a Browse button
+opening a searchable picker; installing from a row runs the exact
+inspect → consent → commit flow as typing the slug — one click saves
+typing, never consent. Hidden in the Lite build (no internet).
+
+### Added: `multiline` plugin setting type
+
+`text` renders single-line, which left list-shaped plugin values
+(keyword lists) homeless — plugins built custom modals and hand-
+rolled the cross-window sync that declared settings get from the host
+for free. `multiline` renders a full-width stacked textarea in the
+plugin settings modal; the value is a plain string, one entry per
+line by convention. Purely additive to the spec (validation, value
+coercion, modal render); a plugin adopting it should set
+`minAppVersion` accordingly.
+
+### Changed: paste cursor lands after the pasted content
+
+Container-splitting pastes (a whole card / tag / heading pasted into
+a card body) put the cursor at the end of the first pasted head — the
+F7/setHeading convention, deliberate but inconsistent with every
+other paste. New enum setting `pasteCursor`: 'after' (new default)
+ends at the pasted content, stopping at the boundary BEFORE the
+absorbed destination remainder (content the user never pasted);
+'tag' keeps the legacy rename-ready convention. One shared builder
+(`buildContainerSplit`) means the change covers all four routes:
+direct structural paste, reparsed-clipboard recovery,
+body-then-structural, and smart-paste conversions.
+
+### Added: Arial Narrow (bundled Liberation Sans Narrow)
+
+`Arial Narrow` joins the Microsoft Office defaults group in the font
+picker, following the established substitute pattern: @font-face
+under the real name, `local()` preferring an installed Arial Narrow,
+falling back to bundled Liberation Sans Narrow — the metric-
+compatible clone, taken from the 1.07.4 TTFs (the 2.x Croscore line
+dropped the Narrow faces) and repackaged as WOFF2 UNMODIFIED, no
+subsetting: the Liberation license is GPLv2 with the font-embedding
+exception, and modification would trigger its rename-the-trademark
+clause. Full text in `fonts/Liberation-License.txt`; the docx export
+writes the literal name so files round-trip into Word.
+
+### Fixed: assorted
+
+Whitespace-only headings rendered squashed nav rows (a space-filled
+text node defeats the `:empty::before` NBSP height fallback while
+still collapsing to zero width — normalize to truly empty at render).
+Verbatim Flow sends now apostrophe-prefix cells starting with
+`=`/`+`/`-`/`@` — Excel parsed those as formulas and rejected
+ordinary analytics outright. Long toasts wrap (width cap +
+`overflow-wrap: anywhere`) and clamp inside the viewport instead of
+running off screen from a cursor near the edge.
+
 ## 1.3.0 — 2026-08-20
 
 ### Added: citeTokens on the insert bridge (styled external cites)
@@ -71,8 +2592,6 @@ downloads — the base model is a first-use download too). Release
 builds produce "CardMirror Lite" installers with their own appId for
 side-by-side installs; Lite carries no relay token and never touches
 the auto-update manifests.
-
-
 
 ### Fixed: exported numbering never restarted in Word (startOverride)
 
@@ -5184,7 +7703,7 @@ single-pane module state that is stale garbage in the workspace.
   file minifies byte-identically to its pre-audit version (esbuild,
   comments stripped), an adversarial reviewer pass per shard restored
   over-trimmed load-bearing info (7 restorations, 17 drift fixes), and
-  typecheck + the full suite stay green. Excluded: `card-cutter-*`
+  typecheck + the full suite stay green. Excluded: experimental
   files, generated `icons.css`, CI-owned `pairing-build.ts`.
 
 - **Terminology: "shading" → "background color" in user-facing text**
@@ -5411,7 +7930,7 @@ single-pane module state that is stale garbage in the workspace.
   plain white (maintainer call: no strikethrough). Untouched by
   design: `setHighlightColor`/`setShadingColor` stay string-only (their
   only null-adjacent caller is the picker, and voice's `applyPen`
-  guards on `pen.color`); the card-cutter port already null-safes with
+  guards on `pen.color`); the experimental port already null-safes with
   `|| 'yellow'` (no changes near the live experiment); the status-bar
   Hl:/Sh: names read marks at the cursor, not the pen. Two null-pen
   regression tests added to ribbon-commands.test.ts.
@@ -5716,8 +8235,8 @@ acceptance).
   `setSpeechDocResolver`, `DEFAULT_FILE_OBJECT_KINDS`,
   `isBodyTextblock`/`isStructuralTextblock`, `findChildren`,
   `textEl`/`rootNamespaces`, `ensureId`, `voiceSessionInfo`). Deliberate
-  keepers: `cardCutterEngineLoaded` (the card-cutter experiment is live —
-  untouched by decision), and word-break.ts's five unit-boundary
+  keepers: one experimental integration hook (untouched by decision),
+  and word-break.ts's five unit-boundary
   functions, now under an explicit "spec reference implementations"
   banner — their doc comments claimed they served Ctrl+Arrow caret
   movement, but the live caret code walks `classifyChar` directly; the
@@ -7003,7 +9522,7 @@ acceptance).
   `pmd-mobile-layout-{editor,row,row-label}` classes that were never defined in
   `style.css`, so the `webOnly` `mobileLayout` radios rendered unstyled (no column
   layout, gap, or matching font). Repointed them at the shared `pmd-heading-mode-*`
-  classes used by the other radio editors (Heading Mode, the card-cutter radios) —
+  classes used by the other radio editors (Heading Mode among them) —
   the DOM is identical, so they now match exactly. The radio `groupName` keeps its
   own value (it's the input `name` attribute, not a CSS class).
 

@@ -145,6 +145,12 @@ start or join a session. A session holds up to 10 participants.
     after 7 days of inactivity**.
   - Each participant's local record of the session stays on their device until
     they leave/end the session or clear it.
+  - So that you can rejoin a session you left, the app also remembers that
+    session's **share code** (and guest pass, if you joined with one) **on
+    your device only**. It is removed when the session ends, when you
+    choose **Forget**, or automatically **7 days** after you were last in
+    the session, and at most 25 sessions are remembered. It is never sent
+    anywhere except to rejoin that session.
 
 ---
 
@@ -200,10 +206,14 @@ the translate action, no text is sent to a translation service.
   release exists; this reveals your IP address and the app version to GitHub
   but sends no document content. Nothing installs without your click. The web
   edition performs no update checks.
-- **Voice dictation**, if you enable it, performs a **one‑time download** of a
-  speech model from its host (`alphacephei.com`). This reveals your IP address to
-  that host but sends no document content; speech recognition then runs **entirely
-  on your device**.
+- **Voice control**, if you enable it, performs a **one‑time download** of its
+  speech engine (about 10 MB, from the npm registry) and its recognition model
+  (about 640 MB, from the sherpa‑onnx project's GitHub releases). Recognition
+  then runs entirely on your device: no audio ever leaves it. If you also turn on **Clean up dictation with AI** and have an AI key
+  configured, each dictated fragment's *text* (plus a little nearby document
+  text and names from the document) is sent to your chosen AI provider for
+  cleanup — never the audio. Calibration profiles (your recognizer's spellings
+  of the command words) are stored in settings on your device.
 
 ---
 
@@ -290,7 +300,8 @@ a feature that inherently requires it, and only to the extent that feature needs
 | **OpenRouter** (+ the model operator it routes to) | AI features (opt‑in, your key, provider set to OpenRouter) | The text/images and prompt you submit |
 | **MyMemory / Google** | Translate action | The text you translate |
 | **GitHub** | Update checks (on by default, desktop only; can be turned off) | Your IP address and app version |
-| **alphacephei.com** | First‑time voice‑model download (opt‑in) | Your IP address |
+| **github.com** (k2‑fsa/sherpa‑onnx releases) | First‑time voice‑model download (opt‑in) | Your IP address |
+| **registry.npmjs.org** | First‑time voice speech‑engine download (opt‑in) | Your IP address |
 
 Each third party handles what it receives under its own privacy policy.
 

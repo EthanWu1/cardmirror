@@ -196,9 +196,8 @@
                question. -->
           <button id="read-mode-btn" class="ribbon-doc-ops-btn" type="button"
                   title="Read mode" aria-label="Read mode"><span class="pmd-icon pmd-icon-read-mode" aria-hidden="true"></span></button>
-          <button id="nav-pane-toggle-btn" class="ribbon-doc-ops-btn" type="button"
-                  aria-pressed="true" title="Show / hide the navigation pane"
-                  aria-label="Toggle nav pane"><span class="pmd-icon pmd-icon-nav-toggle" aria-hidden="true"></span></button>
+          <button id="reader-view-btn" class="ribbon-doc-ops-btn" type="button"
+                  title="Reading view" aria-label="Reading view"><span class="pmd-icon pmd-icon-book" aria-hidden="true"></span></button>
         </div>
         <div id="comments-ops-panel" class="ribbon-doc-ops-panel ribbon-doc-ops-panel-3col" role="group" aria-label="Comments">
           <!-- 2-row × 3-col grid (row-major):
@@ -339,6 +338,9 @@
         <button id="zoom-in-btn" type="button" aria-label="Zoom in"><span class="pmd-icon pmd-icon-plus" aria-hidden="true"></span></button>
         <button id="zoom-reset-btn" type="button" aria-label="Reset zoom to 100%" title="Reset to 100%"><span class="pmd-icon pmd-icon-reset" aria-hidden="true"></span></button>
       </div>
+      <!-- CardMirror mark: drag handle for the focused document's file
+           (file-drag-mark.ts). Hidden until the desktop host wires it. -->
+      <button id="file-drag-mark" type="button" hidden aria-label="CardMirror"></button>
     </div>
     <script type="module" src="/src/editor/index.ts"></script>
   </body>

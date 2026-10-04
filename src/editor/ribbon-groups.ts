@@ -18,7 +18,7 @@ export interface RibbonGroup {
 export const RIBBON_GROUPS: RibbonGroup[] = [
   {
     title: 'File',
-    commands: ['newDocument', 'openFile', 'save', 'saveAs', 'saveSendDoc', 'saveMarkedCards', 'toggleAutosave', 'goHome',
+    commands: ['newDocument', 'openFile', 'save', 'saveAs', 'saveSendDoc', 'saveReadDoc', 'saveMarkedCards', 'toggleAutosave', 'openContainingFolder', 'saveWorkspace', 'reopenWorkspace', 'goHome',
       'recoverPreviousVersion',
     ],
   },
@@ -29,7 +29,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'markActiveAsSpeech',
       'sendToSpeechAtCursor',
       'sendToSpeechAtEnd',
-      'selectSpeechDoc',
+      'selectSpeechDoc', 'arrangeWindows',
     ],
   },
   {
@@ -37,8 +37,9 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
     commands: [
       'sendToDropzone',
       'sendToStarred',
+      'sendToRecipient',
       'insertReceivedAtCursor',
-      'insertReceivedAtEnd',
+      'insertReceivedAtEnd', 'previewReceived',
     ],
   },
   {
@@ -71,6 +72,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'applyUnderline',
       'toggleUnderlineTyping',
       'applyEmphasis',
+      'applyEmphasisAndShading',
       'emphasizeAcronym',
       'applyHighlight',
       'highlightAcronym',
@@ -98,6 +100,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'condenseNoIntegrity',
       'condenseNoIntegrityWithPilcrows',
       'condenseWithWarning',
+      'condenseAndShrink',
       'uncondense',
       'toggleCase',
       'toggleParagraphIntegrity',
@@ -106,6 +109,8 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
   {
     title: 'Editing utilities',
     commands: [
+      'undo',
+      'redo',
       'pasteAsText',
       'pasteCondensed',
       'clearToNormal',
@@ -113,6 +118,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'smartShrink',
       'regrow',
       'copyPreviousCite',
+      'convertCardsToReadMode',
       'createReference',
       'extractUndertag',
       'insertImage',
@@ -127,6 +133,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'selectCurrentHeading',
       'deleteCurrentHeading',
       'copyCurrentHeading',
+      'copyCardsWithMatchingCite',
       'moveContainerUp',
       'moveContainerDown',
       'flipQuoteDirection',
@@ -153,6 +160,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'openShadingPicker',
       'openFontColorPicker',
       'openFontSizePicker',
+      'resetDefaultColors',
       'openDocToolsMenu',
       'openCardToolsMenu',
       'openTableMenu',
@@ -173,10 +181,16 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
     title: 'View',
     commands: [
       'toggleReadMode',
+      'toggleReaderView',
       'toggleNavPane',
+      'setNavDepth1',
+      'setNavDepth2',
+      'setNavDepth3',
+      'setNavDepth4',
       'wordCountSelection',
       'openSettings',
       'cycleTheme',
+      'switchWindow',
       'openShortcutsReference',
       'toggleMorphMode',
       'minimizeWindow',
@@ -228,6 +242,8 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'sendDocToSlot2',
       'sendDocToSlot3',
       'toggleSlotExpand',
+      'hideSlot',
+      'revealAllSlots',
       'cycleDocNext',
       'cycleDocPrev',
       'closeDocOrWindow',
@@ -271,7 +287,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
   },
   {
     title: 'Voice',
-    commands: ['toggleVoice'],
+    commands: ['toggleVoice', 'calibrateVoice'],
   },
   {
     title: 'Card cutter',
@@ -290,6 +306,19 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
     commands: ['selectSimilar'],
   },
   {
+    title: 'Navigate',
+    commands: [
+      'nextPocket',
+      'prevPocket',
+      'nextHat',
+      'prevHat',
+      'nextBlock',
+      'prevBlock',
+      'nextTag',
+      'prevTag',
+    ],
+  },
+  {
     title: 'Cleanup',
     commands: [
       'convertAnalyticsToTags',
@@ -297,6 +326,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'fixFormattingGaps',
       'repairParagraphIntegrity',
       'removeHyperlinks',
+      'linkUrls',
     ],
   },
   {

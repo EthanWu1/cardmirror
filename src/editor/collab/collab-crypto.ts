@@ -16,6 +16,8 @@
  * Electron renderer, and Node ≥16 — the same code path everywhere.
  */
 
+import { bytesToBase64, base64ToBytes } from '../../ooxml/base64.js';
+
 export const ROOM_KEY_BYTES = 32;
 
 const SHARE_CODE_PREFIX = 'cmshare1';
@@ -61,21 +63,10 @@ export async function decryptBlob(key: CryptoKey, sealed: Uint8Array): Promise<U
 
 // --- base64 / base64url (portable: browser + Node, no Buffer) ---
 
-export function bytesToBase64(bytes: Uint8Array): string {
-  let bin = '';
-  const CHUNK = 0x8000; // String.fromCharCode arg-count limit guard
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin);
-}
-
-export function base64ToBytes(b64: string): Uint8Array {
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
+// The shared helpers (native Uint8Array.toBase64 / fromBase64 where
+// present): a multi-megabyte compaction snapshot used to be decoded by a
+// per-character JS loop on the join path (2026-09-01 review, T14).
+export { bytesToBase64, base64ToBytes };
 
 function toBase64Url(bytes: Uint8Array): string {
   return bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

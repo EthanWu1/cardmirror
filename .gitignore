@@ -8,7 +8,7 @@ Thumbs.db
 .idea/
 
 # Node / future build artifacts (placeholders for when we have code)
-node_modules/
+node_modules
 dist/
 build/
 .next/
@@ -42,11 +42,6 @@ apps/desktop/dist/
 # Electron-builder artifacts (Phase 5).
 release/
 
-# Voice recognition assets (libvosk + the 128 MB vosk model) — fetched
-# by apps/desktop/scripts/fetch-voice-assets.cjs at build time, never
-# committed.
-apps/desktop/resources/voice/
-
 # macOS AX-suppression dylib — compiled from native/ax-suppress.m by
 # apps/desktop/scripts/build-ax-suppress.cjs at build time (the .m source
 # is committed; the built binary is not).
@@ -78,6 +73,7 @@ COLOR_AUDIT.md
 PAIRING_V2_PLAN.md
 PAIRING_AUTH_TURNKEY.md
 COLLAB_CRDT_PLAN.md
+MULTIPLAYER_UNDO_OPTIONS.md
 COLLAB_MULTIDOC_PLAN.md
 COLLAB_HISTORY_PLAN.md
 COLLAB_MOVE_SPIKE_binding.patch
@@ -102,3 +98,10 @@ TOAST_AUDIT.md
 
 # electron-builder output (any suffixed variant)
 release*/
+
+# Machine-local scratch tests (absolute-path deps; must never reach CI).
+tests/scratch/
+COLLAB_ADDITIVE_REVIEW.md
+
+# opt-in mixed-version fuzz peer: a git worktree of an OLD release (see tests/collab/real-relay-chaos-fuzz.test.ts, FUZZ_OLD_PEER_DIR)
+.fuzz-old-*/

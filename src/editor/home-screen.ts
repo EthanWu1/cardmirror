@@ -32,12 +32,21 @@ import {
   makeFileEntry,
   type FileEntry,
 } from './file-search.js';
+import {
+  lastWorkspace,
+  subscribeLastWorkspace,
+  clearLastWorkspace,
+  setWorkspaceExcluded,
+  type WorkspaceDoc,
+  type WorkspaceSnapshot,
+} from './workspace-store.js';
 import { isAnyOverlayOpen } from './overlay-stack.js';
 import { isEditableTarget } from './editable-target.js';
 import { collabEnabled } from './collab/collab-gate.js';
 import {
   listSessionRecords,
   deleteSessionRecord,
+  deleteRecentRoom,
   subscribeSessionRecords,
   type PersistedSessionRecord,
 } from './collab/collab-store.js';
@@ -62,6 +71,12 @@ export interface HomeScreenCallbacks {
   /** Reopen a recent file in-place. The renderer reads the
    *  handle, mounts the doc, and prunes the entry on failure. */
   openRecent: (recent: RecentFile) => void;
+  /** Reopen the ticked documents from the last saved workspace. The
+   *  whole snapshot is passed; the renderer re-derives the ticked set
+   *  (`selectedDocs`), the same way the Reopen Last Workspace command
+   *  does. Omitted on hosts that can't reopen by path (the web
+   *  edition), in which case the Workspace section isn't rendered. */
+  reopenWorkspace?: (snapshot: WorkspaceSnapshot) => void;
   /** Open the Quick Cards manage overlay. */
   manageQuickCards: () => void;
   /** Open a listed file by absolute path. */
@@ -69,6 +84,13 @@ export interface HomeScreenCallbacks {
   /** List searchable `.docx` / `.cmir` files. Electron supplies the
    *  cached recursive folder index; tests can inject a small list. */
   listSearchFiles?: () => Promise<HomeSearchListing[]>;
+  /** Open the Settings panel. Rendered as the sixth sidebar action
+   *  (number key 6); omitted → no action. */
+  openSettings?: () => void;
+  /** Wire the home screen's update button (same states and click
+   *  action as the status-bar update chip, which home covers). Called
+   *  once at mount with the hidden button; omitted → it stays hidden. */
+  mountUpdateChip?: (el: HTMLButtonElement) => void;
   /** Open the .docx style cleaner. Electron-only (recursive folder I/O +
    *  write-to-path), like bulkConvert; omitted on the web edition. */
   clean?: () => void;
@@ -89,6 +111,12 @@ class HomeScreen {
   private recentsEl!: HTMLDivElement;
   private flowsSection!: HTMLElement;
   private flowsEl!: HTMLDivElement;
+  private workspaceSection!: HTMLElement;
+  private workspaceEl!: HTMLDivElement;
+  /** Set while THIS screen is writing the untick list, so the store's
+   *  change notification doesn't rebuild the list under the user's
+   *  cursor (the row states are already updated in place). */
+  private workspaceSelfWrite = false;
   private sessionsSection!: HTMLElement;
   private sessionsEl!: HTMLDivElement;
   private backBtn!: HTMLButtonElement;
@@ -153,6 +181,9 @@ class HomeScreen {
       () => this.callbacks?.newFlow(),
       () => this.callbacks?.bulkConvert?.(),
     ];
+    // Settings rides the same numbered sidebar (key 6) when the host
+    // supplies it; the speech/clean/learn tiles stay off this screen.
+    if (callbacks.openSettings) this.actionRunners.push(() => this.callbacks?.openSettings?.());
     const actions = document.createElement('nav');
     actions.className = 'pmd-home-actions';
     actions.setAttribute('aria-label', 'Home actions');
@@ -161,7 +192,19 @@ class HomeScreen {
     actions.appendChild(this.actionCard('CARDS', '', this.actionRunners[2]!, { icon: 'pmd-icon-bookmark' }));
     actions.appendChild(this.actionCard('FLOW', '', this.actionRunners[3]!, { icon: 'pmd-icon-grid' }));
     actions.appendChild(this.actionCard('CONVERT', '', this.actionRunners[4]!, { icon: 'pmd-icon-reset' }));
+    if (callbacks.openSettings) {
+      actions.appendChild(this.actionCard('SETTINGS', '', this.actionRunners[5]!, { icon: 'pmd-icon-settings' }));
+    }
     sidebar.appendChild(actions);
+    // Update button — the status-bar chip is under the overlay, so an
+    // update would otherwise need a document open to install. Hidden
+    // until the host reports one.
+    const updateBtn = document.createElement('button');
+    updateBtn.type = 'button';
+    updateBtn.className = 'pmd-home-update';
+    updateBtn.hidden = true;
+    sidebar.appendChild(updateBtn);
+    callbacks.mountUpdateChip?.(updateBtn);
 
     const main = document.createElement('main');
     main.className = 'pmd-home-main';
@@ -195,6 +238,32 @@ class HomeScreen {
       this.renderSearch();
     });
     main.appendChild(searchSection);
+
+    // Last workspace — "pick up where you left off", above Recent
+    // because it restores a whole working set in one click where
+    // Recent reopens one file. Hidden when there's no snapshot, and
+    // omitted entirely on hosts that can't reopen by path.
+    this.workspaceSection = document.createElement('section');
+    this.workspaceSection.className = 'pmd-home-workspace-section';
+    this.workspaceSection.hidden = true;
+    const wsHeader = document.createElement('div');
+    wsHeader.className = 'pmd-home-recents-header';
+    const wsTitle = document.createElement('h2');
+    wsTitle.className = 'pmd-home-section-title';
+    wsTitle.textContent = 'Last workspace';
+    wsHeader.appendChild(wsTitle);
+    const wsForget = document.createElement('button');
+    wsForget.type = 'button';
+    wsForget.className = 'pmd-home-recents-clear';
+    wsForget.textContent = 'Forget';
+    wsForget.title = 'Forget the saved workspace';
+    wsForget.addEventListener('click', () => clearLastWorkspace());
+    wsHeader.appendChild(wsForget);
+    this.workspaceSection.appendChild(wsHeader);
+    this.workspaceEl = document.createElement('div');
+    this.workspaceEl.className = 'pmd-home-workspace';
+    this.workspaceSection.appendChild(this.workspaceEl);
+    main.appendChild(this.workspaceSection);
 
     // Recent files.
     const recentsSection = document.createElement('section');
@@ -255,6 +324,10 @@ class HomeScreen {
       this.renderRecents();
       this.renderFlowRecents();
     });
+    subscribeLastWorkspace(() => {
+      if (!this.workspaceSelfWrite) this.renderWorkspace();
+    });
+    this.renderWorkspace();
     subscribeSessionRecords(() => void this.renderSessions());
     this.renderRecents();
     this.renderFlowRecents();
@@ -280,11 +353,11 @@ class HomeScreen {
     document.documentElement.classList.add('pmd-home-active');
     document.addEventListener('keydown', this.onKeyDown);
     this.resetSearch();
-    // Recents may have changed since last shown (another window
-    // opened a file); re-read. Same for the learn counts (cards may
-    // have been created while a doc was open).
+    // Recents, flows and the last workspace may have changed since last
+    // shown (another window opened or closed a file); re-read.
     this.renderRecents();
     this.renderFlowRecents();
+    this.renderWorkspace();
     void this.renderSessions();
     this.renderSearch();
   }
@@ -310,7 +383,8 @@ class HomeScreen {
       this.hide();
       return;
     }
-    // Number keys trigger the sidebar actions: 1 Open, 2 New, 3 Quick Cards, 4 Convert.
+    // Number keys trigger the sidebar actions: 1 Open, 2 New, 3 Quick Cards,
+    // 4 Flow, 5 Convert, 6 Settings (when the host supplies it).
     // Bare keys only. Text fields are already filtered above.
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const idx = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6, '8': 7, '9': 8 }[e.key];
@@ -541,7 +615,10 @@ class HomeScreen {
       // Participant: purely local — abandoning your copy leaves the room (and
       // everyone in it) untouched.
       if (record.role !== 'host') {
+        // Forget means forget: the remembered room key goes too, or the
+        // session would reappear under "left" in the Join list.
         void deleteSessionRecord(record.roomId);
+        void deleteRecentRoom(record.roomId).catch(() => {});
         return;
       }
       // Host: X should be able to actually END the session. Just deleting the
@@ -579,15 +656,143 @@ class HomeScreen {
             return;
           }
           await deleteSessionRecord(record.roomId);
+          await deleteRecentRoom(record.roomId); // ended: nothing left to rejoin
           showToast('Session ended for everyone');
         } else if (choice === 'forget') {
           await deleteSessionRecord(record.roomId);
+          // And the remembered key: left in place, the Join list offered
+          // the room again as "You hosted", and picking it rejoined as a
+          // plain participant with no way to End.
+          await deleteRecentRoom(record.roomId);
         }
       })();
     });
     wrap.appendChild(forget);
 
     return wrap;
+  }
+
+  /** Rebuild the Last-workspace section from the store: a Reopen
+   *  button over the full checklist of documents in the snapshot. The
+   *  list is always visible rather than folded away — seeing what's in
+   *  the set is the point, and a 15-document set restored wholesale is
+   *  rarely what the user wants. All / None flip every tick at once.
+   *  Ticks persist through the store, so the Reopen Last Workspace
+   *  command honours them too. The list scrolls past ~8 rows so a big
+   *  workspace can't push the rest of the home screen off the page. */
+  private renderWorkspace(): void {
+    if (!this.workspaceSection) return;
+    const snapshot = this.callbacks?.reopenWorkspace ? lastWorkspace() : null;
+    this.workspaceSection.hidden = snapshot === null;
+    this.workspaceEl.replaceChildren();
+    if (!snapshot) return;
+    // The untick list lives in the store, not in this screen, so one
+    // untick is durable — it survives sessions and governs the Reopen
+    // Last Workspace command too — rather than a filter that only
+    // applies to this click.
+    const unchecked = new Set(snapshot.excluded);
+    const persist = (): void => {
+      this.workspaceSelfWrite = true;
+      try {
+        setWorkspaceExcluded(unchecked);
+      } finally {
+        this.workspaceSelfWrite = false;
+      }
+    };
+    const selected = (): WorkspaceDoc[] => snapshot.docs.filter((d) => !unchecked.has(d.path));
+
+    const row = document.createElement('div');
+    row.className = 'pmd-home-workspace-row';
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'pmd-home-workspace-open';
+    const count = document.createElement('span');
+    count.className = 'pmd-home-recent-format';
+    const name = document.createElement('span');
+    name.className = 'pmd-home-recent-name';
+    openBtn.append(count, name);
+    openBtn.title = `Saved ${relativeTime(snapshot.savedAt)}`;
+    openBtn.addEventListener('click', () => {
+      if (selected().length === 0) return;
+      // `snapshot` was captured when this list was built, and ticking a
+      // box deliberately does NOT re-render (that would rebuild the
+      // list under the cursor) — so its `excluded` is stale by now.
+      // Send what's on screen; the renderer filters on it.
+      this.callbacks?.reopenWorkspace?.({ ...snapshot, excluded: [...unchecked] });
+    });
+    row.appendChild(openBtn);
+
+    const boxes: HTMLInputElement[] = [];
+    const selectAll = (checked: boolean): void => {
+      unchecked.clear();
+      if (!checked) for (const d of snapshot.docs) unchecked.add(d.path);
+      for (const b of boxes) b.checked = checked;
+      persist();
+      syncSummary();
+    };
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'pmd-home-workspace-select';
+    allBtn.textContent = 'All';
+    allBtn.title = 'Select every document';
+    allBtn.addEventListener('click', () => selectAll(true));
+    const noneBtn = document.createElement('button');
+    noneBtn.type = 'button';
+    noneBtn.className = 'pmd-home-workspace-select';
+    noneBtn.textContent = 'None';
+    noneBtn.title = 'Deselect every document';
+    noneBtn.addEventListener('click', () => selectAll(false));
+    row.append(allBtn, noneBtn);
+
+    // The summary label is derived from the ticks, so a change updates
+    // it in place rather than re-rendering (which would rebuild the
+    // list under the user's cursor).
+    const syncSummary = (): void => {
+      const docs = selected();
+      count.textContent = String(docs.length);
+      openBtn.disabled = docs.length === 0;
+      name.textContent =
+        docs.length === 0
+          ? 'Nothing selected'
+          : docs.length === 1
+            ? 'Reopen 1 document'
+            : `Reopen ${docs.length} documents`;
+      allBtn.disabled = docs.length === snapshot.docs.length;
+      noneBtn.disabled = docs.length === 0;
+    };
+
+    const list = document.createElement('div');
+    list.className = 'pmd-home-workspace-list';
+    for (const doc of snapshot.docs) {
+      const item = document.createElement('label');
+      item.className = 'pmd-home-workspace-item';
+      item.title = doc.path;
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = !unchecked.has(doc.path);
+      box.addEventListener('change', () => {
+        if (box.checked) unchecked.delete(doc.path);
+        else unchecked.add(doc.path);
+        persist();
+        syncSummary();
+      });
+      boxes.push(box);
+      const fmt = document.createElement('span');
+      fmt.className = `pmd-home-recent-format pmd-home-recent-format-${doc.format ?? 'unknown'}`;
+      fmt.textContent = (doc.format ?? '?').toUpperCase();
+      const label = document.createElement('span');
+      label.className = 'pmd-home-recent-name';
+      label.textContent = stripKnownExt(doc.filename);
+      const path = document.createElement('span');
+      path.className = 'pmd-home-recent-path';
+      // Left-truncating path cell, same LRM guards as the recent rows.
+      path.textContent = `\u{200e}${doc.path}\u{200e}`;
+      item.append(box, fmt, label, path);
+      list.appendChild(item);
+    }
+
+    syncSummary();
+    this.workspaceEl.append(row, list);
   }
 
   private recentRow(recent: RecentFile): HTMLButtonElement {

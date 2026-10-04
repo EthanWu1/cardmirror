@@ -61,7 +61,9 @@ import {
   commandLabelFor,
   type RibbonCommandId,
 } from './ribbon-commands.js';
+import { isRibbonCommandAvailable } from './ribbon-availability.js';
 import { pushOverlay, popOverlay, isTopOverlay } from './overlay-stack.js';
+import { isBackdropClick } from './backdrop-click.js';
 
 export interface MorphModeDeps {
   /** Builds a real ribbon command with the editor's live context. */
@@ -294,7 +296,10 @@ export function morphModePlugin(deps: MorphModeDeps): Plugin {
     for (const token of Object.keys(TOKEN_NAMES)) {
       draft[token] = { ...(bindings[token] ?? { cmd: '', advance: false }) };
     }
-    const sortedIds = [...RIBBON_COMMAND_IDS].sort((x, y) =>
+    // Offer only commands available in this context (gated experiments,
+    // platform-only commands stay out of the picker; a saved binding to one
+    // still loads — `valid` above keeps the full id set).
+    const sortedIds = RIBBON_COMMAND_IDS.filter(isRibbonCommandAvailable).sort((x, y) =>
       commandLabelFor(x).localeCompare(commandLabelFor(y)),
     );
     const pickerOptions: Array<{ value: string; label: string }> = [
@@ -697,7 +702,7 @@ export function morphModePlugin(deps: MorphModeDeps): Plugin {
       showIndicator(armed); // refresh the pill's summary
     });
     overlay.addEventListener('mousedown', (e) => {
-      if (e.target === overlay) close();
+      if (isBackdropClick(e, overlay)) close();
     });
     document.addEventListener('keydown', onEsc, true);
     buttons.append(resetBtn, cancelBtn, saveBtn);

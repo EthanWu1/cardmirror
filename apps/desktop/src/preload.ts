@@ -29,6 +29,8 @@ interface JournalEntry {
    *  draft. Passed through opaquely. */
   recoveredFromSavedAt?: string;
   bytes: Uint8Array;
+  /** Journal-carried on-disk baseline (main fills it on write). */
+  diskBase?: { mtimeMs: number; size: number; contentHash?: string };
 }
 
 interface QuickCardIpc {
@@ -51,6 +53,8 @@ interface PairingAccountStatusIpc {
   email: string;
 }
 interface PairingConnectResultIpc {
+  /** Seat picker list (relay ≥ 2026-09-02); absent on older relays. */
+  candidates?: Array<{ routingCode: string; boundAt: string; lastSeenAt?: string; label?: string }>;
   ok: boolean;
   error?: string;
   expiresAt?: number;
@@ -159,6 +163,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   /** Open the OS file manager at the crash-recovery journals folder. */
   openJournalsFolder: () => ipcRenderer.invoke('host:open-journals-folder'),
+  showItemInFolder: (handle: string) => ipcRenderer.invoke('host:show-item-in-folder', handle),
+  /** Native file drag out of the window (the status-bar CardMirror
+   *  mark). `send`, not `invoke`: startDrag must run in response to the
+   *  renderer's dragstart, synchronously. */
+  dragFileOut: (path: string, iconDataUrl: string) =>
+    ipcRenderer.send('host:drag-file-out', { path, iconDataUrl }),
 
   /** Minimize this OS window (the `minimizeWindow` ribbon command /
    *  macOS Window-menu Minimize). */
@@ -196,6 +206,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   openFile: (opts: { filters: FileFilter[] }) =>
     ipcRenderer.invoke('host:open-file', opts),
+
+  openFiles: (opts: { filters: FileFilter[] }) =>
+    ipcRenderer.invoke('host:open-files', opts),
 
   /** Read a file at a known path (no picker) for the home screen's
    *  "open recent" flow. Resolves null when the path is gone /
@@ -362,16 +375,39 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  byte-conversion shims are needed at this boundary. */
   writeHistory: (envelope: unknown) => ipcRenderer.invoke('host:write-history', envelope),
   listHistory: () => ipcRenderer.invoke('host:list-history'),
+  historySnapshot: (
+    docId: string,
+    bytes: Uint8Array,
+    policy: { retentionDays: number; maxDocBytes: number; maxTotalBytes: number },
+    trigger?: 'manual' | 'auto' | 'close',
+  ): Promise<{ stored: boolean; reason?: string }> =>
+    ipcRenderer.invoke('host:history-snapshot', docId, bytes, policy, trigger),
+  historyList: (
+    docId: string,
+  ): Promise<Array<{ id: string; ts: number; size: number; trigger?: 'manual' | 'auto' | 'close' }>> =>
+    ipcRenderer.invoke('host:history-list', docId),
+  historyRead: (docId: string, id: string): Promise<Uint8Array | null> =>
+    ipcRenderer.invoke('host:history-read', docId, id),
+  historyUsage: (): Promise<{ totalBytes: number; snapshots: number }> =>
+    ipcRenderer.invoke('host:history-usage'),
+  historyClear: (): Promise<void> => ipcRenderer.invoke('host:history-clear'),
   readHistory: (target: { roomId?: string; path?: string }) =>
     ipcRenderer.invoke('host:read-history', target),
   deleteHistory: (roomId: string) => ipcRenderer.invoke('host:delete-history', roomId),
   pickHistoryFile: () =>
     ipcRenderer.invoke('host:pick-history-file') as Promise<string | null>,
 
-  /** Learn store (local annotation layer) — whole-blob KV under
-   *  `app.getPath('userData')/learn-store.json`. */
-  readLearnStore: () => ipcRenderer.invoke('host:read-learn-store') as Promise<string | null>,
-  writeLearnStore: (json: string) => ipcRenderer.invoke('host:write-learn-store', json),
+  /** Learn store (local annotation layer) — main owns the canonical
+   *  copy under `app.getPath('userData')/learn-store.json`; windows send
+   *  operations and receive the resulting blob (their own reply, or a
+   *  broadcast for another window's change). */
+  readLearnStore: () => ipcRenderer.invoke('host:read-learn-store') as Promise<string>,
+  applyLearnOp: (op: unknown) => ipcRenderer.invoke('host:learn-op', op) as Promise<string>,
+  onLearnStoreChanged: (handler: (json: string) => void): (() => void) => {
+    const listener = (_evt: unknown, json: string): void => handler(json);
+    ipcRenderer.on('host:learn-store-changed', listener);
+    return () => ipcRenderer.removeListener('host:learn-store-changed', listener);
+  },
 
   /** Report this window's workspace mode to main at boot (and on the
    *  reload a mode toggle triggers) so the OS "Open with…" path knows
@@ -412,6 +448,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  recover docs already open in OTHER windows of the same
    *  session. */
   isFirstWindow: () => ipcRenderer.invoke('host:is-first-window'),
+
+  /** Arrange Windows: speech doc on one side of the screen, every other
+   *  window on the other. Resolves with whether a speech window was
+   *  found and how many windows moved. */
+  arrangeWindows: (opts: { side: 'left' | 'right'; speechPct: number }) =>
+    ipcRenderer.invoke('host:arrange-windows', opts) as Promise<{ speechFound: boolean; arranged: number }>,
+
+  /** Synchronous — asked from `pagehide`, where nothing can be
+   *  awaited: is the app quitting, as opposed to this one window
+   *  closing? The workspace store keeps a window's open set through
+   *  a quit and forgets it on an ordinary close. */
+  isAppQuitting: () => ipcRenderer.sendSync('host:is-app-quitting') as boolean,
 
   /** Mode-switch helper: tell main to broadcast
    *  `'mode-switch:please-close'` to every other open window and
@@ -482,8 +530,28 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('host:open-path-check', path) as Promise<{
       takenByOther: boolean;
     }>,
-  openPathRegister: (path: string) =>
-    ipcRenderer.invoke('host:open-path-register', path),
+  /** Cloud-sync provider for a path (null = local folder). */
+  cloudProvider: (path: string) =>
+    ipcRenderer.invoke('host:cloud-provider', path) as Promise<
+      'dropbox' | 'onedrive' | 'gdrive' | 'icloud' | 'other' | null
+    >,
+  /** Main's poller saw the owning window's file change on disk. */
+  onDiskChanged: (handler: (payload: { path: string; mtimeMs: number; size: number }) => void): (() => void) => {
+    const listener = (_evt: unknown, payload: { path: string; mtimeMs: number; size: number }): void => handler(payload);
+    ipcRenderer.on('host:disk-changed', listener);
+    return () => ipcRenderer.removeListener('host:disk-changed', listener);
+  },
+  /** Keep both: write bytes as a conflicted copy beside `handle`. */
+  saveConflictedCopy: (handle: string, bytes: Uint8Array, userName: string | null) =>
+    ipcRenderer.invoke('host:save-conflicted-copy', handle, bytes, userName) as Promise<{
+      name: string;
+      handle: string;
+    }>,
+  openPathRegister: (path: string, opts?: { journaledBase?: { mtimeMs: number; size: number; contentHash?: string } | null }) =>
+    ipcRenderer.invoke('host:open-path-register', path, opts) as Promise<{
+      claim: 'fresh' | 'journaled' | 'changed' | 'unknown';
+      provider: 'dropbox' | 'onedrive' | 'gdrive' | 'icloud' | 'other' | null;
+    } | null>,
   openPathRelease: (path: string) =>
     ipcRenderer.invoke('host:open-path-release', path),
   /** "Show in context": if another window already has `path` open, focus
@@ -519,110 +587,57 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('host:speech-set', uid),
   speechGet: () => ipcRenderer.invoke('host:speech-get'),
 
-  /** Voice recognition (SPEC-voice.md §12 item 2). One session at a
-   *  time, owned by the window that started it. The renderer captures
-   *  mic audio (getUserMedia → 16 kHz mono s16le PCM) and streams it
-   *  down; recognition runs in main; typed parse events come back on
+  /** Voice control (voice v2). One session at a time, owned by the
+   *  window that started it. The renderer captures mic audio
+   *  (getUserMedia → 16 kHz mono s16le PCM) and streams it down;
+   *  recognition runs in a forked worker; typed events come back on
    *  `voice:event`, input-level reports on `voice:level`. */
-  voiceStart: (opts?: {
-    modelDir?: string;
-    rmsGate?: number;
-    minWordConf?: number;
-    autoSleepSeconds?: number;
-    dictationModel?: 'standard' | 'large';
-  }) =>
+  voiceStart: (opts?: { autoSleepSeconds?: number; profile?: { aliases?: Record<string, string[]> } | null }) =>
     ipcRenderer.invoke('host:voice-start', opts ?? {}) as Promise<{
       ok: boolean;
       error?: string;
       modelLoadMs?: number;
-      largeDictationMissing?: boolean;
     }>,
-  /** Base recognition model (~130 MB, stored in userData) — the model
-   *  voice needs to run at all. First-use download, not bundled. */
-  voiceBaseModelInfo: () =>
-    ipcRenderer.invoke('host:voice-base-model-info') as Promise<{
-      present: boolean;
-      downloading: boolean;
-    }>,
-  voiceDownloadBaseModel: () =>
-    ipcRenderer.invoke('host:voice-download-base-model') as Promise<{
-      ok: boolean;
-      error?: string;
-    }>,
-  /** Remove the installed base model from userData to reclaim space. */
-  voiceDeleteBaseModel: () =>
-    ipcRenderer.invoke('host:voice-delete-base-model') as Promise<{
-      ok: boolean;
-      error?: string;
-    }>,
-  /** Opt-in large dictation model (~1.8 GB, stored in userData). */
-  voiceDictationModelInfo: () =>
-    ipcRenderer.invoke('host:voice-dictation-model-info') as Promise<{
-      present: boolean;
-      downloading: boolean;
-    }>,
-  voiceDownloadDictationModel: () =>
-    ipcRenderer.invoke('host:voice-download-dictation-model') as Promise<{
-      ok: boolean;
-      error?: string;
-    }>,
-  /** Remove the installed large model (and its bundled-Node runtime). */
-  voiceDeleteDictationModel: () =>
-    ipcRenderer.invoke('host:voice-delete-dictation-model') as Promise<{
-      ok: boolean;
-      error?: string;
-    }>,
+  voiceStop: () => ipcRenderer.invoke('host:voice-stop'),
+  /** Fire-and-forget PCM chunk (ArrayBuffer of s16le samples). */
+  voicePushAudio: (chunk: ArrayBuffer) => ipcRenderer.send('host:voice-audio', chunk),
+  /** Held-key dictation: on = buffer audio and suppress commands; off =
+   *  transcribe the buffered utterance (arrives as a `dictation` event). */
+  voiceDictation: (on: boolean, opts?: { autoEndAfterMs?: number }) => ipcRenderer.invoke('host:voice-dictation', on, opts),
+  /** Per-user recognizer profile (calibration aliases) for the live session. */
+  voiceSetProfile: (profile: { aliases?: Record<string, string[]> } | null) =>
+    ipcRenderer.invoke('host:voice-profile', profile),
+  /** Calibration dialog open/closed: the recognizer wakes if asleep and
+   *  holds off auto-sleep while it is open. */
+  voiceCalibrating: (on: boolean) => ipcRenderer.invoke('host:voice-calibrating', on),
+  /** The recognition models (~640 MB, stored in userData) — a one-time
+   *  download, not bundled. */
+  voiceModelInfo: () =>
+    ipcRenderer.invoke('host:voice-model-info') as Promise<{ present: boolean; downloading: boolean; sizeMB: number }>,
+  voiceDownloadModel: () =>
+    ipcRenderer.invoke('host:voice-download-model') as Promise<{ ok: boolean; error?: string }>,
+  voiceDeleteModel: () =>
+    ipcRenderer.invoke('host:voice-delete-model') as Promise<{ ok: boolean; error?: string }>,
   onVoiceDownloadProgress(
-    handler: (p: {
-      model?: 'base-model' | 'large-model' | 'node-runtime';
-      pct: number;
-      receivedMB?: number;
-      extracting?: boolean;
-    }) => void,
+    handler: (p: { model?: 'model' | 'vad'; pct: number; receivedMB?: number; extracting?: boolean }) => void,
   ): () => void {
     const listener = (
       _evt: unknown,
-      payload: {
-        model?: 'base-model' | 'large-model' | 'node-runtime';
-        pct: number;
-        receivedMB?: number;
-        extracting?: boolean;
-      },
+      payload: { model?: 'model' | 'vad'; pct: number; receivedMB?: number; extracting?: boolean },
     ): void => handler(payload);
     ipcRenderer.on('voice:download-progress', listener);
     return () => ipcRenderer.removeListener('voice:download-progress', listener);
   },
-  voiceStop: () => ipcRenderer.invoke('host:voice-stop'),
-  /** Fire-and-forget PCM chunk (ArrayBuffer of s16le samples). */
-  voicePushAudio: (chunk: ArrayBuffer) =>
-    ipcRenderer.send('host:voice-audio', chunk),
-  /** Viewport/document text for quote-targeting vocabulary; debounce
-   *  caller-side (~150 ms per spec §12 item 4). */
-  voiceSetVocabulary: (docText: string) =>
-    ipcRenderer.invoke('host:voice-set-vocabulary', docText),
   /** Native clipboard ops (same paths as Mod-C/X/V). */
-  voiceClipboard: (op: 'copy' | 'cut' | 'paste') =>
-    ipcRenderer.invoke('host:voice-clipboard', op),
-  /** Native key synthesis (sendInputEvent) for voice "press <key>" —
-   *  drives real default actions, unlike DOM-dispatched events. */
-  voiceSendKey: (key: string) => ipcRenderer.invoke('host:voice-send-key', key),
+  voiceClipboard: (op: 'copy' | 'cut' | 'paste') => ipcRenderer.invoke('host:voice-clipboard', op),
   onVoiceEvent(handler: (event: unknown) => void): () => void {
     const listener = (_evt: unknown, payload: unknown): void => handler(payload);
     ipcRenderer.on('voice:event', listener);
     return () => ipcRenderer.removeListener('voice:event', listener);
   },
-  onVoiceLevel(
-    handler: (level: {
-      rms: number;
-      gate: number;
-      calibrating: boolean;
-      autoSleepRemainingMs?: number;
-    }) => void,
-  ): () => void {
-    const listener = (
-      _evt: unknown,
-      payload: { rms: number; gate: number; calibrating: boolean; autoSleepRemainingMs?: number },
-    ): void => handler(payload);
+  onVoiceLevel(handler: (level: { rms: number; speech: boolean; autoSleepRemainingMs?: number }) => void): () => void {
+    const listener = (_evt: unknown, payload: { rms: number; speech: boolean; autoSleepRemainingMs?: number }): void =>
+      handler(payload);
     ipcRenderer.on('voice:level', listener);
     return () => ipcRenderer.removeListener('voice:level', listener);
   },
@@ -633,6 +648,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  (save, save-as). Pass `null` for unsaved docs. */
   docInfoUpdate: (uid: string, filename: string | null) =>
     ipcRenderer.invoke('host:doc-info-update', { uid, filename }),
+
+  /** macOS title-bar proxy icon: the focused doc's on-disk path,
+   *  or `null` to clear (untitled doc, home screen). */
+  setRepresentedFile: (path: string | null) =>
+    ipcRenderer.invoke('host:set-represented-file', path),
 
   /** Dropzone shelf — cross-window in-memory scratch space for
    *  dragged content. List returns the current items; add/remove/
@@ -741,7 +761,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('pairing:unauthorized', listener);
   },
   /** Blog-account entitlement (gates nothing until relay-side enforcement). */
-  pairingConnectAccount: (payload: { connectCode: string; confirmEvict?: boolean }) =>
+  pairingConnectAccount: (payload: { connectCode: string; confirmEvict?: boolean; evict?: string }) =>
     ipcRenderer.invoke('host:pairing-connect-account', payload) as Promise<PairingConnectResultIpc>,
   pairingAccountStatus: () =>
     ipcRenderer.invoke('host:pairing-account-status') as Promise<PairingAccountStatusIpc>,
@@ -775,6 +795,25 @@ contextBridge.exposeInMainWorld('electronAPI', {
         isFocusedWindow: boolean;
       }>
     >,
+
+  /** Every document window, most recently focused first (the Switch
+   *  Window palette). `docNames` are the window's saved docs' filenames. */
+  listWindows: () =>
+    ipcRenderer.invoke('host:list-windows') as Promise<
+      Array<{
+        windowId: number;
+        title: string;
+        docNames: string[];
+        isSpeech: boolean;
+        isOwnWindow: boolean;
+        isMinimized: boolean;
+      }>
+    >,
+
+  /** Bring a window to the front (restoring it if minimized). Resolves
+   *  false when the window is gone. */
+  focusWindow: (windowId: number) =>
+    ipcRenderer.invoke('host:focus-window', windowId) as Promise<boolean>,
 
   /** Subscribe to speech-state broadcasts. The handler receives the
    *  current `{ uid }` (uid is null when no speech doc is flagged). */
@@ -984,6 +1023,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  where it self-registers via window.__registerCardMirrorPlugin. */
   pluginInstallInspect: (ref: string): Promise<Record<string, unknown>> =>
     ipcRenderer.invoke('host:plugin-install-inspect', ref),
+  pluginBrowse: (): Promise<Record<string, unknown>> =>
+    ipcRenderer.invoke('host:plugin-browse'),
   pluginInstallCommit: (token: string): Promise<Record<string, unknown>> =>
     ipcRenderer.invoke('host:plugin-install-commit', token),
   pluginInstallDiscard: (token: string): Promise<void> =>

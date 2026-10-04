@@ -792,6 +792,14 @@ describe('global hotkey fallback (focus outside the editor)', () => {
     expect(ribbonKeyStringFor(kbd({ key: 'F7', code: 'F7' }))).toBe('F7');
     expect(ribbonCommandForKey('F7')).toBe('setTag');
   });
+
+  it('names an Option-chord letter from e.code (macOS reports the layout character as e.key)', () => {
+    // Option-Shift-V types "◊" on a US Mac layout; the chord must still read as Alt-Shift-v.
+    expect(ribbonKeyStringFor(kbd({ key: '◊', code: 'KeyV', altKey: true, shiftKey: true }))).toBe('Alt-Shift-v');
+    expect(ribbonKeyStringFor(kbd({ key: 'å', code: 'KeyA', altKey: true }))).toBe('Alt-a');
+    // Without Alt, e.key is authoritative (layout-specific letters stay themselves).
+    expect(ribbonKeyStringFor(kbd({ key: 'é', code: 'KeyE' }))).toBe('é');
+  });
 });
 
 // ---- Selection-spanning application ----
@@ -4873,6 +4881,32 @@ describe('cycleTheme command', () => {
     // Real run fires the hook.
     expect(cmd(null as never, () => {})).toBe(true);
     expect(calls).toBe(1);
+  });
+});
+
+// ── setNavDepth1–4 commands ─────────────────────────────────────────
+// Keyboard route to the nav pane's 1 · 2 · 3 · 4 buttons. The panel
+// call is wired through RibbonContext in index.ts; here we lock down the
+// registry entries and the level each command passes.
+describe('setNavDepth commands', () => {
+  const ids = ['setNavDepth1', 'setNavDepth2', 'setNavDepth3', 'setNavDepth4'] as const;
+
+  it('are registered with no default binding', () => {
+    for (const id of ids) {
+      expect(RIBBON_COMMAND_IDS).toContain(id);
+      expect(DEFAULT_RIBBON_KEYS[id]).toBe('');
+    }
+  });
+
+  it('pass their own level to ctx.setNavDepth, only on dispatch', () => {
+    const seen: number[] = [];
+    const ctx = { setNavDepth: (l: number) => { seen.push(l); } } as unknown as RibbonContext;
+    for (const id of ids) {
+      const cmd = getRibbonCommand(id, ctx);
+      expect(cmd(null as never, undefined)).toBe(true);
+      expect(cmd(null as never, () => {})).toBe(true);
+    }
+    expect(seen).toEqual([1, 2, 3, 4]);
   });
 });
 

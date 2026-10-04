@@ -5,6 +5,1049 @@ changes in each release, written for users of the editor. For
 in-depth rationale and implementation context behind each entry,
 see `DETAILED_CHANGELOG.md`.
 
+## 1.14.0 — 2026-10-03
+
+### Added
+
+- **Search the navigation pane.** The magnifier at the top of the nav
+  pane opens a search box. As you type, matching headings are
+  highlighted in the outline, including ones hidden by the level buttons
+  or inside a collapsed section, and by default the outline narrows to
+  the matches and the headings above them. You can search one heading
+  level or all of them, and optionally the text under each heading.
+  Up/Down step through matches and Enter jumps. While results are
+  showing you can click to jump, select several, copy, and drag them to
+  the dropzone or the Send pill; moving, cutting and deleting headings
+  wait until the search is cleared. Thanks to Brian (@brian-cai)!
+
+- **Rejoin a session from Join session.** Under the box where you paste
+  a share code or invite link, Join session now lists the sessions you
+  can get back into: ones you have a saved copy of, and ones you left in
+  the last week. Click one to rejoin. Pasting a code works as before,
+  with no extra click. Sessions that have ended drop off the list, and a
+  session you left has a ✕ to forget it. The command is now named
+  **Join or Rejoin Collaboration Session** (searching "rejoin" finds
+  it). To make this possible the app now remembers a left session's
+  share code on your device for up to 7 days (see the privacy policy).
+  Thanks to Brian (@brian-cai)!
+
+- **A shortcut to Collaboration settings.** The Send and Receive popups
+  have a gear button that opens Settings → Collaboration. Thanks to Brian
+  (@brian-cai)!
+
+- **Search in Settings.** A search box at the top of Settings filters
+  every tab at once: type a few words and the matching settings from all
+  tabs are listed together under their tab names. It knows common
+  synonyms ("toolbar" finds the ribbon settings, "hotkey" finds
+  Keyboard). Esc clears the search, and Esc again closes Settings. Thanks
+  to Brian (@brian-cai)!
+
+- **File search: folder priority.** Two new lists under Settings →
+  Files → File search tell file search which folders matter most.
+  Matches from a **Highest priority** folder always list first. Matches
+  from a **Preferred** folder beat equally good matches elsewhere, but a
+  better match from another folder still comes first. You can add single
+  files as well as folders, and a subfolder listed in the other section
+  follows its own setting. With nothing typed, highest-priority files
+  list first, then preferred ones. Desktop only. Thanks to Brian
+  (@brian-cai)!
+
+- **Switch Window (Ctrl+Tab).** In one-window-per-document mode, jump to
+  another CardMirror window by name instead of hunting through the
+  operating system's switcher: Ctrl+Tab opens Search Everything on your
+  other windows, most recently used first, so Ctrl+Tab then Enter goes
+  back to the previous one; Ctrl+Tab again steps down the list, typing
+  narrows it, and a minimized window is restored. The same list is the
+  new `w` prefix in Search Everything. In the three-pane workspace
+  Ctrl+Tab keeps its job of switching documents in the focused slot.
+  Desktop only. Thanks to Brian (@brian-cai)!
+
+- **Update from the home screen.** When an update is ready (or
+  available), the home screen now shows the same update button as the
+  status bar, under the CardMirror title, so you can install it without
+  opening a document first. Desktop only. Thanks to Brian
+  (@brian-cai)!
+
+### Changed
+
+- **Find starts with your highlighted text.** Highlight a word or phrase
+  and press Ctrl/Cmd+F: the find bar opens with that text already in the
+  search box and finds it across the whole document, as in Word and
+  Google Docs. Before, the box stayed empty and the search was limited to
+  the highlighted words. Highlighting something else and pressing
+  Ctrl/Cmd+F again, with the bar still open, swaps in the new text. A
+  larger selection still limits Find and Replace to itself, as before:
+  anything spanning more than one paragraph, a passage longer than 200
+  characters, a whole card, or a section picked with **Select heading and
+  contents**. Alt+L, or the ⌖ button, switches the limit on or off either
+  way. A selected image no longer limits the search to nothing. Thanks to
+  Brian (@brian-cai)!
+
+- **Typing in very large documents is smoother.** Several checks that
+  ran over the whole document on every keystroke now look only at what
+  changed: the outline's heading scan, the live-view check, the
+  heading-id check, and, in a co-editing session, the undo safety check.
+  On a document with about 2,500 headings these went from roughly 25 ms
+  of work per keystroke to about 1 ms. Thanks to Brian (@brian-cai)!
+
+- **Opening a Word file no longer freezes the window.** The conversion
+  runs in the background, so the app stays responsive while a large
+  .docx opens. If the background step fails or takes too long, the file
+  opens the old way. Thanks to Brian (@brian-cai)!
+
+- **Lighter saving and listing.** Autosave reuses the work the crash
+  journal just did when the document hasn't changed, the session history
+  list no longer reads every history file in full, and images are encoded
+  with the browser's built-in method where available. Thanks to Brian
+  (@brian-cai)!
+
+### Fixed
+
+- **Saving no longer writes the "unread" red into your file.** With
+  "mark unread text after the reading marker" on, every save turned the
+  on-screen red into real red text in the document. After reopening, that
+  text was treated as part of the marker, and removing the marker deleted
+  it. The red is now written only when you export a copy to Word; your
+  own working file never carries it. Files already saved with the red in
+  them keep it. Thanks to Brian (@brian-cai)!
+
+- **Three-pane autosave keeps version history and warns on a slow
+  save**, as single-window autosave already did. Thanks to Brian
+  (@brian-cai)!
+
+- **A closed document no longer comes back as a crash-recovery draft.**
+  In the three-pane workspace, closing a saved document from the stack
+  could leave its recovery file behind, so it was offered for recovery at
+  the next launch. Thanks to Brian (@brian-cai)!
+
+- **Selecting text in a dialog no longer closes it.** Dragging to select
+  text in a dialog's field and letting go past the dialog's edge (for
+  example the relay address in Settings) used to count as a click outside
+  and close the dialog. A dialog now closes only when the click both
+  starts and ends outside it. Thanks to Brian (@brian-cai)!
+
+- **Undo in a co-editing session no longer gets stuck.** If you added a
+  card or pressed Enter in a tag, and a partner then edited that card,
+  Ctrl+Z used to stop there for good: every press was refused and nothing
+  you had done earlier could be undone. That one step is now skipped,
+  with a note, and the same keypress carries on to the step before it.
+  Your partner's card and typing stay as they are.
+
+- **Adding, removing or dragging a card is its own undo step in a
+  session.** It used to be bundled with whatever you typed in the same
+  second, so undoing one took the other with it.
+
+- **Undoing a drag in a session keeps what your partner added.** If you
+  dragged a section and a partner then added a card next to it, undoing
+  the drag could take their card with it. The drag is now undone and
+  their card stays, following the section it was added to.
+
+- **Your place holds steadier while a partner edits.** A partner's
+  changes are now applied exactly where they happened. Before, two edits
+  arriving together were treated as one change covering everything
+  between them, which could reset a drag's drop target or shift things
+  anchored in the untouched middle.
+
+- **Sending a scattered selection works.** Selecting several non-
+  adjacent headings in the navigation pane and then sending (Send to
+  Speech, the dropzone, a starred recipient) used to do nothing. Every
+  selected piece now travels, in document order, and the selection stays
+  on screen. Thanks to Cora (@coralynnkc)!
+
+- **Dragging headers during a co-editing session.** While a session was
+  live, a partner's edits wiped the drop targets mid-drag and the drop
+  landed on stale positions or not at all. The drag now follows every
+  edit as it arrives; if a partner deletes the very section you are
+  dragging, the drag cancels with a note instead of moving whatever took
+  its place. Thanks to Cora (@coralynnkc)!
+
+- **Paste as text (F2) after cutting a card in a shared document no
+  longer duplicates it.** The cut card is removed when its text is
+  pasted, as with an ordinary cut and paste. Other text still pastes
+  without removing anything. Thanks to Cora (@coralynnkc)!
+
+- **Save As fits a short or narrow window.** The dialog used to run off
+  the top and bottom of a short window, leaving the close button, Cancel
+  and the lower options out of reach. It now stays inside the window and
+  scrolls, and the one-click save buttons reflow instead of spilling
+  sideways when the window is narrow. Thanks to Deniz (@dbuldum4)!
+
+- **Sending several sections at once is labelled consistently.** Send to
+  Dropzone with several headings selected now shelves one row per
+  heading, the same as dragging them onto the shelf. Send to Starred or
+  to a recipient labels the delivery "First heading + N more", the same
+  as dragging them onto the Send pill. Both used to show only the first
+  heading's name, as if a single section had been sent.
+
+## 1.13.0 — 2026-09-25
+
+### Added
+
+- **Read mode: show background color** (Settings → General → Editor
+  behavior, off by default) keeps background-colored text visible in
+  read mode beside highlighted text, so a highlighting pass you locked
+  to background (Lock Highlighting) stays on screen while you read your
+  re-highlight. Convert Cards to Read Mode follows it. Background-colored
+  text still doesn't count toward word counts or read time. Thanks to
+  Cora (@coralynnkc)!
+
+- **Emphasis + Background Color.** A new command (Search Everything;
+  unbound, so give it a key in Settings → Keyboard shortcuts) applies
+  Emphasis and the active background color in one keystroke and one
+  undo. Emphasis on its own removes background color, so doing them
+  one at a time in the wrong order used to lose the background. Thanks
+  to Cora (@coralynnkc)!
+
+- **Navigation pane depth commands.** Four new commands, *Navigation
+  Pane: Show Level 1* through *Show Levels 1–4*, set the pane's depth
+  from the keyboard exactly as its 1 · 2 · 3 · 4 buttons do. Unbound by
+  default; give them keys in Settings → Keyboard shortcuts. Thanks to
+  Cora (@coralynnkc)!
+
+- **Go to Next / Previous Pocket, Hat, Block and Tag.** Eight new caret
+  commands jump by one heading level only, so Next Tag skips every Block
+  and Analytic on the way (Verbatim's Next / Previous Tag). PageUp /
+  PageDown still stop at every heading. Unbound by default. Thanks to
+  Cora (@coralynnkc)!
+
+- **Clear (F12) also removes highlighting** (Settings → Editing →
+  Formatting operations, off by default). On, F12 strips highlighting
+  along with everything else it clears, in every case; background color
+  is kept either way. Thanks to Cora (@coralynnkc)!
+
+- **Condense With Warning and Shrink.** One command (unbound; also
+  answers to "fast condense" in Search Everything) runs Condense With
+  Warning and then Shrink on the result, as one step with one undo. The
+  pause and resume markers stay full size when Shrink's marker
+  protection is on. Thanks to Cora (@coralynnkc)!
+
+- **Three-pane: opening a file replaces an untouched Untitled doc**
+  (Settings → General → Workspace, off by default). New, then Open into
+  the same slot no longer leaves a blank Untitled stacked under the
+  file. An Untitled you have typed in (even if you deleted it again),
+  the speech doc, and co-edited docs always stay. Thanks to Cora
+  (@coralynnkc)!
+
+- **Three-pane: New Speech Document opens on the speech doc side**
+  (Settings → General → Workspace, off by default) skips the slot
+  question and puts the new speech doc in the slot Arrange Windows uses
+  for it. Thanks to Cora (@coralynnkc)!
+
+- **Three-pane: mark the first document in the speech doc slot as the
+  speech doc** (Settings → General → Workspace, off by default). While
+  nothing is marked, the first document you open or create in the
+  speech-side slot becomes the speech doc, so Send to Speech works on a
+  file you opened rather than created. Thanks to Cora (@coralynnkc)!
+
+- **Three-pane: Hide Slot and Reveal All Slots.** Two new commands
+  (unbound by default) park a slot, documents and all, so the other two
+  share the width, and bring every hidden slot back. A hidden slot also
+  returns when you press Mod-1/2/3 on it, open or send a document into
+  it, run Arrange Windows, or when one of its documents needs you (a
+  save prompt, or a file that is already open there). *Show a Hide
+  button on each slot* (Settings → General → Workspace) adds a title-bar
+  button. Thanks to Cora (@coralynnkc)!
+
+- **Open several files at once** (Settings → General → Workspace, off by
+  default, desktop only). The Open dialog takes a multi-selection. In
+  the three-pane workspace you pick one slot for the whole batch and the
+  files stack there (Ctrl-Tab cycles them); a slot's own Open button
+  loads them into that slot without asking. Otherwise each file opens in
+  its own window. A damaged file in the batch gets the usual repair
+  offer once the rest have opened. Thanks to Cora (@coralynnkc)!
+
+- **Drag the file out of the app.** The CardMirror mark in the
+  bottom-right corner of the status bar is the open document's file:
+  drag it into Slack, Mail, Teams, Finder or Explorer to share the file,
+  or click it to show the file in its folder. It's dimmed until the
+  document has been saved. Desktop only.
+
+- **Drag a document out of the title bar (macOS).** A saved
+  document's file icon now sits in the window's title bar: hover over
+  the title, then drag the icon into Slack, Mail, Finder, or any other
+  app to share the file, as you can with Word. Cmd-click the title to
+  see where the file lives. Thanks to Shreeram (@shreerammodi)!
+
+- **Word files record that CardMirror wrote them**, invisibly. A saved
+  .docx now names CardMirror and its version in the file's standard
+  application properties, alongside the document id it already
+  carried. Nothing appears in the document itself, Word and other
+  editors ignore it, and it never affects how a file opens anywhere.
+
+### Changed
+
+- **The dropzone, Send and Receive pills open the same way.** Click any
+  of the three and its list rises above the pill row, and the pill you
+  clicked is outlined in blue — that is how you tell which one is open.
+  Every list starts at the row's left edge and
+  can run as wide as the editor, so shelf items are no longer squeezed
+  into a thin column and the Receive list no longer runs off the edge of
+  a narrow window. All three pills get the same blue border on hover.
+  The shelf's Clear button now sits at the bottom of its list. The
+  pills' icons now come from the app's own icon set: a storage box for
+  the dropzone, and a matching out-tray and in-tray for Send and
+  Receive (the old dropzone and Receive icons were a mismatched pair of
+  opposite arrows). The Receive list gains a **Clear** button beside
+  Join session, the shelf's Clear is styled like those buttons, and the
+  dropzone's item count is now the same grey badge Receive uses.
+- **No more browser focus ring.** The orange-or-accent-colored ring the
+  browser drew around whatever last took keyboard focus (a pill, a nav
+  row, a chip) is gone everywhere. Text fields still show their own blue
+  outline while active.
+
+### Fixed
+
+- The dropzone pill showed a **0** badge when the shelf was empty.
+
+## 1.12.0 — 2026-09-21
+
+### Added
+
+- **Link URLs.** A new Doc-menu command (also in Search Everything;
+  unbound) turns every web address in the selection, or in the whole
+  document when nothing is selected, into a link: http:// and https://
+  addresses, and www. addresses. Trailing punctuation and an unmatched
+  closing bracket stay outside the link, and text that is already a
+  link is left alone. Remove Hyperlinks is still there to undo it all.
+- **Link URLs as you type** (Settings → Editing → Typing, off by
+  default) does the same to an address the moment you type a space or
+  press Enter after it.
+- **Mod+click opens a link.** A plain click on a link only places the
+  cursor, as on any text; hold Cmd (Mac) or Ctrl (Windows, Linux) and
+  click to open it. Right-click still offers Open, Copy, Edit and
+  Remove.
+- **Read mode: show undertags** (Settings → General → Editor behavior,
+  off by default) shows every undertag, whole, in read mode, beside the
+  existing keep-entire-cite option. Convert Cards to Read Mode follows
+  it. Undertag text still counts toward word counts and read time only
+  where it is highlighted, as before.
+- **Settings from the home screen.** A Settings tile sits beside Learn,
+  with its own heading, and answers to the 9 key like the other tiles.
+  Until now the home screen reached Settings only through the command
+  bar.
+- **Reset to Default Colors.** A new command (command bar; unbound) puts
+  the highlight and background-color swatch pickers back on their
+  defaults. Which defaults is up to you: a new **Default colors** section
+  under Settings → Editing holds the two, yellow and the picker's light
+  gray unless you change them.
+
+### Changed
+
+- **Background color is distinguished from highlighting by default.**
+  The faint dot grid over background color (Settings → Appearance →
+  Document typography) is now on for everyone, once; turn it off and it
+  stays off.
+- **Context menus open on a right-click only.** Ctrl+click on a Mac
+  used to open the editor's Cut / Copy / Paste menu, the nav pane's row
+  menu and the palette's row actions, since the system treats it as a
+  secondary click. It now opens nothing. Two-finger tap and the
+  keyboard menu key still work.
+
+### Fixed
+
+- **Classic icons: the nav pane's expanded arrow matches its collapsed
+  one.** The down arrow was a smaller glyph than the sideways one; in
+  the nav pane it is now the same size. Arrows elsewhere are unchanged.
+
+## 1.11.0 — 2026-09-19
+
+### Added
+
+- **Browse your file-search folders from the Search Everything palette
+  (desktop).** Type `/` and a space to see the folders you have set up
+  for file search; **Enter** or **Tab** steps into a folder, **Esc** steps
+  back up, and a folder only appears when it holds documents the file
+  search can see. Type after the prefix to search the folder you are in —
+  every document beneath it, plus subfolders whose name matches — and
+  pick a file exactly as you would from an `f` search, diving into it
+  with Tab included. `/c` and a space starts in the folder of the
+  document you are working in instead. Thanks to chips (@cheepsahoy)!
+- **Undo and Redo can be rebound.** They now appear under Editing
+  utilities in Settings → Keyboard shortcuts, with the usual defaults
+  (Mod-Z; Mod-Y and Mod-Shift-Z), and answer to the command bar. If
+  "Redo repeats the last action" (Settings → General → Editor behavior,
+  formerly "Mod-Y repeats the last action") is on, every key bound to
+  Redo repeats the last action once there is nothing left to redo —
+  Mod-Shift-Z included, which used to stay plain Redo.
+- **Copies keep their look when pasted into other apps.** Paste from
+  CardMirror into an email, Google Docs or Word and the tags, cites,
+  underlining, emphasis boxes, highlights, colors, sizes and your body
+  font come along, frozen to how the document looked on your screen
+  (light colors even in dark mode). Pasting back into CardMirror, this
+  version or an older one, produces exactly what it did before; plain
+  text copies are unchanged. One limit: bold that comes from a style
+  rather than a Bold mark (tags, cites, analytics) shows only where the
+  other app bolds headings itself.
+- **Copy All Cards With Matching Cite.** A new command (unbound; run it
+  from Search Everything or give it a key) copies every card in the
+  document that shares the cite at the cursor, in document order with
+  numbering removed. Select part of a cite — the cite mark, a title, a
+  URL — to copy every card whose cite contains that text instead. A
+  selection that runs past the cite counts only the part inside it;
+  with no cite under the cursor, nothing is copied.
+- **The timer doubles as a stopwatch.** Press Start with the speech
+  clock at 0:00 and it counts up instead of doing nothing; a small
+  up-arrow marks the count. Pause and Start work as always, and no
+  alert points flash or beep on the way up. Load a preset, type a
+  time, or press Reset to get a countdown back. After a countdown
+  runs out, pause it and press Start to count overtime, still in red.
+  Prep clocks are unchanged: a prep balance at 0:00 is spent.
+
+### Changed
+
+- **Send and Marked Docs keep their card numbers, or drop them.**
+  Those exports drop analytics or unmarked cards, and the numbers on
+  what was left used to be recomputed, so a speech prepped as 1, 3, 5
+  came out as 1, 2, 3. Saving one of them now freezes the numbers
+  first: each numbered heading gets its number as plain text, in your
+  display format, and the copy is no longer auto-numbered, so deleting
+  a card from it during the round does not shift the rest. Two new
+  Files settings (Send Doc card numbers, Marked Cards card numbers) can
+  switch each preset to removing the numbers instead. Read Docs keep
+  every heading, so they keep live numbering. Custom save
+  offers the same two as a pair of checkboxes, one or the other;
+  neither keeps live numbering. A full save is unchanged; so is the
+  working document.
+
+### Fixed
+
+- **Reading View: the last page no longer loses its right-hand words
+  under the flip arrow.** When a document's final page held fewer
+  columns than a full page, the view stopped one column short of the
+  page boundary, so the previous page's last column showed on the left
+  and the document's last column sat under the right-hand arrow lane,
+  which hid its final words. The last page now lands on its own
+  boundary like every other page.
+- **Sending several selected headings sends the last one with its
+  cards.** Select from one heading down into another and press Send to
+  Speech (or send to a starred partner, a recipient, or the dropzone),
+  and the last heading used to arrive without its cards, or not at all,
+  depending on where the drag ended. A heading that ends the selection
+  now brings its whole section along, exactly as a bare cursor on that
+  heading does. Thanks to Cora (@coralynnkc)!
+- **Repeat covers Enter, Tab, keyboard macros and autocorrect.** With
+  "Redo repeats the last action" on, Repeat now presses Enter, Tab or
+  Shift-Tab once more (another paragraph or heading, another indent),
+  counts a keyboard macro's text as typing, and replays typed text
+  through autocorrect, so smart quotes, dashes and capitalization come
+  out as they did the first time instead of as raw keystrokes. Those
+  edits used to be unrepeatable, and also made Repeat forget whatever
+  came before them.
+
+## 1.10.0 — 2026-09-10
+
+### Added
+
+- **Last workspace — reopen what you had open last time.** Off by
+  default: turn on Settings → General → Workspace → Remember my last
+  workspace, and CardMirror remembers the documents open when you last
+  quit and lists them on the Home screen under **Last workspace**, each
+  with a tick box:
+  **Reopen** opens the ticked ones, and **All** / **None** flip the
+  whole list, so coming back to a 15-document workspace doesn't have to
+  mean reopening all 15. In the three-pane workspace each document
+  returns to the pane it was in; in single-document mode each gets its
+  own window. Nothing is reopened behind your back — a launch with no
+  file lands on the Home screen as it always has, and the set waits
+  there until you click. Ticks are remembered between sessions, so a
+  document you untick stays unticked as the set changes from one
+  session to the next.
+  Closing everything before you quit clears the set — a clean quit
+  means a clean start — unless you deliberately saved it with the new
+  **Save Workspace** command, which keeps a working set on offer until
+  you quit with other documents open. **Reopen Last Workspace**
+  restores it without going via the Home screen, and **Forget** drops
+  it. (Both commands are unbound by default.) Desktop only — reopening
+  needs files on disk — and documents you never saved aren't included;
+  a file that has since moved or been deleted is skipped with a note,
+  and one that's already open (here or in another window) is never
+  duplicated. Closing a window before you quit drops its document from
+  the set, so what comes back is what was open when you quit. Thanks
+  to Cora (@coralynnkc)!
+- **Preview Received Card.** A command that opens the most recently
+  received card in the preview window without inserting it — the
+  keyboard twin of Insert Received Card. Unbound by default; give it a
+  key under Settings → Keyboard shortcuts.
+- **Read mode in the preview.** The card preview (Dropzone shelf and
+  Receive pill rows, and the new command) has a **Read mode** button
+  that shows only the marked text, the way read mode does in a
+  document. It stays on for later previews until you turn it off.
+- **Live word count for the whole document** is now a setting (on by
+  default, under Word counts). Off drops the bottom bar's first
+  readout so a narrow window can show only the specific live counts —
+  the selection, the enclosing card / block, what's left — that you
+  keep on. The Word Count button (Σ) still has the whole-document
+  count on demand.
+- **Order of the live word counts.** A setting for the left-to-right
+  order of the bar's readouts — Doc, Card, Left in any arrangement —
+  with one order while editing and another in read mode, since a
+  reader often wants what's left first and an editor the whole
+  document. Each pane in the three-pane workspace follows its own read
+  mode.
+- **Square brackets for card numbers.** The number and substructure
+  separators (Settings → Appearance → Card numbering) now offer a
+  trailing bracket — “1]”, “a]” — and full brackets — “[1]”, “[a]” —
+  alongside the other glyphs. Display-only, like every separator.
+- **Arrange Windows.** Verbatim's Window Arranger, ported: one command
+  (Speech group; unbound by default) puts the speech doc's window on
+  one side of the screen and every other window on the other, stacked,
+  full height. Settings → General → Workspace picks the side (right by
+  default) and the speech doc's share of the width (50% by default).
+  In the three-pane workspace it arranges slots instead: speech doc on
+  the chosen side, everything else stacked in the middle, the far slot
+  emptied, widths split by the same share. Desktop only.
+
+### Changed
+
+- **Voice control's shortcut is now Alt-Shift-V** (Option-Shift-V on a
+  Mac). Ctrl/Cmd-Shift-V is "paste and match style" in too many other
+  apps to sit on the microphone. Rebindable, as before.
+- **Voice control, rebuilt.** Voice now works the way people actually
+  edit: point with the mouse, say what to do. Fourteen command words
+  (line, box, glow, bare, shrink, tag, cite, card, chunk, ship, return,
+  delete, condense, undo) fire whenever voice is on, no wake word, and only
+  when the word is the whole thing you said, so conversation doesn't
+  trigger anything. Dictation is a hold-to-dictate key (default
+  Alt-Shift-Space; a foot pedal works): hold, speak, release — text lands at each pause, and "new paragraph" inside a dictation breaks the paragraph there. "sleep" parks the mic, "wake" resumes. For a mouse macro or a hand that cannot hold, a setting makes the key press-to-start and press-to-stop, with a silence limit (default six seconds) that stops a forgotten session. Dictated
+  text goes through the same autocorrect rules as typing, spoken
+  punctuation still works, and an optional AI cleanup pass on your own
+  key fixes self-corrections, fillers, punctuation and names before
+  the words land. A one-minute calibration learns how the recognizer
+  hears each command word in your voice, per microphone. Recognition
+  runs on a new local engine and model (about 650 MB, a one-time download; nothing voice-related ships in the installer) that
+  is far more accurate than before, including on author names, and
+  still keeps every bit of audio on your machine. Removed: spoken
+  targeting ("take", "pick", "go to"), paint mode, the large dictation
+  model download, and the old pen vocabulary.
+  **Known limitation in this release:** dictation is solid, but the
+  single-word commands are missed far more often than they should be —
+  the recognizer decodes an open vocabulary and a one-word utterance
+  often comes back as some other word. Voice control stays
+  experimental; a keyword-spotting pass for the command channel is
+  planned for the next release.
+
+## 1.9.0 — 2026-09-09
+
+### Added
+
+- **Mod-Y can repeat the last action, like Word.** A new setting under
+  Editor behavior, off by default. When on, Mod-Y with nothing left to
+  redo does the last editing action again at the cursor: the last
+  thing you typed, the same formatting on the new selection, one more
+  Backspace or Delete, the same paste, or the last command. Redo still
+  comes first, and Mod-Shift-Z is unchanged.
+- **Preview cards on the shelf and in the Receive pill.** Every row in
+  the dropzone and the Receive pill has a Preview button that opens
+  the cards full-size in a read-only view, with a nav pane beside
+  them, without inserting anything. Copy to clipboard copies the
+  cards for pasting anywhere; Close or Esc dismisses the preview.
+- **Favorite sections in the live-view picker.** Every row in the
+  "Live view of a section of this document" picker (and the linked-copy
+  and re-point pickers) has a star. Starred sections sit under a
+  Favorites block above the filter, so a section you mirror often is
+  one click with no search; the arrow keys visit favorites first.
+  Remembered per file on this computer.
+- **A file format per doc type for the silent saves.** Settings →
+  Files → Send / Read / Marked docs gains Send Doc, Read Doc and Marked
+  Cards format options: .docx (the default), .cmir, or the same as new
+  documents. They apply to the Save Send Doc, Save Read Doc and Save
+  Marked Cards commands and their shortcuts only; the Save As dialog
+  keeps its own format choice. (Before, these commands followed the
+  default format for new documents.)
+- **Save Read Doc command.** The Read Doc preset (the read-mode view of
+  the document) now has a silent command like Save Send Doc, with its
+  own destination, folder and format settings and the READ_ prefix.
+  Unbound by default: run it from the command bar or give it a key.
+- **Underlines follow font color (Appearance → Document typography, off
+  by default).** On, an underline under colored text is drawn in that
+  text's color, the way Word draws it, including the underline of hats
+  and blocks. Off keeps the classic look, with underlines in the body
+  text color. Display-only; files and exports are unchanged.
+
+### Changed
+
+- **Three-letter type chips in the dropzone and the Receive pill.** The
+  chips on shelf and inbox rows now read TAG, BLK, POC, HAT, CRD, ANL,
+  CIT, TXT and SES, the same length everywhere and matching the search
+  toolbar's badges for headings, so the rows line up.
+
+### Fixed
+
+- **Live views always travel as cards.** Copying or cutting a section
+  from the outline, Copy Current Heading, copying a Cmd-click
+  selection, and cutting in a shared document put a live view on the
+  clipboard as the view itself, so pasting into the speech document
+  showed "Source section not found in this document" instead of the
+  cards. The same happened to a live view inserted from another file
+  through the quick-card palette, and to one dragged onto the Send
+  pill. All of them now turn the view into its cards first, the way
+  a plain copy and Send to Speech always did. Pasting back into the
+  same document still keeps the live view.
+- **The cloud pill follows the pane you click into, even in read mode.**
+  In the three-pane workspace, clicking into a pane that was in read
+  mode, or clicking anywhere while the timer was popped out, left the
+  pill showing the previous pane's state, so a local document could
+  wear a "Dropbox" pill. The pill now re-renders on every change of
+  document; only state changes of the same document are held back
+  while reading or with the timer out.
+- **Bulk operations work in documents that contain a live view.** Condense,
+  Repair Paragraph Integrity, Replace All, Shrink and the formatting sweeps
+  used to do nothing at all, with no message, whenever their scope reached
+  into a live view, because the view's read-only guard threw the whole
+  operation away. The guard now refuses only edits made entirely through a
+  view; a document-wide operation goes through, and the view re-derives
+  from its source as it always did.
+- **The cloud pill leaves room at the bottom of the rightmost pane.**
+  Like the Send and Receive pills on the left, it now adds blank space
+  under the pane it sits over, so scrolling to the end still shows the
+  last line. Single-pane already had this.
+- **No stale document in the three-pane workspace.** When no pane was
+  focused, or the focused pane was empty, the workspace could still act
+  on the document that had been open before switching layouts. It now
+  reports no active document instead.
+
+## 1.8.0 — 2026-09-06
+
+### Added
+
+- **Cloud pill and conflicted copies for shared folders.** A document
+  in a Dropbox, OneDrive, Google Drive or iCloud folder now shows a
+  cloud pill in the bottom-right corner of the editor, the mirror of
+  the Send and Receive pills. When the file changes on disk under you,
+  because a teammate saved it on another machine, the pill turns amber
+  with the time, quietly, with no pop-up. Saving then never
+  overwrites their version: your document is written beside it as a
+  conflicted copy, named the way Dropbox names its own, and the window
+  switches to the copy, with the pill reading "Conflicted copy". Click
+  the pill to keep their changes, keep yours, or keep both. Autosave keeps both too instead of
+  pausing.
+
+### Fixed
+
+- **Space no longer stacks the "Nothing due right now" panel.** With no
+  flashcards due, pressing Space after Review all due opened another
+  copy of the panel on every press, because the button behind it kept
+  the keyboard. The session now takes the keyboard when it opens, Space
+  or Enter on that panel means Done, and a second session cannot open
+  over a first.
+- **Saving over a teammate's edits in a shared folder.** Opening the
+  quick-card palette, a second window, or a speech document that pulled
+  from a file could quietly convince CardMirror that the file's newer
+  version was its own, so the next save replaced a teammate's work
+  without a warning, and without a Dropbox conflicted copy. The check
+  now belongs to the window editing the document and cannot be reset by
+  anything else, it is re-checked right before the file is replaced, and
+  a document recovered after a crash keeps its check too.
+- **Flashcards no longer vanish when two windows are open.** Each window
+  used to save the whole flashcard store, so a window opened before you
+  created cards could overwrite them the next time it opened a file.
+  One owner now applies every change and every window sees it at once,
+  on desktop and on the web. A daily backup of the store is kept for two
+  weeks in the app's data folder, and a store that cannot be read is set
+  aside rather than overwritten.
+
+## 1.7.0 — 2026-09-05
+
+### Added
+
+- **Choose which machine to unlink.** Linking a third machine to a
+  membership now lists the machines already linked (name, link date,
+  last active) and asks which one to unlink, instead of silently
+  unlinking the oldest one — which was often the machine you use most.
+
+- **Send to Recipient.** A keyboard sibling of Send to Starred: the
+  same card or selection, but you pick the contact or group from a
+  list (type to filter). Unbound by default — run it from the command
+  bar or bind a key.
+
+- **Card count in Word Count.** The Word Count window now shows how
+  many cards are in the full document, or how many cards intersect the
+  current selection. Thanks to Shreeram (@shreerammodi)!
+
+- **Convert Cards to Read Mode.** A command (also answers to *zap
+  card*) that permanently reduces the selected cards, or the card at
+  the cursor, to what read mode shows: the tag, the cite, an undertag's
+  read words, and the highlighted or underlined text, with paragraphs
+  flowed together or kept on their own lines to match the "Read mode:
+  preserve paragraph integrity" setting. Undo restores the cards. Thanks
+  to Shreeram (@shreerammodi)!
+
+- **Co-editing: cut moves a card instead of copying it.** In a shared
+  document, cutting a whole card (or a section) no longer removes it:
+  the card stays where it is, dimmed and labelled, and pasting it in
+  the same document moves it, with everything a partner typed into it
+  in the meantime. Cut-then-paste used to be a delete and a fresh copy,
+  which could drop a partner's concurrent typing or leave the card
+  twice. Esc cancels the cut, Delete removes the card, and pasting
+  anything else ends it. Pasting into another document copies the card
+  there and removes it from the original when that document is open.
+  Text cuts and solo documents are unchanged.
+
+- **Ctrl/Cmd-triple-click adds a whole paragraph.** Adding to a
+  selection with Ctrl/Cmd now follows the same ladder as plain
+  clicking: a click adds a word, a triple-click adds the paragraph, and
+  a drag snaps to whole words after a double-click and whole paragraphs
+  after a triple-click. Ctrl/Cmd-triple-click used to add just the word
+  under the pointer.
+
+- **Read mode: keep entire cite.** A new setting (General, next to
+  "Read mode: preserve paragraph integrity", off by default) makes read
+  mode show the whole of any cite that has read-aloud text in it,
+  qualifications and all, instead of only its cite-marked and
+  highlighted words. Convert Cards to Read Mode follows it.
+
+### Fixed
+
+- **Empty pockets kept their height in read mode.** An empty pocket
+  (or hat, block or tag) shrank to a thin box in read mode; it is now
+  the same height as when editing.
+- **Co-editing: undo can no longer delete a partner's typing.** Undoing
+  an Enter-in-tag, a card insert, or a card paste while a partner had
+  already typed into the new card used to remove the card and their
+  text with it, silently. Such an undo is now reversed on the spot with
+  a note; undoing your own untouched edits works as before.
+- **Co-editing: moves and splits keep cards' identities.** When a card
+  was moved or split while a partner edited it, the sync layer could
+  rebuild the card, orphaning the partner's edit (lost text) or leaving
+  two copies. Cards now keep their identity through those merges.
+- **Co-editing: a duplicated heading id born from a merge is repaired.**
+  Pasted cards get fresh ids, but an older client's paste, or an edge
+  case in a merge, could leave two cards sharing one id, and nothing
+  looked at remote edits to fix it. The session's repair pass now does,
+  on the leader, and every peer converges on unique ids.
+- **Co-editing: typed text no longer tears under a partner's concurrent
+  split or delete.** When a word you typed began or ended with the same
+  letters as its neighbour, the sync layer treated part of the
+  neighbour as your new text; a partner splitting or deleting that
+  neighbour at the same moment then took a piece of your word with it
+  ("«tk16» «tk3»" came out as "16» «tk"). Local edits now sync as
+  exactly the characters you typed or deleted.
+- **Splitting a numbered tag keeps the number on the first half.** Enter
+  in the middle of a numbered tag or heading built the new unit with
+  default numbering and put it first, so the number followed the text
+  after the cursor. The half before the cursor keeps the original
+  numbering; the half after it starts fresh.
+- **Co-editing: sessions no longer wedge on a dead connection.** A
+  request that never answered (a laptop lid closed mid-send, a network
+  that changed underneath) could leave a session stuck on "queued N"
+  with no retry, and a silently dead live stream was never noticed by a
+  peer who was only reading. Every request now has a deadline, the
+  stream restarts after 70 seconds of silence, and a wake-up no longer
+  cancels the reconnect it just started. Large catch-up pages get the
+  long deadline, not the short one, so big rooms on slow links still
+  join.
+- **Co-editing: relay restarts and outages recover cleanly.** Reconnect
+  backoff only resets once a connection has survived a while, retries
+  spread out instead of stampeding, joining retries a relay that is
+  briefly unavailable instead of failing or opening a stale copy, and a
+  page loop that stops advancing ends instead of hammering the relay.
+  A machine whose web login has expired stops sending empty
+  credentials all night.
+- **Co-editing: offline edits no longer land as hundreds of updates.**
+  Ten minutes offline used to arrive as one relay row per half-second
+  tick, for everyone to fetch and decrypt. Queued edits now coalesce
+  into one update before sending; catch-up skips rows the live stream
+  already delivered and decrypts the rest in parallel; the half-hourly
+  history audit runs behind a fresh catch-up instead of re-fetching a
+  stale window.
+- **Co-editing: the room log stops growing without bound.** A flag that
+  blocks snapshot compaction while updates are missing could latch on
+  and never clear, so the room's history grew for the life of the
+  session: slower joins for every peer. It is now derived from what is
+  actually still missing. Corrupt frames no longer cause a permanent
+  gap in catch-up either.
+- **Co-editing: big documents stay responsive.** Repair passes after
+  each remote update walk only the changed region instead of the whole
+  document; the causal heal no longer decodes the full history during
+  the join freeze; remote carets are reused instead of rebuilt on every
+  keystroke; presence dots and footers repaint once per burst; crash
+  recovery writes slow down for very large documents and share one
+  snapshot with version history; switching back to a big co-edited tab
+  no longer freezes the window.
+- **Co-editing: problems are told, not swallowed.** A send that keeps
+  failing, three minutes disconnected (with the count of edits waiting),
+  a session that cannot save its recovery copy, and being crowded out of
+  a full room each show a notice now. Relay errors carry the relay's
+  own explanation ("update too large" vs "room storage cap reached").
+- **Co-editing: leaving a session removes your caret at once** instead
+  of up to 45 seconds later, and presence is re-announced after a
+  reconnect or an aborted departure.
+- **Co-editing: join, resume and teardown races closed.** Double-clicking
+  Join or Resume could run two sessions on one room; a room-full or
+  failed join left a ghost session polling for the life of the window;
+  ending a session could leave a retry timer and a late send behind;
+  the "working…" veil could stick forever; a failed cleanup showed a
+  generic error over "Session ended". Switching to three-pane or
+  quitting now flushes version history as well as the recovery copy,
+  and hiding the tab flushes unsent edits immediately.
+- **Co-editing: the caret's paragraph stays known to the sync layer
+  after an undo or a partner's edit.** Every render from the shared
+  document rebuilt the card and paragraph around the change as new
+  objects without telling the sync layer, so cursor sharing and undo
+  bookkeeping under the caret failed quietly, once per keystroke, until
+  the next local edit in that paragraph. Loudest after undo; on the web,
+  and in the console, as "Cannot find the loroNode". A remote batch that
+  changed nothing visible left the same staleness behind; it no longer
+  does. The same message also fired, harmlessly, for selections made
+  before the sync layer had bound a freshly opened document or
+  mid-batch; it no longer does.
+- **Co-editing: a resolved/reopened comment no longer shows stale on the
+  peer that lost the race.** If two people toggled a comment's resolved
+  state at the same moment, the loser's own screen kept its value while
+  everyone else showed the winner's, until the next comment change.
+- **Co-editing: comments and Recover Previous Version do less work.** A
+  partner resolving a comment no longer re-renders every thread on
+  every peer; a comment edit the room silently dropped is now counted;
+  the session-history dialog imports its source once per open instead
+  of once per preview click.
+- **Web account renewals are single-flight** with a deadline, run on
+  wake and tab focus, and no longer unlink the account when a captive
+  portal answers with an HTML error.
+- **The AI persona's Customize dialog takes typing again.** Opened from
+  Settings, its fields ignored every keystroke: the Settings dialog kept
+  ownership of the keyboard because the dialog on top never registered
+  as one. It does now, and Escape closes only the dialog on top.
+- **Web: switching back to the tab no longer reconnects the session.**
+  Returning to the tab restarted the live stream every time, which cost
+  a reconnect, a catch-up and a presence flicker on every partner. It
+  now reconnects only if the stream has actually gone quiet.
+- **Web: closing the tab says goodbye and pushes your last edits.**
+  A tab close used to drop the departure notice (partners saw your
+  caret for 45 more seconds) and could cancel the final send. Both now
+  go out as requests the browser finishes after the tab is gone; the
+  crash-recovery record still re-sends anything that did not make it.
+- **The Send pill scrolls while you drag.** Long recipient lists were
+  unreachable past the first screenful during a drag; holding the
+  dragged card near the top or bottom of the list now scrolls it.
+- **Regenerating your pairing code releases its seat.** The old code's
+  seat stayed held on the relay, so the regenerated machine's re-link
+  could push out a machine you still use.
+- **Refused account renewals back off** instead of retrying every few
+  minutes.
+- **A lapsed membership that re-subscribes reconnects on its own.**
+  Linked machines used to need re-linking after a lapse; the relay now
+  hears about membership changes directly (live since 2026-09-04,
+  independent of this build).
+
+## 1.6.0 — 2026-09-01
+
+### Added
+
+- **Reading view (Word-style paginated columns).** The new book
+  button on the ribbon (in the navigation pane toggle's old spot)
+  flips the current document into full-screen column pages for
+  reading a speech: one to three columns sized from the pane width
+  (respecting the maximum-text-width accessibility cap), arrow keys /
+  Page keys / Space / one mouse-wheel click flip a full screen at a
+  time, with click zones at each edge and a page indicator. The
+  navigation pane stays available and clicking it jumps to the right
+  page. Editing is locked except dropping reading markers, and it
+  combines with Read Mode. Per-document: in the three-pane workspace
+  each document keeps its own state — full-screen the slot you're
+  speaking from as usual. Page flips are animated by default;
+  "Reduce animations in reading view" in Accessibility (or the global
+  Reduce motion setting) makes them instant. Show/Hide Navigation
+  Pane remains available from the command bar, as a custom ribbon
+  button, and as a bindable shortcut.
+- **New setting: Drag to rearrange (Settings → General).** Turns the
+  drag gestures for moving content — navigation-pane rows and the
+  editor's pickup drag — on or off. Default on. Turn it off on touch
+  devices (iPads) where scrolling with a finger keeps picking up
+  headings instead; clicking still navigates, and pane resizing is
+  unaffected.
+- **Recover Previous Version, overhauled.** Both version dialogs — the
+  saved-document snapshot list and a shared session's history — are now
+  two-pane: click a version to read it right there in a full-fidelity
+  preview, complete with its own navigation pane (level buttons,
+  expand/collapse, your nav styling), instead of opening windows to
+  find the right one. Version rows now tell you what's in them: word
+  and card counts, what changed vs the previous version ("+3 cards ·
+  +1,240 words"), and — the question you actually came to answer — a
+  badge showing how many cards a version holds that your current
+  document doesn't. Snapshots also record what saved them (manual save
+  vs autosave), shown as a chip on each row. Opening a version still
+  makes a separate unsaved copy; nothing touches your document or the
+  shared session.
+- **New command: Open Containing Folder.** Reveals the current
+  document, highlighted, in Finder / File Explorer. Unbound by
+  default — run it from the command bar (try "reveal in finder" or
+  "show in folder"), or wire it to a custom ribbon button or shortcut.
+
+### Fixed
+
+- **Small UI polish.** Clicking a color-picker's arrow now closes its
+  open picker instead of reopening it; the Doc, Card, and Table menu
+  chevrons align consistently; the settings theme buttons have proper
+  hover and selected contrast; and switching settings tabs no longer
+  shifts the tab bar's layout. Thanks to Elli (@0-elli)!
+- **Duplicate and missing heading identities can no longer be created
+  while editing.** Certain edits — pasting into the middle of a
+  heading, or deletions that rebuild a card's structure — could
+  silently give two headings the same identity (making nav-pane
+  clicks jump to the wrong one) or none at all (making a heading
+  invisible to the nav pane). A safety net now repairs the identity
+  on the spot, as part of the same edit. Documents already carrying
+  these from older versions are still repaired when opened.
+- **The timer's threshold flash no longer lags typing.** The flashing
+  countdown animated in a way that competed with the editor for the
+  main thread, so keystrokes hiccupped during every flash window on
+  large documents. The pulse now runs entirely on the compositor —
+  typing cost is unaffected no matter the document size. (The flash
+  peak now shows your normal text color on red rather than white.)
+- **Pasting or deleting across certain card boundaries no longer
+  fails silently.** A few selection and paste shapes had no legal
+  result and crashed internally, eating the keystroke or the paste
+  with no feedback. They now complete sensibly where possible (the
+  pasted content is placed whole; the selection merges cleanly) and
+  otherwise do nothing visibly instead of breaking the editor.
+
+## 1.5.1 — 2026-08-29
+
+### Fixed
+
+- **Long-running collaboration sessions no longer lose sync when
+  their sign-in credential rotates.** A session held onto the
+  credential it started with; when that credential expired (they
+  refresh roughly every three days), syncing silently stopped and
+  nothing short of restarting the app — not even unlinking and
+  relinking your account — could revive it. Sessions now always
+  present the current credential, so background renewal (or a relink)
+  takes effect immediately.
+- **Typing or deleting over a selection that ends inside a card's tag
+  (or an analytic's heading) now works.** Selecting from one card or
+  analytic into the middle of the next one's heading and then typing
+  or pressing Delete used to do nothing at all. It now behaves as if
+  the boundary had been deleted first: the rest of the heading's text
+  and the remaining body flow up into the block you started the
+  selection in.
+- **Saving can no longer hang forever preparing a .cmir file.** The
+  background thread that compresses .cmir saves could die silently in
+  a long-lived window, leaving the Save button stuck in its saving
+  state (and Save As never reaching the file picker) with no error.
+  Compression now falls back to the main thread within a few seconds
+  if the background thread stops responding, and the save-progress
+  warning now also covers the preparation step, so any slowdown there
+  shows a notice instead of silence.
+
+- **Nav-pane clicks no longer jump to the wrong heading in documents
+  that picked up duplicate heading identities from a Word round
+  trip.** Word add-ins and other editors can duplicate the invisible
+  bookmark CardMirror uses to identify a heading — for example when a
+  heading line is copied as a formatting template and retyped —
+  which made clicking one heading navigate to the other, and could
+  point live views at the wrong section. Importing a .docx now keeps
+  the first occurrence and assigns the copy its own identity, and
+  documents that already carry duplicates are repaired automatically
+  when opened.
+
+## 1.5.0 — 2026-08-28
+
+### Fixed
+
+- **Installing CardMirror no longer removes Word's "New → Microsoft
+  Word Document" right-click menu entry on Windows.** The installer
+  claimed the .docx file type's default handler, which hid Word's
+  New-menu entry and could leave the .docx association dangling after
+  an uninstall. CardMirror now registers only as an "Open with" choice
+  for .docx — Word keeps its default and its New menu — and installing
+  this version automatically repairs machines the old installers
+  affected. Thanks to [Q Cooper](https://github.com/mosuqc) for
+  sketching out the fix.
+- **Unlinking your Debate Decoded account now frees that machine's
+  seat immediately.** Disconnecting used to only forget the link on the
+  machine itself, so the seat stayed occupied server-side and could
+  block linking a new machine until it was manually replaced. (If the
+  app is offline when you disconnect, the seat is released the old way
+  — when a new machine takes it.)
+- **Linking a third browser past the seat limit now works when you
+  confirm.** On the web edition, confirming "Link This Browser" in the
+  seat-limit dialog re-showed the same dialog instead of linking; the
+  confirmation now goes through.
+- **A collaboration session joined by invite link now ends cleanly
+  when the invite expires.** Invite credentials last seven days;
+  before, a session past that point silently retried forever and just
+  looked offline. It now shows "Session invite expired," keeps your
+  copy of the document, and stops — ask the host for a fresh link to
+  rejoin. A brief sign-in page on school or hotel wifi is not
+  mistaken for an expired invite, and being offline never triggers
+  this.
+- **Genuinely empty files now open as blank documents.** A zero-byte
+  file — like the one Explorer's "New → Microsoft Word Document"
+  creates — opens as a blank document bound to that file, the same way
+  Word treats it, instead of showing "This file is empty or hasn't
+  finished downloading." Cloud-synced files that haven't finished
+  downloading still get the downloading message as before.
+
+### Added
+
+- **External apps can insert fully formatted content.** The local
+  insert bridge accepts an optional rich payload alongside the plain
+  text: content arrives with structure, highlighting, and cite
+  formatting intact, and whole cards land at the correct outline
+  position. Plain-text senders and older versions are unaffected.
+
+## 1.4.0 — 2026-08-25
+
+### Changed
+
+- **Pasting a card now leaves the cursor at the end of what you
+  pasted**, matching every other paste. The old behavior — cursor at
+  the end of the pasted card's tag, ready to rename it — is available
+  as a setting: Settings → Editing → Paste → "Cursor after pasting a
+  card".
+
+### Fixed
+
+- **A save that hangs is no longer silent.** When a document's folder
+  stops responding mid-write — typically a cloud-synced file that has
+  to download before it can be written — CardMirror now says so after
+  10 seconds, and a manual save offers Save As… after 30 seconds so
+  your work always has an exit. Previously the save button appeared to
+  do nothing at all. The save button also now shows an amber
+  in-progress state whenever a save is still running.
+
+- **Very long toasts wrap instead of running off the screen**, and a
+  toast near the screen edge now stays fully inside the window.
+
+- **Whitespace-only headings no longer squash their navigation row.** A
+  heading containing only spaces rendered as a sliver in the nav pane;
+  it now gets the same full-height row as a blank heading.
+
+- **Flow sends starting with `=`, `+`, `-`, or `@` no longer fail.** Excel
+  reads those as the start of a formula, so an analytic like "- turns the
+  case" was rejected instead of written. Sent cells are now always written
+  as text.
+
+### Added
+
+- **Version history for saved documents.** CardMirror now keeps
+  periodic snapshots of every saved document on your computer —
+  protection against a bad edit, a corrupted file, or a sync service
+  eating a save. Browse and restore them with **Recover Previous
+  Version**: with no session active, the command now lists the current
+  document's saved versions directly. Snapshots live in app data (never
+  next to your files), are capped and expire automatically, and the
+  new **Keep version history** setting (Settings → General) chooses
+  Standard (default, up to 30 days within 500 MB), Extended (up to 90
+  days within 2 GB), Custom (caps of your choosing), or Off — with a
+  live disk-usage readout and a clear-history button.
+
+- **Plugins can declare multiline settings.** A new `multiline` setting
+  type renders a full-width textarea in the plugin's settings modal —
+  for list-shaped values like keyword lists, one entry per line.
+
+- **Browse plugins.** Settings → Plugins gains a Browse button next to
+  the install field: a searchable list of curated plugins — name,
+  description, and author from each plugin's own release — with
+  one-click install. Installing from the list runs the same consent
+  dialog as installing by name.
+
+- **Arial Narrow in the font picker.** Available under Microsoft Office
+  defaults for both the document and interface font. Machines without
+  Arial Narrow installed render with the bundled metric-compatible
+  Liberation Sans Narrow, so documents keep their layout everywhere —
+  including the web editor and Linux.
+
 ## 1.3.0 — 2026-08-20
 
 ### Added
@@ -1612,7 +2655,6 @@ beta — it is what it is because of you.
   after a capitalization to revert it, same as smart quotes and the custom
   dash.
 
-
 ### Changed
 
 - **AI errors are clearer, and momentary failures fix themselves.** When the
@@ -1677,8 +2719,6 @@ beta — it is what it is because of you.
   longer converts the tail of a longer hyphen run (pasted hyphens, ASCII
   dividers) — only a clean sequence fires, matching the `--` trigger's
   existing behavior.
-
-
 
 - **Renamed or moved folders no longer strand your document.** If a file's
   folder is renamed, moved, or deleted while the document is open (for
@@ -3718,7 +4758,6 @@ properly, with a real on-switch, once it's ready. What's in the preview:
   thinking/Clod progress indicator, fixes, flashes, and single undo
   step as on desktop (and a pointer to Settings if no API key is set
   up on the device; the Clod toggle is in mobile Settings too).
-
 
 - **Smart Shrink.** Press **Mod-Alt-8** to shrink a card's connective
   text in one step, with per-paragraph depth: paragraphs containing no

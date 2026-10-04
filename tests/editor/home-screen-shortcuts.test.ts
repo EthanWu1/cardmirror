@@ -239,3 +239,40 @@ describe('home-screen shortcuts reflow around the gated Compress tile', () => {
     expect(cb.manageQuickCards).not.toHaveBeenCalled();
   });
 });
+
+describe('Settings sidebar action', () => {
+  it('appears as a sixth sidebar action and runs on key 6', () => {
+    document.body.innerHTML = '';
+    const openSettings = vi.fn();
+    const cb: HomeScreenCallbacks = { newDoc: vi.fn(), newSpeechDoc: vi.fn(), newFlow: vi.fn(), open: vi.fn(), openRecent: vi.fn(), manageQuickCards: vi.fn(), clean: vi.fn(), bulkConvert: vi.fn(), openSettings };
+    homeScreen.mount(document.body, cb);
+    homeScreen.show();
+    try {
+      const titles = Array.from(document.querySelectorAll('.pmd-home-action-title')).map((el) => el.textContent);
+      expect(titles).toEqual(['OPEN', 'NEW', 'CARDS', 'FLOW', 'CONVERT', 'SETTINGS']);
+      const tile = Array.from(document.querySelectorAll<HTMLButtonElement>('button.pmd-home-action')).at(-1)!;
+      tile.click();
+      expect(openSettings).toHaveBeenCalledTimes(1);
+      press('6');
+      expect(openSettings).toHaveBeenCalledTimes(2);
+      // Clean stays off the home screen even when the host supports it.
+      expect(document.body.textContent).not.toContain('Clean styles');
+    } finally {
+      homeScreen.hide();
+    }
+  });
+
+  it('is absent, and 6 does nothing, when no callback is supplied', () => {
+    document.body.innerHTML = '';
+    const cb: HomeScreenCallbacks = { newDoc: vi.fn(), newSpeechDoc: vi.fn(), newFlow: vi.fn(), open: vi.fn(), openRecent: vi.fn(), manageQuickCards: vi.fn() };
+    homeScreen.mount(document.body, cb);
+    homeScreen.show();
+    try {
+      const titles = Array.from(document.querySelectorAll('.pmd-home-action-title')).map((el) => el.textContent);
+      expect(titles).not.toContain('SETTINGS');
+      press('6');
+    } finally {
+      homeScreen.hide();
+    }
+  });
+});

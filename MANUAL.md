@@ -291,6 +291,39 @@ mirrors Word's Navigation Pane, but does more:
   expansions. Changing depth keeps the section your cursor is in at the
   top of the outline (turn off **Navigation pane follows the cursor**
   in Settings → General to return to the top of the document instead).
+  To change depth from the keyboard, bind the **Navigation Pane: Show
+  Level 1** … **Show Levels 1–4** commands in Settings → Keyboard
+  shortcuts (unbound by default); they act on the focused document's
+  pane, exactly like the buttons.
+- **Search** — click the magnifier at the top of the pane to open the
+  search bar under the level buttons. As you type, headings that
+  contain the search are highlighted right in the outline — even ones
+  hidden by the level filter or a collapsed section. Options, which
+  CardMirror remembers:
+  - **Level** — search **Pocket**, **Hat**, **Block** or **Tag**
+    headings only, or **All** (the default).
+  - **Hide non-matches** (on by default) — the outline shrinks to the
+    matches plus the headings above them, so you can still click
+    through the skeleton. Off, the full outline stays and the matches
+    are just highlighted.
+  - **Search content** — a heading also matches when the text under it
+    contains the search (marked with a dot). The match goes to the
+    heading of the chosen level that contains that text, so with
+    **Block** selected, a hit inside a card lights up its Block.
+
+  While results are showing, the outline is for finding and collecting,
+  not for rearranging. Click a row to jump to it; Cmd/Ctrl-click and
+  Shift-click select several (Shift-click spans only the rows you can
+  see); the arrows fold sections; right-click offers **Select** and
+  **Copy**. You can drag results to the dropzone or the Send pill, but
+  not to a new place in the outline or the document: clear the search to
+  move, cut or delete headings.
+
+  The Up/Down arrows step through the matches and scroll the document
+  without leaving the search box; Enter jumps. Esc, the ×, or the
+  magnifier closes the search and brings the full outline back, keeping
+  the result you were on where it was in the pane. Case and curly vs.
+  straight quotes don't matter.
 - **Multi-select** — Mod-click adds an entry to the selection,
   Shift-click selects a contiguous range.
 - **Reorder** — drag an entry (or a multi-selection) up or down. It
@@ -340,7 +373,8 @@ means the default: the count restarts at that block.
 
 Tune how they look in **Settings → Appearance → Card numbering**: independent
 formats for the number and its substructure, the separator between them (period,
-dash, colon, and more), whether the substructure is capitalized and whether it's
+dash, colon, square brackets, and more), whether the substructure is capitalized and
+whether it's
 bold, the number color, and how far each is indented — all display settings that
 change how the numbers *look*, never the content. Numbers are exported to Word if
 you save as .docx.
@@ -381,7 +415,7 @@ below say which fallback applies where it matters.
 | **Underline** | F9 / Mod-U | Toggles underline on the selection (press again to remove). With **nothing selected** the two differ: **F9** underlines the word at the cursor; **Mod-U** instead turns on underline for the text you're about to type (like Mod-I for italics). |
 | **Emphasis** | F10 | Applies the Emphasis style (a box, by default). Apply-only; use Clear or Underline to swap it off. |
 | **Highlight** | F11 | Toggles the active highlight color. Press again to remove. |
-| **Clear** | F12 | Strips direct formatting back to plain text (leaves highlighting — toggle that off separately). |
+| **Clear** | F12 | Strips direct formatting back to plain text (leaves highlighting unless **Clear (F12) also removes highlighting** is on in Settings → Editing). |
 | **Bold / Italic** | Mod-B / Mod-I | Standard direct formatting. With nothing selected, toggles it for the text you're about to type; while italic typing is on, the cursor tilts to match. Tags and headings are bold by default, so **Bold inside a tag un-bolds** the selected words (press it again to restore) — and .docx files with un-bolded words in tags now show that correctly. |
 
 Super/subscript and strikethrough live in the **Format** menu (super and
@@ -404,6 +438,19 @@ If **Condense on paste** is on (Settings → Editing), the
 pasted text is condensed as it lands.
 
 <a id="smart-paste"></a>
+### Copying into other apps
+
+A copy from CardMirror carries its look with it. Paste into an email,
+Google Docs, or Word and the tags, cites, underlining, emphasis boxes,
+highlights, colors, sizes, and your body font arrive as they showed on
+your screen — frozen to your Appearance settings at the moment you
+copied (in light colors, even if you work in dark mode). Pasting back
+into CardMirror is unaffected: the same content, marks and structure as
+always, in this version or an older one. Plain-text pastes are
+unchanged. The one thing that does not travel is bold that comes from
+a style rather than the Bold mark — tags, cites, analytics — which
+shows only where the receiving app bolds headings on its own.
+
 ### Smart paste from Word and haku.cards
 
 A regular Ctrl/Cmd-V of content copied from Microsoft Word (including
@@ -462,6 +509,14 @@ every conversion is reversible with **Backspace** right after it fires.
   or the start of a line; closing (and the apostrophe) otherwise — so `don't`
   and `(he said "hi")` come out right.
 
+- **Link URLs as you type** (Settings → Editing → "Link URLs as you type", off
+  by default) turns a web address into a link the moment you type a space or
+  press Enter after it — `http://`, `https://` and `www.` addresses, with
+  trailing punctuation left outside the link. A plain click on a link only
+  places the cursor; **Mod+click** opens it. The **Link URLs** command (Doc
+  menu) does the same for what is already written — the selection, or the
+  whole document — and **Remove Hyperlinks** undoes it.
+
 - **Custom dash** (Settings → Editing → "Custom dash") turns a typed `---` into
   an en or em dash, with or without surrounding spaces (your choice), the moment
   you type the third hyphen.
@@ -511,12 +566,30 @@ It honors the same protections as Shrink (omission markers, integrity
 warnings, your custom rules), and regular **Shrink (Mod-8)** and **Regrow
 (Mod-Shift-8)** still work on the result.
 
+### Condense With Warning and Shrink
+
+**Condense With Warning and Shrink** (a command, unbound by default) runs
+Condense With Warning on the selected paragraphs, then Shrink on the result,
+as one step with one undo. It's the fast way to cut the unread middle of a card
+down to a single small paragraph between its pause and resume markers. The
+shrink follows Shrink's settings, so with omission protection on (the default)
+the markers stay full size. Press **Mod-8** again to keep cycling smaller.
+
 ### Citations
 
 - **Cite (F8)** applies the cite character style to the author and date,
   as above.
 - **Copy Previous Cite (Alt-F8)** pulls the cite from the previous card
   into the current one — handy when cutting a long article.
+- **Copy All Cards With Matching Cite** (unbound; run it from Search
+  Everything or give it a key) copies every card in the document that
+  shares the cite at the cursor — in document order, numbering removed —
+  so you can pull all of an author's cards into a speech at once. Put the
+  cursor anywhere in a cite to match cards whose cite is the same; select
+  part of a cite (the cite mark, a title, a URL, a journal) to match every
+  card whose cite contains that text. A selection that runs past the cite
+  uses just the part inside it. With no cite under the cursor or in the
+  selection, nothing is copied.
 - **Format Cite from selection (Mod-Shift-X)** uses AI to turn a pasted
   citation or URL into a properly styled cite (see
   [AI features](#13-ai-features)).
@@ -554,7 +627,10 @@ turning their highlighting into background color so it isn't affected by
 
 Each of the three color controls is a **split button**: the main button
 applies the active color, and the small arrow opens a 16-swatch picker.
-The picker remembers your last color per control. The top-left swatch
+The picker remembers your last color per control; **Reset to Default
+Colors** (command bar) puts the highlight and background pickers back on
+the colors you set under Settings → Editing → Default colors (yellow and
+light gray unless you change them). The top-left swatch
 selects **no color** (No highlight / No background / Automatic) — and
 "no color" is a real pen, not just a one-off eraser: it stays active
 (the indicator bar under the button turns white), and the main button,
@@ -565,6 +641,15 @@ paint, until you pick a color again.
   Supports all 15 Word highlight colors.
 - **Background color (Mod-F11)** — a separate background color that
   can coexist with a highlight; takes any color.
+- **Emphasis + Background Color** (unbound; run it from Search
+  Everything or give it a key in Settings → Keyboard shortcuts) applies
+  Emphasis and the active background color in one step, with one undo.
+  Applying Emphasis on its own removes background color, so pressing
+  Mod-F11 and then F10 loses the background; this command does them in
+  the order that keeps both. Like F10 it always applies (pressing it
+  again doesn't toggle anything off), and with nothing selected it acts
+  on the word at the cursor. With the "no color" background pen active,
+  the text is emphasized and left with no background.
 - **Font color** — applies a text color; the "Automatic" swatch removes
   it.
 
@@ -642,7 +727,7 @@ The **Doc** and **Card** ribbon menus hold document- and card-level
 operations. From the **Doc** menu: **Convert Analytics to Tags**,
 **Convert Cited Analytics to Tags** (the same, but only for analytics
 that actually carry a cite — bare analytics stay analytics), **Fix
-Formatting Gaps**, and **Remove Hyperlinks**. **Select Similar
+Formatting Gaps**, **Link URLs**, and **Remove Hyperlinks**. **Select Similar
 Formatting** selects everything that matches the cursor's styles.
 
 When you apply formatting to a word right next to an already-formatted word,
@@ -715,6 +800,12 @@ everywhere:
 - **PageUp / PageDown** — jump by heading, to the previous / next
   structural marker (Pocket, Hat, Block, Tag, Analytic), skipping over
   body text — a quick way to move through a file by its outline.
+- **Go to Next / Previous Pocket, Hat, Block, or Tag** — the same jump,
+  but stopping only at headings of that one level (Next Tag skips
+  Blocks, Analytics, and everything else). The heading lands where a
+  click in the navigation pane would put it, just under the ribbon.
+  These are unbound by default; assign keys in Settings → Keyboard
+  shortcuts or run them from the command bar.
 
 Hold **Shift** with any of these to **extend the selection** instead of
 just moving the cursor, exactly as in Word. So **Shift-Ctrl/Alt-Right**
@@ -737,6 +828,39 @@ Mouse selection mirrors Word too:
 - **Shift-click** extends the current selection to where you click, using
   whatever unit you last selected by: Shift-click after a double-click
   extends by word, after a triple-click by paragraph.
+- **Ctrl/Cmd-click** adds to the selection without dropping what you
+  already have, so you can select several separate stretches at once and
+  then format, copy or cut them together. The same ladder applies:
+  Ctrl/Cmd-click adds a word, Ctrl/Cmd-triple-click adds a whole
+  paragraph, and Ctrl/Cmd-drag adds exactly what you drag over (snapped to
+  whole words after a double-click, whole paragraphs after a triple-click).
+
+### Files in Dropbox and other shared folders
+
+A document that lives in a Dropbox, OneDrive, Google Drive or iCloud
+folder shows a **cloud pill** in the bottom-right corner of the editor,
+the mirror of the Send and Receive pills on the left, labelled with the
+service's name. It means CardMirror is watching the file on disk, as of
+the last sync. If the file changes underneath you, because a teammate
+saved it on another machine, the pill turns amber and says how long
+ago. Nothing pops up, so a conflict never interrupts a speech; the pill
+waits until read mode and the timer pop-out are off.
+
+Saving then never destroys the other version. Your document is written
+beside it as a conflicted copy, named the way Dropbox names its own
+(`Aff (Anthony's conflicted copy 2026-09-06).cmir`), the window switches
+to the copy, and the pill reads "Conflicted copy". The two files sit
+side by side in the folder, and the copy syncs to your teammate like
+any other file, so reconciling is a matter of opening both. If someone
+then changes the copy under you, the pill turns amber again and a save
+keeps both again, as the next numbered copy of the original.
+Autosave does the same. Click the amber pill to choose instead:
+**Keep their changes** loads their version from disk (discarding any
+unsaved changes of yours, as the option says), **Keep my changes**
+overwrites their version with yours, and **Keep both** does what a save
+would. There are no second confirmations. Keeping their changes is
+unavailable while you host a co-editing session; end the session
+first.
 
 ### Converting blocks
 
@@ -828,6 +952,13 @@ it off may help.
 
 - **Find (Mod-F)** opens the find bar.
 - **Find and Replace (Mod-H)** adds a replace field.
+- **What a selection does.** Highlight a word or phrase (within one
+  paragraph, up to 200 characters) and open Find: the box is filled with
+  it and the whole document is searched. Select something larger — more
+  than one paragraph, a whole card, a section via **Select heading and
+  contents** — and Find and Replace are limited to that selection, shown
+  by the ⌖ button being on. **Alt-L** (or the ⌖ button) switches the limit
+  on or off at any time.
 - **Find without category grouping (Alt-F)** orders matches by position
   rather than grouping them by structural type.
 
@@ -852,6 +983,8 @@ you *browse* that whole source.
 | **`c`** | Ribbon **commands** — each row shows its current shortcut | Runs the command |
 | **`s`** | **Settings** — both the section tabs and individual settings | Opens that tab and scrolls to the setting |
 | **`f`** | Your **files** by filename *(desktop only)* | Opens the file |
+| **`/`** | Your **file-search folders**, to browse *(desktop only)*; `/c` starts in the current document's folder | Steps into a folder, or opens the file |
+| **`w`** | Your other open **CardMirror windows**, most recently used first *(desktop only)* | Brings that window to the front |
 
 Searching **version** (or "about this install") shows the running app
 version, and Enter jumps to the About this install section of Settings.
@@ -876,6 +1009,21 @@ see it in context — the query clears and the outline opens to that spot,
 ancestors expanded. **Esc** returns you to the file
 list with your search restored. Undo (**Mod-Z**) works while you're diving,
 so you can take an insert back without closing the palette.
+
+**Browsing folders (`/`, desktop only).** When you know *where* a document
+lives but not what it is called, type `/` and a space: the palette lists
+the folders you have set up for file search. **Enter** or **Tab** steps
+into a folder, **Esc** steps back up (and closes the palette from the top
+level), and the header above the results shows where you are. Only folders
+that hold documents the file search can see are shown. Type after the prefix
+to search the folder you are in — every document beneath it, at any depth,
+plus subfolders whose name matches; each file shows the subfolder it sits
+in. Files here behave exactly as they do in an `f` search: Enter opens,
+Tab dives in, Alt-P pins. `/c` and a space starts in the folder of the
+document you are working in instead (it needs to be inside one of your
+file-search folders). Moving into or out of a folder clears what you had
+typed, and only changing the prefix itself takes you somewhere else — so
+after `/c` you can wander off and keep typing without being pulled back.
 
 **Pinning and speed.** Press **Alt-P** to pin or unpin the selected file
 (★). Pinned files sort to the top and stay parsed for instant search;
@@ -947,8 +1095,25 @@ as you open more.
   active document into a slot.
 - **Expand** a slot to full width with **Mod-Shift-F**, and restore it
   the same way.
+- **Hide Slot** (a command, unbound by default) takes the focused slot out
+  of the layout so the other slots share its width. Its documents stay open.
+  **Reveal All Slots** brings every hidden slot back, and so do **Mod-1/2/3**
+  on that slot, opening or sending a document into it, Arrange Windows, and
+  anything that needs you to see one of its documents (a save prompt, or a
+  file that turns out to be open there already).
+  The last slot showing can't be hidden, and if you close every document
+  in the slots that are showing, the hidden ones come back. Turn on
+  **Settings → General → Workspace → Show a Hide button on each slot**
+  (off by default) for a Hide
+  button in each slot's title bar.
 - When you have more than one document in a slot, jump between them using
   the drop-down in the document's title bar or by using **Ctrl-Tab**.
+- Turn on **Opening a file replaces an untouched Untitled doc**
+  (Settings → General → Workspace; off by default) and opening a file into
+  a slot that's showing a blank **Untitled** document you haven't touched
+  (never typed in, never saved) replaces it instead of stacking on top.
+  Once you've typed anything, even if you delete it again, the Untitled
+  doc stays put.
 
 ### Per-document outlines
 
@@ -989,9 +1154,26 @@ Click the **eye** in the ribbon (or bind a key to *Toggle Read Mode*) to
 enter read mode — CardMirror's version of Verbatim's invisibility, with
 two improvements:
 
+**Convert Cards to Read Mode** (command bar; also *zap card*) makes that
+view permanent for the selected cards, or the card at the cursor: the
+tag, the cite, an undertag's read words, and the highlighted or
+underlined text stay; everything else is removed. Paragraphs flow
+together or keep their own lines to match the paragraph-integrity
+setting above, and cites keep all their text when *Read mode: keep
+entire cite* is on. Undo restores the cards.
+
 - It hides everything that isn't read aloud: only **Tags, Cites,
   Analytics, and highlighted text** stay visible. Loose paragraphs,
-  undertags, and un-highlighted body text disappear.
+  undertags, and un-highlighted body text disappear. Of a cite, only
+  its cite-marked and highlighted words show unless you turn on
+  *Read mode: keep entire cite* (Settings → General), which shows the
+  whole citation; *Read mode: show undertags* (same place) brings the
+  undertags back, whole; and *Read mode: show background color* (same
+  place) keeps background-colored text visible beside the highlighting —
+  handy after [Lock Highlighting](#colors-highlight-background-and-font-color)
+  when you want the old pass on screen while you read your new one. None
+  of them adds to the word count or read time.
+
 - It **locks the keyboard**, so a stray key or trackpad twitch at the
   podium can't edit your file.
 
@@ -1013,6 +1195,36 @@ Press the eye again to exit. In the
 [multi-doc workspace](#7-the-multi-doc-workspace), read mode is
 per-pane, so one slot can be a reading surface while another stays
 editable.
+
+### Reading view
+
+Click the **book** in the ribbon (or bind a key to *Toggle Reading
+View*) to flip the document into Word-style full-screen pages: one to
+three columns sized from the pane's width, flipped a whole screen at a
+time. It's built for reading a speech without scrolling — every flip
+lands on a clean page boundary, and tags and cites are kept with the
+first line of their card so nothing strands at a column bottom.
+
+Flipping: **←/→**, **PgUp/PgDn**, **Space / Shift-Space**, one
+mouse-wheel click (or one trackpad swipe), or the click zones at the
+left and right edges. **Home/End** jump to the first and last page,
+and the indicator at the bottom shows where you are. The navigation
+pane stays available — clicking an entry lands on the page containing
+it.
+
+Like read mode, reading view locks editing; dropping a
+[reading marker](#read-mode) is the only edit allowed (drag-and-drop
+is disabled entirely here). The two combine well: read mode strips the
+document down to what's read aloud, and reading view paginates
+whatever is showing — together they're a teleprompter. Reading view is
+per-document in the [multi-doc workspace](#7-the-multi-doc-workspace),
+so stack your speech docs in one slot, flip each into reading view as
+you finish prepping it, and full-screen the slot when you stand up.
+
+The maximum-text-width accessibility cap bounds the column width, and
+page flips animate by default — **Reduce animations in reading view**
+(Settings → Accessibility) or the global reduce-motion preference
+makes them instant.
 
 ### Read-time estimates
 
@@ -1045,6 +1257,20 @@ card / block"** — on by default, and cheap even on large files (the
 count is cached per container, so moving the cursor doesn't re-count
 anything). Turning it off restores the plain whole-doc readout exactly
 as it was.
+
+The whole-document number itself can go too: **Settings → General →
+"Live word count for the whole document"** (on by default) turns off the
+first readout, leaving the bar to whichever of the others you keep — handy
+on a narrow window with room for only the specific counts. A live selection
+still shows while that setting is on, and the Word Count button (Σ) always
+has the whole-document count on demand.
+
+The readouts' left-to-right order is yours too: **Settings → General →
+"Order of the live word counts"** offers every arrangement of Doc, Card,
+and Left, with one order **while editing** and another **in read mode** —
+a reader often wants what's left first and the whole-document number last,
+an editor the reverse. Readouts you have turned off simply drop out of the
+order. In the three-pane workspace each pane follows its own read mode.
 
 A third readout — **what's left to read** — is available and **off by
 default**: turn on **Settings → General → "Live read time for what is
@@ -1085,6 +1311,14 @@ display**, **Start / Pause** (▶), three **speech preset** buttons, and the
   stays red until you re-arm that clock — load a preset, hit Reset, or type
   a new time. (Pausing or switching clocks doesn't dismiss it; the sound,
   if on, is a single double beep, never repeated.)
+
+- **Stopwatch.** With the speech clock at **0:00** — after Reset, or after
+  typing 0:00 — press Start and it counts **up**; a small **▲** before the
+  time marks the count. Pause and Start work as always, and no alert points
+  flash or beep on the way up. Load a preset, type a time, or press Reset
+  to return to a countdown. When a countdown has run out, pause it and press
+  Start to count the overtime, still in red. Prep clocks never count up: a
+  prep balance at 0:00 is spent.
 
 - **Pop the timer out** *(desktop)*. The **⇱** button moves the timer into a
   small floating window that stays on top of every app — handy for keeping
@@ -1132,6 +1366,53 @@ display**, **Start / Pause** (▶), three **speech preset** buttons, and the
   visible, and — like the buttons — a press in one window drives the clocks in
   every window.
 
+### Arranging windows around the speech doc
+
+**Arrange Windows** (Speech group; unbound by default — give it a key under
+Settings → Keyboard shortcuts) does what Verbatim's Window Arranger did: the
+speech doc's window takes one side of the screen and every other CardMirror
+window takes the other side, all full height, the others stacked exactly on
+top of one another so you flip between them without hunting. The window you
+ran it from stays in front. **Settings → General → Workspace** sets which side
+the speech doc takes (right, like Verbatim, by default) and its share of the
+width (50% by default). With no speech doc marked, every window goes to the
+docs side and a note says so.
+
+In the three-pane workspace the same command works on slots instead of
+windows: the speech doc moves into the slot on the chosen side, every other
+document stacks into the middle slot with the one you were reading on top,
+the far slot empties, and the two share the width by the same percentage.
+Opening a third document, expanding a slot, or emptying one hands the widths
+back to the normal layout. Desktop only — a browser cannot place its own
+windows, so the command does not appear in the web edition.
+
+New Speech Document normally asks which slot to use. Turn on **Settings →
+General → Workspace → New speech documents open on the speech doc side** (off
+by default) and it skips the question: the new speech doc opens in the slot on
+the side set above (Slot 3 for right, Slot 1 for left), so it's already where
+Arrange Windows would put it.
+
+To have the speech doc marked for you, turn on **Settings → General →
+Workspace → Mark the first document in the speech doc slot as the speech doc**
+(off by default). While no speech doc is marked, the first document you open or
+create in the speech-side slot (Slot 3 for right, Slot 1 for left) gets marked.
+Once a speech doc is marked, nothing changes, and moving a document between
+slots never marks it.
+
+### Switching windows
+
+**Switch Window** (**Ctrl+Tab** by default, on macOS too) opens the Search
+Everything palette on your other CardMirror windows — the `w` prefix — with
+the one you were in most recently at the top. Press **Enter** to go straight
+back to it, or type part of a document's name to jump to that window. Press
+**Ctrl+Tab** again while the list is open to move down it (**Ctrl+Shift+Tab**
+moves up). A minimized window is restored. It's the quick way between windows
+where the operating system's Alt+Tab mixes CardMirror in with every other app.
+Desktop only.
+
+In the three-pane workspace, Ctrl+Tab keeps its existing job there: it cycles
+the focused slot's documents (hold Ctrl, tap Tab, release to switch).
+
 ### Send-to-speech and the dropzone
 
 Assemble a speech document by sending cards into it:
@@ -1149,6 +1430,20 @@ Assemble a speech document by sending cards into it:
 The **dropzone** is a holding shelf: press **Mod-`` ` ``** to send a card
 there and pull it back later — useful for parking common evidence temporarily,
 or parking a card you know you need but are not sure where to put yet.
+**Preview** on a shelf row opens the cards full-size in a read-only view,
+with a nav pane beside them, so you can check what you parked without
+inserting it; **Copy to clipboard** there copies the cards for pasting
+anywhere, and **Close** (or Esc) puts the preview away. A **Read mode**
+button in the preview shows only the marked text, and it stays on for later
+previews until you turn it off.
+
+The dropzone pill and the **Send** and **Receive** pills (if collaboration
+is on) sit together in one row at the bottom-left of the editor, and all
+three open the same way: click one and its list rises above the row, and
+the pill you clicked is outlined in blue. Every list starts at the row's
+left edge and can run as wide as the editor, whichever pill opened it, so
+that outlined pill is what tells you which one you're looking at. The
+shelf's **Clear** button sits at the bottom of its list.
 
 ### Saving a send doc
 
@@ -1161,13 +1456,15 @@ or in one keystroke with **Save Send Doc (Mod-Alt-S)**.
 ### Saving marked cards
 
 To send a copy of just the cards you marked in your speech, use **Save Marked Cards** 
-— it pulls just those cards out and saves them on their own, in your default format. 
+— it pulls just those cards out and saves them on their own, in the format you set 
+for marked cards (Settings → Files → *Marked Cards format*; `.docx` by default). 
 Two ways in: a **Marked Doc** button in the Save As dialog, and a **Save Marked Cards** 
 command (default **Mod-Alt-M**, rebindable) that saves silently to a destination you 
 choose under Settings → *Marked Cards destination* (the source file's folder, or a 
-fixed folder), using the `MARKED_` filename prefix and your default format — mirroring 
+fixed folder), using the `MARKED_` filename prefix and the Marked Cards format — mirroring 
 Save Send Doc. It keeps cards only (analytics and headings are dropped); if nothing is marked,
-it does nothing and tells you so.
+it does nothing and tells you so. Card numbers are frozen into the saved copy as text (see
+[Send Doc](#16-saving-and-file-formats)), so the marked cards keep the numbers they had.
 
 ---
 
@@ -1192,7 +1489,7 @@ edition's mobile layout has neither.
 3. To cooperate just once, run the **Start Collaboration Session** command from
    the command bar. This will copy a document code to your clipboard. Anyone you
    share this code with will be able to collaborate on your document by running the
-   **Join Collaboration Session** command and pasting the code. 
+   **Join or Rejoin Collaboration Session** command and pasting the code. 
 4. Optional, all in the same settings section:
    - **Groups** — a named set of recipients; sending to a group sends to
      every member. The **↑ / ↓** arrows reorder recipients and groups, and
@@ -1209,7 +1506,8 @@ edition's mobile layout has neither.
 [debate-decoded.ghost.io/cardmirror-connect](https://debate-decoded.ghost.io/cardmirror-connect/)),
 sign in, and paste the code the page shows into the settings row. Codes are
 single-use and expire after ten minutes. A membership covers **two
-machines**; linking a third asks before it unlinks the oldest.
+machines**; linking a third shows your linked machines and asks which one to
+unlink (older relays unlink the oldest automatically).
 **Disconnect** unlinks this machine; regenerating your pairing code also
 unlinks it.
 
@@ -1221,7 +1519,9 @@ drop on a row to send. Dragging a **multi-selection** (from the nav pane)
 sends everything as **one bundle**: the recipient sees a single item and
 takes the whole set at once. **Send to Starred** sends the card under the
 cursor (or the current selection) to your starred target without opening
-the pill.
+the pill; **Send to Recipient** (unbound by default — run it from the
+command bar or give it a key) does the same but asks which contact or
+group to send to first.
 
 The pill's bottom row does more than send. **Clicking** the pill opens it
 with two buttons there: **Add contact** (paste a pairing code, name them,
@@ -1241,18 +1541,30 @@ invite; add them to your recipients (and name them) or block them from
 there.
 
 **Receive:** incoming cards land in the **Receive** pill, which flashes
-and shows a "total · N new" badge. Click it to open the inbox; each
-row shows the card's label, who sent it, and when. From a row:
+and shows a "total · N new" badge. Click it to open the inbox above the
+pill row; each row shows the card's label, who sent it, and when. From a
+row:
 
 - **Click** inserts the card at the cursor; **Alt-click** appends it at the
   end of the document; or **drag** it in like any dropzone item. Inserting
   copies — the card stays in the pill until you ✕ it. A bundled
   multi-selection send shows a **×N** count and is taken as one piece —
   click, drag, and ✕ all act on the whole bundle.
+- **Preview** opens the card (or the whole bundle) full-size in a read-only
+  view with a nav pane, so you can see what someone sent before it goes
+  anywhere; **Copy to clipboard** there copies the cards for pasting, and
+  **Close** (or Esc) dismisses it.
+- **Clear**, at the bottom of the list, removes everything received (a
+  sender can always send again).
 - Inserted cards fold in the nav pane to your current outline depth
   instead of arriving fully expanded.
 - **Mod-P** inserts the most recently received card at the cursor, and
   **Mod-Alt-P** appends it, without opening the pill (both rebindable).
+- **Preview Received Card** opens the most recent one in the preview
+  without inserting it — unbound by default; give it a key under
+  Settings → Keyboard shortcuts. The preview's **Read mode** button shows
+  only the marked text and stays on for later previews until you turn it
+  off.
 
 The flash is configurable — **Flash the Receive pill on a new card**: once,
 every 10 seconds until you open the pill, or off.
@@ -1279,7 +1591,7 @@ idle — it's gone and participants retain local copies.
 **Invite from your recipients:** click the **Send** pill and press the
 invite button on a recipient or group row. That starts a session on the
 current document and sends the invite; the recipient
-gets a **SESSION** row in their Receive pill and clicks **Join**.
+gets a **SES** (session) row in their Receive pill and clicks **Join**.
 **Invite Starred Partner to Session** does the same for your starred target
 in one keystroke. Anyone in a session can invite others, not just the host.
 Inviting requires the person's code in *your* Recipients list.
@@ -1288,7 +1600,7 @@ Inviting requires the person's code in *your* Recipients list.
 **Collaboration** group, or the command bar). It confirms which document
 you're sharing, then copies a **share code** to the clipboard — send it
 however you like (**Copy Session Share Code** re-copies it). The other
-person runs **Join Collaboration Session** and pastes it. The shared
+person runs **Join or Rejoin Collaboration Session** and pastes it. The shared
 document opens in a new window — in three-pane, you pick which pane.
 
 **Interruptions:** joiners past the 10-person cap get a "session is full"
@@ -1313,6 +1625,24 @@ the session (rejoin later from the Sessions list) or end/leave it now. The
 ✕ on a home-screen Sessions row: as host, asks whether to end for everyone
 or just forget your copy; as guest, forgets your copy.
 
+**Rejoining:** **Join or Rejoin Collaboration Session** (or **Join session** on the
+Receive pill) opens with a box for a share code or invite link, ready to
+paste into: paste and press Enter to join a new session. Below it are the
+sessions you can get back into: saved copies (the same ones as the home
+screen's Sessions list; rejoining syncs your offline edits) and sessions you
+left in the last week, while they are still running. Click one to rejoin. A
+session the host ended can't be rejoined and drops off the list; the ✕ on a
+left session forgets it.
+
+**Cutting cards in a shared document.** Cut (Cmd/Ctrl-X, or Cut in the
+nav pane's menu) on a whole card or section does not remove it: the card
+stays, dimmed and labelled *Cut — paste to move*, until you paste. Pasting
+in the same document moves it, together with anything a partner typed
+into it in the meantime. Delete removes it, Esc cancels, and copying or
+pasting anything else ends the cut. Pasting into another document inserts
+a copy there and removes the original when that document is open in the
+same window. Cutting text inside a card works as usual.
+
 ### Collaboration on the web
 
 Everything above works in the web editor on a desktop-layout browser —
@@ -1324,7 +1654,7 @@ differences:
   code; on any edition, **Copy Session Invite Link** produces one for
   the current session. Opening the link in a desktop-layout browser
   offers the join directly — no account, no setup; pasting it into the
-  **Join Collaboration Session** dialog works too, so a Chromebook with
+  **Join or Rejoin Collaboration Session** dialog works too, so a Chromebook with
   the app already open can join from a link received in a chat. Treat
   the link like the document itself: it carries the session's
   encryption key, and anyone holding it can join. A guest who closes
@@ -1387,7 +1717,11 @@ connected to its source. There are two flavors, and the difference is simple —
 - **Insert Live View** / **Insert Linked Copy from This Document** — pick a
   section of the current document. The picker is a collapsible outline of your
   headings with a filter box — type a few letters to narrow it, use the arrow
-  keys, press Enter to pick.
+  keys, press Enter to pick. A section you reach for often can be **starred**
+  (the ☆ on its row): starred sections sit under **Favorites** at the top of
+  the picker, one click with no search, and the arrow keys visit them first.
+  Favorites are remembered per file on this computer; a document that hasn't
+  been saved yet keeps them until it is closed.
 - **Insert Linked Copy from a File** — open the Search Everything palette, dive
   into the source file, land on a heading — or on a card's tag, to copy just
   that one card — and press **Mod-Enter**. The source
@@ -1520,7 +1854,12 @@ you can study your files.
 
 The cards live **only on your machine** and never travel with a shared
 file — your study material stays yours. (The design and the research
-behind it are written up in the project's ARCHITECTURE doc.)
+behind it are written up in the project's ARCHITECTURE doc.) On the
+desktop they are one file, `learn-store.json`, in CardMirror's data
+folder, shared by every window you have open; CardMirror keeps a backup
+of it once a day for two weeks in a `learn-store-backups` folder beside
+it, so a lost card can be recovered from yesterday's copy. In the
+browser they live in the site's local storage.
 
 ### Making a card
 
@@ -1758,92 +2097,124 @@ Keyboard shortcuts**. They appear only on Windows.
 
 ## 15. Voice control
 
-**(Desktop only. Experimental.)** Press **Ctrl-Shift-V** to start a
-hands-free editing session and work a card by voice — read text aloud to
-ink it, dictate tags and cites, and move around the document without
-touching the keyboard. Recognition runs **entirely on your own machine** —
-no audio ever leaves it, with or without a network connection.
+> **Experimental — and, as of 1.14.0, commands are still unreliable.** Dictation works
+> well. The single-word commands do not yet: the recognizer decodes an open
+> vocabulary, so a one-word utterance often comes back as some other word
+> and nothing fires. Calibration helps only a little. A keyword-spotting pass
+> for the command channel is planned for a coming release; until then, treat
+> the commands as a preview and the dictation key as the working part.
 
-The speech model is a **one-time ~130 MB download** rather than part of
-the installer, so the app itself stays small for the many people who never
-use voice. The first time you turn voice on, CardMirror asks to download it
-and notifies you when it's ready (you can keep working meanwhile — it does
-not start listening on its own). If you'll be somewhere without a
-connection, download it ahead of time under **Settings → Accessibility →
-Dictation accuracy model**.
+**(Desktop only.)** Voice control lets you work a document with your
+voice and a mouse: point with the mouse, say what to do. It was built for
+people with RSI and similar strain injuries, where sustained typing is
+what hurts and occasional pointing is fine. Recognition runs **entirely on
+your own machine** — no audio ever leaves it, with or without a network
+connection — except for the optional AI cleanup described below, which
+sends text, never audio.
 
-This is early, experimental software; expect rough edges, particularly
-pertaining to the voice recognition model, and keep the keyboard within
-reach. On macOS, voice requires Apple Silicon.
+The speech engine and its recognition model are a **one-time download of
+about 650 MB** (10 MB of engine, 640 MB of model), not part of the
+installer, so the app stays small for the many people who never use voice.
+The first time you turn voice on, CardMirror asks to download them and
+tells you when they're ready. If you'll be somewhere without a connection,
+download it ahead of time under **Settings → Accessibility → Voice
+recognition model**.
 
-### Starting a session
+### Turning it on
 
-**Ctrl-Shift-V** turns the microphone on. A **status pill** appears
-showing whether CardMirror is listening, the current **mode** as a
-labeled badge (command / dictation / paint / asleep — always visible, so
-you never have to read the mode from the dot's color alone), the active
-**pen**, what it last heard, and a live mic level. Click the pill to
-choose which microphone to use. To park the mic without ending the session, say **`voice sleep`**; say
-**`voice wake`** to start listening again. The mic also **auto-sleeps**
-after a stretch of silence (configurable) so a forgotten session doesn't
-keep transcribing the room — the pill dims as a warning before it does.
+**Alt-Shift-V** (Option-Shift-V on a Mac; rebindable) turns the microphone on. A
+**status pill** appears at the bottom right showing whether CardMirror is
+listening, the current **mode** as a labeled badge (command / dictating /
+asleep), the armed **pen**, what it last heard, and a live input meter.
+Click the pill for a menu: pick a microphone, calibrate, or stop.
+
+While voice is on, CardMirror is always listening for **command words** —
+there is no wake word and no key to hold. To park the mic without ending
+the session, say **`sleep`** and **`wake`** to resume; it also
+**auto-sleeps** after a stretch of silence (configurable) so a forgotten
+session doesn't transcribe the room.
 
 ### Commands
 
-Every command starts with a spoken verb. A few you'll use constantly:
+Fourteen words. A command fires only when the word is the whole thing you
+said — "line" fires, "the line of argument" does not — so ordinary
+conversation doesn't trigger anything. Select with the mouse first when a
+command needs a span.
 
-- **`pen highlight`** (or `pen underline`, `pen emphasis`, `pen cite`) sets
-  the active pen — the mark that `mark` and paint apply. The pen sticks
-  until you change it.
-- **`take <words you can see>`** selects exactly those words on screen;
-  **`mark`** then applies the pen, or **`mark <words>`** does both at once.
-- **`next card`** / **`go back`** move you around; **`condense`** and
-  **`shrink`** run the usual card commands.
+| Say | Does |
+|---|---|
+| **line** | underline the selection — or, with nothing selected, arm the underline pen for your next dictation (say it again to disarm) |
+| **box** | emphasis, the same way |
+| **glow** | highlight in the ribbon's current color, the same way |
+| **bare** | clear underline, emphasis and highlight from the selection; with nothing selected, disarm the pen |
+| **shrink** | Shrink Card Text |
+| **condense** | Condense |
+| **chunk** | Select Current Heading |
+| **ship** | Send to Speech (At End) |
+| **return** | Enter — a new paragraph at the cursor, following the same rules as the key (a styled paragraph after a heading if you have one set) |
+| **tag** | apply the Tag style to the selection or the current paragraph |
+| **cite** | apply the Cite style to the selection |
+| **card** | insert a new card after the current one and land in its tag |
+| **delete** | delete the selection |
+| **undo** | undo, exactly like Ctrl-Z |
 
-When words you speak appear more than once on screen, numbered badges pop
-up over each match — say **`pick two`** to choose.
-
-### Paint mode
-
-Say **`paint`** and then simply **read the card aloud**: the words you read
-are inked with the active pen as you go, the voice-native way to highlight
-or underline a card. Switch pens mid-pass (`pen highlight`), skip ahead
-without marking, and say **`stop paint`** when you're done.
+Every voice action is a single undo step, so a spoken `undo` and Ctrl-Z
+always agree.
 
 ### Dictation
 
-Say **`start typing`** to dictate at the cursor and **`stop typing`** to
-stop; while you talk, words stream in as gray preview text before they
-land. Dictation understands spoken punctuation (`period`, `comma`,
-`question mark`, quotes), a configurable **dash** word, and capitalizes
-sentences for you. To dictate a word that's also a command, prefix it with
-**`literal`** (so `literal stop typing` types the words instead of
-exiting).
+Dictation uses a **dictation key** (default **Alt-Shift-Space** — Option-Shift-Space
+on a Mac — changeable under Settings → Accessibility → Dictation key). Hold it,
+speak, release: the words land at the cursor. A foot pedal that acts as a
+keyboard key works the same way. While the key is held, command words are
+ignored — say "delete the paragraph" in a dictation and it types. With text
+selected, dictating replaces it. Text lands at each pause, so a long passage
+appears sentence by sentence rather than all at once when you let go. Say
+**"new paragraph"** (or "new line") inside a dictation to break the paragraph
+there; the next sentence starts capitalized and any armed pen carries over.
 
-### Precise targeting
+If holding a key is not an option — a mouse macro that can only send a
+keystroke, or a hand that cannot hold — turn on **Press to start and stop
+dictation** in the same settings section. One press starts, the next press
+stops, and a run of silence stops it too (**Stop dictation after silence**,
+default six seconds), so a session you forgot about never transcribes the
+room. The pill plays the same sound either way when the mic goes back to
+listening for commands.
 
-Targeting composes, so you can be specific without reaching for the mouse:
+Dictated text goes through the same autocorrect rules as typing, so `---`
+becomes an em dash and your expansions fire. Spoken punctuation works
+(`period`, `comma`, `question mark`, quotes), a configurable **dash** word,
+and sentences are capitalized for you. If a pen is armed (say `line` with
+nothing selected), the dictated words are underlined as they land.
 
-- **Ordinals count inside their natural container.** `take second
-  sentence` is the second sentence of this paragraph; `go to third card`
-  is the third card in this block.
-- **`mark every tag`** marks every tag in the block in a single step.
-- **`take head card`** / **`take tail paragraph`** select to a scope's
-  start or end.
-- **`take from <words> to <words>`** spans two spoken anchors.
+**AI cleanup.** With an AI key configured (Settings → Comments & AI), a
+short cleanup pass runs before dictated text lands: it resolves
+mid-sentence self-corrections ("actually, make that…"), drops fillers,
+adds punctuation, and spells names to match the document. Only the
+transcript and a little nearby text are sent — never audio. Turn it off
+under Accessibility → Clean up dictation with AI; the raw transcript lands
+instead. It is off in CardMirror Lite.
 
-### Undo
+### Calibrate to your voice
 
-Every voice action is a single undo step, and voice undo (**`scratch
-that`**) and **Ctrl-Z** always agree — so you can take back a voice action
-with the keyboard, or vice versa, and never lose your place.
+Voices, accents and headsets vary. **Calibrate** (from the pill menu, the
+command bar, or Settings → Accessibility) takes about a minute: say each
+command word a couple of times through the microphone you use, and, if you
+whisper in quiet rooms, once more whispered. Whatever the recognizer hears
+becomes your own spelling of each word, so commands fire for your voice
+specifically. Profiles are saved per microphone. Run it again after a new
+headset.
+
+**Microphone tips.** The closer the mic, the quieter you can speak — a
+headset or a mic within a couple of inches lets you whisper commands at a
+shared table. Wireless earbuds tend to compress audio and add delay;
+prefer a wired headset or the laptop mic up close.
 
 ### Options
 
-Voice settings live under **Settings → Accessibility**. They include an
-optional **large dictation model** — a one-time 1.8 GB download that uses
-around 5 GB of memory while it's on and roughly halves general-English
-dictation errors (it doesn't change command recognition).
+Voice settings live under **Settings → Accessibility**: microphone,
+auto-sleep, the dictated dash, the hold-to-dictate key, AI cleanup,
+calibration, and the model download.
 
 ---
 
@@ -1858,11 +2229,47 @@ home screen — to open it, exactly like File → Open (including the unsaved-ch
 prompt, and focusing a copy that's already open). Other file types are ignored,
 and dragging cards around inside the editor is unaffected.
 
+**Opening several files at once.** Turn on **Settings → General → Workspace →
+Open several files at once** (off by default, desktop only) and the Open dialog
+takes a multi-selection (Shift-click or Mod-click). In the three-pane workspace you
+pick one slot for the whole batch, and every file lands in that slot's stack,
+so **Ctrl-Tab** cycles through them; a slot's own Open button does the same
+without asking. In one-window-per-document mode each file gets its own window.
+
+**Reopening your last set of documents.** Turn on **Settings → General →
+Workspace → Remember my last workspace** (off by default) and CardMirror
+remembers which files you had open when you last quit and lists them on the Home screen under
+**Last workspace**, each with a tick box. **Reopen** opens the ticked ones —
+untick the ones you don't want, or use **All** / **None** to flip the whole
+list. In the three-pane workspace each document goes back to the pane it was
+in; in single-document mode each gets its own window.
+
+CardMirror never reopens documents behind your back: a launch with no file
+lands on the Home screen, where the list is waiting, and nothing opens until
+you say so. Your ticks are remembered between sessions, so a document you
+untick stays unticked as the set changes from one session to the next until
+you tick it again.
+
+Close every document (or its window) before you quit and there's nothing to
+offer, so the section disappears — a clean quit means a clean start. To keep a particular
+working set regardless, run **Save Workspace** (command bar — try "save
+session"): a saved set survives quitting with nothing open, and stays on offer
+until you open other documents and quit with those. **Reopen Last Workspace**
+restores it without going via the Home screen, and **Forget** drops it.
+Documents that have never been saved aren't included — there's no file to
+reopen — and one that has moved or been deleted is skipped with a note.
+
 **Password-protected Word files.** If you open a `.docx` that Word encrypted
 with a password, CardMirror asks for the password and opens it. Saving writes
 a normal, unencrypted file — CardMirror doesn't re-apply the password. (Only
 the modern Word encryption is supported; a file from very old Office versions
 will ask you to re-save it in a current Word first.)
+
+**Finding a file on disk.** The **Open Containing Folder** command
+(desktop; command bar — try "reveal in finder" — or a custom ribbon
+button / shortcut) opens your file manager with the current document
+highlighted in its folder. In the multi-doc workspace it acts on the
+focused document.
 
 ### Two formats
 
@@ -1950,6 +2357,27 @@ and headings instead of importing flat text.
   **Save As…** (keep both), or cancel. Autosave never overwrites a file
   that changed underneath it; it pauses and tells you to use Save to
   review. **(Desktop only.)**
+- **Drag the file out of the app (desktop).** The CardMirror mark in the
+  bottom-right corner of the status bar stands for the focused document's
+  file: drag it into Slack, Mail, Teams, Finder or Explorer to share the
+  file itself, or click it to show the file in its folder. It's dimmed
+  until the document has been saved, since what travels is the file on
+  disk (save first to include your latest edits). In the three-pane
+  workspace it follows the focused document.
+
+- **Saved Word files carry an invisible CardMirror marker.** A .docx
+  saved here names CardMirror and its version in the file's standard
+  application properties (the same place Word names itself), next to
+  the document id CardMirror already kept there. Nothing shows in the
+  document, and it changes nothing about how the file opens in Word or
+  anywhere else.
+- **Drag the file out of the title bar (macOS desktop).** Once a document
+  has been saved, the window's title bar carries its file icon, as in Word
+  or Pages: hover over the title to reveal it, then drag it into Slack,
+  Mail, Finder, or any other app to share the file itself. The file is
+  whatever is on disk, so save first to include your latest edits.
+  Cmd-click the title to see the folder it lives in. In the multi-doc
+  workspace the icon follows the focused document.
 
 ### Save As presets
 
@@ -1960,19 +2388,37 @@ copy:
 - **Send Doc** — a clean reading copy with comments, analytics, and
   undertags stripped, for the judge or opponent (optionally with a
   `SEND_` filename prefix).
+- Send and Marked Docs **freeze their card numbers**: every
+  numbered heading gets its number written in as plain text, in your
+  display format, and the copy is no longer auto-numbered. Dropping the
+  analytics (or the unmarked cards) therefore does not renumber what is
+  left, and deleting a card from the copy during the round leaves the
+  other numbers alone. Each of the two can **remove** the numbers
+  instead (Settings → Files → *Send Doc card numbers* and *Marked Cards
+  card numbers*). A Read Doc keeps every heading, so it keeps live
+  numbering. Custom save has its own pair of boxes, **Freeze card
+  numbers as text** and **Remove card numbers** — one or the other;
+  leave both off to keep live numbering, as As-Is does. A full save
+  keeps live numbering.
 - Checkboxes (off by default) let you include **private notes** and **AI
   comments** in the saved file.
 
 **Save Send Doc (Mod-Alt-S)** does the Send Doc export in one keystroke,
 no dialog. Two Settings → Files options control where it goes (the
-source file's folder, or a fixed folder you pick).
+source file's folder, or a fixed folder you pick), and a third, **Send Doc
+format**, which format it writes (`.docx` by default, `.cmir`, or the same
+as your new documents) — the Save As dialog keeps its own format choice.
+**Save Read Doc** is the same command for the Read Doc preset (the
+read-mode view of the document). It has no shortcut by default — run it
+from the command bar or bind a key — and has its own destination, folder,
+and format settings beside the Send Doc ones.
 
 The filename prefixes for the preset saves — **Send Doc**, **Read Doc**, and
 **Marked Doc** (defaults `SEND_`, `READ_`, `MARKED_`) — are configurable under
 Settings → Files; change any of them, or leave one empty for no prefix. They
-apply to both the Save As preset buttons and the one-keystroke Save Send Doc /
-[Save Marked Cards](#saving-marked-cards) commands, gated on the existing
-"Prefix preset saves" toggle.
+apply to both the Save As preset buttons and the silent Save Send Doc /
+Save Read Doc / [Save Marked Cards](#saving-marked-cards) commands, gated on
+the existing "Prefix preset saves" toggle.
 
 ### Crash recovery
 
@@ -1991,6 +2437,36 @@ draft has been saved once by hand, autosave also leaves it alone, so a
 stale draft never overwrites newer work silently. Recovering normally —
 your unsaved edits from the crashed session are newer than the file —
 never triggers the extra question.
+
+### Version history and Recover Previous Version
+
+**(Desktop only.)** With **Keep version history** on (Settings →
+Files), CardMirror quietly keeps periodic snapshots of your saved
+documents in its own app data — snapshots are written at save time
+*before* the file write happens, so even a save that hangs (a
+cloud-sync folder acting up) leaves a recoverable version. Standard
+keeps up to 30 days within modest disk caps; Extended keeps up to 90
+days with larger caps; Custom sets the caps yourself.
+
+**Recover Previous Version** (command bar, or the Collaboration group)
+browses them. Versions list newest first, and each row tells you
+what's inside: when it was saved and by what (a manual save or
+autosave), its word and card counts, what changed vs the previous
+version, and — most useful when something's gone missing — how many
+cards that version contains that your **current document doesn't**.
+Click a row to read the whole version in place: the preview renders
+with your real document styling and its own navigation pane, so you
+can check a version's actual content without opening anything.
+
+When you've found the right one, **Open a copy** opens it as a new,
+unsaved document — deliberately: a recovered copy can never silently
+overwrite the file (or a shared session) it came from. Copy across
+what you need.
+
+For documents in a [shared session](#9-collaboration), the same
+command opens the session's own change history instead — grouped by
+editing bursts, with per-editor detail rows — with the same
+click-to-preview and per-version digests.
 
 ### Damaged files
 
@@ -2057,6 +2533,14 @@ collapses into a single entry with a ×N counter instead of nagging.
 
 Open settings with the **gear** icon. Settings are grouped into tabs.
 
+To find a setting without knowing its tab, type in the **Search
+settings** box at the top of the dialog (it has focus when Settings
+opens; **Mod-F** returns to it). Matching rows from every tab are
+listed together under their tab names. A few everyday words map to
+CardMirror's terms, so "toolbar" finds the ribbon settings and
+"hotkey" finds Keyboard. **Esc** clears the search, and a second Esc
+closes Settings.
+
 Some rows only exist on one platform — marked *(desktop)*, *(web)*, or
 *(Windows)* below — and don't appear elsewhere.
 
@@ -2103,6 +2587,11 @@ headers shown inside each tab.
   pinch or Ctrl + mouse-wheel, in the same 10% steps as the zoom buttons
   and Mod-= / Mod--. Off by default; enable it if you'd rather zoom by
   gesture.
+- **Drag to rearrange** — the drag gestures that move content:
+  navigation-pane row drags and the editor's pickup drag. On by
+  default. Turn it off on touch devices (iPads) where scrolling with a
+  finger keeps picking up headings; clicking still navigates, and pane
+  resizing is unaffected.
 - **Jump to doc top when read mode toggles** — when on, toggling read
   mode scrolls to the top and puts the cursor at the start.
 - **Read mode: preserve paragraph integrity** — when on, read mode keeps
@@ -2112,6 +2601,32 @@ headers shown inside each tab.
   lines. Off by default. Display-only, like the rest of read mode — the
   document isn't touched (that's what
   [Condense](#condense-pilcrows-and-case) does).
+- **Redo repeats the last action** — Word's Repeat. When on, Redo with
+  nothing left to redo does the last editing action again at the cursor:
+  types the last thing you typed (a keyboard macro's text included,
+  with autocorrect applied as you go), applies the same formatting to
+  the new selection, presses Backspace, Delete, Enter, Tab or Shift-Tab
+  once more, pastes the same thing again, or re-runs the last command.
+  Redo still comes first whenever there is something to redo. Any key
+  bound to Redo behaves this way (Mod-Y and Mod-Shift-Z by default; see
+  Settings → Keyboard shortcuts). Off by default.
+- **Read mode: keep entire cite** — when on, read mode shows the whole of
+  any cite that has read-aloud text in it — qualifications, source, date
+  and all — instead of only its cite-marked and highlighted words. A cite
+  with nothing marked stays hidden. Off by default. Display-only, and
+  Convert Cards to Read Mode follows it too.
+- **Read mode: show undertags** — when on, read mode shows undertags, the
+  whole of each one, instead of hiding them. Off by default. Display-only,
+  and Convert Cards to Read Mode follows it too. Undertag text still does
+  not count toward word counts or read-time estimates unless it is
+  highlighted.
+- **Read mode: show background color** — when on, read mode shows text
+  with a background color as well as highlighted text, so highlighting
+  you locked to background (Lock Highlighting) — or an opponent's old
+  highlighting — stays visible while you read your own. Off by default.
+  Display-only, and Convert Cards to Read Mode follows it too.
+  Background-colored text still does not count toward word counts or
+  read-time estimates.
 
 **Word counts**
 
@@ -2119,6 +2634,13 @@ headers shown inside each tab.
   words-per-minute rate. The first two show live in the status bar; all
   appear in the Word Count dialog
   (see [Read-time estimates](#read-time-estimates)).
+- **Live word count for the whole document** — on by default. Off drops
+  the bar's first readout (the whole document's count and read times) so
+  a narrow window can show only the specific counts you keep on. The Word
+  Count button (Σ) still gives the whole-document count on demand.
+- **Order of the live word counts** — the left-to-right order of the
+  bar's readouts (Doc, Card, Left), with one order while editing and
+  another in read mode.
 - **Live word count for the current selection** — off by default. When
   on, the status bar's count and read time follow your selection as you
   change it; leave it off on very large docs if you notice drag lag.
@@ -2130,7 +2652,8 @@ headers shown inside each tab.
 **Find**
 
 - **Find: remember the last search query** — when on, the find bar
-  reopens pre-filled with your last search.
+  reopens pre-filled with your last search. A highlighted word or phrase
+  takes priority over it.
 - **Find: category priority order** — the order Ctrl-F steps through
   result groups (heading / tag / cite / other); Alt-F ignores it and goes
   purely by proximity (see [Find and Find/Replace](#find-and-findreplace)).
@@ -2149,8 +2672,8 @@ headers shown inside each tab.
 
 ### Files
 
-Where new documents go, how the save presets name their files, and what
-file search scans.
+Where new documents go, how the save presets name their files, what
+file search scans, and how much version history to keep.
 
 **New documents**
 
@@ -2180,8 +2703,8 @@ file search scans.
 **Send / Read / Marked docs**
 
 - **Prefix preset saves** — when on, the Save As Send Doc / Read Doc /
-  Marked Doc presets and the silent Save Send Doc / Save Marked Cards commands
-  prepend a filename prefix.
+  Marked Doc presets and the silent Save Send Doc / Save Read Doc / Save
+  Marked Cards commands prepend a filename prefix.
 - **Send Doc / Read Doc / Marked Doc filename prefix** — the prefix each
   preset uses (defaults `SEND_` / `READ_` / `MARKED_`); change any, or leave one
   empty for no prefix.
@@ -2190,11 +2713,26 @@ file search scans.
   (see [Saving a send doc](#saving-a-send-doc)).
 - **Send Doc folder** *(desktop)* — the fixed folder used when the
   destination above is "Fixed folder."
+- **Send Doc format** — the format Save Send Doc writes: `.docx`
+  (default), `.cmir`, or the same as new documents. The Save As dialog is
+  unaffected.
+- **Send Doc card numbers** — freeze the card numbers as heading text
+  (default) or remove them. Read by Save Send Doc and by the Save As
+  dialog's Send Doc preset; Custom save has its own choice.
+- **Read Doc destination / folder / format** *(destination and folder:
+  desktop)* — the same three options for the Save Read Doc command (unbound
+  by default; run it from the command bar or give it a key).
 - **Marked Cards destination** *(desktop)* — whether Save Marked Cards writes
   beside the source file or into a fixed folder (see
   [Saving marked cards](#saving-marked-cards)).
 - **Marked Cards folder** *(desktop)* — the fixed folder used when the Marked
   Cards destination is "Fixed folder."
+- **Marked Cards format** — the format Save Marked Cards writes: `.docx`
+  (default), `.cmir`, or the same as new documents. The Save As dialog is
+  unaffected.
+- **Marked Cards card numbers** — freeze the card numbers as heading text
+  (default) or remove them. Read by Save Marked Cards and by the Save As
+  dialog's Marked Doc preset; Custom save has its own choice.
 
 **File search**
 
@@ -2216,6 +2754,19 @@ file search scans.
 - **File search: auto-pin recent & frequent files** *(desktop)* — keeps
   recent and frequent files warm for instant dives; turn off to warm only
   files you pin by hand.
+
+**Version history**
+
+- **Keep version history** *(desktop)* — periodic snapshots of saved
+  documents, kept on this computer and browsable with
+  [Recover Previous Version](#version-history-and-recover-previous-version).
+  **Standard** (the default) keeps up to 30 days within modest disk
+  caps; **Extended** keeps up to 90 days with much larger caps and can
+  use several gigabytes; **Custom** sets the per-document and total
+  disk caps yourself (0 = uncapped). Off stops new snapshots; a
+  Clear button removes existing ones. Never a substitute for saving —
+  the crash journal guards unsaved work; this is a browsable trail
+  behind your saves.
 
 ### Appearance
 
@@ -2261,6 +2812,10 @@ How things look. None of these change the file — only your view (see
   cites), and whether substructure letters are bolded.
   The font-size editor above it has a reset button that restores every
   style's default size.
+- **Underlines follow font color** — off by default: an underline stays
+  the body text color whatever color the words are, including the
+  underline of hats and blocks. On draws it in the text's color, the way
+  Word does. Display-only; the file and exports are unchanged.
 - **Body font** — the editor's content font, including dyslexia-friendly
   options.
 - **Line spacing** — the line-height multiplier, per paragraph type.
@@ -2271,7 +2826,7 @@ How things look. None of these change the file — only your view (see
   control as Accessibility → Color overrides → Document text).
 - **Distinguish background color from highlighting** — overlays a
   deliberately faint dot grid on background color so it can be told
-  apart from highlighting at a glance. Off by default — the two stay
+  apart from highlighting at a glance. On by default — the two stay
   visually identical. Display-only; the file and anything you copy or
   export are untouched.
 - **Show character styles** — show the cite / underline / emphasis
@@ -2336,6 +2891,8 @@ Typing helpers and the behavior of the cutting and condense commands
 
 - **Smart quotes** — curl a straight `'` / `"` to the right direction as you
   type; Backspace right after reverts. Off by default.
+- **Link URLs as you type** — link a web address the moment a space or Enter
+  follows it. Off by default; the Link URLs command covers existing text.
 - **Custom dash** — turn a typed `---` (or `--`, your choice) into an en
   or em dash (spaced or unspaced) on the trigger's last hyphen;
   Backspace right after reverts to the literal hyphens. Off by default.
@@ -2434,6 +2991,15 @@ Typing helpers and the behavior of the cutting and condense commands
   Background Color (with Exception)" leaves untouched. Any color; defaults
   to yellow.
 
+**Default colors**
+
+- **Default highlight color** — the highlight that **Reset to Default
+  Colors** (command bar; unbound) puts back on the highlight swatch picker.
+  One of Word's 15 highlight colors; yellow by default.
+- **Default background color** — the background color the same command
+  puts back on the background-color swatch picker. Any color; the picker's
+  own starting light gray by default.
+
 **Acronym marking**
 
 - **Custom acronym letters** — teach the acronym commands (Alt-F10
@@ -2504,7 +3070,12 @@ remove one, **↺** to restore its default. A few window-level shortcuts
 - **Maximum text width** — cap how wide the document text column gets,
   so reading doesn't require sweeping your eyes across the whole
   screen. Off by default; when on, choose whether the column sits
-  centered or pinned to the left or right edge.
+  centered or pinned to the left or right edge. In
+  [reading view](#reading-view) it caps the column width instead.
+- **Reduce animations in reading view** — make
+  [reading view's](#reading-view) page flips instant instead of
+  animated. Off by default; the global reduce-motion preference also
+  flattens them.
 - **Screen reader support** *(desktop)* — let screen readers and other
   assistive technology read CardMirror. **Off by default**: a current Chromium
   bug crashes the window (white screen, lost work) while building the
@@ -2604,6 +3175,7 @@ All defaults; rebind any of them in **Settings → Keyboard shortcuts**.
 | F10 / Alt-F10 | Emphasis / Emphasize acronym |
 | F11 / Alt-F11 | Highlight / Highlight acronym |
 | Mod-F11 | Background color |
+| Mod-Z / Mod-Y | Undo / Redo (Mod-Shift-Z also redoes) |
 | Mod-B / Mod-I | Bold / Italic |
 | Mod-Shift-= / Mod-= | Superscript / Subscript |
 | F12 | Clear formatting |
@@ -2632,7 +3204,7 @@ these to extend the selection.
 |----------|--------|
 | Mod-F / Mod-H | Find / Find and Replace |
 | Alt-F | Find without grouping |
-| Mod-Shift-Space | Search Everything palette (files `f`, Quick Cards `q`) |
+| Mod-Shift-Space | Search Everything palette (files `f`, folders `/`, Quick Cards `q`) |
 
 ### Speech, comments, and AI
 | Shortcut | Action |
@@ -2669,7 +3241,7 @@ these to extend the selection.
 ### Voice control (desktop)
 | Shortcut | Action |
 |----------|--------|
-| Ctrl-Shift-V | Start / stop a voice control session |
+| Alt-Shift-V | Start / stop a voice control session |
 
 The full, current list is always in the app: press **📖** in the ribbon.
 

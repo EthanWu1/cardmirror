@@ -7,10 +7,11 @@
 
 import type { EditorView } from 'prosemirror-view';
 import { settings, type PairingPartner, type PairingGroup } from '../settings.js';
-import { takeSendSlice } from '../speech-doc-send.js';
+import { takeSendPieces } from '../speech-doc-send.js';
+import { bundleSendItems } from './send-bundle.js';
 import { deriveDropzoneLabel } from '../dropzone-store.js';
 import { showToast } from '../toast.js';
-import { relayClient, sendOutcomeToast, type SendItem } from './relay-client.js';
+import { relayClient, sendOutcomeToast, type SendResult } from './relay-client.js';
 
 /** Resolve the starred ref → recipient codes + a display label (groups also
  *  carry a `via` label). Returns null when nothing is starred or the starred
@@ -45,22 +46,41 @@ export async function sendViewToStarred(view: EditorView): Promise<void> {
     settings.get('pairingGroups'),
   );
   if (!target) return; // nothing starred (or the starred target was deleted) → no-op
+  await sendViewTo(view, target, 'The starred group has no recipients yet');
+}
+
+/** Shared tail of the keyboard send commands (Send to Starred, Send to
+ *  Recipient): the same source as Send to Dropzone, routed to the relay
+ *  with the Send pill's payload shape. */
+export async function sendViewTo(
+  view: EditorView,
+  target: { codes: string[]; label: string; via?: string },
+  emptyGroupMessage = 'That group has no recipients yet',
+): Promise<void> {
   if (!settings.get('pairingEnabled')) {
     showToast('Card sharing is off');
     return;
   }
   if (target.codes.length === 0) {
-    showToast('The starred group has no recipients yet');
+    showToast(emptyGroupMessage);
     return;
   }
-  const slice = takeSendSlice(view);
-  if (!slice) return;
-  const type = slice.content.firstChild?.type.name || 'text';
-  const item: SendItem = {
-    label: deriveDropzoneLabel(slice, type),
-    type,
-    sliceJson: slice.toJSON(),
-  };
-  const res = await relayClient.send(target.codes, item, { via: target.via });
+  const pieces = takeSendPieces(view);
+  if (!pieces || pieces.length === 0) return;
+  // Several pieces (scattered headings, a run of cards) travel as one
+  // bundle labelled "First + N more", exactly as a multi-item drag onto
+  // the Send pill does. A send with an open text fragment can't bundle and
+  // goes per item.
+  const items = bundleSendItems(
+    pieces.map((slice) => {
+      const type = slice.content.firstChild?.type.name || 'text';
+      return { slice, type, label: deriveDropzoneLabel(slice, type) };
+    }),
+  );
+  let res: SendResult = { ok: 0, fail: 0, authFail: 0 };
+  for (const item of items) {
+    const r = await relayClient.send(target.codes, item, { via: target.via });
+    res = { ok: res.ok + r.ok, fail: res.fail + r.fail, authFail: res.authFail + r.authFail };
+  }
   showToast(sendOutcomeToast(target.label, res));
 }

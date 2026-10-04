@@ -136,13 +136,17 @@ export class EditorDragSurface implements DragSurface {
 
     this.unregisterSurface = dragController.registerSurface(this);
     this.unsubscribeDrag = dragController.subscribe((event) => {
-      if (event === 'begin') {
+      if (event === 'begin' || event === 'refresh') {
+        // 'refresh': a doc change landed mid-drag (a partner's edit in
+        // a shared document) — slots carry doc positions, so rebuild.
         // Eager render at drag start, not lazily on first hitTest:
         // lazy rendering leaves cross-pane drop targets (multi-doc
         // mode) without indicators when the pointer enters them. The
         // layout-batched renderIndicators keeps the cost moderate.
         const session = dragController.getSession();
-        if (session) this.renderIndicators(session.items[0]!.level);
+        // An absorb-only drag (nav search results) has no in-document slots.
+        if (session?.absorbOnly) this.removeIndicators();
+        else if (session) this.renderIndicators(session.items[0]!.level);
       } else if (event === 'end') {
         this.removeIndicators();
         this.dragOriginatedHere = false;
@@ -285,6 +289,11 @@ export class EditorDragSurface implements DragSurface {
   private renderIndicators(draggedLevel: number): void {
     this.removeIndicators();
     if (!this.view || !this.host) return;
+    // Reading view locks all structural edits (its filterTransaction
+    // has no drag exception), so drop targets are pure noise there —
+    // render none. The lock would reject the drop anyway; this keeps
+    // the editor from advertising one.
+    if (this.host.classList.contains('pmd-reader-view')) return;
     const view = this.view;
     const host = this.host;
 
@@ -636,6 +645,9 @@ export class EditorDragSurface implements DragSurface {
       level: this.hovered.level,
       label: this.hovered.label,
     };
+
+    // Drag-to-rearrange disabled: the pickup chord stays inert.
+    if (!settings.get('dragInteractions')) return;
 
     this.dragOriginatedHere = true;
     this.removeHighlight();
