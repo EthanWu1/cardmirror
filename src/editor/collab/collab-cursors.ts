@@ -14,11 +14,15 @@
  *         advisory always: the partner maps them through local edits
  *         and repaints on each re-broadcast (every LEASE_MS while any
  *         lease is held, cleared when none are).
- *   0x03  explicit departure JSON {peer} — the peer chose Leave/End.
- *         Unlike the store delete of farewell() (also sent on reload
- *         and on a keep-the-session close) and unlike expiry (sleep,
- *         Wi-Fi loss), this is what the solo auto-end acts on. Older
- *         clients ignore unknown frame types.
+ *   0x03  RESERVED — the fork's original build (main, 0.1.0-beta.14)
+ *         sends membership heartbeats {peer, name, color, cursor,
+ *         leave, at} on this id every 5s. Never reuse it: a mixed-
+ *         version room would read every heartbeat as something else.
+ *   0x04  explicit departure JSON {t:'leave', peer} — the peer chose
+ *         Leave/End. Unlike the store delete of farewell() (also sent
+ *         on reload and on a keep-the-session close) and unlike expiry
+ *         (sleep, Wi-Fi loss), this is what the solo auto-end acts on.
+ *         Older clients (upstream and main) ignore unknown frame types.
  *
  * Throttling: local cursor updates coalesce to ≤1 frame per
  * CURSOR_THROTTLE_MS (trailing edge, so the final resting position
@@ -55,7 +59,8 @@ function defaultPresenceName(): string {
 
 const FRAME_CURSOR = 0x01;
 const FRAME_LEASE = 0x02;
-const FRAME_LEAVE = 0x03;
+// 0x03 is main's member heartbeat (see header) — never send or parse it.
+const FRAME_LEAVE = 0x04;
 // 250ms: a cursor that repaints four times a second still reads as live
 // (the trailing edge sends the final resting position), and presence
 // egress scales linearly with this while a typist holds the throttle
@@ -447,8 +452,8 @@ export function installCursorPresence(
         }
       } else if (type === FRAME_LEAVE) {
         try {
-          const { peer } = JSON.parse(new TextDecoder().decode(payload)) as { peer?: unknown };
-          if (typeof peer === 'string' && peer && peer !== peerId && !leftPeers.has(peer)) {
+          const { t, peer } = JSON.parse(new TextDecoder().decode(payload)) as { t?: unknown; peer?: unknown };
+          if (t === 'leave' && typeof peer === 'string' && peer && peer !== peerId && !leftPeers.has(peer)) {
             leftPeers.set(peer, false);
           }
         } catch {
@@ -458,7 +463,7 @@ export function installCursorPresence(
     },
     announceLeave(): void {
       if (disposed) return;
-      void session.sendPresence(frame(FRAME_LEAVE, new TextEncoder().encode(JSON.stringify({ peer: peerId }))));
+      void session.sendPresence(frame(FRAME_LEAVE, new TextEncoder().encode(JSON.stringify({ t: 'leave', peer: peerId }))));
     },
     partnersLeftExplicitly(now = Date.now()): boolean {
       let present: string[];

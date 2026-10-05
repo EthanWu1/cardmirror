@@ -314,6 +314,84 @@ describe('explicit departure vs going quiet (solo auto-end input)', () => {
       aView.destroy();
     }
   }, 20_000);
+
+  it("a main (beta.14) member heartbeat on 0x03, or an untagged leave, is not a departure", async () => {
+    // main sends {peer, name, color, cursor, leave, at} on 0x03 every 5s.
+    // Read as a Leave, a mixed-version partner who then slept would get
+    // the room tombstoned under it (finding #1 again).
+    const inbox: Uint8Array[] = [];
+    const { session: a, shareCode } = await CollabSession.host({
+      pmDoc: simpleDoc('mixed version doc'),
+      client,
+      flushMs: 40,
+      minBackoffMs: 30,
+      maxBackoffMs: 60,
+      callbacks: { onPresence: (bytes) => inbox.push(bytes) },
+    });
+    const aCursors = installCursorPresence(a, () => aView);
+    const aView = mkView([...a.plugins(), ...aCursors.plugins()]);
+    const b = await CollabSession.join({
+      ...decodeShareCode(shareCode)!,
+      client,
+      flushMs: 40,
+      minBackoffMs: 30,
+      maxBackoffMs: 60,
+    });
+    const bCursors = installCursorPresence(b, () => bView);
+    const bView = mkView([...b.plugins(), ...bCursors.plugins()]);
+    (bView as unknown as { hasFocus: () => boolean }).hasFocus = () => true;
+    await settle();
+    a.start();
+    b.start();
+    await sleep(300);
+    const pump = async (): Promise<void> => {
+      await sleep(300);
+      for (const f of inbox.splice(0)) aCursors.applyRemote(f);
+      await sleep(250);
+    };
+    const json = (type: number, v: unknown): Uint8Array => {
+      const body = new TextEncoder().encode(JSON.stringify(v));
+      const out = new Uint8Array(body.length + 1);
+      out[0] = type;
+      out.set(body, 1);
+      return out;
+    };
+    const bId = b.loroDoc.peerIdStr;
+    let t = 1_000;
+    const check = (): boolean => aCursors.partnersLeftExplicitly((t += 3_000));
+    try {
+      bView.dispatch(bView.state.tr.setSelection(TextSelection.create(bView.state.doc, 2, 4)));
+      await pump();
+      expect(aCursors.visiblePeers()).toEqual([bId]);
+      const at = Date.now();
+      aCursors.applyRemote(json(0x03, { peer: bId, name: 'B', color: '#c00', cursor: null, leave: false, at }));
+      aCursors.applyRemote(json(0x03, { peer: bId, name: 'B', color: '#c00', cursor: null, leave: true, at }));
+      aCursors.applyRemote(json(0x04, { peer: bId }));
+      expect(check()).toBe(false);
+
+      // B goes quiet (sleep / Wi-Fi loss): never a departure.
+      bCursors.farewell();
+      await pump();
+      expect(aCursors.visiblePeers()).toEqual([]);
+      expect(check(), 'heartbeats and untagged frames must not mark B as left').toBe(false);
+
+      // The real, tagged Leave still counts.
+      bCursors.rebroadcast();
+      await pump();
+      expect(check()).toBe(false);
+      bCursors.farewell();
+      bCursors.announceLeave();
+      await pump();
+      expect(check()).toBe(true);
+    } finally {
+      bCursors.dispose();
+      await b.stop();
+      bView.destroy();
+      aCursors.dispose();
+      await a.stop();
+      aView.destroy();
+    }
+  }, 20_000);
 });
 
 describe('remote caret widgets are stable across rebuilds (2026-09-01 review, PH-A3)', () => {
