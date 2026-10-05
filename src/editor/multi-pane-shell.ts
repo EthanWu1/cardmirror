@@ -1159,8 +1159,10 @@ class Slot {
     const runDirtyPrompt = async (): Promise<boolean> => {
       const choice = await confirmCloseUnsaved();
       if (choice === 'cancel') return false;
-      if (choice === 'save') return runSaveFlow();
-      if (choice === 'saveAs') return runSaveAsFlow();
+      // A Flow pane saves its own .cmflow; the document save flows would
+      // serialize whichever doc was focused before it.
+      if (choice === 'save') return isFlowRecord(closing) ? closing.save() : runSaveFlow();
+      if (choice === 'saveAs') return isFlowRecord(closing) ? closing.saveAs() : runSaveAsFlow();
       return true; // discard: fall through; existing journal-clear path runs.
     };
     if (coedited) {
@@ -1200,10 +1202,11 @@ class Slot {
         speechResolver.setSpeechByUid(null);
       }
       speechResolver.unregisterView(closing.uid);
-      // Release the cross-window path claim before destroying the
-      // view — re-opening this file in any window should succeed.
-      syncDocPathClaim(closing.handle, null);
     }
+    // Release the cross-window path claim (docs and Flows both hold one)
+    // before destroying the record — re-opening this file in any window
+    // should succeed.
+    syncDocPathClaim(closing.handle, null);
     destroyPaneRecord(closing);
     this.stack.splice(idx, 1);
     if (this.stack.length === 0) {
@@ -1257,9 +1260,9 @@ class Slot {
       const choice = await confirmCloseUnsaved();
       if (choice === 'cancel') return false;
       if (choice === 'save') {
-        if (!(await runSaveFlow())) return false;
+        if (!(await (isFlowRecord(rec) ? rec.save() : runSaveFlow()))) return false;
       } else if (choice === 'saveAs') {
-        if (!(await runSaveAsFlow())) return false;
+        if (!(await (isFlowRecord(rec) ? rec.saveAs() : runSaveAsFlow()))) return false;
       } else if (choice === 'discard') {
         if (isDocRecord(rec)) void clearJournalForRecord(rec);
       }
@@ -1972,7 +1975,7 @@ class MultiPaneShell {
           filename: rec.filename || '(untitled)',
           dirty: rec.dirty,
           active: i === slot.visibleIndex,
-          kind: 'doc' as const,
+          kind: rec.kind,
         })),
       };
     });
@@ -3296,7 +3299,8 @@ class MultiPaneShell {
    *  doc's dirty flag. Null when no pane is focused. */
   captureFocusedCleanToken(): (() => boolean) | null {
     const rec = this.focusedSlot?.visible;
-    if (!rec) return null;
+    // A Flow pane commits its own clean state (FlowRecord.save/saveAs).
+    if (!isDocRecord(rec)) return null;
     return captureCleanToken({
       editGen: () => rec.editGen,
       markClean: () => {
@@ -3430,7 +3434,8 @@ class MultiPaneShell {
     const slot = this.focusedSlot;
     if (!slot) return;
     const rec = slot.visible;
-    if (!rec) return;
+    // Document save results only — a Flow pane never takes a .cmir/.docx identity.
+    if (!isDocRecord(rec)) return;
     rec.filename = file.filename;
     // Save-As may have moved this doc to a new on-disk location;
     // re-sync the cross-window path claim so the new path is
@@ -3686,6 +3691,12 @@ class MultiPaneShell {
    *  `onFileOpen` callback. The shell shows the inline slot picker
    *  before loading, since the user didn't pre-choose a destination. */
   async onFileOpen(opened: OpenedFile): Promise<void> {
+    // A Flow (Home Flows recent, OS open) gets the Flow route picker —
+    // it runs its own duplicate guards.
+    if (isMultiPaneFlowRouteFile(opened.name)) {
+      await this.routeOpenedFlowFile(opened);
+      return;
+    }
     if (await this.surfaceDuplicateIfOpen(opened)) return;
     const choice = await this.promptForSlot(opened.name);
     if (!choice) return;
@@ -3859,6 +3870,12 @@ class MultiPaneShell {
     // (`onFileOpen` + `openFileIntoSlot`) BEFORE the slot picker
     // shows, so we don't pester the user with a slot prompt for a
     // doc they already have open.
+    // Every slot-targeted open funnels here; a Flow mounts as a Flow pane
+    // instead of going to the .docx importer.
+    if (isMultiPaneFlowRouteFile(opened.name)) {
+      await this.loadOpenedFlowIntoSlot(opened, target);
+      return;
+    }
     const format = formatFromFilename(opened.name) ?? 'docx';
     // Genuinely-empty file (stat size 0): load as a blank document —
     // same substitution the single-pane funnel does in resolveOpenedFile
@@ -4529,10 +4546,18 @@ function buildFlowRecord(
       round: workspace.getRound(),
       createdAt: record.createdAt ?? undefined,
     });
-    const result = await getHost().saveAs(suggestedFlowSaveName(record.filename), bytes, {
-      filters: CMFLOW_SAVE_FILTERS,
-      ...(typeof record.handle === 'string' && record.handle ? { nearPath: record.handle } : {}),
-    });
+    let result: Awaited<ReturnType<ReturnType<typeof getHost>['saveAs']>>;
+    try {
+      result = await getHost().saveAs(suggestedFlowSaveName(record.filename), bytes, {
+        filters: CMFLOW_SAVE_FILTERS,
+        ...(typeof record.handle === 'string' && record.handle ? { nearPath: record.handle } : {}),
+      });
+    } catch (err) {
+      // Never reject: close / quit prompts await this directly.
+      console.error('Flow Save As failed:', err);
+      void alertDialog(`Flow Save As failed: ${err instanceof Error ? err.message : err}`);
+      return false;
+    }
     if (!result) return false;
     const nextHandle = result.handle ?? null;
     if (!(await record.owner.shell.canAdoptFlowSaveAsHandle(record, nextHandle))) {
@@ -4924,6 +4949,11 @@ export function mountMultiPaneShell(): void {
     onFilesOpen: (files) => shell!.onFilesOpen(files),
     showInContext: (req) => shell!.showInContext(req),
     onNewDoc: () => shell!.createNewDoc(),
+    onCreateFlow: () => shell!.createNewFlow(settings.get('defaultFlowFormat')),
+    onFlowOpen: (opened) => shell!.routeOpenedFlowFile(opened),
+    saveFocusedFlow: () => shell!.saveFocusedFlow(),
+    saveFocusedFlowAs: () => shell!.saveFocusedFlowAs(),
+    addFlowToFocused: (side) => shell!.addFlowToFocused(side),
     toggleReadMode: () => shell!.toggleFocusedReadMode(),
     arrangeForSpeech: (side, pct) => shell!.arrangeForSpeech(side, pct),
     toggleReaderView: () => shell!.toggleFocusedReaderView(),

@@ -1205,6 +1205,14 @@ export function enableMultiDocMode(opts: {
   onFilesOpen?: (opened: OpenedFile[]) => Promise<void> | void;
   showInContext?: (req: ShowInContextRequest) => Promise<void> | void;
   onNewDoc?: () => Promise<void> | void;
+  /** Native Flow in the workspace: create / open route through the
+   *  shell's slot picker; the save + add-sheet hooks return null when
+   *  the focused pane is not a Flow so the caller falls back. */
+  onCreateFlow?: () => Promise<boolean> | boolean;
+  onFlowOpen?: (opened: OpenedFile) => Promise<boolean> | boolean;
+  saveFocusedFlow?: () => Promise<boolean | null> | boolean | null;
+  saveFocusedFlowAs?: () => Promise<boolean | null> | boolean | null;
+  addFlowToFocused?: (side: FlowSide) => boolean | null;
   toggleReadMode?: () => void;
   toggleReaderView?: () => void;
   toggleAutosave?: () => void;
@@ -1278,6 +1286,11 @@ export function enableMultiDocMode(opts: {
   multiDocOnFilesOpen = opts.onFilesOpen ?? null;
   multiDocShowInContext = opts.showInContext ?? null;
   multiDocOnNewDoc = opts.onNewDoc ?? null;
+  multiDocOnCreateFlow = opts.onCreateFlow ?? null;
+  multiDocOnFlowOpen = opts.onFlowOpen ?? null;
+  multiDocSaveFocusedFlow = opts.saveFocusedFlow ?? null;
+  multiDocSaveFocusedFlowAs = opts.saveFocusedFlowAs ?? null;
+  multiDocAddFlowToFocused = opts.addFlowToFocused ?? null;
   multiDocToggleReadMode = opts.toggleReadMode ?? null;
   multiDocToggleReaderView = opts.toggleReaderView ?? null;
   multiDocToggleAutosave = opts.toggleAutosave ?? null;
