@@ -143,7 +143,7 @@ interface ActiveSession {
   /** Latest connection status for THIS session. The shared status-bar chip only
    *  ever reflects the focused doc's session; storing status per session lets
    *  each multi-pane slot footer render its own visible doc's state. */
-  lastStatus: { connected: boolean; queuedUpdates: number } | null;
+  lastStatus: SessionStatus | null;
   offlineSince: number | null;
   offlineTimer: ReturnType<typeof setTimeout> | null;
   /** Container-safe undo ledger (undo-guard.ts); disposed at teardown. */
@@ -151,6 +151,10 @@ interface ActiveSession {
 }
 
 const sessions = new Map<string, ActiveSession>();
+
+/** A session's sync status. `relayReachable`: the live stream is down but the
+ *  relay answers REST, so edits still sync by polling — not "offline". */
+type SessionStatus = { connected: boolean; queuedUpdates: number; relayReachable?: boolean };
 
 /** Commit origin for session meta-map writes (title publishing) — excluded
  *  from the session UndoManager alongside comment writes, so Ctrl+Z never
@@ -197,11 +201,14 @@ function sessionFor(uid: string | null | undefined): ActiveSession | null {
 setCollabCopresenceProvider((uid) => {
   const sess = sessionFor(uid);
   if (!sess) return null;
+  const connected = sess.lastStatus?.connected ?? true;
+  const polling = !connected && sess.lastStatus?.relayReachable === true;
   return {
     role: sess.session.role,
     // Before the first onStatus, assume connected (start() flushes immediately);
     // the flows also stamp lastStatus so an offline join/resume reads correctly.
-    connected: sess.lastStatus?.connected ?? true,
+    connected,
+    polling,
     queued: sess.lastStatus?.queuedUpdates ?? 0,
     peers: sess.cursors.presence().map((p) => ({ name: p.name, color: p.color, self: p.self })),
   };
@@ -333,7 +340,7 @@ function chipEl(): HTMLElement | null {
   return document.getElementById('collab-chip');
 }
 
-function updateChip(status: { connected: boolean; queuedUpdates: number } | null): void {
+function updateChip(status: SessionStatus | null): void {
   const chip = chipEl();
   if (!chip) return;
   if (!status) {
@@ -342,13 +349,19 @@ function updateChip(status: { connected: boolean; queuedUpdates: number } | null
     return;
   }
   chip.hidden = false;
+  // Stream down but the relay still answers: the doc IS syncing, by polling.
+  // Calling that "offline" sent users to restart a working session.
   const text = status.connected
     ? status.queuedUpdates > 0
       ? `Session: sending ${status.queuedUpdates}…`
       : 'Session: synced'
-    : status.queuedUpdates > 0
-      ? `Session: offline — ${status.queuedUpdates} queued`
-      : 'Session: offline';
+    : status.relayReachable
+      ? status.queuedUpdates > 0
+        ? `Session: syncing ${status.queuedUpdates} (no live connection)`
+        : 'Session: syncing (no live connection)'
+      : status.queuedUpdates > 0
+        ? `Session: offline — ${status.queuedUpdates} queued`
+        : 'Session: offline';
   // Chip = a text label + a presence-dots strip (kept as stable children so
   // the dots can refresh on their own timer without rebuilding the label).
   let label = chip.querySelector('.pmd-collab-chip-label');
@@ -782,7 +795,7 @@ export function refreshChipForFocus(): void {
 // exist. Returns null before install / after teardown; callbacks then no-op.
 function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | null) {
   return {
-    onStatus: (s: { connected: boolean; queuedUpdates: number }) => {
+    onStatus: (s: SessionStatus) => {
       const sess = getSess();
       if (!sess) return;
       // Every session records its own status (each slot footer renders its
@@ -790,14 +803,17 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
       // Reconnected → re-announce presence (partners saw us absent until
       // the 15s keepalive otherwise).
       if (s.connected && !sess.lastStatus?.connected) sess.cursors.rebroadcast();
-      // Prolonged-disconnect notice (see offlineNoticeMs).
-      if (!s.connected && sess.lastStatus?.connected !== false) {
+      // Prolonged-disconnect notice (see offlineNoticeMs). Polling through
+      // the relay is not a disconnect: edits are flowing.
+      const cutOff = (st: SessionStatus | null | undefined): boolean =>
+        !!st && !st.connected && !st.relayReachable;
+      if (cutOff(s) && !cutOff(sess.lastStatus)) {
         sess.offlineSince = Date.now();
         if (sess.offlineTimer === null) {
           sess.offlineTimer = setTimeout(() => {
             sess.offlineTimer = null;
             const cur = sess.lastStatus;
-            if (cur && !cur.connected && sessions.has(sess.ownerUid)) {
+            if (cur && cutOff(cur) && sessions.has(sess.ownerUid)) {
               const mins = Math.max(1, Math.round((Date.now() - (sess.offlineSince ?? Date.now())) / 60_000));
               postNotice({
                 severity: 'warning',
@@ -811,7 +827,7 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
             }
           }, offlineNoticeMs);
         }
-      } else if (s.connected && sess.lastStatus?.connected === false) {
+      } else if (!cutOff(s) && cutOff(sess.lastStatus)) {
         if (sess.offlineTimer !== null) {
           clearTimeout(sess.offlineTimer);
           sess.offlineTimer = null;
@@ -825,7 +841,14 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
       // store) and rebuild the presence dots (2026-09-01 review, PH-A11).
       const prev = sess.lastStatus;
       sess.lastStatus = s;
-      if (prev && prev.connected === s.connected && prev.queuedUpdates === s.queuedUpdates) return;
+      if (
+        prev &&
+        prev.connected === s.connected &&
+        prev.queuedUpdates === s.queuedUpdates &&
+        !!prev.relayReachable === !!s.relayReachable
+      ) {
+        return;
+      }
       if (isChipSession(sess.ownerUid)) updateChip(s);
       notifyCollabCopresenceChange();
     },

@@ -126,8 +126,10 @@ export function configTextStyle(doc: LoroDoc): void {
 }
 
 export interface CollabSessionCallbacks {
-  /** Connection or queue state changed (drives the sync-status UI). */
-  onStatus?: (status: { connected: boolean; queuedUpdates: number }) => void;
+  /** Connection or queue state changed (drives the sync-status UI).
+   *  `relayReachable`: the live stream is down but REST calls to the relay
+   *  are succeeding, so edits still sync by polling — not offline. */
+  onStatus?: (status: { connected: boolean; queuedUpdates: number; relayReachable: boolean }) => void;
   /** The relay rejected our credentials (401/403) MID-SESSION — fired once
    *  per session so the UI can say so (otherwise the retry loop is
    *  indistinguishable from being offline). Retrying continues at the
@@ -287,6 +289,9 @@ export class CollabSession {
   private auditKickoff: ReturnType<typeof setTimeout> | null = null;
   private sendRetryTimer: ReturnType<typeof setTimeout> | null = null;
   private connected = false;
+  /** The relay answered our last REST call (post / catch-up) or stream
+   *  hello — with the stream down, edits still flow by polling. */
+  private relayReachable = false;
   private ended = false;
   private postedCount = 0;
   private catchUpRunning = false;
@@ -714,6 +719,7 @@ export class CollabSession {
       callbacks: {
         onHello: () => {
           this.connected = true;
+          this.relayReachable = true;
           // Close the blind window; the hello catch-up (below) consumes
           // its duration for the backlog-notice decision.
           if (this.blindSince !== null) {
@@ -748,6 +754,9 @@ export class CollabSession {
         },
         onDown: () => {
           this.connected = false;
+          // Unknown until the next REST call answers (degraded polling
+          // runs within seconds) — never claim "syncing" on a dead network.
+          this.relayReachable = false;
           if (this.blindSince === null) this.blindSince = Date.now();
           this.awaitingEcho = null;
           this.emitStatus();
@@ -1122,6 +1131,7 @@ export class CollabSession {
           // — claiming it would skip their updates forever, and new
           // edits depending on them would park in the causal-deps
           // queue. Catch-up re-fetching our own blobs is a no-op.
+          this.relayReachable = true;
           this.emitStatus();
           // A successful send proves the relay is reachable; skip any
           // pending backoff wait. (A nudge, never a restart: aborting
@@ -1141,6 +1151,7 @@ export class CollabSession {
               // A durable document is not over just because the relay says
               // "no such room" — reconnect and keep the queue.
               this.connected = false;
+              this.relayReachable = false;
               this.awaitingEcho = null;
               this.emitStatus();
               this.stream?.restart();
@@ -1184,6 +1195,7 @@ export class CollabSession {
             );
           }
           this.connected = false;
+          this.relayReachable = false;
           this.emitStatus();
           this.scheduleSendRetry();
           return;
@@ -1568,6 +1580,7 @@ export class CollabSession {
       // successful catch-up over plain HTTP must not paint the chip
       // synced while push delivery is still down.
       this.connected = this.stream ? this.stream.connected : true;
+      this.relayReachable = true;
       this.lastCatchUpAt = Date.now();
       this.emitStatus();
     } catch (err) {
@@ -1576,6 +1589,7 @@ export class CollabSession {
           // Same reasoning as the send path: a durable document survives a
           // missing room. A STRICT initial sync still fails loudly.
           this.connected = false;
+          this.relayReachable = false;
           this.awaitingEcho = null;
           this.emitStatus();
           this.stream?.restart();
@@ -1598,6 +1612,7 @@ export class CollabSession {
       this.lastCatchUpError = (err as Error)?.message ?? String(err);
       console.warn('[collab] catch-up failed:', this.lastCatchUpError);
       this.connected = false;
+      this.relayReachable = false;
       this.emitStatus();
       if (rethrow) throw err;
     } finally {
@@ -1900,7 +1915,11 @@ export class CollabSession {
   }
 
   private emitStatus(): void {
-    this.callbacks.onStatus?.({ connected: this.connected, queuedUpdates: this.outQueue.length });
+    this.callbacks.onStatus?.({
+      connected: this.connected,
+      queuedUpdates: this.outQueue.length,
+      relayReachable: this.relayReachable,
+    });
   }
 
   private handleEnded(): void {

@@ -1348,13 +1348,19 @@ class Slot {
       return;
     }
     this.copresenceEl.hidden = false;
+    // Polling = no live stream, but the relay still answers: edits keep
+    // syncing every few seconds, so this is not "Offline".
     const text = cp.connected
       ? cp.queued > 0
         ? `Sending ${cp.queued}…`
         : 'Synced'
-      : cp.queued > 0
-        ? `Offline · ${cp.queued}`
-        : 'Offline';
+      : cp.polling
+        ? cp.queued > 0
+          ? `Syncing · ${cp.queued}`
+          : 'Syncing'
+        : cp.queued > 0
+          ? `Offline · ${cp.queued}`
+          : 'Offline';
     const labelEl = document.createElement('span');
     labelEl.className = 'pmd-pane-copresence-label';
     labelEl.textContent = text;

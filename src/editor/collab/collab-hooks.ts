@@ -185,6 +185,9 @@ export interface CollabCopresence {
    *  wording (a host ends for everyone; a participant leaves). */
   role: 'host' | 'participant';
   connected: boolean;
+  /** No live stream, but the relay still answers REST: edits keep syncing
+   *  by polling every few seconds, so this is NOT offline. */
+  polling?: boolean;
   queued: number;
   peers: { name: string; color: string; self: boolean }[];
 }
