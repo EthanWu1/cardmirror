@@ -233,6 +233,89 @@ describe('presence departure + reconnect re-broadcast (2026-09-01 review, PH-A10
   }, 20_000);
 });
 
+describe('explicit departure vs going quiet (solo auto-end input)', () => {
+  it('only an announced Leave — by the last partner to go — reads as "partners left"', async () => {
+    // A (the host) is the observer; B and C only send.
+    const inbox: Uint8Array[] = [];
+    const { session: a, shareCode } = await CollabSession.host({
+      pmDoc: simpleDoc('leave doc'),
+      client,
+      flushMs: 40,
+      minBackoffMs: 30,
+      maxBackoffMs: 60,
+      callbacks: { onPresence: (bytes) => inbox.push(bytes) },
+    });
+    const aCursors = installCursorPresence(a, () => aView);
+    const aView = mkView([...a.plugins(), ...aCursors.plugins()]);
+    const join = async () => {
+      const s = await CollabSession.join({
+        ...decodeShareCode(shareCode)!,
+        client,
+        flushMs: 40,
+        minBackoffMs: 30,
+        maxBackoffMs: 60,
+      });
+      const cursors = installCursorPresence(s, () => view);
+      const view = mkView([...s.plugins(), ...cursors.plugins()]);
+      (view as unknown as { hasFocus: () => boolean }).hasFocus = () => true;
+      return { s, cursors, view };
+    };
+    const b = await join();
+    const c = await join();
+    await settle();
+    a.start();
+    b.s.start();
+    c.s.start();
+    await sleep(300);
+    const pump = async (): Promise<void> => {
+      await sleep(300);
+      for (const f of inbox.splice(0)) aCursors.applyRemote(f);
+      await sleep(250);
+    };
+    let t = 1_000;
+    const check = (): boolean => aCursors.partnersLeftExplicitly((t += 3_000));
+    try {
+      b.view.dispatch(b.view.state.tr.setSelection(TextSelection.create(b.view.state.doc, 2, 4)));
+      c.view.dispatch(c.view.state.tr.setSelection(TextSelection.create(c.view.state.doc, 3, 5)));
+      await pump();
+      expect(aCursors.visiblePeers().sort()).toEqual([b.s.loroDoc.peerIdStr, c.s.loroDoc.peerIdStr].sort());
+      expect(check()).toBe(false);
+
+      // C goes quiet (reload / keep-the-session close: farewell only).
+      c.cursors.farewell();
+      await pump();
+      expect(aCursors.visiblePeers()).toEqual([b.s.loroDoc.peerIdStr]);
+      expect(check(), 'B is still here').toBe(false);
+
+      // B then LEAVES. The last partner to go left on purpose; C had
+      // already gone quiet earlier.
+      b.cursors.farewell();
+      b.cursors.announceLeave();
+      await pump();
+      expect(aCursors.visiblePeers()).toEqual([]);
+      expect(check(), 'the last to go announced Leave').toBe(true);
+
+      // C comes back and then merely goes quiet: now the LAST to go did
+      // not leave, so nothing may end.
+      c.cursors.rebroadcast();
+      await pump();
+      expect(check()).toBe(false);
+      c.cursors.farewell();
+      await pump();
+      expect(check(), 'a partner who went quiet after the leaver is not a departure').toBe(false);
+    } finally {
+      for (const p of [b, c]) {
+        p.cursors.dispose();
+        await p.s.stop();
+        p.view.destroy();
+      }
+      aCursors.dispose();
+      await a.stop();
+      aView.destroy();
+    }
+  }, 20_000);
+});
+
 describe('remote caret widgets are stable across rebuilds (2026-09-01 review, PH-A3)', () => {
   it('a presence rebuild reuses the same caret element when the peer is unchanged', async () => {
     // The stock createCursor built a fresh <span>+<div> per peer per

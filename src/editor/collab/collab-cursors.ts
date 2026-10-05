@@ -14,6 +14,11 @@
  *         advisory always: the partner maps them through local edits
  *         and repaints on each re-broadcast (every LEASE_MS while any
  *         lease is held, cleared when none are).
+ *   0x03  explicit departure JSON {peer} — the peer chose Leave/End.
+ *         Unlike the store delete of farewell() (also sent on reload
+ *         and on a keep-the-session close) and unlike expiry (sleep,
+ *         Wi-Fi loss), this is what the solo auto-end acts on. Older
+ *         clients ignore unknown frame types.
  *
  * Throttling: local cursor updates coalesce to ≤1 frame per
  * CURSOR_THROTTLE_MS (trailing edge, so the final resting position
@@ -50,6 +55,7 @@ function defaultPresenceName(): string {
 
 const FRAME_CURSOR = 0x01;
 const FRAME_LEASE = 0x02;
+const FRAME_LEAVE = 0x03;
 // 250ms: a cursor that repaints four times a second still reads as live
 // (the trailing edge sends the final resting position), and presence
 // egress scales linearly with this while a typist holds the throttle
@@ -190,6 +196,14 @@ export interface CursorsHandle {
   /** Announce departure to partners now (call before dispose/stop).
    *  `keepalive`: the page is unloading — let the browser finish the post. */
   farewell(opts?: { keepalive?: boolean }): void;
+  /** Tell partners this peer is LEAVING the session for good (explicit
+   *  Leave/End — not a reload, a parked close or a dropped connection).
+   *  Call alongside farewell(), before stop(). */
+  announceLeave(): void;
+  /** True when no partner is visible now AND the last one(s) to go left
+   *  explicitly (announceLeave) — never when a partner merely went quiet
+   *  (sleep, Wi-Fi loss, a reload, a keep-the-session close). */
+  partnersLeftExplicitly(now?: number): boolean;
   /** Re-announce presence (after a stream reconnect). */
   rebroadcast(): void;
   /** Session plugins: the stock cursor plugin + the lease-ad renderer. */
@@ -271,6 +285,14 @@ export function installCursorPresence(
   // --- inbound cursor coalescing buffer (see CURSOR_RECEIVE_COALESCE_MS) ---
   let cursorBuf: Uint8Array[] = [];
   let drainTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // --- explicit departures (FRAME_LEAVE), for the solo auto-end ---
+  /** Peers that announced Leave → whether the store has since dropped them
+   *  (a peer seen gone and then present again came back, and is un-left). */
+  const leftPeers = new Map<string, boolean>();
+  /** When each remote peer was last seen present (stamped by
+   *  partnersLeftExplicitly) — picks out the LAST partner to go. */
+  const lastSeen = new Map<string, number>();
 
   // --- outbound: lease ads on a slow heartbeat ---
   let lastLeaseCount = 0;
@@ -423,7 +445,49 @@ export function installCursorPresence(
         } catch {
           /* malformed — drop */
         }
+      } else if (type === FRAME_LEAVE) {
+        try {
+          const { peer } = JSON.parse(new TextDecoder().decode(payload)) as { peer?: unknown };
+          if (typeof peer === 'string' && peer && peer !== peerId && !leftPeers.has(peer)) {
+            leftPeers.set(peer, false);
+          }
+        } catch {
+          /* malformed — drop */
+        }
       }
+    },
+    announceLeave(): void {
+      if (disposed) return;
+      void session.sendPresence(frame(FRAME_LEAVE, new TextEncoder().encode(JSON.stringify({ peer: peerId }))));
+    },
+    partnersLeftExplicitly(now = Date.now()): boolean {
+      let present: string[];
+      try {
+        present = Object.keys(store.getAllStates()).filter((p) => p !== peerId);
+      } catch {
+        return false; // store shape / timing — never end on a guess
+      }
+      const inStore = new Set(present);
+      for (const [p, seenGone] of leftPeers) {
+        if (!inStore.has(p)) leftPeers.set(p, true);
+        else if (seenGone) leftPeers.delete(p); // back after leaving: a rejoin, not a departure
+      }
+      // A leaver's own farewell delete may land after its leave frame, so
+      // a left peer still in the store counts as gone.
+      let partnerHere = false;
+      for (const p of present) {
+        if (leftPeers.has(p)) continue;
+        lastSeen.set(p, now);
+        partnerHere = true;
+      }
+      if (partnerHere || leftPeers.size === 0) return false;
+      // Alone, and someone left on purpose. Act only if the LAST partner(s)
+      // to disappear are among the leavers: a partner who went to sleep
+      // after another one left must not be ended out of the session.
+      let last = -1;
+      for (const t of lastSeen.values()) last = Math.max(last, t);
+      for (const [p, t] of lastSeen) if (t === last && !leftPeers.has(p)) return false;
+      return true;
     },
     farewell(opts: { keepalive?: boolean } = {}): void {
       // Departure frame, sent SYNCHRONOUSLY and before dispose/stop: the

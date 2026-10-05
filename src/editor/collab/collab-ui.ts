@@ -391,9 +391,15 @@ function refreshPresenceDots(): void {
   checkSoloSessions();
 }
 
+/** A "connected" stream that has heard nothing — not even the relay's 25s
+ *  heartbeat — for this long is probably half-open, and an empty presence
+ *  list on it proves nothing about who is still in the room. */
+const SOLO_STREAM_SILENT_MS = 30_000;
+
 function sessionStatusForSolo(sess: ActiveSession): { connected: boolean; queuedUpdates: number } {
   return {
-    connected: sess.lastStatus?.connected ?? true,
+    connected:
+      (sess.lastStatus?.connected ?? true) && sess.session.streamSilentMs() < SOLO_STREAM_SILENT_MS,
     queuedUpdates: sess.session.queuedUpdates,
   };
 }
@@ -404,14 +410,21 @@ function checkSoloSessions(now = Date.now()): void {
 
 /** End a session that has been alone past the grace window. A DURABLE document
  *  is exempt: it is meant to outlive its participants, so being alone in one is
- *  normal rather than a stranded session. */
+ *  normal rather than a stranded session.
+ *
+ *  Only the HOST auto-ends, and only once its partners explicitly LEFT: a
+ *  host never leaves without tombstoning the room, so a participant that
+ *  finds itself alone is looking at a host that slept, lost Wi-Fi, reloaded
+ *  or parked the doc — all of which come back. */
 function checkSoloSession(sess: ActiveSession, now = Date.now()): void {
   if (sess.session.durableRoom) return;
+  if (sess.session.role !== 'host') return;
   if (sess.autoEndingSolo) return;
   const shouldEnd = observeSoloSessionPresence(
     sess.soloWatch,
     sess.cursors.presence(),
     sessionStatusForSolo(sess),
+    sess.cursors.partnersLeftExplicitly(now),
     now,
   );
   if (!shouldEnd) return;
@@ -426,7 +439,13 @@ async function autoEndSoloSession(sess: ActiveSession): Promise<void> {
   if (!sessions.has(sess.ownerUid)) return;
   const ownerUid = sess.ownerUid;
   const wasHost = sess.session.role === 'host';
-  if (!(await endOrLeaveSession(sess))) return;
+  if (!(await endOrLeaveSession(sess))) {
+    // The tombstone failed and the session was restarted (with a toast).
+    // stop()/start() never flip lastStatus, so the armed watch would retry
+    // — stop, failed delete, start, toast — on every 3s presence tick.
+    sess.soloWatch = createSoloSessionWatch();
+    return;
+  }
   if (sessions.has(ownerUid)) return;
   showToast(
     wasHost
@@ -1640,6 +1659,9 @@ async function endOrLeaveSession(sess: ActiveSession): Promise<boolean> {
   // and only tear down once the room is actually gone. endRoomOnRelay treats
   // an already-ended/expired room (410/404) as success.
   sess.cursors.farewell(); // announce departure while the stream is still up
+  // ...and that it is a real departure, which the host's solo auto-end acts
+  // on (a reload or keep-the-session close sends only the farewell above).
+  sess.cursors.announceLeave();
   await sess.session.stop();
   if (isHost) {
     try {
