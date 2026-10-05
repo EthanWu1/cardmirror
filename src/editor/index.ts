@@ -194,7 +194,7 @@ import { commentsPlugin, commentsKey, loadThreads, getCommentsState, gcOrphanThr
 import { commentClipboardPlugin } from './comment-clipboard.js';
 import { commentGuardPlugin } from './comment-guard.js';
 import { pillScrollClearancePlugin } from './pill-scroll-clearance.js';
-import { scheduleIdle, cancelIdle, type IdleHandle } from './idle-scheduler.js';
+import { scheduleIdle, scheduleIdleAfterQuiet, cancelIdle, type IdleHandle } from './idle-scheduler.js';
 import { CommentsColumn, addCommentToSelection, FC_PREFIX, AI_PREFIX, NOTE_PREFIX } from './comments-ui.js';
 import { runAiCreateCite } from './ai/cite-creator.js';
 import { runReformatAllCites } from './ai/reformat-all-cites.js';
@@ -6366,11 +6366,11 @@ let needsCommentsGC = false;
 
 function scheduleHeavyUpdate(): void {
   if (pendingHeavyUpdate !== null) cancelIdle(pendingHeavyUpdate);
-  // Schedule via requestIdleCallback (setTimeout fallback) so the
-  // nav / word-count / GC burst runs only when the browser has frame
-  // budget to spare — a fixed timer would fire regardless of whether
-  // the browser is busy and collide with paint frames.
-  pendingHeavyUpdate = scheduleIdle(() => {
+  // A real trailing debounce (200ms with no further edit), then the
+  // next idle frame, so the nav / word-count / GC burst runs once per
+  // typing pause and only when the browser has frame budget to spare.
+  // A bare requestIdleCallback fired between every pair of keystrokes.
+  pendingHeavyUpdate = scheduleIdleAfterQuiet(() => {
     pendingHeavyUpdate = null;
     if (!view) return;
     navPanel.update(view.state.doc);

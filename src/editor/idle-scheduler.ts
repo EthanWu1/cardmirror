@@ -12,11 +12,18 @@
  * The `timeout` argument caps how long the work can be deferred past
  * the scheduled moment. requestIdleCallback honors it natively; the
  * setTimeout fallback uses it as the run delay.
+ *
+ * `scheduleIdle` alone is NOT a debounce: an idle period opens about a
+ * frame after each keystroke's render, so cancelling and rescheduling
+ * per keystroke still runs the callback between every pair of keys.
+ * Per-edit work goes through `scheduleIdleAfterQuiet`, which waits for
+ * a real pause first.
  */
 
 export type IdleHandle =
   | { kind: 'idle'; id: number }
-  | { kind: 'timeout'; id: ReturnType<typeof setTimeout> };
+  | { kind: 'timeout'; id: ReturnType<typeof setTimeout> }
+  | { kind: 'debounced'; timer: ReturnType<typeof setTimeout> | null; inner: IdleHandle | null };
 
 export function scheduleIdle(
   callback: () => void,
@@ -45,7 +52,39 @@ export function scheduleIdle(
   };
 }
 
+/** Trailing debounce, then idle: run `callback` once `quietMs` pass with
+ *  no reschedule (callers cancel the previous handle on every edit), on
+ *  the first idle frame after that (capped at `idleTimeout`). A burst of
+ *  keystrokes coalesces into one run after the burst. Without
+ *  requestIdleCallback the quiet timer alone is the delay. */
+export function scheduleIdleAfterQuiet(
+  callback: () => void,
+  quietMs = 200,
+  idleTimeout = 1000,
+): IdleHandle {
+  const handle: Extract<IdleHandle, { kind: 'debounced' }> = { kind: 'debounced', timer: null, inner: null };
+  handle.timer = setTimeout(() => {
+    handle.timer = null;
+    if (typeof requestIdleCallback !== 'function') {
+      callback();
+      return;
+    }
+    handle.inner = scheduleIdle(() => {
+      handle.inner = null;
+      callback();
+    }, idleTimeout);
+  }, quietMs);
+  return handle;
+}
+
 export function cancelIdle(handle: IdleHandle): void {
+  if (handle.kind === 'debounced') {
+    if (handle.timer !== null) clearTimeout(handle.timer);
+    if (handle.inner !== null) cancelIdle(handle.inner);
+    handle.timer = null;
+    handle.inner = null;
+    return;
+  }
   if (handle.kind === 'idle') {
     if (typeof cancelIdleCallback === 'function') cancelIdleCallback(handle.id);
   } else {

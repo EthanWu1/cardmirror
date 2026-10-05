@@ -114,7 +114,7 @@ import { isUntouchedBlank, makeBlankDoc } from './blank-doc.js';
 import { opensAsBlank, blankDocumentBytes } from './empty-open.js';
 import { homeScreen } from './home-screen.js';
 import { captureCleanToken } from './save-clean-token.js';
-import { scheduleIdle, cancelIdle, type IdleHandle } from './idle-scheduler.js';
+import { scheduleIdleAfterQuiet, cancelIdle, type IdleHandle } from './idle-scheduler.js';
 import { getSpeechDocResolver } from './speech-doc-registry.js';
 import { sendToSpeech as runSendToSpeech } from './speech-doc-send.js';
 import { selfRefSelectionPos } from './self-transclusion-commands.js';
@@ -4725,7 +4725,7 @@ function buildDocRecord(
         if (record.heavyUpdateTimer !== null) {
           cancelIdle(record.heavyUpdateTimer);
         }
-        record.heavyUpdateTimer = scheduleIdle(() => {
+        record.heavyUpdateTimer = scheduleIdleAfterQuiet(() => {
           record.heavyUpdateTimer = null;
           try {
             record.navPanel.update(view.state.doc);

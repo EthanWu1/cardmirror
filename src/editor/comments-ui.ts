@@ -37,7 +37,7 @@ import {
 } from './ai/clod.js';
 import { makeActivityStage, cycleActivityText } from './ai/activity-cycler.js';
 import { showToast } from './toast.js';
-import { scheduleIdle, cancelIdle, type IdleHandle } from './idle-scheduler.js';
+import { scheduleIdleAfterQuiet, cancelIdle, type IdleHandle } from './idle-scheduler.js';
 import { setIcon } from './icons';
 import { preciseScrollIntoView } from './precise-scroll.js';
 import { learnStore, localToday } from './learn-store-host.js';
@@ -587,15 +587,14 @@ export class CommentsColumn {
   /** Debounced variant of `render()` — used by callers driven by
    *  `dispatchTransaction` (cursor moves, doc edits) so the O(doc)
    *  `collectRanges` walk inside render doesn't fire on every
-   *  keystroke. Dispatched via `requestIdleCallback` (with a 200ms
-   *  timeout cap and a `setTimeout` fallback) so it only runs when
-   *  the browser has frame budget to spare — no mid-pause spike
-   *  when the user briefly stops typing. Direct user actions
-   *  (toggle, add comment, click a card) call `render` immediately
-   *  for snappy feedback. */
+   *  keystroke. Runs 200ms after the last call, on the next idle
+   *  frame (`scheduleIdleAfterQuiet`), so it only fires in a pause
+   *  and only when the browser has frame budget to spare. Direct user
+   *  actions (toggle, add comment, click a card) call `render`
+   *  immediately for snappy feedback. */
   scheduleRender(): void {
     if (this.renderTimer !== null) cancelIdle(this.renderTimer);
-    this.renderTimer = scheduleIdle(() => {
+    this.renderTimer = scheduleIdleAfterQuiet(() => {
       this.renderTimer = null;
       this.render();
     }, 200);
