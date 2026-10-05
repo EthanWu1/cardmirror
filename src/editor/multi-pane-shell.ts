@@ -2472,15 +2472,18 @@ class MultiPaneShell {
     const slots = SLOT_IDS.map((id) => this.slots[id]);
     const focusSlot = focusRec ? slots.find((s) => s.stack.includes(focusRec)) : null;
     // A pane holding only docs that were hidden stays hidden — never the one
-    // the dragged tab landed in. Expand survives a merge into the expanded
-    // pane; a split beside it ends expand mode so the new pane shows.
+    // the dragged tab landed in. Expand survives another tab merged into the
+    // expanded pane; anything else — including splitting out the expanded doc
+    // itself — ends expand mode so the new arrangement shows.
     for (const s of slots) {
       s.paneHidden = s !== focusSlot && s.stack.length > 0 && s.stack.every((r) => hiddenUids.has(r.uid));
     }
     if (!slots.some((s) => s.stack.length > 0 && !s.paneHidden)) {
       for (const s of slots) s.paneHidden = false;
     }
-    if (expandedUid && focusSlot?.stack.some((r) => r.uid === expandedUid)) this.expandedSlot = focusSlot;
+    if (expandedUid && expandedUid !== focusUid && focusSlot?.stack.some((r) => r.uid === expandedUid)) {
+      this.expandedSlot = focusSlot;
+    }
     // Pane visibility, data-expanded, nav rail and the layout count.
     this.applyExpandedState();
     if (focusSlot) {
