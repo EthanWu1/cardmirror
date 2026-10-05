@@ -4728,6 +4728,13 @@ html.pmd-undoredo-hidden #undo-redo-stack {
 .pmd-home-pill-dock > * {
   pointer-events: auto;
 }
+/* Center the dock under the main column, clear of the home sidebar
+   (`.pmd-home-shell`'s 190px first column; stacked at ≤720px). */
+@media (min-width: 721px) {
+  .pmd-home-pill-dock {
+    left: 190px;
+  }
+}
 
 /* When any tray pill (dropzone / send / receive) is showing it floats
    over the editor's bottom-left, covering whatever doc content is there —

@@ -10031,8 +10031,15 @@ if (!BOOT_MOBILE) {
   // the hub's layout, not wherever the editor layer underneath anchored
   // the tray. Re-parenting moves the live node (listeners ride along);
   // the send pill + dropzone stay tray-only, covered by the overlay.
-  // The fork's home screen has no pill dock — the receive pill stays in the
-  // tray, where its own layout puts it.
+  if (receivePillEl) {
+    const placeReceivePill = (homeVisible: boolean): void => {
+      const dock = homeScreen.pillDock();
+      if (homeVisible && dock) dock.appendChild(receivePillEl);
+      else if (receivePillEl.parentElement !== pillTray) pillTray.appendChild(receivePillEl);
+    };
+    homeScreen.onVisibilityChange(placeReceivePill);
+    placeReceivePill(homeScreen.isVisible());
+  }
 }
 
 // Fast Debate Paste integration — subscribe to `external:insert-text`
