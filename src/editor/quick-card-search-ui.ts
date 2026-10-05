@@ -1395,7 +1395,19 @@ class QuickCardSearchUI {
     let top = Math.round(window.innerHeight * 0.42);
     try {
       if (!this.view) throw new Error('no active editor view');
+      // Home hides the editor (display:none) but keeps the view alive, and
+      // coordsAtPos then returns an all-zero rect instead of throwing —
+      // which pinned the palette to the top-left corner. In multi-pane,
+      // Home only covers the pane row, so the caret is measurable but not
+      // visible. Center in both cases.
+      if (
+        document.documentElement.classList.contains('pmd-home-active') ||
+        this.view.dom.getClientRects().length === 0
+      ) {
+        throw new Error('editor not visible');
+      }
       const caret = this.view.coordsAtPos(this.view.state.selection.head);
+      if (!caret.left && !caret.top && !caret.bottom) throw new Error('unmeasurable caret');
       left = caret.left - 12;
       const estimatedHeight = Math.max(this.root.offsetHeight, 180);
       top = caret.bottom + 8;
