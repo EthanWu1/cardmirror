@@ -93,7 +93,7 @@ function formatFromFilename(name: string): DocFormat | null {
 }
 import { NavigationPanel, installNavResizeHandle } from './nav-panel.js';
 import { EditorDragSurface } from './drag-editor-surface.js';
-import { applyReaderViewToTarget } from './reader-view.js';
+import { applyReaderViewToTarget, disposeReaderView, readerControllerFor } from './reader-view.js';
 import { dragController, rewriteHeadingIds } from './drag-controller.js';
 import { isBenchmarkActive } from './benchmark-state.js';
 import {
@@ -666,6 +666,10 @@ function destroyPaneRecord(record: PaneRecord): void {
     record.destroy();
     return;
   }
+  // Reading view's overlays sit on the slot body, not in the view: drop
+  // them first or they cover the next doc shown in this slot.
+  disposeReaderView(record.view);
+  record.readerView = false;
   record.view.destroy();
   record.dragSurface.detach();
   record.navPanel.destroy();
@@ -1295,6 +1299,8 @@ class Slot {
     if (!rec) return;
     this.paneEl.classList.toggle('pmd-pane-flow', isFlowRecord(rec));
     this.bodyEl.appendChild(rec.editorEl);
+    // A reading-view doc that changed slots takes its overlays along.
+    if (isDocRecord(rec)) readerControllerFor(rec.view)?.reattach();
     // After the append, so the restored content height is what the
     // browser clamps against.
     if (isDocRecord(rec)) this.bodyEl.scrollTop = rec.savedScrollTop;
