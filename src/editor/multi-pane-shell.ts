@@ -1372,7 +1372,11 @@ class Slot {
     }
     labelEl.textContent = text;
     // A partner's circle jumps to their cursor in the doc this slot shows NOW.
+    // Focus the slot first: a keyboard activation (Tab to the circle, Enter)
+    // never hits the pane's mousedown, and the jump moves DOM focus into this
+    // slot's editor — commands must follow it.
     renderPresenceAvatars(dots as HTMLElement, cp.peers, (peer) => {
+      this.shell.focusSlot(this);
       if (!collabJumpToPeer(this.visible?.uid, peer)) showToast('No active cursor for that person yet');
     });
   }
