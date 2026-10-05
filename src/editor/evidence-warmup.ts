@@ -7,8 +7,9 @@
  * (desktop only), so by the time the user opens Search Evidence the corpus
  * is already parsed and cached — results in well under a second.
  *
- * Deliberately gentle: waits for the app to settle, runs once per session,
- * and does no UI work (onProgress omitted) — it only populates the caches.
+ * Deliberately gentle: waits for the app to settle, runs in ONE window per
+ * session, and does no UI work (onProgress omitted) — it only populates the
+ * persistent cache.
  */
 
 import { getElectronHost } from './host/index.js';
@@ -17,11 +18,18 @@ import { indexEvidenceFiles } from './evidence-index.js';
 
 let warmupStarted = false;
 
+/** Cross-window Web Lock: the first window to take it runs the warmup and
+ *  holds it for its lifetime, so every other window (one per document in
+ *  windows mode) skips — they all share the one IndexedDB cache it fills.
+ *  When that window closes the lock frees, and only a window opened after
+ *  that warms again (cheaply: cached files are skipped by version). */
+const WARMUP_LOCK = 'cardmirror-evidence-warmup';
+
 /** Largest corpus we will warm unprompted. This is now a SANITY ceiling
  *  (a pathological tree, not a real evidence library), not a real cap on
  *  useful libraries: the warmup runs in `cacheOnly` mode, so it parses each
- *  file once, streams the rows to the on-disk + in-memory caches, and never
- *  holds the whole corpus in one array. A real ~1,600-file debate library
+ *  uncached file once, streams the rows to the on-disk cache, and never
+ *  holds the corpus in memory. A real ~1,600-file debate library
  *  (which the OLD 600 gate silently skipped entirely, so every session paid
  *  a full cold index — field bug 2026-07-20 "search rarely works") now warms
  *  fully. The persistent cache means this is a once-ever cost per file, not
@@ -29,35 +37,50 @@ let warmupStarted = false;
 const WARMUP_MAX_FILES = 20_000;
 
 /** Start the background warmup once. Safe to call unconditionally at boot;
- *  it no-ops on the web edition and after the first call. `delayMs` lets the
- *  app finish its first paint before the indexer competes for the CPU.
+ *  it no-ops on the web edition, after the first call, and in every window
+ *  but the one holding WARMUP_LOCK. `delayMs` lets the app finish its first
+ *  paint before the indexer competes for the CPU.
  *
  *  Deliberately gentle: a small worker pool (so it never saturates the
- *  machine), `cacheOnly` so it streams to the caches instead of holding the
- *  corpus in memory, and skipped only for a pathologically huge tree. */
+ *  machine), `cacheOnly` so it only parses files the persistent cache lacks
+ *  and never loads the corpus into this window's memory, and skipped only
+ *  for a pathologically huge tree. */
 export function startEvidenceWarmup(delayMs = 8_000): void {
   if (warmupStarted) return;
   warmupStarted = true;
   const electron = getElectronHost();
   if (!electron) return; // web edition — no local corpus to warm
+  const run = async (): Promise<void> => {
+    try {
+      const files = await collectSearchFiles(electron);
+      if (files.length === 0 || files.length > WARMUP_MAX_FILES) return;
+      await indexEvidenceFiles({
+        files,
+        host: electron,
+        // Two workers keeps the whole-corpus warm from dragging on for
+        // minutes while staying gentle (each worker holds one parsed doc).
+        concurrency: 2,
+        // Persist EVERY uncached file without holding any rows — later
+        // palette opens become cache hits.
+        cacheOnly: true,
+      });
+    } catch {
+      /* best-effort — the palette re-indexes on demand if this fails */
+    }
+  };
   setTimeout(() => {
-    void (async () => {
-      try {
-        const files = await collectSearchFiles(electron);
-        if (files.length === 0 || files.length > WARMUP_MAX_FILES) return;
-        await indexEvidenceFiles({
-          files,
-          host: electron,
-          // Two workers keeps the whole-corpus warm from dragging on for
-          // minutes while staying gentle (each worker holds one parsed doc).
-          concurrency: 2,
-          // Populate the caches for EVERY file without accumulating the
-          // whole corpus's rows — later palette opens become cache hits.
-          cacheOnly: true,
-        });
-      } catch {
-        /* best-effort — the palette re-indexes on demand if this fails */
-      }
-    })();
+    const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+    if (typeof locks?.request !== 'function') {
+      void run(); // no Web Locks: every window warms (correct, just redundant)
+      return;
+    }
+    void locks
+      .request(WARMUP_LOCK, { ifAvailable: true }, async (lock) => {
+        if (!lock) return; // another window owns this session's warmup
+        await run();
+        // Hold until this window closes, so windows opened later skip too.
+        await new Promise<never>(() => {});
+      })
+      .catch(() => {});
   }, delayMs);
 }
