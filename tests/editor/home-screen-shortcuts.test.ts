@@ -196,6 +196,50 @@ describe('home-screen number shortcuts', () => {
     expect(document.querySelector('.pmd-home-search-status')?.textContent).toContain('Settings');
   });
 
+  it('fills in a query on screen when the listing changes (folder added, cold scan landed)', async () => {
+    // First reply: no folders yet; then the folder is added but its scan
+    // hasn't landed; then the scan lands.
+    cb.searchFiles = vi
+      .fn()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ path: 'C:\\Cases\\Aff.cmir', relPath: 'Aff.cmir', mtimeMs: 1 }]);
+    homeScreen.hide();
+    document.body.innerHTML = '';
+    homeScreen.mount(document.body, cb);
+    homeScreen.show();
+
+    changeInput(document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!, 'aff');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelector('.pmd-home-search-status')?.textContent).toContain('Settings');
+
+    homeScreen.refreshSearch();
+    // A background refresh doesn't flash "Searching..." over the status.
+    expect(document.querySelector('.pmd-home-search-status')?.textContent).toContain('Settings');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelector('.pmd-home-search-status')?.textContent).toBe('No matches.');
+
+    homeScreen.refreshSearch();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(cb.searchFiles).toHaveBeenLastCalledWith('aff');
+    const names = [...document.querySelectorAll('.pmd-home-search-name')].map((el) => el.textContent);
+    expect(names).toEqual(['Aff']);
+  });
+
+  it('does not refresh an idle search box or a hidden home screen', () => {
+    cb.searchFiles = vi.fn().mockResolvedValue([]);
+    homeScreen.hide();
+    document.body.innerHTML = '';
+    homeScreen.mount(document.body, cb);
+    homeScreen.show();
+
+    homeScreen.refreshSearch(); // empty, unfocused box
+    changeInput(document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!, 'aff');
+    homeScreen.hide();
+    homeScreen.refreshSearch(); // home hidden
+    expect(cb.searchFiles).toHaveBeenCalledTimes(1); // the typed query only
+  });
+
   it('hides the search box on a host that cannot search files', () => {
     // makeCallbacks supplies no searchFiles (the web edition).
     expect(document.querySelector<HTMLElement>('.pmd-home-search-section')!.hidden).toBe(true);

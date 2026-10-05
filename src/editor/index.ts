@@ -395,7 +395,7 @@ import { wireWebEditionHeaderButtons } from './web-download.js';
 import { computeSelectionChrome, type SelectionChrome } from './selection-chrome.js';
 import { formatSpeechFilename } from './speech-filename.js';
 import { startEvidenceWarmup } from './evidence-warmup.js';
-import { getFileIndexClient } from './file-search-client.js';
+import { getFileIndexClient, type FileIndexClient } from './file-search-client.js';
 import { isBackdropClick } from './backdrop-click.js';
 
 // Install the last-resort error hooks before ANY app wiring — an exception
@@ -7232,6 +7232,10 @@ async function loadFileInPlace(file: {
   view?.focus();
 }
 
+/** The file-index client Home's search last subscribed to for listing
+ *  changes; a re-acquired client (service respawn) gets a fresh one. */
+let homeSearchIndexClient: FileIndexClient | null = null;
+
 const homeCallbacks: HomeScreenCallbacks = {
   newFlow: () => {
     void runCreateNativeFlow();
@@ -7303,6 +7307,13 @@ const homeCallbacks: HomeScreenCallbacks = {
           if (!roots.length) return null;
           const client = await getFileIndexClient();
           if (!client) return [];
+          // A scan landing (a folder just added, a root still cold at
+          // launch) re-runs the query on screen, so its files fill in
+          // without retyping.
+          if (client !== homeSearchIndexClient) {
+            homeSearchIndexClient = client;
+            client.onChanged(() => homeScreen.refreshSearch());
+          }
           const res = await client.query({
             query,
             roots,
@@ -10197,6 +10208,13 @@ installPluginCommunityGate();
       if (roots !== lastRoots) {
         lastRoots = roots;
         void eh.syncLibraryRoots(roots);
+        // Scan a newly added folder now rather than on the next palette
+        // open (Home's search only queries), and re-run a Home search
+        // that's on screen against the new folders.
+        void getFileIndexClient()
+          .then((client) => client?.configure(roots))
+          .catch(() => {});
+        homeScreen.refreshSearch();
       }
     });
     void eh.grantLegacyRecents(

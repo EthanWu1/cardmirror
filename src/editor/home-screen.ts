@@ -449,14 +449,27 @@ class HomeScreen {
     return btn;
   }
 
+  /** Re-run the query on screen after the host's file listing changed (a
+   *  scan landed for a folder just added, or for a root still cold at
+   *  launch, or the search folders changed). No-op unless the box is in
+   *  use: Home showing and the input focused or holding a query — and
+   *  never while a result row has focus, which the re-render would drop. */
+  refreshSearch(): void {
+    if (!this.visible || !this.searchInput) return;
+    if (document.activeElement !== this.searchInput && this.searchInput.value.trim() === '') return;
+    if (this.searchResultsEl.contains(document.activeElement)) return;
+    this.runSearch(true);
+  }
+
   /** Ask the host for the current query's matches. The rows on screen stay
-   *  until the reply replaces them, so typing doesn't flash "Searching...". */
-  private runSearch(): void {
+   *  until the reply replaces them, so typing doesn't flash "Searching...";
+   *  a `background` refresh leaves the status alone too. */
+  private runSearch(background = false): void {
     const search = this.callbacks?.searchFiles;
     if (!search || !this.callbacks?.openFilePath || !this.searchResultsEl) return;
     const query = this.searchInput.value.trim();
     const token = ++this.searchToken;
-    if (this.searchResultsEl.childElementCount === 0) this.searchStatusEl.textContent = 'Searching...';
+    if (!background && this.searchResultsEl.childElementCount === 0) this.searchStatusEl.textContent = 'Searching...';
     void search(query)
       .then((rows) => {
         if (token !== this.searchToken) return;
