@@ -985,14 +985,16 @@ async def stream_room(
     # stack a second onto it. Done before the cap check, and synchronously
     # (no awaits), so the slot is free at once and nothing interleaves.
     owner = cid or sid
-    if owner:
-        prev = _room_stream_owners.setdefault(room_id, {}).pop(owner, None)
-        if prev is not None:
-            _room_streams.get(room_id, {}).pop(prev, None)
-            try:
-                prev.put_nowait({"t": "__evict__"})  # wake its gen so it returns
-            except asyncio.QueueFull:
-                pass  # its disconnect check / lifetime cap still ends it
+    owners = _room_stream_owners.get(room_id)
+    prev = owners.pop(owner, None) if owner and owners is not None else None
+    if owners is not None and not owners:
+        _room_stream_owners.pop(room_id, None)
+    if prev is not None:
+        _room_streams.get(room_id, {}).pop(prev, None)
+        try:
+            prev.put_nowait({"t": "__evict__"})  # wake its gen so it returns
+        except asyncio.QueueFull:
+            pass  # its disconnect check / lifetime cap still ends it
 
     open_count = len(_room_streams.get(room_id, {}))
     if open_count >= MAX_STREAMS_PER_ROOM:
