@@ -391,6 +391,15 @@ function scheduleAutosaveForRecord(record: DocRecord): void {
   }, AUTOSAVE_DELAY_MS);
 }
 
+/** See `DocRecord.savedAnchor`. `doc` pins the snapshot the position belongs
+ *  to: a background edit (a co-editor typing) shifts positions, and a stale
+ *  one would scroll to the wrong place — the raw scrollTop stands then. */
+interface ScrollAnchor {
+  pos: number;
+  topBefore: number;
+  doc: PMNode;
+}
+
 /**
  * One loaded document inside a slot's stack. Owns a live EditorView
  * (so swapping back to this record in the stack restores selection
@@ -399,7 +408,9 @@ function scheduleAutosaveForRecord(record: DocRecord): void {
  * surface. Scroll does NOT live in the retained view: the scroller
  * is the slot's shared `.pmd-pane-body`, which clamps to 0 the
  * moment the editor detaches — so the viewport is carried per-doc
- * via `savedScrollTop` across detach / mount instead.
+ * via `savedScrollTop` across detach / mount instead, refined against
+ * `savedAnchor` for the card virtualization. The outline's scroll
+ * (the slot's shared nav body) rides `navScrollMemory`.
  */
 interface DocRecord {
   kind: 'doc';
@@ -425,6 +436,13 @@ interface DocRecord {
    *  clamps it against the doc's height). 0 for fresh docs, so a
    *  doc opened on top of another starts at the top. */
   savedScrollTop: number;
+  /** A doc position that was ON SCREEN at detach, and its offset from the
+   *  pane top. `savedScrollTop` alone lands slightly off: cards virtualize
+   *  (`content-visibility: auto`), so heights above the target are
+   *  estimates until they materialize. The mount re-measures this position
+   *  and nudges until it sits where it was. Never the caret — measuring an
+   *  off-screen position returns an estimate too. */
+  savedAnchor: ScrollAnchor | null;
   navPanel: NavigationPanel;
   /** The slot this record currently lives in — maintained by
    *  `Slot.push`. The record's dispatchTransaction refreshes THIS
@@ -681,6 +699,10 @@ function focusPaneRecord(record: PaneRecord | null | undefined): void {
   else record.view.focus();
 }
 
+/** Each record's outline scroll while it was last visible. The outline's
+ *  scroller is the slot's shared nav body, which clamps to 0 when the record's
+ *  navEl leaves it — so a tab switch put the outline back at the top. */
+const navScrollMemory = new WeakMap<PaneRecord, number>();
 
 
 const cloudFolderWarned = new Set<string>();
@@ -1283,6 +1305,62 @@ class Slot {
     return this.shell.isFocusedSlot(this) && this.visible === rec;
   }
 
+  /** A doc position currently visible near the top of this pane, plus its
+   *  offset from the pane's top edge — the reference the scroll restore
+   *  refines against (see `DocRecord.savedAnchor`). Probes a few depths
+   *  because the first hit-test can land in a card's gutter (no text there)
+   *  and return null. */
+  private captureVisibleAnchor(rec: DocRecord): ScrollAnchor | null {
+    const dom = rec.view.dom as HTMLElement;
+    if (!dom.isConnected) return null;
+    const paneTop = this.bodyEl.getBoundingClientRect().top;
+    const domRect = dom.getBoundingClientRect();
+    if (domRect.width <= 0) return null;
+    const left = domRect.left + domRect.width / 2;
+    for (const dy of [4, 24, 64, 140, 260]) {
+      let hit: { pos: number } | null = null;
+      try {
+        hit = rec.view.posAtCoords({ left, top: paneTop + dy });
+      } catch {
+        hit = null;
+      }
+      if (!hit) continue;
+      try {
+        const topBefore = rec.view.coordsAtPos(hit.pos).top - paneTop;
+        return { pos: hit.pos, topBefore, doc: rec.view.state.doc };
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  /** Nudge the pane scroll until `anchor.pos` sits where it was at detach.
+   *  coordsAtPos forces a synchronous layout, so the first pass is valid
+   *  immediately; later passes settle as off-screen cards materialize their
+   *  true heights. setTimeout, not rAF — rAF is throttled to a halt in a
+   *  backgrounded window. */
+  private refineScrollToAnchor(rec: DocRecord, anchor: ScrollAnchor): void {
+    const view = rec.view;
+    const refine = (tries: number): void => {
+      // A later switch (or close) owns the scroller now; an edit since the
+      // capture made the position stale.
+      if (!(view.dom as HTMLElement).isConnected || this.visible !== rec) return;
+      if (view.state.doc !== anchor.doc) return;
+      let y: number;
+      try {
+        y = view.coordsAtPos(anchor.pos).top - this.bodyEl.getBoundingClientRect().top;
+      } catch {
+        return;
+      }
+      const delta = y - anchor.topBefore;
+      if (Math.abs(delta) < 1) return;
+      this.bodyEl.scrollTop += delta;
+      if (tries > 0) setTimeout(() => refine(tries - 1), 16);
+    };
+    refine(6);
+  }
+
   /** Detach the currently-mounted record's DOM (without destroying
    *  its view — the view stays live for fast swap-back). */
   private detachVisible(): void {
@@ -1291,10 +1369,16 @@ class Slot {
     if (rec.editorEl.parentElement === this.bodyEl) {
       // Capture BEFORE removeChild — detaching collapses the
       // scroller's content and the browser clamps scrollTop to 0.
-      if (isDocRecord(rec)) rec.savedScrollTop = this.bodyEl.scrollTop;
+      if (isDocRecord(rec)) {
+        rec.savedScrollTop = this.bodyEl.scrollTop;
+        // Reading view pins the pane scroll at 0 and pages sideways — a
+        // vertical anchor would only fight it.
+        rec.savedAnchor = rec.readerView ? null : this.captureVisibleAnchor(rec);
+      }
       this.bodyEl.removeChild(rec.editorEl);
     }
     if (rec.navEl.parentElement === this.navBodyEl) {
+      navScrollMemory.set(rec, this.navBodyEl.scrollTop);
       this.navBodyEl.removeChild(rec.navEl);
     }
     // Closing the last doc in a slot needs to drop that filename
@@ -1314,9 +1398,24 @@ class Slot {
     // A reading-view doc that changed slots takes its overlays along.
     if (isDocRecord(rec)) readerControllerFor(rec.view)?.reattach();
     // After the append, so the restored content height is what the
-    // browser clamps against.
-    if (isDocRecord(rec)) this.bodyEl.scrollTop = rec.savedScrollTop;
+    // browser clamps against. Synchronous, before paint: the pane never
+    // flashes at the top and then jumps.
+    if (isDocRecord(rec)) {
+      this.bodyEl.scrollTop = rec.savedScrollTop;
+      if (rec.savedAnchor) this.refineScrollToAnchor(rec, rec.savedAnchor);
+    }
     this.navBodyEl.appendChild(rec.navEl);
+    // The outline list can still be short of its full height on the first
+    // pass; retry until the offset sticks.
+    const navTarget = navScrollMemory.get(rec) ?? 0;
+    const restoreNav = (tries: number): void => {
+      if (this.visible !== rec) return; // a later switch owns the scroller now
+      this.navBodyEl.scrollTop = navTarget;
+      if (tries > 0 && Math.abs(this.navBodyEl.scrollTop - navTarget) > 1) {
+        setTimeout(() => restoreNav(tries - 1), 16);
+      }
+    };
+    restoreNav(4);
     this.chipNameEl.textContent = rec.filename;
     this.refreshChip();
     this.refreshWordCount();
@@ -4943,6 +5042,7 @@ function buildDocRecord(
     dragSurface,
     owner: slot, // re-pointed by Slot.push on every move
     savedScrollTop: 0,
+    savedAnchor: null,
 
     heavyUpdateTimer: null,
     journalTimer: null,
