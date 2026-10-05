@@ -1,0 +1,244 @@
+// @vitest-environment jsdom
+/**
+ * Shared `.cmir` co-editing through the UI flows: opening a file that
+ * carries a room pointer joins that room with no prompt, and opening a saved
+ * `.cmir` without one hosts a persistent room and hands its pointer back to be
+ * written into the file.
+ *
+ * The "other machine" in these tests is a bare CollabSession (a second
+ * collab-ui session for the same room would be the same window).
+ */
+
+import 'fake-indexeddb/auto';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+import { EditorState } from 'prosemirror-state';
+import { EditorView } from 'prosemirror-view';
+import type { Node as PMNode } from 'prosemirror-model';
+import {
+  collabPluginsFor,
+  tagCollabTransaction,
+  collabCopresenceFor,
+  collabCloseKeepResumable,
+} from '../../src/editor/collab/collab-hooks.js';
+import { settings } from '../../src/editor/settings.js';
+import { CollabSession } from '../../src/editor/collab/collab-session.js';
+import * as collabUi from '../../src/editor/collab/collab-ui.js';
+import { decodeShareCode } from '../../src/editor/collab/collab-crypto.js';
+import { RoomsClient } from '../../src/editor/collab/room-client.js';
+import { noticeCount } from '../../src/editor/status-notices.js';
+import { parseNative, serializeNativeAsync, type SharedDocMetadata } from '../../src/native/index.js';
+import { startRoomsMock, type RoomsMock } from './_rooms-mock.js';
+import { settle, sleep, mkView, docOf, para, docText, typeAfter } from './_loro-helpers.js';
+
+let mock: RoomsMock;
+let client: RoomsClient;
+const FAST = { flushMs: 25, minBackoffMs: 20, maxBackoffMs: 60, catchUpMs: 60_000 };
+
+beforeAll(async () => {
+  mock = await startRoomsMock();
+  client = new RoomsClient({ baseUrl: () => mock.url, token: () => mock.token });
+  (window as unknown as { electronAPI?: unknown }).electronAPI = {};
+  localStorage.setItem('pmd-collab', '1');
+  settings.set('pairingRelayUrl', mock.url);
+  settings.set('pairingRelayToken', mock.token);
+  const chip = document.createElement('div');
+  chip.id = 'collab-chip';
+  chip.hidden = true;
+  document.body.appendChild(chip);
+});
+afterAll(async () => {
+  await mock.close();
+  localStorage.removeItem('pmd-collab');
+  delete (window as unknown as { electronAPI?: unknown }).electronAPI;
+});
+
+const cleanups: (() => Promise<unknown> | unknown)[] = [];
+afterEach(async () => {
+  vi.restoreAllMocks();
+  mock.setMaxStreams(10);
+  while (cleanups.length) await cleanups.pop()!();
+});
+
+/** An open doc the way index.ts mounts one: collab plugins by uid, every
+ *  transaction tagged. */
+function openDoc(uid: string, doc: PMNode) {
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  const view: EditorView = new EditorView(el, {
+    state: EditorState.create({ doc, plugins: collabPluginsFor(uid) }),
+    dispatchTransaction(tx) {
+      tagCollabTransaction(tx);
+      view.updateState(view.state.apply(tx));
+    },
+  });
+  const pointers: (SharedDocMetadata | null)[] = [];
+  const persisted: SharedDocMetadata[] = [];
+  const deps = {
+    getView: () => view,
+    getViewForUid: (u: string) => (u === uid ? view : null),
+    getOwnerUid: () => uid,
+    refreshPlugins: () => view.updateState(view.state.reconfigure({ plugins: collabPluginsFor(uid) })),
+    refreshPluginsForUid: (u: string) => {
+      if (u === uid) view.updateState(view.state.reconfigure({ plugins: collabPluginsFor(uid) }));
+    },
+    newSessionDoc: () => false,
+    setSharedDocForUid: (_u: string, p: SharedDocMetadata | null) => {
+      pointers.push(p);
+    },
+    persistSharedDocForUid: (_u: string, p: SharedDocMetadata) => {
+      persisted.push(p);
+    },
+  };
+  cleanups.push(() => collabCloseKeepResumable(uid));
+  return { view, deps, pointers, persisted };
+}
+
+/** The other machine: hosts the shared doc's room. */
+async function hostElsewhere(doc: PMNode) {
+  const hosted = await CollabSession.hostPersistent({ pmDoc: doc, client, ...FAST });
+  const view = mkView(hosted.session.plugins());
+  await settle();
+  hosted.session.start();
+  cleanups.push(() => hosted.session.stop());
+  return { ...hosted, view };
+}
+
+async function until(cond: () => boolean, ms = 8_000): Promise<boolean> {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (cond()) return true;
+    await sleep(25);
+  }
+  return cond();
+}
+
+function blockTexts(d: PMNode): string[] {
+  const out: string[] = [];
+  d.forEach((c) => out.push(c.textContent));
+  return out;
+}
+
+describe('shared .cmir co-editing flows', () => {
+  it('opening a file with a room pointer joins its durable room, no prompt', async () => {
+    const other = await hostElsewhere(docOf(para('room copy of the shared doc')));
+    // The file on disk is a stale copy; the room is the live state.
+    const fileBytes = await serializeNativeAsync(docOf(para('stale disk copy')), {
+      sharedDoc: other.sharedDoc,
+    });
+    const opened = parseNative(fileBytes);
+    expect(opened.sharedDoc).toEqual(other.sharedDoc);
+
+    const join = vi.spyOn(CollabSession, 'join');
+    const me = openDoc('shared-join', opened.doc);
+    const ok = await collabUi.connectSharedDocFlow(me.deps, opened.sharedDoc!, { openedDoc: opened.doc });
+    expect(ok).toBe(true);
+    expect(join).toHaveBeenCalledTimes(1);
+    expect(join.mock.calls[0]![0]).toMatchObject({ durableRoom: true, roomId: other.sharedDoc.roomId });
+    expect(me.pointers.at(-1)).toEqual(other.sharedDoc);
+
+    await settle();
+    expect(docText(me.view.state.doc)).toContain('room copy of the shared doc');
+    // Alone and connected: this window writes the file.
+    expect(collabCopresenceFor('shared-join')).toMatchObject({ connected: true, diskWriter: true });
+
+    // Live both ways.
+    typeAfter(me.view, 'room copy', ' (edited here)');
+    expect(await until(() => docText(other.view.state.doc).includes('(edited here)'))).toBe(true);
+  }, 30_000);
+
+  it('replays what was typed before the room was reached on top of the room copy', async () => {
+    const base = docOf(para('alpha'), para('beta'));
+    const other = await hostElsewhere(base);
+    typeAfter(other.view, 'alpha', ' from partner');
+    await sleep(200); // flushed to the relay
+
+    const me = openDoc('shared-replay', base);
+    const openedDoc = me.view.state.doc;
+    typeAfter(me.view, 'beta', ' typed while connecting');
+    const ok = await collabUi.connectSharedDocFlow(me.deps, other.sharedDoc, { openedDoc });
+    expect(ok).toBe(true);
+    await settle();
+    expect(blockTexts(me.view.state.doc)).toEqual(['alpha from partner', 'beta typed while connecting']);
+    expect(
+      await until(() => docText(other.view.state.doc).includes('beta typed while connecting')),
+    ).toBe(true);
+  }, 30_000);
+
+  it('pauses (keeps the local copy, posts a notice) when the room changed the same block', async () => {
+    const base = docOf(para('alpha'), para('beta'));
+    const other = await hostElsewhere(base);
+    typeAfter(other.view, 'beta', ' from partner');
+    await sleep(200);
+
+    const me = openDoc('shared-conflict', base);
+    const openedDoc = me.view.state.doc;
+    typeAfter(me.view, 'beta', ' from me');
+    const notices = noticeCount();
+    const ok = await collabUi.connectSharedDocFlow(me.deps, other.sharedDoc, { openedDoc });
+    expect(ok).toBe(false);
+    expect(collabCopresenceFor('shared-conflict')).toBeNull();
+    expect(blockTexts(me.view.state.doc)).toEqual(['alpha', 'beta from me']);
+    expect(noticeCount()).toBe(notices + 1);
+  }, 30_000);
+
+  it('a room the relay says is gone is re-hosted under a fresh pointer', async () => {
+    const gone = await CollabSession.hostPersistent({ pmDoc: docOf(para('old room')), client, ...FAST });
+    await gone.session.stop();
+    await client.deletePersistentDoc(gone.sharedDoc.docId);
+
+    const me = openDoc('shared-gone', docOf(para('my copy survives')));
+    const ok = await collabUi.connectSharedDocFlow(me.deps, gone.sharedDoc, { openedDoc: me.view.state.doc });
+    expect(ok).toBe(true);
+    expect(me.pointers[0]).toBeNull();
+    const fresh = me.pointers.at(-1)!;
+    expect(fresh.docId).not.toBe(gone.sharedDoc.docId);
+    expect(me.persisted).toEqual([fresh]);
+
+    // The new pointer joins a room holding this copy.
+    const joiner = await CollabSession.join({ ...decodeShareCode(fresh.shareCode)!, client, durableRoom: true, ...FAST });
+    const jv = mkView(joiner.plugins());
+    cleanups.push(() => joiner.stop());
+    await settle();
+    expect(docText(jv.state.doc)).toContain('my copy survives');
+  }, 30_000);
+
+  it('a saved .cmir without a pointer hosts a persistent room and writes its pointer', async () => {
+    const me = openDoc('shared-host', docOf(para('first opener hosts')));
+    const ok = await collabUi.autoStartSharedDocFlow(me.deps);
+    expect(ok).toBe(true);
+    const pointer = me.pointers.at(-1)!;
+    expect(pointer).toBeTruthy();
+    expect(me.persisted).toEqual([pointer]);
+    expect(collabCopresenceFor('shared-host')).toMatchObject({ diskWriter: true });
+
+    // What autosave writes keeps the pointer, and a partner joins from it.
+    const reopened = parseNative(await serializeNativeAsync(me.view.state.doc, { sharedDoc: pointer }));
+    expect(reopened.sharedDoc).toEqual(pointer);
+    const joiner = await CollabSession.join({
+      ...decodeShareCode(reopened.sharedDoc!.shareCode)!,
+      client,
+      durableRoom: true,
+      ...FAST,
+    });
+    const jv = mkView(joiner.plugins());
+    cleanups.push(() => joiner.stop());
+    await settle();
+    expect(docText(jv.state.doc)).toContain('first opener hosts');
+  }, 30_000);
+
+  it('a stream-less peer that still reaches the relay reads as syncing, not offline', async () => {
+    const other = await hostElsewhere(docOf(para('polling peer')));
+    await sleep(150);
+    // The other machine holds the only stream slot: this one polls over REST.
+    mock.setMaxStreams(1);
+    const me = openDoc('shared-poll', docOf(para('polling peer')));
+    expect(await collabUi.connectSharedDocFlow(me.deps, other.sharedDoc)).toBe(true);
+    expect(
+      await until(() => collabCopresenceFor('shared-poll')?.polling === true, 15_000),
+    ).toBe(true);
+    const cp = collabCopresenceFor('shared-poll')!;
+    expect(cp.connected).toBe(false);
+    expect(cp.diskWriter).toBe(true);
+    expect(document.getElementById('collab-chip')!.textContent).toContain('no live connection');
+  }, 30_000);
+});

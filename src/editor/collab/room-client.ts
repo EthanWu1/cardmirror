@@ -106,6 +106,16 @@ export interface PersistentDocRoom {
   roomId: string;
 }
 
+/** The relay's view of a persistent document: `archived` (deleted as a
+ *  document) or `ended` (its room tombstoned / gone) means the pointer in
+ *  the file can no longer be joined. */
+export interface PersistentDocInfo {
+  docId: string;
+  roomId: string;
+  archived: boolean;
+  ended: boolean;
+}
+
 export interface RoomsClientOptions {
   /** Relay base URL including the `/relay` prefix, re-read per request. */
   baseUrl: () => string;
@@ -394,6 +404,20 @@ export class RoomsClient {
       throw new RoomsError(0, 'malformed createPersistentDoc response');
     }
     return { docId: body.docId, roomId: body.roomId };
+  }
+
+  /** Whether a persistent document's room still exists — the cheap probe a
+   *  shared `.cmir` runs before joining from its pointer, so a room the relay
+   *  lost (redeploy, wiped storage, an archived doc) is re-hosted instead of
+   *  retried forever. 404 = no such document. */
+  async getPersistentDoc(docId: string): Promise<PersistentDocInfo> {
+    const path = `/docs/${encodeURIComponent(docId)}`;
+    const res = await this.request(path, { headers: this.headers() });
+    const body = await this.readJson<Partial<PersistentDocInfo>>(res, path);
+    if (!body.docId || !body.roomId || typeof body.archived !== 'boolean' || typeof body.ended !== 'boolean') {
+      throw new RoomsError(0, 'malformed persistent document response');
+    }
+    return { docId: body.docId, roomId: body.roomId, archived: body.archived, ended: body.ended };
   }
 
   /** End a shared document for everyone (tombstone + archive). */

@@ -21,7 +21,13 @@ import {
   type SoloSessionWatch,
 } from './solo-session.js';
 import type { EditorView } from 'prosemirror-view';
-import { LoroUndoPlugin, loroSyncPluginKey, loroUndoPluginKey } from 'loro-prosemirror';
+import type { Node as PMNode } from 'prosemirror-model';
+import {
+  LoroUndoPlugin,
+  createNodeFromLoroObj,
+  loroSyncPluginKey,
+  loroUndoPluginKey,
+} from 'loro-prosemirror';
 import { createUndoGuard } from './undo-guard.js';
 import { settings } from '../settings.js';
 import { showToast } from '../toast.js';
@@ -47,7 +53,7 @@ import {
   setCollabInviteLinkGetter,
   collabRoomClaimKey,
 } from './collab-hooks.js';
-import { RoomsError } from './room-client.js';
+import { RoomsError, type RoomsClient } from './room-client.js';
 import { getElectronHost } from '../host/index.js';
 import { ensureBakedRelay, relayClient, relayClientWithGuestPass, endRoomOnRelay } from './collab-relay.js';
 import { buildJoinLink, parseJoinLinkHash } from './join-link.js';
@@ -61,13 +67,16 @@ import {
   COMMENTS_COMMIT_ORIGIN,
   type CommentsSyncHandle,
 } from './collab-comments.js';
-import { UndoManager } from 'loro-crdt';
+import { LoroDoc, UndoManager } from 'loro-crdt';
+import { schema } from '../../schema/index.js';
+import type { SharedDocMetadata } from '../../native/index.js';
 import { attachSessionPersistence, type PersistHandle } from './collab-persist.js';
 import { attachSessionHistory, type HistoryHandle } from './collab-history.js';
 import { installCursorPresence, type CursorsHandle } from './collab-cursors.js';
 import { collabRepairPlugin, lowestPeerIsLeader } from './collab-repair.js';
 import {
   loadSessionRecord,
+  deleteSessionRecord,
   loadPrefetch,
   deletePrefetch,
   saveRecentRoom,
@@ -78,7 +87,8 @@ import { importRoomKey, decryptBlob } from './collab-crypto.js';
 import { resetSessionCommentIds } from '../comments-plugin.js';
 import { collabEnabled } from './collab-gate.js';
 import { decodeShareCode } from './collab-crypto.js';
-import { CollabSession } from './collab-session.js';
+import { CollabSession, configTextStyle } from './collab-session.js';
+import { planLocalReplay } from './shared-doc-replay.js';
 import { compareAppVersions } from '../relay-protocol.js';
 import { appVersion } from '../install-info.js';
 
@@ -116,6 +126,12 @@ export interface CollabUiDeps {
    *  never stranded). Returns false to join in THIS window (starter open, or
    *  single-window / web). */
   spawnJoinWindow?(shareCode: string): boolean;
+  /** Record (or clear) the shared-doc room pointer on the doc `uid` — the
+   *  persistent room its `.cmir` joins on open. */
+  setSharedDocForUid?(uid: string, sharedDoc: SharedDocMetadata | null): void;
+  /** Set a newly hosted room's pointer on `uid`'s doc AND write it into its
+   *  `.cmir` now: a partner can only auto-join once the file carries it. */
+  persistSharedDocForUid?(uid: string, sharedDoc: SharedDocMetadata): void | Promise<void>;
 }
 
 /** One live co-editing session, owned by a single open doc (the map key). A
@@ -209,6 +225,13 @@ setCollabCopresenceProvider((uid) => {
     // the flows also stamp lastStatus so an offline join/resume reads correctly.
     connected,
     polling,
+    // One peer writes a shared .cmir while it is co-edited: the lowest peer
+    // among those present (the same election the repair pass uses), and only
+    // while it can reach the room — what a cut-off peer types lives in its
+    // session record until it syncs, and the writer saves it from there.
+    diskWriter:
+      (connected || polling) &&
+      lowestPeerIsLeader(sess.session.loroDoc.peerIdStr, sess.cursors.visiblePeers()),
     queued: sess.lastStatus?.queuedUpdates ?? 0,
     peers: sess.cursors.presence().map((p) => ({ name: p.name, color: p.color, self: p.self })),
   };
@@ -998,12 +1021,34 @@ function guardReady(deps: CollabUiDeps): EditorView | null {
   return view;
 }
 
+/** Host a durable room for a shared `.cmir`. A relay that predates document
+ *  rooms (no /relay/docs) gets a temporary session room instead — still a
+ *  working session, just without the pointer that makes the file auto-join. */
+async function hostDurableOrTemporary(
+  opts: Parameters<typeof CollabSession.host>[0],
+): Promise<{ session: CollabSession; shareCode: string; sharedDoc: SharedDocMetadata | null }> {
+  try {
+    return await CollabSession.hostPersistent(opts);
+  } catch (err) {
+    if (err instanceof RoomsError && (err.status === 404 || err.status === 405)) {
+      return { ...(await CollabSession.host(opts)), sharedDoc: null };
+    }
+    throw err;
+  }
+}
+
 /** Docs with a Start flow mid-confirm/mid-relay: a double-click (or a second
  *  Start command racing the first's awaits) minted TWO rooms for one doc
  *  (audit find, 2026-07-10). */
 const startsInFlight = new Set<string>();
 
-export async function startSessionFlow(deps: CollabUiDeps): Promise<void> {
+/** `persistent`: the doc is a saved `.cmir` — host a durable room and write
+ *  its pointer into the file, so a partner who opens that file joins
+ *  automatically (no share code needed). */
+export async function startSessionFlow(
+  deps: CollabUiDeps,
+  opts?: { persistent?: boolean },
+): Promise<void> {
   if (!collabEnabled()) return; // desktop-only; inert on the web edition
   const view = guardReady(deps);
   if (!view) return;
@@ -1018,7 +1063,7 @@ export async function startSessionFlow(deps: CollabUiDeps): Promise<void> {
   }
   startsInFlight.add(ownerUid);
   try {
-    await startSessionFlowInner(deps, view, ownerUid);
+    await startSessionFlowInner(deps, view, ownerUid, opts?.persistent === true);
   } finally {
     startsInFlight.delete(ownerUid);
   }
@@ -1028,6 +1073,7 @@ async function startSessionFlowInner(
   deps: CollabUiDeps,
   view: EditorView,
   ownerUid: string,
+  persistent: boolean,
 ): Promise<void> {
   // Confirm, naming the doc the session will be created for — removes any
   // ambiguity about which doc is being shared (multi-pane: the focused one).
@@ -1063,12 +1109,21 @@ async function startSessionFlowInner(
     let session: CollabSession;
     let shareCode: string;
     let sess: ActiveSession;
+    let sharedDoc: SharedDocMetadata | null = null;
     try {
-      ({ session, shareCode } = await CollabSession.host({
+      const hostOpts = {
         pmDoc: view.state.doc,
         client,
         callbacks: sessionCallbacks(deps, () => sessRef),
-      }));
+      };
+      ({ session, shareCode, sharedDoc } = persistent
+        ? await hostDurableOrTemporary(hostOpts)
+        : { ...(await CollabSession.host(hostOpts)), sharedDoc: null });
+      if (sharedDoc) {
+        // The pointer reaches the file before anyone is told about the room.
+        deps.setSharedDocForUid?.(ownerUid, sharedDoc);
+        await deps.persistSharedDocForUid?.(ownerUid, sharedDoc);
+      }
       // ownerUid captured at flow start (line ~427), under the doc that was
       // focused when Start was chosen — host() shared THAT doc's content, so
       // the seams must bind to it even if focus has since moved.
@@ -1105,11 +1160,13 @@ async function startSessionFlowInner(
       () => false,
     );
     showToast(
-      copied
-        ? getElectronHost()
-          ? 'Session started — share code copied, send it to your partner'
-          : 'Session started — invite link copied, send it to your partner'
-        : 'Session started — use "Copy Session Share Code" to invite',
+      sharedDoc
+        ? 'Co-editing started — anyone who opens this file joins automatically'
+        : copied
+          ? getElectronHost()
+            ? 'Session started — share code copied, send it to your partner'
+            : 'Session started — invite link copied, send it to your partner'
+          : 'Session started — use "Copy Session Share Code" to invite',
     );
   } catch (err) {
     showToast(relayFailureMessage(err, { initiating: true, verb: 'start the session' }));
@@ -1369,10 +1426,15 @@ async function joinSessionWithCodeInner(
  *  when it already was) — joinSessionWithCode delegates here for rooms
  *  with a resumable record, and the Receive pill consumes the invite on
  *  true. */
+/** `durableRoom`: resume with a shared `.cmir`'s durable-room semantics
+ *  (defaults to what the record says). `quiet`: no success toast — the
+ *  shared-doc auto-join reconnects on every open. `canBind`: a last check
+ *  before the resumed copy replaces the doc's content; false = stop, keep
+ *  the record. */
 export async function resumeSessionFlow(
   deps: CollabUiDeps,
   roomId: string,
-  opts?: { existingDoc?: boolean },
+  opts?: ResumeOpts,
 ): Promise<boolean> {
   if (resumesInFlight.has(roomId)) return true; // already resuming — consumed
   resumesInFlight.add(roomId);
@@ -1383,10 +1445,17 @@ export async function resumeSessionFlow(
   }
 }
 
+interface ResumeOpts {
+  existingDoc?: boolean;
+  durableRoom?: boolean;
+  quiet?: boolean;
+  canBind?: (session: CollabSession, view: EditorView) => boolean;
+}
+
 async function resumeSessionFlowInner(
   deps: CollabUiDeps,
   roomId: string,
-  opts?: { existingDoc?: boolean },
+  opts?: ResumeOpts,
 ): Promise<boolean> {
   if (!collabEnabled()) return false; // desktop-only; inert on the web edition
   // No up-front view requirement: unless resuming into an existing doc, the
@@ -1440,6 +1509,7 @@ async function resumeSessionFlowInner(
       lastSeq: record.lastSeq,
       sentVersion: record.sentVersion,
       client,
+      durableRoom: opts?.durableRoom ?? record.durableRoom === true,
       callbacks: sessionCallbacks(deps, () => sessRef),
     });
     session.guestPass = record.guestPass ?? null;
@@ -1465,15 +1535,22 @@ async function resumeSessionFlowInner(
     // already-open doc under its uid; otherwise the fresh doc newSessionDoc()
     // just made (single-pane swap, or multi-pane slot). Capture past the awaits.
     const ownerUid = deps.getOwnerUid?.() ?? '';
+    const ownerView = deps.getView();
+    if (opts?.canBind && (!ownerView || !opts.canBind(session, ownerView))) {
+      await session.stop();
+      return false;
+    }
     sessRef = installSeams(session, deps, record.shareCode, ownerUid);
     deps.refreshPlugins();
     sessRef.commentsSync.pull();
     adoptSharedTitle(deps, session);
     session.start();
     sessRef.lastStatus = { connected: false, queuedUpdates: session.queuedUpdates };
-    updateChip({ connected: false, queuedUpdates: session.queuedUpdates });
-    showToast('Session resumed — syncing');
-    deps.getView()?.focus();
+    if (isChipSession(ownerUid)) updateChip(sessRef.lastStatus);
+    if (!opts?.quiet) {
+      showToast('Session resumed — syncing');
+      deps.getView()?.focus();
+    }
     return true;
   } catch (err) {
     // KEEP the record on a failed resume: it existed before this attempt and
@@ -1487,8 +1564,387 @@ async function resumeSessionFlowInner(
     } else if (ended) {
       void deleteRecentRoom(roomId).catch((e) => surfaceError('collab recent rooms', e));
     }
-    showToast(relayFailureMessage(err, { initiating: false, verb: 'resume' }));
+    // Quiet (the shared-doc auto-join): its background retry says it once.
+    if (!opts?.quiet) showToast(relayFailureMessage(err, { initiating: false, verb: 'resume' }));
     return false;
+  }
+}
+
+// ─── Shared .cmir documents (persistent rooms) ───────────────────────────
+//
+// A saved .cmir is a shared working document. The first person to open it
+// (with collaboration on) hosts a persistent room and writes the room's
+// pointer into the file; everyone who opens the file afterwards joins from
+// that pointer — no share code, no Start button. Once connected the room is
+// the document's live state; the file is how people find it, and one peer at
+// a time keeps it current (the copresence `diskWriter`).
+
+/** Background reconnect for a shared doc whose room could not be reached
+ *  yet, keyed by owner doc uid. */
+interface SharedDocRetry {
+  timer: ReturnType<typeof setTimeout> | null;
+  attempt: number;
+  /** Run the next attempt now (the network came back). */
+  run: () => void;
+  /** Last failure toast — a retry failing the same way stays quiet. */
+  lastToast?: string;
+}
+const sharedDocRetries = new Map<string, SharedDocRetry>();
+const SHARED_DOC_RETRY_MIN_MS = 1_000;
+const SHARED_DOC_RETRY_MAX_MS = 15_000;
+/** Shared-doc connects in flight, by owner uid (a retry racing a manual one). */
+const sharedDocConnects = new Set<string>();
+/** Each connecting shared doc's content as opened — the baseline that tells
+ *  the user's own edits (typed before the room was reached) apart from the
+ *  room's copy that binding is about to show instead. */
+const sharedDocBaselines = new Map<string, PMNode>();
+
+let sharedDocWakeHooked = false;
+/** Network back / machine awake: run every pending shared-doc retry now
+ *  rather than waiting out its backoff. Installed with the first retry. */
+function hookSharedDocWake(): void {
+  if (sharedDocWakeHooked) return;
+  sharedDocWakeHooked = true;
+  const retryAll = (): void => {
+    for (const r of [...sharedDocRetries.values()]) r.run();
+  };
+  window.addEventListener('online', retryAll);
+  getElectronHost()?.onPowerResumed?.(retryAll);
+}
+
+/** Stop trying to connect `ownerUid`'s shared doc (connected, closed, or
+ *  given up). */
+function endSharedDocConnect(ownerUid: string): void {
+  const r = sharedDocRetries.get(ownerUid);
+  if (r?.timer) clearTimeout(r.timer);
+  sharedDocRetries.delete(ownerUid);
+  sharedDocBaselines.delete(ownerUid);
+}
+
+/** Keep trying to connect `ownerUid`'s shared doc in the background —
+ *  jittered, capped backoff and no dialog; `toast` explains a failure once
+ *  per cause. Returns false (this attempt did not connect). */
+function retrySharedDocLater(
+  deps: CollabUiDeps,
+  ownerUid: string,
+  sharedDoc: SharedDocMetadata,
+  toast?: string,
+): false {
+  const prev = sharedDocRetries.get(ownerUid);
+  if (prev?.timer) clearTimeout(prev.timer);
+  if (toast && prev?.lastToast !== toast) showToast(toast);
+  const attempt = (prev?.attempt ?? 0) + 1;
+  const delay =
+    Math.min(SHARED_DOC_RETRY_MIN_MS * 2 ** Math.min(attempt - 1, 4), SHARED_DOC_RETRY_MAX_MS) *
+    (0.8 + Math.random() * 0.4);
+  const entry: SharedDocRetry = {
+    timer: null,
+    attempt,
+    lastToast: toast ?? prev?.lastToast,
+    run: () => {
+      if (sharedDocRetries.get(ownerUid) !== entry || entry.timer === null) return;
+      clearTimeout(entry.timer);
+      entry.timer = null;
+      void connectSharedDocFlow(deps, sharedDoc);
+    },
+  };
+  entry.timer = setTimeout(entry.run, delay);
+  sharedDocRetries.set(ownerUid, entry);
+  hookSharedDocWake();
+  return false;
+}
+
+/** The open doc `ownerUid`'s view, or null once it has closed — strictly by
+ *  uid, so a background retry never binds whatever doc has focus now. */
+function ownerViewFor(deps: CollabUiDeps, ownerUid: string): EditorView | null {
+  return deps.getViewForUid ? deps.getViewForUid(ownerUid) : deps.getView();
+}
+
+function refreshOwnerPlugins(deps: CollabUiDeps, ownerUid: string): void {
+  if (deps.refreshPluginsForUid) deps.refreshPluginsForUid(ownerUid);
+  else deps.refreshPlugins();
+}
+
+/** True only when the relay ANSWERS that the room is gone (ended, archived,
+ *  no such document). An outage or auth trouble is not proof — those retry. */
+async function durableRoomGone(client: RoomsClient, sharedDoc: SharedDocMetadata): Promise<boolean> {
+  try {
+    const info = await client.getPersistentDoc(sharedDoc.docId);
+    return info.archived || info.ended;
+  } catch (err) {
+    return err instanceof RoomsError && (err.status === 404 || err.status === 410);
+  }
+}
+
+/** Whether `session`'s copy can be bound into the owner doc without losing
+ *  what the user typed since it opened: true when nothing was typed, or when
+ *  those edits can be replayed on top (see planLocalReplay); false when the
+ *  room changed the same blocks. */
+function sharedDocCanBind(ownerUid: string, view: EditorView, session: CollabSession): boolean {
+  const base = sharedDocBaselines.get(ownerUid);
+  if (!base || view.state.doc === base || view.state.doc.eq(base)) return true;
+  const ldoc = new LoroDoc();
+  configTextStyle(ldoc);
+  ldoc.import(session.loroDoc.export({ mode: 'snapshot' }));
+  const room = createNodeFromLoroObj(schema, ldoc.getMap('doc') as never, new Map()) as PMNode;
+  return planLocalReplay(base, view.state.doc, room) !== null;
+}
+
+/** After the binding's init (a setTimeout(0) inside the sync plugin, queued
+ *  by the plugin refresh — same FIFO ordering the prep veil relies on) has
+ *  shown the room's copy, put the user's pre-connect edits back on top. */
+function replayAfterBind(deps: CollabUiDeps, ownerUid: string, local: PMNode): void {
+  const base = sharedDocBaselines.get(ownerUid);
+  if (!base || local === base) return;
+  setTimeout(() => {
+    const v = ownerViewFor(deps, ownerUid);
+    if (!v) return;
+    const plan = planLocalReplay(base, local, v.state.doc);
+    if (!plan || (plan.from === plan.to && plan.content.length === 0)) return;
+    v.dispatch(v.state.tr.replaceWith(plan.from, plan.to, plan.content));
+  }, 0);
+}
+
+/** The user's edits and the room's changed the same part of the doc: keep it
+ *  a local copy (nothing is lost) and say how to rejoin. */
+function pauseConflictedSharedDoc(ownerUid: string): false {
+  endSharedDocConnect(ownerUid);
+  const name = sessionDocTitle(ownerUid);
+  postNotice({
+    severity: 'warning',
+    title: 'Co-editing paused for this document',
+    body:
+      `${name ? `“${name}”` : 'This document'} was edited here before it could reach its ` +
+      'co-editing room, and the shared copy changed in the same place. It stays a local copy so ' +
+      'neither version is lost — use Save As to keep yours, then reopen the shared file to rejoin.',
+    key: `shared-doc-conflict-${ownerUid}`,
+  });
+  return false;
+}
+
+/** Connect an open shared `.cmir` (it carries a room pointer) to its room,
+ *  silently, binding into THAT doc — no share code, no new document. Resumes
+ *  from this machine's session record when there is one (its unsynced edits
+ *  flush to the room); otherwise joins, and the room's copy — the shared
+ *  document's live state — replaces what the file held, with anything the
+ *  user typed meanwhile replayed on top. A room the relay says is gone is
+ *  re-hosted from this copy under a fresh pointer; an unreachable relay is
+ *  retried in the background until the doc closes. `manual` (the Start
+ *  command on a shared doc that hasn't connected): retry now and say what
+ *  failed. `openedDoc`: the content as opened, captured by the open path
+ *  before anything could be typed. True when the doc is in its room. */
+export async function connectSharedDocFlow(
+  deps: CollabUiDeps,
+  sharedDoc: SharedDocMetadata,
+  opts?: { manual?: boolean; openedDoc?: PMNode | null },
+): Promise<boolean> {
+  if (!collabEnabled()) return false;
+  const ownerUid = deps.getOwnerUid?.() ?? '';
+  if (!ownerUid || sharedDocConnects.has(ownerUid)) return false;
+  sharedDocConnects.add(ownerUid);
+  try {
+    if (opts?.manual) {
+      const r = sharedDocRetries.get(ownerUid);
+      if (r?.timer) clearTimeout(r.timer);
+      sharedDocRetries.delete(ownerUid);
+    }
+    if (!sharedDocBaselines.has(ownerUid)) {
+      const base = opts?.openedDoc ?? ownerViewFor(deps, ownerUid)?.state.doc;
+      if (base) sharedDocBaselines.set(ownerUid, base);
+    }
+    return await connectSharedDocInner(deps, ownerUid, sharedDoc, opts?.manual === true);
+  } finally {
+    sharedDocConnects.delete(ownerUid);
+  }
+}
+
+async function connectSharedDocInner(
+  deps: CollabUiDeps,
+  ownerUid: string,
+  sharedDoc: SharedDocMetadata,
+  manual: boolean,
+): Promise<boolean> {
+  // Closed meanwhile (a retry outliving its doc), or already connected.
+  if (!ownerViewFor(deps, ownerUid)) {
+    endSharedDocConnect(ownerUid);
+    return false;
+  }
+  const current = sessionFor(ownerUid);
+  if (current) {
+    endSharedDocConnect(ownerUid);
+    return current.session.roomId === sharedDoc.roomId;
+  }
+  const decoded = decodeShareCode(sharedDoc.shareCode);
+  if (!decoded || decoded.roomId !== sharedDoc.roomId) {
+    endSharedDocConnect(ownerUid);
+    showToast('This shared document’s co-editing link is unreadable — it stays a local copy.');
+    return false;
+  }
+  if (decoded.minVersion && compareAppVersions(appVersion, decoded.minVersion) < 0) {
+    endSharedDocConnect(ownerUid);
+    showToast(`Co-editing this document needs CardMirror ${decoded.minVersion} or newer — update to join.`);
+    return false;
+  }
+  for (const s of sessions.values()) {
+    if (s.session.roomId === decoded.roomId) {
+      endSharedDocConnect(ownerUid);
+      showToast('This shared document is already being co-edited in this window.');
+      return false;
+    }
+  }
+  await ensureBakedRelay();
+  const client = relayClient();
+  if (!client) {
+    // No relay configured: the doc is simply a local copy.
+    endSharedDocConnect(ownerUid);
+    if (manual) showToast(`No relay connection — ${RELAY_FIX_PATH}`);
+    return false;
+  }
+  if (await durableRoomGone(client, sharedDoc)) {
+    // Gone for good (relay redeploy, wiped storage, an ended document): a
+    // pointer to it can never connect. Host a fresh room from this copy and
+    // point the file there, so every opener converges on the new room.
+    endSharedDocConnect(ownerUid);
+    await deleteSessionRecord(decoded.roomId).catch(() => {});
+    deps.setSharedDocForUid?.(ownerUid, null);
+    const ok = await autoStartSharedDocFlow(deps);
+    if (ok) showToast('This document’s co-editing room had ended — started a fresh one');
+    return ok;
+  }
+  if (await roomLiveElsewhere(decoded.roomId)) {
+    endSharedDocConnect(ownerUid);
+    showToast('This shared document is already being co-edited in another CardMirror window.');
+    return false;
+  }
+  if (await loadSessionRecord(decoded.roomId)) {
+    // Been in this room before: resume, so the record's unsynced edits flush.
+    let local: PMNode | null = null;
+    let conflict = false;
+    const ok = await resumeSessionFlow(deps, decoded.roomId, {
+      existingDoc: true,
+      durableRoom: true,
+      quiet: true,
+      canBind: (session, view) => {
+        local = view.state.doc;
+        conflict = !sharedDocCanBind(ownerUid, view, session);
+        return !conflict;
+      },
+    });
+    if (conflict) return pauseConflictedSharedDoc(ownerUid);
+    if (!ok || sessionFor(ownerUid)?.session.roomId !== decoded.roomId) {
+      return retrySharedDocLater(deps, ownerUid, sharedDoc);
+    }
+    deps.setSharedDocForUid?.(ownerUid, sharedDoc);
+    if (local) replayAfterBind(deps, ownerUid, local);
+    endSharedDocConnect(ownerUid);
+    return true;
+  }
+  let sessRef: ActiveSession | null = null;
+  try {
+    const session = await CollabSession.join({
+      ...decoded,
+      client,
+      durableRoom: true,
+      callbacks: sessionCallbacks(deps, () => sessRef),
+    });
+    const view = ownerViewFor(deps, ownerUid);
+    if (!view || sessionFor(ownerUid)) {
+      // Closed, or connected another way, while the room loaded.
+      await session.stop();
+      return sessionFor(ownerUid)?.session.roomId === decoded.roomId;
+    }
+    if (!sharedDocCanBind(ownerUid, view, session)) {
+      await session.stop();
+      return pauseConflictedSharedDoc(ownerUid);
+    }
+    const local = view.state.doc;
+    sessRef = installSeams(session, deps, sharedDoc.shareCode, ownerUid);
+    deps.setSharedDocForUid?.(ownerUid, sharedDoc);
+    refreshOwnerPlugins(deps, ownerUid);
+    replayAfterBind(deps, ownerUid, local);
+    sessRef.commentsSync.pull();
+    session.start();
+    sessRef.lastStatus = { connected: true, queuedUpdates: 0 };
+    if (isChipSession(ownerUid)) updateChip(sessRef.lastStatus);
+    endSharedDocConnect(ownerUid);
+    return true;
+  } catch (err) {
+    if (sessRef) {
+      void teardownSession(sessRef, /* keepRecord */ true).catch((e) => surfaceError('collab teardown', e));
+      refreshOwnerPlugins(deps, ownerUid);
+    }
+    // A 404/410 here means the room vanished since the probe; the retry
+    // re-hosts it. Credentials trouble is worth saying once; a plain outage
+    // just keeps retrying (a manual attempt reports whatever happened).
+    const say = manual || (err instanceof RoomsError && err.status === 401);
+    return retrySharedDocLater(
+      deps,
+      ownerUid,
+      sharedDoc,
+      say
+        ? `${relayFailureMessage(err, { initiating: false, verb: 'connect this shared document' })} Co-editing keeps retrying.`
+        : undefined,
+    );
+  }
+}
+
+/** Make an open saved `.cmir` a shared document: host a persistent room
+ *  seeded from it and write the room's pointer into the file, so the next
+ *  person to open it joins automatically. Silent — no confirm, no share
+ *  code — and quietly false when no relay is configured or it can't host
+ *  document rooms. Anything typed while the room was being set up is
+ *  replayed on top once it binds. */
+export async function autoStartSharedDocFlow(deps: CollabUiDeps): Promise<boolean> {
+  if (!collabEnabled()) return false;
+  const ownerUid = deps.getOwnerUid?.() ?? '';
+  const view = ownerUid ? ownerViewFor(deps, ownerUid) : null;
+  if (!view) return false;
+  if (sessionFor(ownerUid)) return true;
+  if (startsInFlight.has(ownerUid)) return false;
+  startsInFlight.add(ownerUid);
+  const seeded = view.state.doc;
+  let sessRef: ActiveSession | null = null;
+  try {
+    await ensureBakedRelay();
+    const client = relayClient();
+    if (!client) return false;
+    const { session, shareCode, sharedDoc } = await CollabSession.hostPersistent({
+      pmDoc: seeded,
+      client,
+      callbacks: sessionCallbacks(deps, () => sessRef),
+    });
+    // Pointer first: a partner opening the file must find THIS room rather
+    // than host another.
+    deps.setSharedDocForUid?.(ownerUid, sharedDoc);
+    await deps.persistSharedDocForUid?.(ownerUid, sharedDoc);
+    const live = ownerViewFor(deps, ownerUid);
+    if (!live || sessionFor(ownerUid)) {
+      await session.stop();
+      // Closed meanwhile: nothing will ever use this room — don't leave a
+      // persistent one behind on the relay.
+      if (!live) void client.deletePersistentDoc(sharedDoc.docId).catch(() => {});
+      return sessionFor(ownerUid) != null;
+    }
+    const local = live.state.doc;
+    sessRef = installSeams(session, deps, shareCode, ownerUid);
+    sessRef.commentsSync.seedFromView(live);
+    session.loroDoc.getMap('meta').set('title', sessionDocTitle(ownerUid));
+    session.loroDoc.commit({ origin: META_COMMIT_ORIGIN });
+    refreshOwnerPlugins(deps, ownerUid);
+    // The room was seeded from `seeded`; edits typed since go back on top.
+    sharedDocBaselines.set(ownerUid, seeded);
+    replayAfterBind(deps, ownerUid, local);
+    sharedDocBaselines.delete(ownerUid);
+    session.start();
+    sessRef.lastStatus = { connected: true, queuedUpdates: 0 };
+    if (isChipSession(ownerUid)) updateChip(sessRef.lastStatus);
+    return true;
+  } catch (err) {
+    if (sessRef) void teardownSession(sessRef, /* keepRecord */ true).catch((e) => surfaceError('collab teardown', e));
+    console.warn('[collab] could not start co-editing for a shared document:', err);
+    return false;
+  } finally {
+    startsInFlight.delete(ownerUid);
   }
 }
 

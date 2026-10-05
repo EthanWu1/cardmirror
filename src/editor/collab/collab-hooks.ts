@@ -188,6 +188,10 @@ export interface CollabCopresence {
   /** No live stream, but the relay still answers REST: edits keep syncing
    *  by polling every few seconds, so this is NOT offline. */
   polling?: boolean;
+  /** Whether THIS window is the one peer that writes a shared `.cmir` to disk
+   *  while it is co-edited — two machines writing the same synced file would
+   *  race it into a conflicted copy. Absent counts as a writer. */
+  diskWriter?: boolean;
   queued: number;
   peers: { name: string; color: string; self: boolean }[];
 }
