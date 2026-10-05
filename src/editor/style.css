@@ -16689,8 +16689,7 @@ body.pmd-tabbed .pmd-multi-nav {
   cursor: default;
 }
 
-/* == Fork UI (new components) ==================================}
-
+/* == Fork UI (new components) =========================================
    Components the fork added that upstream has no rule for. Its RESTYLES of
    shared components are applied in place above, so there is exactly one rule
    per selector rather than a duplicate fighting for the cascade.
@@ -18056,7 +18055,8 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   .pmd-home-search-name {
     max-width: 56%;
   }
-=======
+}
+
 /* ---- Reading view (paginated columns) ----
  * The ProseMirror element becomes a height-capped multicolumn strip
  * (columns overflow horizontally); the host clips and native
