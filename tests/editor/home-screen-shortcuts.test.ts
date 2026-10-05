@@ -117,6 +117,9 @@ describe('home-screen number shortcuts', () => {
     expect(ruleBody('.pmd-home-search-results')).toContain('width: 100%;');
     expect(ruleBody('.pmd-home-recents-header')).toContain('max-width: 720px;');
     expect(ruleBody('.pmd-home-recents')).toContain('max-width: 720px;');
+    // Last workspace sits in the same centered column as Recent.
+    expect(ruleBody('.pmd-home-workspace-section')).toContain('width: min(720px, 100%);');
+    expect(ruleBody('.pmd-home-workspace-section')).toContain('margin: 0 auto 1.1rem;');
   });
 
   it('searches configured docx/cmir files and opens the selected result', async () => {
