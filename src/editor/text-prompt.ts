@@ -344,10 +344,13 @@ export interface RouteChoiceOption<T extends string> {
   /** Bold first line. */
   label: string;
   /** Optional second line beneath the label (mirrors the Save-dialog's
-   *  "Write to the existing file, then close." style). */
+   *  "Write to the existing file, then close." style). The compact dialog
+   *  CSS hides that line, so it is also the button's tooltip — anything the
+   *  user MUST see (a data-loss warning) belongs in the label or `detail`. */
   description?: string;
-  /** Optional tone for the button. Destructive actions render red; primary
-   *  actions render accent blue; omitted actions stay neutral gray. */
+  /** Optional tone for the button. Destructive actions render red (and are
+   *  never Enter's default); primary actions render accent blue; omitted
+   *  actions stay neutral gray. */
   tone?: 'primary' | 'danger';
 }
 
@@ -360,7 +363,8 @@ export interface RouteChoiceOptions<T extends string> {
   detail?: string;
   /** Buttons in display order, rendered as two-line `pmd-route-btn`s and
    *  numbered 1..N. Number keys 1-9 (no modifier) activate them; Enter picks
-   *  the first; Esc / overlay-click / Cancel resolves to null. */
+   *  the first unless it is danger-toned (a destructive choice then takes a
+   *  click or its number); Esc / overlay-click / Cancel resolves to null. */
   choices: RouteChoiceOption<T>[];
   /** Label on the trailing cancel button. Defaults to 'Cancel'. */
   cancelLabel?: string;
@@ -439,10 +443,14 @@ export function promptForRouteChoice<T extends string>(
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pmd-route-btn';
+      if (choice.tone) btn.classList.add(`pmd-route-btn-${choice.tone}`);
       const strong = document.createElement('strong');
       strong.textContent = choice.label;
       btn.appendChild(strong);
       if (choice.description) {
+        // The span is display:none in the compact dialog; keep the text
+        // reachable as a tooltip / accessible description.
+        btn.title = choice.description;
         btn.appendChild(document.createElement('br'));
         const span = document.createElement('span');
         span.textContent = choice.description;
@@ -478,8 +486,10 @@ export function promptForRouteChoice<T extends string>(
         return true;
       }
       if (e.key === 'Enter') {
-        // Enter picks the first choice, per the interface contract.
-        pick(opts.choices[0]!.value);
+        // Enter picks the first choice, per the interface contract — but
+        // never a destructive one, which must be chosen deliberately.
+        const first = opts.choices[0];
+        if (first && first.tone !== 'danger') pick(first.value);
         return true;
       }
       // Number keys mirror button order (1 = first). Skip when a modifier is

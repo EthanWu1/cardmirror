@@ -11090,6 +11090,11 @@ async function promptStaleRecoveryOverwrite(
   const displayName = name || 'this file';
   const choice = await promptForRouteChoice<'keep' | 'saveAs' | 'overwrite'>({
     message: `“${displayName}” on disk is newer than this recovered draft.`,
+    // Button descriptions are hidden in the compact dialog: the dates and
+    // the can't-undo warning must be visible here.
+    detail:
+      `The file changed ${fmt(fileMtimeMs)}; this draft is from ${fmt(Date.parse(journalSavedAtIso))}. ` +
+      'Replacing the file loses its newer changes and can’t be undone.',
     choices: [
       {
         value: 'keep',
@@ -11104,6 +11109,7 @@ async function promptStaleRecoveryOverwrite(
       {
         value: 'overwrite',
         label: 'Replace it with the older draft',
+        tone: 'danger',
         description: `Overwrites the newer file with this draft (from ${fmt(
           Date.parse(journalSavedAtIso),
         )}). The newer changes are lost and this can’t be undone.`,
