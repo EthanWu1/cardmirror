@@ -19,8 +19,9 @@ import { indexEvidenceFiles } from './evidence-index.js';
 let warmupStarted = false;
 
 /** Cross-window Web Lock: the first window to take it runs the warmup and
- *  holds it for its lifetime, so every other window (one per document in
- *  windows mode) skips — they all share the one IndexedDB cache it fills.
+ *  (when it had files to warm) holds it for its lifetime, so every other
+ *  window (one per document in windows mode) skips — they all share the
+ *  one IndexedDB cache it fills.
  *  When that window closes the lock frees, and only a window opened after
  *  that warms again (cheaply: cached files are skipped by version). */
 const WARMUP_LOCK = 'cardmirror-evidence-warmup';
@@ -50,10 +51,11 @@ export function startEvidenceWarmup(delayMs = 8_000): void {
   warmupStarted = true;
   const electron = getElectronHost();
   if (!electron) return; // web edition — no local corpus to warm
-  const run = async (): Promise<void> => {
+  /** Resolves true when there was a corpus to warm. */
+  const run = async (): Promise<boolean> => {
     try {
       const files = await collectSearchFiles(electron);
-      if (files.length === 0 || files.length > WARMUP_MAX_FILES) return;
+      if (files.length === 0 || files.length > WARMUP_MAX_FILES) return false;
       await indexEvidenceFiles({
         files,
         host: electron,
@@ -64,8 +66,10 @@ export function startEvidenceWarmup(delayMs = 8_000): void {
         // palette opens become cache hits.
         cacheOnly: true,
       });
+      return true;
     } catch {
       /* best-effort — the palette re-indexes on demand if this fails */
+      return false;
     }
   };
   setTimeout(() => {
@@ -77,7 +81,9 @@ export function startEvidenceWarmup(delayMs = 8_000): void {
     void locks
       .request(WARMUP_LOCK, { ifAvailable: true }, async (lock) => {
         if (!lock) return; // another window owns this session's warmup
-        await run();
+        // Nothing warmed (no folders yet, say, on a first launch): free the
+        // lock so a window opened after folders are added warms instead.
+        if (!(await run())) return;
         // Hold until this window closes, so windows opened later skip too.
         await new Promise<never>(() => {});
       })
