@@ -17271,6 +17271,16 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text-on-accent);
 }
 
+/* Save As is on the dark dialog system in BOTH themes: the rules below
+   style its text for the dark body, so the container must be dark too
+   (the shared rule above paints it --pmd-c-bg, white in light theme). */
+.pmd-save-as-dialog {
+  background: var(--pmd-c-dialog-bg);
+  border: 1px solid var(--pmd-c-dialog-border);
+  color: var(--pmd-c-dialog-text);
+  max-width: 400px;
+}
+
 .pmd-save-as-header {
   padding: 0.7rem 1rem;
   border-bottom: 1px solid var(--pmd-c-dialog-border);
@@ -17279,6 +17289,11 @@ body.pmd-multi-doc #collab-chip {
 .pmd-save-as-header h2 {
   color: var(--pmd-c-dialog-text);
   font-size: 0.98rem;
+}
+
+.pmd-save-as-body {
+  padding: 0.8rem 1rem 0.9rem;
+  gap: 0.6rem;
 }
 
 .pmd-save-as-dialog .pmd-save-as-field,
@@ -17313,6 +17328,15 @@ body.pmd-multi-doc #collab-chip {
 
 .pmd-save-as-close {
   color: var(--pmd-c-dialog-muted);
+}
+
+.pmd-save-as-close:hover {
+  color: var(--pmd-c-dialog-control-hover);
+}
+
+.pmd-save-as-footer {
+  padding-top: 0.6rem;
+  border-top: 1px solid color-mix(in srgb, var(--pmd-c-dialog-border) 60%, transparent);
 }
 
 .pmd-save-as-dialog .pmd-save-as-btn {
