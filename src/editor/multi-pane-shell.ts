@@ -1257,6 +1257,8 @@ class Slot {
     this.visibleIndex = Math.min(idx, this.stack.length - 1);
     this.mountVisible();
     this.shell.focusSlot(this);
+    // Layout unchanged (refreshLayout won't run): publish the snapshot.
+    this.shell.reportWorkspace();
     return true;
   }
 
@@ -1591,21 +1593,20 @@ class Slot {
   }
 
   /** Close a specific record (not necessarily the visible one).
-   *  Prompts if the record has unsaved changes. */
-  async closeRecord(rec: PaneRecord): Promise<void> {
+   *  Prompts if the record has unsaved changes. Resolves false when it
+   *  stayed open (the user cancelled a prompt, or its save failed). */
+  async closeRecord(rec: PaneRecord): Promise<boolean> {
     const idx = this.stack.indexOf(rec);
-    if (idx < 0) return;
+    if (idx < 0) return true; // already gone
     if (idx === this.visibleIndex) {
-      await this.closeVisible();
-      return;
+      return await this.closeVisible();
     }
     if (rec.dirty) {
       // Surface the doc so the user can see what they're being
       // asked about, AND so save commands route to it.
       this.showRecord(rec);
       this.shell.surfaceSlot(this);
-      await this.closeVisible();
-      return;
+      return await this.closeVisible();
     }
     // A CLEAN co-edited doc still needs the session-aware close (keep /
     // end / leave) — the raw teardown below would destroy the view out from
@@ -1614,8 +1615,7 @@ class Slot {
     if (collabCopresenceFor(rec.uid) != null) {
       this.showRecord(rec);
       this.shell.surfaceSlot(this);
-      await this.closeVisible();
-      return;
+      return await this.closeVisible();
     }
     if (isDocRecord(rec) && rec.heavyUpdateTimer !== null) {
       cancelIdle(rec.heavyUpdateTimer);
@@ -1648,6 +1648,12 @@ class Slot {
     this.stack.splice(idx, 1);
     if (idx < this.visibleIndex) this.visibleIndex--;
     this.refreshChip();
+    // The open set changed without a layout change, so refreshLayout won't
+    // run: publish the workspace snapshot here, or Reopen Last Workspace
+    // brings this closed doc back.
+    this.shell.reportWorkspace();
+    this.shell.scheduleTabsRefresh();
+    return true;
   }
 }
 
@@ -2250,7 +2256,9 @@ class MultiPaneShell {
     if (!slot) return;
     for (const rec of records) {
       if (!slot.stack.includes(rec)) continue; // already gone
-      await slot.closeRecord(rec);
+      // Cancelled (or a save failed): leave the rest open rather than
+      // prompting for each remaining doc in turn.
+      if (!(await slot.closeRecord(rec))) break;
     }
     this.refreshTabsNow();
   }
