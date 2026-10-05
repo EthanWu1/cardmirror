@@ -25,6 +25,7 @@ import { getElectronHost } from './host/index.js';
 import type {
   FileBrowseParams,
   FileBrowseResult,
+  FileCorpusResult,
   FileIndexQueryParams,
   FileIndexQueryResult,
   LocateCurrentFileResult,
@@ -34,6 +35,8 @@ export type {
   FileBrowseParams,
   FileBrowseResult,
   FileBrowseRow,
+  FileCorpusEntry,
+  FileCorpusResult,
   FileIndexQueryParams,
   FileIndexQueryResult,
   FileIndexRow,
@@ -59,6 +62,10 @@ export interface FileIndexClient {
     roots: string[];
     exclusions: string[];
   }): Promise<Array<{ path: string; mtimeMs: number }>>;
+  /** The full listing (path, mtime, size) for the evidence indexer, which
+   *  parses inside every file — excluded paths omitted. Roots without a
+   *  listing yet come back in `pendingRoots`. */
+  corpus(args: { roots: string[]; exclusions: string[] }): Promise<FileCorpusResult>;
   /** A scan/revalidation landed a fresh listing — re-query to stay live. */
   onChanged(handler: () => void): () => void;
 }
@@ -172,6 +179,7 @@ function wrapPort(port: MessagePort): FileIndexClient {
     browse: (params) => request('browse', params),
     locateCurrentFile: (args) => request('locateCurrentFile', args),
     entriesForPaths: (args) => request('entriesForPaths', args),
+    corpus: (args) => request('corpus', args),
     onChanged: (handler) => {
       changedHandlers.add(handler);
       return () => changedHandlers.delete(handler);

@@ -8,7 +8,7 @@
  * the why.
  *
  * Protocol (renderer → service over the forwarded port):
- *   { id, op: 'configure' | 'query' | 'browse' | 'locateCurrentFile' | 'entriesForPaths', args }
+ *   { id, op: 'configure' | 'query' | 'browse' | 'locateCurrentFile' | 'entriesForPaths' | 'corpus', args }
  * → { id, ok: true, result } | { id, ok: false, error }
  * Push (service → every port): { push: 'changed', root } when a scan /
  * revalidation lands a fresh listing (renderer re-queries).
@@ -53,7 +53,7 @@ const core = createFileIndexCore({
 
 interface Request {
   id: number;
-  op: 'configure' | 'query' | 'browse' | 'locateCurrentFile' | 'entriesForPaths';
+  op: 'configure' | 'query' | 'browse' | 'locateCurrentFile' | 'entriesForPaths' | 'corpus';
   args: unknown;
 }
 
@@ -69,6 +69,8 @@ async function handle(req: Request): Promise<unknown> {
       return core.locateCurrentFile(req.args as Parameters<typeof core.locateCurrentFile>[0]);
     case 'entriesForPaths':
       return core.entriesForPaths(req.args as Parameters<typeof core.entriesForPaths>[0]);
+    case 'corpus':
+      return core.corpus(req.args as Parameters<typeof core.corpus>[0]);
     default:
       throw new Error(`unknown op ${(req as { op?: string }).op}`);
   }

@@ -29,6 +29,24 @@ export interface FileIndexQueryResult {
   total: number;
 }
 
+/** One file of the evidence corpus: the indexed listing entry, with the
+ *  size the evidence indexer's per-file byte cap needs. */
+export interface FileCorpusEntry {
+  path: string;
+  relPath: string;
+  mtimeMs: number;
+  size: number;
+}
+
+export interface FileCorpusResult {
+  /** Every indexed `.cmir` / `.docx` under the requested roots, exclusions
+   *  applied, de-duplicated by path. */
+  entries: FileCorpusEntry[];
+  /** Roots the service has no listing for yet (first scan still running
+   *  or failed); the caller lists those itself. */
+  pendingRoots: string[];
+}
+
 /** A directory within one configured root. Empty relativeDirectory is the
  *  root. Segments use the index service's native separator. */
 export interface FileBrowseLocation {

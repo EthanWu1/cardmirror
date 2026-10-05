@@ -99,6 +99,15 @@ export function makeFakeFileIndexClient(listing: { files: FakeFileListing[] }): 
         .filter((f) => wanted.has(f.path))
         .map((f) => ({ path: f.path, mtimeMs: f.mtimeMs }));
     },
+    corpus: async (args) => {
+      const visible = new Set(entries(args).map((f) => f.path));
+      return {
+        entries: listing.files
+          .filter((f) => visible.has(f.path))
+          .map((f) => ({ path: f.path, relPath: f.relPath, mtimeMs: f.mtimeMs, size: f.size })),
+        pendingRoots: [],
+      };
+    },
     onChanged: (handler) => {
       changed.add(handler);
       return () => changed.delete(handler);
