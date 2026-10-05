@@ -5146,7 +5146,7 @@ body.pmd-nav-resize-active {
   align-items: center;
   gap: 0.25rem 0.6rem;
   font-size: 0.75rem;
-  color: var(--pmd-c-text-secondary);
+  color: var(--pmd-c-chrome-text-secondary);
 }
 .pmd-nav-search-level {
   font: inherit;
@@ -5170,14 +5170,16 @@ body.pmd-nav-resize-active {
 .pmd-nav-search-status {
   font-size: 0.7rem;
   font-style: italic;
-  color: var(--pmd-c-text-faint);
+  color: var(--pmd-c-chrome-text-secondary);
 }
 .pmd-nav-search-status:empty {
   display: none;
 }
 .pmd-nav-search-match {
   background: var(--pmd-c-find-match-strong);
-  color: inherit;
+  /* Dark text on the yellow: the nav rows' light chrome text is
+     unreadable on it. */
+  color: var(--pmd-c-band-fg-light);
   border-radius: 2px;
 }
 /* Matched only in the text under the heading: a small marker dot at the
@@ -5193,9 +5195,11 @@ body.pmd-nav-resize-active {
   background: var(--pmd-c-find-match-strong);
   box-shadow: 0 0 0 1px var(--pmd-c-find-match-current-outline-soft);
 }
+/* The row arrow keys step to. The nav is dark chrome in both themes, so
+   use the chrome tokens (a pale paper tint would wash out its text). */
 .pmd-nav-item.pmd-nav-search-active {
-  background: var(--pmd-c-drop-soft);
-  border-left-color: var(--pmd-c-drop);
+  background: var(--pmd-c-chrome-active);
+  border-left-color: var(--pmd-c-nav-find-marker);
 }
 
 .pmd-nav-list {
