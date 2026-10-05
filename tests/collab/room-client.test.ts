@@ -581,9 +581,15 @@ describe('request deadlines + stream stall watchdog (2026-09-01 review, SC3/T1/T
     stream.start();
     try {
       await sleep(150); // helloed + at least one heartbeat observed (arms the watchdog)
+      expect(stream.silentMs, 'heartbeats keep a live stream fresh').toBeLessThan(100);
       const before = stream.stats.attempts;
       mock.freezeStreams(true); // socket open, nothing arrives
-      await sleep(500);
+      await sleep(120);
+      // Still "connected", but visibly silent — what the solo auto-end
+      // reads so a half-open stream never looks like "everyone left".
+      expect(stream.connected).toBe(true);
+      expect(stream.silentMs).toBeGreaterThanOrEqual(100);
+      await sleep(380);
       expect(stream.stats.attempts - before, 'the watchdog reconnected').toBeGreaterThanOrEqual(1);
     } finally {
       mock.freezeStreams(false);

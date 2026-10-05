@@ -469,9 +469,9 @@ export interface RoomStreamOptions {
   resetAfterMs?: number;
   /** Silence bound: no bytes (heartbeats included) for this long on a
    *  helloed stream → the socket is presumed dead and reconnected
-   *  (default 70s ≈ 2.8× the relay's 25s heartbeat). Armed only after
-   *  the first byte following hello, so a relay that sends no
-   *  heartbeats degrades to the old behavior instead of restart-looping. */
+   *  (default DEFAULT_STREAM_STALL_MS). Armed only after the first byte
+   *  following hello, so a relay that sends no heartbeats degrades to
+   *  the old behavior instead of restart-looping. */
   stallMs?: number;
   /** restart() debounce window (default 2s): a wake fires powerResumed,
    *  'online' and 'visible' a beat apart; only the first aborts an
@@ -479,6 +479,15 @@ export interface RoomStreamOptions {
    *  connection now" primitive set 0. */
   restartDebounceMs?: number;
 }
+
+/** Read-stall timeout. The relay emits an SSE heartbeat every 25 s (plus
+ *  presence traffic), so silence beyond ~35 s means a half-open socket rather
+ *  than a quiet room — recycle it. Must stay comfortably ABOVE the relay's
+ *  heartbeat or healthy streams get churned, and well BELOW the 45 s presence
+ *  expiry: a dead-but-"connected" stream at 70 s let partners expire from the
+ *  presence store first, which read as "everyone left" (the fork's 2026-07-24
+ *  value, lost when the merge took upstream's 70 s). */
+export const DEFAULT_STREAM_STALL_MS = 35_000;
 
 export class RoomStream {
   private controller: AbortController | null = null;
@@ -576,7 +585,15 @@ export class RoomStream {
       return;
     }
     if (!this.helloed) return;
-    if (Date.now() - this.lastByteAt > (this.opts.stallMs ?? 70_000)) this.restart();
+    if (Date.now() - this.lastByteAt > (this.opts.stallMs ?? DEFAULT_STREAM_STALL_MS)) this.restart();
+  }
+
+  /** How long a helloed stream has gone without a single byte (0 while not
+   *  helloed). A healthy stream hears the relay's 25 s heartbeat, so a large
+   *  value means "connected" is probably a half-open socket the stall
+   *  watchdog has not recycled yet. */
+  get silentMs(): number {
+    return this.helloed && !this.stopped ? Date.now() - this.lastByteAt : 0;
   }
 
   private clearStall(): void {
@@ -589,7 +606,9 @@ export class RoomStream {
   /** First byte after hello: arm the silence watchdog. */
   private armStall(): void {
     if (this.stallTimer !== null) return;
-    const stallMs = this.opts.stallMs ?? 70_000;
+    const stallMs = this.opts.stallMs ?? DEFAULT_STREAM_STALL_MS;
+    // Checked every third of the bound (capped at 15 s), so a stall is
+    // caught at most ~1.33× the bound after the last byte, not 1.5×.
     this.stallTimer = setInterval(() => {
       if (this.stopped || !this.helloed) return;
       if (Date.now() - this.lastByteAt > stallMs) {
@@ -598,7 +617,7 @@ export class RoomStream {
         this.lastRestartAt = 0; // a stall restart must never be debounced away
         this.restart();
       }
-    }, Math.max(50, Math.floor(stallMs / 2)));
+    }, Math.max(50, Math.min(Math.floor(stallMs / 3), 15_000)));
   }
 
   /** Gentle hurry-up: if a backoff wait is pending, connect now; if an

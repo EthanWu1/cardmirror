@@ -723,6 +723,10 @@ export class CollabSession {
           this.emitStatus();
           void this.catchUp();
           void this.drainQueue();
+          // Partners who expired from the presence store while the stream
+          // was dead would otherwise reappear only on their next 15s
+          // keepalive; the relay's recent-presence tail has them now.
+          void this.pollPresence();
         },
         onUpdate: (u) => {
           if (u.seq > this.maxStreamSeq) this.maxStreamSeq = u.seq;
@@ -883,6 +887,12 @@ export class CollabSession {
   /** Wake-from-sleep hook. */
   restart(): void {
     this.stream?.restart();
+  }
+
+  /** How long the "connected" stream has been byte-silent (0 when it is not
+   *  connected) — see RoomStream.silentMs. */
+  streamSilentMs(): number {
+    return this.stream?.silentMs ?? 0;
   }
 
   /** Tab-return hook: a reconnect only if the stream is actually stale
