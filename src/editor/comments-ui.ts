@@ -589,15 +589,17 @@ export class CommentsColumn {
    *  `collectRanges` walk inside render doesn't fire on every
    *  keystroke. Runs 200ms after the last call, on the next idle
    *  frame (`scheduleIdleAfterQuiet`), so it only fires in a pause
-   *  and only when the browser has frame budget to spare. Direct user
-   *  actions (toggle, add comment, click a card) call `render`
+   *  (or once the burst's max wait runs out — passing the replaced
+   *  handle keeps it) and only when the browser has frame budget to
+   *  spare. Direct user actions (toggle, add comment, click a card)
+   *  call `render`
    *  immediately for snappy feedback. */
   scheduleRender(): void {
     if (this.renderTimer !== null) cancelIdle(this.renderTimer);
     this.renderTimer = scheduleIdleAfterQuiet(() => {
       this.renderTimer = null;
       this.render();
-    }, 200);
+    }, 200, this.renderTimer);
   }
 
   render(): void {

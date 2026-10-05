@@ -6372,6 +6372,9 @@ function scheduleHeavyUpdate(): void {
   // next idle frame, so the nav / word-count / GC burst runs once per
   // typing pause and only when the browser has frame budget to spare.
   // A bare requestIdleCallback fired between every pair of keystrokes.
+  // Passing the replaced handle keeps the burst's max wait: a partner's
+  // batches (every 120ms) never leave a 200ms gap, and the outline must
+  // not stay stale for as long as they keep typing.
   pendingHeavyUpdate = scheduleIdleAfterQuiet(() => {
     pendingHeavyUpdate = null;
     if (!view) return;
@@ -6393,7 +6396,7 @@ function scheduleHeavyUpdate(): void {
       needsCommentsGC = false;
       gcOrphanThreads(view);
     }
-  }, HEAVY_UPDATE_DELAY_MS);
+  }, HEAVY_UPDATE_DELAY_MS, pendingHeavyUpdate);
 }
 
 /** Journal-carried on-disk baselines for docs about to mount from a

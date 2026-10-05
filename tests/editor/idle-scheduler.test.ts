@@ -4,6 +4,8 @@
  * real trailing debounce: a bare requestIdleCallback runs in the idle gap
  * after every keystroke, so cancel-and-reschedule per keystroke never
  * coalesced anything and those O(doc) walks ran between every pair of keys.
+ * And it must be bounded: a partner's co-edit batches arrive every 120ms with
+ * no 200ms gap, and the outline may not stay stale for as long as they type.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,7 +43,7 @@ describe('scheduleIdleAfterQuiet', () => {
   }
 
   /** Mimic a dispatchTransaction caller: cancel the previous handle, schedule
-   *  a fresh one, per keystroke. */
+   *  a fresh one passing the old, per keystroke; null it when the run lands. */
   function typer(cb: () => void): () => void {
     let handle: IdleHandle | null = null;
     return () => {
@@ -49,7 +51,7 @@ describe('scheduleIdleAfterQuiet', () => {
       handle = scheduleIdleAfterQuiet(() => {
         handle = null;
         cb();
-      }, 200);
+      }, 200, handle);
     };
   }
 
@@ -57,13 +59,55 @@ describe('scheduleIdleAfterQuiet', () => {
     stubEagerIdle();
     const run = vi.fn();
     const keystroke = typer(run);
-    // 10 keys, 120ms apart — every gap has idle time, none is a 200ms pause.
-    for (let i = 0; i < 10; i++) {
+    // 6 keys, 120ms apart — every gap has idle time, none is a 200ms pause.
+    for (let i = 0; i < 6; i++) {
       keystroke();
       vi.advanceTimersByTime(120);
     }
     expect(run).not.toHaveBeenCalled();
     vi.advanceTimersByTime(100); // 220ms since the last key
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs a burst longer than the max wait at its deadline, then debounces afresh', () => {
+    stubEagerIdle();
+    const run = vi.fn();
+    const keystroke = typer(run);
+    // Keys at 0, 120, … 960 — never a 200ms gap.
+    for (let i = 0; i < 9; i++) {
+      keystroke();
+      vi.advanceTimersByTime(i < 8 ? 120 : 39);
+    }
+    expect(run).not.toHaveBeenCalled(); // t = 999
+    vi.advanceTimersByTime(2); // the first key's 1000ms deadline, plus the idle tick
+    expect(run).toHaveBeenCalledTimes(1);
+    // The run nulled the handle, so the next keys start a fresh deadline
+    // (the spent one would run them at once) and wait for the pause.
+    for (let i = 0; i < 3; i++) {
+      vi.advanceTimersByTime(120);
+      keystroke(); // t = 1121, 1241, 1361
+    }
+    vi.advanceTimersByTime(190);
+    expect(run).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(20); // 200ms after the last key
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the bound when the browser is never idle', () => {
+    // requestIdleCallback that only ever fires at its timeout.
+    vi.stubGlobal('requestIdleCallback', (cb: () => void, opts?: { timeout?: number }) =>
+      setTimeout(cb, opts?.timeout ?? 1e9),
+    );
+    vi.stubGlobal('cancelIdleCallback', (id: ReturnType<typeof setTimeout>) => clearTimeout(id));
+    const run = vi.fn();
+    const keystroke = typer(run);
+    // Keys every 120ms for 3s: each one cancels the pending idle wait.
+    for (let t = 0; t < 1999; t += 120) {
+      keystroke();
+      vi.advanceTimersByTime(Math.min(120, 1999 - t));
+    }
+    expect(run).not.toHaveBeenCalled(); // t = 1999
+    vi.advanceTimersByTime(1); // max wait + idle timeout
     expect(run).toHaveBeenCalledTimes(1);
   });
 

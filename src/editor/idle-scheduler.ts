@@ -17,13 +17,20 @@
  * frame after each keystroke's render, so cancelling and rescheduling
  * per keystroke still runs the callback between every pair of keys.
  * Per-edit work goes through `scheduleIdleAfterQuiet`, which waits for
- * a real pause first.
+ * a real pause first (or, in an edit stream with no pause, a bounded
+ * maximum).
  */
 
 export type IdleHandle =
   | { kind: 'idle'; id: number }
   | { kind: 'timeout'; id: ReturnType<typeof setTimeout> }
-  | { kind: 'debounced'; timer: ReturnType<typeof setTimeout> | null; inner: IdleHandle | null };
+  | {
+      kind: 'debounced';
+      timer: ReturnType<typeof setTimeout> | null;
+      inner: IdleHandle | null;
+      /** Date.now() by which the burst's quiet wait ends regardless. */
+      deadline: number;
+    };
 
 export function scheduleIdle(
   callback: () => void,
@@ -56,24 +63,43 @@ export function scheduleIdle(
  *  no reschedule (callers cancel the previous handle on every edit), on
  *  the first idle frame after that (capped at `idleTimeout`). A burst of
  *  keystrokes coalesces into one run after the burst. Without
- *  requestIdleCallback the quiet timer alone is the delay. */
+ *  requestIdleCallback the quiet timer alone is the delay.
+ *
+ *  `prev` is the handle this call replaces: passing it keeps that burst's
+ *  deadline, so an edit stream with no `quietMs` gap (a partner's batches
+ *  arrive every 120ms) still runs the callback `maxWaitMs` after its
+ *  first edit, and at most `idleTimeout` later even when the browser is
+ *  never idle. A caller that nulls its handle when the callback runs
+ *  starts each burst's deadline afresh. */
 export function scheduleIdleAfterQuiet(
   callback: () => void,
   quietMs = 200,
+  prev: IdleHandle | null = null,
   idleTimeout = 1000,
+  maxWaitMs = 1000,
 ): IdleHandle {
-  const handle: Extract<IdleHandle, { kind: 'debounced' }> = { kind: 'debounced', timer: null, inner: null };
+  const now = Date.now();
+  const deadline = prev?.kind === 'debounced' ? prev.deadline : now + maxWaitMs;
+  const handle: Extract<IdleHandle, { kind: 'debounced' }> = {
+    kind: 'debounced',
+    timer: null,
+    inner: null,
+    deadline,
+  };
   handle.timer = setTimeout(() => {
     handle.timer = null;
-    if (typeof requestIdleCallback !== 'function') {
+    // Rescheduled past the deadline, the idle wait shrinks too (each
+    // reschedule would otherwise restart its timeout).
+    const left = deadline + idleTimeout - Date.now();
+    if (typeof requestIdleCallback !== 'function' || left <= 0) {
       callback();
       return;
     }
     handle.inner = scheduleIdle(() => {
       handle.inner = null;
       callback();
-    }, idleTimeout);
-  }, quietMs);
+    }, Math.min(idleTimeout, left));
+  }, Math.max(0, Math.min(quietMs, deadline - now)));
   return handle;
 }
 
