@@ -4447,7 +4447,10 @@ html.pmd-home-active #speech-doc-banner {
    sessions list) so a 24-document workspace can't push the utilities
    off screen. */
 .pmd-home-workspace-section {
-  margin-bottom: 1.1rem;
+  /* The same centered 720px column as the header and Recent below. */
+  width: min(720px, 100%);
+  max-width: 720px;
+  margin: 0 auto 1.1rem;
 }
 .pmd-home-workspace-row {
   display: flex;
