@@ -1156,13 +1156,18 @@ class Slot {
     const coedited = !opts?.modeSwitch && collabCopresenceFor(closing.uid) != null;
     // Focus this pane so the confirm dialogs + save commands (which route via
     // `activeFile()`) target THIS doc, not whichever pane happened to be focused
-    // when the user clicked ×.
-    if (coedited || closing.dirty) this.shell.focusSlot(this);
+    // when the user clicked ×. Surfaced, not just focused: a pane hidden
+    // behind an expanded one refuses focus, and Save would then write the
+    // expanded doc while this one is destroyed.
+    if (coedited || closing.dirty) this.shell.surfaceSlot(this);
     // Unsaved-file prompt (save / save-as / discard / cancel). Returns false to
     // abort the close.
     const runDirtyPrompt = async (): Promise<boolean> => {
       const choice = await confirmCloseUnsaved();
       if (choice === 'cancel') return false;
+      // Save routes via the focused pane's visible doc: never let it land on
+      // another doc (abort the close instead).
+      if ((choice === 'save' || choice === 'saveAs') && !this.isSaveTarget(closing)) return false;
       if (choice === 'save') return runSaveFlow();
       if (choice === 'saveAs') return runSaveAsFlow();
       return true; // discard: fall through; existing journal-clear path runs.
@@ -1257,9 +1262,10 @@ class Slot {
     for (const rec of [...this.stack]) {
       if (!rec.dirty) continue;
       this.showRecord(rec); // surface it so the prompt has context
-      this.shell.focusSlot(this); // save commands route via the focused doc
+      this.shell.surfaceSlot(this); // save commands route via the focused doc
       const choice = await confirmCloseUnsaved();
       if (choice === 'cancel') return false;
+      if ((choice === 'save' || choice === 'saveAs') && !this.isSaveTarget(rec)) return false;
       if (choice === 'save') {
         if (!(await runSaveFlow())) return false;
       } else if (choice === 'saveAs') {
@@ -1269,6 +1275,12 @@ class Slot {
       }
     }
     return true;
+  }
+
+  /** Whether the shared Save / Save As flows (which write the focused pane's
+   *  visible doc) would write `rec` right now. */
+  private isSaveTarget(rec: PaneRecord): boolean {
+    return this.shell.isFocusedSlot(this) && this.visible === rec;
   }
 
   /** Detach the currently-mounted record's DOM (without destroying
@@ -1492,7 +1504,7 @@ class Slot {
       // Surface the doc so the user can see what they're being
       // asked about, AND so save commands route to it.
       this.showRecord(rec);
-      this.shell.focusSlot(this);
+      this.shell.surfaceSlot(this);
       await this.closeVisible();
       return;
     }
@@ -1502,7 +1514,7 @@ class Slot {
     // surface-first treatment as dirty (audit find, 2026-07-10).
     if (collabCopresenceFor(rec.uid) != null) {
       this.showRecord(rec);
-      this.shell.focusSlot(this);
+      this.shell.surfaceSlot(this);
       await this.closeVisible();
       return;
     }
@@ -2004,14 +2016,16 @@ class MultiPaneShell {
     }, 0) as unknown as number;
   }
 
-  /** Tab clicked: show that record in its slot and focus the slot. */
+  /** Tab clicked: show that record in its slot and focus the slot. A tab
+   *  of a pane hidden behind Expand moves the expansion there (Chrome-
+   *  style), instead of silently swapping a pane nobody can see. */
   private selectTab(slotId: string, uid: string): void {
     const slot = this.slots[slotId as SlotId];
     if (!slot) return;
     const rec = slot.stack.find((r) => r.uid === uid);
     if (!rec) return;
     slot.showRecord(rec);
-    this.focusSlot(slot);
+    this.surfaceSlot(slot);
     focusPaneRecord(rec);
   }
 
@@ -2060,6 +2074,7 @@ class MultiPaneShell {
     }
     from.releaseRecord(rec); // may empty + hide the source pane (hooks fire)
     to.push(rec); // appends, makes visible, focuses `to`
+    this.surfaceSlot(to); // a pane hidden behind Expand: show it, don't strand the tab
     // Apply the drag's intended order within the destination segment.
     const byUid = new Map(to.stack.map((r) => [r.uid, r]));
     const ordered = orderedUids.map((u) => byUid.get(u)).filter((r): r is PaneRecord => !!r);
@@ -3000,13 +3015,25 @@ class MultiPaneShell {
   focusSlotByIndex(idx: 0 | 1 | 2): void {
     const slot = this.slots[SLOT_IDS[idx]!];
     if (slot.stack.length === 0) return;
-    // A hidden slot comes back on focus (see focusSlot).
-    if (this.expandedSlot && this.expandedSlot !== slot) {
-      this.setExpandedSlot(slot);
+    this.surfaceSlot(slot);
+    focusPaneRecord(slot.visible);
+  }
+
+  /** Make `slot` visible and focus it: an expansion on another slot moves
+   *  onto it, and a hidden slot comes back (see focusSlot). `focusSlot`
+   *  alone refuses a pane hidden behind an expanded one, so every
+   *  surface-before-prompt and tab-click path uses this — the save prompt
+   *  and Save then route to the doc actually being asked about. */
+  surfaceSlot(slot: Slot): void {
+    if (this.expandedSlot && this.expandedSlot !== slot && slot.stack.length > 0) {
+      this.setExpandedSlot(slot); // applyExpandedState() focuses it
     } else {
       this.focusSlot(slot);
     }
-    focusPaneRecord(slot.visible);
+  }
+
+  isFocusedSlot(slot: Slot): boolean {
+    return this.focusedSlot === slot;
   }
 
   /** Cycle the focused slot's visible doc to the next (+1) or previous (-1) doc
@@ -3112,7 +3139,8 @@ class MultiPaneShell {
     // show-in-context — and a save prompt for a doc you can't see, with
     // Save routed to the doc you CAN see, is what hiding must never
     // cause. Under expand mode the guard below still holds: only the
-    // expanded pane is visible, exactly as before.
+    // expanded pane is visible, exactly as before — so those paths call
+    // `surfaceSlot`, which moves the expansion onto the slot first.
     if (slot.paneHidden && slot.stack.length > 0) {
       slot.paneHidden = false;
       this.applyExpandedState();
@@ -3749,7 +3777,7 @@ class MultiPaneShell {
     const existing = await this.findOpenRecordByHandle(req.path);
     if (existing) {
       existing.slot.showRecord(existing.record);
-      this.focusSlot(existing.slot);
+      this.surfaceSlot(existing.slot);
       const record = existing.record;
       requestAnimationFrame(() => scrollRecordToDescriptor(record, req.descriptor, req.name));
       return;
@@ -3838,7 +3866,7 @@ class MultiPaneShell {
     const existing = await this.findOpenRecordByHandle(opened.handle ?? null);
     if (!existing) return false;
     existing.slot.showRecord(existing.record);
-    this.focusSlot(existing.slot);
+    this.surfaceSlot(existing.slot);
     showToast(`"${opened.name}" is already open.`);
     return true;
   }
