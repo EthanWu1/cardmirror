@@ -44,6 +44,7 @@ import {
   setCollabTransactionTagger,
   setCollabCopresenceProvider,
   setCollabDiskWriterYield,
+  markSharedDocDetached,
   notifyCollabCopresenceChange,
   setCollabCloseActions,
   setCollabHandoffProvider,
@@ -133,6 +134,14 @@ export interface CollabUiDeps {
   /** Set a newly hosted room's pointer on `uid`'s doc AND write it into its
    *  `.cmir` now: a partner can only auto-join once the file carries it. */
   persistSharedDocForUid?(uid: string, sharedDoc: SharedDocMetadata): void | Promise<void>;
+  /** The room pointer `uid`'s doc carries now. A background connect stops
+   *  once the doc no longer carries the one it was started for (Save As or a
+   *  conflicted copy dropped it). */
+  sharedDocForUid?(uid: string): SharedDocMetadata | null;
+  /** `uid`'s shared doc will not reach its room in this window (see
+   *  markSharedDocDetached): turn its autosave off — it must never write the
+   *  shared file now. */
+  detachSharedDocForUid?(uid: string): void;
 }
 
 /** One live co-editing session, owned by a single open doc (the map key). A
@@ -684,6 +693,8 @@ function installSeams(
     undoGuardDispose: () => undoGuard.dispose(),
   };
   sessions.set(ownerUid, sess);
+  // Bound to its room again (an explicit rejoin of a recovered copy).
+  markSharedDocDetached(ownerUid, false);
   // Cross-window live-session claim: while this session is live, other
   // windows' Sessions rows (and join-by-code) refuse the same room and focus
   // this window instead — same registry as the duplicate-file-open guard.
@@ -994,6 +1005,13 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
       // find, 2026-07-10).
       if (deps.refreshPluginsForUid) deps.refreshPluginsForUid(sess.ownerUid);
       else deps.refreshPlugins();
+      if (sess.session.durableRoom) {
+        // A shared .cmir's room is gone: what stays open is a local copy
+        // that must not write the file partners find the document by.
+        detachSharedDoc(deps, sess.ownerUid);
+        showToast('This shared document’s co-editing room has ended — it stays open as a local copy (use Save As to keep it)');
+        return;
+      }
       showToast(
         wasHost
           ? 'Collaboration session ended'
@@ -1743,10 +1761,19 @@ function replayAfterBind(deps: CollabUiDeps, ownerUid: string, local: PMNode): v
   }, 0);
 }
 
+/** Stop connecting `ownerUid`'s shared doc for good: from here it is a local
+ *  copy that must never write the shared file (see markSharedDocDetached). */
+function detachSharedDoc(deps: CollabUiDeps, ownerUid: string): false {
+  endSharedDocConnect(ownerUid);
+  markSharedDocDetached(ownerUid);
+  deps.detachSharedDocForUid?.(ownerUid);
+  return false;
+}
+
 /** The user's edits and the room's changed the same part of the doc: keep it
  *  a local copy (nothing is lost) and say how to rejoin. */
-function pauseConflictedSharedDoc(ownerUid: string): false {
-  endSharedDocConnect(ownerUid);
+function pauseConflictedSharedDoc(deps: CollabUiDeps, ownerUid: string): false {
+  detachSharedDoc(deps, ownerUid);
   const name = sessionDocTitle(ownerUid);
   postNotice({
     severity: 'warning',
@@ -1812,31 +1839,40 @@ async function connectSharedDocInner(
     endSharedDocConnect(ownerUid);
     return current.session.roomId === sharedDoc.roomId;
   }
-  const decoded = decodeShareCode(sharedDoc.shareCode);
-  if (!decoded || decoded.roomId !== sharedDoc.roomId) {
+  // Saved as something else (Save As, a conflicted copy) since this connect
+  // began: that copy is its own document and must not join the room.
+  const stillShared = (): boolean =>
+    !deps.sharedDocForUid || deps.sharedDocForUid(ownerUid)?.roomId === sharedDoc.roomId;
+  if (!stillShared()) {
     endSharedDocConnect(ownerUid);
-    showToast('This shared document’s co-editing link is unreadable — it stays a local copy.');
     return false;
   }
+  // The give-ups below leave the doc a local copy for good (detachSharedDoc).
+  const decoded = decodeShareCode(sharedDoc.shareCode);
+  if (!decoded || decoded.roomId !== sharedDoc.roomId) {
+    showToast('This shared document’s co-editing link is unreadable — it stays a local copy.');
+    return detachSharedDoc(deps, ownerUid);
+  }
   if (decoded.minVersion && compareAppVersions(appVersion, decoded.minVersion) < 0) {
-    endSharedDocConnect(ownerUid);
     showToast(`Co-editing this document needs CardMirror ${decoded.minVersion} or newer — update to join.`);
-    return false;
+    return detachSharedDoc(deps, ownerUid);
   }
   for (const s of sessions.values()) {
     if (s.session.roomId === decoded.roomId) {
-      endSharedDocConnect(ownerUid);
       showToast('This shared document is already being co-edited in this window.');
-      return false;
+      return detachSharedDoc(deps, ownerUid);
     }
   }
   await ensureBakedRelay();
   const client = relayClient();
   if (!client) {
     // No relay configured: the doc is simply a local copy.
-    endSharedDocConnect(ownerUid);
-    if (manual) showToast(`No relay connection — ${RELAY_FIX_PATH}`);
-    return false;
+    showToast(
+      manual
+        ? `No relay connection — ${RELAY_FIX_PATH}`
+        : 'Co-editing isn’t set up on this computer, so this shared document is a local copy here — use Save As to keep changes.',
+    );
+    return detachSharedDoc(deps, ownerUid);
   }
   if (await durableRoomGone(client, sharedDoc)) {
     // Gone for good (relay redeploy, wiped storage, an ended document): a
@@ -1850,9 +1886,8 @@ async function connectSharedDocInner(
     return ok;
   }
   if (await roomLiveElsewhere(decoded.roomId)) {
-    endSharedDocConnect(ownerUid);
     showToast('This shared document is already being co-edited in another CardMirror window.');
-    return false;
+    return detachSharedDoc(deps, ownerUid);
   }
   if (await loadSessionRecord(decoded.roomId)) {
     // Been in this room before: resume, so the record's unsynced edits flush.
@@ -1863,13 +1898,18 @@ async function connectSharedDocInner(
       durableRoom: true,
       quiet: true,
       canBind: (session, view) => {
+        if (!stillShared()) return false;
         local = view.state.doc;
         conflict = !sharedDocCanBind(ownerUid, view, session);
         return !conflict;
       },
     });
-    if (conflict) return pauseConflictedSharedDoc(ownerUid);
+    if (conflict) return pauseConflictedSharedDoc(deps, ownerUid);
     if (!ok || sessionFor(ownerUid)?.session.roomId !== decoded.roomId) {
+      if (!stillShared()) {
+        endSharedDocConnect(ownerUid);
+        return false;
+      }
       return retrySharedDocLater(deps, ownerUid, sharedDoc);
     }
     deps.setSharedDocForUid?.(ownerUid, sharedDoc);
@@ -1886,14 +1926,16 @@ async function connectSharedDocInner(
       callbacks: sessionCallbacks(deps, () => sessRef),
     });
     const view = ownerViewFor(deps, ownerUid);
-    if (!view || sessionFor(ownerUid)) {
-      // Closed, or connected another way, while the room loaded.
+    if (!view || sessionFor(ownerUid) || !stillShared()) {
+      // Closed, connected another way, or saved as another file while the
+      // room loaded.
       await session.stop();
+      if (!stillShared()) endSharedDocConnect(ownerUid);
       return sessionFor(ownerUid)?.session.roomId === decoded.roomId;
     }
     if (!sharedDocCanBind(ownerUid, view, session)) {
       await session.stop();
-      return pauseConflictedSharedDoc(ownerUid);
+      return pauseConflictedSharedDoc(deps, ownerUid);
     }
     const local = view.state.doc;
     sessRef = installSeams(session, deps, sharedDoc.shareCode, ownerUid);

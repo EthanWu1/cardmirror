@@ -225,6 +225,28 @@ export function collabYieldDiskWriter(uid: string): void {
   diskWriterYield?.(uid);
 }
 
+/** Open docs carrying a shared-doc room pointer that will NOT reach their room
+ *  in this window: the connect gave up (a conflicting edit, an unreadable or
+ *  too-new link, the room already open in another window, no relay), the
+ *  room's session ended under it, or it was reopened from a recovery journal.
+ *  Such a doc is a local copy that has diverged from the shared document, so it
+ *  must never write the file that carries the pointer — that file is the
+ *  partners' to write, and their next save would silently replace this copy's
+ *  edits. It saves through Save As, and closing it asks. Keyed by doc uid; a
+ *  doc whose pointer is cleared (Save As, a conflicted copy) is an ordinary
+ *  doc again, whatever this says, and one bound to a live session (an explicit
+ *  rejoin) is back in its room. */
+const detachedSharedDocs = new Set<string>();
+
+export function markSharedDocDetached(uid: string, detached = true): void {
+  if (detached) detachedSharedDocs.add(uid);
+  else detachedSharedDocs.delete(uid);
+}
+
+export function sharedDocDetached(uid: string | null | undefined): boolean {
+  return uid != null && detachedSharedDocs.has(uid);
+}
+
 const copresenceListeners = new Set<() => void>();
 
 /** Subscribe to copresence changes (a session starting/ending, a status update,

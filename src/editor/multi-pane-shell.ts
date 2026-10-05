@@ -175,6 +175,8 @@ import {
   tagCollabTransaction,
   collabCopresenceFor,
   collabYieldDiskWriter,
+  markSharedDocDetached,
+  sharedDocDetached,
   collabCloseKeepResumable,
   onCollabCopresenceChange,
 } from './collab/collab-hooks.js';
@@ -311,9 +313,15 @@ const AUTOSAVE_DELAY_MS = 5000;
 
 /** A shared `.cmir` (one carrying a room pointer) autosaves even when the
  *  user turned autosave off for it: the file is how partners find the room,
- *  and the co-edited content has to reach it. */
+ *  and the co-edited content has to reach it. Not one detached from its room. */
 function sharedDocAutosaveForced(record: DocRecord): boolean {
-  return record.format === 'cmir' && record.sharedDoc != null;
+  return record.format === 'cmir' && record.sharedDoc != null && !recordSharedDocDetached(record);
+}
+
+/** `record` carries a room pointer but won't reach that room in this window
+ *  (see markSharedDocDetached): it must never write the shared file. */
+function recordSharedDocDetached(record: DocRecord): boolean {
+  return record.sharedDoc != null && sharedDocDetached(record.uid);
 }
 
 /** Whether THIS window may write `record`'s shared `.cmir` to disk. While the
@@ -331,6 +339,7 @@ function sharedDocDiskWriter(record: DocRecord): boolean {
 function recordAutosaveBacked(record: PaneRecord): boolean {
   return (
     isDocRecord(record) &&
+    !recordSharedDocDetached(record) &&
     isAutosaveBackedRoute({
       dirty: record.dirty,
       format: record.format,
@@ -371,7 +380,7 @@ async function flushAutosaveBackedRecord(record: DocRecord): Promise<boolean> {
  *  per-record, .cmir + saved-once only, supportsInPlaceSave host. */
 async function runAutosaveForRecord(record: DocRecord): Promise<void> {
   if (!record.autosaveEnabled && !sharedDocAutosaveForced(record)) return;
-  if (!sharedDocDiskWriter(record)) return;
+  if (!sharedDocDiskWriter(record) || recordSharedDocDetached(record)) return;
   if (record.format !== 'cmir') return;
   if (typeof record.handle !== 'string' || !record.handle) return;
   const host = getHost();
@@ -3570,6 +3579,24 @@ class MultiPaneShell {
     if (rec) rec.sharedDoc = sharedDoc;
   }
 
+  /** The room pointer of the open doc with `uid` (null: none / not open). */
+  sharedDocForUid(uid: string): SharedDocMetadata | null {
+    return this.docRecordForUid(uid)?.sharedDoc ?? null;
+  }
+
+  /** The doc with `uid` won't reach its room here (markSharedDocDetached):
+   *  its autosave goes off — this pane's doc only, the file's remembered
+   *  preference untouched. */
+  detachSharedDocForUid(uid: string): void {
+    const rec = this.docRecordForUid(uid);
+    if (!rec) return;
+    rec.autosaveEnabled = false;
+    if (rec.autosaveTimer !== null) {
+      window.clearTimeout(rec.autosaveTimer);
+      rec.autosaveTimer = null;
+    }
+  }
+
   /** Set a newly hosted room's pointer on `uid`'s doc and write it into the
    *  `.cmir` now — not on the next autosave tick: a partner opening the file
    *  before then would find no pointer and host a second room. */
@@ -3710,6 +3737,13 @@ class MultiPaneShell {
     // the switch arrives clean — its on-disk file already matches.
     record.dirty = entry.dirty;
     slot.push(record);
+    // A shared doc recovered with unsaved edits never joins its room (the
+    // room would replace what was recovered): it is a local copy that must
+    // not write the shared file.
+    if (entry.dirty && record.sharedDoc) {
+      markSharedDocDetached(record.uid);
+      this.detachSharedDocForUid(record.uid);
+    }
     // Same focus-after-mount as every other slot-populating path
     // (2026-07-27 focus audit) — this one runs on crash recovery AND
     // every mode-switch reload, so a missing focus here made the
@@ -5105,6 +5139,8 @@ export function mountMultiPaneShell(): void {
     setFilenameForUid: (uid, name) => shell!.setFilenameForUid(uid, name),
     setSharedDocForUid: (uid, sharedDoc) => shell!.setSharedDocForUid(uid, sharedDoc),
     persistSharedDocForUid: (uid, sharedDoc) => shell!.persistSharedDocForUid(uid, sharedDoc),
+    sharedDocForUid: (uid) => shell!.sharedDocForUid(uid),
+    detachSharedDocForUid: (uid) => shell!.detachSharedDocForUid(uid),
     promptSaveAllForQuit: () => shell!.promptSaveAllForQuit(),
     onRecoveredDoc: (entry) => shell!.onRecoveredDoc(entry),
     journalAll: () => shell!.journalAll(),

@@ -241,6 +241,8 @@ import {
   setCollabInviter,
   collabCopresenceFor,
   collabYieldDiskWriter,
+  markSharedDocDetached,
+  sharedDocDetached,
   collabCloseKeepResumable,
   collabEndOrLeaveSession,
   collabCaptureSessionHandoff,
@@ -1131,6 +1133,8 @@ let multiDocSetFilenameForUid: ((uid: string, name: string) => void) | null = nu
 // Shared-doc room pointers live on each pane's DocRecord.
 let multiDocSetSharedDocForUid: ((uid: string, sharedDoc: SharedDocMetadata | null) => void) | null = null;
 let multiDocPersistSharedDocForUid: ((uid: string, sharedDoc: SharedDocMetadata) => Promise<void>) | null = null;
+let multiDocSharedDocForUid: ((uid: string) => SharedDocMetadata | null) | null = null;
+let multiDocDetachSharedDocForUid: ((uid: string) => void) | null = null;
 /** App-quit path: the shell prompts to save every unsaved pane, returning false
  *  if the user cancels (abort the quit). null in single-doc mode. */
 let multiDocPromptSaveAllForQuit: (() => Promise<boolean>) | null = null;
@@ -1260,6 +1264,11 @@ export function enableMultiDocMode(opts: {
   setSharedDocForUid?: (uid: string, sharedDoc: SharedDocMetadata | null) => void;
   /** Set a newly hosted room's pointer on `uid`'s doc and write it to its file now. */
   persistSharedDocForUid?: (uid: string, sharedDoc: SharedDocMetadata) => Promise<void>;
+  /** The room pointer the open doc with `uid` carries (null: none / not open). */
+  sharedDocForUid?: (uid: string) => SharedDocMetadata | null;
+  /** Turn autosave off for the doc with `uid`: a shared doc that won't reach
+   *  its room here (see markSharedDocDetached). */
+  detachSharedDocForUid?: (uid: string) => void;
   /** App-quit path: prompt to save every unsaved doc across all panes (without
    *  closing them). Returns false if the user cancels — the quit aborts. */
   promptSaveAllForQuit?: () => Promise<boolean>;
@@ -1318,6 +1327,8 @@ export function enableMultiDocMode(opts: {
   multiDocSetFilenameForUid = opts.setFilenameForUid ?? null;
   multiDocSetSharedDocForUid = opts.setSharedDocForUid ?? null;
   multiDocPersistSharedDocForUid = opts.persistSharedDocForUid ?? null;
+  multiDocSharedDocForUid = opts.sharedDocForUid ?? null;
+  multiDocDetachSharedDocForUid = opts.detachSharedDocForUid ?? null;
   multiDocPromptSaveAllForQuit = opts.promptSaveAllForQuit ?? null;
   multiDocCaptureFocusedCleanToken = opts.captureFocusedCleanToken ?? null;
   multiDocOnRecoveredDoc = opts.onRecoveredDoc ?? null;
@@ -1564,6 +1575,8 @@ const collabDeps = {
   // A shared .cmir's room pointer, kept on the doc and written into its file.
   setSharedDocForUid,
   persistSharedDocForUid,
+  sharedDocForUid,
+  detachSharedDocForUid,
   // Name the (unsaved) session doc: window title, filename chip, and
   // the save-as default all follow currentDocFilename. No handle — the
   // first save still prompts for a location, pre-filled with this name.
@@ -1649,6 +1662,8 @@ function makeMultiPaneSessionDeps(existingUid?: string) {
     },
     setSharedDocForUid,
     persistSharedDocForUid,
+    sharedDocForUid,
+    detachSharedDocForUid,
     // Adopt the host-published title on the session doc's own record (by
     // uid — focus may have moved during the join round-trip).
     setDocTitle: (title: string) => {
@@ -1690,6 +1705,11 @@ function sharedDocDepsFor(uid: string) {
 function startSessionForActiveDoc(m: typeof import('./collab/collab-ui.js')): Promise<unknown> {
   const uid = activeDocIdentity().sessionUid;
   const sharedDoc = activeSharedDoc();
+  if (activeSharedDocDetached()) {
+    // Connecting now would replace this copy's edits with the room's.
+    showToast('This copy is no longer connected to its shared document — Save As keeps it; reopen the shared file to co-edit.');
+    return Promise.resolve();
+  }
   if (sharedDoc && collabCopresenceFor(uid) == null) {
     return m.connectSharedDocFlow(sharedDocDepsFor(uid), sharedDoc, { manual: true });
   }
@@ -6550,6 +6570,38 @@ function setSharedDocForUid(uid: string, sharedDoc: SharedDocMetadata | null): v
   if (uid === currentDocUid) currentSharedDoc = sharedDoc;
 }
 
+/** The room pointer the open doc `uid` carries now. */
+function sharedDocForUid(uid: string): SharedDocMetadata | null {
+  if (multiDocActive) return multiDocSharedDocForUid?.(uid) ?? null;
+  return uid === currentDocUid ? currentSharedDoc : null;
+}
+
+/** The open doc `uid` is a shared doc that won't reach its room in this
+ *  window (markSharedDocDetached says why): it must never write the shared
+ *  file, so its autosave goes off — this doc only; the file's remembered
+ *  preference is untouched. Its saves go through Save As
+ *  (activeSharedDocDetached). */
+function detachSharedDocForUid(uid: string): void {
+  if (!sharedDocForUid(uid)) return;
+  markSharedDocDetached(uid);
+  if (multiDocActive) {
+    multiDocDetachSharedDocForUid?.(uid);
+    refreshAutosaveBtn();
+    return;
+  }
+  if (uid !== currentDocUid) return;
+  if (autosaveTimer !== null) {
+    window.clearTimeout(autosaveTimer);
+    autosaveTimer = null;
+  }
+  settings.set('autosaveEnabled', false);
+}
+
+/** The active doc carries a room pointer but is detached from that room. */
+function activeSharedDocDetached(): boolean {
+  return activeSharedDoc() != null && sharedDocDetached(activeDocIdentity().sessionUid);
+}
+
 /** Set a newly hosted room's pointer on `uid`'s doc and write it into the
  *  `.cmir` now, not on the next autosave tick: a partner opening the file
  *  before then would find no pointer and host a second room. */
@@ -6707,8 +6759,12 @@ function adoptDocId(
   if (docId) {
     learnStore.registerDoc({ docId, path: typeof handle === 'string' ? handle : null, name, format });
   }
-  if (opts?.autoConnect === false) void checkSessionRejoinForOpenedDoc(docId);
-  else void connectOpenedDocToSession(currentDocUid, { docId, sharedDoc, format, handle });
+  if (opts?.autoConnect === false) {
+    // A recovered shared doc never joins (the room would replace what was
+    // recovered), so it is a local copy: it must not write the shared file.
+    if (sharedDoc) detachSharedDocForUid(currentDocUid);
+    void checkSessionRejoinForOpenedDoc(docId);
+  } else void connectOpenedDocToSession(currentDocUid, { docId, sharedDoc, format, handle });
 }
 
 /** RoomIds currently mid-prompt — a re-open while the dialog is up
@@ -9033,6 +9089,11 @@ async function saveActiveAsConflictedCopy(): Promise<void> {
 async function saveActiveForcingDisk(): Promise<void> {
   const file = activeFile();
   if (typeof file.handle !== 'string' || !file.handle || !file.format) return;
+  // Never over the shared file from a copy detached from it (see runSaveFlowInner).
+  if (activeSharedDocDetached()) {
+    await runSaveAsFlow();
+    return;
+  }
   const docId = ensureActiveDocId();
   const commitClean = captureActiveDocCleanToken();
   const bytes = await serializeActiveForSave(file.format, docId);
@@ -9140,6 +9201,10 @@ async function runSaveFlowInner(): Promise<boolean> {
   if (!file.handle || !file.format || !getHost().supportsInPlaceSave) {
     return runSaveAsFlow();
   }
+  // A copy detached from its shared document: writing the shared file would
+  // hand partners this divergent version (and their next save would erase
+  // it) — it saves as a file of its own.
+  if (activeSharedDocDetached()) return runSaveAsFlow();
   // A shared .cmir another co-editor's CardMirror writes: the edits are in
   // the live session, which that peer saves to the file — writing it here
   // too would race the same synced file into a conflicted copy. (Not a
@@ -9515,9 +9580,10 @@ function captureActiveDocCleanToken(): () => boolean {
 }
 
 /** A shared `.cmir` (it carries a room pointer) autosaves even with the
- *  toggle off — multi-pane twin: `sharedDocAutosaveForced`. */
+ *  toggle off — multi-pane twin: `sharedDocAutosaveForced`. Not one detached
+ *  from its room: that copy never writes the shared file. */
 function sharedDocAutosaveForced(): boolean {
-  return activeFile().format === 'cmir' && activeSharedDoc() != null;
+  return activeFile().format === 'cmir' && activeSharedDoc() != null && !activeSharedDocDetached();
 }
 
 /** Whether this window writes the active shared `.cmir` to disk: while it is
@@ -9562,7 +9628,7 @@ function sharedDocWriteRaced(): boolean {
 
 async function runAutosaveAttempt(): Promise<void> {
   if (!settings.get('autosaveEnabled') && !sharedDocAutosaveForced()) return;
-  if (!activeSharedDocDiskWriter()) return;
+  if (!activeSharedDocDiskWriter() || activeSharedDocDetached()) return;
   const file = activeFile();
   // Autosave only saves `.cmir` files. The toDocx path is too
   // expensive for background firing; users keep manual control
@@ -9630,6 +9696,9 @@ async function runAutosaveAttempt(): Promise<void> {
  *                   usual prompts
  *    - `'cancel'` → the session record couldn't be saved; the doc stays open */
 async function closeAutosaveBackedActiveDoc(): Promise<'close' | 'prompt' | 'cancel'> {
+  // A copy detached from its shared document never writes that file: the
+  // usual prompt (whose Save goes to Save As) decides what happens to it.
+  if (activeSharedDocDetached()) return 'prompt';
   const file = activeFile();
   const backed = isAutosaveBackedRoute({
     dirty: currentDocDirty,

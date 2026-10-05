@@ -20,6 +20,7 @@ import {
   collabCopresenceFor,
   collabCloseKeepResumable,
   collabYieldDiskWriter,
+  sharedDocDetached,
 } from '../../src/editor/collab/collab-hooks.js';
 import { installCursorPresence } from '../../src/editor/collab/collab-cursors.js';
 import { settings } from '../../src/editor/settings.js';
@@ -75,6 +76,7 @@ function openDoc(uid: string, doc: PMNode) {
   });
   const pointers: (SharedDocMetadata | null)[] = [];
   const persisted: SharedDocMetadata[] = [];
+  const detached: string[] = [];
   const deps = {
     getView: () => view,
     getViewForUid: (u: string) => (u === uid ? view : null),
@@ -90,9 +92,12 @@ function openDoc(uid: string, doc: PMNode) {
     persistSharedDocForUid: (_u: string, p: SharedDocMetadata) => {
       persisted.push(p);
     },
+    detachSharedDocForUid: (u: string) => {
+      detached.push(u);
+    },
   };
   cleanups.push(() => collabCloseKeepResumable(uid));
-  return { view, deps, pointers, persisted };
+  return { view, deps, pointers, persisted, detached };
 }
 
 /** The other machine: hosts the shared doc's room. */
@@ -194,6 +199,33 @@ describe('shared .cmir co-editing flows', () => {
     expect(collabCopresenceFor('shared-conflict')).toBeNull();
     expect(blockTexts(me.view.state.doc)).toEqual(['alpha', 'beta from me']);
     expect(noticeCount()).toBe(notices + 1);
+    // …and that local copy is detached: it never writes the shared file
+    // (whose writer would overwrite it), saves through Save As, and asks on close.
+    expect(sharedDocDetached('shared-conflict')).toBe(true);
+    expect(me.detached).toEqual(['shared-conflict']);
+  }, 30_000);
+
+  it('a second copy of a shared doc already live in this window stays a detached local copy', async () => {
+    const other = await hostElsewhere(docOf(para('open twice')));
+    const first = openDoc('shared-twice-a', docOf(para('open twice')));
+    expect(await collabUi.connectSharedDocFlow(first.deps, other.sharedDoc)).toBe(true);
+    const second = openDoc('shared-twice-b', docOf(para('open twice')));
+    expect(await collabUi.connectSharedDocFlow(second.deps, other.sharedDoc)).toBe(false);
+    expect(collabCopresenceFor('shared-twice-b')).toBeNull();
+    expect(sharedDocDetached('shared-twice-b')).toBe(true);
+    expect(second.detached).toEqual(['shared-twice-b']);
+    expect(sharedDocDetached('shared-twice-a')).toBe(false);
+  }, 30_000);
+
+  it('a connect stops once the doc no longer carries its pointer (Save As, a conflicted copy)', async () => {
+    const other = await hostElsewhere(docOf(para('forked away')));
+    const join = vi.spyOn(CollabSession, 'join');
+    const me = openDoc('shared-forked', docOf(para('forked away')));
+    const ok = await collabUi.connectSharedDocFlow({ ...me.deps, sharedDocForUid: () => null }, other.sharedDoc);
+    expect(ok).toBe(false);
+    expect(join).not.toHaveBeenCalled();
+    expect(collabCopresenceFor('shared-forked')).toBeNull();
+    expect(sharedDocDetached('shared-forked')).toBe(false);
   }, 30_000);
 
   it('a room the relay says is gone is re-hosted under a fresh pointer', async () => {
