@@ -156,6 +156,23 @@ export function trMayAddHeadings(tr: Transaction): boolean {
   return false;
 }
 
+/** The ids of the headings `tr`'s replace steps carry in — every heading it
+ *  can have added or re-id'd. Null when a step is neither a mark nor a
+ *  replace step (the `trMayAddHeadings` maybe): it could have touched any. */
+export function trHeadingIds(tr: Transaction): Set<string> | null {
+  const ids = new Set<string>();
+  for (const step of tr.steps) {
+    if (step instanceof AddMarkStep || step instanceof RemoveMarkStep) continue;
+    if (!(step instanceof ReplaceStep || step instanceof ReplaceAroundStep)) return null;
+    step.slice.content.descendants((node) => {
+      const id = node.attrs['id'];
+      if (node.type.name in TYPE_TO_LEVEL && typeof id === 'string' && id) ids.add(id);
+      return !node.isTextblock;
+    });
+  }
+  return ids;
+}
+
 /**
  * Compute the doc range that should move as a unit when dragging this
  * entry — and the kind of selection that targets that range.

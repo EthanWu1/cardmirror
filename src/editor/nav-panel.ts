@@ -76,6 +76,7 @@ import {
   zoneRangeForEntry,
   headingInsertPos,
   trMayAddHeadings,
+  trHeadingIds,
   TYPE_LABEL,
   type HeadingEntry,
 } from './headings.js';
@@ -938,8 +939,11 @@ export class NavigationPanel {
    *
    * `render: false` folds without painting, for a caller that already
    * has a debounced `update()` queued (see `foldSyncedHeadings`).
+   * `only` limits the fold to those ids (null = every new heading).
    */
-  applyMaxLevelToNewHeadings(opts: { render?: boolean } = {}): void {
+  applyMaxLevelToNewHeadings(
+    opts: { render?: boolean; only?: ReadonlySet<string> | null } = {},
+  ): void {
     const view = this.view;
     if (!view) return;
     const doc = view.state.doc;
@@ -950,6 +954,7 @@ export class NavigationPanel {
       const entry = entries[i]!;
       if (entry.id == null) continue;
       if (this.lastSeenIds.has(entry.id)) continue; // not new
+      if (opts.only && !opts.only.has(entry.id)) continue;
       const next = entries[i + 1];
       const hasChildren = next != null && next.level > entry.level;
       if (!hasChildren) continue;
@@ -972,10 +977,14 @@ export class NavigationPanel {
    *  this only folds, never paints: rendering here too rebuilt the whole
    *  outline synchronously for every received batch, then again in the
    *  debounced update. A transaction that can't have added a heading (a
-   *  partner's typing) skips even the heading walk. */
+   *  partner's typing) skips even the heading walk.
+   *
+   *  Only the headings `tr` itself carried fold: the user's own paste
+   *  since the last render is unseen too, and renders now wait for a
+   *  pause in the edits, so a partner's batch can land in between. */
   foldSyncedHeadings(tr: Transaction): void {
     if (!trMayAddHeadings(tr)) return;
-    this.applyMaxLevelToNewHeadings({ render: false });
+    this.applyMaxLevelToNewHeadings({ render: false, only: trHeadingIds(tr) });
   }
 
   /** Positions (in `doc`) of the live zones the divergence plugin has flagged.

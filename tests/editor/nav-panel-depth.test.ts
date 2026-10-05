@@ -13,7 +13,7 @@ import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { schema, newHeadingId } from '../../src/schema/index.js';
 import { NavigationPanel } from '../../src/editor/nav-panel.js';
-import { trMayAddHeadings } from '../../src/editor/headings.js';
+import { trHeadingIds, trMayAddHeadings } from '../../src/editor/headings.js';
 import { settings } from '../../src/editor/settings.js';
 
 function makeView(): EditorView {
@@ -212,6 +212,33 @@ describe('nav-pane depth: headings arriving via sync', () => {
     view.destroy();
   });
 
+  it("leaves the user's own paste since the last render expanded", () => {
+    settings.set('navMaxLevel', 3);
+    const view = makeView();
+    const panel = new NavigationPanel(document.createElement('div'));
+    panel.attach(view);
+    const section = (label: string) => [
+      schema.nodes['block']!.create({ id: newHeadingId() }, schema.text(label)),
+      schema.nodes['card']!.create(null, [
+        schema.nodes['tag']!.create({ id: newHeadingId() }, schema.text(`${label} card`)),
+        schema.nodes['card_body']!.create(null, schema.text('body')),
+      ]),
+    ];
+    // A local paste; the outline rebuild is still waiting for a pause…
+    const paste = view.state.tr.insert(view.state.doc.content.size, section('Pasted'));
+    view.updateState(view.state.apply(paste));
+    // …when a partner's batch brings in a section of its own.
+    const synced = view.state.tr.insert(view.state.doc.content.size, section('Synced'));
+    view.updateState(view.state.apply(synced));
+    panel.foldSyncedHeadings(synced);
+    panel.update(view.state.doc);
+    const labels = renderedLabels(panel);
+    expect(labels).toContain('Pasted card'); // the user's own paste stays open
+    expect(labels).not.toContain('Synced card'); // the partner's folds
+    panel.destroy();
+    view.destroy();
+  });
+
   it("a partner's typing skips the heading walk entirely", () => {
     const view = makeView();
     const panel = new NavigationPanel(document.createElement('div'));
@@ -251,5 +278,15 @@ describe('trMayAddHeadings', () => {
     expect(trMayAddHeadings(state.tr.insert(0, block))).toBe(true);
     expect(trMayAddHeadings(state.tr.setNodeMarkup(0, undefined, { id: newHeadingId() }))).toBe(true);
     expect(trMayAddHeadings(state.tr.setNodeAttribute(0, 'id', newHeadingId()))).toBe(true);
+  });
+
+  it('trHeadingIds lists the ids a transaction carries in, or null when it cannot tell', () => {
+    const state = EditorState.create({ doc: doc() });
+    const id = newHeadingId();
+    const block = schema.nodes['block']!.create({ id }, schema.text('New'));
+    expect(trHeadingIds(state.tr.insertText('abc', 3))).toEqual(new Set());
+    expect(trHeadingIds(state.tr.insert(0, block))).toEqual(new Set([id]));
+    expect(trHeadingIds(state.tr.setNodeMarkup(0, undefined, { id }))).toEqual(new Set([id]));
+    expect(trHeadingIds(state.tr.setNodeAttribute(0, 'id', id))).toBeNull();
   });
 });
