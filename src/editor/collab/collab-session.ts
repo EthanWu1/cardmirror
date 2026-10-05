@@ -1769,8 +1769,12 @@ export class CollabSession {
     // connected nobody can see ours (and we can't see theirs) — posting
     // is pure waste, and on a dead credential it was the bulk of an
     // all-night 401 churn (field observation 2026-08-28). The keepalive
-    // cadence resumes on the next post after the stream re-hellos.
-    if (!this.stream?.connected) return;
+    // cadence resumes on the next post after the stream re-hellos. A peer
+    // POLLING the relay (stream refused, REST answering) still posts: the
+    // relay fans the frame out to every partner's stream and keeps it for
+    // pollers — without it that peer read as gone, and partners counted
+    // themselves alone (the shared-file writer election among them).
+    if (!this.stream || (!this.stream.connected && !this.relayReachable)) return;
     try {
       await this.client.postPresence(this.roomId, await encryptBlob(this.key, blob), this.streamSid, opts);
     } catch {

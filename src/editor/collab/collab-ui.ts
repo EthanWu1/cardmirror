@@ -162,6 +162,8 @@ interface ActiveSession {
   lastStatus: SessionStatus | null;
   offlineSince: number | null;
   offlineTimer: ReturnType<typeof setTimeout> | null;
+  /** Presence has gone out since the relay first answered (see onStatus). */
+  announced: boolean;
   /** Container-safe undo ledger (undo-guard.ts); disposed at teardown. */
   undoGuardDispose: () => void;
 }
@@ -652,6 +654,7 @@ function installSeams(
     lastStatus: null,
     offlineSince: null,
     offlineTimer: null,
+    announced: false,
     undoGuardDispose: () => undoGuard.dispose(),
   };
   sessions.set(ownerUid, sess);
@@ -824,8 +827,14 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
       // Every session records its own status (each slot footer renders its
       // own); the shared chip still reflects only the focused doc's.
       // Reconnected → re-announce presence (partners saw us absent until
-      // the 15s keepalive otherwise).
-      if (s.connected && !sess.lastStatus?.connected) sess.cursors.rebroadcast();
+      // the 15s keepalive otherwise). The first time the relay answers
+      // counts too: the flows stamp lastStatus "connected" before the
+      // stream's hello, and presence posted before it went nowhere.
+      const reachable = s.connected || s.relayReachable === true;
+      if ((s.connected && !sess.lastStatus?.connected) || (reachable && !sess.announced)) {
+        sess.announced = true;
+        sess.cursors.rebroadcast();
+      }
       // Prolonged-disconnect notice (see offlineNoticeMs). Polling through
       // the relay is not a disconnect: edits are flowing.
       const cutOff = (st: SessionStatus | null | undefined): boolean =>
