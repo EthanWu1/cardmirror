@@ -1251,10 +1251,12 @@ class Slot {
    *  closing anything (the window is about to close, and sessions persist on
    *  quit, so no session dialog). Returns false if the user cancels a prompt or
    *  a save fails — the quit aborts and the workspace is left intact. Discard
-   *  drops that doc's recovery journal so it doesn't resurface next launch. */
-  async promptSaveDirtyForQuit(): Promise<boolean> {
+   *  drops that doc's recovery journal so it doesn't resurface next launch.
+   *  `only` narrows the prompt (the mode switch asks about Flows alone). */
+  async promptSaveDirtyForQuit(only?: (rec: PaneRecord) => boolean): Promise<boolean> {
     for (const rec of [...this.stack]) {
       if (!rec.dirty) continue;
+      if (only && !only(rec)) continue;
       this.showRecord(rec); // surface it so the prompt has context
       this.shell.focusSlot(this); // save commands route via the focused doc
       const choice = await confirmCloseUnsaved();
@@ -3091,6 +3093,20 @@ class MultiPaneShell {
   async promptSaveAllForQuit(): Promise<boolean> {
     for (const id of SLOT_IDS) {
       if (!(await this.slots[id].promptSaveDirtyForQuit())) return false;
+    }
+    return true;
+  }
+
+  /** Mode switch: journalAll covers documents only, so prompt to save each
+   *  unsaved Flow pane before the reload drops it. `beforePrompt` runs once,
+   *  only when there is something to ask. Returns false if the user cancels —
+   *  the switch aborts and the workspace is untouched. */
+  async promptSaveFlowsForModeSwitch(beforePrompt: () => Promise<void>): Promise<boolean> {
+    const dirtyFlow = SLOT_IDS.some((id) => this.slots[id].stack.some((r) => isFlowRecord(r) && r.dirty));
+    if (!dirtyFlow) return true;
+    await beforePrompt();
+    for (const id of SLOT_IDS) {
+      if (!(await this.slots[id].promptSaveDirtyForQuit(isFlowRecord))) return false;
     }
     return true;
   }
@@ -4993,6 +5009,7 @@ export function mountMultiPaneShell(): void {
     onRecoveredDoc: (entry) => shell!.onRecoveredDoc(entry),
     journalAll: () => shell!.journalAll(),
     reduceToFocusedForModeSwitch: () => shell!.reduceToFocusedForModeSwitch(),
+    promptSaveFlowsForModeSwitch: (beforePrompt) => shell!.promptSaveFlowsForModeSwitch(beforePrompt),
     getOpenHandles: () => shell!.getAllHandles(),
     toggleAllNav: () => shell!.toggleAllNav(),
     showAllNav: () => shell!.setAllNavHidden(false),

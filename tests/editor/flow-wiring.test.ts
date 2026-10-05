@@ -48,6 +48,14 @@ describe('three-pane Flow hooks', () => {
     expect(methodBody(shellSrc, 'private async loadBatchIntoSlot(')).toContain('this.findOpenPaneByHandle(');
   });
 
+  it('a mode switch prompts for unsaved Flow panes before journaling', () => {
+    expect(fnBody(shellSrc, 'export function mountMultiPaneShell(')).toContain('promptSaveFlowsForModeSwitch: ');
+    expect(fnBody(indexSrc, 'export function enableMultiDocMode(')).toContain(
+      '= opts.promptSaveFlowsForModeSwitch ?? null;',
+    );
+    expect(methodBody(shellSrc, 'async promptSaveFlowsForModeSwitch(')).toContain('promptSaveDirtyForQuit(isFlowRecord)');
+  });
+
   it('close and quit prompts save a Flow pane itself, not the document flow', () => {
     expect(shellSrc).toContain("if (choice === 'save') return isFlowRecord(closing) ? closing.save() : runSaveFlow();");
     expect(shellSrc).toContain('isFlowRecord(rec) ? rec.save() : runSaveFlow()');
@@ -81,6 +89,15 @@ describe('single-pane Flow save path', () => {
   it('close-to-home and window close use the Flow dirty state', () => {
     expect(fnBody(indexSrc, 'async function handleCloseDocToHomeInner(')).toContain('activeFlowDirtyAfterAutosaveFlush()');
     expect(fnBody(indexSrc, 'async function handleUserCloseRequestInner(')).toContain('activeFlowDirtyAfterAutosaveFlush()');
+  });
+
+  it('a mode switch settles an unsaved Flow before any window closes', () => {
+    const inner = fnBody(indexSrc, 'async function handleModeSwitchInner(');
+    expect(inner.indexOf('settleFlowsForModeSwitch()')).toBeGreaterThan(0);
+    expect(inner.indexOf('settleFlowsForModeSwitch()')).toBeLessThan(inner.indexOf('journalAndCloseOtherWindows()'));
+    const settle = fnBody(indexSrc, 'async function settleFlowsForModeSwitch(');
+    expect(settle).toContain('activeFlowDirtyAfterAutosaveFlush()');
+    expect(settle).toContain('multiDocPromptSaveFlowsForModeSwitch(');
   });
 
   it('the autosave toggle reaches a mounted Flow and remembers its path', () => {

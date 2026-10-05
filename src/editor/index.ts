@@ -1166,6 +1166,10 @@ let multiDocJournalAll: (() => Promise<ModeSwitchDoc[]>) | null = null;
  *  dirty ones), keeping only the focused doc for the single-doc window. Returns
  *  false if the user cancelled a save prompt (the switch aborts). */
 let multiDocReduceToFocused: (() => Promise<boolean>) | null = null;
+/** Mode switch: Flow panes aren't journaled, so the shell prompts to save
+ *  each unsaved one first (running `beforePrompt` once, only if it has to
+ *  ask). Returns false if the user cancels (abort). */
+let multiDocPromptSaveFlowsForModeSwitch: ((beforePrompt: () => Promise<void>) => Promise<boolean>) | null = null;
 /** Three-pane nav toggle: the global Show/Hide Navigation Pane control routes
  *  here so it acts on ALL per-slot outlines together (toggle = restore-all when
  *  any is hidden, else hide-all), and the pull-tab restores them all. */
@@ -1279,6 +1283,7 @@ export function enableMultiDocMode(opts: {
   }) => Promise<void>;
   journalAll?: () => Promise<ModeSwitchDoc[]>;
   reduceToFocusedForModeSwitch?: () => Promise<boolean>;
+  promptSaveFlowsForModeSwitch?: (beforePrompt: () => Promise<void>) => Promise<boolean>;
   getOpenHandles?: () => unknown[];
   toggleAllNav?: () => void;
   showAllNav?: () => void;
@@ -1324,6 +1329,7 @@ export function enableMultiDocMode(opts: {
   multiDocOnRecoveredDoc = opts.onRecoveredDoc ?? null;
   multiDocJournalAll = opts.journalAll ?? null;
   multiDocReduceToFocused = opts.reduceToFocusedForModeSwitch ?? null;
+  multiDocPromptSaveFlowsForModeSwitch = opts.promptSaveFlowsForModeSwitch ?? null;
   multiDocGetOpenHandles = opts.getOpenHandles ?? null;
   multiDocToggleAllNav = opts.toggleAllNav ?? null;
   multiDocShowAllNav = opts.showAllNav ?? null;
@@ -9688,6 +9694,9 @@ function pushNativeMenuBindings(): void {
     electronHost.onPleaseCloseForModeSwitch(() => {
       void (async (): Promise<void> => {
         try {
+          // A mounted Flow isn't journaled and there is no time to prompt
+          // here: at least write its pending autosave before closing.
+          if (activeFlowWorkspace) await activeFlowDirtyAfterAutosaveFlush();
           // Journals this window's open doc(s) — single doc or, in
           // the rare multi-pane-with-extra-windows case, every pane —
           // and reports the uid + dirty list to main so the surviving
@@ -10940,6 +10949,13 @@ async function handleModeSwitchInner(newValue: boolean): Promise<void> {
     modeSwitchInFlight = false;
     return;
   }
+  // Flows aren't journaled, so the reload would drop their unsaved edits:
+  // settle them (save / discard) before any window closes, or stay put.
+  if (!(await settleFlowsForModeSwitch())) {
+    settings.set('multiDocWorkspace', BOOT_MULTI_DOC_WORKSPACE);
+    modeSwitchInFlight = false;
+    return;
+  }
   try {
     // If we're on Electron and other windows are open, have each
     // of them journal their current doc and close before we
@@ -11003,6 +11019,28 @@ async function handleModeSwitchInner(newValue: boolean): Promise<void> {
     return;
   }
   window.location.reload();
+}
+
+/** Before a mode switch: an unsaved Flow (single-pane or a three-pane pane)
+ *  gets the close prompt, since no journal carries it across the reload. An
+ *  autosave-backed single-pane Flow is written first and only prompts if
+ *  that failed. Returns false if the user cancels or a save fails. */
+async function settleFlowsForModeSwitch(): Promise<boolean> {
+  // Prompts belong over the Flow, not the Settings pane the toggle was
+  // flipped in (lazy module: never fetched means never open).
+  const closeSettings = async (): Promise<void> => {
+    if (settingsUiModule) (await settingsUiModule).closeSettings();
+  };
+  if (multiDocActive) {
+    return multiDocPromptSaveFlowsForModeSwitch ? multiDocPromptSaveFlowsForModeSwitch(closeSettings) : true;
+  }
+  if (!activeFlowWorkspace || !(await activeFlowDirtyAfterAutosaveFlush())) return true;
+  await closeSettings();
+  const choice = await confirmCloseUnsaved();
+  if (choice === 'cancel') return false;
+  if (choice === 'save') return runActiveFlowSave();
+  if (choice === 'saveAs') return runActiveFlowSaveAs();
+  return true; // discard
 }
 
 /** Mode-switch journaling with the co-editing contract applied: FLUSH every
