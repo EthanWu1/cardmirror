@@ -3877,13 +3877,14 @@ class MultiPaneShell {
 
   /** Called from the ribbon's Open button via `enableMultiDocMode`'s
    *  `onFileOpen` callback. The shell shows the inline slot picker
-   *  before loading, since the user didn't pre-choose a destination. */
-  async onFileOpen(opened: OpenedFile): Promise<void> {
+   *  before loading, since the user didn't pre-choose a destination.
+   *  `direct` (a spawned window's own payload) skips the picker. */
+  async onFileOpen(opened: OpenedFile, opts?: { direct?: boolean }): Promise<void> {
     if (await this.surfaceDuplicateIfOpen(opened)) return;
     // Tabbed workspace: opening a file adds a tab to the current pane, no
     // "which pane?" prompt (Chrome behaviour). Splitting into a second pane
     // is a deliberate drag gesture, not a per-open question.
-    if (this.tabbedActive()) {
+    if (opts?.direct || this.tabbedActive()) {
       await this.loadOpenedIntoSlot(opened, this.defaultTabSlot());
       return;
     }
@@ -5140,7 +5141,7 @@ export function mountMultiPaneShell(): void {
   shell = new MultiPaneShell();
   setMultiDocReloadFromDisk((handle) => shell!.reloadFromDisk(handle));
   enableMultiDocMode({
-    onFileOpen: (file) => shell!.onFileOpen(file),
+    onFileOpen: (file, o) => shell!.onFileOpen(file, o),
     onFilesOpen: (files) => shell!.onFilesOpen(files),
     showInContext: (req) => shell!.showInContext(req),
     onNewDoc: () => shell!.createNewDoc(),

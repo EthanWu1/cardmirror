@@ -1042,8 +1042,9 @@ let multiDocSaveFocusedFlow: (() => Promise<boolean | null> | boolean | null) | 
 let multiDocSaveFocusedFlowAs: (() => Promise<boolean | null> | boolean | null) | null = null;
 let multiDocAddFlowToFocused: ((side: FlowSide) => boolean | null) | null = null;
 /** When the multi-pane shell is active, this delegates file-open
- *  routing to its prompt-for-slot flow. */
-let multiDocOnFileOpen: ((opened: OpenedFile) => Promise<void> | void) | null = null;
+ *  routing to its prompt-for-slot flow. `direct` skips the picker (a
+ *  freshly spawned window's own payload). */
+let multiDocOnFileOpen: ((opened: OpenedFile, opts?: { direct?: boolean }) => Promise<void> | void) | null = null;
 let multiDocOnFilesOpen: ((opened: OpenedFile[]) => Promise<void> | void) | null = null;
 /** When the multi-pane shell is active, "Show in context" routes a
  *  flashcard's source into a slot of this window (rather than a separate
@@ -1202,7 +1203,7 @@ let multiDocOnRecoveredDoc:
  *  to install the overrides that redirect the single-doc open /
  *  mountView paths into per-pane routing. */
 export function enableMultiDocMode(opts: {
-  onFileOpen: (opened: OpenedFile) => Promise<void> | void;
+  onFileOpen: (opened: OpenedFile, opts?: { direct?: boolean }) => Promise<void> | void;
   onFilesOpen?: (opened: OpenedFile[]) => Promise<void> | void;
   showInContext?: (req: ShowInContextRequest) => Promise<void> | void;
   onNewDoc?: () => Promise<void> | void;
@@ -6898,8 +6899,9 @@ async function routeOpenedFilesToSlot(opened: OpenedFile[]): Promise<void> {
  *  then multi-pane slot picker / spawn-a-new-window (unless this window
  *  is still a pristine starter) / mount-in-place. Shared by the Open
  *  dialog and the command-palette file search, so file search opens in
- *  a new window / the slot picker rather than replacing the current doc. */
-async function routeOpenedFile(opened: OpenedFile): Promise<void> {
+ *  a new window / the slot picker rather than replacing the current doc.
+ *  `direct` loads straight into a pane with no picker (multi-pane only). */
+async function routeOpenedFile(opened: OpenedFile, opts?: { direct?: boolean }): Promise<void> {
   if (isFlowFilename(opened.name)) {
     await routeOpenedFlowFile(opened);
     return;
@@ -6927,7 +6929,7 @@ async function routeOpenedFile(opened: OpenedFile): Promise<void> {
     // guard (checks every slot's stack) before showing the slot
     // picker.
     try {
-      await multiDocOnFileOpen({ name: src.name, bytes: src.bytes, handle: src.handle });
+      await multiDocOnFileOpen({ name: src.name, bytes: src.bytes, handle: src.handle }, opts);
     } catch (err) {
       if (err instanceof NativeDamagedError) {
         await offerDamagedSalvage(src.name, src.bytes);
@@ -7714,8 +7716,8 @@ function installDragToOpen(): void {
 
 /** A window spawned for an OS open carries an initial doc. Single-doc
  *  boot mounts it in place; multi-pane boot can't (the workspace owns
- *  layout), so route it through the slot picker instead of leaving the
- *  window blank. Returns true if a payload was consumed. */
+ *  layout), so load it into a pane instead of leaving the window blank.
+ *  Returns true if a payload was consumed. */
 async function routeInitialDocIntoWorkspace(): Promise<boolean> {
   const host = getHost();
   // Check for a spawn payload regardless of this window's own canSpawnWindow — a
@@ -7748,12 +7750,19 @@ async function routeInitialDocIntoWorkspace(): Promise<boolean> {
     await m.resumeSessionFlow(makeMultiPaneSessionDeps(), payload.resumeRoomId);
     return true;
   }
-  await routeOpenedFile({
-    name: payload.filename,
-    bytes: payload.bytes,
-    handle: payload.handle ?? null,
-    ...(payload.emptyOnDisk === true ? { emptyOnDisk: true } : {}),
-  });
+  // Straight into a pane, no picker: this window was just spawned with an
+  // empty workspace (often by the picker's own "Open separate", which must
+  // not ask again here — Cancel would leave a blank window holding the
+  // file's cross-window claim).
+  await routeOpenedFile(
+    {
+      name: payload.filename,
+      bytes: payload.bytes,
+      handle: payload.handle ?? null,
+      ...(payload.emptyOnDisk === true ? { emptyOnDisk: true } : {}),
+    },
+    { direct: true },
+  );
   return true;
 }
 
