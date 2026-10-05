@@ -7003,6 +7003,7 @@ async function routeOpenedFile(opened: OpenedFile): Promise<void> {
     }
     console.error('Failed to load doc:', err);
     void alertDialog(`Failed to load: ${err instanceof Error ? err.message : err}`);
+    return; // nothing opened, nothing to warm
   }
 
   // Pay the co-editing seed cost now, while the user is reading, instead
