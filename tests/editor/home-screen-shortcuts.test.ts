@@ -23,7 +23,7 @@ function ruleBody(selector: string): string {
 function makeCallbacks(): HomeScreenCallbacks & {
   newDoc: ReturnType<typeof vi.fn>;
   openFilePath: ReturnType<typeof vi.fn>;
-  listSearchFiles?: ReturnType<typeof vi.fn>;
+  searchFiles?: ReturnType<typeof vi.fn>;
 } {
   return {
     newDoc: vi.fn(),
@@ -120,7 +120,7 @@ describe('home-screen number shortcuts', () => {
   });
 
   it('searches configured docx/cmir files and opens the selected result', async () => {
-    cb.listSearchFiles = vi.fn().mockResolvedValue([
+    const listing = [
       {
         path: 'C:\\Cases\\Aff\\Healthcare costs.docx',
         relPath: 'Aff\\Healthcare costs.docx',
@@ -131,7 +131,11 @@ describe('home-screen number shortcuts', () => {
         relPath: 'Neg\\States CP.cmir',
         mtimeMs: 10,
       },
-    ]);
+    ];
+    // The host ranks per query (the file-index service in Electron).
+    cb.searchFiles = vi.fn(async (query: string) =>
+      listing.filter((f) => f.relPath.toLowerCase().includes(query.toLowerCase())),
+    );
     homeScreen.hide();
     document.body.innerHTML = '';
     homeScreen.mount(document.body, cb);
@@ -141,7 +145,10 @@ describe('home-screen number shortcuts', () => {
     changeInput(input, 'health');
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    const result = document.querySelector<HTMLButtonElement>('.pmd-home-search-result')!;
+    expect(cb.searchFiles).toHaveBeenLastCalledWith('health');
+    const results = document.querySelectorAll<HTMLButtonElement>('.pmd-home-search-result');
+    expect(results).toHaveLength(1);
+    const result = results[0]!;
     expect(result.textContent).toContain('Healthcare costs');
     expect(result.textContent).toContain('DOCX');
     result.click();
@@ -149,6 +156,49 @@ describe('home-screen number shortcuts', () => {
       'C:\\Cases\\Aff\\Healthcare costs.docx',
       'Healthcare costs.docx',
     );
+
+    changeInput(input, 'nothing like this');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelectorAll('.pmd-home-search-result')).toHaveLength(0);
+    expect(document.querySelector('.pmd-home-search-status')?.textContent).toBe('No matches.');
+  });
+
+  it('drops a reply that arrives after a newer query', async () => {
+    let releaseFirst: (rows: unknown[]) => void = () => {};
+    cb.searchFiles = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise((resolve) => (releaseFirst = resolve)))
+      .mockResolvedValueOnce([{ path: 'C:\\b\\New.cmir', relPath: 'New.cmir', mtimeMs: 2 }]);
+    homeScreen.hide();
+    document.body.innerHTML = '';
+    homeScreen.mount(document.body, cb);
+    homeScreen.show();
+
+    const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
+    changeInput(input, 'o');
+    changeInput(input, 'ne');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    releaseFirst([{ path: 'C:\\a\\Old.cmir', relPath: 'Old.cmir', mtimeMs: 1 }]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const names = [...document.querySelectorAll('.pmd-home-search-name')].map((el) => el.textContent);
+    expect(names).toEqual(['New']);
+  });
+
+  it('says how to set up search when no search folders are configured', async () => {
+    cb.searchFiles = vi.fn().mockResolvedValue(null);
+    homeScreen.hide();
+    document.body.innerHTML = '';
+    homeScreen.mount(document.body, cb);
+    homeScreen.show();
+
+    changeInput(document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!, 'aff');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelector('.pmd-home-search-status')?.textContent).toContain('Settings');
+  });
+
+  it('hides the search box on a host that cannot search files', () => {
+    // makeCallbacks supplies no searchFiles (the web edition).
+    expect(document.querySelector<HTMLElement>('.pmd-home-search-section')!.hidden).toBe(true);
   });
 
   it('does NOT fire while a modal overlay is open', () => {

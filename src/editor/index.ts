@@ -395,6 +395,7 @@ import { wireWebEditionHeaderButtons } from './web-download.js';
 import { computeSelectionChrome, type SelectionChrome } from './selection-chrome.js';
 import { formatSpeechFilename } from './speech-filename.js';
 import { startEvidenceWarmup } from './evidence-warmup.js';
+import { getFileIndexClient } from './file-search-client.js';
 import { isBackdropClick } from './backdrop-click.js';
 
 // Install the last-resort error hooks before ANY app wiring — an exception
@@ -7286,6 +7287,37 @@ const homeCallbacks: HomeScreenCallbacks = {
     ? {
         reopenWorkspace: (snapshot: WorkspaceSnapshot): void => {
           void restoreWorkspace(snapshot);
+        },
+        // Home "Search everything": open a hit by path. Multi-pane hides
+        // Home first so the slot picker is visible (like `open`); a
+        // single-pane in-place mount hides Home itself, and a spawned
+        // window leaves this one as it was.
+        openFilePath: (path: string, name: string): void => {
+          if (multiDocActive) homeScreen.hide();
+          void openFileByPath(path, name);
+        },
+        // Ranked by the file-index service (the palette's own ranking,
+        // folder priority and exclusions), so the corpus never ships here.
+        searchFiles: async (query: string) => {
+          const roots = settings.get('fileSearchRoots');
+          if (!roots.length) return null;
+          const client = await getFileIndexClient();
+          if (!client) return [];
+          const res = await client.query({
+            query,
+            roots,
+            exclusions: settings.get('fileSearchExclusions'),
+            formats: settings.get('fileSearchFormats'),
+            tiebreak: settings.get('fileSearchTiebreak'),
+            folderPriority: {
+              highest: settings.get('fileSearchHighestFolders'),
+              preferred: settings.get('fileSearchPreferredFolders'),
+            },
+            pins: [],
+            partitionPins: false,
+            limit: 12,
+          });
+          return res.rows;
         },
       }
     : {}),
