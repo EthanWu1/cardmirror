@@ -7532,9 +7532,11 @@ async function pickAndLoadInPlace(): Promise<boolean> {
 async function openFileByPath(path: string, name: string): Promise<void> {
   const electron = getElectronHost();
   if (!electron) return;
-  let file: Awaited<ReturnType<typeof electron.readFileAtPath>>;
+  // Openable, not document-only: a .cmflow (drop, OS open into the
+  // workspace) routes to the Flow workspace via routeOpenedFile.
+  let file: Awaited<ReturnType<typeof electron.readOpenableFileAtPath>>;
   try {
-    file = await electron.readFileAtPath(path);
+    file = await electron.readOpenableFileAtPath(path);
   } catch {
     file = null;
   }
@@ -7705,7 +7707,7 @@ function installExternalOpenListener(): void {
 function installDragToOpen(): void {
   const electron = getElectronHost();
   if (!electron) return;
-  const SUPPORTED = /\.(cmir|cmir-journal|docx)$/i;
+  const SUPPORTED = /\.(cmir|cmflow|cmir-journal|docx)$/i;
   // Permit the drop (and suppress Electron's default navigate-to-the-file) only
   // while an OS file is being dragged — internal card drags carry no 'Files'
   // type, so drag-and-drop card moves are left completely untouched.
@@ -7934,12 +7936,22 @@ async function restoreWorkspace(snapshot: WorkspaceSnapshot): Promise<number> {
 async function openRecentInPlace(recent: RecentFile): Promise<void> {
   const electron = getElectronHost();
   if (!electron || recent.handle == null) return;
-  let file = await electron.readFileAtPath(recent.handle);
-  if (!file) {
+  const read = await electron.readOpenableFileAtPath(recent.handle);
+  if (!read) {
     showToast(`Couldn't open "${recent.filename}" — file moved or deleted.`);
     removeRecent(recent.handle);
     return;
   }
+  // Home ▸ Flows: a Flow opens in the Flow workspace — in-window mount,
+  // a new window, or the workspace's Flow route picker, with the
+  // duplicate-open guards (routeOpenedFlowFile) — never the doc importer.
+  if (read.format === 'cmflow' || isFlowFilename(read.name)) {
+    const flow = { name: read.name, bytes: read.bytes, handle: read.handle };
+    if (multiDocActive) homeScreen.hide();
+    if (await routeOpenedFlowFile(flow)) homeScreen.hide();
+    return;
+  }
+  let file = { ...read, format: read.format };
   // Genuinely-empty file (stat size 0): open blank instead of erroring —
   // same substitution resolveOpenedFile does for the Open-dialog path;
   // this path bypasses it, so substitute once here for all three exits.
