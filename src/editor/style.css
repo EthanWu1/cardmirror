@@ -2222,28 +2222,48 @@ body:not(.pmd-multi-doc) #app {
   color: var(--pmd-c-ribbon-text-secondary);
 }
 
-/* Update chip (install-on-confirm): accent-outlined, clickable. Hidden
-   ([hidden]) until the desktop main process reports an update. */
+/* Update chip (install-on-confirm): a solid accent button, clickable —
+   accent text/outline was unreadable on the gray status bar and on the
+   home screen's dark sidebar. Hidden ([hidden]) until the desktop main
+   process reports an update. */
 #update-chip,
 .pmd-home-update {
   cursor: pointer;
   font-family: inherit;
   font-size: inherit;
-  color: var(--pmd-c-accent);
-  background: transparent;
+  color: var(--pmd-c-text-on-accent);
+  background: var(--pmd-c-accent);
   border: 1px solid var(--pmd-c-accent);
-  border-radius: 999px;
+  border-radius: 3px;
   padding: 0 0.6rem;
   line-height: 1.4;
 }
 #update-chip:hover,
 .pmd-home-update:hover {
-  color: #fff;
-  background: var(--pmd-c-accent);
+  color: var(--pmd-c-text-on-accent);
+  background: var(--pmd-c-accent-hover);
+  border-color: var(--pmd-c-accent-hover);
 }
 #update-chip[hidden],
 .pmd-home-update[hidden] {
   display: none;
+}
+
+/* Notice chip: a <button> with no look of its own drew as a browser-
+   default (ButtonFace, outset border) box on the gray bar. Flat like the
+   other status-bar buttons; the severity tiers further down tint it. */
+#notice-chip {
+  font: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 0 0.4rem;
+  line-height: 1.4;
+  cursor: pointer;
+  color: var(--pmd-c-ribbon-text);
+}
+#notice-chip:hover {
+  background: var(--pmd-c-ribbon-hover);
 }
 
 .status-segment {
@@ -4262,11 +4282,12 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-text-muted);
   font-size: 0.95rem;
 }
-/* Home screen's copy of the update chip (styled with #update-chip). */
+/* Home screen's copy of the update chip (styled with #update-chip), at
+   the foot of the sidebar's actions (the sidebar's gap spaces it). */
 .pmd-home-update {
-  margin-top: 0.75rem;
   font-size: 0.85rem;
   padding: 0.2rem 0.75rem;
+  border-radius: 4px;
 }
 .pmd-home-actions {
   display: flex;
@@ -16362,19 +16383,27 @@ body.pmd-multi-doc #collab-chip {
   --pmd-c-notice-warning: #eab308;
 }
 
+/* The chip sits on the gray status bar, where red/yellow text alone is
+   too faint: the alarm tiers get a tinted fill with a colored edge. */
 #notice-chip[data-severity='error'] {
+  background: var(--pmd-c-error-bg);
+  border-color: var(--pmd-c-error);
   color: var(--pmd-c-error);
   font-weight: 600;
 }
 
+/* The notice yellow as the edge and tint; yellow text itself is
+   unreadable on the bar, so the label keeps the page text color. */
 #notice-chip[data-severity='warning'] {
-  color: var(--pmd-c-notice-warning);
+  background: color-mix(in srgb, var(--pmd-c-notice-warning) 22%, var(--pmd-c-bg));
+  border-color: var(--pmd-c-notice-warning);
+  color: var(--pmd-c-text);
   font-weight: 600;
 }
 
 /* Info tier: low-key status updates — no alarm color, no bold. */
 #notice-chip[data-severity='info'] {
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-ribbon-text-secondary);
 }
 
 .pmd-notice-panel {
