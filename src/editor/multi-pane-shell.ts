@@ -174,6 +174,7 @@ import { coordinatorBlocks, flashLockedLeases } from './ai/edit-coordinator.js';
 import {
   tagCollabTransaction,
   collabCopresenceFor,
+  collabYieldDiskWriter,
   collabCloseKeepResumable,
   onCollabCopresenceChange,
 } from './collab/collab-hooks.js';
@@ -409,8 +410,10 @@ async function runAutosaveForRecord(record: DocRecord): Promise<void> {
     maybeSnapshotVersion(record.docId, bytes, 'auto');
     // A shared doc in a live session overwrites whatever a partner's earlier
     // turn as disk writer left there: the room already holds that content,
-    // so a "changed on disk" here is never a conflict to keep both of.
-    const liveShared = record.sharedDoc != null && collabCopresenceFor(record.uid) != null;
+    // so a "changed on disk" here is never a conflict to keep both of. Cut
+    // off from the room the write is not forced (see the catch below).
+    const cp = collabCopresenceFor(record.uid);
+    const liveShared = record.sharedDoc != null && cp != null && (cp.connected || cp.polling === true);
     try {
       await awaitWithSaveWatchdog(
         host.saveExisting(record.handle, bytes, liveShared ? { force: true } : undefined),
@@ -424,6 +427,14 @@ async function runAutosaveForRecord(record: DocRecord): Promise<void> {
       // editing the copy, the chip saying so. Never a pause or a dialog.
       const electron = getElectronHost();
       if (!isFileChangedOnDiskError(err) || !electron || typeof record.handle !== 'string') throw err;
+      // A shared doc never forks: cut off from its room, the change is a
+      // co-editor's CardMirror writing the file now — stop writing, the
+      // session carries these edits; not yet connected, the connect replays
+      // them onto the room. Stays dirty either way.
+      if (sharedDocAutosaveForced(record)) {
+        if (cp) collabYieldDiskWriter(record.uid);
+        return;
+      }
       const original = record.handle;
       const copy = await electron.saveConflictedCopy(original, bytes, conflictedCopyUserName());
       noteKeptCopy(copy.handle, original);

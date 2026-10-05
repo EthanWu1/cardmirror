@@ -240,6 +240,7 @@ import {
   setCollabInviteJoiner,
   setCollabInviter,
   collabCopresenceFor,
+  collabYieldDiskWriter,
   collabCloseKeepResumable,
   collabEndOrLeaveSession,
   collabCaptureSessionHandoff,
@@ -9141,8 +9142,9 @@ async function runSaveFlowInner(): Promise<boolean> {
   }
   // A shared .cmir another co-editor's CardMirror writes: the edits are in
   // the live session, which that peer saves to the file — writing it here
-  // too would race the same synced file into a conflicted copy.
-  if (!activeSharedDocDiskWriter()) {
+  // too would race the same synced file into a conflicted copy. (Not a
+  // partner in sight — cut off, say — saves normally below.)
+  if (coEditorWritesActiveSharedDoc()) {
     captureActiveDocCleanToken()();
     flashSaveSuccess();
     showToast('Saved — a co-editor’s CardMirror writes the shared file');
@@ -9234,6 +9236,13 @@ async function runSaveFlowInner(): Promise<boolean> {
       // becomes a conflicted copy beside the original and this window
       // switches to the copy. No dialog; the chip + badge say so.
       if (!isFileChangedOnDiskError(err) || typeof file.handle !== 'string') throw err;
+      // …except a shared doc in its session, cut off from the room right
+      // now: a co-editor's CardMirror wrote the file meanwhile. These edits
+      // reach it through the session on reconnect — no fork needed.
+      if (activeSharedDoc() && collabCopresenceFor(activeUid) && sharedDocWriteRaced()) {
+        showToast('A co-editor updated the shared file — your edits reach it when you reconnect');
+        return true;
+      }
       if (!(await keepBothForActiveFile({ handle: file.handle, filename: file.filename, format: file.format }, bytes))) {
         return false;
       }
@@ -9522,11 +9531,33 @@ function activeSharedDocDiskWriter(): boolean {
 
 /** A write of a shared `.cmir` that is live in its session overwrites what a
  *  partner's earlier turn as disk writer left there — the room already holds
- *  that content, so "changed on disk" is not a conflict to keep both of. */
+ *  that content, so "changed on disk" is not a conflict to keep both of. Cut
+ *  off from the room the write is NOT forced: a changed file then means a
+ *  partner who still reaches the room writes it now (see collabYieldDiskWriter). */
 function liveSharedDocWrite(): boolean {
-  return (
-    sharedDocAutosaveForced() && collabCopresenceFor(activeDocIdentity().sessionUid) != null
-  );
+  if (!sharedDocAutosaveForced()) return false;
+  const cp = collabCopresenceFor(activeDocIdentity().sessionUid);
+  return cp != null && (cp.connected || cp.polling === true);
+}
+
+/** The active shared `.cmir` is written by a co-editor's CardMirror right now:
+ *  this window isn't the writer, and that partner is in the room with it. */
+function coEditorWritesActiveSharedDoc(): boolean {
+  if (activeSharedDocDiskWriter()) return false;
+  const cp = collabCopresenceFor(activeDocIdentity().sessionUid);
+  return cp != null && (cp.connected || cp.polling === true) && cp.peers.some((p) => !p.self);
+}
+
+/** A save of the active shared `.cmir` found the file changed on disk. Never a
+ *  conflicted copy: cut off from its room, the change is a co-editor's
+ *  CardMirror writing it now — stop writing until back in contact, the session
+ *  carries these edits; not yet connected, the connect replays them onto the
+ *  room. The doc stays dirty either way. False for an ordinary doc. */
+function sharedDocWriteRaced(): boolean {
+  if (!sharedDocAutosaveForced()) return false;
+  const uid = activeDocIdentity().sessionUid;
+  if (collabCopresenceFor(uid)) collabYieldDiskWriter(uid);
+  return true;
 }
 
 async function runAutosaveAttempt(): Promise<void> {
@@ -9577,6 +9608,7 @@ async function runAutosaveAttempt(): Promise<void> {
       // write is non-destructive now, and a paused autosave would leave
       // edits unsaved for as long as the user failed to notice.
       if (!isFileChangedOnDiskError(err) || typeof file.handle !== 'string') throw err;
+      if (sharedDocWriteRaced()) return;
       if (!(await keepBothForActiveFile({ handle: file.handle, filename: file.filename, format: 'cmir' }, bytes))) {
         throw err;
       }

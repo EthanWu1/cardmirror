@@ -190,7 +190,8 @@ export interface CollabCopresence {
   polling?: boolean;
   /** Whether THIS window is the one peer that writes a shared `.cmir` to disk
    *  while it is co-edited — two machines writing the same synced file would
-   *  race it into a conflicted copy. Absent counts as a writer. */
+   *  race it into a conflicted copy. Cut off from the room, only a peer that
+   *  was writing alone keeps writing. Absent counts as a writer. */
   diskWriter?: boolean;
   queued: number;
   peers: { name: string; color: string; self: boolean }[];
@@ -208,6 +209,20 @@ export function setCollabCopresenceProvider(
  *  isn't loaded). */
 export function collabCopresenceFor(uid: string | null | undefined): CollabCopresence | null {
   return uid != null && copresenceProvider ? copresenceProvider(uid) : null;
+}
+
+/** A save of `uid`'s shared `.cmir`, made while cut off from its room, found
+ *  the file rewritten since this window last wrote or read it: another
+ *  co-editor's CardMirror writes it now. Drops this window's writer role until
+ *  it is back in contact (`diskWriter` turns false). Provided by collab-ui. */
+let diskWriterYield: ((uid: string) => void) | null = null;
+
+export function setCollabDiskWriterYield(fn: ((uid: string) => void) | null): void {
+  diskWriterYield = fn;
+}
+
+export function collabYieldDiskWriter(uid: string): void {
+  diskWriterYield?.(uid);
 }
 
 const copresenceListeners = new Set<() => void>();

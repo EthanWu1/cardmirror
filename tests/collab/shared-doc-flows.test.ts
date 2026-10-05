@@ -19,7 +19,9 @@ import {
   tagCollabTransaction,
   collabCopresenceFor,
   collabCloseKeepResumable,
+  collabYieldDiskWriter,
 } from '../../src/editor/collab/collab-hooks.js';
+import { installCursorPresence } from '../../src/editor/collab/collab-cursors.js';
 import { settings } from '../../src/editor/settings.js';
 import { CollabSession } from '../../src/editor/collab/collab-session.js';
 import * as collabUi from '../../src/editor/collab/collab-ui.js';
@@ -110,6 +112,19 @@ async function until(cond: () => boolean, ms = 8_000): Promise<boolean> {
     await sleep(25);
   }
   return cond();
+}
+
+/** The session's live stream has said hello (no later status will flip it). */
+function streamUp(session: CollabSession): boolean {
+  return (session as unknown as { connected: boolean }).connected;
+}
+
+/** Drive a session's status the way its stream / REST layer reports it. */
+function emitStatus(
+  session: CollabSession,
+  s: { connected: boolean; queuedUpdates: number; relayReachable: boolean },
+): void {
+  (session as unknown as { callbacks: { onStatus(st: typeof s): void } }).callbacks.onStatus(s);
 }
 
 function blockTexts(d: PMNode): string[] {
@@ -224,6 +239,46 @@ describe('shared .cmir co-editing flows', () => {
     cleanups.push(() => joiner.stop());
     await settle();
     expect(docText(jv.state.doc)).toContain('first opener hosts');
+  }, 30_000);
+
+  it('a lone writer keeps writing the shared file while cut off, until a save finds it rewritten', async () => {
+    const host = vi.spyOn(CollabSession, 'hostPersistent');
+    const me = openDoc('shared-cutoff-solo', docOf(para('solo writer')));
+    expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+    const { session } = await host.mock.results[0]!.value;
+    expect(await until(() => streamUp(session))).toBe(true);
+    expect(collabCopresenceFor('shared-cutoff-solo')).toMatchObject({ diskWriter: true });
+
+    // Wifi drops: no stream, no REST. Nobody else was here, so this window
+    // keeps the file current (unforced — see liveSharedDocWrite).
+    emitStatus(session, { connected: false, queuedUpdates: 0, relayReachable: false });
+    expect(collabCopresenceFor('shared-cutoff-solo')).toMatchObject({ connected: false, diskWriter: true });
+
+    // Its save found the file changed: someone who reaches the room writes it now.
+    collabYieldDiskWriter('shared-cutoff-solo');
+    expect(collabCopresenceFor('shared-cutoff-solo')!.diskWriter).toBe(false);
+
+    // Back in contact, the election decides again.
+    emitStatus(session, { connected: true, queuedUpdates: 0, relayReachable: true });
+    expect(collabCopresenceFor('shared-cutoff-solo')!.diskWriter).toBe(true);
+  }, 30_000);
+
+  it('cut off with a partner in the room, this window stops writing the shared file', async () => {
+    const other = await hostElsewhere(docOf(para('two writers would race')));
+    const otherCursors = installCursorPresence(other.session, () => other.view);
+    cleanups.push(() => otherCursors.dispose());
+    const join = vi.spyOn(CollabSession, 'join');
+    const me = openDoc('shared-cutoff-pair', docOf(para('two writers would race')));
+    expect(await collabUi.connectSharedDocFlow(me.deps, other.sharedDoc)).toBe(true);
+    const session = await join.mock.results[0]!.value;
+    expect(await until(() => streamUp(session))).toBe(true);
+    otherCursors.rebroadcast();
+    expect(
+      await until(() => (collabCopresenceFor('shared-cutoff-pair')?.peers.length ?? 0) === 2),
+    ).toBe(true);
+
+    emitStatus(session, { connected: false, queuedUpdates: 0, relayReachable: false });
+    expect(collabCopresenceFor('shared-cutoff-pair')).toMatchObject({ connected: false, diskWriter: false });
   }, 30_000);
 
   it('a stream-less peer that still reaches the relay reads as syncing, not offline', async () => {

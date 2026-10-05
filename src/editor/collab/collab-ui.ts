@@ -43,6 +43,7 @@ import {
   unregisterCollabPluginSource,
   setCollabTransactionTagger,
   setCollabCopresenceProvider,
+  setCollabDiskWriterYield,
   notifyCollabCopresenceChange,
   setCollabCloseActions,
   setCollabHandoffProvider,
@@ -164,6 +165,9 @@ interface ActiveSession {
   offlineTimer: ReturnType<typeof setTimeout> | null;
   /** Presence has gone out since the relay first answered (see onStatus). */
   announced: boolean;
+  /** The shared-file writer role to keep while cut off from the room (see
+   *  diskWriterFor): set at every contact, cleared by collabYieldDiskWriter. */
+  writerWhenCutOff: boolean;
   /** Container-safe undo ledger (undo-guard.ts); disposed at teardown. */
   undoGuardDispose: () => void;
 }
@@ -214,6 +218,22 @@ function sessionFor(uid: string | null | undefined): ActiveSession | null {
   return uid != null ? sessions.get(uid) ?? null : null;
 }
 
+/** Whether `sess`'s window writes its shared `.cmir` to disk. One peer does
+ *  while the doc is co-edited: the lowest peer among those present (the same
+ *  election the repair pass uses). Cut off from the room, a peer keeps the
+ *  role it held at its last contact only if it was alone then — a partner who
+ *  can still reach the room takes over once this peer drops out of its
+ *  presence, while a lone writer keeps its file current through a wifi drop
+ *  or a sleep. Every reachable call refreshes that memory. */
+function diskWriterFor(sess: ActiveSession): boolean {
+  const st = sess.lastStatus;
+  if (st && !st.connected && !st.relayReachable) return sess.writerWhenCutOff;
+  const others = sess.cursors.visiblePeers();
+  const writer = lowestPeerIsLeader(sess.session.loroDoc.peerIdStr, others);
+  sess.writerWhenCutOff = writer && others.length === 0;
+  return writer;
+}
+
 // Feed the multi-pane shell's per-slot footers: each slot paints the copresence
 // of ITS visible doc's session (or nothing when that doc isn't in a session).
 setCollabCopresenceProvider((uid) => {
@@ -227,16 +247,17 @@ setCollabCopresenceProvider((uid) => {
     // the flows also stamp lastStatus so an offline join/resume reads correctly.
     connected,
     polling,
-    // One peer writes a shared .cmir while it is co-edited: the lowest peer
-    // among those present (the same election the repair pass uses), and only
-    // while it can reach the room — what a cut-off peer types lives in its
-    // session record until it syncs, and the writer saves it from there.
-    diskWriter:
-      (connected || polling) &&
-      lowestPeerIsLeader(sess.session.loroDoc.peerIdStr, sess.cursors.visiblePeers()),
+    diskWriter: diskWriterFor(sess),
     queued: sess.lastStatus?.queuedUpdates ?? 0,
     peers: sess.cursors.presence().map((p) => ({ name: p.name, color: p.color, self: p.self })),
   };
+});
+
+// A cut-off writer's save found the shared file rewritten meanwhile: a partner
+// who can reach the room writes it now — stop writing until back in contact.
+setCollabDiskWriterYield((uid) => {
+  const sess = sessionFor(uid);
+  if (sess) sess.writerWhenCutOff = false;
 });
 
 // Close-time actions for a co-edited doc, called by the always-loaded close
@@ -624,6 +645,10 @@ function installSeams(
   if (presenceTimer === null)
     presenceTimer = setInterval(() => {
       refreshPresenceDots();
+      // Keep each session's last-contact writer memory current — nothing
+      // else may ask between now and a sudden disconnect (single-doc has
+      // no footers polling copresence).
+      for (const s of sessions.values()) diskWriterFor(s);
       notifyCollabCopresenceChange();
     }, 3000);
   // Comment-id allocation is per-doc now (the host's resolver tests each doc's
@@ -655,6 +680,7 @@ function installSeams(
     offlineSince: null,
     offlineTimer: null,
     announced: false,
+    writerWhenCutOff: false,
     undoGuardDispose: () => undoGuard.dispose(),
   };
   sessions.set(ownerUid, sess);
@@ -840,6 +866,9 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
       const cutOff = (st: SessionStatus | null | undefined): boolean =>
         !!st && !st.connected && !st.relayReachable;
       if (cutOff(s) && !cutOff(sess.lastStatus)) {
+        // Last contact: the writer role it ends with (lastStatus is still
+        // the reachable one here).
+        diskWriterFor(sess);
         sess.offlineSince = Date.now();
         if (sess.offlineTimer === null) {
           sess.offlineTimer = setTimeout(() => {
