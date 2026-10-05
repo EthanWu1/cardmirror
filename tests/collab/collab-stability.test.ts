@@ -391,3 +391,45 @@ describe('presence over REST when the stream is down', () => {
     }
   }, 60_000);
 });
+
+describe('degraded REST poll backs off while REST fails too', () => {
+  it('a stream-less session against a failing relay slows down instead of polling at a fixed cadence', async () => {
+    // Stream down AND every request failing (offline, a relay shedding
+    // 503s, a dead credential): the degraded poll used to fire catch-up +
+    // presence (+ a drain) at its fixed cadence for as long as it lasted.
+    const counts = { updates: 0, presence: 0 };
+    const counting = new RoomsClient({
+      baseUrl: () => mock.url,
+      token: () => mock.token,
+      fetchImpl: (input, init) => {
+        const url = String(input);
+        const method = init?.method ?? 'GET';
+        if (method === 'GET' && /\/updates\?/.test(url)) counts.updates++;
+        if (method === 'GET' && /\/presence$/.test(url)) counts.presence++;
+        return fetch(input, init);
+      },
+    });
+    const { session } = await CollabSession.host({
+      pmDoc: simpleDoc('backoff doc'),
+      client: counting,
+      ...FAST,
+      catchUpMs: 100, // degraded base: the scheduler ticks every 250ms
+      callbacks: { onPresence: () => {} },
+    });
+    mkView(session.plugins());
+    await settle();
+    mock.pause(); // the stream never connects; every REST call 503s
+    session.start();
+    try {
+      await sleep(3_000);
+      // A fixed cadence is a catch-up every 250ms tick (~12 here); the
+      // backoff (250, 250, 400, 800, 1600ms…) allows about five.
+      expect(counts.updates, 'catch-ups back off').toBeLessThanOrEqual(7);
+      expect(counts.presence, 'presence polling pauses while REST fails').toBeLessThanOrEqual(1);
+      expect(session.debugState().streamConnected).toBe(false);
+    } finally {
+      mock.resume();
+      await session.stop();
+    }
+  }, 20_000);
+});

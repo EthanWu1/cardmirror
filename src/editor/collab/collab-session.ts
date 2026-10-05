@@ -289,6 +289,10 @@ export class CollabSession {
    *  gates on the ATTEMPT: gating on success would retry at tick rate for as
    *  long as the relay keeps erroring. */
   private lastCatchUpTickAt = 0;
+  /** Consecutive failed catch-ups. Backs off the degraded REST poll (and
+   *  its presence poll) while REST fails too, and thins the failure log;
+   *  reset by any success and by a stream hello. */
+  private catchUpFailures = 0;
   private auditTimer: ReturnType<typeof setInterval> | null = null;
   private auditKickoff: ReturnType<typeof setTimeout> | null = null;
   private sendRetryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -724,6 +728,7 @@ export class CollabSession {
         onHello: () => {
           this.connected = true;
           this.authDead = false;
+          this.catchUpFailures = 0;
           // Close the blind window; the hello catch-up (below) consumes
           // its duration for the backlog-notice decision.
           if (this.blindSince !== null) {
@@ -789,13 +794,21 @@ export class CollabSession {
         }
         return;
       }
-      if (since < Math.min(this.catchUpMs, DEGRADED_POLL_MS)) return;
+      // REST failing as well (offline, relay down or shedding 503s, a dead
+      // credential): back off 8s, 16s, 32s, 60s instead of three requests
+      // every 4s all night. While REST works — the stream-slots-exhausted
+      // case this poll exists for — failures stay 0 and the cadence is 4s.
+      const degradedBase = Math.min(this.catchUpMs, DEGRADED_POLL_MS);
+      const degradedMs = Math.min(60_000, degradedBase * 2 ** Math.min(this.catchUpFailures, 4));
+      if (since < degradedMs) return;
       this.lastCatchUpTickAt = Date.now();
       void this.catchUp();
-      void this.drainQueue();
+      // A pending send retry drains the queue itself, on the send path's
+      // own backoff (including the 30s cooldown after a 401/403).
+      if (this.sendRetryTimer === null) void this.drainQueue();
       // Presence is push-only over the stream, so without this a stream-less
       // peer syncs edits but never sees anyone's avatar.
-      void this.pollPresence();
+      if (this.catchUpFailures === 0) void this.pollPresence();
     }, tick);
     // Every audit runs BEHIND a catch-up so its probe starts from a
     // current cursor: with its own unaligned timer the "~100B probe"
@@ -1610,6 +1623,7 @@ export class CollabSession {
       // synced while push delivery is still down.
       this.connected = this.stream ? this.stream.connected : true;
       this.lastCatchUpAt = Date.now();
+      this.catchUpFailures = 0;
       this.emitStatus();
     } catch (err) {
       if (err instanceof RoomsError && (err.status === 410 || err.status === 404)) {
@@ -1619,7 +1633,11 @@ export class CollabSession {
           this.connected = false;
           this.awaitingEcho = null;
           this.emitStatus();
-          this.stream?.restart();
+          // Reconnect at once the first time only; after that the stream's
+          // own retry backoff paces it (a restart per degraded tick reset
+          // that backoff and reconnected every 4s while the room was missing).
+          if (this.catchUpFailures === 0) this.stream?.restart();
+          this.catchUpFailures++;
           return;
         }
         this.handleEnded();
@@ -1633,11 +1651,20 @@ export class CollabSession {
         if (rethrow) throw err;
         return;
       }
+      const firstFailure = this.catchUpFailures === 0;
       if (err instanceof RoomsError && (err.status === 401 || err.status === 403)) {
         this.notifyAuthRejected();
+        // Retrying a refused credential at the 4s cadence is the churn
+        // upstream fixed: go straight to the slowest degraded poll.
+        this.catchUpFailures = Math.max(this.catchUpFailures + 1, 4);
+      } else {
+        this.catchUpFailures++;
       }
       this.lastCatchUpError = (err as Error)?.message ?? String(err);
-      console.warn('[collab] catch-up failed:', this.lastCatchUpError);
+      // First failure, then every 5th: evidence without flooding.
+      if (firstFailure || this.catchUpFailures % 5 === 0) {
+        console.warn(`[collab] catch-up failed (${this.catchUpFailures} in a row):`, this.lastCatchUpError);
+      }
       this.connected = false;
       this.emitStatus();
       if (rethrow) throw err;
