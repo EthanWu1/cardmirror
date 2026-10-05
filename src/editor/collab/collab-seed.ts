@@ -26,10 +26,15 @@ import { loadSeedCache, saveSeedCache } from './collab-store.js';
 import { appVersion } from '../install-info.js';
 import { compareAppVersions, MOVABLE_ROOMS_MIN_VERSION } from '../relay-protocol.js';
 
-/** Children format for NEW rooms — the same rule collab-session applies to
- *  the renderer's binding global, decided here so the worker (which never
- *  loads collab-session) and the open-time warm agree with it. */
-const SEED_MOVABLE = compareAppVersions(appVersion, MOVABLE_ROOMS_MIN_VERSION) >= 0;
+/** Children format for NEW rooms: whatever the renderer's binding global
+ *  says once collab-session has set it, else the same version rule it uses.
+ *  Decided HERE, on the main thread, and handed to the seed explicitly — the
+ *  worker never loads collab-session, and the open-time warm may run before
+ *  it has. */
+function seedMovable(): boolean {
+  const flag = globalThis.__CM_MOVABLE_LIST__;
+  return typeof flag === 'boolean' ? flag : compareAppVersions(appVersion, MOVABLE_ROOMS_MIN_VERSION) >= 0;
+}
 
 /** Documents below this are seeded inline. `nodeSize` tracks the container
  *  count that drives the super-linear cost far better than character count
@@ -77,23 +82,24 @@ async function seedCacheKey(json: string): Promise<string | null> {
  *  possible and worth it. Never throws for worker- or cache-side reasons. */
 export async function seedSnapshot(doc: PMNode): Promise<Uint8Array> {
   const docJSON = doc.toJSON();
+  const movable = seedMovable();
   // Size alone decides whether this document is worth caching and hashing;
   // worker availability is a SEPARATE question, decided below. Folding the
   // two together meant a runtime without workers — the main-thread fallback,
   // i.e. the slowest path there is — never got to use the cache at all.
   if (doc.nodeSize <= INLINE_SEED_MAX_NODE_SIZE) {
-    return seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
+    return seedSnapshotFromDocJSON(docJSON, movable);
   }
 
   const json = JSON.stringify(docJSON);
   const digest = await seedCacheKey(json);
   // The format is part of the key: snapshots cached before seeds honored it
   // are legacy LIST rooms and must never be reused for a movable one.
-  const key = digest ? `${digest}:${SEED_MOVABLE ? 'movable' : 'list'}` : null;
-  if (!key) return seedUncached(docJSON, json);
+  const key = digest ? `${digest}:${movable ? 'movable' : 'list'}` : null;
+  if (!key) return seedUncached(docJSON, json, movable);
   const pending = inflight.get(key);
   if (pending) return (await pending).snapshot.slice();
-  const job = cachedOrSeeded(key, doc.nodeSize, docJSON, json);
+  const job = cachedOrSeeded(key, doc.nodeSize, docJSON, json, movable);
   inflight.set(key, job);
   void job
     .then((r) => r.saved, () => {})
@@ -108,6 +114,7 @@ async function cachedOrSeeded(
   nodeSize: number,
   docJSON: unknown,
   json: string,
+  movable: boolean,
 ): Promise<{ snapshot: Uint8Array; saved: Promise<void> }> {
   try {
     const hit = await loadSeedCache(key);
@@ -119,7 +126,7 @@ async function cachedOrSeeded(
   } catch {
     /* cache read failed — seed normally */
   }
-  const snapshot = await seedUncached(docJSON, json);
+  const snapshot = await seedUncached(docJSON, json, movable);
   // Store a COPY: the worker transferred this buffer, and handing the same
   // instance to IndexedDB while the caller imports from it invites aliasing
   // surprises for a few MB of copy on a path that just spent seconds.
@@ -134,20 +141,20 @@ async function cachedOrSeeded(
   return { snapshot, saved };
 }
 
-async function seedUncached(docJSON: unknown, json: string): Promise<Uint8Array> {
-  if (!workerAvailable()) return seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
+async function seedUncached(docJSON: unknown, json: string, movable: boolean): Promise<Uint8Array> {
+  if (!workerAvailable()) return seedSnapshotFromDocJSON(docJSON, movable);
   try {
-    return await seedSnapshotInWorker(json);
+    return await seedSnapshotInWorker(json, movable);
   } catch (err) {
     console.warn('[collab] seed worker unavailable — seeding on the main thread', err);
-    return seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
+    return seedSnapshotFromDocJSON(docJSON, movable);
   }
 }
 
 /** `json` is the document JSON already serialized for the cache digest:
  *  posting the string costs a copy, while structured-cloning the object
  *  graph blocked the renderer for hundreds of ms on a big file. */
-function seedSnapshotInWorker(json: string): Promise<Uint8Array> {
+function seedSnapshotInWorker(json: string, movable: boolean): Promise<Uint8Array> {
   return new Promise<Uint8Array>((resolve, reject) => {
     const worker = createCollabSeedWorker();
     const jobId = ++jobCounter;
@@ -176,7 +183,7 @@ function seedSnapshotInWorker(json: string): Promise<Uint8Array> {
       finish(() => reject(new Error(event.message || 'seed worker failed')));
     });
 
-    const request: CollabSeedRequest = { type: 'collab-seed', jobId, docJSONText: json, movable: SEED_MOVABLE };
+    const request: CollabSeedRequest = { type: 'collab-seed', jobId, docJSONText: json, movable };
     worker.postMessage(request);
   });
 }
