@@ -714,6 +714,7 @@ export class CollabSession {
       callbacks: {
         onHello: () => {
           this.connected = true;
+          this.authDead = false;
           // Close the blind window; the hello catch-up (below) consumes
           // its duration for the backlog-notice decision.
           if (this.blindSince !== null) {
@@ -1760,17 +1761,27 @@ export class CollabSession {
 
   async sendPresence(blob: Uint8Array, opts: { keepalive?: boolean } = {}): Promise<void> {
     if (this.ended) return;
-    // Presence frames are DELIVERED over the stream, so while it isn't
-    // connected nobody can see ours (and we can't see theirs) — posting
-    // is pure waste, and on a dead credential it was the bulk of an
-    // all-night 401 churn (field observation 2026-08-28). The keepalive
-    // cadence resumes on the next post after the stream re-hellos.
-    if (!this.stream?.connected) return;
+    // Without OUR stream a post still reaches every other peer's stream
+    // (the relay fans it out) and the relay's recent-presence tail that
+    // stream-less peers poll, so a peer syncing over the degraded REST poll
+    // must keep announcing itself — upstream's blanket "skip while
+    // disconnected" made it vanish from its partners mid-edit. Skip only
+    // when posting really is wasted: a relay-confirmed dead credential (the
+    // all-night 401 churn, field observation 2026-08-28) or a REST path
+    // that is failing too.
+    if (!this.stream?.connected && (this.authDead || !this.restRecentlyOk())) return;
     try {
       await this.client.postPresence(this.roomId, await encryptBlob(this.key, blob), this.streamSid, opts);
     } catch {
       /* presence is fire-and-forget */
     }
+  }
+
+  /** Whether a relay request succeeded lately. The degraded poll hits REST
+   *  every few seconds while it works (and the healthy poll does while the
+   *  stream is up), so a stale stamp means REST is failing too. */
+  private restRecentlyOk(): boolean {
+    return Date.now() - this.client.stats.lastOkAt <= 3 * DEGRADED_POLL_MS;
   }
 
   // --- compaction ---
@@ -1884,6 +1895,9 @@ export class CollabSession {
   }
 
   private authNotified = false;
+  /** The stream saw the relay refuse our credential (onAuthDead); cleared by
+   *  the next hello. Gates presence posts while the stream is down. */
+  private authDead = false;
 
   private notifyAuthRejected(): void {
     if (this.authNotified) return;
@@ -1901,6 +1915,7 @@ export class CollabSession {
    *  once and let the stream retry at its ceiling, because an expired
    *  entitlement can quietly renew and heal the session. */
   private handleAuthDead(): void {
+    this.authDead = true;
     if (this.client.opts.guestAuth === true) {
       this.callbacks.onGuestAuthExpired?.();
       this.handleEnded();

@@ -171,7 +171,8 @@ export class RoomsClient {
   }
 
   /** Live transport counters for diagnostics (folded into
-   *  CollabSession.debugState). Nothing here is read by sync logic. */
+   *  CollabSession.debugState). Sync logic reads only `lastOkAt`: a
+   *  stream-less session posts presence while REST is still answering. */
   readonly stats: TransportStats = {
     requests: 0,
     failures: 0,

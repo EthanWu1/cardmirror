@@ -355,4 +355,39 @@ describe('presence over REST when the stream is down', () => {
     await joiner.stop();
     await host.stop();
   }, 60_000);
+
+  it("a stream-less peer's own presence still reaches its connected partner", async () => {
+    // Upstream's "skip presence while our stream is down" silenced a peer
+    // that was still syncing over the degraded REST poll: its partner's
+    // store expired it, and the partner's solo auto-end ended a live session.
+    const hostSeen: Uint8Array[] = [];
+    const { session: host, shareCode } = await CollabSession.host({
+      pmDoc: simpleDoc('presence from the stream-less side'),
+      client,
+      ...FAST,
+      callbacks: { onPresence: (blob) => hostSeen.push(blob) },
+    });
+    mkView(host.plugins());
+    await settle();
+    host.start();
+    await sleep(150);
+
+    mock.setMaxStreams(1);
+    const joiner = await CollabSession.join({ ...decodeShareCode(shareCode)!, client, ...FAST });
+    mkView(joiner.plugins());
+    await settle();
+    joiner.start();
+    await sleep(300);
+    try {
+      expect(joiner.debugState().streamConnected, 'joiner must be stream-less').toBe(false);
+      hostSeen.length = 0;
+      await joiner.sendPresence(new TextEncoder().encode('joiner-is-here'));
+      for (let i = 0; i < 40 && hostSeen.length === 0; i++) await sleep(50);
+      expect(new TextDecoder().decode(hostSeen[0] ?? new Uint8Array())).toBe('joiner-is-here');
+    } finally {
+      mock.setMaxStreams(10);
+      await joiner.stop();
+      await host.stop();
+    }
+  }, 60_000);
 });
