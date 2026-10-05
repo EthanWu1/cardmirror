@@ -194,6 +194,11 @@ export interface CollabSessionOptions {
   /** Host compaction cadence: upload an encrypted snapshot every N
    *  posted updates. */
   snapshotEvery?: number;
+  /** ...but at most once per this many ms (default 2 min; tests pass 0).
+   *  With the 120ms flush a POST is about one keystroke, so 50 posts were
+   *  ~10s of typing — a full main-thread export + upload on the host, and
+   *  a snapshot re-download on every participant, several times a minute. */
+  snapshotMinIntervalMs?: number;
   /** Persistent `.cmir` document rooms are DURABLE: they outlive their
    *  participants, so missing-room responses during reconnect keep retrying
    *  instead of tearing the editor down. */
@@ -240,6 +245,7 @@ export class CollabSession {
   private blindSince: number | null = null;
   private lastBlindMs = 0;
   private readonly snapshotEvery: number;
+  private readonly snapshotMinIntervalMs: number;
   private readonly echoTimeoutMs: number;
   private readonly auditDelayMs: number;
   private readonly updateByteLimitBase: number;
@@ -378,6 +384,7 @@ export class CollabSession {
     this.backlogNoticeMinBlindMs = opts.backlogNoticeMinBlindMs ?? 60_000;
     this.receiveBatchMs = opts.receiveBatchMs ?? 120;
     this.snapshotEvery = opts.snapshotEvery ?? 50;
+    this.snapshotMinIntervalMs = opts.snapshotMinIntervalMs ?? 120_000;
     this.echoTimeoutMs = opts.echoTimeoutMs ?? 8000;
     this.auditDelayMs = opts.auditDelayMs ?? 15_000;
     this.inboundBatchBytes = opts.inboundBatchBytes ?? 8 * 1024 * 1024;
@@ -450,6 +457,7 @@ export class CollabSession {
     stallMs?: number;
     maxBackoffMs?: number;
     snapshotEvery?: number;
+    snapshotMinIntervalMs?: number;
     updateByteLimit?: number;
   }): Promise<{ session: CollabSession; shareCode: string; guestPass: string | null }> {
     return CollabSession.hostWithRoom(opts, () => opts.client.createRoom());
@@ -603,6 +611,7 @@ export class CollabSession {
     stallMs?: number;
     maxBackoffMs?: number;
     snapshotEvery?: number;
+    snapshotMinIntervalMs?: number;
     /** Persistent document rooms are durable; see the constructor option. */
     durableRoom?: boolean;
   }): Promise<CollabSession> {
@@ -1005,6 +1014,13 @@ export class CollabSession {
   private offVisibility: (() => void) | null = null;
   private consecutiveSendFailures = 0;
   private consecutiveSnapshotFailures = 0;
+  /** Compaction bookkeeping: one upload at a time (a big doc's upload can
+   *  outlast the next 50 posts, and overlapping full uploads competed with
+   *  the real update POSTs), spaced by snapshotEvery posts AND
+   *  snapshotMinIntervalMs. */
+  private snapshotInFlight = false;
+  private lastSnapshotAt = 0;
+  private postsAtLastSnapshot = 0;
   private lastCatchUpError: string | null = null;
 
   /** Self-echo watchdog (see field docs on `awaitingEcho`). */
@@ -1143,7 +1159,12 @@ export class CollabSession {
           // an in-flight handshake from the send loop starves the
           // stream while the user types — see RoomStream.nudge.)
           this.stream?.nudge();
-          if (this.role === 'host' && this.postedCount % this.snapshotEvery === 0) {
+          if (
+            this.role === 'host' &&
+            !this.snapshotInFlight &&
+            this.postedCount - this.postsAtLastSnapshot >= this.snapshotEvery &&
+            Date.now() - this.lastSnapshotAt >= this.snapshotMinIntervalMs
+          ) {
             void this.uploadSnapshot();
           }
         } catch (err) {
@@ -1266,8 +1287,9 @@ export class CollabSession {
   /** A snapshot whose CONTENT we have actually decoded (downloaded and
    *  decrypted, or exported by us) becomes the verified floor; tail rows
    *  it covers are pruned. Trust is never transitive — a covers advance
-   *  alone (knownSnapCovers) verifies nothing. */
-  private foldSnapshotMeta(plain: Uint8Array, covers: number): void {
+   *  alone (knownSnapCovers) verifies nothing. Returns the snapshot's end
+   *  version (null when undecodable). */
+  private foldSnapshotMeta(plain: Uint8Array, covers: number): VersionVector | null {
     try {
       const meta = decodeImportBlobMeta(plain, false);
       const vv = new Map<string, number>();
@@ -1281,8 +1303,10 @@ export class CollabSession {
       this.tailMetas = this.tailMetas.filter((t) => t.seq > covers);
       if (this.tailMetas.length !== before && this.tailMetas.length === 0) this.tailBucketRowsInHead = 0;
       this.tailOverflow = this.tailMetas.length >= this.tailMetasCap;
+      return meta.partialEndVersionVector;
     } catch {
       /* undecodable snapshot — keep the previous verified state */
+      return null;
     }
   }
 
@@ -1442,8 +1466,14 @@ export class CollabSession {
         if (page.snapshot && page.snapshot.coversThroughSeq > this.lastSeq) {
           try {
             const plainSnap = await decryptBlob(this.key, page.snapshot.blob);
-            this.foldSnapshotMeta(plainSnap, page.snapshot.coversThroughSeq);
-            blobs.push(plainSnap);
+            const end = this.foldSnapshotMeta(plainSnap, page.snapshot.coversThroughSeq);
+            // A fresh compaction usually holds nothing new: the stream
+            // already delivered its ops, and only our lagging cursor makes
+            // the relay ship it. Re-importing it is an O(history) main-
+            // thread decode for nothing, so skip it when the doc already
+            // covers its end version.
+            const cmp = end ? this.loroDoc.version().compare(end) : undefined;
+            if (cmp === undefined || cmp < 0) blobs.push(plainSnap);
           } catch {
             // Undecryptable server snapshot (wrong key / corrupt ciphertext):
             // skip it like a bad update frame instead of throwing — the throw
@@ -1808,7 +1838,13 @@ export class CollabSession {
     // NEVER compact over ops that haven't integrated: coversThroughSeq
     // truncates the stored log, and a snapshot exported while imports
     // pend does NOT contain them — the room loses them permanently.
-    if (this.pendingImports) return;
+    if (this.pendingImports || this.snapshotInFlight) return;
+    // The relay drops (204) a snapshot whose covers did not advance past
+    // its current one — don't pay the export and upload for nothing.
+    if (this.lastSeq <= this.knownSnapCovers) return;
+    this.snapshotInFlight = true;
+    this.postsAtLastSnapshot = this.postedCount;
+    this.lastSnapshotAt = Date.now();
     try {
       this.loroDoc.commit();
       const covers = this.lastSeq;
@@ -1829,6 +1865,8 @@ export class CollabSession {
           (err as Error)?.message ?? err,
         );
       }
+    } finally {
+      this.snapshotInFlight = false;
     }
   }
 
