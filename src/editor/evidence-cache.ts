@@ -9,9 +9,9 @@
  * palette open we bulk-load every entry, unchanged files become instant
  * cache hits, and only genuinely new/edited files hit the parser.
  *
- * Derived lowercase search fields (`textLower`, `searchText`) are stripped
- * before persisting — they are recomputed cheaply on load and would roughly
- * double the stored size.
+ * The derived lowercase search field (`searchText`) is stripped before
+ * persisting — it is recomputed cheaply on load and would roughly double
+ * the stored size.
  */
 
 import type { EvidenceSearchRow } from './file-search.js';
@@ -49,7 +49,7 @@ function openDb(): Promise<IDBDatabase | null> {
 
 function stripDerived(rows: EvidenceSearchRow[]): EvidenceSearchRow[] {
   return rows.map((row) => {
-    const { textLower: _textLower, searchText: _searchText, ...rest } = row;
+    const { searchText: _searchText, ...rest } = row;
     return rest;
   });
 }
