@@ -4621,6 +4621,9 @@ const VIEWLESS_RIBBON_COMMANDS = new Set<AnyCommandId>([
   'resetDefaultColors',
   'openFile',
   'saveAs',
+  // Flips the window's autosave and remembers it for the active file —
+  // a mounted single-pane Flow has no view, and its toggle must still land.
+  'toggleAutosave',
   'openShortcutsReference',
   // `newSpeechDocument` creates a fresh doc and routes it through a
   // slot — no source view required. The other three speech
@@ -9557,6 +9560,12 @@ if (autosaveBtn) {
       multiDocToggleAutosave();
       return;
     }
+    // A mounted Flow remembers the choice for its .cmflow path, which the
+    // next mount reads back (mountActiveFlowWorkspace).
+    if (activeFlowWorkspace) {
+      ribbonContext.toggleAutosave();
+      return;
+    }
     settings.set('autosaveEnabled', !settings.get('autosaveEnabled'));
   });
   // Initial state + live updates as the setting / focused doc changes.
@@ -9661,12 +9670,13 @@ function pushNativeMenuBindings(): void {
         default:
           // Fallback for the Speech / View / Help / Toggle Autosave
           // entries. All of them are valid ribbon command ids; route
-          // each through runRibbon so menu and keyboard paths use a
-          // single implementation. Unknown commands are silently
-          // ignored (no menu item should send something we don't
-          // recognize).
+          // each the way the keyboard does (view-less commands run
+          // without a view, e.g. while a Flow is mounted) so menu and
+          // keyboard paths use a single implementation. Unknown
+          // commands are silently ignored (no menu item should send
+          // something we don't recognize).
           if (isRibbonCommandId(command)) {
-            runRibbon(command);
+            runRibbonCommandById(command);
           }
       }
     });

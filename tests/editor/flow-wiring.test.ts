@@ -82,6 +82,25 @@ describe('single-pane Flow save path', () => {
     expect(fnBody(indexSrc, 'async function handleCloseDocToHomeInner(')).toContain('activeFlowDirtyAfterAutosaveFlush()');
     expect(fnBody(indexSrc, 'async function handleUserCloseRequestInner(')).toContain('activeFlowDirtyAfterAutosaveFlush()');
   });
+
+  it('the autosave toggle reaches a mounted Flow and remembers its path', () => {
+    // ribbonContext.toggleAutosave stores the choice for the Flow's handle;
+    // every entry point (keys, palette, menu, button) must get there.
+    const set = indexSrc.slice(
+      indexSrc.indexOf('const VIEWLESS_RIBBON_COMMANDS'),
+      indexSrc.indexOf(']);', indexSrc.indexOf('const VIEWLESS_RIBBON_COMMANDS')),
+    );
+    expect(set).toContain("'toggleAutosave',");
+    expect(fnBody(indexSrc, 'function runViewlessRibbon(')).toContain(
+      "case 'toggleAutosave': ribbonContext.toggleAutosave(); return;",
+    );
+    const menu = indexSrc.slice(indexSrc.indexOf('electronHost.onMenuCommand('), indexSrc.indexOf('onPleaseCloseForModeSwitch('));
+    expect(menu).toContain('runRibbonCommandById(command);');
+    const button = indexSrc.slice(indexSrc.indexOf("autosaveBtn.addEventListener('click'"), indexSrc.indexOf('refreshAutosaveBtn();', indexSrc.indexOf("autosaveBtn.addEventListener('click'")));
+    expect(button.indexOf('ribbonContext.toggleAutosave()')).toBeGreaterThan(0);
+    expect(button.indexOf('if (activeFlowWorkspace)')).toBeLessThan(button.indexOf("settings.set('autosaveEnabled'"));
+    expect(fnBody(indexSrc, 'function mountActiveFlowWorkspace(')).toContain('isAutosaveOnForPath(opts.handle)');
+  });
 });
 
 describe('Flow commands', () => {
