@@ -7277,6 +7277,9 @@ async function loadFileInPlace(file: {
 
 const homeCallbacks: HomeScreenCallbacks = {
   newFlow: () => {
+    // Multi-pane: the Flow route picker presents over the workspace, like
+    // newDoc's slot picker. Single-doc mounts (and hides home) itself.
+    if (multiDocActive) homeScreen.hide();
     void runCreateNativeFlow();
   },
   // Single-doc: load in-place in this window. Multi-pane: hide
