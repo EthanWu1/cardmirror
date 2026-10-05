@@ -2168,9 +2168,16 @@ class MultiPaneShell {
     return { ids, panes };
   }
 
+  /** Non-empty slots whose pane is on screen, left→right — the list
+   *  `resolvePaneDropTarget`'s indexes refer to. Narrower than
+   *  `currentPaneLayout` while Hide Slot or Expand hides a pane. */
+  private shownPaneIds(): SlotId[] {
+    return SLOT_IDS.filter((id) => this.slots[id].stack.length > 0 && !this.slots[id].paneEl.hidden);
+  }
+
   /** The visible panes' rects (non-empty slots, left→right). */
   private activePaneRects(): { ids: SlotId[]; rects: DOMRect[] } {
-    const ids = SLOT_IDS.filter((id) => this.slots[id].stack.length > 0 && !this.slots[id].paneEl.hidden);
+    const ids = this.shownPaneIds();
     return { ids, rects: ids.map((id) => this.slots[id].paneEl.getBoundingClientRect()) };
   }
 
@@ -2222,18 +2229,28 @@ class MultiPaneShell {
     uid: string,
     target: NonNullable<ReturnType<MultiPaneShell['resolvePaneDropTarget']>>,
   ): PaneLayout[] | null {
-    const { panes } = this.currentPaneLayout();
+    const { ids, panes } = this.currentPaneLayout();
+    // The target indexes the SHOWN panes; `panes` also holds panes hidden by
+    // Hide Slot / Expand. Translate, or a drop on the leftmost visible pane
+    // lands in a hidden one.
+    const shown = this.shownPaneIds();
+    const full = (i: number): number => (i >= 0 && i < shown.length ? ids.indexOf(shown[i]!) : -1);
     let desired: PaneLayout[] | null;
     if (target.kind === 'into') {
       // Dropping a tab into the pane it already lives in does nothing the user
       // asked for (it's already there) — reject it so its own pane never lights
       // up as a merge target.
-      if (panes[target.paneIndex]?.uids.includes(uid)) return null;
-      desired = computeSplitLayout(panes, uid, target.paneIndex, 'into', SLOT_IDS.length);
-    } else if (target.boundary < panes.length) {
-      desired = computeSplitLayout(panes, uid, target.boundary, 'left', SLOT_IDS.length);
+      const ref = full(target.paneIndex);
+      if (ref < 0 || panes[ref]!.uids.includes(uid)) return null;
+      desired = computeSplitLayout(panes, uid, ref, 'into', SLOT_IDS.length);
+    } else if (target.boundary < shown.length) {
+      const ref = full(target.boundary);
+      if (ref < 0) return null;
+      desired = computeSplitLayout(panes, uid, ref, 'left', SLOT_IDS.length);
     } else {
-      desired = computeSplitLayout(panes, uid, panes.length - 1, 'right', SLOT_IDS.length);
+      const ref = full(shown.length - 1);
+      if (ref < 0) return null;
+      desired = computeSplitLayout(panes, uid, ref, 'right', SLOT_IDS.length);
     }
     if (!desired || paneLayoutsEqual(panes, desired)) return null;
     return desired;
@@ -2318,8 +2335,21 @@ class MultiPaneShell {
   private applyPaneLayout(desired: PaneLayout[], focusUid: string): void {
     const byUid = new Map<string, PaneRecord>();
     for (const id of SLOT_IDS) for (const r of this.slots[id].stack) byUid.set(r.uid, r);
+    // Records are re-packed into slot1..N, so Hide Slot / Expand state tied
+    // to a SLOT means nothing afterwards — and an `expandedSlot` left
+    // pointing at a slot the layout empties hides every pane. Carry that
+    // state over by RECORD instead, starting from a clean slate.
+    const hiddenUids = new Set<string>();
+    for (const id of SLOT_IDS) {
+      if (this.slots[id].paneHidden) for (const r of this.slots[id].stack) hiddenUids.add(r.uid);
+    }
+    const expandedUid = this.expandedSlot?.visible?.uid ?? null;
+    this.expandedSlot = null;
     // Release all slots first (no hooks fire) so records can move freely.
-    for (const id of SLOT_IDS) this.slots[id].releaseAll();
+    for (const id of SLOT_IDS) {
+      this.slots[id].paneHidden = false;
+      this.slots[id].releaseAll();
+    }
     desired.slice(0, SLOT_IDS.length).forEach((pane, i) => {
       const slot = this.slots[SLOT_IDS[i]!];
       for (const u of pane.uids) {
@@ -2330,15 +2360,24 @@ class MultiPaneShell {
       if (vis && slot.stack.includes(vis)) slot.showRecord(vis);
     });
     const focusRec = byUid.get(focusUid);
-    const focusSlot = focusRec
-      ? SLOT_IDS.map((id) => this.slots[id]).find((s) => s.stack.includes(focusRec))
-      : null;
+    const slots = SLOT_IDS.map((id) => this.slots[id]);
+    const focusSlot = focusRec ? slots.find((s) => s.stack.includes(focusRec)) : null;
+    // A pane holding only docs that were hidden stays hidden — never the one
+    // the dragged tab landed in. Expand survives a merge into the expanded
+    // pane; a split beside it ends expand mode so the new pane shows.
+    for (const s of slots) {
+      s.paneHidden = s !== focusSlot && s.stack.length > 0 && s.stack.every((r) => hiddenUids.has(r.uid));
+    }
+    if (!slots.some((s) => s.stack.length > 0 && !s.paneHidden)) {
+      for (const s of slots) s.paneHidden = false;
+    }
+    if (expandedUid && focusSlot?.stack.some((r) => r.uid === expandedUid)) this.expandedSlot = focusSlot;
+    // Pane visibility, data-expanded, nav rail and the layout count.
+    this.applyExpandedState();
     if (focusSlot) {
       this.focusSlot(focusSlot);
       focusPaneRecord(focusSlot.visible);
     }
-    this.reconcileNavRail();
-    this.refreshLayout();
     this.refreshTabsNow();
   }
 
