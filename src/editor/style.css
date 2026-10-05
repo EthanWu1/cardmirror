@@ -6013,11 +6013,19 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 .pmd-settings-searching {
   overflow-y: auto;
 }
+/* The tabbed dialog is a two-column grid that pins every panel to the
+   same cell (col 2 / row 2), so search mode — where every tab with a
+   match is shown — switches back to a single flex column; otherwise the
+   matching panels would paint on top of each other. */
+.pmd-settings-dialog.pmd-settings-searching {
+  display: flex;
+  flex-direction: column;
+}
 .pmd-settings-searching .pmd-settings-header {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--pmd-c-bg);
+  background: var(--pmd-c-ribbon);
 }
 .pmd-settings-searching .pmd-settings-tabs-bar {
   display: none;
