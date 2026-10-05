@@ -328,7 +328,13 @@ class HomeScreen {
       if (!this.workspaceSelfWrite) this.renderWorkspace();
     });
     this.renderWorkspace();
-    subscribeSessionRecords(() => void this.renderSessions());
+    subscribeSessionRecords(() => {
+      // Hidden: show() re-reads on open. A live session's persistence writes
+      // (and notifies) every few seconds, and each read pulls every record's
+      // full CRDT snapshot out of IndexedDB, so re-reading while hidden is
+      // multi-MB of work thrown away mid-typing.
+      if (this.visible) void this.renderSessions();
+    });
     this.renderRecents();
     this.renderFlowRecents();
     void this.renderSessions();
