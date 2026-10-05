@@ -1135,6 +1135,7 @@ function enterVerb(source: PaletteResult['source']): string {
 }
 
 const SEARCH_PLACEHOLDER = 'Search…';
+const EVIDENCE_PLACEHOLDER = 'Search evidence…';
 
 export function clampPaletteToViewport(opts: {
   left: number;
@@ -1286,10 +1287,12 @@ class QuickCardSearchUI {
   private windowListPending = false;
 
   open(opts: QuickCardSearchOptions): void {
-    // Re-triggering the open hotkey while open toggles it closed.
+    // Re-triggering the open hotkey while open toggles it closed; the OTHER
+    // search's hotkey (Search Evidence vs Search Everything) switches to it.
     if (this.root) {
+      const switching = (opts.mode ?? 'everything') !== this.mode;
       this.close();
-      return;
+      if (!switching) return;
     }
     this.view = opts.view;
     this.paneEl = opts.paneEl;
@@ -1307,6 +1310,7 @@ class QuickCardSearchUI {
       this.evidenceSearchAbort?.abort();
       this.evidenceSearchAbort = null;
     }
+    const evidence = this.mode === 'evidence';
     this.rePickTarget = opts.rePickTarget ?? null;
     this.transcludeMode = (opts.transcludeMode ?? false) || this.rePickTarget != null;
     this.docPath = opts.docPath ?? null;
@@ -1324,14 +1328,16 @@ class QuickCardSearchUI {
     this.windowListPending = false;
 
     const root = document.createElement('div');
-    root.className = 'pmd-qcs';
+    // Search Evidence must not be mistaken for Search Everything.
+    root.className = evidence ? 'pmd-qcs pmd-qcs-evidence' : 'pmd-qcs';
     root.innerHTML = `
       <div class="pmd-qcs-browse-header" hidden></div>
       <div class="pmd-qcs-browse-notice" hidden></div>
       <div class="pmd-qcs-results" role="listbox"></div>
       <div class="pmd-qcs-tagfilter" hidden></div>
       <input class="pmd-qcs-input" type="text" spellcheck="false" ${AUTOFILL_IGNORE_ATTRS}
-             placeholder="${SEARCH_PLACEHOLDER}" aria-label="Search" />
+             placeholder="${evidence ? EVIDENCE_PLACEHOLDER : SEARCH_PLACEHOLDER}"
+             aria-label="${evidence ? 'Search evidence' : 'Search'}" />
       <div class="pmd-qcs-hints"></div>`;
     this.root = root;
     for (const cb of openListeners) cb();
@@ -1566,6 +1572,10 @@ class QuickCardSearchUI {
         break;
       case 'Tab':
         e.preventDefault();
+        // Evidence rows are neither files nor folders, and the quick-card
+        // tag filter doesn't apply to them — it would only silently
+        // narrow the NEXT Search Everything.
+        if (this.mode === 'evidence') break;
         // In-file mode: Tab is a no-op (already searching within a file).
         if (this.inFile) break;
         // A selected file (file prefix OR everything search) → dive in to
@@ -2655,7 +2665,7 @@ class QuickCardSearchUI {
     if (!inFile) {
       if (sel?.source === 'folder') segs.push('⇥ enter folder');
       else if (sel?.source === 'file') segs.push('⇥ search inside');
-      else if (!this.browseActive) segs.push('⇥ tags');
+      else if (!this.browseActive && this.mode !== 'evidence') segs.push('⇥ tags');
     }
     if (sel?.source === 'file') segs.push(sel.pinned ? 'alt+p unpin' : 'alt+p pin');
     // Outline browse (in-file, empty query) → mention collapse.
