@@ -174,6 +174,16 @@ export function enclosingZoneDepth($from: ResolvedPos): number {
  * Returns null if the heading id isn't present in the doc.
  */
 export function extractSection(doc: PMNode, headingId: string): ExtractResult | null {
+  return extractSectionWithSpan(doc, headingId)?.section ?? null;
+}
+
+/** `extractSection`, plus `span`: where the section sits in `doc`, heading
+ *  included. An edit outside the span (and not at its edges) can't change
+ *  the extracted section. */
+export function extractSectionWithSpan(
+  doc: PMNode,
+  headingId: string,
+): { section: ExtractResult; span: { from: number; to: number } } | null {
   if (!headingId) return null;
   const entry = collectHeadings(doc, { skipCite: true }).find((h) => h.id === headingId);
   if (!entry) return null;
@@ -191,9 +201,12 @@ export function extractSection(doc: PMNode, headingId: string): ExtractResult | 
   if (to < from) return null;
 
   return {
-    content: doc.slice(from, to).content,
-    headingLabel: entry.text.trim() || TYPE_LABEL[entry.type] || entry.type,
-    headingType: entry.type,
+    section: {
+      content: doc.slice(from, to).content,
+      headingLabel: entry.text.trim() || TYPE_LABEL[entry.type] || entry.type,
+      headingType: entry.type,
+    },
+    span: { from: range.from, to },
   };
 }
 
