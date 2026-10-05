@@ -1128,6 +1128,8 @@ let multiDocSetFilenameForUid: ((uid: string, name: string) => void) | null = nu
 /** App-quit path: the shell prompts to save every unsaved pane, returning false
  *  if the user cancels (abort the quit). null in single-doc mode. */
 let multiDocPromptSaveAllForQuit: (() => Promise<boolean>) | null = null;
+/** Docs open across every pane — a window close asks first when > 1. */
+let multiDocOpenTabCount: (() => number) | null = null;
 
 /** Full focused-file plumbing for the Save / Save-As flow — reads
  *  the filename plus the on-disk handle and on-disk format. */
@@ -1249,6 +1251,8 @@ export function enableMultiDocMode(opts: {
   /** App-quit path: prompt to save every unsaved doc across all panes (without
    *  closing them). Returns false if the user cancels — the quit aborts. */
   promptSaveAllForQuit?: () => Promise<boolean>;
+  /** Docs open across every pane and stack (the window-close confirm). */
+  openTabCount?: () => number;
   /** Called from single-doc save flows RIGHT BEFORE serializing so a
    *  successful save can mark the focused DocRecord clean + drop its
    *  journal — but only if no edits landed while the write was in
@@ -1302,6 +1306,7 @@ export function enableMultiDocMode(opts: {
   multiDocCreateSessionDoc = opts.createSessionDoc ?? null;
   multiDocSetFilenameForUid = opts.setFilenameForUid ?? null;
   multiDocPromptSaveAllForQuit = opts.promptSaveAllForQuit ?? null;
+  multiDocOpenTabCount = opts.openTabCount ?? null;
   multiDocCaptureFocusedCleanToken = opts.captureFocusedCleanToken ?? null;
   multiDocOnRecoveredDoc = opts.onRecoveredDoc ?? null;
   multiDocJournalAll = opts.journalAll ?? null;
@@ -9640,6 +9645,20 @@ async function handleUserCloseRequestInner(
   // aborts the quit via `cancelClose` so a later ordinary close still leaves the
   // app in the dock on macOS.
   if (multiDocActive) {
+    // Several clean tabs would otherwise all close on one stray click of the
+    // window's X. A single tab closes as before (prompting only if dirty).
+    const tabCount = multiDocOpenTabCount ? multiDocOpenTabCount() : 1;
+    if (tabCount > 1) {
+      const go = await confirmDialog(`This window has ${tabCount} tabs open. Close them all?`, {
+        title: 'Close window',
+        okLabel: 'Close all tabs',
+        cancelLabel: 'Keep open',
+      });
+      if (!go) {
+        await electronHost.cancelClose?.();
+        return;
+      }
+    }
     const ok = multiDocPromptSaveAllForQuit ? await multiDocPromptSaveAllForQuit() : true;
     if (ok) {
       // Explicitly flush every live session's record before the window dies —

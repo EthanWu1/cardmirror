@@ -3267,6 +3267,12 @@ class MultiPaneShell {
     return true;
   }
 
+  /** Open docs across every pane and stack — drives the window-close
+   *  confirm, which asks before closing a window with more than one. */
+  openTabCount(): number {
+    return SLOT_IDS.reduce((n, id) => n + this.slots[id].stack.length, 0);
+  }
+
   /** Mark `slot` as focused. The shared ribbon / chrome will route
    *  through its visible doc's EditorView. In wide-scroll layout
    *  with three active panes, also scroll the focused pane into
@@ -5164,6 +5170,7 @@ export function mountMultiPaneShell(): void {
     createSessionDoc: () => shell!.createSessionDocIntoSlot(),
     setFilenameForUid: (uid, name) => shell!.setFilenameForUid(uid, name),
     promptSaveAllForQuit: () => shell!.promptSaveAllForQuit(),
+    openTabCount: () => shell!.openTabCount(),
     onRecoveredDoc: (entry) => shell!.onRecoveredDoc(entry),
     journalAll: () => shell!.journalAll(),
     reduceToFocusedForModeSwitch: () => shell!.reduceToFocusedForModeSwitch(),
