@@ -17,7 +17,7 @@ import 'fake-indexeddb/auto';
 import { schema } from '../../src/schema/index.js';
 import { seedSnapshot } from '../../src/editor/collab/collab-seed.js';
 import { seedSnapshotFromDocJSON } from '../../src/editor/collab/collab-seed-core.js';
-import { clearSeedCache, loadSeedCache } from '../../src/editor/collab/collab-store.js';
+import { clearSeedCache, loadSeedCache, pruneSeedCache } from '../../src/editor/collab/collab-store.js';
 import { LoroDoc, type LoroMovableList } from 'loro-crdt';
 import type { Node as PMNode } from 'prosemirror-model';
 
@@ -110,6 +110,26 @@ describe('seed cache', () => {
     } finally {
       globalThis.__CM_MOVABLE_LIST__ = saved;
     }
+  });
+
+  it('evicts oldest-first by byte cap without loading the snapshots', async () => {
+    const rec = (key: string, bytes: number, createdAt: number) => ({
+      key,
+      snapshot: new Uint8Array(bytes),
+      nodeSize: 1,
+      createdAt,
+    });
+    await pruneSeedCache(100, rec('a', 60, 1));
+    await pruneSeedCache(100, rec('b', 30, 2));
+    expect(await loadSeedCache('a')).not.toBeNull();
+    await pruneSeedCache(100, rec('c', 30, 3)); // 120 > 100: the oldest goes
+    expect(await loadSeedCache('a')).toBeNull();
+    expect(await loadSeedCache('b')).not.toBeNull();
+    expect(await loadSeedCache('c')).not.toBeNull();
+    // Re-saving a key replaces its entry rather than double-counting it.
+    await pruneSeedCache(100, rec('b', 30, 4));
+    expect(await loadSeedCache('b')).not.toBeNull();
+    expect(await loadSeedCache('c')).not.toBeNull();
   });
 
   it('small documents bypass the cache entirely', async () => {

@@ -283,7 +283,7 @@ export async function deletePrefetch(roomId: string): Promise<void> {
  *  `collab-seed-core.ts`). Keyed by a content digest, NOT by filename: the
  *  same bytes must hit and any edit must miss. */
 export interface SeedCacheRecord {
-  /** Key: content digest of the document JSON. */
+  /** Key: content digest of the document JSON, plus the room format. */
   key: string;
   snapshot: Uint8Array;
   /** Cheap secondary check against a digest collision seeding a WRONG doc. */
@@ -296,30 +296,68 @@ export interface SeedCacheRecord {
  *  are evicted. */
 const SEED_CACHE_MAX_BYTES = 64 * 1024 * 1024;
 
+/** Sizes and ages of the cached seeds, kept as ONE row in the same store
+ *  (no schema bump), so pruning reads a few hundred bytes. It used to getAll
+ *  every snapshot — up to the whole 64 MB cap, into the renderer — just to
+ *  add up their lengths, on every save. */
+const SEED_CACHE_INDEX_KEY = 'seed-cache-index';
+
+interface SeedCacheIndex {
+  key: typeof SEED_CACHE_INDEX_KEY;
+  entries: { key: string; bytes: number; createdAt: number }[];
+}
+
 export async function loadSeedCache(key: string): Promise<SeedCacheRecord | null> {
+  if (key === SEED_CACHE_INDEX_KEY) return null;
   return get<SeedCacheRecord>(SEED_CACHE, key);
 }
 
 export async function saveSeedCache(record: SeedCacheRecord): Promise<void> {
-  await put(SEED_CACHE, record);
-  await pruneSeedCache();
+  await pruneSeedCache(SEED_CACHE_MAX_BYTES, record);
 }
 
-/** Evict oldest-first until the store is under the byte cap. */
-export async function pruneSeedCache(maxBytes = SEED_CACHE_MAX_BYTES): Promise<void> {
-  const rows = await all<SeedCacheRecord>(SEED_CACHE);
-  let total = rows.reduce((n, r) => n + (r.snapshot?.length ?? 0), 0);
-  if (total <= maxBytes) return;
-  for (const row of rows.sort((a, b) => a.createdAt - b.createdAt)) {
-    if (total <= maxBytes) break;
-    total -= row.snapshot?.length ?? 0;
-    await del(SEED_CACHE, row.key);
-  }
+/** Evict oldest-first until the store is under the byte cap — after adding
+ *  `add`, in the same transaction, when given. */
+export async function pruneSeedCache(
+  maxBytes = SEED_CACHE_MAX_BYTES,
+  add?: SeedCacheRecord,
+): Promise<void> {
+  const db = await openDb();
+  if (!db) return;
+  const tx = db.transaction(SEED_CACHE, 'readwrite');
+  const store = tx.objectStore(SEED_CACHE);
+  const req = store.get(SEED_CACHE_INDEX_KEY);
+  req.onsuccess = () => {
+    const index = req.result as SeedCacheIndex | undefined;
+    // No index: rows written by an older build. They can't be sized without
+    // loading them, and their keys predate the format suffix, so nothing
+    // would ever hit them again — drop them.
+    if (!index) store.clear();
+    const entries = (index?.entries ?? []).filter((e) => e.key !== add?.key);
+    if (add) {
+      store.put(add);
+      entries.push({ key: add.key, bytes: add.snapshot.length, createdAt: add.createdAt });
+    }
+    entries.sort((a, b) => a.createdAt - b.createdAt);
+    let total = entries.reduce((n, e) => n + e.bytes, 0);
+    while (total > maxBytes && entries.length > 0) {
+      const oldest = entries.shift()!;
+      total -= oldest.bytes;
+      store.delete(oldest.key);
+    }
+    const next: SeedCacheIndex = { key: SEED_CACHE_INDEX_KEY, entries };
+    store.put(next);
+  };
+  await requestDone(tx);
 }
 
 /** Test/maintenance helper: drop every cached seed. */
 export async function clearSeedCache(): Promise<void> {
-  await pruneSeedCache(-1);
+  const db = await openDb();
+  if (!db) return;
+  const tx = db.transaction(SEED_CACHE, 'readwrite');
+  tx.objectStore(SEED_CACHE).clear();
+  await requestDone(tx);
 }
 
 // ── Recent rooms ─────────────────────────────────────────────────────

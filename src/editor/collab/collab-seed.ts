@@ -43,6 +43,12 @@ const SEED_WORKER_TIMEOUT_MS = 120_000;
 
 let jobCounter = 0;
 
+/** Seeds in progress, by cache key. A Start session that lands while the
+ *  open-time warm (warmSeedCache) is still seeding the same content joins
+ *  that job instead of spawning a second multi-second worker beside it. An
+ *  entry stays until its result is also in the cache. */
+const inflight = new Map<string, Promise<{ snapshot: Uint8Array; saved: Promise<void> }>>();
+
 function workerAvailable(): boolean {
   return typeof Worker !== 'undefined';
 }
@@ -84,46 +90,64 @@ export async function seedSnapshot(doc: PMNode): Promise<Uint8Array> {
   // The format is part of the key: snapshots cached before seeds honored it
   // are legacy LIST rooms and must never be reused for a movable one.
   const key = digest ? `${digest}:${SEED_MOVABLE ? 'movable' : 'list'}` : null;
-  if (key) {
-    try {
-      const hit = await loadSeedCache(key);
-      // nodeSize guards against a digest collision handing back a snapshot
-      // for a different document.
-      if (hit && hit.nodeSize === doc.nodeSize && hit.snapshot?.length) return hit.snapshot;
-    } catch {
-      /* cache read failed — seed normally */
-    }
-  }
-
-  let snapshot: Uint8Array;
-  if (!workerAvailable()) {
-    snapshot = seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
-  } else {
-    try {
-      snapshot = await seedSnapshotInWorker(docJSON);
-    } catch (err) {
-      console.warn('[collab] seed worker unavailable — seeding on the main thread', err);
-      snapshot = seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
-    }
-  }
-
-  if (key) {
-    // Store a COPY: the worker transferred this buffer, and handing the same
-    // instance to IndexedDB while the caller imports from it invites aliasing
-    // surprises for a few MB of copy on a path that just spent seconds.
-    void saveSeedCache({
-      key,
-      snapshot: snapshot.slice(),
-      nodeSize: doc.nodeSize,
-      createdAt: Date.now(),
-    }).catch(() => {
-      /* storage denied or over quota — caching is best-effort */
+  if (!key) return seedUncached(docJSON, json);
+  const pending = inflight.get(key);
+  if (pending) return (await pending).snapshot.slice();
+  const job = cachedOrSeeded(key, doc.nodeSize, docJSON, json);
+  inflight.set(key, job);
+  void job
+    .then((r) => r.saved, () => {})
+    .finally(() => {
+      if (inflight.get(key) === job) inflight.delete(key);
     });
-  }
-  return snapshot;
+  return (await job).snapshot;
 }
 
-function seedSnapshotInWorker(docJSON: unknown): Promise<Uint8Array> {
+async function cachedOrSeeded(
+  key: string,
+  nodeSize: number,
+  docJSON: unknown,
+  json: string,
+): Promise<{ snapshot: Uint8Array; saved: Promise<void> }> {
+  try {
+    const hit = await loadSeedCache(key);
+    // nodeSize guards against a digest collision handing back a snapshot
+    // for a different document.
+    if (hit && hit.nodeSize === nodeSize && hit.snapshot?.length) {
+      return { snapshot: hit.snapshot, saved: Promise.resolve() };
+    }
+  } catch {
+    /* cache read failed — seed normally */
+  }
+  const snapshot = await seedUncached(docJSON, json);
+  // Store a COPY: the worker transferred this buffer, and handing the same
+  // instance to IndexedDB while the caller imports from it invites aliasing
+  // surprises for a few MB of copy on a path that just spent seconds.
+  const saved = saveSeedCache({
+    key,
+    snapshot: snapshot.slice(),
+    nodeSize,
+    createdAt: Date.now(),
+  }).catch(() => {
+    /* storage denied or over quota — caching is best-effort */
+  });
+  return { snapshot, saved };
+}
+
+async function seedUncached(docJSON: unknown, json: string): Promise<Uint8Array> {
+  if (!workerAvailable()) return seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
+  try {
+    return await seedSnapshotInWorker(json);
+  } catch (err) {
+    console.warn('[collab] seed worker unavailable — seeding on the main thread', err);
+    return seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
+  }
+}
+
+/** `json` is the document JSON already serialized for the cache digest:
+ *  posting the string costs a copy, while structured-cloning the object
+ *  graph blocked the renderer for hundreds of ms on a big file. */
+function seedSnapshotInWorker(json: string): Promise<Uint8Array> {
   return new Promise<Uint8Array>((resolve, reject) => {
     const worker = createCollabSeedWorker();
     const jobId = ++jobCounter;
@@ -152,7 +176,7 @@ function seedSnapshotInWorker(docJSON: unknown): Promise<Uint8Array> {
       finish(() => reject(new Error(event.message || 'seed worker failed')));
     });
 
-    const request: CollabSeedRequest = { type: 'collab-seed', jobId, docJSON, movable: SEED_MOVABLE };
+    const request: CollabSeedRequest = { type: 'collab-seed', jobId, docJSONText: json, movable: SEED_MOVABLE };
     worker.postMessage(request);
   });
 }

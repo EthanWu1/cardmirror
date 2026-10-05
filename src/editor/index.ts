@@ -7011,18 +7011,34 @@ async function routeOpenedFile(opened: OpenedFile): Promise<void> {
   // big file that payment is seconds (4000 cards measured at ~3s, and the
   // cost is super-linear). Idle-scheduled and best-effort: if it never
   // runs, starting a session behaves exactly as before.
-  scheduleIdle(() => {
-    const activeDoc = getActiveView()?.state.doc;
-    if (!activeDoc) return;
-    // Dynamic import on purpose: collab-seed pulls in Loro (and its wasm
-    // chunk). Importing it statically here would drag that into the main
-    // bundle and slow EVERY launch to speed up one click.
-    void import('./collab/collab-seed.js')
-      .then((m) => m.warmSeedCache(activeDoc))
-      .catch(() => {
-        /* warming is best-effort */
-      });
-  }, 4_000);
+  // Only on a machine that co-edits (collaboration on, and it hosted a
+  // session lately), and never FORCED: the old 4s idle cap ran the whole-
+  // document serialization right after every big open, while the user
+  // started scrolling or typing, for users who never host at all.
+  if (collabEnabled() && settings.get('pairingEnabled')) {
+    setTimeout(() => {
+      scheduleIdle(() => {
+        // Dynamic imports on purpose: collab-seed pulls in Loro (and its
+        // wasm chunk). Importing it statically here would drag that into
+        // the main bundle and slow EVERY launch to speed up one click.
+        void import('./collab/collab-store.js')
+          .then((store) => store.listRecentRooms())
+          .then((rooms) => (rooms.some((r) => r.role === 'host') ? import('./collab/collab-seed.js') : null))
+          .then((m) => {
+            if (!m) return;
+            // Re-read the doc on a fresh idle frame: the chunk load took a
+            // while and the user may have edited since.
+            scheduleIdle(() => {
+              const activeDoc = getActiveView()?.state.doc;
+              if (activeDoc) m.warmSeedCache(activeDoc);
+            }, Infinity);
+          })
+          .catch(() => {
+            /* warming is best-effort */
+          });
+      }, Infinity);
+    }, 4_000);
+  }
 }
 
 /** The single-doc mount tail shared by a normal open and a salvage

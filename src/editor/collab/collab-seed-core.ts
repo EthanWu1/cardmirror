@@ -35,8 +35,9 @@ declare global {
 export interface CollabSeedRequest {
   type: 'collab-seed';
   jobId: number;
-  /** PM document as JSON — structured-cloneable, unlike a PM Node. */
-  docJSON: unknown;
+  /** PM document JSON, serialized (the caller already stringified it for
+   *  the cache digest; a string clones as a copy, the object graph did not). */
+  docJSONText: string;
   /** Seed a movable-list room (see seedSnapshotFromDocJSON). */
   movable: boolean;
 }
