@@ -12237,7 +12237,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-dialog-muted);
   margin: 0.2rem 0 0.25rem;
 }
 .pmd-rejoin-list {
@@ -12266,6 +12266,20 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   justify-content: flex-end;
 }
 .pmd-rejoin-footer .pmd-route-cancel { align-self: center; }
+/* The rows are the home screen's, but they sit on the dark route dialog
+   (both themes): use the dialog's colors, not the page's. */
+.pmd-rejoin-list .pmd-home-session-open {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-rejoin-list .pmd-home-recent-path,
+.pmd-rejoin-list .pmd-home-session-forget {
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-rejoin-list .pmd-home-session-open:hover,
+.pmd-rejoin-list .pmd-home-session-forget:hover {
+  background: var(--pmd-c-chrome-hover);
+  color: var(--pmd-c-dialog-text);
+}
 
 /* In the create-flashcard dialog, size the Cancel button to match the manage
    screen's New card / Import / Export buttons (.pmd-learn-manage-new), so it
@@ -12293,7 +12307,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 .pmd-text-prompt-detail {
   margin: 0.15rem 0 0.5rem;
   font-size: 0.85rem;
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-dialog-muted);
   line-height: 1.4;
 }
 .pmd-text-prompt-input {
