@@ -1042,6 +1042,7 @@ let multiDocOnFlowOpen: ((opened: OpenedFile) => Promise<boolean> | boolean) | n
 let multiDocSaveFocusedFlow: (() => Promise<boolean | null> | boolean | null) | null = null;
 let multiDocSaveFocusedFlowAs: (() => Promise<boolean | null> | boolean | null) | null = null;
 let multiDocAddFlowToFocused: ((side: FlowSide) => boolean | null) | null = null;
+let multiDocGetFocusedFlow: (() => { workspace: FlowWorkspace; filename: string; handle: unknown | null } | null) | null = null;
 /** When the multi-pane shell is active, this delegates file-open
  *  routing to its prompt-for-slot flow. */
 let multiDocOnFileOpen: ((opened: OpenedFile) => Promise<void> | void) | null = null;
@@ -1213,6 +1214,8 @@ export function enableMultiDocMode(opts: {
   saveFocusedFlow?: () => Promise<boolean | null> | boolean | null;
   saveFocusedFlowAs?: () => Promise<boolean | null> | boolean | null;
   addFlowToFocused?: (side: FlowSide) => boolean | null;
+  /** The focused pane's Flow (Find in Flow / Export Flowline JSON), or null. */
+  getFocusedFlow?: () => { workspace: FlowWorkspace; filename: string; handle: unknown | null } | null;
   toggleReadMode?: () => void;
   toggleReaderView?: () => void;
   toggleAutosave?: () => void;
@@ -1291,6 +1294,7 @@ export function enableMultiDocMode(opts: {
   multiDocSaveFocusedFlow = opts.saveFocusedFlow ?? null;
   multiDocSaveFocusedFlowAs = opts.saveFocusedFlowAs ?? null;
   multiDocAddFlowToFocused = opts.addFlowToFocused ?? null;
+  multiDocGetFocusedFlow = opts.getFocusedFlow ?? null;
   multiDocToggleReadMode = opts.toggleReadMode ?? null;
   multiDocToggleReaderView = opts.toggleReaderView ?? null;
   multiDocToggleAutosave = opts.toggleAutosave ?? null;
@@ -4664,6 +4668,17 @@ const VIEWLESS_RIBBON_COMMANDS = new Set<AnyCommandId>([
   // Voice toggle flips a session, not a doc — works with no pane focused.
   'toggleVoice',
   'calibrateVoice',
+  // Flow commands act on the mounted / focused Flow (or open / create
+  // one). A focused Flow means `view === null`, so they can't need it.
+  'createFlow',
+  'addAffFlow',
+  'addNegFlow',
+  'openFlow',
+  'importFlowlineJson',
+  'exportFlowlineJson',
+  'flowFind',
+  'flowSaveNow',
+  'createLegacyExcelFlow',
   // Pre-warming the Flow host spawns a process; no doc required.
   'startFlowHost',
   // Collaboration-session lifecycle operates on the app shell (state
@@ -4700,6 +4715,15 @@ function runViewlessRibbon(id: AnyCommandId): void {
     case 'manageQuickCards': ribbonContext.manageQuickCards(); return;
     case 'toggleVoice': ribbonContext.toggleVoice(); return;
     case 'calibrateVoice': ribbonContext.calibrateVoice(); return;
+    case 'createFlow': ribbonContext.createFlow(); return;
+    case 'addAffFlow': ribbonContext.addAffFlow(); return;
+    case 'addNegFlow': ribbonContext.addNegFlow(); return;
+    case 'openFlow': ribbonContext.openFlow(); return;
+    case 'importFlowlineJson': ribbonContext.importFlowlineJson(); return;
+    case 'exportFlowlineJson': ribbonContext.exportFlowlineJson(); return;
+    case 'flowFind': ribbonContext.flowFind(); return;
+    case 'flowSaveNow': ribbonContext.flowSaveNow(); return;
+    case 'createLegacyExcelFlow': ribbonContext.createLegacyExcelFlow(); return;
     case 'startFlowHost': ribbonContext.startFlowHost(); return;
     case 'collabStartSession': ribbonContext.collabStartSession(); return;
     case 'collabJoinSession': ribbonContext.collabJoinSession(); return;
@@ -11994,18 +12018,27 @@ async function runImportFlowlineJson(): Promise<boolean> {
   }
 }
 
+/** The Flow the Flow commands act on: the focused three-pane Flow pane,
+ *  or the mounted single-pane Flow. */
+function targetFlow(): { workspace: FlowWorkspace; filename: string | null; handle: unknown | null } | null {
+  if (multiDocActive) return multiDocGetFocusedFlow?.() ?? null;
+  if (!activeFlowWorkspace) return null;
+  return { workspace: activeFlowWorkspace, filename: activeFlowFilename, handle: activeFlowHandle };
+}
+
 async function runExportActiveFlowlineJson(): Promise<boolean> {
-  const round = activeFlowRound();
-  if (!round) {
+  const flow = targetFlow();
+  const round = flow?.workspace.getRound() ?? null;
+  if (!flow || !round) {
     showToast('Open a Flow before exporting Flowline JSON.');
     return false;
   }
-  const filename = (activeFlowFilename ?? defaultFlowName(round.format)).replace(/\.cmflow$/i, '.flowline.json');
+  const filename = (flow.filename ?? defaultFlowName(round.format)).replace(/\.cmflow$/i, '.flowline.json');
   try {
     const bytes = new TextEncoder().encode(serializeFlowlineJson(round));
     const result = await getHost().saveAs(filename, bytes, {
       filters: FLOWLINE_JSON_SAVE_FILTERS,
-      ...(typeof activeFlowHandle === 'string' && activeFlowHandle ? { nearPath: activeFlowHandle } : {}),
+      ...(typeof flow.handle === 'string' && flow.handle ? { nearPath: flow.handle } : {}),
     });
     if (!result) return false;
     flashSaveSuccess();
@@ -12018,7 +12051,8 @@ async function runExportActiveFlowlineJson(): Promise<boolean> {
 }
 
 async function runFindInActiveFlow(): Promise<void> {
-  if (!activeFlowWorkspace) {
+  const workspace = targetFlow()?.workspace;
+  if (!workspace) {
     showToast('Open a Flow before searching.');
     return;
   }
@@ -12028,7 +12062,8 @@ async function runFindInActiveFlow(): Promise<void> {
     okLabel: 'Find',
   });
   if (query == null) return;
-  activeFlowWorkspace.find(query);
+  // A destroyed workspace ignores find(), so a pane closed meanwhile is safe.
+  workspace.find(query);
 }
 
 /** The "open a doc" flow. Asks the host for a file, detects format

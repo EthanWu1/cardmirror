@@ -2432,6 +2432,12 @@ class MultiPaneShell {
     return true;
   }
 
+  getFocusedFlow(): { workspace: FlowWorkspace; filename: string; handle: unknown | null } | null {
+    const rec = this.focusedSlot?.visible;
+    if (!isFlowRecord(rec)) return null;
+    return { workspace: rec.workspace, filename: rec.filename, handle: rec.handle };
+  }
+
   private async routeFlowRound(opts: {
     round: FlowRound;
     filename: string;
@@ -4954,6 +4960,7 @@ export function mountMultiPaneShell(): void {
     saveFocusedFlow: () => shell!.saveFocusedFlow(),
     saveFocusedFlowAs: () => shell!.saveFocusedFlowAs(),
     addFlowToFocused: (side) => shell!.addFlowToFocused(side),
+    getFocusedFlow: () => shell!.getFocusedFlow(),
     toggleReadMode: () => shell!.toggleFocusedReadMode(),
     arrangeForSpeech: (side, pct) => shell!.arrangeForSpeech(side, pct),
     toggleReaderView: () => shell!.toggleFocusedReaderView(),
