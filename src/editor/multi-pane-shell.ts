@@ -98,6 +98,7 @@ import { dragController, rewriteHeadingIds } from './drag-controller.js';
 import { isBenchmarkActive } from './benchmark-state.js';
 import {
   countReadAloudSplit,
+  countReadAloudDoc,
   totalWords,
   formatReadTimeFor,
   formatNumber,
@@ -1403,7 +1404,7 @@ class Slot {
       if (this.wcDocCache && this.wcDocCache.doc === rec.view.state.doc) {
         counts = this.wcDocCache.counts;
       } else {
-        counts = countReadAloudSplit(rec.view.state.doc);
+        counts = countReadAloudDoc(rec.view.state.doc);
         this.wcDocCache = { doc: rec.view.state.doc, counts };
       }
       primary = primaryReadSegment(counts, { selection: false, selectionLabel: 'Sel' });

@@ -50,6 +50,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { settings } from './settings.js';
 import {
   countReadAloudSplit,
+  countReadAloudChild,
   totalWords,
   formatReadTimeFor,
   formatNumber,
@@ -202,8 +203,9 @@ interface SuffixTable {
 
 let suffixCache: { doc: PMNode; table: SuffixTable } | null = null;
 
-/** Build (or reuse) the doc's suffix table. Building is one O(doc)
- *  walk; the cache key is the doc node itself, so an edit produces a
+/** Build (or reuse) the doc's suffix table. Building sums per-child
+ *  counts, cached per child node, so only the children an edit replaced
+ *  are walked; the cache key is the doc node itself, so an edit produces a
  *  new node, misses, and forces the rebuild — a stale table can never
  *  be served for a changed doc. */
 function suffixTable(doc: PMNode): SuffixTable {
@@ -221,7 +223,7 @@ function suffixTable(doc: PMNode): SuffixTable {
     // the window, which would make building the table quadratic in the
     // number of top-level children. The predicate is unaffected — it
     // reads each text node's own parent, which is inside the child.
-    perChild[i] = countReadAloudSplit(child);
+    perChild[i] = countReadAloudChild(child);
     pos += child.nodeSize;
   }
   suffix[n] = { body: 0, other: 0 };

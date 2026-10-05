@@ -66,6 +66,36 @@ export function countReadAloudSplit(doc: PMNode, from?: number, to?: number): Re
   return counts;
 }
 
+/** Whole-child counts of top-level children, keyed by node. Nodes are
+ *  immutable and an edit keeps every untouched child's identity, so a
+ *  whole-doc recount after an edit only re-walks the children it changed. */
+const childCounts = new WeakMap<PMNode, ReadAloudCounts>();
+
+/** `countReadAloudSplit` of one top-level child (the child as the root —
+ *  the predicate reads each text node's own parent, which is inside it),
+ *  cached per child node. The result is shared: don't mutate it. */
+export function countReadAloudChild(child: PMNode): ReadAloudCounts {
+  let counts = childCounts.get(child);
+  if (!counts) {
+    counts = countReadAloudSplit(child);
+    childCounts.set(child, counts);
+  }
+  return counts;
+}
+
+/** Whole-doc `countReadAloudSplit`, summed from the per-child cache: the
+ *  live word count's recount after an edit is O(top-level children) plus
+ *  a walk of the edited ones, not a walk of every text node. */
+export function countReadAloudDoc(doc: PMNode): ReadAloudCounts {
+  const counts: ReadAloudCounts = { body: 0, other: 0 };
+  doc.forEach((child) => {
+    const c = countReadAloudChild(child);
+    counts.body += c.body;
+    counts.other += c.other;
+  });
+  return counts;
+}
+
 /** Total read-aloud words in [from, to) — the display number. */
 export function countReadAloudWords(doc: PMNode, from?: number, to?: number): number {
   return totalWords(countReadAloudSplit(doc, from, to));

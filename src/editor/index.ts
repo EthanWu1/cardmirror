@@ -376,6 +376,7 @@ import { postNotice, wireStatusNotices } from './status-notices.js';
 import {
   countReadAloudWords,
   countReadAloudSplit,
+  countReadAloudDoc,
   totalWords,
   formatReadTimeFor,
   formatNumber,
@@ -5265,7 +5266,7 @@ function refreshWordCount(opts?: { selectionOnly?: boolean }): void {
       // cache instead of re-walking the doc on every cursor move.
       counts = lastWholeDocWords;
     } else {
-      counts = countReadAloudSplit(view.state.doc);
+      counts = countReadAloudDoc(view.state.doc);
       lastWholeDocWords = counts;
     }
     primary = primaryReadSegment(counts, { selection: false, selectionLabel: 'Selection' });
