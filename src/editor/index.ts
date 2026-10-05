@@ -170,6 +170,8 @@ import {
  *  helpers further down would have been reached. */
 const MODE_SWITCH_MARKER_KEY = 'cardmirror:mode-switch-recovery';
 import { isAutosaveOnForPath, setAutosaveForPath } from './autosave-prefs-store.js';
+import { isAutosaveBackedRoute } from './autosave-route-policy.js';
+import type { SharedDocMetadata } from '../native/index.js';
 import {
   settings,
   condenseWarningCloseFor,
@@ -1125,6 +1127,9 @@ let multiDocGetDocIdForUid: ((uid: string) => string | null) | null = null;
 // Collab join/resume in the workspace (slot-picker session docs).
 let multiDocCreateSessionDoc: (() => Promise<string | null>) | null = null;
 let multiDocSetFilenameForUid: ((uid: string, name: string) => void) | null = null;
+// Shared-doc room pointers live on each pane's DocRecord.
+let multiDocSetSharedDocForUid: ((uid: string, sharedDoc: SharedDocMetadata | null) => void) | null = null;
+let multiDocPersistSharedDocForUid: ((uid: string, sharedDoc: SharedDocMetadata) => Promise<void>) | null = null;
 /** App-quit path: the shell prompts to save every unsaved pane, returning false
  *  if the user cancels (abort the quit). null in single-doc mode. */
 let multiDocPromptSaveAllForQuit: (() => Promise<boolean>) | null = null;
@@ -1139,6 +1144,7 @@ let multiDocGetFocusedFile:
       docId: string | null;
       uid: string;
       dirty?: boolean;
+      sharedDoc?: SharedDocMetadata | null;
     } | null)
   | null = null;
 let multiDocSetFocusedFile:
@@ -1190,6 +1196,7 @@ let multiDocOnRecoveredDoc:
       handle: unknown;
       format: 'cmir' | 'docx' | null;
       docId: string | null;
+      sharedDoc?: SharedDocMetadata | null;
       doc: import('prosemirror-model').Node;
       threads: Thread[];
       dirty: boolean;
@@ -1228,6 +1235,8 @@ export function enableMultiDocMode(opts: {
     uid: string;
     /** Unsaved edits in the focused doc (the cloud pill's Reload wording). */
     dirty?: boolean;
+    /** The focused doc's shared-doc room pointer (a shared `.cmir`). */
+    sharedDoc?: SharedDocMetadata | null;
   } | null;
   setFocusedFile?: (file: { filename: string; handle: unknown | null; format: 'cmir' | 'docx' | null }) => void;
   setFocusedDocId?: (docId: string) => void;
@@ -1246,6 +1255,10 @@ export function enableMultiDocMode(opts: {
   /** Rename the open doc with `uid` wherever it lives — session title adoption
    *  targets the owner doc, which may no longer be the focused one. */
   setFilenameForUid?: (uid: string, name: string) => void;
+  /** Record / clear the shared-doc room pointer on the doc with `uid`. */
+  setSharedDocForUid?: (uid: string, sharedDoc: SharedDocMetadata | null) => void;
+  /** Set a newly hosted room's pointer on `uid`'s doc and write it to its file now. */
+  persistSharedDocForUid?: (uid: string, sharedDoc: SharedDocMetadata) => Promise<void>;
   /** App-quit path: prompt to save every unsaved doc across all panes (without
    *  closing them). Returns false if the user cancels — the quit aborts. */
   promptSaveAllForQuit?: () => Promise<boolean>;
@@ -1261,6 +1274,7 @@ export function enableMultiDocMode(opts: {
     handle: unknown;
     format: 'cmir' | 'docx' | null;
     docId: string | null;
+    sharedDoc?: SharedDocMetadata | null;
     doc: import('prosemirror-model').Node;
     threads: Thread[];
     dirty: boolean;
@@ -1301,6 +1315,8 @@ export function enableMultiDocMode(opts: {
   multiDocGetDocIdForUid = opts.getDocIdForUid ?? null;
   multiDocCreateSessionDoc = opts.createSessionDoc ?? null;
   multiDocSetFilenameForUid = opts.setFilenameForUid ?? null;
+  multiDocSetSharedDocForUid = opts.setSharedDocForUid ?? null;
+  multiDocPersistSharedDocForUid = opts.persistSharedDocForUid ?? null;
   multiDocPromptSaveAllForQuit = opts.promptSaveAllForQuit ?? null;
   multiDocCaptureFocusedCleanToken = opts.captureFocusedCleanToken ?? null;
   multiDocOnRecoveredDoc = opts.onRecoveredDoc ?? null;
@@ -1502,7 +1518,7 @@ setCollabInviter((target) => {
 // empty uid with the window-joined title ("A.docx · B.docx") in the
 // confirm, orphaned from every pane footer (field find, 2026-08-12).
 setCollabSessionStarter(() => {
-  void loadCollabUi().then((m) => m.startSessionFlow(collabDeps));
+  void loadCollabUi().then((m) => startSessionForActiveDoc(m));
 });
 // The Receive pill's Join button — same flow (and same deps choice) as
 // the Join or Rejoin Collaboration Session command: multi-pane joins into a
@@ -1544,6 +1560,9 @@ const collabDeps = {
     const v = getSpeechDocResolver().viewForUid(uid);
     if (v) v.updateState(v.state.reconfigure({ plugins: buildEditorPlugins(uid) }));
   },
+  // A shared .cmir's room pointer, kept on the doc and written into its file.
+  setSharedDocForUid,
+  persistSharedDocForUid,
   // Name the (unsaved) session doc: window title, filename chip, and
   // the save-as default all follow currentDocFilename. No handle — the
   // first save still prompts for a location, pre-filled with this name.
@@ -1627,6 +1646,8 @@ function makeMultiPaneSessionDeps(existingUid?: string) {
       const v = getSpeechDocResolver().viewForUid(u);
       if (v) v.updateState(v.state.reconfigure({ plugins: buildEditorPlugins(u) }));
     },
+    setSharedDocForUid,
+    persistSharedDocForUid,
     // Adopt the host-published title on the session doc's own record (by
     // uid — focus may have moved during the join round-trip).
     setDocTitle: (title: string) => {
@@ -1643,6 +1664,37 @@ function makeMultiPaneSessionDeps(existingUid?: string) {
     // Deliberately no spawnJoinWindow: the workspace is ONE window — sessions
     // join into slots, never new OS windows.
   };
+}
+
+/** Deps pinned to the open doc `uid` for the shared-`.cmir` flows: the
+ *  auto-join and its background retries must bind THAT doc even after focus
+ *  (or, single-doc, the window's doc) has moved on. They never create a doc
+ *  or rename one. */
+function sharedDocDepsFor(uid: string) {
+  if (multiDocActive) return { ...makeMultiPaneSessionDeps(uid), setDocTitle: undefined };
+  return {
+    ...collabDeps,
+    getView: () => getSpeechDocResolver().viewForUid(uid),
+    getOwnerUid: () => uid,
+    refreshPlugins: () => collabDeps.refreshPluginsForUid(uid),
+    setDocTitle: undefined,
+    spawnJoinWindow: undefined,
+  };
+}
+
+/** Start co-editing on the focused doc (ribbon / Send pill). A shared `.cmir`
+ *  not yet connected reconnects to its own room; any other saved `.cmir`
+ *  starts a persistent room whose pointer goes into the file, so a partner
+ *  opening that file joins automatically. */
+function startSessionForActiveDoc(m: typeof import('./collab/collab-ui.js')): Promise<unknown> {
+  const uid = activeDocIdentity().sessionUid;
+  const sharedDoc = activeSharedDoc();
+  if (sharedDoc && collabCopresenceFor(uid) == null) {
+    return m.connectSharedDocFlow(sharedDocDepsFor(uid), sharedDoc, { manual: true });
+  }
+  const file = activeFile();
+  const savedCmir = file.format === 'cmir' && typeof file.handle === 'string' && file.handle !== '';
+  return m.startSessionFlow(collabDeps, { persistent: savedCmir });
 }
 
 const ribbonContext: RibbonContext = {
@@ -1663,7 +1715,7 @@ const ribbonContext: RibbonContext = {
   redoCommand: () =>
     collabPluginSourceFor(activeDocIdentity().sessionUid)?.ownsUndo() ? collabRedoOrRepeat : redoOrRepeat,
   collabStartSession: () => {
-    void loadCollabUi().then((m) => m.startSessionFlow(collabDeps));
+    void loadCollabUi().then((m) => startSessionForActiveDoc(m));
   },
   collabJoinSession: () => {
     // Multi-pane joins into a user-picked slot; single-pane in place.
@@ -2533,6 +2585,7 @@ async function onNewDocClicked(): Promise<void> {
   currentDocFormat = null;
   currentDocUid = newSessionDocUid();
   currentDocId = null; // new doc → minted on first save
+  currentSharedDoc = null;
   markCurrentDocClean();
   syncSingleDocSpeechRegistration();
   // The fresh doc is conceptually still pristine, but the user
@@ -2567,6 +2620,7 @@ async function replaceWithSessionDoc(): Promise<boolean> {
   currentDocFormat = null;
   currentDocUid = newSessionDocUid();
   currentDocId = null; // unsaved session copy → docId minted on first save
+  currentSharedDoc = null;
   markCurrentDocClean();
   syncSingleDocSpeechRegistration();
   markNonPristineStarter();
@@ -6475,6 +6529,85 @@ let currentDocUid: string = newSessionDocUid();
  *  Single-doc only — multi-pane keeps the equivalent on each DocRecord. */
 let currentDocId: string | null = null;
 
+/** The single-doc's shared-doc room pointer: read from an opened shared
+ *  `.cmir`, set when this window hosts its room, written back by every
+ *  save / autosave / journal write. Multi-pane keeps it on each DocRecord. */
+let currentSharedDoc: SharedDocMetadata | null = null;
+
+/** The active doc's room pointer — mode-aware, like `activeFile`. */
+function activeSharedDoc(): SharedDocMetadata | null {
+  if (multiDocActive && multiDocGetFocusedFile) return multiDocGetFocusedFile()?.sharedDoc ?? null;
+  return currentSharedDoc;
+}
+
+/** Record (or clear) the room pointer of the open doc `uid`. */
+function setSharedDocForUid(uid: string, sharedDoc: SharedDocMetadata | null): void {
+  if (multiDocActive) {
+    multiDocSetSharedDocForUid?.(uid, sharedDoc);
+    return;
+  }
+  if (uid === currentDocUid) currentSharedDoc = sharedDoc;
+}
+
+/** Set a newly hosted room's pointer on `uid`'s doc and write it into the
+ *  `.cmir` now, not on the next autosave tick: a partner opening the file
+ *  before then would find no pointer and host a second room. */
+async function persistSharedDocForUid(uid: string, sharedDoc: SharedDocMetadata): Promise<void> {
+  if (multiDocActive) {
+    await multiDocPersistSharedDocForUid?.(uid, sharedDoc);
+    return;
+  }
+  if (uid !== currentDocUid) return;
+  currentSharedDoc = sharedDoc;
+  autosaveChain = autosaveChain
+    .then(() => runAutosaveAttempt())
+    .catch((err) => reportAutosaveFailure(currentDocFilename ?? 'Untitled', err));
+  await autosaveChain;
+}
+
+/** Co-editing for a doc just opened from disk:
+ *   - a shared `.cmir` (it carries a room pointer) joins its room, no prompt;
+ *   - a file whose docId matches a resumable session record gets the
+ *     rejoin-or-leave gate;
+ *   - any other saved `.cmir` becomes a shared document: this window hosts a
+ *     persistent room and writes its pointer into the file, so the next
+ *     person to open it joins automatically (once collaboration is on).
+ *  Silent when co-editing is unavailable (no relay configured); an
+ *  unreachable relay is retried in the background. Exported for the
+ *  multi-pane shell's open path. */
+export async function connectOpenedDocToSession(
+  uid: string,
+  opened: {
+    docId: string | null;
+    sharedDoc: SharedDocMetadata | null;
+    format: 'cmir' | 'docx' | null;
+    handle: unknown;
+  },
+): Promise<void> {
+  if (!collabEnabled()) return;
+  const savedCmir =
+    opened.format === 'cmir' && typeof opened.handle === 'string' && opened.handle !== '';
+  // The content as opened, captured before anything can be typed: what the
+  // user types while the room is reached is replayed on top of the room's copy.
+  const openedDoc =
+    (getSpeechDocResolver().viewForUid(uid) ?? (multiDocActive ? null : view))?.state.doc ?? null;
+  try {
+    if (savedCmir && opened.sharedDoc) {
+      const m = await loadCollabUi();
+      await m.connectSharedDocFlow(sharedDocDepsFor(uid), opened.sharedDoc, { openedDoc });
+      return;
+    }
+    if (await checkSessionRejoinForOpenedDoc(opened.docId, uid)) return;
+    // Hosting uploads the document to the relay, so it waits for the user's
+    // opt-in to collaboration (Settings → Collaboration).
+    if (!savedCmir || !settings.get('pairingEnabled')) return;
+    const m = await loadCollabUi();
+    await m.autoStartSharedDocFlow(sharedDocDepsFor(uid));
+  } catch (err) {
+    console.warn('[collab] co-editing on open failed:', err);
+  }
+}
+
 /** The active doc's persistent docId + session uid — mode-aware. In
  *  multi-pane this is the focused pane's record; in single-doc the
  *  module-level `currentDoc*` values. */
@@ -6554,15 +6687,27 @@ async function stampActiveFileDocId(docId: string): Promise<void> {
   }
 }
 
-/** Adopt the docId read from an opened file (null ⇒ minted on next save)
- *  and register the doc so the Learn "By file" view + open-in-context can
- *  find it. */
-function adoptDocId(docId: string | null, name: string, handle: unknown, format: 'cmir' | 'docx' | null): void {
+/** Adopt the docId (null ⇒ minted on next save) and room pointer read from
+ *  an opened file, register the doc so the Learn "By file" view +
+ *  open-in-context can find it, and start its co-editing (see
+ *  connectOpenedDocToSession). `autoConnect: false` — a recovered or
+ *  unsaved-respawn mount, whose content a room would replace — keeps only
+ *  the rejoin gate. */
+function adoptDocId(
+  docId: string | null,
+  name: string,
+  handle: unknown,
+  format: 'cmir' | 'docx' | null,
+  sharedDoc: SharedDocMetadata | null = null,
+  opts?: { autoConnect?: boolean },
+): void {
   currentDocId = docId;
+  currentSharedDoc = sharedDoc;
   if (docId) {
     learnStore.registerDoc({ docId, path: typeof handle === 'string' ? handle : null, name, format });
   }
-  void checkSessionRejoinForOpenedDoc(docId);
+  if (opts?.autoConnect === false) void checkSessionRejoinForOpenedDoc(docId);
+  else void connectOpenedDocToSession(currentDocUid, { docId, sharedDoc, format, handle });
 }
 
 /** RoomIds currently mid-prompt — a re-open while the dialog is up
@@ -6577,26 +6722,28 @@ const rejoinPromptsInFlight = new Set<string>();
  *  disk, so nothing local is lost) or LEAVE (discard this window's
  *  session record and continue with the file, divergence accepted
  *  explicitly). Esc/cancel counts as Rejoin — the non-destructive
- *  door; there is deliberately no "just edit locally" option. */
+ *  door; there is deliberately no "just edit locally" option.
+ *  Resolves true when the file has such a session (the gate handled it). */
 export async function checkSessionRejoinForOpenedDoc(
   docId: string | null,
   openedUid?: string,
-): Promise<void> {
-  if (!docId) return;
+): Promise<boolean> {
+  if (!docId) return false;
   let records: Awaited<ReturnType<typeof listSessionRecords>>;
   try {
     records = await listSessionRecords();
   } catch {
-    return; // storage unavailable — nothing to offer
+    return false; // storage unavailable — nothing to offer
   }
   const record = records.find((r) => (r.docId ?? null) === docId);
-  if (!record || rejoinPromptsInFlight.has(record.roomId)) return;
+  if (!record) return false;
+  if (rejoinPromptsInFlight.has(record.roomId)) return true;
   // Session already live in this window → its copy is already open;
   // don't prompt, just say so.
   const loaded = await collabUiModule;
   if (loaded?.roomLiveInWindow(record.roomId)) {
     showToast('This document\u2019s co-editing session is already open in this window.');
-    return;
+    return true;
   }
   rejoinPromptsInFlight.add(record.roomId);
   try {
@@ -6622,7 +6769,7 @@ export async function checkSessionRejoinForOpenedDoc(
     if (choice === 'leave') {
       await deleteSessionRecord(record.roomId);
       showToast('Left the session \u2014 this copy is now independent.');
-      return;
+      return true;
     }
     // 'rejoin' or Esc/cancel: bind the session into the doc just opened.
     const m = await loadCollabUi();
@@ -6630,7 +6777,11 @@ export async function checkSessionRejoinForOpenedDoc(
     // existingDoc resume never runs the slot picker, so the uid must
     // come from the open, not from a doc-creation that won't happen.
     const deps = multiDocActive ? makeMultiPaneSessionDeps(openedUid) : collabDeps;
-    await m.resumeSessionFlow(deps, record.roomId, { existingDoc: true });
+    await m.resumeSessionFlow(deps, record.roomId, {
+      existingDoc: true,
+      durableRoom: record.durableRoom === true,
+    });
+    return true;
   } finally {
     rejoinPromptsInFlight.delete(record.roomId);
   }
@@ -6975,11 +7126,13 @@ async function routeOpenedFile(opened: OpenedFile): Promise<void> {
     let docNode: PMNode;
     let docThreads: Thread[] | undefined;
     let docId: string | null = null;
+    let sharedDoc: SharedDocMetadata | null = null;
     if (!bytesLookLikeDocx(openBytes)) {
       const parsed = parseNative(openBytes);
       docNode = parsed.doc;
       docThreads = parsed.threads.length > 0 ? parsed.threads : undefined;
       docId = parsed.docId;
+      sharedDoc = parsed.sharedDoc;
     } else {
       const result = await openDocxOffThread(openBytes);
       docNode = result.doc;
@@ -6990,6 +7143,7 @@ async function routeOpenedFile(opened: OpenedFile): Promise<void> {
       docNode,
       docThreads,
       docId,
+      sharedDoc,
       name: src.name,
       handle: src.handle ?? null,
       format,
@@ -7032,6 +7186,8 @@ function mountOpenedSingleDoc(args: {
   docNode: PMNode;
   docThreads: Thread[] | undefined;
   docId: string | null;
+  /** Shared-doc room pointer read from a `.cmir` (absent for docx / salvage). */
+  sharedDoc?: SharedDocMetadata | null;
   name: string;
   handle: unknown;
   format: 'cmir' | 'docx';
@@ -7045,10 +7201,13 @@ function mountOpenedSingleDoc(args: {
   currentDocFilename = args.name;
   setCurrentDocHandle(args.handle ?? null);
   currentDocFormat = args.format;
-  // Restore this file's remembered autosave toggle (off if unknown).
-  settings.set('autosaveEnabled', isAutosaveOnForPath(args.handle));
+  // Restore this file's remembered autosave toggle (on by default for a
+  // saved .cmir, off for .docx).
+  settings.set('autosaveEnabled', isAutosaveOnForPath(args.handle, args.format === 'cmir'));
   currentDocUid = newSessionDocUid();
-  adoptDocId(args.docId, args.name, args.handle ?? null, args.format);
+  adoptDocId(args.docId, args.name, args.handle ?? null, args.format, args.sharedDoc ?? null, {
+    autoConnect: !args.dirty,
+  });
   // A recovered journal / salvaged copy mounts dirty (no on-disk file
   // to be in sync with), so closing prompts to save; a normal open is
   // clean.
@@ -7189,11 +7348,13 @@ async function loadFileInPlace(file: {
   let docNode: PMNode;
   let docThreads: Thread[] | undefined;
   let docId: string | null = null;
+  let sharedDoc: SharedDocMetadata | null = null;
   if (!bytesLookLikeDocx(openBytes)) {
     const parsed = parseNative(openBytes);
     docNode = parsed.doc;
     docThreads = parsed.threads.length > 0 ? parsed.threads : undefined;
     docId = parsed.docId;
+    sharedDoc = parsed.sharedDoc;
   } else {
     const result = await openDocxOffThread(openBytes);
     docNode = result.doc;
@@ -7205,10 +7366,13 @@ async function loadFileInPlace(file: {
   currentDocFilename = file.filename;
   setCurrentDocHandle(file.handle);
   currentDocFormat = file.format;
-  // Restore this file's remembered autosave toggle (off if unknown).
-  settings.set('autosaveEnabled', isAutosaveOnForPath(file.handle));
+  // Restore this file's remembered autosave toggle (on by default for a
+  // saved .cmir, off for .docx).
+  settings.set('autosaveEnabled', isAutosaveOnForPath(file.handle, file.format === 'cmir'));
   currentDocUid = newSessionDocUid();
-  adoptDocId(docId, file.filename, file.handle, file.format);
+  adoptDocId(docId, file.filename, file.handle, file.format, sharedDoc, {
+    autoConnect: !file.recovered,
+  });
   if (file.recovered) markCurrentDocDirty();
   else markCurrentDocClean();
   syncSingleDocSpeechRegistration();
@@ -7384,6 +7548,7 @@ function mountFreshBlankDoc(): void {
   currentDocFormat = null;
   currentDocUid = newSessionDocUid();
   currentDocId = null; // new doc → minted on first save
+  currentSharedDoc = null;
   markCurrentDocClean();
   syncSingleDocSpeechRegistration();
   updateWindowTitle();
@@ -7413,6 +7578,15 @@ async function handleCloseDocToHomeInner(): Promise<void> {
     mountFreshBlankDoc();
     homeScreen.show();
   };
+  // An autosaving .cmir closes with no prompt once its write lands.
+  const quick = await closeAutosaveBackedActiveDoc();
+  if (quick === 'cancel') return;
+  if (quick === 'close') {
+    // Written (or held by its live session): drop the recovery journal.
+    await clearCurrentJournal().catch(() => {});
+    finish();
+    return;
+  }
   // A co-edited doc gets the session-aware close first (keep resumable vs
   // end/leave), naming the doc.
   const co = await resolveCoEditedClose(currentDocUid, currentDocFilename ?? '');
@@ -8011,6 +8185,7 @@ async function createSpeechDocInPlace(): Promise<boolean> {
   currentDocFormat = null;
   currentDocUid = newSessionDocUid();
   currentDocId = null; // new doc → minted on first save
+  currentSharedDoc = null;
   markCurrentDocClean();
   syncSingleDocSpeechRegistration();
   markNonPristineStarter();
@@ -8056,6 +8231,8 @@ function commitSaveResult(filename: string, handle: unknown | null, format: 'cmi
     currentDocFilename = filename;
     setCurrentDocHandle(handle);
     currentDocFormat = format;
+    // The new file's own autosave preference — on by default for a .cmir.
+    settings.set('autosaveEnabled', isAutosaveOnForPath(handle, format === 'cmir'));
   }
   // A (re)named doc that owns a live session republishes its title to
   // the room — a session started on an untitled doc gets its name the
@@ -8239,6 +8416,9 @@ async function serializeForSave(
   /** Stable doc identity to embed (`.cmir` field / `.docx` docProps).
    *  Omitted for derived/lossy exports, which stay clean (no identity). */
   docId?: string,
+  /** Shared-doc room pointer to keep in a `.cmir` (the working file's own
+   *  saves only — an export or fork must not point at the room). */
+  sharedDoc?: SharedDocMetadata | null,
 ): Promise<Uint8Array> {
   const liveDoc = view ? view.state.doc : currentDoc;
   // Card numbers are settled FIRST, on the full document, so the strips
@@ -8288,7 +8468,11 @@ async function serializeForSave(
     // benefit for free). Output bytes are identical to the sync path.
     // `.cmir` keeps intra-doc windows (self_ref) as live references — the
     // source is in the same file, so the file stays self-contained.
-    return serializeNativeAsync(exportDocNode, { ...threadsOpt, ...(docId ? { docId } : {}) });
+    return serializeNativeAsync(exportDocNode, {
+      ...threadsOpt,
+      ...(docId ? { docId } : {}),
+      ...(sharedDoc ? { sharedDoc } : {}),
+    });
   }
   // Word has no live-window concept: materialize each self_ref window to real
   // cards (resolved from the source, ids re-stamped) before export.
@@ -8413,6 +8597,11 @@ async function runSaveAsFlowInner(): Promise<boolean> {
     // original file keeps its own). Derived/lossy exports get no docId
     // (clean copies). Works in both layouts via the focused-doc identity.
     const forkDocId = isFullSave ? crypto.randomUUID() : undefined;
+    // A shared doc's room pointer follows the working doc to its FIRST file
+    // (a recovered shared draft); a Save As of a file that exists is a fork,
+    // and a fork must not join the original's room.
+    const forkSharedDoc =
+      isFullSave && file.handle == null && choice.format === 'cmir' ? activeSharedDoc() : null;
     // Before serializing, same as runSaveFlowInner — mid-write edits
     // must keep the doc dirty. Only consumed on the full-save path.
     const commitClean = captureActiveDocCleanToken();
@@ -8432,6 +8621,7 @@ async function runSaveAsFlowInner(): Promise<boolean> {
           numbering: choice.numbering,
         },
         forkDocId,
+        forkSharedDoc,
       ),
       choice.filename,
     );
@@ -8454,6 +8644,9 @@ async function runSaveAsFlowInner(): Promise<boolean> {
       // phantom "Untitled" group.
       const hadOnDiskOriginal = file.handle != null;
       commitSaveResult(result.name, result.handle ?? null, choice.format);
+      // The fork is its own document now: drop the original's room pointer
+      // so the next autosave doesn't write it into the new file.
+      if (hadOnDiskOriginal) setSharedDocForUid(sessionUid, null);
       if (forkDocId) {
         if (srcDocId && hadOnDiskOriginal) {
           // Real file → fork: the original keeps its cards; the copy
@@ -8880,11 +9073,13 @@ async function reloadActiveFromDisk(handle: string): Promise<void> {
     let docNode: PMNode;
     let docThreads: Thread[] | undefined;
     let docId: string | null;
+    let sharedDoc: SharedDocMetadata | null = null;
     if (!bytesLookLikeDocx(openBytes)) {
       const parsed = parseNative(openBytes);
       docNode = parsed.doc;
       docThreads = parsed.threads.length > 0 ? parsed.threads : undefined;
       docId = parsed.docId;
+      sharedDoc = parsed.sharedDoc;
     } else {
       const result = await openDocxOffThread(openBytes);
       docNode = result.doc;
@@ -8895,6 +9090,7 @@ async function reloadActiveFromDisk(handle: string): Promise<void> {
       docNode,
       docThreads,
       docId,
+      sharedDoc,
       name: file.name,
       handle: file.handle,
       format: file.format,
@@ -8942,6 +9138,15 @@ async function runSaveFlowInner(): Promise<boolean> {
   const file = activeFile();
   if (!file.handle || !file.format || !getHost().supportsInPlaceSave) {
     return runSaveAsFlow();
+  }
+  // A shared .cmir another co-editor's CardMirror writes: the edits are in
+  // the live session, which that peer saves to the file — writing it here
+  // too would race the same synced file into a conflicted copy.
+  if (!activeSharedDocDiskWriter()) {
+    captureActiveDocCleanToken()();
+    flashSaveSuccess();
+    showToast('Saved — a co-editor’s CardMirror writes the shared file');
+    return true;
   }
   // Request write access (browser: the readwrite permission prompt) NOW, while
   // this Save's user-activation is fresh and BEFORE the potentially slow
@@ -8997,6 +9202,7 @@ async function runSaveFlowInner(): Promise<boolean> {
           workingCopy: true,
         },
         docId,
+        activeSharedDoc(),
       ),
       file.filename,
     );
@@ -9009,9 +9215,11 @@ async function runSaveFlowInner(): Promise<boolean> {
       // stalling — the silent-save field case) warns at 10s and offers
       // Save As at 30s; real errors propagate to the handling below.
       if (
-        (await awaitWithSaveWatchdog(getHost().saveExisting(file.handle, bytes), file.filename, {
-          escalate: true,
-        })) === 'saveAs'
+        (await awaitWithSaveWatchdog(
+          getHost().saveExisting(file.handle, bytes, liveSharedDocWrite() ? { force: true } : undefined),
+          file.filename,
+          { escalate: true },
+        )) === 'saveAs'
       ) {
         return runSaveAsFlow();
       }
@@ -9194,7 +9402,7 @@ let autosaveChain: Promise<void> = Promise.resolve();
  *  condition isn't met. */
 export function notifyEditForAutosave(): void {
   scheduleJournalWrite();
-  if (!settings.get('autosaveEnabled')) return;
+  if (!settings.get('autosaveEnabled') && !sharedDocAutosaveForced()) return;
   if (autosaveTimer !== null) window.clearTimeout(autosaveTimer);
   autosaveTimer = window.setTimeout(() => {
     autosaveTimer = null;
@@ -9238,6 +9446,7 @@ async function runJournalWrite(): Promise<void> {
     const bytes = await serializeNativeAsync(view.state.doc, {
       threads: Array.from(getCommentsState(view.state).threads.values()),
       ...(currentDocId ? { docId: currentDocId } : {}),
+      ...(currentSharedDoc ? { sharedDoc: currentSharedDoc } : {}),
     });
     // A recovered-but-not-yet-saved draft carries its ORIGINAL journal
     // savedAt forward, so the stale-overwrite guard survives relaunches and
@@ -9296,8 +9505,33 @@ function captureActiveDocCleanToken(): () => boolean {
   });
 }
 
+/** A shared `.cmir` (it carries a room pointer) autosaves even with the
+ *  toggle off — multi-pane twin: `sharedDocAutosaveForced`. */
+function sharedDocAutosaveForced(): boolean {
+  return activeFile().format === 'cmir' && activeSharedDoc() != null;
+}
+
+/** Whether this window writes the active shared `.cmir` to disk: while it is
+ *  co-edited exactly one peer does (copresence `diskWriter`), so two machines
+ *  never race the same synced file — multi-pane twin: `sharedDocDiskWriter`. */
+function activeSharedDocDiskWriter(): boolean {
+  if (!sharedDocAutosaveForced()) return true;
+  const cp = collabCopresenceFor(activeDocIdentity().sessionUid);
+  return cp == null || cp.diskWriter !== false;
+}
+
+/** A write of a shared `.cmir` that is live in its session overwrites what a
+ *  partner's earlier turn as disk writer left there — the room already holds
+ *  that content, so "changed on disk" is not a conflict to keep both of. */
+function liveSharedDocWrite(): boolean {
+  return (
+    sharedDocAutosaveForced() && collabCopresenceFor(activeDocIdentity().sessionUid) != null
+  );
+}
+
 async function runAutosaveAttempt(): Promise<void> {
-  if (!settings.get('autosaveEnabled')) return;
+  if (!settings.get('autosaveEnabled') && !sharedDocAutosaveForced()) return;
+  if (!activeSharedDocDiskWriter()) return;
   const file = activeFile();
   // Autosave only saves `.cmir` files. The toDocx path is too
   // expensive for background firing; users keep manual control
@@ -9322,17 +9556,21 @@ async function runAutosaveAttempt(): Promise<void> {
         readMode: false,
       },
       // Preserve the doc's identity on autosave (a saved .cmir already
-      // has one; without this the autosave write would strip it).
+      // has one; without this the autosave write would strip it) — and a
+      // shared doc's room pointer, for the same reason.
       activeSavedDocId(),
+      activeSharedDoc(),
     );
     // Same pre-write snapshot as the manual save path (see there).
     maybeSnapshotVersion(activeSavedDocId(), bytes, 'auto');
     // Watchdog without the dialog — never a modal mid-typing; the
     // 10s warning chip still converts a hung autosave into feedback.
     try {
-      await awaitWithSaveWatchdog(getHost().saveExisting(file.handle, bytes), file.filename, {
-        escalate: false,
-      });
+      await awaitWithSaveWatchdog(
+        getHost().saveExisting(file.handle, bytes, liveSharedDocWrite() ? { force: true } : undefined),
+        file.filename,
+        { escalate: false },
+      );
       noteSavedInPlace(typeof file.handle === 'string' ? file.handle : '');
     } catch (err) {
       // Changed on disk under us: keep both, same as a manual save — the
@@ -9349,6 +9587,50 @@ async function runAutosaveAttempt(): Promise<void> {
   } catch (err) {
     reportAutosaveFailure(file.filename ?? 'Untitled', err);
   }
+}
+
+/** Single-doc close paths: an autosave-backed `.cmir` (saved, with autosave
+ *  on — or a shared doc) lands its pending write and closes with no
+ *  unsaved-changes prompt; co-edited, it keeps its session resumable (it
+ *  reconnects the next time the file opens) instead of asking keep-or-end.
+ *    - `'close'`  → close now, no dialog
+ *    - `'prompt'` → not autosave-backed, or the write didn't land: run the
+ *                   usual prompts
+ *    - `'cancel'` → the session record couldn't be saved; the doc stays open */
+async function closeAutosaveBackedActiveDoc(): Promise<'close' | 'prompt' | 'cancel'> {
+  const file = activeFile();
+  const backed = isAutosaveBackedRoute({
+    dirty: currentDocDirty,
+    format: file.format,
+    handle: file.handle,
+    supportsInPlaceSave: getHost().supportsInPlaceSave,
+    autosaveEnabled: settings.get('autosaveEnabled'),
+    forcedAutosave: sharedDocAutosaveForced(),
+  });
+  if (!backed) return 'prompt';
+  if (autosaveTimer !== null) {
+    window.clearTimeout(autosaveTimer);
+    autosaveTimer = null;
+  }
+  // Queued behind any in-flight write, so the two never overlap.
+  if (currentDocDirty && activeSharedDocDiskWriter()) {
+    autosaveChain = autosaveChain
+      .then(() => runAutosaveAttempt())
+      .catch((err) => reportAutosaveFailure(currentDocFilename ?? 'Untitled', err));
+  }
+  await autosaveChain;
+  // Still dirty after a write of our own = it failed (or a recovered draft
+  // holds it back): the prompt offers Save As / Discard. A shared doc another
+  // peer writes is held by its live session instead.
+  if (currentDocDirty && activeSharedDocDiskWriter()) return 'prompt';
+  if (collabCopresenceFor(currentDocUid) != null && !(await collabCloseKeepResumable(currentDocUid))) {
+    showToast(
+      "Couldn't save the session for resuming — the document stays open. " +
+        'Check disk space and try again.',
+    );
+    return 'cancel';
+  }
+  return 'close';
 }
 
 // ─── Autosave button wiring ────────────────────────────────────────
@@ -9455,7 +9737,11 @@ if (autosaveBtn) {
       multiDocToggleAutosave();
       return;
     }
-    settings.set('autosaveEnabled', !settings.get('autosaveEnabled'));
+    const next = !settings.get('autosaveEnabled');
+    settings.set('autosaveEnabled', next);
+    // Remembered per file, like the ribbon command — a saved .cmir defaults
+    // to on, so an explicit "off" must survive close + reopen.
+    setAutosaveForPath(activeFile().handle, next);
   });
   // Initial state + live updates as the setting / focused doc changes.
   refreshAutosaveBtn();
@@ -9655,6 +9941,22 @@ async function handleUserCloseRequestInner(
       await electronHost.closeSelf();
     } else await electronHost.cancelClose?.();
     return;
+  }
+  // Single-doc: an autosaving .cmir closes with no prompt once its write
+  // lands (co-edited: its session stays resumable).
+  {
+    const quick = await closeAutosaveBackedActiveDoc();
+    if (quick === 'cancel') {
+      await electronHost.cancelClose?.();
+      return;
+    }
+    if (quick === 'close') {
+      // Written (or held by its live session): the journal is no longer
+      // the only copy, so it must not resurface as a recovery offer.
+      await clearCurrentJournal().catch(() => {});
+      await electronHost.closeSelf();
+      return;
+    }
   }
   // Single-doc: a co-edited doc gets the session-aware close (keep resumable vs
   // end/leave), naming the doc.
@@ -10651,6 +10953,7 @@ async function mountFromSpawnPayload(
     let docNode: PMNode;
     let docThreads: Thread[] | undefined;
     let docId: string | null;
+    let sharedDoc: SharedDocMetadata | null = null;
     // .cmflow payloads returned above; whatever is left is a document.
     const format: 'cmir' | 'docx' =
       (payload.format ?? formatFromFilename(payload.filename)) === 'cmir' ? 'cmir' : 'docx';
@@ -10659,6 +10962,7 @@ async function mountFromSpawnPayload(
       docNode = parsed.doc;
       docThreads = parsed.threads.length > 0 ? parsed.threads : undefined;
       docId = parsed.docId;
+      sharedDoc = parsed.sharedDoc;
     } else {
       const result = await openDocxOffThread(openBytes);
       docNode = result.doc;
@@ -10670,6 +10974,10 @@ async function mountFromSpawnPayload(
     rememberJournaledBase(payload.handle, (payload as { diskBase?: DiskBase }).diskBase);
     setCurrentDocHandle(payload.handle);
     currentDocFormat = format;
+    // A spawned window starts with its file's autosave preference (on by
+    // default for a saved .cmir) — the setting is per-window and would
+    // otherwise sit at its off default for every double-clicked file.
+    settings.set('autosaveEnabled', isAutosaveOnForPath(payload.handle, format === 'cmir'));
     currentDocUid = payload.uid ?? newSessionDocUid();
     // A mode-switch respawn of a recovered, not-yet-saved draft re-marks it
     // here so the stale-overwrite guard + autosave hold-off survive the move
@@ -10677,7 +10985,10 @@ async function mountFromSpawnPayload(
     if (payload.uid && payload.recoveredFromSavedAt) {
       markRecoveredDraft(payload.uid, payload.recoveredFromSavedAt);
     }
-    adoptDocId(docId, payload.filename, payload.handle, format);
+    // A respawn carrying unsaved edits stays local: a room would replace them.
+    adoptDocId(docId, payload.filename, payload.handle, format, sharedDoc, {
+      autoConnect: !payload.markDirty,
+    });
     // Newly spawned window starts clean — even though it has
     // pre-loaded content from the originating window, it hasn't
     // been edited in THIS window's session. Exception: a mode-
@@ -11041,6 +11352,7 @@ async function runStartupRecoveryInner(): Promise<void> {
             handle: entry.handle,
             format: entry.format,
             docId: parsed.docId,
+            sharedDoc: parsed.sharedDoc,
             doc: parsed.doc,
             threads: parsed.threads,
             // Sidebar recovery = crash recovery: the journal holds
@@ -11290,6 +11602,7 @@ async function autoRecoverAll(
           handle: entry.handle,
           format: entry.format,
           docId: parsed.docId,
+          sharedDoc: parsed.sharedDoc,
           doc: parsed.doc,
           threads: parsed.threads,
           dirty: wasDirty(entry.uid),
@@ -11384,8 +11697,12 @@ async function applyRecovery(
   currentDocUid = entry.uid;
   // Restore the Learn doc id from the recovered bytes so flashcards
   // re-associate (and a never-saved doc's cards stay keyed to the
-  // reused uid above). adoptDocId registers it when present.
-  adoptDocId(parsed.docId, entry.filename, entry.handle, entry.format);
+  // reused uid above). adoptDocId registers it when present. The room
+  // pointer rides along, but a recovered draft never auto-joins — the
+  // room's content would replace what it recovered.
+  adoptDocId(parsed.docId, entry.filename, entry.handle, entry.format, parsed.sharedDoc, {
+    autoConnect: false,
+  });
   // Crash recovery restores content that wasn't successfully saved
   // on the previous session, so it mounts dirty. A mode-switch
   // reopen of a pre-switch-clean doc mounts clean instead.
