@@ -28,7 +28,7 @@
 
 import { cloudSyncFolderLabel, cloudSyncCoEditWarning } from './cloud-sync-folder.js';
 import type { SharedDocMetadata } from '../native/index.js';
-import { showPaneRouteOverlay, type PaneRouteSlot } from './pane-route-overlay.js';
+import { showPaneRouteOverlay, type PaneRouteSlot, type PaneRouteChoice } from './pane-route-overlay.js';
 import { createRound } from './flow/flow-model.js';
 import type { FlowFormat, FlowRound, FlowSide } from './flow/flow-model.js';
 import { parseFlowFile, parseFlowlineJson, serializeFlowFile } from './flow/flow-file.js';
@@ -3760,8 +3760,19 @@ class MultiPaneShell {
    *  before loading, since the user didn't pre-choose a destination. */
   async onFileOpen(opened: OpenedFile): Promise<void> {
     if (await this.surfaceDuplicateIfOpen(opened)) return;
-    const choice = await this.promptForSlot(opened.name);
+    // Tabbed workspace: opening a file adds a tab to the current pane, no
+    // "which pane?" prompt (Chrome behaviour). Splitting into a second pane
+    // is a deliberate drag gesture, not a per-open question.
+    if (this.tabbedActive()) {
+      await this.loadOpenedIntoSlot(opened, this.defaultTabSlot());
+      return;
+    }
+    const choice = await this.promptForOpenRoute(opened.name);
     if (!choice) return;
+    if (choice === 'separate') {
+      await this.spawnOpenedDocSeparateOrFallback(opened);
+      return;
+    }
     await this.loadOpenedIntoSlot(opened, choice);
   }
 
@@ -3773,7 +3784,7 @@ class MultiPaneShell {
       await this.onFileOpen(files[0]!);
       return;
     }
-    const choice = await this.promptForSlot(`${files.length} files`);
+    const choice = this.tabbedActive() ? this.defaultTabSlot() : await this.promptForSlot(`${files.length} files`);
     if (!choice) return;
     await this.loadBatchIntoSlot(files, choice);
   }
@@ -3924,6 +3935,20 @@ class MultiPaneShell {
     }) as Promise<SlotId | null>;
   }
 
+  /** The Open picker for one document: the 1/2/3 slots plus Open separate
+   *  (its own window) where this host can spawn one. A batch, New and the
+   *  session / speech docs stay on the slot-only `promptForSlot`. */
+  private promptForOpenRoute(filename: string): Promise<PaneRouteChoice<SlotId> | null> {
+    return showPaneRouteOverlay({
+      filename,
+      slots: this.routeSlots(),
+      activeSlotId: this.focusedSlot?.id ?? null,
+      allowSeparate: getHost().canSpawnWindow,
+      separateLabel: 'Open separate',
+      ariaLabel: `Open ${filename} into workspace`,
+    });
+  }
+
   /** Parse + import + mount the host-provided OpenedFile into the
    *  given slot. Detects format from the filename extension and
    *  routes to the right parser. */
@@ -4050,7 +4075,7 @@ class MultiPaneShell {
   /** Create an empty doc; prompt for slot. Used by the ribbon's
    *  "New doc" button. */
   async createNewDoc(): Promise<void> {
-    const target = await this.promptForSlot('Untitled');
+    const target = this.tabbedActive() ? this.defaultTabSlot() : await this.promptForSlot('Untitled');
     if (!target) return;
     const doc = makeBlankDoc();
     const slot = this.slots[target];
