@@ -3729,7 +3729,8 @@ class MultiPaneShell {
   private async loadBatchIntoSlot(files: OpenedFile[], target: SlotId): Promise<void> {
     const damaged: OpenedFile[] = [];
     for (const file of files) {
-      if (await this.findOpenRecordByHandle(file.handle ?? null)) {
+      // Any pane kind — a Flow already open here must not get a second pane.
+      if (await this.findOpenPaneByHandle(file.handle ?? null)) {
         showToast(`"${file.name}" is already open.`);
         continue;
       }
@@ -3844,9 +3845,10 @@ class MultiPaneShell {
    *  workspace, focus + show the existing copy, toast the user,
    *  and return true so the caller can short-circuit. The shell
    *  doesn't currently support having multiple copies of the same
-   *  doc open. */
+   *  doc open. Flow panes count too: two panes on one .cmflow would
+   *  overwrite each other's autosaves. */
   private async surfaceDuplicateIfOpen(opened: OpenedFile): Promise<boolean> {
-    const existing = await this.findOpenRecordByHandle(opened.handle ?? null);
+    const existing = await this.findOpenPaneByHandle(opened.handle ?? null);
     if (!existing) return false;
     existing.slot.showRecord(existing.record);
     this.focusSlot(existing.slot);
@@ -3964,7 +3966,8 @@ class MultiPaneShell {
   }
 
   /** Look for an already-open DocRecord whose on-disk handle
-   *  matches `handle`. Used by the duplicate-open guard. Returns
+   *  matches `handle`. Used by Show in context and workspace restore
+   *  (the duplicate-open guard uses findOpenPaneByHandle). Returns
    *  the slot + record so the caller can re-focus the existing
    *  copy. Null when `handle` is null (never-saved doc) or no
    *  match — never-saved docs aren't deduped (we have no identity

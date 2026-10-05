@@ -21,6 +21,13 @@ function fnBody(src: string, signature: string): string {
   return src.slice(start, src.indexOf('\n}\n', start));
 }
 
+/** Body of a class method (through its closing brace at two-space indent). */
+function methodBody(src: string, signature: string): string {
+  const start = src.indexOf(signature);
+  expect(start, signature).toBeGreaterThanOrEqual(0);
+  return src.slice(start, src.indexOf('\n  }\n', start));
+}
+
 const FLOW_HOOKS = ['onCreateFlow', 'onFlowOpen', 'saveFocusedFlow', 'saveFocusedFlowAs', 'addFlowToFocused', 'getFocusedFlow'];
 
 describe('three-pane Flow hooks', () => {
@@ -33,6 +40,12 @@ describe('three-pane Flow hooks', () => {
   it('enableMultiDocMode accepts and assigns every Flow hook', () => {
     const enable = fnBody(indexSrc, 'export function enableMultiDocMode(');
     for (const hook of FLOW_HOOKS) expect(enable, hook).toMatch(new RegExp(`= opts\\.${hook} \\?\\? null;`));
+  });
+
+  it('the duplicate-open guards match Flow panes, not just documents', () => {
+    // Two panes on one .cmflow overwrite each other's autosaves.
+    expect(methodBody(shellSrc, 'private async surfaceDuplicateIfOpen(')).toContain('this.findOpenPaneByHandle(');
+    expect(methodBody(shellSrc, 'private async loadBatchIntoSlot(')).toContain('this.findOpenPaneByHandle(');
   });
 
   it('close and quit prompts save a Flow pane itself, not the document flow', () => {
