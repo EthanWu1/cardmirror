@@ -581,21 +581,49 @@ describe('request deadlines + stream stall watchdog (2026-09-01 review, SC3/T1/T
     stream.start();
     try {
       await sleep(150); // helloed + at least one heartbeat observed (arms the watchdog)
-      expect(stream.silentMs, 'heartbeats keep a live stream fresh').toBeLessThan(100);
       const before = stream.stats.attempts;
       mock.freezeStreams(true); // socket open, nothing arrives
-      await sleep(120);
-      // Still "connected", but visibly silent — what the solo auto-end
-      // reads so a half-open stream never looks like "everyone left".
-      expect(stream.connected).toBe(true);
-      expect(stream.silentMs).toBeGreaterThanOrEqual(100);
-      await sleep(380);
+      await sleep(500);
       expect(stream.stats.attempts - before, 'the watchdog reconnected').toBeGreaterThanOrEqual(1);
     } finally {
       mock.freezeStreams(false);
       mock.setHeartbeat(0);
       stream.stop();
     }
+  });
+});
+
+describe('stream silence is observable before the watchdog fires', () => {
+  it('silentMs grows on a helloed stream that stops receiving bytes', async () => {
+    // The solo auto-end reads this so a half-open but still "connected"
+    // stream never looks like "everyone left".
+    const { roomId } = await client.createRoom();
+    mock.setHeartbeat(40);
+    const stream = new RoomStream({
+      baseUrl: () => mock.url,
+      token: () => mock.token,
+      roomId,
+      minBackoffMs: 20,
+      maxBackoffMs: 50,
+      stallMs: 10_000, // the watchdog stays out of this window
+      callbacks: { onHello: () => {}, onUpdate: () => {}, onPresence: () => {}, onEnded: () => {}, onFull: () => {} },
+    });
+    expect(stream.silentMs, 'not helloed yet').toBe(0);
+    stream.start();
+    try {
+      await sleep(200);
+      expect(stream.connected).toBe(true);
+      expect(stream.silentMs, 'heartbeats keep it fresh').toBeLessThan(1_000);
+      mock.freezeStreams(true);
+      await sleep(400);
+      expect(stream.connected, 'still "connected"').toBe(true);
+      expect(stream.silentMs, 'but visibly silent').toBeGreaterThanOrEqual(300);
+    } finally {
+      mock.freezeStreams(false);
+      mock.setHeartbeat(0);
+      stream.stop();
+    }
+    expect(stream.silentMs, 'stopped').toBe(0);
   });
 });
 
