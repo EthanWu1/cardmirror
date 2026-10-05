@@ -27,11 +27,18 @@ import { EditorState } from 'prosemirror-state';
 import { updateLoroToPmState } from 'loro-prosemirror';
 import { schema } from '../../schema/index.js';
 
+declare global {
+  // eslint-disable-next-line no-var
+  var __CM_MOVABLE_LIST__: boolean | undefined;
+}
+
 export interface CollabSeedRequest {
   type: 'collab-seed';
   jobId: number;
   /** PM document as JSON — structured-cloneable, unlike a PM Node. */
   docJSON: unknown;
+  /** Seed a movable-list room (see seedSnapshotFromDocJSON). */
+  movable: boolean;
 }
 
 export interface CollabSeedSuccess {
@@ -55,8 +62,15 @@ export type CollabSeedResponse = CollabSeedSuccess | CollabSeedFailure;
  * not the renderer's. That is the same shape as `CollabSession.join`/`resume`,
  * which import a room snapshot into a fresh doc — the local peer's own counter
  * simply starts at zero, exactly what `markImportedSent` already assumes.
+ *
+ * `movable` picks the room's children format. The binding reads it from a
+ * page global at ROOT creation, and that global is set by collab-session on
+ * the renderer only — the worker never loads collab-session, so every big
+ * document used to seed a legacy list room, where upstream's movable-list
+ * reconcile is inert (concurrent move/split + edit loses text or duplicates
+ * cards). Passed explicitly and applied only for this call.
  */
-export function seedSnapshotFromDocJSON(docJSON: unknown): Uint8Array {
+export function seedSnapshotFromDocJSON(docJSON: unknown, movable: boolean): Uint8Array {
   const doc = schema.nodeFromJSON(docJSON as Parameters<typeof schema.nodeFromJSON>[0]);
   const loroDoc = new LoroDoc();
   // Must precede any ops: this is the CRDT-level statement of the schema's
@@ -69,11 +83,17 @@ export function seedSnapshotFromDocJSON(docJSON: unknown): Uint8Array {
       ]),
     ),
   );
-  updateLoroToPmState(
-    loroDoc as Parameters<typeof updateLoroToPmState>[0],
-    new Map(),
-    EditorState.create({ doc }),
-  );
+  const prevMovable = globalThis.__CM_MOVABLE_LIST__;
+  globalThis.__CM_MOVABLE_LIST__ = movable;
+  try {
+    updateLoroToPmState(
+      loroDoc as Parameters<typeof updateLoroToPmState>[0],
+      new Map(),
+      EditorState.create({ doc }),
+    );
+  } finally {
+    globalThis.__CM_MOVABLE_LIST__ = prevMovable;
+  }
   loroDoc.commit();
   return loroDoc.export({ mode: 'snapshot' });
 }

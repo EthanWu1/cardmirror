@@ -16,9 +16,20 @@
 
 import type { LoroDoc } from 'loro-crdt';
 import type { Node as PMNode } from 'prosemirror-model';
-import { seedSnapshotFromDocJSON, type CollabSeedResponse } from './collab-seed-core.js';
+import {
+  seedSnapshotFromDocJSON,
+  type CollabSeedRequest,
+  type CollabSeedResponse,
+} from './collab-seed-core.js';
 import { createCollabSeedWorker } from './collab-seed-worker-loader.js';
 import { loadSeedCache, saveSeedCache } from './collab-store.js';
+import { appVersion } from '../install-info.js';
+import { compareAppVersions, MOVABLE_ROOMS_MIN_VERSION } from '../relay-protocol.js';
+
+/** Children format for NEW rooms — the same rule collab-session applies to
+ *  the renderer's binding global, decided here so the worker (which never
+ *  loads collab-session) and the open-time warm agree with it. */
+const SEED_MOVABLE = compareAppVersions(appVersion, MOVABLE_ROOMS_MIN_VERSION) >= 0;
 
 /** Documents below this are seeded inline. `nodeSize` tracks the container
  *  count that drives the super-linear cost far better than character count
@@ -65,11 +76,14 @@ export async function seedSnapshot(doc: PMNode): Promise<Uint8Array> {
   // two together meant a runtime without workers — the main-thread fallback,
   // i.e. the slowest path there is — never got to use the cache at all.
   if (doc.nodeSize <= INLINE_SEED_MAX_NODE_SIZE) {
-    return seedSnapshotFromDocJSON(docJSON);
+    return seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
   }
 
   const json = JSON.stringify(docJSON);
-  const key = await seedCacheKey(json);
+  const digest = await seedCacheKey(json);
+  // The format is part of the key: snapshots cached before seeds honored it
+  // are legacy LIST rooms and must never be reused for a movable one.
+  const key = digest ? `${digest}:${SEED_MOVABLE ? 'movable' : 'list'}` : null;
   if (key) {
     try {
       const hit = await loadSeedCache(key);
@@ -83,13 +97,13 @@ export async function seedSnapshot(doc: PMNode): Promise<Uint8Array> {
 
   let snapshot: Uint8Array;
   if (!workerAvailable()) {
-    snapshot = seedSnapshotFromDocJSON(docJSON);
+    snapshot = seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
   } else {
     try {
       snapshot = await seedSnapshotInWorker(docJSON);
     } catch (err) {
       console.warn('[collab] seed worker unavailable — seeding on the main thread', err);
-      snapshot = seedSnapshotFromDocJSON(docJSON);
+      snapshot = seedSnapshotFromDocJSON(docJSON, SEED_MOVABLE);
     }
   }
 
@@ -138,7 +152,8 @@ function seedSnapshotInWorker(docJSON: unknown): Promise<Uint8Array> {
       finish(() => reject(new Error(event.message || 'seed worker failed')));
     });
 
-    worker.postMessage({ type: 'collab-seed', jobId, docJSON });
+    const request: CollabSeedRequest = { type: 'collab-seed', jobId, docJSON, movable: SEED_MOVABLE };
+    worker.postMessage(request);
   });
 }
 
