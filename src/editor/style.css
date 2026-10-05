@@ -2595,10 +2595,13 @@ code {
 /* display:flex above beats the UA's [hidden]{display:none} — restate it, or
    collapse/filter (which hide rows via the hidden attribute) do nothing. */
 .pmd-selfref-picker-row[hidden] { display: none; }
-.pmd-selfref-picker-row:hover { background: var(--pmd-c-surface); }
+/* The picker is a route dialog — the dark dialog surface in both themes —
+   so rows hover/highlight with the translucent chrome tints, not the
+   paper ones (white row text on a light-gray active row was unreadable). */
+.pmd-selfref-picker-row:hover { background: var(--pmd-c-chrome-hover); }
 .pmd-selfref-picker-row-active {
-  background: var(--pmd-c-surface);
-  outline: 1px solid var(--pmd-c-border-soft);
+  background: var(--pmd-c-chrome-active);
+  outline: 1px solid var(--pmd-c-dialog-border);
 }
 .pmd-selfref-picker-row-disabled { opacity: 0.55; cursor: default; }
 .pmd-selfref-picker-row-disabled:hover { background: none; }
@@ -2624,7 +2627,7 @@ code {
   gap: 2px;
   padding-bottom: 0.35rem;
   margin-bottom: 0.35rem;
-  border-bottom: 1px solid var(--pmd-c-border-soft);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 .pmd-selfref-picker-favorites[hidden] { display: none; }
 .pmd-selfref-picker-favorites-title {
@@ -2633,7 +2636,7 @@ code {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-dialog-muted);
 }
 .pmd-selfref-picker-fav { padding-left: 12px; }
 .pmd-selfref-picker-star {
@@ -2648,8 +2651,8 @@ code {
   cursor: pointer;
 }
 .pmd-selfref-picker-star[hidden] { display: none; }
-.pmd-selfref-picker-star:hover { opacity: 1; background: var(--pmd-c-hover); }
-.pmd-selfref-picker-star-on { opacity: 1; color: var(--pmd-c-accent); }
+.pmd-selfref-picker-star:hover { opacity: 1; background: var(--pmd-c-chrome-hover); }
+.pmd-selfref-picker-star-on { opacity: 1; color: var(--pmd-c-nav-find-marker); }
 /* A disabled row (the cursor's own section) can still be starred for later. */
 .pmd-selfref-picker-row-disabled .pmd-selfref-picker-star { cursor: pointer; opacity: 0.55; }
 .pmd-selfref-picker-row-disabled .pmd-selfref-picker-star-on { opacity: 1; }
@@ -17480,6 +17483,18 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   flex-direction: column;
   gap: 0.85rem;
   min-width: 360px;
+}
+/* Upstream's dialog contents (plugin browse/settings, voice calibration)
+   were written for a white dialog: on the dark dialog surface their
+   secondary text and row dividers take the dialog's tokens. Only the
+   color is set, so the last rows' `border-bottom: none` still holds. */
+.pmd-route-dialog :is(.pmd-plugin-browse-desc, .pmd-plugin-browse-repo, .pmd-settings-row-desc,
+  .pmd-voice-calibrate-intro, .pmd-voice-calibrate-role, .pmd-voice-calibrate-progress,
+  .pmd-voice-calibrate-report) {
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-route-dialog :is(.pmd-plugin-browse-row, .pmd-plugin-settings-row) {
+  border-bottom-color: var(--pmd-c-dialog-border);
 }
 .pmd-route-header {
   color: var(--pmd-c-dialog-text);
