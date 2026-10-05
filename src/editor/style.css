@@ -2353,16 +2353,16 @@ body:not(.pmd-multi-doc) #app {
   height: 1.15rem;
   margin-left: 0.4rem;
   padding: 0;
-  background: var(--pmd-c-bg);
+  background-color: transparent;
   background-position: center;
   background-size: 80%;
   background-repeat: no-repeat;
-  border: 1px solid var(--pmd-c-border);
+  border: 1px solid transparent;
   border-radius: 3px;
   cursor: grab;
 }
 #file-drag-mark:hover {
-  background-color: var(--pmd-c-hover);
+  background-color: var(--pmd-c-ribbon-hover);
 }
 #file-drag-mark:active {
   cursor: grabbing;
