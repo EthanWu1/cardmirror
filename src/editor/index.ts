@@ -8658,7 +8658,9 @@ async function runSaveAsFlowInner(): Promise<boolean> {
     // (a recovered shared draft); a Save As of a file that exists is a fork,
     // and a fork must not join the original's room.
     const forkSharedDoc =
-      isFullSave && file.handle == null && choice.format === 'cmir' ? activeSharedDoc() : null;
+      isFullSave && file.handle == null && choice.format === 'cmir' && !activeSharedDocDetached()
+        ? activeSharedDoc()
+        : null;
     // Before serializing, same as runSaveFlowInner — mid-write edits
     // must keep the doc dirty. Only consumed on the full-save path.
     const commitClean = captureActiveDocCleanToken();
@@ -8700,10 +8702,11 @@ async function runSaveAsFlowInner(): Promise<boolean> {
       // otherwise an in-doc flashcard's minted docId would linger as a
       // phantom "Untitled" group.
       const hadOnDiskOriginal = file.handle != null;
+      // A new file written without the room pointer is its own document:
+      // drop the pointer (so the next autosave doesn't write it into the new
+      // file) and leave the original's room if live in it.
+      if (!forkSharedDoc && activeSharedDoc()) await forkActiveFromSharedDoc(sessionUid);
       commitSaveResult(result.name, result.handle ?? null, choice.format);
-      // The fork is its own document now: drop the original's room pointer
-      // so the next autosave doesn't write it into the new file.
-      if (hadOnDiskOriginal) setSharedDocForUid(sessionUid, null);
       if (forkDocId) {
         if (srcDocId && hadOnDiskOriginal) {
           // Real file → fork: the original keeps its cards; the copy
@@ -9049,7 +9052,13 @@ async function keepBothForActiveFile(
   const electron = getElectronHost();
   if (!electron) return false;
   try {
-    const copy = await electron.saveConflictedCopy(file.handle, bytes, conflictedCopyUserName());
+    // A conflicted copy of a shared doc is a document of its own, like a
+    // Save As fork: written without the room pointer — reopening it would
+    // join the original's room, whose copy would then replace it.
+    const sharedUid = activeSharedDoc() ? activeDocIdentity().sessionUid : null;
+    const copyBytes = sharedUid ? await serializeActiveForSave(file.format, activeSavedDocId() ?? null) : bytes;
+    const copy = await electron.saveConflictedCopy(file.handle, copyBytes, conflictedCopyUserName());
+    if (sharedUid) await forkActiveFromSharedDoc(sharedUid);
     // Mark the copy BEFORE the identity switch registers it, so the
     // registration keeps the kept-copy state.
     noteKeptCopy(copy.handle, file.handle);
@@ -9063,13 +9072,40 @@ async function keepBothForActiveFile(
   }
 }
 
-/** Serialize the active document the way Save does. */
-async function serializeActiveForSave(format: 'cmir' | 'docx', docId: string | null): Promise<Uint8Array> {
+/** Serialize the active document the way Save does (`sharedDoc`: keep a
+ *  shared doc's room pointer — the shared file's own writes only). */
+async function serializeActiveForSave(
+  format: 'cmir' | 'docx',
+  docId: string | null,
+  sharedDoc?: SharedDocMetadata | null,
+): Promise<Uint8Array> {
   return serializeForSave(
     format,
     { includeComments: true, includeAnalytics: true, includeUndertags: true, readMode: false, workingCopy: true },
     docId ?? undefined,
+    sharedDoc,
   );
+}
+
+/** The active doc (`uid`) just became a file of its own — a Save As fork or
+ *  a conflicted copy — while carrying a shared doc's room pointer. Drop the
+ *  pointer, and if the doc is live in that room, leave it (the session stays
+ *  resumable for the original file): otherwise the copy keeps receiving the
+ *  partners' edits, and keeps counting in the original file's writer
+ *  election — as its writer, the original would never be saved again. Runs
+ *  BEFORE the doc takes its new identity, so the session record keeps the
+ *  original's docId and name. */
+async function forkActiveFromSharedDoc(uid: string): Promise<void> {
+  setSharedDocForUid(uid, null);
+  if (collabCopresenceFor(uid) == null) return;
+  if (await collabCloseKeepResumable(uid)) {
+    collabDeps.refreshPluginsForUid(uid);
+    showToast('This copy is its own document now — it left the shared document’s co-editing room.');
+  } else {
+    showToast(
+      "Couldn't leave the shared document's co-editing room — close this copy and reopen it to stop co-editing it.",
+    );
+  }
 }
 
 /** Badge action: "Keep mine as a copy" without a prior refused save. */
@@ -9096,7 +9132,8 @@ async function saveActiveForcingDisk(): Promise<void> {
   }
   const docId = ensureActiveDocId();
   const commitClean = captureActiveDocCleanToken();
-  const bytes = await serializeActiveForSave(file.format, docId);
+  // The shared file's own write: it keeps the room pointer partners find it by.
+  const bytes = await serializeActiveForSave(file.format, docId, activeSharedDoc());
   try {
     await awaitWithSaveWatchdog(getHost().saveExisting(file.handle, bytes, { force: true }), file.filename, {
       escalate: true,
