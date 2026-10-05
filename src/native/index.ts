@@ -223,9 +223,23 @@ let lastAsyncSerialize: {
 
 function sameSerializeInputs(a: SerializeNativeOptions, b: SerializeNativeOptions): boolean {
   if (a.docId !== b.docId || a.appVersion !== b.appVersion) return false;
+  // The room pointer is part of the envelope: a journal write without it must
+  // not hand its bytes to the autosave that carries it (or the reverse).
+  if (!sameSharedDoc(a.sharedDoc ?? null, b.sharedDoc ?? null)) return false;
   const ta = a.threads ?? [];
   const tb = b.threads ?? [];
   return ta.length === tb.length && ta.every((t, i) => t === tb[i]);
+}
+
+function sameSharedDoc(a: SharedDocMetadata | null, b: SharedDocMetadata | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.docId === b.docId &&
+    a.roomId === b.roomId &&
+    a.shareCode === b.shareCode &&
+    a.createdAt === b.createdAt
+  );
 }
 
 export interface ParseNativeResult {
