@@ -37,6 +37,7 @@ import {
   unregisterCollabPluginSource,
   setCollabTransactionTagger,
   setCollabCopresenceProvider,
+  setCollabJumpToPeer,
   notifyCollabCopresenceChange,
   setCollabCloseActions,
   setCollabHandoffProvider,
@@ -65,6 +66,7 @@ import { UndoManager } from 'loro-crdt';
 import { attachSessionPersistence, type PersistHandle } from './collab-persist.js';
 import { attachSessionHistory, type HistoryHandle } from './collab-history.js';
 import { installCursorPresence, type CursorsHandle } from './collab-cursors.js';
+import { renderPresenceAvatars } from './presence-avatars.js';
 import { collabRepairPlugin, lowestPeerIsLeader } from './collab-repair.js';
 import {
   loadSessionRecord,
@@ -203,9 +205,11 @@ setCollabCopresenceProvider((uid) => {
     // the flows also stamp lastStatus so an offline join/resume reads correctly.
     connected: sess.lastStatus?.connected ?? true,
     queued: sess.lastStatus?.queuedUpdates ?? 0,
-    peers: sess.cursors.presence().map((p) => ({ name: p.name, color: p.color, self: p.self })),
+    peers: sess.cursors.presence().map((p) => ({ peer: p.peer, name: p.name, color: p.color, self: p.self })),
   };
 });
+// A pane footer's profile circle jumps to that partner's cursor in ITS doc.
+setCollabJumpToPeer((uid, peer) => sessionFor(uid)?.cursors.jumpToPeer(peer) ?? false);
 
 // Close-time actions for a co-edited doc, called by the always-loaded close
 // paths (multi-pane shell + single-doc) via collab-hooks. Registered once here.
@@ -366,22 +370,19 @@ function updateChip(status: { connected: boolean; queuedUpdates: number } | null
   renderPresenceDots(dots as HTMLElement);
 }
 
-/** One colored dot per person in the room, hover for the name. */
+/** One profile circle per person in the room (hover for the name); a
+ *  partner's circle jumps to their cursor. The renderer skips the DOM rebuild
+ *  when the roster is unchanged (the 3s presence timer and every chip update
+ *  land here). */
 function renderPresenceDots(container: HTMLElement): void {
-  const peers = chipSession()?.cursors.presence() ?? [];
-  // Skip the DOM rebuild when the roster is unchanged (the 3s presence
-  // timer and every chip update land here).
-  const sig = peers.map((p) => `${p.peer}\u0000${p.name}\u0000${p.color}\u0000${p.self ? 1 : 0}`).join('\n');
-  if (container.dataset['sig'] === sig) return;
-  container.dataset['sig'] = sig;
-  container.replaceChildren();
-  for (const p of peers) {
-    const dot = document.createElement('span');
-    dot.className = 'pmd-collab-presence-dot' + (p.self ? ' pmd-collab-presence-dot-self' : '');
-    dot.style.background = p.color;
-    dot.title = p.self ? `${p.name} (you)` : p.name;
-    container.appendChild(dot);
-  }
+  renderPresenceAvatars(container, chipSession()?.cursors.presence() ?? [], jumpToPresencePeer);
+}
+
+/** Jump to a partner's cursor in the chip's session (resolved at click time,
+ *  so a focus change between render and click acts on the doc now shown). */
+function jumpToPresencePeer(peer: string): void {
+  const sess = chipSession();
+  if (sess && !sess.cursors.jumpToPeer(peer)) showToast('No active cursor for that person yet');
 }
 
 /** Re-render just the dots (peers join/leave/expire between chip updates). */

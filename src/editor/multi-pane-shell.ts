@@ -173,8 +173,10 @@ import { coordinatorBlocks, flashLockedLeases } from './ai/edit-coordinator.js';
 import {
   tagCollabTransaction,
   collabCopresenceFor,
+  collabJumpToPeer,
   onCollabCopresenceChange,
 } from './collab/collab-hooks.js';
+import { renderPresenceAvatars } from './collab/presence-avatars.js';
 import { icon, setIcon } from './icons';
 import { formatSpeechFilename } from './speech-filename.js';
 import { pushOverlay, popOverlay, isTopOverlay } from './overlay-stack.js';
@@ -1335,7 +1337,7 @@ class Slot {
   }
 
   /** Paint this slot footer's co-editing indicator from its VISIBLE record's
-   *  session — status text + one presence dot per person — or hide it when that
+   *  session — status text + one profile circle per person — or hide it when that
    *  doc has no live session. Focus-independent: a slot always shows its own
    *  doc's state, so swapping the stack's visible tab to a non-session doc hides
    *  it while another doc's session (in the same slot's stack) keeps syncing. */
@@ -1355,21 +1357,24 @@ class Slot {
       : cp.queued > 0
         ? `Offline · ${cp.queued}`
         : 'Offline';
-    const labelEl = document.createElement('span');
-    labelEl.className = 'pmd-pane-copresence-label';
-    labelEl.textContent = text;
-    // Reuse the status-bar chip's dot classes so per-slot and single-pane
-    // presence read identically.
-    const dots = document.createElement('span');
-    dots.className = 'pmd-collab-chip-dots';
-    for (const p of cp.peers) {
-      const dot = document.createElement('span');
-      dot.className = 'pmd-collab-presence-dot' + (p.self ? ' pmd-collab-presence-dot-self' : '');
-      dot.style.background = p.color;
-      dot.title = p.self ? `${p.name} (you)` : p.name;
-      dots.appendChild(dot);
+    // Label + avatar strip are kept as stable children so an unchanged roster
+    // doesn't swap the profile circles out from under a click.
+    let labelEl = this.copresenceEl.querySelector('.pmd-pane-copresence-label');
+    let dots = this.copresenceEl.querySelector('.pmd-collab-chip-dots');
+    if (!(labelEl instanceof HTMLElement) || !(dots instanceof HTMLElement)) {
+      labelEl = document.createElement('span');
+      labelEl.className = 'pmd-pane-copresence-label';
+      // Reuse the status-bar chip's avatar strip so per-slot and single-pane
+      // presence read identically.
+      dots = document.createElement('span');
+      dots.className = 'pmd-collab-chip-dots';
+      this.copresenceEl.replaceChildren(labelEl, dots);
     }
-    this.copresenceEl.replaceChildren(labelEl, dots);
+    labelEl.textContent = text;
+    // A partner's circle jumps to their cursor in the doc this slot shows NOW.
+    renderPresenceAvatars(dots as HTMLElement, cp.peers, (peer) => {
+      if (!collabJumpToPeer(this.visible?.uid, peer)) showToast('No active cursor for that person yet');
+    });
   }
 
   /** Whole-doc word count keyed on doc identity, so the cursor-move

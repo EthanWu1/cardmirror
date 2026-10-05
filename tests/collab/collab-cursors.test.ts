@@ -94,6 +94,14 @@ describe('M4 presence cursors', () => {
     expect(remote?.color).toBe(peerColor(a.loroDoc.peerIdStr));
     expect((remote?.name ?? '').length).toBeGreaterThan(0);
 
+    // Clicking A's profile circle on B jumps B's caret to A's cursor (A's
+    // selection head, 8) — read off the caret widget the plugin rendered.
+    expect(bView.dom.querySelector('.ProseMirror-loro-cursor')).not.toBeNull();
+    expect(bCursors.jumpToPeer(a.loroDoc.peerIdStr)).toBe(true);
+    expect(bView.state.selection.head).toBe(8);
+    // No rendered caret for that peer → false (the UI toasts instead).
+    expect(bCursors.jumpToPeer('424242')).toBe(false);
+
     aCursors.dispose();
     bCursors.dispose();
     await a.stop();

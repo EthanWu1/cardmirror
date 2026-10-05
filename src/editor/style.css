@@ -15187,8 +15187,11 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   margin-right: 2px;
 }
 
-/* Session chip presence dots — one colored dot per person in the room
-   (self + partners), hover for the name. */
+/* Session chip presence — one profile circle (`.pmd-collab-avatar`) per
+   person in the room (self + partners), hover for the name; a partner's
+   circle is a button that jumps to their cursor. Shared by the status-bar
+   chip and the three-pane footers, so the avatars are sized down here to
+   sit inside the status bar and the 22px pane footer. */
 .pmd-collab-chip-dots {
   display: inline-flex;
   align-items: center;
@@ -15196,18 +15199,19 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   margin-left: 6px;
   vertical-align: middle;
 }
-.pmd-collab-presence-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.pmd-collab-chip-dots .pmd-collab-avatar {
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.55rem;
+  border-width: 1px;
   flex: 0 0 auto;
-  /* Hairline ring so adjacent / same-hue dots stay distinct on the chip. */
-  box-shadow: 0 0 0 1px var(--pmd-c-bg);
-  cursor: default;
 }
-.pmd-collab-presence-dot-self {
-  /* You: a second ring so your own dot reads as distinct. */
-  box-shadow: 0 0 0 1px var(--pmd-c-bg), 0 0 0 2px var(--pmd-c-border);
+.pmd-collab-chip-dots .pmd-collab-avatar + .pmd-collab-avatar {
+  margin-left: 0;
+}
+.pmd-collab-chip-dots .pmd-collab-avatar-self {
+  /* You: an accent ring so your own circle reads as distinct. */
+  box-shadow: 0 0 0 1px var(--pmd-c-border), 0 0 0 2px color-mix(in srgb, var(--pmd-c-accent) 40%, transparent);
 }
 
 /* Send pill click-to-invite: the bar is `clickable` only when a collab
@@ -16865,17 +16869,6 @@ body.pmd-multi-doc #collab-chip {
   display: none !important;
 }
 
-#collab-chip[data-collab-state="synced"] .pmd-collab-live-dot {
-  background: var(--pmd-c-success);
-}
-
-#collab-chip[data-collab-state="sending"] .pmd-collab-live-dot,
-#collab-chip[data-collab-state="polling"] .pmd-collab-live-dot,
-#collab-chip[data-collab-state="reconnecting"] .pmd-collab-live-dot,
-#collab-chip[data-collab-state="offline"] .pmd-collab-live-dot {
-  background: var(--pmd-c-warning);
-}
-
 .pmd-collab-chip-label {
   font-weight: 600;
 }
@@ -17953,45 +17946,6 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
 
 #ribbon .pmd-timer-panel.pmd-timer-compact button.pmd-timer-neg {
   grid-column: 4;
-}
-
-.pmd-collab-top-presence {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0;
-  margin-left: auto;
-  margin-right: 0.1rem;
-  min-width: 0;
-  -webkit-app-region: no-drag;
-}
-
-.pmd-collab-top-presence[hidden] {
-  display: none;
-}
-
-
-@keyframes pmd-live-dot-pulse {
-  0% { transform: scale(1); opacity: 1; }
-  65% { transform: scale(1.38); opacity: 0.68; }
-  100% { transform: scale(1); opacity: 1; }
-}
-.pmd-collab-live-dot {
-  width: 0.52rem;
-  height: 0.52rem;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  background: var(--pmd-c-warning);
-  box-shadow: none;
-  animation: pmd-live-dot-pulse 1.45s ease-out infinite;
-}
-
-.pmd-pane-copresence[data-collab-state="synced"] .pmd-collab-live-dot {
-  background: var(--pmd-c-success);
-}
-
-.pmd-pane-copresence[data-collab-state="problem"] .pmd-collab-live-dot {
-  background: var(--pmd-c-warning);
 }
 
 .pmd-collab-avatar {

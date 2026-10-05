@@ -186,7 +186,7 @@ export interface CollabCopresence {
   role: 'host' | 'participant';
   connected: boolean;
   queued: number;
-  peers: { name: string; color: string; self: boolean }[];
+  peers: { peer: string; name: string; color: string; self: boolean }[];
 }
 
 let copresenceProvider: ((uid: string) => CollabCopresence | null) | null = null;
@@ -201,6 +201,19 @@ export function setCollabCopresenceProvider(
  *  isn't loaded). */
 export function collabCopresenceFor(uid: string | null | undefined): CollabCopresence | null {
   return uid != null && copresenceProvider ? copresenceProvider(uid) : null;
+}
+
+let jumpToPeerProvider: ((uid: string, peer: string) => boolean) | null = null;
+
+export function setCollabJumpToPeer(fn: ((uid: string, peer: string) => boolean) | null): void {
+  jumpToPeerProvider = fn;
+}
+
+/** Move the doc `uid`'s view to partner `peer`'s live cursor (a pane footer's
+ *  profile circle was clicked). False when there's no session or that partner
+ *  has no rendered cursor right now. */
+export function collabJumpToPeer(uid: string | null | undefined, peer: string): boolean {
+  return uid != null && jumpToPeerProvider ? jumpToPeerProvider(uid, peer) : false;
 }
 
 const copresenceListeners = new Set<() => void>();
