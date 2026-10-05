@@ -9994,14 +9994,6 @@ body.pmd-recovery-active:not(.pmd-multi-doc) #app {
   cursor: pointer;
   color: var(--pmd-c-text);
 }
-/* Shared scaffolding (surface hover).
-   Diverge by pulling a selector out, not by re-copying.
-   `--pmd-c-hover` (not `--pmd-c-surface`) — the pane footer these sit
-   on is already `--pmd-c-surface`, so a same-shade hover would be
-   invisible. */
-.pmd-recovery-sidebar-done:hover,
-.pmd-pane-chip-stack:hover,
-.pmd-pane-open:hover,
 .pmd-route-btn:hover {
   background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
   color: var(--pmd-c-dialog-button-text);
@@ -17314,6 +17306,13 @@ body.pmd-multi-doc #collab-chip {
   min-height: 0;
 }
 
+/* Shared scaffolding (surface hover).
+   Diverge by pulling a selector out, not by re-copying.
+   `--pmd-c-hover` (not `--pmd-c-surface`) — the pane footer these sit
+   on is already `--pmd-c-surface`, so a same-shade hover would be
+   invisible. Background only: each keeps its resting text color (the
+   route button's dialog-button text was near-black on the dark-theme
+   hover). */
 .pmd-recovery-sidebar-done:hover,
 .pmd-pane-chip-stack:hover,
 .pmd-pane-open:hover {
