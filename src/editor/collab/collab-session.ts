@@ -291,7 +291,8 @@ export class CollabSession {
   private lastCatchUpTickAt = 0;
   /** Consecutive failed catch-ups. Backs off the degraded REST poll (and
    *  its presence poll) while REST fails too, and thins the failure log;
-   *  reset by any success and by a stream hello. */
+   *  reset by any success, a stream hello and a stream drop (a fresh
+   *  outage starts at the fast cadence, not where an old streak left it). */
   private catchUpFailures = 0;
   private auditTimer: ReturnType<typeof setInterval> | null = null;
   private auditKickoff: ReturnType<typeof setTimeout> | null = null;
@@ -768,6 +769,7 @@ export class CollabSession {
         },
         onDown: () => {
           this.connected = false;
+          this.catchUpFailures = 0;
           if (this.blindSince === null) this.blindSince = Date.now();
           this.awaitingEcho = null;
           this.emitStatus();
