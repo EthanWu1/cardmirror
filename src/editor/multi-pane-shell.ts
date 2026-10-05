@@ -217,6 +217,7 @@ function adoptFileForRecord(
   setViewDocPath(record.view, typeof file.handle === 'string' ? file.handle : null);
   record.format = file.format;
   record.owner.refreshChipFilename();
+  record.owner.shell.scheduleTabsRefresh();
   pushPaneDocInfo(record.uid, record.filename);
   refreshWindowTitle();
 }
@@ -329,6 +330,7 @@ async function runAutosaveForRecord(record: DocRecord): Promise<void> {
       editGen: () => record.editGen,
       markClean: () => {
         record.dirty = false;
+        record.owner.shell.scheduleTabsRefresh(); // the tab's unsaved dot
       },
       // Successful save → drop the journal. Mirrors the single-doc
       // post-save journal cleanup so a re-crash doesn't surface a
@@ -1538,9 +1540,9 @@ class Slot {
       remaining: remainingReadSegment(rec.view.state),
     });
     this.wcEl.textContent = segments.join(' | ');
-    // The debounced per-pane chrome refresh (heavy-update tick, mount, focus,
-    // settings) is the natural point to keep the tab strip's dirty dots and
-    // active state current without a per-keystroke rebuild.
+    // Keeps the tab strip's dirty dots and active state current. Not
+    // debounced: this runs on every caret move while `liveContainerReadTime`
+    // is on — the strip skips the rebuild when its model hasn't changed.
     this.shell.scheduleTabsRefresh();
   }
 
@@ -3359,6 +3361,9 @@ class MultiPaneShell {
         });
       }
     }
+    // Focused pane changed -> the strip's focused-segment highlight may have
+    // moved (Ctrl+1/2/3 and clicks on a pane's chrome move no caret).
+    this.scheduleTabsRefresh();
   }
 
   /** Re-point the focused-pane scroll listener at `slot`. The
@@ -3481,6 +3486,7 @@ class MultiPaneShell {
       editGen: () => rec.editGen,
       markClean: () => {
         rec.dirty = false;
+        this.scheduleTabsRefresh(); // the tab's unsaved dot
       },
       clearJournal: () => {
         if (isDocRecord(rec)) void clearJournalForRecord(rec);
@@ -3620,6 +3626,7 @@ class MultiPaneShell {
     if (isDocRecord(rec)) setViewDocPath(rec.view, typeof file.handle === 'string' ? file.handle : null);
     rec.format = file.format;
     slot.refreshChipFilename();
+    this.scheduleTabsRefresh();
     pushPaneDocInfo(rec.uid, rec.filename);
     // Save As moved the doc (or gave a never-saved doc its first
     // path) — the snapshot's paths are now out of date.
@@ -4243,6 +4250,7 @@ class MultiPaneShell {
         // Repaints from the slot's VISIBLE record — correct whether or
         // not that is the renamed one.
         slot.refreshChipFilename();
+        this.scheduleTabsRefresh();
         pushPaneDocInfo(rec.uid, rec.filename);
         return;
       }
