@@ -18279,3 +18279,15 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   pointer-events: none;
   z-index: 4;
 }
+/* Reader overlays live on the editor's PARENT (#app / .pmd-pane-body),
+   outside the :is(#editor, .pmd-pane-editor) light-document remap, but
+   they sit on that paper-white scroller: give them the paper tokens
+   (values from the remap), or dark theme paints black gutters and a dark
+   page chip beside the white page. Tokens only — not that remap's
+   selector, whose forced background would make the edge buttons opaque. */
+:root[data-theme="dark"]:not([data-theme-doc="dark"]) .pmd-reader-overlay-host > :is(.pmd-reader-gutter, .pmd-reader-page-indicator, .pmd-reader-edge) {
+  --pmd-c-bg: var(--pmd-c-doc-paper);
+  --pmd-c-text-faint: #888;
+  --pmd-c-text-strong: #000;
+  --pmd-c-hover: #ebebeb;
+}
