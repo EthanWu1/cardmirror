@@ -2228,6 +2228,7 @@ export interface SettingMeta {
     | 'speechDocFormat'
     | 'speechFilenameTemplate'
     | 'saveFormat'
+    | 'defaultFlowFormat'
     | 'docTypeFormat'
     | 'numberingExport'
     | 'formattingGapClass'
@@ -2732,6 +2733,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'files',
     section: 'New documents',
     mobile: true,
+  },
+  {
+    key: 'defaultFlowFormat',
+    label: 'Default Flow format',
+    description:
+      'Column preset a new CardMirror Flow (.cmflow) starts with: LD, PF, or Policy speeches. Doesn\'t change Flows you already have.',
+    kind: 'defaultFlowFormat',
+    category: 'files',
+    section: 'New documents',
+    aliases: ['flow format', 'flow preset', 'flow columns', 'ld', 'pf', 'public forum', 'policy'],
   },
   {
     key: 'includeSpeechDocPocket',
@@ -4504,6 +4515,14 @@ export const CYCLABLE_SETTINGS: readonly CyclableSetting[] = [
     values: [
       { value: 'recency', label: 'Recency' },
       { value: 'alphabetical', label: 'Alphabetical' },
+    ],
+  },
+  {
+    key: 'defaultFlowFormat',
+    values: [
+      { value: 'ld', label: 'LD' },
+      { value: 'pf', label: 'PF' },
+      { value: 'policy', label: 'Policy' },
     ],
   },
 ];
