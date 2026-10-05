@@ -147,7 +147,7 @@
     },
     "publish": {
       "provider": "github",
-      "owner": "ant981228",
+      "owner": "EthanWu1",
       "repo": "cardmirror"
     },
     "afterSign": "scripts/sign-mac.js"

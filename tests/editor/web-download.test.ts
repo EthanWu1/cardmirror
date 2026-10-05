@@ -15,7 +15,7 @@ import {
 
 const asset = (name: string): ReleaseAsset => ({
   name,
-  browser_download_url: `https://github.com/ant981228/cardmirror/releases/download/v0.1.0-beta.13/${name}`,
+  browser_download_url: `https://github.com/EthanWu1/cardmirror/releases/download/v0.1.0-beta.13/${name}`,
 });
 
 // A realistic beta release's asset listing.
