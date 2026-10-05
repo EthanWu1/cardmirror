@@ -51,9 +51,19 @@ Health check: `GET /relay/health` → `{"ok": true}` (no auth).
 
 - One `RELAY_TOKEN` covers both features — card sharing and co-editing
   sessions authenticate with the same shared bearer.
-- Co-editing rooms: at most **10 people** per session (enforced at
-  stream connect), 5 MB per update (the app chunks bigger ones),
-  200 MB stored per room.
+- Co-editing rooms: at most **30 streams** per room by default
+  (configurable with `MAX_STREAMS_PER_ROOM`, enforced at stream connect),
+  5 MB per update (the app chunks bigger ones), 200 MB stored per room.
+  A reconnecting app reclaims its own stream slot, so reconnects after
+  sleep or a network change never stack up against the cap.
+- Optional: `MAX_STREAM_LIFETIME_SECONDS` (default `1800` = 30 min) caps how
+  long any one SSE stream stays open before the server closes it and the
+  app reconnects. This is the reap-of-last-resort for a slot whose client
+  vanished without the server ever seeing the socket close — common when a
+  TLS-terminating proxy (nginx/Caddy/most PaaS routers) holds the upstream
+  connection open after the app drops. Without it such "ghost" slots pile
+  up until a room answers 409 "room is full" to its own participants.
+  `0` disables it.
 - Payload cap 25 MB decompressed / 30 MB gzipped per send.
 - Poll returns at most 100 messages, oldest first; the app deletes
   each message after it lands.

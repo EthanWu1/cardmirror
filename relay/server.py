@@ -59,7 +59,11 @@ Rooms design notes:
     session legitimately spans a travel day + tournament weekend with
     long fully-offline gaps.
   - At most MAX_STREAMS_PER_ROOM concurrent streams per room (409 on
-    the next), which is also the participant ceiling.
+    the next), which is also the participant ceiling. A reconnecting
+    client RECLAIMS its own slot (keyed by its per-session `sid`, or an
+    explicit `cid`), and no stream outlives MAX_STREAM_LIFETIME_SECONDS,
+    so sockets a proxy kept open after the client vanished cannot fill a
+    room with ghosts.
 
 PRIVACY: the card payload is end-to-end encrypted by the CardMirror
 client. This server stores the bundle OPAQUELY (the `body` column) and
@@ -76,6 +80,10 @@ Env:
   RELAY_CORS_ORIGINS  optional (default "*") — comma-separated allowed
                  origins for browser/PWA collab clients. "*" is safe
                  here (the auth is a bearer header, not a cookie).
+  MAX_STREAMS_PER_ROOM  optional (default 30) — per-room SSE cap.
+  MAX_STREAM_LIFETIME_SECONDS  optional (default 1800; 0 disables) — the
+                 server closes any one stream after this long and the
+                 client reconnects (reaps ghost slots).
 
 See README.md for one-command deployment with docker compose.
 """
@@ -212,7 +220,16 @@ STREAM_QUEUE_MAX = 100
 MAX_UPDATE_BYTES = 5 * 1024 * 1024        # one appended blob (chunked client-side above 256 KiB)
 ROOM_CAP_BYTES = 200 * 1024 * 1024        # total stored per room (updates + snapshot)
 MAX_UPDATES_PER_PAGE = 200
-MAX_STREAMS_PER_ROOM = 10                 # participant ceiling, enforced at stream connect
+MAX_STREAMS_PER_ROOM = int(os.getenv("MAX_STREAMS_PER_ROOM", "30"))  # participant ceiling, enforced at stream connect
+# Hard ceiling on how long ONE SSE stream stays open before the server closes
+# it (the client reconnects with backoff + catch-up). This is the reap-of-last-
+# resort for a slot whose client vanished without the server ever seeing the
+# socket close — which happens whenever a TLS-terminating proxy holds the
+# upstream connection open after the app drops (observed on the hosted relay:
+# closed connections kept a room 409-"full" for 75s+). With per-client reclaim
+# (below) handling the common reconnect case, this only has to age out true
+# orphans, so it can be generous. 0 disables.
+MAX_STREAM_LIFETIME_SECONDS = int(os.getenv("MAX_STREAM_LIFETIME_SECONDS", "1800"))  # 30 min
 ROOM_IDLE_GC = timedelta(days=7)          # must exceed travel day + tournament weekend
 
 # routing code → open stream queues (single-worker only; see module doc)
@@ -243,6 +260,14 @@ def _push_to_streams(recipient: str, message: dict) -> None:
 # connect); presence POSTs carrying ?from=<same nonce> skip that queue
 # (no self-echo). No sid = never skipped (old clients unchanged).
 _room_streams: dict[str, dict["asyncio.Queue[dict]", Optional[str]]] = {}
+
+# room id → { client key → that client's live stream queue }. Lets a
+# reconnecting client RECLAIM its own slot: when the same client opens a new
+# stream, its previous one (often a proxy-orphaned ghost the server never saw
+# close) is evicted instead of counted a second time. The key is `cid` when
+# given, else the per-session `sid` — stable across one session's stall,
+# wake and network-change reconnects, never shared between sessions.
+_room_stream_owners: dict[str, dict[str, "asyncio.Queue[dict]"]] = {}
 
 
 def _push_to_room(room_id: str, frame: dict, skip_sid: Optional[str] = None) -> None:
@@ -304,6 +329,10 @@ def _sweep(db: Session) -> int:
 def _sweeper_loop() -> None:
     while True:
         time.sleep(300)
+        # Free the last tails of rooms that went quiet (no later POST would
+        # trigger the prune). Scheduled ON the loop, which owns the dict.
+        if _loop is not None:
+            _loop.call_soon_threadsafe(_prune_presence, time.monotonic())
         db = SessionLocal()
         try:
             removed = _sweep(db)
@@ -722,6 +751,7 @@ def delete_document_room(doc_id: str, db: Session = Depends(get_db)) -> Response
     db.commit()
     if pushed and _loop is not None:
         _loop.call_soon_threadsafe(_push_to_room, doc.room_id, {"t": "end"})
+        _loop.call_soon_threadsafe(_room_presence.pop, doc.room_id, None)
     return Response(status_code=204)
 
 
@@ -849,11 +879,34 @@ def post_room_snapshot(
 # both age and count so a busy room cannot grow this without limit.
 PRESENCE_TTL_SECONDS = 20
 PRESENCE_MAX_PER_ROOM = 40
+# Rooms with a live tail at once. Every tail expires PRESENCE_TTL_SECONDS
+# after its last frame (see _prune_presence), so this only bounds a burst of
+# posts to distinct room ids (the token is shared, and nothing checks that
+# the room exists on this hot path).
+PRESENCE_MAX_ROOMS = 10_000
 _room_presence: dict[str, list[tuple[float, str]]] = {}
+_presence_last_prune = 0.0
+
+
+def _prune_presence(now: float) -> None:
+    """Runs ON the loop, like every _room_presence change: drop tails whose
+    newest frame has expired. Without it a room nobody polled kept its last
+    frames for the life of the process."""
+    for rid, tail in list(_room_presence.items()):
+        if not tail or now - tail[-1][0] >= PRESENCE_TTL_SECONDS:
+            _room_presence.pop(rid, None)
 
 
 def _remember_presence(room_id: str, b64: str) -> None:
+    global _presence_last_prune
     now = time.monotonic()
+    if now - _presence_last_prune >= PRESENCE_TTL_SECONDS:
+        _presence_last_prune = now
+        _prune_presence(now)
+    if room_id not in _room_presence and len(_room_presence) >= PRESENCE_MAX_ROOMS:
+        _prune_presence(now)
+        if len(_room_presence) >= PRESENCE_MAX_ROOMS:
+            return  # the live fan-out still happens; only the poll tail is skipped
     tail = [e for e in _room_presence.get(room_id, []) if now - e[0] < PRESENCE_TTL_SECONDS]
     tail.append((now, b64))
     _room_presence[room_id] = tail[-PRESENCE_MAX_PER_ROOM:]
@@ -879,9 +932,10 @@ async def post_room_presence(
     request: Request,
     sender: Optional[str] = Query(None, alias="from", max_length=64),
 ) -> JSONResponse:
-    """Ephemeral fan-out only — never stored, never touches the DB (this
-    is the hot path at cursor-move rates). An unknown room simply has no
-    open streams, so the frame goes nowhere."""
+    """Ephemeral fan-out — never in the DB (this is the hot path at
+    cursor-move rates). Also kept in the short in-memory tail that
+    stream-less peers poll; an unknown room has no open streams and its
+    tail expires unread."""
     raw = await request.body()
     if not raw:
         raise HTTPException(400, "empty presence")
@@ -914,6 +968,7 @@ async def stream_room(
     request: Request,
     room_id: str,
     sid: Optional[str] = Query(None, max_length=64),
+    cid: Optional[str] = Query(None, max_length=64),
     db: Session = Depends(get_db),
 ) -> StreamingResponse:
     """SSE: `event: hello` with the current cursor, then update/presence
@@ -924,6 +979,21 @@ async def stream_room(
         raise HTTPException(404, "no such room")
     if room.tombstoned:
         raise HTTPException(410, "session ended")
+
+    # Per-client slot reclaim: if this client already holds a stream in the
+    # room, evict that one FIRST — a reconnect must reclaim its own slot, not
+    # stack a second onto it. Done before the cap check, and synchronously
+    # (no awaits), so the slot is free at once and nothing interleaves.
+    owner = cid or sid
+    if owner:
+        prev = _room_stream_owners.setdefault(room_id, {}).pop(owner, None)
+        if prev is not None:
+            _room_streams.get(room_id, {}).pop(prev, None)
+            try:
+                prev.put_nowait({"t": "__evict__"})  # wake its gen so it returns
+            except asyncio.QueueFull:
+                pass  # its disconnect check / lifetime cap still ends it
+
     open_count = len(_room_streams.get(room_id, {}))
     if open_count >= MAX_STREAMS_PER_ROOM:
         raise HTTPException(409, "room is full")
@@ -933,15 +1003,29 @@ async def stream_room(
 
     queue: "asyncio.Queue[dict]" = asyncio.Queue(maxsize=STREAM_QUEUE_MAX)
     _room_streams.setdefault(room_id, {})[queue] = sid
+    if owner:
+        _room_stream_owners.setdefault(room_id, {})[owner] = queue
 
     async def gen() -> AsyncIterator[str]:
+        deadline = (
+            time.monotonic() + MAX_STREAM_LIFETIME_SECONDS
+            if MAX_STREAM_LIFETIME_SECONDS > 0
+            else None
+        )
         try:
             yield f'event: hello\ndata: {{"lastSeq":{last_seq}}}\n\n'
             while True:
                 if await request.is_disconnected():
                     return
+                # Reap-of-last-resort: a vanished client's orphan stops
+                # occupying a slot even when the proxy hid its disconnect.
+                # A live client just reconnects (and catches up).
+                if deadline is not None and time.monotonic() >= deadline:
+                    return
                 try:
                     frame = await asyncio.wait_for(queue.get(), timeout=HEARTBEAT_SECONDS)
+                    if frame.get("t") == "__evict__":
+                        return  # a newer stream from the same client replaced us
                     yield f"data: {json.dumps(frame, separators=(',', ':'))}\n\n"
                     if frame.get("t") == "end":
                         return
@@ -953,6 +1037,13 @@ async def stream_room(
                 peers.pop(queue, None)
                 if not peers:
                     _room_streams.pop(room_id, None)
+            # Clear the owner slot only if it is still OURS — a reconnect
+            # that replaced us already re-pointed it at the newer queue.
+            owners = _room_stream_owners.get(room_id)
+            if owner and owners is not None and owners.get(owner) is queue:
+                owners.pop(owner, None)
+                if not owners:
+                    _room_stream_owners.pop(room_id, None)
 
     return StreamingResponse(
         gen(),
@@ -983,4 +1074,6 @@ def delete_room(room_id: str, db: Session = Depends(get_db)) -> Response:
         db.commit()
         if _loop is not None:
             _loop.call_soon_threadsafe(_push_to_room, room_id, {"t": "end"})
+            # An ended room's presence must not be served to a late poller.
+            _loop.call_soon_threadsafe(_room_presence.pop, room_id, None)
     return Response(status_code=204)

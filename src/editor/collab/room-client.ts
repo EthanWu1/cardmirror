@@ -447,7 +447,9 @@ export interface RoomStreamOptions {
   /** Opaque per-session nonce identifying THIS client's stream to the
    *  server, so presence posts carrying the same value as `from` are
    *  not echoed back (the client filters its own frames anyway — this
-   *  just stops the bytes). Optional; old servers ignore it. */
+   *  just stops the bytes), and so a reconnect reclaims its own slot
+   *  instead of stacking onto a ghost the relay never saw close.
+   *  Optional; old servers ignore it. */
   sid?: string;
   callbacks: RoomStreamCallbacks;
   fetchImpl?: RoomsFetch;
