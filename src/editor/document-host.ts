@@ -477,15 +477,20 @@ export class DocumentHost implements DocIdentity {
     format: 'cmir' | 'docx';
     filters: { name: string; extensions: string[] }[];
     serialize(): Promise<Uint8Array>;
+    /** Open the dialog in this folder (the one picked in the Save As
+     *  dialog) instead of beside the document. */
+    nearPath?: string;
   }): Promise<SaveAsOutcome> {
     const { deps } = this;
     const { io } = deps;
     // The doc this save is FOR, fixed now: the result commits to it by
     // uid, whatever happens while the dialog is up.
     const uid = this.uid;
-    // Open the dialog next to the doc's current path (or, after a
-    // rename/move broke it, the nearest surviving parent folder).
-    const nearPath = typeof this.handle === 'string' && this.handle ? this.handle : undefined;
+    // Open the dialog in the picked folder, else next to the doc's
+    // current path (or, after a rename/move broke it, the nearest
+    // surviving parent folder).
+    const nearPath =
+      opts.nearPath ?? (typeof this.handle === 'string' && this.handle ? this.handle : undefined);
     try {
       // Before serializing — mid-write edits must keep the doc dirty.
       const commitClean = this.captureCleanToken();

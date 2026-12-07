@@ -63,6 +63,14 @@ async function saveAs(path: string, button: string): Promise<void> {
   const radio = app.dialog()!.querySelector<HTMLInputElement>(`input[type="radio"][value="${format}"]`)!;
   radio.checked = true;
   radio.dispatchEvent(new Event('change', { bubbles: true }));
+  if (button === 'Save Custom') {
+    // The primary reads "Save Custom" once a box leaves the full save.
+    const comments = [...app.dialog()!.querySelectorAll<HTMLLabelElement>('label.pmd-save-as-option')]
+      .find((l) => l.textContent?.trim() === 'Include comments')!
+      .querySelector('input')!;
+    comments.checked = false;
+    comments.dispatchEvent(new Event('change', { bubbles: true }));
+  }
   app.clickDialog(button);
   expect(await done).toBe(true);
   await app.settle();
@@ -93,7 +101,7 @@ describe('unread red on save (whole app, fake disk)', () => {
   });
 
   it('a full Save As to Word does not — and neither does a Save to that file afterwards', async () => {
-    await saveAs('/docs/Speech.docx', 'As-Is');
+    await saveAs('/docs/Speech.docx', 'Save'); // the primary (As-Is) save
     expect(document.title).toContain('Speech.docx');
     expect(await redInFile('/docs/Speech.docx')).toBe(false);
     app.type('!');

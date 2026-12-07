@@ -9,15 +9,21 @@
  *     teammates still on Verbatim, or for any tournament-day round
  *     where the receiving party needs Word.
  *
- * Layout: a Name section, a Format section, then a Save section
- * with one-click presets — As-Is (everything), Send Doc (no
- * analytics / undertags / comments), Read Doc (read-mode export),
- * Marked Doc (marked cards only), each with its description as a
- * caption below the button — followed by a Custom Save block
- * (comments / analytics / undertags checkboxes + a Save Custom
- * button), then Cancel. The format radio drives the default
- * filename extension and which filter the OS dialog defaults to;
- * all content options apply equally to both formats.
+ * Layout, top to bottom:
+ *   - File name: the name field with the format as a segmented
+ *     control (.cmir | .docx) beside it, and one line on what the
+ *     selected format is for.
+ *   - Location (desktop only, when the host passes `location`): the
+ *     folder the system Save window will open in, a Browse button, and
+ *     recent folders as chips.
+ *   - Copies for others: one-click Send Doc / Read Doc / Marked Doc,
+ *     each with its description beside it.
+ *   - Custom save, folded: the Include checkboxes. While any box
+ *     differs from the full save the primary button reads
+ *     "Save Custom".
+ *   - Footer: Cancel, then the primary Save (Enter). Save is the
+ *     As-Is save: everything in the document, unless the custom boxes
+ *     say otherwise.
  */
 
 import { settings } from './settings.js';
@@ -64,9 +70,23 @@ export interface SaveAsResult {
    *  preset copy saved to Word carries the "unread after the marker"
    *  red as real colour (see bakesUnreadRedOnSave). */
   presetCopy: PresetCopy | null;
+  /** The folder the user picked for the system Save window to open in,
+   *  or null to leave it to the caller (beside the document, or the
+   *  OS's last-used folder). Only set when `location` was offered. */
+  folder: string | null;
 }
 
 export type PresetCopy = 'sendDoc' | 'readDoc' | 'markedDoc';
+
+export interface SaveAsLocation {
+  /** The folder shown first: usually the document's own folder. Null
+   *  when the document has never been saved. */
+  initial: string | null;
+  /** Other recent folders, offered as chips (newest first). */
+  recent: readonly string[];
+  /** Pick a folder with the system folder picker. Omitted → no Browse. */
+  browse?: (current: string | null) => Promise<string | null>;
+}
 
 export interface OpenSaveAsOptions {
   /** Initial filename suggestion (with or without an extension — the
@@ -76,6 +96,9 @@ export interface OpenSaveAsOptions {
    *  (so re-saving stays in the same format unless the user changes
    *  it). New docs default to `'cmir'`, the native format. */
   defaultFormat: SaveAsFormat;
+  /** Offer a folder choice (desktop). Omitted on the web, where the
+   *  browser's own picker decides. */
+  location?: SaveAsLocation;
 }
 
 export function openSaveAs(opts: OpenSaveAsOptions): Promise<SaveAsResult | null> {
@@ -84,20 +107,23 @@ export function openSaveAs(opts: OpenSaveAsOptions): Promise<SaveAsResult | null
   });
 }
 
-const FORMAT_LABELS: Record<SaveAsFormat, string> = {
-  cmir: 'CardMirror native (.cmir)',
-  docx: 'Microsoft Word (.docx)',
+const FORMAT_NAMES: Record<SaveAsFormat, string> = {
+  cmir: 'CardMirror (.cmir)',
+  docx: 'Word (.docx)',
 };
 
 const FORMAT_BLURBS: Record<SaveAsFormat, string> = {
-  cmir: 'Lossless. No conversion. Best for docs that stay in CardMirror.',
-  docx: 'For sharing with Verbatim users or any Word-based workflow.',
+  cmir: 'Keeps everything exactly as it is in CardMirror. Best for files you work on here.',
+  docx: 'Opens in Word and Verbatim. Use it to share with teammates or for a round that needs Word.',
 };
+
+type ContentOptions = Omit<SaveAsResult, 'filename' | 'format' | 'presetCopy' | 'folder'>;
 
 class SaveAsModal {
   private readonly overlay: HTMLDivElement;
   private readonly dialog: HTMLDivElement;
   private filenameInput!: HTMLInputElement;
+  private formatBlurb!: HTMLParagraphElement;
   private commentsBox!: HTMLInputElement;
   private analyticsBox!: HTMLInputElement;
   private undertagsBox!: HTMLInputElement;
@@ -105,10 +131,14 @@ class SaveAsModal {
   private freezeNumbersBox!: HTMLInputElement;
   private removeNumbersBox!: HTMLInputElement;
   private aiThreadsBox!: HTMLInputElement;
-  /** Radio inputs keyed by format id. */
+  private saveBtn!: HTMLButtonElement;
+  /** Radio inputs keyed by format id (styled as a segmented control). */
   private formatRadios!: Record<SaveAsFormat, HTMLInputElement>;
   private settled = false;
   private currentFormat: SaveAsFormat;
+  private folder: string | null;
+  private folderField: HTMLSpanElement | null = null;
+  private folderChips: HTMLButtonElement[] = [];
   /** Overlay-stack token + modal-key uninstaller + focus restorer
    *  (2026-07-27 focus audit: this dialog registered nothing, so
    *  background handlers saw "no modal open" while it was up, its
@@ -123,11 +153,15 @@ class SaveAsModal {
     private readonly settle: (r: SaveAsResult | null) => void,
   ) {
     this.currentFormat = opts.defaultFormat;
+    this.folder = opts.location?.initial ?? null;
     this.overlay = document.createElement('div');
     this.overlay.className = 'pmd-save-as-overlay';
 
     this.dialog = document.createElement('div');
     this.dialog.className = 'pmd-save-as-dialog';
+    this.dialog.setAttribute('role', 'dialog');
+    this.dialog.setAttribute('aria-modal', 'true');
+    this.dialog.setAttribute('aria-labelledby', 'pmd-save-as-title');
     this.overlay.appendChild(this.dialog);
 
     this.overlay.addEventListener('click', (e) => {
@@ -150,15 +184,10 @@ class SaveAsModal {
     document.body.appendChild(this.overlay);
 
     requestAnimationFrame(() => {
+      // The field holds the name only (the extension is the format
+      // control), so select all of it: typing replaces the name.
       this.filenameInput.focus();
-      // Select just the basename, not the extension, so the user can
-      // type a new name without clobbering the extension.
-      const dot = this.filenameInput.value.lastIndexOf('.');
-      if (dot > 0) {
-        this.filenameInput.setSelectionRange(0, dot);
-      } else {
-        this.filenameInput.select();
-      }
+      this.filenameInput.select();
     });
   }
 
@@ -166,6 +195,7 @@ class SaveAsModal {
     const header = document.createElement('header');
     header.className = 'pmd-save-as-header';
     const title = document.createElement('h2');
+    title.id = 'pmd-save-as-title';
     title.textContent = 'Save As';
     header.appendChild(title);
     const closeBtn = document.createElement('button');
@@ -173,71 +203,199 @@ class SaveAsModal {
     closeBtn.className = 'pmd-save-as-close';
     setIcon(closeBtn, 'close');
     closeBtn.title = 'Cancel';
+    closeBtn.setAttribute('aria-label', 'Cancel');
     closeBtn.addEventListener('click', () => this.cancel());
     header.appendChild(closeBtn);
     this.dialog.appendChild(header);
 
     const form = document.createElement('form');
     form.className = 'pmd-save-as-body';
-    // Enter / the Save Custom submit button save with the current
-    // Include checkbox state.
+    // Enter / the Save button save with the current Include checkbox
+    // state — the full (As-Is) save unless the custom boxes changed.
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      this.confirmWith({
-        includeComments: this.commentsBox.checked,
-        includeAnalytics: this.analyticsBox.checked,
-        includeUndertags: this.undertagsBox.checked,
-        readMode: false,
-        includeNotes: this.notesBox.checked,
-        includeAiThreads: this.aiThreadsBox.checked,
-        markedCardsOnly: false,
-        numbering: this.freezeNumbersBox.checked ? 'freeze' : this.removeNumbersBox.checked ? 'remove' : 'keep',
-      });
+      this.confirmWith(this.customOptions());
     });
 
-    // FILE NAME and FORMAT — the what/where, each under its heading.
     form.appendChild(this.buildFileNameSection());
-    form.appendChild(this.buildFormatSection());
+    if (this.opts.location) form.appendChild(this.buildLocationSection(this.opts.location));
+    form.appendChild(this.buildPresetsSection());
+    form.appendChild(this.buildCustomSection());
 
-    // SAVE section heading — covers the presets and the custom-save
-    // block below.
-    const saveHeading = document.createElement('div');
-    saveHeading.className = 'pmd-save-as-options-heading';
-    saveHeading.textContent = 'Save';
-    form.appendChild(saveHeading);
+    const footer = document.createElement('footer');
+    footer.className = 'pmd-save-as-footer';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'pmd-save-as-btn pmd-save-as-btn-secondary';
+    cancel.textContent = 'Cancel';
+    cancel.addEventListener('click', () => this.cancel());
+    this.saveBtn = document.createElement('button');
+    this.saveBtn.type = 'submit';
+    this.saveBtn.className = 'pmd-save-as-btn pmd-save-as-btn-primary pmd-save-as-save';
+    footer.append(cancel, this.saveBtn);
+    form.appendChild(footer);
+    this.syncSaveLabel();
 
-    // One-click presets — common content configurations. Each saves
-    // immediately with the filename + format above; the description
-    // shows as a caption below the button.
+    this.dialog.appendChild(form);
+  }
+
+  /** File name + format: the name field with the extension as a
+   *  segmented control beside it, then what the format is for. */
+  private buildFileNameSection(): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.className = 'pmd-save-as-field';
+    const label = document.createElement('label');
+    label.className = 'pmd-save-as-label';
+    label.textContent = 'File name';
+    const inputId = `pmd-save-as-name-${Math.random().toString(36).slice(2, 8)}`;
+    label.htmlFor = inputId;
+    wrap.appendChild(label);
+
+    const row = document.createElement('div');
+    row.className = 'pmd-save-as-name-row';
+    this.filenameInput = document.createElement('input');
+    this.filenameInput.type = 'text';
+    this.filenameInput.id = inputId;
+    this.filenameInput.className = 'pmd-save-as-input';
+    this.filenameInput.value = stripExtension(this.opts.initialFilename);
+    this.filenameInput.spellcheck = false;
+    this.filenameInput.autocomplete = 'off';
+    row.appendChild(this.filenameInput);
+
+    const seg = document.createElement('div');
+    seg.className = 'pmd-save-as-format';
+    seg.setAttribute('role', 'radiogroup');
+    seg.setAttribute('aria-label', 'Format');
+    const groupName = `pmd-save-as-format-${Math.random().toString(36).slice(2, 8)}`;
+    this.formatRadios = { cmir: null!, docx: null! };
+    for (const id of ['cmir', 'docx'] as const) {
+      const opt = document.createElement('label');
+      opt.className = 'pmd-save-as-format-option';
+      opt.title = FORMAT_NAMES[id];
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = groupName;
+      input.value = id;
+      input.checked = id === this.currentFormat;
+      input.addEventListener('change', () => {
+        if (input.checked) this.setFormat(id);
+      });
+      this.formatRadios[id] = input;
+      const text = document.createElement('span');
+      text.textContent = `.${id}`;
+      opt.append(input, text);
+      seg.appendChild(opt);
+    }
+    row.appendChild(seg);
+    wrap.appendChild(row);
+
+    this.formatBlurb = document.createElement('p');
+    this.formatBlurb.className = 'pmd-save-as-hint';
+    this.formatBlurb.setAttribute('aria-live', 'polite');
+    this.formatBlurb.textContent = FORMAT_BLURBS[this.currentFormat];
+    wrap.appendChild(this.formatBlurb);
+    return wrap;
+  }
+
+  /** Location: where the system Save window opens, Browse, and recent
+   *  folders as chips. */
+  private buildLocationSection(loc: SaveAsLocation): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.className = 'pmd-save-as-field pmd-save-as-location';
+    const label = document.createElement('div');
+    label.className = 'pmd-save-as-label';
+    label.textContent = 'Save in';
+    label.id = `pmd-save-as-in-${Math.random().toString(36).slice(2, 8)}`;
+    wrap.appendChild(label);
+
+    const row = document.createElement('div');
+    row.className = 'pmd-save-as-folder-row';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-labelledby', label.id);
+    const field = document.createElement('span');
+    field.className = 'pmd-save-as-folder';
+    this.folderField = field;
+    row.appendChild(field);
+    if (loc.browse) {
+      const browse = document.createElement('button');
+      browse.type = 'button';
+      browse.className = 'pmd-save-as-btn';
+      browse.textContent = 'Browse…';
+      browse.addEventListener('click', () => {
+        void loc
+          .browse!(this.folder)
+          .then((picked) => {
+            if (picked && !this.settled) this.setFolder(picked);
+          })
+          .catch((err: unknown) => console.warn('Folder picker failed:', err));
+      });
+      row.appendChild(browse);
+    }
+    wrap.appendChild(row);
+
+    const options = uniqueFolders([loc.initial, ...loc.recent]).slice(0, 5);
+    // Chips only when they offer a choice beyond the folder already shown.
+    if (options.length > (loc.initial ? 1 : 0)) {
+      const chips = document.createElement('div');
+      chips.className = 'pmd-save-as-folder-chips';
+      chips.setAttribute('role', 'group');
+      chips.setAttribute('aria-label', 'Recent folders');
+      for (const dir of options) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'pmd-save-as-folder-chip';
+        chip.dataset.folder = dir;
+        chip.textContent = folderLabel(dir);
+        chip.title = dir;
+        chip.addEventListener('click', () => this.setFolder(dir));
+        this.folderChips.push(chip);
+        chips.appendChild(chip);
+      }
+      wrap.appendChild(chips);
+    }
+    this.setFolder(this.folder);
+    return wrap;
+  }
+
+  private setFolder(dir: string | null): void {
+    this.folder = dir;
+    if (this.folderField) {
+      // LRM guards: the field truncates on the left (rtl) to keep the
+      // folder's own name visible.
+      this.folderField.textContent = dir ? `\u{200e}${dir}\u{200e}` : 'Choose in the next window';
+      this.folderField.title = dir ?? '';
+      this.folderField.classList.toggle('pmd-save-as-folder-empty', !dir);
+    }
+    for (const chip of this.folderChips) {
+      const on = chip.dataset.folder === dir;
+      chip.classList.toggle('pmd-save-as-folder-chip-active', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  /** One-click copies for others. Each saves immediately with the name,
+   *  format and folder above. */
+  private buildPresetsSection(): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.className = 'pmd-save-as-field';
+    const heading = document.createElement('div');
+    heading.className = 'pmd-save-as-label';
+    heading.textContent = 'Save a copy for others';
+    wrap.appendChild(heading);
+
     const presets = document.createElement('div');
     presets.className = 'pmd-save-as-presets';
-    presets.appendChild(
-      this.buildPreset(
-        'As-Is',
-        'Includes everything in the document.',
-        {
-          includeComments: true,
-          includeAnalytics: true,
-          includeUndertags: true,
-          readMode: false,
-          includeNotes: false,
-          includeAiThreads: false,
-          markedCardsOnly: false,
-          numbering: 'keep',
-        },
-      ),
-    );
+    const none = { includeNotes: false, includeAiThreads: false } as const;
     presets.appendChild(
       this.buildPreset(
         'Send Doc',
-        'Excludes analytics, undertags, and comments.',
+        'Leaves out analytics, undertags and comments.',
         {
           includeComments: false,
           includeAnalytics: false,
           includeUndertags: false,
           readMode: false,
-          includeNotes: false,
-          includeAiThreads: false,
+          ...none,
           markedCardsOnly: false,
           numbering: settings.get('sendDocNumbering'),
         },
@@ -248,14 +406,13 @@ class SaveAsModal {
     presets.appendChild(
       this.buildPreset(
         'Read Doc',
-        'Exports the read-mode view of the document.',
+        'Only what you read aloud: the read-mode view.',
         {
           includeComments: false,
           includeAnalytics: false,
           includeUndertags: false,
           readMode: true,
-          includeNotes: false,
-          includeAiThreads: false,
+          ...none,
           markedCardsOnly: false,
           // Read mode keeps every heading, so nothing renumbers: live numbering.
           numbering: 'keep',
@@ -267,14 +424,13 @@ class SaveAsModal {
     presets.appendChild(
       this.buildPreset(
         'Marked Doc',
-        'Saves only the cards you marked.',
+        'Only the cards you marked.',
         {
           includeComments: false,
           includeAnalytics: false,
           includeUndertags: true,
           readMode: false,
-          includeNotes: false,
-          includeAiThreads: false,
+          ...none,
           markedCardsOnly: true,
           numbering: settings.get('markedDocNumbering'),
         },
@@ -282,79 +438,17 @@ class SaveAsModal {
         'markedDoc',
       ),
     );
-    form.appendChild(presets);
-
-    // Custom Save: the Include checkboxes + a Save Custom button.
-    const options = document.createElement('div');
-    options.className = 'pmd-save-as-options';
-    options.appendChild(this.buildOptionsHeading());
-
-    this.commentsBox = this.buildCheckbox('Include comments', true);
-    this.analyticsBox = this.buildCheckbox('Include analytics', true);
-    this.undertagsBox = this.buildCheckbox('Include undertags', true);
-    // Private annotation layers — off by default (they normally never
-    // leave CardMirror). Checking them bakes the notes / AI threads into
-    // the saved file as real Word-style comments.
-    this.notesBox = this.buildCheckbox('Include private notes (as comments)', false);
-    this.aiThreadsBox = this.buildCheckbox('Include AI comments (as comments)', false);
-    // Card numbers: freeze as heading text, or remove — one or the other,
-    // never both; neither ticked keeps the live numbering (an As-Is copy).
-    this.freezeNumbersBox = this.buildCheckbox('Freeze card numbers as text', false);
-    this.removeNumbersBox = this.buildCheckbox('Remove card numbers', false);
-    this.freezeNumbersBox.addEventListener('change', () => {
-      if (this.freezeNumbersBox.checked) this.removeNumbersBox.checked = false;
-    });
-    this.removeNumbersBox.addEventListener('change', () => {
-      if (this.removeNumbersBox.checked) this.freezeNumbersBox.checked = false;
-    });
-    options.appendChild(this.commentsBox.parentElement!);
-    options.appendChild(this.analyticsBox.parentElement!);
-    options.appendChild(this.undertagsBox.parentElement!);
-    options.appendChild(this.freezeNumbersBox.parentElement!);
-    options.appendChild(this.removeNumbersBox.parentElement!);
-    options.appendChild(this.notesBox.parentElement!);
-    options.appendChild(this.aiThreadsBox.parentElement!);
-
-    const customSave = document.createElement('button');
-    customSave.type = 'submit';
-    customSave.className = 'pmd-save-as-btn pmd-save-as-btn-primary pmd-save-as-custom-save';
-    customSave.textContent = 'Save Custom';
-    options.appendChild(customSave);
-
-    form.appendChild(options);
-
-    // Cancel sits alone at the very bottom.
-    const footer = document.createElement('footer');
-    footer.className = 'pmd-save-as-footer';
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.className = 'pmd-save-as-btn pmd-save-as-btn-secondary';
-    cancel.textContent = 'Cancel';
-    cancel.addEventListener('click', () => this.cancel());
-    footer.appendChild(cancel);
-    form.appendChild(footer);
-
-    this.dialog.appendChild(form);
+    wrap.appendChild(presets);
+    return wrap;
   }
 
-  /** Build a preset cell: a primary (blue) button with its
-   *  description as a caption below. Clicking the button saves
-   *  immediately with the given content options (filename + format
-   *  read live from the inputs). `prefix` is prepended to the file
-   *  name (subject to the `prefixPresetSaveFilenames` setting). */
+  /** A preset row: a button that saves at once, its description beside
+   *  it. `prefix` is prepended to the file name (subject to the
+   *  `prefixPresetSaveFilenames` setting). */
   private buildPreset(
     title: string,
     sub: string,
-    opts: {
-      includeComments: boolean;
-      includeAnalytics: boolean;
-      includeUndertags: boolean;
-      readMode: boolean;
-      includeNotes: boolean;
-      includeAiThreads: boolean;
-      markedCardsOnly: boolean;
-      numbering: NumberingExportMode;
-    },
+    opts: ContentOptions,
     prefix = '',
     presetCopy: PresetCopy | null = null,
   ): HTMLElement {
@@ -362,7 +456,7 @@ class SaveAsModal {
     cell.className = 'pmd-save-as-preset';
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'pmd-save-as-btn pmd-save-as-btn-primary pmd-save-as-preset-btn';
+    btn.className = 'pmd-save-as-btn pmd-save-as-preset-btn';
     btn.textContent = title;
     btn.addEventListener('click', () => this.confirmWith(opts, prefix, presetCopy));
     cell.appendChild(btn);
@@ -373,75 +467,83 @@ class SaveAsModal {
     return cell;
   }
 
-  /** FILE NAME section: a heading + the file-name input. */
-  private buildFileNameSection(): HTMLElement {
-    const wrap = document.createElement('div');
-    wrap.className = 'pmd-save-as-field';
-    const heading = document.createElement('div');
-    heading.className = 'pmd-save-as-options-heading';
-    heading.textContent = 'Name';
-    wrap.appendChild(heading);
-    this.filenameInput = document.createElement('input');
-    this.filenameInput.type = 'text';
-    this.filenameInput.className = 'pmd-save-as-input';
-    this.filenameInput.value = withExtension(this.opts.initialFilename, this.currentFormat);
-    this.filenameInput.spellcheck = false;
-    this.filenameInput.autocomplete = 'off';
-    wrap.appendChild(this.filenameInput);
-    return wrap;
-  }
+  /** Custom save, folded: the Include checkboxes. The footer's Save
+   *  reads them, so changing one relabels it "Save Custom". */
+  private buildCustomSection(): HTMLElement {
+    const details = document.createElement('details');
+    details.className = 'pmd-save-as-custom';
+    const summary = document.createElement('summary');
+    summary.className = 'pmd-save-as-label';
+    summary.textContent = 'Choose what to include';
+    details.appendChild(summary);
 
-  /** FORMAT section: a heading + the cmir / docx radio rows. */
-  private buildFormatSection(): HTMLElement {
-    const wrap = document.createElement('div');
-    wrap.className = 'pmd-save-as-format';
-    const heading = document.createElement('div');
-    heading.className = 'pmd-save-as-options-heading';
-    heading.textContent = 'Format';
-    wrap.appendChild(heading);
-
-    const groupName = `pmd-save-as-format-${Math.random().toString(36).slice(2, 8)}`;
-    this.formatRadios = { cmir: null!, docx: null! };
-    for (const id of ['cmir', 'docx'] as const) {
-      const row = document.createElement('label');
-      row.className = 'pmd-save-as-format-row';
-      const input = document.createElement('input');
-      input.type = 'radio';
-      input.name = groupName;
-      input.value = id;
-      input.checked = id === this.currentFormat;
-      input.addEventListener('change', () => {
-        if (input.checked) this.setFormat(id);
-      });
-      this.formatRadios[id] = input;
-      row.appendChild(input);
-      const text = document.createElement('span');
-      text.className = 'pmd-save-as-format-row-text';
-      const label = document.createElement('span');
-      label.className = 'pmd-save-as-format-row-label';
-      label.textContent = FORMAT_LABELS[id];
-      text.appendChild(label);
-      const blurb = document.createElement('span');
-      blurb.className = 'pmd-save-as-format-row-blurb';
-      blurb.textContent = FORMAT_BLURBS[id];
-      text.appendChild(blurb);
-      row.appendChild(text);
-      wrap.appendChild(row);
+    const options = document.createElement('div');
+    options.className = 'pmd-save-as-options';
+    this.commentsBox = this.buildCheckbox('Include comments', true);
+    this.analyticsBox = this.buildCheckbox('Include analytics', true);
+    this.undertagsBox = this.buildCheckbox('Include undertags', true);
+    // Card numbers: freeze as heading text, or remove — one or the other,
+    // never both; neither ticked keeps the live numbering (an As-Is copy).
+    this.freezeNumbersBox = this.buildCheckbox('Freeze card numbers as text', false);
+    this.removeNumbersBox = this.buildCheckbox('Remove card numbers', false);
+    this.freezeNumbersBox.addEventListener('change', () => {
+      if (this.freezeNumbersBox.checked) this.removeNumbersBox.checked = false;
+    });
+    this.removeNumbersBox.addEventListener('change', () => {
+      if (this.removeNumbersBox.checked) this.freezeNumbersBox.checked = false;
+    });
+    // Private annotation layers — off by default (they normally never
+    // leave CardMirror). Checking them bakes the notes / AI threads into
+    // the saved file as real Word-style comments.
+    this.notesBox = this.buildCheckbox('Include private notes (as comments)', false);
+    this.aiThreadsBox = this.buildCheckbox('Include AI comments (as comments)', false);
+    for (const box of [
+      this.commentsBox,
+      this.analyticsBox,
+      this.undertagsBox,
+      this.freezeNumbersBox,
+      this.removeNumbersBox,
+      this.notesBox,
+      this.aiThreadsBox,
+    ]) {
+      options.appendChild(box.parentElement!);
+      box.addEventListener('change', () => this.syncSaveLabel());
     }
-    return wrap;
+    details.appendChild(options);
+    return details;
   }
 
-  /** Update the format and swap the filename's extension to match. */
+  private customOptions(): ContentOptions {
+    return {
+      includeComments: this.commentsBox.checked,
+      includeAnalytics: this.analyticsBox.checked,
+      includeUndertags: this.undertagsBox.checked,
+      readMode: false,
+      includeNotes: this.notesBox.checked,
+      includeAiThreads: this.aiThreadsBox.checked,
+      markedCardsOnly: false,
+      numbering: this.freezeNumbersBox.checked ? 'freeze' : this.removeNumbersBox.checked ? 'remove' : 'keep',
+    };
+  }
+
+  /** "Save" for the full save; "Save Custom" once a box leaves it. */
+  private syncSaveLabel(): void {
+    if (!this.saveBtn || !this.commentsBox) return;
+    const o = this.customOptions();
+    const full =
+      o.includeComments && o.includeAnalytics && o.includeUndertags &&
+      !o.includeNotes && !o.includeAiThreads && o.numbering === 'keep';
+    this.saveBtn.textContent = full ? 'Save' : 'Save Custom';
+    this.saveBtn.title = full
+      ? 'Save everything in the document (As-Is)'
+      : 'Save with the boxes ticked under "Choose what to include"';
+  }
+
+  /** Update the format: the segmented control and its one-line note. */
   private setFormat(format: SaveAsFormat): void {
     this.currentFormat = format;
-    this.filenameInput.value = withExtension(this.filenameInput.value, format);
-  }
-
-  private buildOptionsHeading(): HTMLElement {
-    const h = document.createElement('div');
-    h.className = 'pmd-save-as-options-heading';
-    h.textContent = 'Custom Save';
-    return h;
+    this.formatRadios[format].checked = true;
+    this.formatBlurb.textContent = FORMAT_BLURBS[format];
   }
 
   private buildCheckbox(labelText: string, defaultChecked: boolean): HTMLInputElement {
@@ -458,26 +560,19 @@ class SaveAsModal {
   }
 
   /** Save with the given content options + the live filename /
-   *  format. Shared by every preset and the Save Custom submit.
+   *  format / folder. Shared by every preset and the Save submit.
    *  `prefix` (from the Send/Read/Marked Doc presets) is prepended
    *  to the file name when the `prefixPresetSaveFilenames` setting
-   *  is on. No-op on an empty filename. */
-  private confirmWith(
-    opts: {
-      includeComments: boolean;
-      includeAnalytics: boolean;
-      includeUndertags: boolean;
-      readMode: boolean;
-      includeNotes: boolean;
-      includeAiThreads: boolean;
-      markedCardsOnly: boolean;
-      numbering: NumberingExportMode;
-    },
-    prefix = '',
-    presetCopy: PresetCopy | null = null,
-  ): void {
+   *  is on. No-op on an empty filename. A typed .cmir / .docx
+   *  extension picks that format. */
+  private confirmWith(opts: ContentOptions, prefix = '', presetCopy: PresetCopy | null = null): void {
     const trimmed = this.filenameInput.value.trim();
-    if (!trimmed) return;
+    const typed = /\.(cmir|docx)$/i.exec(trimmed)?.[1]?.toLowerCase() as SaveAsFormat | undefined;
+    if (typed) this.setFormat(typed);
+    if (!stripExtension(trimmed)) {
+      this.filenameInput.focus();
+      return;
+    }
     const named = withExtension(trimmed, this.currentFormat);
     const usePrefix = prefix && settings.get('prefixPresetSaveFilenames');
     this.finish({
@@ -485,6 +580,7 @@ class SaveAsModal {
       format: this.currentFormat,
       ...opts,
       presetCopy,
+      folder: this.opts.location ? this.folder : null,
     });
   }
 
@@ -503,17 +599,35 @@ class SaveAsModal {
   }
 }
 
+/** Drop a trailing .cmir / .docx. */
+function stripExtension(filename: string): string {
+  return filename.trim().replace(/\.(cmir|docx)$/i, '');
+}
+
 /** Normalize a filename to end with the right extension for the
  *  chosen format. Strips other known extensions first so swapping
- *  the format radio replaces `.docx` with `.cmir` and vice versa
- *  without piling them up. */
+ *  the format replaces `.docx` with `.cmir` and vice versa without
+ *  piling them up. */
 function withExtension(filename: string, format: SaveAsFormat): string {
-  let base = filename.trim();
-  for (const ext of ['.cmir', '.docx']) {
-    if (base.toLowerCase().endsWith(ext)) {
-      base = base.slice(0, -ext.length);
-      break;
-    }
+  return `${stripExtension(filename)}.${format}`;
+}
+
+/** Distinct non-empty folders, first occurrence wins. */
+function uniqueFolders(list: ReadonlyArray<string | null>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const d of list) {
+    if (!d) continue;
+    const key = d.replace(/[\\/]+$/, '').toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(d);
   }
-  return `${base}.${format}`;
+  return out;
+}
+
+/** A chip's label: the folder's own name (its last segment). */
+function folderLabel(dir: string): string {
+  const parts = dir.split(/[\\/]+/).filter(Boolean);
+  return parts[parts.length - 1] ?? dir;
 }

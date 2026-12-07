@@ -101,7 +101,7 @@ describe('three-pane save flows (whole app, fake disk)', () => {
     app.disk.nextSaveAsPath = RENAMED;
     const done = app.mod.runSaveAsFlow();
     await app.settle();
-    app.clickDialog('As-Is');
+    app.clickDialog('Save'); // the dialog's primary (As-Is) save
     expect(await done).toBe(true);
     await app.settle();
     expect(app.textOnDisk(RENAMED)).toBe('TagBody text one two three four five');

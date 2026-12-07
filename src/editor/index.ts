@@ -197,7 +197,7 @@ import {
   CHROME_SCALE_MIN_PCT,
   CHROME_SCALE_MAX_PCT,
   migrateAutoUpdateOptOut, migrateDistinguishShadingDefault, effectiveDocTypeFormat } from './settings.js';
-import { openSaveAs } from './save-as-ui.js';
+import { openSaveAs, type SaveAsLocation } from './save-as-ui.js';
 import { highlightColorLabel, shadingColorLabel } from './color-palette.js';
 import { viewportSpellcheckPlugin } from './viewport-spellcheck.js';
 import { commentsPlugin, commentsKey, loadThreads, getCommentsState, gcOrphanThreads, newCommentId, setCommentIdSessionResolver } from './comments-plugin.js';
@@ -7728,6 +7728,42 @@ async function resolveOpenedFile(
 /** Save-As filter — only the chosen format's extension. Built per
  *  save call so the dialog drops to a single option matching the
  *  format radio the user picked. */
+/** The Save As dialog's folder choice (desktop only — the web's browser
+ *  picker decides on its own): the document's folder first, then the
+ *  folders of recently opened files, and Browse through the system
+ *  folder picker. */
+function saveAsLocation(handle: unknown): SaveAsLocation | undefined {
+  const electron = getElectronHost();
+  if (!electron) return undefined;
+  const folderOfPath = (p: string): string | null => {
+    const i = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'));
+    return i > 0 ? p.slice(0, i) : null;
+  };
+  const initial = typeof handle === 'string' && handle ? folderOfPath(handle) : null;
+  const recent: string[] = [];
+  for (const r of listRecents()) {
+    const dir = r.handle ? folderOfPath(r.handle) : null;
+    if (dir) recent.push(dir);
+  }
+  return {
+    initial,
+    recent,
+    browse: (current) =>
+      electron.pickDirectory({ title: 'Choose a folder', ...(current ? { defaultPath: current } : {}) }),
+  };
+}
+
+/** Where the system Save window should open: inside the folder the user
+ *  picked in the Save As dialog (with the file name filled in), else
+ *  beside the document's own path. */
+function saveAsNearPath(choice: { folder: string | null; filename: string }, handle: unknown): string | undefined {
+  if (choice.folder) {
+    const sep = choice.folder.includes('\\') && !choice.folder.includes('/') ? '\\' : '/';
+    return choice.folder.replace(/[\\/]+$/, '') + sep + choice.filename;
+  }
+  return typeof handle === 'string' && handle ? handle : undefined;
+}
+
 function saveFiltersForFormat(format: 'cmir' | 'docx'): { name: string; extensions: string[] }[] {
   if (format === 'cmir') {
     return [{ name: 'CardMirror native (.cmir)', extensions: ['cmir'] }];
@@ -9476,9 +9512,14 @@ async function runSaveAsFlowInner(): Promise<boolean> {
   const defaultFormat: 'cmir' | 'docx' = file.format ?? settings.get('defaultSaveFormat');
   const choice = await openSaveAs({
     initialFilename: suggestedName,
+    location: saveAsLocation(file.handle),
     defaultFormat,
   });
   if (!choice) return false;
+  // The system Save window opens in the folder picked in the dialog,
+  // else beside the doc (or, after a rename/move broke its path, the
+  // nearest surviving parent folder).
+  const nearPath = saveAsNearPath(choice, file.handle);
   // Writing to .docx flattens live views / linked copies — confirm first.
   if (choice.format === 'docx' && !(await confirmDocxDropsLiveLinks())) return false;
   // A full-fidelity save (everything included, not read-mode) IS the
@@ -9550,7 +9591,7 @@ async function runSaveAsFlowInner(): Promise<boolean> {
         filters,
         // Open the dialog next to the doc's current path (or, after a
         // rename/move broke it, the nearest surviving parent folder).
-        ...(typeof file.handle === 'string' && file.handle ? { nearPath: file.handle } : {}),
+        ...(nearPath ? { nearPath } : {}),
       });
       if (!result) return false;
       // Still surface the new file in recents so it's reachable.
@@ -9578,7 +9619,7 @@ async function runSaveAsFlowInner(): Promise<boolean> {
   // otherwise an in-doc flashcard's minted docId would linger as a
   // phantom "Untitled" group.
   const hadOnDiskOriginal = file.handle != null;
-  const saveAsOpts = { suggestedName: choice.filename, format: choice.format, filters, serialize };
+  const saveAsOpts = { suggestedName: choice.filename, format: choice.format, filters, serialize, ...(choice.folder && nearPath ? { nearPath } : {}) };
   // A new file written without the room pointer is its own document: it
   // leaves the original's room before taking its new identity.
   const outcome =
@@ -9631,9 +9672,12 @@ async function saveSharedDocAsFork(
     format: 'cmir' | 'docx';
     filters: { name: string; extensions: string[] }[];
     serialize(): Promise<Uint8Array>;
+    /** The folder picked in the Save As dialog; default beside the doc. */
+    nearPath?: string;
   },
 ): Promise<SaveAsOutcome> {
-  const nearPath = typeof docHost.handle === 'string' && docHost.handle ? docHost.handle : undefined;
+  const nearPath =
+    opts.nearPath ?? (typeof docHost.handle === 'string' && docHost.handle ? docHost.handle : undefined);
   try {
     // Before serializing — mid-write edits must keep the doc dirty.
     const commitClean = docHost.captureCleanToken();
@@ -12806,9 +12850,11 @@ async function saveRecoveryEntry(entry: JournalEntry): Promise<boolean> {
   // user picks here writes a fresh file.
   const choice = await openSaveAs({
     initialFilename: entry.filename || 'Untitled',
+    location: saveAsLocation(entry.handle),
     defaultFormat: entry.format ?? 'cmir',
   });
   if (!choice) return false;
+  const recoveryNearPath = saveAsNearPath(choice, entry.handle);
   try {
     const bytes = await reserializeJournalAs(entry, choice.format);
     const filters =
@@ -12817,10 +12863,10 @@ async function saveRecoveryEntry(entry: JournalEntry): Promise<boolean> {
         : [{ name: 'Microsoft Word (.docx)', extensions: ['docx'] }];
     const result = await host.saveAs(choice.filename, bytes, {
       filters,
-      // Land the dialog near the draft's original location (or its
-      // nearest surviving parent, when the gone-file fallback routed
-      // us here after a rename/move).
-      ...(typeof entry.handle === 'string' && entry.handle ? { nearPath: entry.handle } : {}),
+      // Land the dialog in the folder picked in Save As, else near the
+      // draft's original location (or its nearest surviving parent, when
+      // the gone-file fallback routed us here after a rename/move).
+      ...(recoveryNearPath ? { nearPath: recoveryNearPath } : {}),
     });
     if (!result) return false;
     await host.deleteJournal(entry.uid).catch(() => {
