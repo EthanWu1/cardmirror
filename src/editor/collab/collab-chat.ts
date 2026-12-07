@@ -30,6 +30,8 @@ export const CHAT_MAX_MESSAGES = 500;
 const MAX_NAME = 60;
 const MAX_LABEL = 120;
 const MAX_SNIPPET = 80;
+/** Loro's marker for a string that is a container reference. */
+const LORO_REF_PREFIX = '\u{1F99C}:';
 
 /** A place in the document the sender was at ("Share where I am"). */
 export interface ChatAnchor {
@@ -268,8 +270,17 @@ export function installChat(
       if (extras?.anchor) msg.anchor = extras.anchor;
       if (extras?.card) msg.card = extras.card;
       // Plain JSON value (no nested containers): one op per message, and
-      // a partner can't half-edit someone else's message.
-      list.push(JSON.parse(JSON.stringify(msg)) as Record<string, unknown>);
+      // a partner can't half-edit someone else's message. Loro reads any
+      // string starting with its container prefix as a container reference
+      // and refuses the value, so such a string gets an invisible lead char.
+      const value = JSON.parse(JSON.stringify(msg), (_k, v: unknown) =>
+        typeof v === 'string' && v.startsWith(LORO_REF_PREFIX) ? `​${v}` : v,
+      ) as Record<string, unknown>;
+      try {
+        list.push(value);
+      } catch {
+        return null;
+      }
       const over = list.length - CHAT_MAX_MESSAGES;
       if (over > 0) list.delete(0, over);
       seen.add(msgKey(msg));

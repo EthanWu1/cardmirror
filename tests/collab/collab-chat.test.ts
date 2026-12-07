@@ -190,6 +190,17 @@ describe('chat model', () => {
     expect(b.unreadCount()).toBe(1);
   });
 
+  it("sends text that looks like Loro's container marker instead of throwing", async () => {
+    const { a, b, sync } = pair();
+    const tricky = '\u{1F99C}:cid:root-doc:Map';
+    expect(() => a.send(tricky)).not.toThrow();
+    sync();
+    await settle();
+    const got = b.messages().map((m) => m.text);
+    expect(got).toHaveLength(1);
+    expect(got[0]!.replace(/​/g, '')).toBe(tricky);
+  });
+
   it('history already in the room when a seat arrives counts as read', () => {
     const da = new LoroDoc();
     const a = installChat(da, { self: () => ({ peer: da.peerIdStr, name: 'A', color: '#123' }), readOnly: false });
