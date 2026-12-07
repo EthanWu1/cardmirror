@@ -26,7 +26,7 @@ import { installCursorPresence } from '../../src/editor/collab/collab-cursors.js
 import { settings } from '../../src/editor/settings.js';
 import { CollabSession } from '../../src/editor/collab/collab-session.js';
 import * as collabUi from '../../src/editor/collab/collab-ui.js';
-import { decodeShareCode } from '../../src/editor/collab/collab-crypto.js';
+import { decodeShareCode, deriveDocClaim } from '../../src/editor/collab/collab-crypto.js';
 import { RoomsClient } from '../../src/editor/collab/room-client.js';
 import { noticeCount } from '../../src/editor/status-notices.js';
 import { parseNative, serializeNativeAsync, type SharedDocMetadata } from '../../src/native/index.js';
@@ -44,6 +44,9 @@ beforeAll(async () => {
   localStorage.setItem('pmd-collab', '1');
   settings.set('pairingRelayUrl', mock.url);
   settings.set('pairingRelayToken', mock.token);
+  // Election tests below assume the role is decided at once; the settle
+  // window has its own test.
+  collabUi.__setWriterSettleMsForTests(0);
   const chip = document.createElement('div');
   chip.id = 'collab-chip';
   chip.hidden = true;
@@ -166,6 +169,24 @@ describe('shared .cmir co-editing flows', () => {
     expect(await until(() => docText(other.view.state.doc).includes('(edited here)'))).toBe(true);
   }, 30_000);
 
+  it('a window that just joined holds off the disk-writer role until presence settles', async () => {
+    // Right after a join neither side has seen the other's presence yet, so
+    // both read themselves as alone and BOTH wrote the shared file — two
+    // machines racing one synced file. The joiner now waits a beat; the
+    // partner already writing keeps the role meanwhile.
+    collabUi.__setWriterSettleMsForTests(600);
+    try {
+      const other = await hostElsewhere(docOf(para('settle before writing')));
+      const me = openDoc('shared-settle', docOf(para('settle before writing')));
+      expect(await collabUi.connectSharedDocFlow(me.deps, other.sharedDoc)).toBe(true);
+      expect(collabCopresenceFor('shared-settle')!.diskWriter, 'not right after the join').toBe(false);
+      // Alone once it has settled: this window writes.
+      expect(await until(() => collabCopresenceFor('shared-settle')!.diskWriter === true, 5_000)).toBe(true);
+    } finally {
+      collabUi.__setWriterSettleMsForTests(0);
+    }
+  }, 30_000);
+
   it('replays what was typed before the room was reached on top of the room copy', async () => {
     const base = docOf(para('alpha'), para('beta'));
     const other = await hostElsewhere(base);
@@ -274,7 +295,7 @@ describe('shared .cmir co-editing flows', () => {
   }, 30_000);
 
   it('a lone writer keeps writing the shared file while cut off, until a save finds it rewritten', async () => {
-    const host = vi.spyOn(CollabSession, 'hostPersistent');
+    const host = vi.spyOn(CollabSession, 'claimOrHostPersistent');
     const me = openDoc('shared-cutoff-solo', docOf(para('solo writer')));
     expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
     const { session } = await host.mock.results[0]!.value;
@@ -326,6 +347,185 @@ describe('shared .cmir co-editing flows', () => {
     const cp = collabCopresenceFor('shared-poll')!;
     expect(cp.connected).toBe(false);
     expect(cp.diskWriter).toBe(true);
-    expect(document.getElementById('collab-chip')!.textContent).toContain('no live connection');
+    // Edits still flow by polling: one calm "Syncing…", never "Offline".
+    expect(document.getElementById('collab-chip')!.textContent).toContain('Syncing…');
   }, 30_000);
+  describe('two machines opening the same pointer-less file at once', () => {
+    const FILE_DOC_ID = 'file-doc-id-shared-by-both-copies';
+    afterEach(() => {
+      collabUi.setCollabDocIdResolver(null);
+      mock.setClaimsHonored(true);
+    });
+
+    /** The other machine's first-open: the same claim the app derives. */
+    async function otherMachineOpens(doc: PMNode) {
+      const claim = await deriveDocClaim(FILE_DOC_ID, JSON.stringify(doc.toJSON()));
+      return CollabSession.claimOrHostPersistent({ pmDoc: doc, client, claim, ...FAST });
+    }
+
+    it('the second opener joins the first one’s room instead of hosting another, and writes no pointer', async () => {
+      const content = docOf(para('opened on two laptops at once'), para('second block'));
+      const first = await otherMachineOpens(content);
+      expect('session' in first).toBe(true);
+      if (!('session' in first)) return;
+      const otherView = mkView(first.session.plugins());
+      first.session.start();
+      cleanups.push(() => first.session.stop());
+
+      const host = vi.spyOn(CollabSession, 'claimOrHostPersistent');
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-2nd', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(host).toHaveBeenCalledTimes(1);
+      // In the first opener's room, under its pointer — and nothing persisted.
+      expect(me.pointers.at(-1)?.roomId).toBe(first.sharedDoc.roomId);
+      expect(me.persisted).toEqual([]);
+      // One shared document, live both ways.
+      typeAfter(me.view, 'second block', ' (from laptop B)');
+      expect(await until(() => docText(otherView.state.doc).includes('(from laptop B)'))).toBe(true);
+      expect(docText(me.view.state.doc).match(/opened on two laptops/g)?.length, 'no duplicated content').toBe(1);
+    }, 30_000);
+
+    it('racing opens converge on ONE room whichever lands first', async () => {
+      const content = docOf(para('a true race'));
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-race');
+      const claim = await deriveDocClaim(FILE_DOC_ID + '-race', JSON.stringify(content.toJSON()));
+      const me = openDoc('shared-claim-race', content);
+      const [mine, theirs] = await Promise.all([
+        collabUi.autoStartSharedDocFlow(me.deps),
+        CollabSession.claimOrHostPersistent({ pmDoc: content, client, claim, ...FAST }),
+      ]);
+      expect(mine).toBe(true);
+      const theirRoom = 'session' in theirs ? theirs.sharedDoc.roomId : theirs.claimedElsewhere.roomId;
+      if ('session' in theirs) cleanups.push(() => theirs.session.stop());
+      expect(me.pointers.at(-1)?.roomId, 'both machines in the same room').toBe(theirRoom);
+    }, 30_000);
+
+    it('a copy whose content differs (same docId, edited apart) hosts its own room', async () => {
+      const first = await otherMachineOpens(docOf(para('original wording')));
+      if ('session' in first) cleanups.push(() => first.session.stop());
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-diverged', docOf(para('edited apart since')));
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      const mine = me.persisted.at(-1);
+      expect(mine).toBeTruthy();
+      expect(mine!.roomId).not.toBe('session' in first ? first.sharedDoc.roomId : '');
+    }, 30_000);
+
+    it('an expired claim is never followed: the later opener hosts its own room', async () => {
+      // A claim only bridges two opens at the same moment; someone holding an
+      // old copy of the file must not be able to route a later opener.
+      mock.setClaimTtl(50);
+      try {
+        const content = docOf(para('claimed long ago'));
+        const first = await otherMachineOpens(content);
+        if ('session' in first) cleanups.push(() => first.session.stop());
+        await sleep(120);
+        collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+        const me = openDoc('shared-claim-expired', content);
+        expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+        expect(me.persisted.length, 'hosted and wrote its own pointer').toBe(1);
+        expect(me.persisted[0]!.roomId).not.toBe('session' in first ? first.sharedDoc.roomId : '');
+      } finally {
+        mock.setClaimTtl(120_000);
+      }
+    }, 30_000);
+
+    it('a claimed room seeded with anything but this file is never joined (a squatter with a copy)', async () => {
+      // The squatter derives the right claim from a copy of the file but
+      // seeds the room with other content: the opener checks the room's
+      // document against its own before following, and hosts instead.
+      const content = docOf(para('the real file'));
+      const claim = await deriveDocClaim(FILE_DOC_ID + '-squat', JSON.stringify(content.toJSON()));
+      const squat = await CollabSession.claimOrHostPersistent({
+        pmDoc: docOf(para('something else entirely')),
+        client,
+        claim,
+        ...FAST,
+      });
+      if ('session' in squat) cleanups.push(() => squat.session.stop());
+      const squatRoom = 'session' in squat ? squat.sharedDoc.roomId : '';
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-squat');
+      const me = openDoc('shared-claim-squat', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(me.persisted.length).toBe(1);
+      expect(me.persisted[0]!.roomId).not.toBe(squatRoom);
+      expect(docText(me.view.state.doc)).toContain('the real file');
+      expect(docText(me.view.state.doc)).not.toContain('something else');
+    }, 30_000);
+
+    it('a relay refusing the claim (rate limit) never fails the open: it hosts without one', async () => {
+      mock.setClaimRateLimited(true);
+      try {
+        collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-429');
+        const me = openDoc('shared-claim-429', docOf(para('rate limited opener')));
+        expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+        expect(me.persisted.length, 'hosted and wrote its pointer').toBe(1);
+      } finally {
+        mock.setClaimRateLimited(false);
+      }
+    }, 30_000);
+
+    it('the content check runs on the very session that gets bound — no second fetch between check and use', async () => {
+      const content = docOf(para('checked then used'));
+      const first = await otherMachineOpens(content);
+      if (!('session' in first)) throw new Error('expected to host');
+      first.session.start();
+      cleanups.push(() => first.session.stop());
+      const join = vi.spyOn(CollabSession, 'join');
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-once', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(join, 'one join: the checked session is the bound one').toHaveBeenCalledTimes(1);
+      const checked = await join.mock.results[0]!.value;
+      expect(collabCopresenceFor('shared-claim-once')).not.toBeNull();
+      expect(collabUi.activeSession()).toBe(checked);
+    }, 30_000);
+
+    it('a claimed room whose state cannot be read is a mismatch: the probe is stopped and the opener hosts', async () => {
+      const content = docOf(para('unreadable claimed room'));
+      const first = await otherMachineOpens(content);
+      if (!('session' in first)) throw new Error('expected to host');
+      cleanups.push(() => first.session.stop());
+      const realJoin = CollabSession.join.bind(CollabSession);
+      let probe: CollabSession | null = null;
+      vi.spyOn(CollabSession, 'join').mockImplementationOnce(async (o) => {
+        const s = await realJoin(o);
+        probe = s;
+        // A malformed / hostile room: reading its imported state throws.
+        s.loroDoc.export = (() => {
+          throw new Error('corrupt room state');
+        }) as typeof s.loroDoc.export;
+        return s;
+      });
+      const stopped = vi.spyOn(CollabSession.prototype, 'stop');
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-throws', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(probe).not.toBeNull();
+      expect(stopped.mock.contexts, 'the probe session was stopped').toContain(probe);
+      expect(me.persisted.length, 'hosted its own room').toBe(1);
+      expect(me.persisted[0]!.roomId).not.toBe(first.sharedDoc.roomId);
+    }, 30_000);
+
+    it('the winner retires its claim as soon as its pointer is in the file', async () => {
+      const before = mock.claimReleases();
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-release');
+      const me = openDoc('shared-claim-release', docOf(para('first and only opener')));
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(await until(() => mock.claimReleases() > before)).toBe(true);
+    }, 30_000);
+
+    it('a relay that predates claims still hosts (each opener its own room, as before)', async () => {
+      mock.setClaimsHonored(false);
+      const content = docOf(para('old relay'));
+      const first = await otherMachineOpens(content);
+      expect('session' in first).toBe(true);
+      if ('session' in first) cleanups.push(() => first.session.stop());
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-old-relay', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(me.persisted.length).toBe(1);
+    }, 30_000);
+  });
 });

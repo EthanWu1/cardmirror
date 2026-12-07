@@ -90,7 +90,7 @@ import {
   deleteRecentRoom,
 } from './collab-store.js';
 import { loadRejoinCandidates, pickSessionToJoin } from './rejoin-picker.js';
-import { importRoomKey, decryptBlob, viewCodeFromShareCode } from './collab-crypto.js';
+import { importRoomKey, decryptBlob, viewCodeFromShareCode, deriveDocClaim } from './collab-crypto.js';
 import { resetSessionCommentIds } from '../comments-plugin.js';
 import { collabEnabled } from './collab-gate.js';
 import { decodeShareCode } from './collab-crypto.js';
@@ -190,6 +190,9 @@ interface ActiveSession {
   /** The shared-file writer role to keep while cut off from the room (see
    *  diskWriterFor): set at every contact, cleared by collabYieldDiskWriter. */
   writerWhenCutOff: boolean;
+  /** Until this time the window does not claim the disk-writer role (see
+   *  diskWriterFor): set on joining and on every return to contact. */
+  writerSettleUntil: number;
   /** Container-safe undo ledger (undo-guard.ts); disposed at teardown. */
   undoGuardDispose: () => void;
 }
@@ -250,10 +253,50 @@ function sessionFor(uid: string | null | undefined): ActiveSession | null {
 function diskWriterFor(sess: ActiveSession): boolean {
   const st = sess.lastStatus;
   if (st && !st.connected && !st.relayReachable) return sess.writerWhenCutOff;
+  // Settling: right after a join (or a return to contact) presence has not
+  // arrived yet in either direction, so every peer would see itself alone
+  // and claim the role — two writers racing the same synced file. Claim
+  // nothing until presence has had time to cross both ways; the partner
+  // already writing keeps writing meanwhile.
+  // (The cut-off memory is left as it was: a lone writer whose wifi flaps
+  // keeps the file current through the next drop.)
+  if (Date.now() < sess.writerSettleUntil) return false;
   const others = sess.cursors.visiblePeers();
   const writer = lowestPeerIsLeader(sess.session.loroDoc.peerIdStr, others);
   sess.writerWhenCutOff = writer && others.length === 0;
   return writer;
+}
+
+/** How long a joining (or reconnecting) window holds off the disk-writer
+ *  role: presence is announced the moment the stream connects and the relay
+ *  fans it out at once, so a few seconds covers both directions. */
+let writerSettleMs = 5_000;
+export function __setWriterSettleMsForTests(ms: number | null): void {
+  writerSettleMs = ms ?? 5_000;
+}
+
+/** Timing overrides for every session the UI flows create (tests compress
+ *  backoffs, grace windows and poll cadences so a soak runs in seconds). */
+type SessionTuning = Partial<
+  Pick<
+    Parameters<typeof CollabSession.join>[0],
+    | 'flushMs'
+    | 'catchUpMs'
+    | 'minBackoffMs'
+    | 'maxBackoffMs'
+    | 'resetAfterMs'
+    | 'stallMs'
+    | 'sendStuckAfter'
+    | 'sendStuckMinMs'
+    | 'authGraceMs'
+    | 'crowdedAfterMs'
+    | 'auditDelayMs'
+    | 'receiveBatchMs'
+  >
+>;
+let sessionTuning: SessionTuning = {};
+export function __setSessionTuningForTests(t: SessionTuning | null): void {
+  sessionTuning = t ?? {};
 }
 
 // Feed the multi-pane shell's per-slot footers: each slot paints the copresence
@@ -263,7 +306,16 @@ setCollabCopresenceProvider((uid) => {
   if (!sess) return null;
   const connected = sess.lastStatus?.connected ?? true;
   const polling = !connected && sess.lastStatus?.relayReachable === true;
+  const { label, detail } = collabStatusLabel(
+    sess.lastStatus ?? { connected: true, queuedUpdates: 0 },
+    {
+      watching: sess.session.role === 'spectator',
+      offlineForMs: sess.offlineSince != null ? Date.now() - sess.offlineSince : undefined,
+    },
+  );
   return {
+    statusLabel: label,
+    statusDetail: detail,
     role: sess.session.role,
     // Before the first onStatus, assume connected (start() flushes immediately);
     // the flows also stamp lastStatus so an offline join/resume reads correctly.
@@ -426,6 +478,50 @@ function chipEl(): HTMLElement | null {
   return document.getElementById('collab-chip');
 }
 
+/** The one co-editing status a user sees. Four calm states, and never a
+ *  popup for any of them — the session heals itself from every one:
+ *   - Live: connected, everything sent.
+ *   - Syncing…: edits on their way, a reconnect in progress, or the live
+ *     connection is down while the relay still answers (edits still flow).
+ *   - Offline — reconnecting: the relay can't be reached at all (edits are
+ *     kept here and sent when it comes back).
+ *   - Watching: a view-only seat (same three states underneath).
+ *  `offlineForMs`: how long the session has been cut off. A blip shorter
+ *  than OFFLINE_LABEL_DELAY_MS (a wake, a wifi hand-off, a relay restart)
+ *  reads as Syncing, not Offline. */
+export type CollabStatusLabel = 'Live' | 'Syncing…' | 'Offline — reconnecting' | 'Watching';
+
+export function collabStatusLabel(
+  status: SessionStatus,
+  opts: { watching?: boolean; offlineForMs?: number } = {},
+): { label: CollabStatusLabel; detail: string } {
+  const q = status.queuedUpdates;
+  const waiting = q > 0 ? `${q} change${q === 1 ? '' : 's'} waiting to send. ` : '';
+  const cutOff = !status.connected && !status.relayReachable;
+  if (cutOff && (opts.offlineForMs ?? Infinity) >= offlineLabelDelayMs) {
+    return {
+      label: 'Offline — reconnecting',
+      detail: `${waiting}Your edits are kept on this computer and sent automatically when the connection is back.`,
+    };
+  }
+  if (opts.watching) {
+    return { label: 'Watching', detail: 'You are watching this document live. You can’t edit it.' };
+  }
+  if (status.connected && q === 0) {
+    return { label: 'Live', detail: 'Connected. Everyone sees your edits as you type.' };
+  }
+  return {
+    label: 'Syncing…',
+    detail: `${waiting}${status.connected ? '' : 'Reconnecting. '}Edits keep syncing in the background.`,
+  };
+}
+
+/** How long a session must be cut off before the chip says Offline. */
+let offlineLabelDelayMs = 8_000;
+export function __setOfflineLabelDelayMsForTests(ms: number | null): void {
+  offlineLabelDelayMs = ms ?? 8_000;
+}
+
 function updateChip(status: SessionStatus | null): void {
   const chip = chipEl();
   if (!chip) return;
@@ -437,23 +533,14 @@ function updateChip(status: SessionStatus | null): void {
   chip.hidden = false;
   const cs = chipSession();
   const watching = cs?.session.role === 'spectator';
-  const head = watching ? 'Watching' : 'Session';
-  // Stream down but the relay still answers: the doc IS syncing, by polling.
-  // Calling that "offline" sent users to restart a working session.
-  let text = status.connected
-    ? status.queuedUpdates > 0
-      ? `${head}: sending ${status.queuedUpdates}…`
-      : `${head}: synced`
-    : status.relayReachable
-      ? status.queuedUpdates > 0
-        ? `${head}: syncing ${status.queuedUpdates} (no live connection)`
-        : `${head}: syncing (no live connection)`
-      : status.queuedUpdates > 0
-        ? `${head}: offline — ${status.queuedUpdates} queued`
-        : `${head}: offline`;
+  const offlineForMs = cs?.offlineSince != null ? Date.now() - cs.offlineSince : undefined;
+  const { label: stateLabel, detail } = collabStatusLabel(status, { watching, offlineForMs });
+  let text: string = stateLabel;
   // Spectators post no cursor, so they appear as a count, not a dot.
   const n = cs?.watchers ?? 0;
   if (n > 0) text += ` · ${n} watching`;
+  chip.title = detail;
+  chip.dataset['collabState'] = stateLabel;
   // Chip = a text label + a presence-dots strip (kept as stable children so
   // the dots can refresh on their own timer without rebuilding the label).
   let label = chip.querySelector('.pmd-collab-chip-label');
@@ -663,6 +750,7 @@ function installSeams(
   deps: CollabUiDeps,
   shareCode: string,
   ownerUid: string,
+  opts?: { fresh?: boolean },
 ): ActiveSession {
   const ownerView = (): EditorView | null =>
     (ownerUid ? deps.getViewForUid?.(ownerUid) ?? null : null) ?? deps.getView();
@@ -744,6 +832,10 @@ function installSeams(
     offlineTimer: null,
     announced: false,
     writerWhenCutOff: false,
+    // A room this window just created has nobody else in it yet; any other
+    // arrival (join, resume) may be walking in on a partner who already
+    // writes the file — wait for presence before claiming the role.
+    writerSettleUntil: opts?.fresh ? 0 : Date.now() + writerSettleMs,
     undoGuardDispose: () => undoGuard.dispose(),
   };
   sessions.set(ownerUid, sess);
@@ -833,7 +925,7 @@ function teardownSession(
   sess.cursors.farewell(); // departure frame needs the stream — before stop()
   if (sess.offlineTimer !== null) clearTimeout(sess.offlineTimer);
   sess.undoGuardDispose();
-  clearNotice('collab-offline');
+  clearNotice('collab-401');
   clearNotice('collab-send-stuck');
   void sess.session.stop().catch(() => {});
   unregisterCollabPluginSource(sess.ownerUid);
@@ -933,8 +1025,11 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
         sess.announced = true;
         sess.cursors.rebroadcast();
       }
-      // Prolonged-disconnect notice (see offlineNoticeMs). Polling through
-      // the relay is not a disconnect: edits are flowing.
+      // Cut off from the relay (polling through it is not a disconnect:
+      // edits are flowing). No popup, ever — it heals by itself. The chip
+      // reads "Syncing…" through a short blip and switches to "Offline —
+      // reconnecting" only once it has lasted (see offlineLabelDelayMs), so
+      // a wake or a wifi hand-off never flashes "Offline".
       const cutOff = (st: SessionStatus | null | undefined): boolean =>
         !!st && !st.connected && !st.relayReachable;
       if (cutOff(s) && !cutOff(sess.lastStatus)) {
@@ -945,20 +1040,10 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
         if (sess.offlineTimer === null) {
           sess.offlineTimer = setTimeout(() => {
             sess.offlineTimer = null;
-            const cur = sess.lastStatus;
-            if (cur && cutOff(cur) && sessions.has(sess.ownerUid)) {
-              const mins = Math.max(1, Math.round((Date.now() - (sess.offlineSince ?? Date.now())) / 60_000));
-              postNotice({
-                severity: 'warning',
-                title: 'Session offline',
-                body:
-                  `This session has been disconnected for about ${mins} minute${mins === 1 ? '' : 's'}` +
-                  (cur.queuedUpdates > 0 ? ` with ${cur.queuedUpdates} edit${cur.queuedUpdates === 1 ? '' : 's'} waiting to send` : '') +
-                  '. Edits are saved locally and keep retrying.',
-                key: 'collab-offline',
-              });
-            }
-          }, offlineNoticeMs);
+            if (!sessions.has(sess.ownerUid) || !cutOff(sess.lastStatus)) return;
+            if (isChipSession(sess.ownerUid) && sess.lastStatus) updateChip(sess.lastStatus);
+            notifyCollabCopresenceChange();
+          }, offlineLabelDelayMs);
         }
       } else if (!cutOff(s) && cutOff(sess.lastStatus)) {
         if (sess.offlineTimer !== null) {
@@ -966,7 +1051,9 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
           sess.offlineTimer = null;
         }
         sess.offlineSince = null;
-        clearNotice('collab-offline');
+        // Back in contact: hold the disk-writer role until presence has had
+        // a moment to settle (see diskWriterFor).
+        sess.writerSettleUntil = Date.now() + writerSettleMs;
       }
       // emitStatus fires from flush() and from every successful post —
       // several times a second while typing. An unchanged status must
@@ -1011,53 +1098,48 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
       // Mid-session 401/403 — without this the endless retry loop reads
       // exactly like being offline (audit find, 2026-07-10). Fired once
       // per session by CollabSession.
+      // Fired only once refusals outlast the session's grace window (a
+      // token renewal or relay restart heals inside it and never gets here).
       postNotice({
         severity: 'error',
-        title: 'Session credentials rejected',
+        title: 'Co-editing can’t sign in',
         body:
-          'The session relay rejected your credentials. ' +
+          'The co-editing server isn’t accepting this computer’s sign-in. ' +
           RELAY_FIX_PATH +
-          ' Your edits are saved locally and keep retrying.',
+          ' Your edits are kept here and will sync once it’s fixed.',
         key: 'collab-401',
       });
     },
+    onAuthRecovered: () => clearNotice('collab-401'),
     onSendStuck: (n: number) => {
       // Head-of-line blocking used to retry a poison queue entry forever
       // with exponential backoff and no user-visible outcome (2026-09-01
-      // review, SC14).
+      // review, SC14). Only a relay that keeps REFUSING an edit for a
+      // minute gets here — never plain offline (the chip covers that).
       if (n === 0) {
         clearNotice('collab-send-stuck');
         return;
       }
       postNotice({
         severity: 'warning',
-        title: 'Edits aren\u2019t reaching the session',
+        title: 'Some edits aren’t syncing',
         body:
-          `The last ${n} attempts to send your edits were refused by the relay. They are saved ` +
-          'locally and keep retrying; if this persists, save the document and rejoin.',
+          'The co-editing server keeps refusing some of your recent edits. They are kept here and ' +
+          'it keeps trying. If this doesn’t clear up, use Save As to keep a copy, then reopen the shared file.',
         key: 'collab-send-stuck',
       });
     },
     onCrowdedOut: () => {
       // An established session's reconnects keep 409ing past the relay's
-      // ghost-reap window: the seat is really taken. Explain once; the
-      // stream keeps retrying and reconnects when a seat opens.
-      postNotice({
-        severity: 'warning',
-        title: 'Session is full',
-        body:
-          'Every seat in this session is taken right now. Your edits are saved ' +
-          'locally and you will reconnect automatically when someone leaves.',
-        key: 'collab-crowded',
-      });
+      // ghost-reap window. Nothing for the user to do: edits keep syncing
+      // over plain requests (the chip reads "Syncing…") and the live
+      // connection comes back by itself when a seat opens. No popup.
+      console.info('[collab] live connection refused (room full) — syncing by polling until a seat opens');
     },
     onBacklogMerged: (_count: number) => {
-      // Merge-visibility (M3): a real offline backlog just landed — say
-      // so, instead of the doc silently reshaping under the user. The
-      // session only fires this after a genuine blind window whose
-      // catch-up actually changed the doc (frame counts never mapped to
-      // user-perceived edits, so the number is gone from the message).
-      showToast('Caught up on edits made while you were offline — recent sections may have moved');
+      // An offline backlog just landed. Deliberately silent: the chip has
+      // said "Offline — reconnecting" and then "Live", which is the whole
+      // story, and a popup on every wake read as an error.
     },
     onEnded: () => {
       // The explicit end/leave flows clean up themselves before the
@@ -1270,6 +1352,7 @@ async function startSessionFlowInner(
       const hostOpts = {
         pmDoc: view.state.doc,
         client,
+        ...sessionTuning,
         callbacks: sessionCallbacks(deps, () => sessRef),
       };
       ({ session, shareCode, sharedDoc } = persistent
@@ -1283,7 +1366,7 @@ async function startSessionFlowInner(
       // ownerUid captured at flow start (line ~427), under the doc that was
       // focused when Start was chosen — host() shared THAT doc's content, so
       // the seams must bind to it even if focus has since moved.
-      sess = installSeams(session, deps, shareCode, ownerUid);
+      sess = installSeams(session, deps, shareCode, ownerUid, { fresh: true });
       sessRef = sess;
       // Seed before start(): the first flush then carries the host's
       // existing comment threads alongside the seeded doc — and the doc
@@ -1387,13 +1470,6 @@ function noteWriterFailure(key: string, what: string, consecutive: number): void
   });
 }
 
-/** Prolonged-disconnect notice: offline showed only as chip text, and 5
- *  seconds read exactly like 40 minutes. After this long disconnected, a
- *  keyed notice names the queued count; reconnecting clears it. */
-let offlineNoticeMs = 3 * 60_000;
-export function __setOfflineNoticeMsForTests(ms: number | null): void {
-  offlineNoticeMs = ms ?? 3 * 60_000;
-}
 
 /** In-flight join/resume guards, keyed by room. startSessionFlow had one
  *  (startsInFlight); join and resume did not, so a double-click (or an
@@ -1510,6 +1586,7 @@ async function joinSessionWithCodeInner(
         keyBytes: decoded.keyBytes,
         role: decoded.view ? 'spectator' : 'participant',
         client,
+        ...sessionTuning,
         callbacks: sessionCallbacks(deps, () => sessRef),
       });
       // A spectator's bearer IS the view pass: persisted as the session's
@@ -1538,6 +1615,7 @@ async function joinSessionWithCodeInner(
         increments: blobs.slice(1),
         lastSeq: pre.lastSeq,
         client,
+        ...sessionTuning,
         callbacks: sessionCallbacks(deps, () => sessRef),
       });
       joinedOffline = true;
@@ -1710,6 +1788,7 @@ async function resumeSessionFlowInner(
       sentVersion: record.sentVersion,
       client,
       durableRoom: opts?.durableRoom ?? record.durableRoom === true,
+      ...sessionTuning,
       callbacks: sessionCallbacks(deps, () => sessRef),
     });
     session.guestPass = record.guestPass ?? null;
@@ -1789,10 +1868,15 @@ interface SharedDocRetry {
   run: () => void;
   /** Last failure toast — a retry failing the same way stays quiet. */
   lastToast?: string;
+  /** When the current run of refused-credential attempts began (null: none). */
+  authFailSince: number | null;
 }
 const sharedDocRetries = new Map<string, SharedDocRetry>();
 const SHARED_DOC_RETRY_MIN_MS = 1_000;
 const SHARED_DOC_RETRY_MAX_MS = 15_000;
+/** How long a shared doc's connect must keep being refused (401) before the
+ *  user hears about it. */
+const SHARED_DOC_AUTH_GRACE_MS = 60_000;
 /** Shared-doc connects in flight, by owner uid (a retry racing a manual one). */
 const sharedDocConnects = new Set<string>();
 /** Each connecting shared doc's content as opened — the baseline that tells
@@ -1830,6 +1914,7 @@ function retrySharedDocLater(
   ownerUid: string,
   sharedDoc: SharedDocMetadata,
   toast?: string,
+  authFailSince: number | null = null,
 ): false {
   const prev = sharedDocRetries.get(ownerUid);
   if (prev?.timer) clearTimeout(prev.timer);
@@ -1842,6 +1927,7 @@ function retrySharedDocLater(
     timer: null,
     attempt,
     lastToast: toast ?? prev?.lastToast,
+    authFailSince,
     run: () => {
       if (sharedDocRetries.get(ownerUid) !== entry || entry.timer === null) return;
       clearTimeout(entry.timer);
@@ -2027,7 +2113,8 @@ async function connectSharedDocInner(
     await deleteSessionRecord(decoded.roomId).catch(() => {});
     deps.setSharedDocForUid?.(ownerUid, null);
     const ok = await autoStartSharedDocFlow(deps);
-    if (ok) showToast('This document’s co-editing room had ended — started a fresh one');
+    // Silent: the room is simply new; the chip shows Live as before.
+    if (ok) console.info('[collab] the shared document room had ended — hosting a fresh one');
     return ok;
   }
   if (await roomLiveElsewhere(decoded.roomId)) {
@@ -2068,6 +2155,7 @@ async function connectSharedDocInner(
       ...decoded,
       client,
       durableRoom: true,
+      ...sessionTuning,
       callbacks: sessionCallbacks(deps, () => sessRef),
     });
     const view = ownerViewFor(deps, ownerUid);
@@ -2101,7 +2189,11 @@ async function connectSharedDocInner(
     // A 404/410 here means the room vanished since the probe; the retry
     // re-hosts it. Credentials trouble is worth saying once; a plain outage
     // just keeps retrying (a manual attempt reports whatever happened).
-    const say = manual || (err instanceof RoomsError && err.status === 401);
+    // A refused credential is said only once it has kept being refused for a
+    // minute: at startup and after a wake the sign-in may still be renewing.
+    const authFail = err instanceof RoomsError && err.status === 401;
+    const since = authFail ? (sharedDocRetries.get(ownerUid)?.authFailSince ?? Date.now()) : null;
+    const say = manual || (since !== null && Date.now() - since >= SHARED_DOC_AUTH_GRACE_MS);
     return retrySharedDocLater(
       deps,
       ownerUid,
@@ -2109,6 +2201,7 @@ async function connectSharedDocInner(
       say
         ? `${relayFailureMessage(err, { initiating: false, verb: 'connect this shared document' })} Co-editing keeps retrying.`
         : undefined,
+      since,
     );
   }
 }
@@ -2120,6 +2213,127 @@ async function connectSharedDocInner(
  *  document rooms. Anything typed while the room was being set up is
  *  replayed on top once it binds. */
 export async function autoStartSharedDocFlow(deps: CollabUiDeps): Promise<boolean> {
+  const r = await autoStartSharedDocInner(deps);
+  if (typeof r === 'boolean') return r;
+  // Another machine opened this same file first and hosts its room: join
+  // that room instead of hosting a second one. Its pointer stays in memory
+  // only — the claimer writes it into the file, and two machines writing
+  // the same synced file is the very race this avoids. Anything typed here
+  // since the file opened is replayed on top of the room's copy.
+  //
+  // Follow the claim only into a room holding EXACTLY this machine's copy of
+  // the file, checked on the very state the session binds (no re-fetch
+  // between check and use). Anyone who once had the file can derive its
+  // claim; a room seeded with anything else, or already edited past the
+  // shared starting point, is never joined automatically — host normally.
+  // Residual risk, accepted: someone holding an EXACT copy of the file who
+  // races its opener inside the claim window can host the room both end up
+  // in, and so read edits made there. They already hold the content; the
+  // window stays short (2 min TTL on the relay and here) and the winner
+  // deletes the claim the moment its pointer is in the file.
+  const ownerUid = deps.getOwnerUid?.() ?? '';
+  const client = relayClient();
+  const joined =
+    ownerUid && client && (await roomSeeded(client, r.joinInstead.roomId))
+      ? await joinClaimedRoom(deps, ownerUid, client, r.joinInstead, r.seeded)
+      : 'mismatch';
+  if (joined === 'mismatch') {
+    console.info('[collab] not joining the claimed room (unseeded or different content) — hosting here instead');
+    return (await autoStartSharedDocInner(deps, { noClaim: true })) === true;
+  }
+  return joined;
+}
+
+/** Join a claimed room and bind it into `ownerUid`'s doc — but only when the
+ *  document the session imported is exactly `seeded` (this machine's copy of
+ *  the file as opened). The session is checked before it is started: until
+ *  then nothing is posted and no presence is announced, so a mismatch leaves
+ *  no trace in the room. */
+async function joinClaimedRoom(
+  deps: CollabUiDeps,
+  ownerUid: string,
+  client: RoomsClient,
+  pointer: SharedDocMetadata,
+  seeded: PMNode,
+): Promise<boolean | 'mismatch'> {
+  const decoded = decodeShareCode(pointer.shareCode);
+  if (!decoded || decoded.roomId !== pointer.roomId) return 'mismatch';
+  let session: CollabSession;
+  let sessRef: ActiveSession | null = null;
+  try {
+    session = await CollabSession.join({
+      ...decoded,
+      client,
+      durableRoom: true,
+      ...sessionTuning,
+      callbacks: sessionCallbacks(deps, () => sessRef),
+    });
+  } catch {
+    return 'mismatch';
+  }
+  if (!claimedStateMatches(session, seeded)) {
+    await session.stop().catch(() => {});
+    return 'mismatch';
+  }
+  const view = ownerViewFor(deps, ownerUid);
+  if (!view || sessionFor(ownerUid)) {
+    await session.stop().catch(() => {});
+    return sessionFor(ownerUid)?.session.roomId === pointer.roomId;
+  }
+  // The room is the file as opened; what was typed here since goes on top.
+  const local = view.state.doc;
+  sharedDocBaselines.set(ownerUid, seeded);
+  sessRef = installSeams(session, deps, pointer.shareCode, ownerUid);
+  deps.setSharedDocForUid?.(ownerUid, pointer);
+  refreshOwnerPlugins(deps, ownerUid);
+  replayAfterBind(deps, ownerUid, local);
+  sharedDocBaselines.delete(ownerUid);
+  sessRef.commentsSync.pull();
+  session.start();
+  sessRef.lastStatus = { connected: true, queuedUpdates: 0 };
+  if (isChipSession(ownerUid)) updateChip(sessRef.lastStatus);
+  return true;
+}
+
+/** Whether the state `session` imported is exactly `seeded`. Any failure to
+ *  read it (a malformed or hostile room) counts as a mismatch. */
+function claimedStateMatches(session: CollabSession, seeded: PMNode): boolean {
+  try {
+    const ldoc = new LoroDoc();
+    configTextStyle(ldoc);
+    ldoc.import(session.loroDoc.export({ mode: 'snapshot' }));
+    const room = createNodeFromLoroObj(schema, ldoc.getMap('doc') as never, new Map()) as PMNode;
+    return room.eq(seeded);
+  } catch {
+    return false;
+  }
+}
+
+/** Wait (bounded) for a just-claimed room to receive its seed: the claimer
+ *  uploads it right after creating the room, and joining before that would
+ *  show an empty document. */
+async function roomSeeded(client: RoomsClient, roomId: string, timeoutMs = claimSeedWaitMs): Promise<boolean> {
+  const end = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      const page = await client.fetchUpdates(roomId, 0);
+      if (page.lastSeq > 0 || page.snapshot || page.snapshotUnchanged) return true;
+    } catch {
+      /* transient — keep waiting within the bound */
+    }
+    if (Date.now() >= end) return false;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+let claimSeedWaitMs = 20_000;
+export function __setClaimSeedWaitMsForTests(ms: number | null): void {
+  claimSeedWaitMs = ms ?? 20_000;
+}
+
+async function autoStartSharedDocInner(
+  deps: CollabUiDeps,
+  opts?: { noClaim?: boolean },
+): Promise<boolean | { joinInstead: SharedDocMetadata; seeded: PMNode }> {
   if (!collabEnabled()) return false;
   const ownerUid = deps.getOwnerUid?.() ?? '';
   const view = ownerUid ? ownerViewFor(deps, ownerUid) : null;
@@ -2133,15 +2347,29 @@ export async function autoStartSharedDocFlow(deps: CollabUiDeps): Promise<boolea
     await ensureBakedRelay();
     const client = relayClient();
     if (!client) return false;
-    const { session, shareCode, sharedDoc } = await CollabSession.hostPersistent({
+    // First-opener claim: two machines opening this same file at once both
+    // got here and each hosted a room (and wrote its own pointer into the
+    // synced file). The claim lets the relay pick one; the other joins it.
+    const fileDocId = docIdResolver?.(ownerUid) ?? null;
+    const claim = fileDocId && !opts?.noClaim
+      ? await deriveDocClaim(fileDocId, JSON.stringify(seeded.toJSON())).catch(() => undefined)
+      : undefined;
+    const hosted = await CollabSession.claimOrHostPersistent({
       pmDoc: seeded,
       client,
+      claim,
+      ...sessionTuning,
       callbacks: sessionCallbacks(deps, () => sessRef),
     });
+    if ('claimedElsewhere' in hosted) return { joinInstead: hosted.claimedElsewhere, seeded };
+    const { session, shareCode, sharedDoc } = hosted;
     // Pointer first: a partner opening the file must find THIS room rather
     // than host another.
     deps.setSharedDocForUid?.(ownerUid, sharedDoc);
     await deps.persistSharedDocForUid?.(ownerUid, sharedDoc);
+    // The pointer is in the file: the claim has done its job. Retire it now
+    // rather than leave it routing openers for its whole TTL.
+    if (claim) void client.releaseDocClaim(claim.claimId).catch(() => {});
     const live = ownerViewFor(deps, ownerUid);
     if (!live || sessionFor(ownerUid)) {
       await session.stop();
@@ -2151,7 +2379,7 @@ export async function autoStartSharedDocFlow(deps: CollabUiDeps): Promise<boolea
       return sessionFor(ownerUid) != null;
     }
     const local = live.state.doc;
-    sessRef = installSeams(session, deps, shareCode, ownerUid);
+    sessRef = installSeams(session, deps, shareCode, ownerUid, { fresh: true });
     sessRef.commentsSync.seedFromView(live);
     session.loroDoc.getMap('meta').set('title', sessionDocTitle(ownerUid));
     session.loroDoc.commit({ origin: META_COMMIT_ORIGIN });

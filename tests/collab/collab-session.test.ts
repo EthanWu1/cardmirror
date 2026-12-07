@@ -861,6 +861,7 @@ describe('a send that keeps failing is reported, not retried in silence (2026-09
       client,
       ...FAST,
       sendStuckAfter: 2,
+      sendStuckMinMs: 0,
       callbacks: { onSendStuck: (n) => stuck.push(n) },
     });
     const hostView = mkView(host.plugins());
@@ -869,7 +870,7 @@ describe('a send that keeps failing is reported, not retried in silence (2026-09
     void shareCode;
     await sleep(60);
     try {
-      mock.setUpdateFailure({ status: 500, detail: 'poisoned' });
+      mock.setUpdateFailure({ status: 422, detail: 'poisoned' });
       typeAfter(hostView, 'stuck', ' edit');
       await sleep(2200); // failure #1 at once, #2 after the ~1s retry
       expect(stuck.filter((n) => n > 0).length, 'signaled once').toBe(1);
@@ -884,6 +885,77 @@ describe('a send that keeps failing is reported, not retried in silence (2026-09
       hostView.destroy();
     }
   }, 15_000);
+});
+
+describe('transient relay trouble heals silently (no stuck / auth reports)', () => {
+  it('an outage (relay answering 503 to everything) is offline, not "stuck"', async () => {
+    const stuck: number[] = [];
+    const { session: host } = await CollabSession.host({
+      pmDoc: simpleDoc('outage'),
+      client,
+      ...FAST,
+      sendStuckAfter: 2,
+      sendStuckMinMs: 0,
+      callbacks: { onSendStuck: (n) => stuck.push(n) },
+    });
+    const hostView = mkView(host.plugins());
+    await settle();
+    host.start();
+    await sleep(60);
+    try {
+      mock.pause();
+      typeAfter(hostView, 'outage', ' edit');
+      await sleep(2500); // several failed posts
+      expect(stuck, 'an outage never reads as a refused edit').toEqual([]);
+      mock.resume();
+      for (let i = 0; i < 200 && host.debugState().queued > 0; i++) await sleep(25);
+      expect(host.debugState().queued).toBe(0);
+    } finally {
+      mock.resume();
+      await host.stop();
+      hostView.destroy();
+    }
+  }, 15_000);
+
+  it('a credential refused briefly (renewal, relay restart) is never reported; one refused past the grace window is, and recovery withdraws it', async () => {
+    const events: string[] = [];
+    const { session: host } = await CollabSession.host({
+      pmDoc: simpleDoc('auth'),
+      client,
+      ...FAST,
+      authGraceMs: 600,
+      catchUpMs: 300, // healthy poll cadence: how soon a refusal / recovery is noticed
+      callbacks: {
+        onAuthRejected: () => events.push('rejected'),
+        onAuthRecovered: () => events.push('recovered'),
+      },
+    });
+    const hostView = mkView(host.plugins());
+    await settle();
+    host.start();
+    await sleep(60);
+    try {
+      // Brief: well inside the grace window.
+      mock.setRejectAuth(true);
+      typeAfter(hostView, 'auth', ' a');
+      await sleep(200);
+      mock.setRejectAuth(false);
+      for (let i = 0; i < 200 && host.debugState().queued > 0; i++) await sleep(25);
+      expect(events, 'a short refusal heals silently').toEqual([]);
+      // Lasting: past the grace window.
+      mock.setRejectAuth(true);
+      typeAfter(hostView, 'auth a', ' b');
+      for (let i = 0; i < 400 && !events.includes('rejected'); i++) await sleep(25);
+      expect(events).toEqual(['rejected']);
+      mock.setRejectAuth(false);
+      for (let i = 0; i < 400 && !events.includes('recovered'); i++) await sleep(25);
+      expect(events).toEqual(['rejected', 'recovered']);
+    } finally {
+      mock.setRejectAuth(false);
+      await host.stop();
+      hostView.destroy();
+    }
+  }, 20_000);
 });
 
 describe('holdings ledger buckets rows (2026-09-01 review, SC9)', () => {
