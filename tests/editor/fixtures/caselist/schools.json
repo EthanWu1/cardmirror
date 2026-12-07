@@ -1,0 +1,6 @@
+[
+  { "school_id": 2001, "caselist_id": 1007, "name": "Brookfield", "display_name": "Brookfield", "state": "TX", "chapter_id": 11, "archived": 0 },
+  { "school_id": 2002, "caselist_id": 1007, "name": "Harborview", "display_name": "Harborview Academy", "state": "CA", "chapter_id": 12, "archived": 0 },
+  { "school_id": 2003, "caselist_id": 1007, "name": "Lakemont", "display_name": "Lakemont North", "state": "MN", "chapter_id": 13, "archived": 0 },
+  { "school_id": 2004, "caselist_id": 1007, "name": "Lakeside", "display_name": "Lakeside Prep", "state": "WA", "chapter_id": 14, "archived": 0 }
+]

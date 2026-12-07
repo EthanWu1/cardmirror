@@ -1,0 +1,13 @@
+[
+  { "cite_id": 6001, "round_id": 5001, "title": "1AC - Heg", "team_created_by_id": 1, "side": "A", "tournament": "Glenbrooks", "round": "1", "opponent": "Brookfield KL", "judge": "Morgan Reyes",
+    "cites": "## Advantage 1 - Heg\n#### Hegemony is declining now\nCarter 25 (Lena Carter, Professor of Security Studies, \"The End of Primacy,\" Foreign Policy Review, 3-4-2025)\nFirst words of the card AND last words of the card\n#### Plan solves\nOkafor 24 (Daniel Okafor, Senior Fellow, \"Alliances Reconsidered,\" 6-1-2024)\nAlliance credibility AND restores deterrence" },
+  { "cite_id": 6002, "round_id": 5004, "title": "1AC - Heg Blake R4", "team_created_by_id": 1, "side": "A", "tournament": "Blake", "round": "4", "opponent": "Lakemont SW", "judge": "Lee Park",
+    "cites": "## Advantage 1 - Heg\n#### Hegemony is declining now\nCarter 25 (Lena Carter, Professor of Security Studies, \"The End of Primacy,\" Foreign Policy Review, 3-4-2025)\nFirst words of the card AND last words of the card\n#### Add-on: Space\nNguyen 25 (Mai Nguyen, Analyst, \"Orbital Deterrence,\" 9-9-2025)\nSpace assets AND war" },
+  { "cite_id": 6003, "round_id": 5002, "title": "1NC", "team_created_by_id": 1, "side": "N", "tournament": "Glenbrooks", "round": "2", "opponent": "Lakeside MR", "judge": "Priya Shah",
+    "cites": "# T - Subsets\n#### Interpretation: the aff must be the whole resolution\nWatts 22 (Jo Watts, Law Professor, 2022)\nAll means all AND no subsets\n# Spending DA\n#### Spending is on track now\nBaker 25 (Ruth Baker, Budget Analyst, 10-2-2025)\nDeficit AND shrinking\n# Cap K\n#### Capitalism is the root cause\nHollis 23 (Kai Hollis, Theorist, 2023)\nAccumulation AND violence\n# Case\n#### Heg is resilient\nStone 24 (Ira Stone, 2024)\nPrimacy AND lasts" },
+  { "cite_id": 6004, "round_id": 5003, "title": "Spending DA - Blake Quarters", "team_created_by_id": 1, "side": "N", "tournament": "Blake", "round": "Quarters", "opponent": "Lakemont SW", "judge": "Sam Ortiz",
+    "cites": "#### Spending is on track now\nBaker 25 (Ruth Baker, Budget Analyst, 10-2-2025)\nDeficit AND shrinking" },
+  { "cite_id": 6005, "round_id": 5003, "title": "States Counterplan", "team_created_by_id": 1, "side": "N", "tournament": "Blake", "round": "Quarters", "opponent": "Lakemont SW", "judge": "Sam Ortiz",
+    "cites": "50 states uniformly should do the plan\nPerez 24 (Ana Perez, 2024)\nStates AND solve" },
+  { "cite_id": 6006, "round_id": 9999, "title": "Orphan", "cites": "no round" }
+]
