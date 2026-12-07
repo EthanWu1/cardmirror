@@ -4277,10 +4277,12 @@ body.pmd-nav-hidden #nav-pane-pull-tab {
    the root, the editor chrome is hidden and the home view covers
    the viewport.
 
-   Layout, Word's start page: a light-gray sidebar of numbered actions
-   (keys 1-6) beside one centered 720px column — the file search, the
-   Start row (blank document / blank flow / open), then Last workspace,
-   Recent, Sessions and Flows as quiet list panels on the gray surface.
+   Layout ("simple home"): one centered column on the gray surface with
+   a single focal point — the white search box. Under it three plain
+   actions, then ONE list (Recent) drawn straight on the surface, no
+   panel. Extras (last workspace, sessions) sit under the list only when
+   they exist; Quick cards / Convert / Settings are small icons in the
+   top-right corner, Back is top-left, the version bottom-right.
    The rejoin dialog reuses the session-row classes, so the base
    .pmd-home-session* / -recent-name / -recent-path / -recent-format
    rules stay flex-based and theme-neutral. */
@@ -4292,6 +4294,9 @@ html.pmd-home-active #speech-doc-banner {
   display: none !important;
 }
 .pmd-home-screen {
+  /* The column width and the row height every list on home shares. */
+  --pmd-home-col: 640px;
+  --pmd-home-row: 36px;
   position: fixed;
   inset: 0;
   z-index: 500;
@@ -4303,28 +4308,26 @@ html.pmd-home-active #speech-doc-banner {
 }
 .pmd-home-screen[hidden] { display: none; }
 .pmd-home-inner {
+  position: relative;
   width: 100%;
   height: 100%;
   box-sizing: border-box;
 }
-.pmd-home-shell {
-  display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
-  height: 100%;
-  min-height: 0;
-}
 
-/* Sidebar: the app's light-gray chrome (dark in dark theme). */
-.pmd-home-sidebar {
-  border-right: 1px solid var(--pmd-c-ribbon-border);
-  background: var(--pmd-c-nav-bg);
-  color: var(--pmd-c-chrome-text);
-  padding: 14px 8px 12px;
+/* Corners: Back top-left, quiet tool icons top-right. */
+.pmd-home-topbar {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  overflow-y: auto;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.pmd-home-topbar > * {
+  pointer-events: auto;
 }
 .pmd-home-back {
   appearance: none;
@@ -4332,19 +4335,18 @@ html.pmd-home-active #speech-doc-banner {
   font-size: var(--pmd-fs-sm);
   background: transparent;
   border: none;
-  color: var(--pmd-c-chrome-text-secondary);
+  color: var(--pmd-c-text-muted);
   cursor: pointer;
-  padding: 0.3rem 0.6rem;
+  padding: 0.35rem 0.6rem;
   margin: 0;
   border-radius: var(--pmd-radius-sm);
-  text-align: left;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
 }
 .pmd-home-back:hover {
-  background: var(--pmd-c-chrome-hover);
-  color: var(--pmd-c-chrome-text);
+  background: var(--pmd-c-hover);
+  color: var(--pmd-c-text);
 }
 .pmd-home-back:focus-visible {
   outline: 2px solid var(--pmd-c-accent);
@@ -4358,68 +4360,163 @@ html.pmd-home-active #speech-doc-banner {
 .pmd-home-back-small {
   width: fit-content;
 }
+.pmd-home-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.pmd-home-tool {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font: inherit;
+  font-size: 1rem;
+  background: transparent;
+  border: none;
+  border-radius: var(--pmd-radius-md);
+  color: var(--pmd-c-text-faint);
+  cursor: pointer;
+}
+.pmd-home-tool:hover {
+  background: var(--pmd-c-hover);
+  color: var(--pmd-c-text);
+}
+.pmd-home-tool:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -1px;
+  color: var(--pmd-c-text);
+}
+/* Home screen's copy of the update chip (styled with #update-chip),
+   first in the corner when an update is waiting. */
+.pmd-home-update {
+  font-size: var(--pmd-fs-sm);
+  padding: 0.3rem 0.75rem;
+  margin-right: 6px;
+  border-radius: var(--pmd-radius-sm);
+}
+.pmd-home-version {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  font-size: var(--pmd-fs-xs);
+  color: var(--pmd-c-text-faint);
+  pointer-events: none;
+}
+
+/* The column. */
+.pmd-home-main {
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 0 24px 64px;
+  background: var(--pmd-c-surface);
+  color: var(--pmd-c-text);
+}
+.pmd-home-column {
+  width: min(var(--pmd-home-col), 100%);
+  margin: clamp(56px, 16vh, 150px) auto 0;
+}
+
+/* The focal point: one white box. */
+.pmd-home-search-section {
+  width: 100%;
+  margin: 0;
+}
+.pmd-home-file-search-label {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.pmd-home-file-search-icon {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--pmd-c-text-faint);
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+.pmd-home-file-search-input {
+  appearance: none;
+  width: 100%;
+  height: 52px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: var(--pmd-fs-xl);
+  color: var(--pmd-c-text);
+  background: var(--pmd-c-bg);
+  border: 1px solid var(--pmd-c-border-soft);
+  border-radius: var(--pmd-radius-lg);
+  padding: 0 16px 0 48px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--pmd-c-text) 6%, transparent);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.pmd-home-file-search-input:hover {
+  border-color: var(--pmd-c-border);
+}
+.pmd-home-file-search-input:focus {
+  outline: none;
+  border-color: var(--pmd-c-accent);
+  box-shadow: 0 0 0 3px var(--pmd-c-accent-soft);
+}
+.pmd-home-file-search-input::placeholder {
+  color: var(--pmd-c-text-faint);
+}
+.pmd-home-file-search-input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+/* Three plain actions under the box, aligned with its text. */
 .pmd-home-actions {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin: 0;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin: 10px 0 0 6px;
 }
 .pmd-home-action {
   appearance: none;
-  text-align: left;
   font: inherit;
   cursor: pointer;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--pmd-radius-sm);
-  padding: 0 0.6rem;
-  display: flex;
+  border: none;
+  border-radius: var(--pmd-radius-md);
+  padding: 0 8px 0 10px;
+  min-height: 32px;
+  display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  min-height: 34px;
-  color: var(--pmd-c-chrome-text);
+  gap: 8px;
+  color: var(--pmd-c-text-secondary);
 }
 .pmd-home-action:hover {
-  background: var(--pmd-c-chrome-hover);
+  background: var(--pmd-c-hover);
+  color: var(--pmd-c-text);
 }
 .pmd-home-action:focus-visible {
   outline: 2px solid var(--pmd-c-accent);
   outline-offset: -1px;
 }
 .pmd-home-action-icon {
-  flex: 0 0 auto;
-  color: var(--pmd-c-chrome-text-secondary);
-  font-size: 1rem;
+  color: var(--pmd-c-text-faint);
+  font-size: 0.95rem;
 }
 .pmd-home-action:hover .pmd-home-action-icon {
   color: var(--pmd-c-accent);
 }
-.pmd-home-action-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-width: 0;
-}
 .pmd-home-action-title {
-  font-size: var(--pmd-fs-md);
   font-weight: 500;
-  line-height: 1.2;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pmd-home-action-sub {
-  font-size: var(--pmd-fs-sm);
-  color: var(--pmd-c-chrome-text-secondary);
-  line-height: 1.35;
 }
 /* The number key that runs the action, as a small keycap. */
 .pmd-home-action-key {
-  flex: 0 0 auto;
-  min-width: 1.35em;
-  padding: 0 0.25em;
+  min-width: 1.4em;
+  padding: 0 0.3em;
   box-sizing: border-box;
-  border: 1px solid var(--pmd-c-ribbon-border);
+  border: 1px solid var(--pmd-c-border-soft);
   border-bottom-width: 2px;
   border-radius: var(--pmd-radius-xs);
   font: inherit;
@@ -4427,326 +4524,51 @@ html.pmd-home-active #speech-doc-banner {
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
   text-align: center;
-  color: var(--pmd-c-chrome-text-secondary);
-}
-.pmd-home-actions-sep {
-  height: 1px;
-  margin: 6px 0.6rem;
-  background: var(--pmd-c-ribbon-border);
-}
-/* Disabled action card — muted and non-interactive. */
-.pmd-home-action-disabled,
-.pmd-home-action-disabled:hover {
-  cursor: default;
-  opacity: 0.6;
-  background: transparent;
-}
-/* Home screen's copy of the update chip (styled with #update-chip), at
-   the foot of the sidebar, above the version. */
-.pmd-home-update {
-  margin: auto 0.6rem 0;
-  font-size: var(--pmd-fs-sm);
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--pmd-radius-sm);
-  text-align: left;
-}
-.pmd-home-version {
-  font-size: var(--pmd-fs-xs);
-  font-weight: 400;
-  color: var(--pmd-c-chrome-text-secondary);
-}
-/* The version at the foot of the sidebar (margin-top: auto pins it to
-   the bottom; the update chip above takes the auto margin when shown). */
-.pmd-home-sidebar-version {
-  margin: auto 0 0;
-  padding: 0 0.6rem;
-}
-.pmd-home-update:not([hidden]) + .pmd-home-sidebar-version {
-  margin-top: 0;
+  color: var(--pmd-c-text-faint);
 }
 
-/* Main column. */
-.pmd-home-main {
-  overflow: auto;
-  min-width: 0;
-  padding: 24px 32px 56px;
-  box-sizing: border-box;
-  background: var(--pmd-c-surface);
-  color: var(--pmd-c-text);
-}
-.pmd-home-search-section,
-.pmd-home-start,
+/* Lists: rows drawn on the surface; hovering lifts a row to the page color. */
 .pmd-home-recents-section,
-.pmd-home-sessions-section,
-.pmd-home-flows-section {
-  width: min(720px, 100%);
-  max-width: 720px;
+.pmd-home-results-section {
+  margin-top: 36px;
 }
-
-/* Search everything (desktop: needs the file index). */
-.pmd-home-search-section {
-  width: min(720px, 100%);
-  margin: min(5vh, 40px) auto 1.25rem;
+.pmd-home-results-section {
+  margin-top: 14px;
 }
-.pmd-home-file-search-label {
-  position: relative;
-  display: block;
-  width: 100%;
-  max-width: none;
-}
-.pmd-home-file-search-icon {
-  position: absolute;
-  left: 0.8rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--pmd-c-text-muted);
-  font-size: 1rem;
-  pointer-events: none;
-}
-.pmd-home-file-search-input {
-  appearance: none;
-  width: 100%;
-  height: 40px;
-  box-sizing: border-box;
-  font: inherit;
-  font-size: var(--pmd-fs-lg);
-  color: var(--pmd-c-text);
-  background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border);
-  border-radius: var(--pmd-radius-md);
-  padding: 0 0.8rem 0 2.35rem;
-}
-.pmd-home-file-search-input:focus {
-  border-color: var(--pmd-c-accent);
-  outline: 1px solid var(--pmd-c-accent);
-  outline-offset: 0;
-}
-.pmd-home-file-search-input::placeholder {
-  color: var(--pmd-c-text-muted);
-}
-.pmd-home-search-status {
-  margin-top: 0.4rem;
-  color: var(--pmd-c-text-muted);
-  font-size: var(--pmd-fs-sm);
-}
-.pmd-home-search-status:empty {
+.pmd-home-recents-section[hidden],
+.pmd-home-results-section[hidden] {
   display: none;
-}
-.pmd-home-search-results {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin-top: 0.4rem;
-  width: 100%;
-  box-sizing: border-box;
-}
-.pmd-home-search-results:not(:empty) {
-  padding: 4px;
-  background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border-soft);
-  border-radius: var(--pmd-radius-md);
-}
-.pmd-home-search-result {
-  appearance: none;
-  font: inherit;
-  text-align: left;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-width: 0;
-  min-height: 32px;
-  padding: 0 0.5rem;
-  color: var(--pmd-c-text);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--pmd-radius-sm);
-  cursor: pointer;
-}
-.pmd-home-search-result:hover {
-  background: var(--pmd-c-hover);
-}
-.pmd-home-search-result:focus-visible {
-  outline: 2px solid var(--pmd-c-accent);
-  outline-offset: -1px;
-}
-.pmd-home-search-name {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 50%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
-}
-.pmd-home-search-dir {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: right;
-  color: var(--pmd-c-text-muted);
-  font-size: var(--pmd-fs-sm);
-}
-
-/* Start row: a blank page, a blank flow and Open, each a miniature over
-   its label (Word's "Blank document" strip). The miniatures follow the
-   theme: page color, text-colored lines, the theme's highlight. */
-.pmd-home-start {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 132px));
-  gap: 16px;
-  margin: 0 auto 1.75rem;
-}
-/* No search box (the web edition): the Start row takes its top margin. */
-.pmd-home-search-section[hidden] + .pmd-home-start {
-  margin-top: min(5vh, 40px);
-}
-.pmd-home-start-tile {
-  appearance: none;
-  font: inherit;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-  padding: 0;
-  background: transparent;
-  border: none;
-  color: var(--pmd-c-text);
-  text-align: left;
-  cursor: pointer;
-}
-.pmd-home-start-thumb {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  height: 88px;
-  box-sizing: border-box;
-  padding: 13px 14px;
-  overflow: hidden;
-  background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border);
-  border-radius: var(--pmd-radius-sm);
-  transition: border-color 120ms ease;
-}
-.pmd-home-start-tile:hover .pmd-home-start-thumb {
-  border-color: var(--pmd-c-accent);
-  box-shadow: inset 0 0 0 1px var(--pmd-c-accent);
-}
-.pmd-home-start-tile:focus-visible {
-  outline: none;
-}
-.pmd-home-start-tile:focus-visible .pmd-home-start-thumb {
-  outline: 2px solid var(--pmd-c-accent);
-  outline-offset: 2px;
-}
-.pmd-home-start-label {
-  font-size: var(--pmd-fs-md);
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pmd-home-start-tile:hover .pmd-home-start-label {
-  color: var(--pmd-c-accent);
-}
-/* Blank document: a card in miniature — tag, cite, body, one highlight. */
-.pmd-home-thumb-tag,
-.pmd-home-thumb-cite,
-.pmd-home-thumb-body {
-  display: block;
-  flex: 0 0 auto;
-  border-radius: 1px;
-  background: var(--pmd-c-text);
-}
-.pmd-home-thumb-tag { height: 5px; width: 74%; }
-.pmd-home-thumb-cite { height: 3px; width: 46%; margin-bottom: 3px; opacity: 0.7; }
-.pmd-home-thumb-body { height: 2px; width: 100%; opacity: 0.28; }
-.pmd-home-thumb-hl {
-  height: 4px;
-  opacity: 1;
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--pmd-c-text) 28%, transparent) 0 18%,
-    var(--pmd-c-highlight-default) 18% 72%,
-    color-mix(in srgb, var(--pmd-c-text) 28%, transparent) 72%
-  );
-}
-.pmd-home-thumb-short { width: 58%; }
-/* Blank flow: alternating aff / neg columns. */
-.pmd-home-start-flow .pmd-home-start-thumb {
-  flex-direction: row;
-  gap: 0;
-  padding: 0;
-}
-.pmd-home-thumb-col {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex: 1 1 0;
-  padding: 11px 6px;
-  border-left: 1px solid var(--pmd-c-border-soft);
-  color: var(--pmd-c-aff);
-}
-.pmd-home-thumb-col:first-child { border-left: none; }
-.pmd-home-thumb-col:nth-child(even) { color: var(--pmd-c-neg); }
-.pmd-home-thumb-cell {
-  display: block;
-  height: 3px;
-  width: 80%;
-  border-radius: 1px;
-  background: currentColor;
-  opacity: 0.75;
-}
-.pmd-home-thumb-cell:nth-child(2) { width: 60%; }
-/* Open: the folder icon on the page color. */
-.pmd-home-start-open .pmd-home-start-thumb {
-  align-items: center;
-  justify-content: center;
-  background: var(--pmd-c-surface-soft, var(--pmd-c-bg));
-}
-.pmd-home-thumb-icon {
-  font-size: 1.6rem;
-  color: var(--pmd-c-text-muted);
-}
-.pmd-home-start-tile:hover .pmd-home-thumb-icon {
-  color: var(--pmd-c-accent);
-}
-
-/* Section headings and list panels. */
-.pmd-home-recents-section,
-.pmd-home-sessions-section,
-.pmd-home-flows-section {
-  margin: 0 auto 1.5rem;
 }
 .pmd-home-recents-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  width: min(720px, 100%);
-  max-width: 720px;
-  margin: 0 auto 0.4rem;
+  margin: 0 0 4px;
+  padding: 0 10px;
 }
+.pmd-home-recents-header[hidden] { display: none; }
 .pmd-home-section-title {
-  margin: 0 0 0.4rem;
-  font-size: var(--pmd-fs-lg);
-  font-weight: 600;
-  color: var(--pmd-c-text);
-}
-.pmd-home-recents-header .pmd-home-section-title {
   margin: 0;
+  font-size: var(--pmd-fs-sm);
+  font-weight: 600;
+  color: var(--pmd-c-text-secondary);
 }
 .pmd-home-recents-clear {
   appearance: none;
   font: inherit;
-  font-size: var(--pmd-fs-sm);
+  font-size: var(--pmd-fs-xs);
   background: transparent;
   border: none;
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-text-faint);
   cursor: pointer;
   padding: 0.15rem 0.4rem;
   border-radius: var(--pmd-radius-sm);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.pmd-home-recents-section:hover .pmd-home-recents-clear,
+.pmd-home-recents-clear:focus-visible {
+  opacity: 1;
 }
 .pmd-home-recents-clear[hidden] { display: none; }
 .pmd-home-recents-clear:focus-visible {
@@ -4754,96 +4576,89 @@ html.pmd-home-active #speech-doc-banner {
   outline-offset: 1px;
 }
 .pmd-home-recents,
-.pmd-home-sessions,
-.pmd-home-workspace {
+.pmd-home-search-results {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  box-sizing: border-box;
-  padding: 4px;
-  background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border-soft);
-  border-radius: var(--pmd-radius-md);
-}
-.pmd-home-recents {
-  width: min(720px, 100%);
-  max-width: 720px;
-  margin: 0 auto;
 }
 .pmd-home-recents-empty {
   margin: 0;
-  padding: 0.75rem 0.6rem;
-  color: var(--pmd-c-text-muted);
+  padding: 18px 10px;
+  color: var(--pmd-c-text-faint);
   font-size: var(--pmd-fs-md);
+  text-align: center;
 }
 
-/* Recent rows: [format] name · folder · when, then the pin toggle. */
+/* Recent rows: [format] name, folder, when, then the pin toggle. */
 .pmd-home-recent-row {
   display: flex;
   align-items: center;
-  border-radius: var(--pmd-radius-sm);
+  border-radius: var(--pmd-radius-md);
 }
-.pmd-home-recent-row:hover {
-  background: var(--pmd-c-hover);
+.pmd-home-recent-row:hover,
+.pmd-home-recent-row:focus-within {
+  background: var(--pmd-c-bg);
 }
-.pmd-home-recent {
+.pmd-home-recent,
+.pmd-home-search-result {
   appearance: none;
   text-align: left;
   font: inherit;
   cursor: pointer;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--pmd-radius-sm);
+  border: none;
+  border-radius: var(--pmd-radius-md);
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 34px;
-  padding: 0 0.5rem;
+  min-height: var(--pmd-home-row);
+  padding: 0 10px;
   display: grid;
-  grid-template-columns: 4.2em minmax(0, 1fr) minmax(0, 1fr) 5.5em;
+  grid-template-columns: 3.4em minmax(0, 1.1fr) minmax(0, 1fr) 5.2em;
   align-items: center;
-  gap: 0.75rem;
+  gap: 12px;
   color: var(--pmd-c-text);
 }
 .pmd-home-recent > .pmd-home-recent-name {
   max-width: none;
 }
-.pmd-home-recent-when {
+.pmd-home-recent-when,
+.pmd-home-search-when {
   font-size: var(--pmd-fs-sm);
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-text-faint);
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .pmd-home-recent-unavailable {
   cursor: default;
-  opacity: 0.6;
+  opacity: 0.55;
 }
 .pmd-home-recent-pin {
   appearance: none;
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  margin-right: 2px;
+  margin-right: 3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   background: transparent;
   border: none;
   border-radius: var(--pmd-radius-sm);
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-text-faint);
   cursor: pointer;
   opacity: 0;
 }
 .pmd-home-recent-row:hover .pmd-home-recent-pin,
-.pmd-home-recent-pin:focus-visible,
+.pmd-home-recent-row:focus-within .pmd-home-recent-pin,
 .pmd-home-recent-pinned .pmd-home-recent-pin {
   opacity: 1;
 }
 .pmd-home-recent-pin:hover {
-  background: var(--pmd-c-hover-strong, var(--pmd-c-hover));
+  background: var(--pmd-c-hover);
   color: var(--pmd-c-text);
 }
 .pmd-home-recent-pinned .pmd-home-recent-pin {
@@ -4855,6 +4670,67 @@ html.pmd-home-active #speech-doc-banner {
 }
 @media (hover: none) {
   .pmd-home-recent-pin { opacity: 1; }
+  .pmd-home-recents-clear { opacity: 1; }
+}
+
+/* Search list: same row; the top row (what Enter opens) sits on the page
+   color with a ↵ in place of the pin. */
+.pmd-home-search-result {
+  grid-template-columns: 3.4em minmax(0, 1.1fr) minmax(0, 1fr) 5.2em 18px;
+  padding-right: 8px;
+}
+.pmd-home-search-result:hover,
+.pmd-home-search-result:focus-visible,
+.pmd-home-search-top {
+  background: var(--pmd-c-bg);
+}
+.pmd-home-search-result:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -2px;
+}
+.pmd-home-search-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.pmd-home-search-dir {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pmd-c-text-muted);
+  font-size: var(--pmd-fs-sm);
+  /* A long folder keeps its tail (see .pmd-home-recent-path). */
+  direction: rtl;
+  text-align: left;
+}
+.pmd-home-search-enter {
+  font: inherit;
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-text-faint);
+  text-align: center;
+  visibility: hidden;
+}
+.pmd-home-search-top .pmd-home-search-enter {
+  visibility: visible;
+}
+/* Once a row has keyboard focus, Enter means that row: drop the hint
+   from the top row. */
+.pmd-home-search-results:focus-within .pmd-home-search-top:not(:focus-visible) {
+  background: transparent;
+}
+.pmd-home-search-results:focus-within .pmd-home-search-top:not(:focus-visible) .pmd-home-search-enter {
+  visibility: hidden;
+}
+.pmd-home-search-status {
+  padding: 14px 10px;
+  color: var(--pmd-c-text-muted);
+  font-size: var(--pmd-fs-sm);
+}
+.pmd-home-search-status:empty {
+  display: none;
 }
 
 /* Shared row cells (recent rows, session rows, the rejoin dialog). */
@@ -4863,7 +4739,7 @@ html.pmd-home-active #speech-doc-banner {
   min-width: 3.2em;
   box-sizing: border-box;
   text-align: center;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   padding: 0.1rem 0.35rem;
@@ -4887,6 +4763,11 @@ html.pmd-home-active #speech-doc-banner {
 .pmd-find-result-category-cite {
   background: var(--pmd-c-cat-cite-bg);
   color: var(--pmd-c-cat-cite-fg);
+}
+/* A flow is not a document: outlined rather than filled. */
+.pmd-home-recent-format-cmflow {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 .pmd-home-recent-name {
   flex: 0 0 auto;
@@ -4913,67 +4794,56 @@ html.pmd-home-active #speech-doc-banner {
   direction: rtl;
 }
 /* In a recent row the folder reads from the left, beside the name. */
-.pmd-home-recent > .pmd-home-recent-path {
+.pmd-home-recent > .pmd-home-recent-path,
+.pmd-home-workspace-item > .pmd-home-recent-path {
   text-align: left;
 }
 
-/* Last workspace — above Recent: a Reopen button over the checklist of
-   documents the previous session ended with. The list scrolls past ~8
-   rows so a 24-document workspace can't push Recent off screen. */
+/* Last workspace: one text link under the list, Choose… unfolds the
+   checklist. The list scrolls past ~8 rows. */
 .pmd-home-workspace-section {
-  width: min(720px, 100%);
-  max-width: 720px;
-  margin: 0 auto 1.5rem;
+  margin: 14px 0 0;
 }
+.pmd-home-workspace-section[hidden] { display: none; }
 .pmd-home-workspace-row {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding-bottom: 4px;
-  margin-bottom: 3px;
-  border-bottom: 1px solid var(--pmd-c-border-soft);
+  gap: 4px;
+  padding: 0 4px;
 }
 .pmd-home-workspace-open {
   appearance: none;
-  text-align: left;
   font: inherit;
   font-weight: 500;
   cursor: pointer;
   background: transparent;
-  border: 1px solid transparent;
+  border: none;
   border-radius: var(--pmd-radius-sm);
-  min-height: 34px;
-  padding: 0 0.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  padding: 0.3rem 0.4rem;
   color: var(--pmd-c-accent);
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.pmd-home-workspace-open .pmd-home-recent-format {
-  background: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
 }
 .pmd-home-workspace-open:hover:not(:disabled) {
-  background: var(--pmd-c-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .pmd-home-workspace-open:disabled {
   cursor: default;
-  opacity: 0.55;
+  color: var(--pmd-c-text-muted);
 }
+.pmd-home-workspace-toggle,
 .pmd-home-workspace-select {
   appearance: none;
   font: inherit;
   font-size: var(--pmd-fs-sm);
   background: transparent;
   border: none;
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-text-faint);
   cursor: pointer;
-  padding: 0.35rem 0.5rem;
+  padding: 0.3rem 0.45rem;
   border-radius: var(--pmd-radius-sm);
   flex: 0 0 auto;
 }
+.pmd-home-workspace-toggle:hover,
 .pmd-home-workspace-select:hover:not(:disabled) {
   background: var(--pmd-c-hover);
   color: var(--pmd-c-text);
@@ -4981,6 +4851,30 @@ html.pmd-home-active #speech-doc-banner {
 .pmd-home-workspace-select:disabled {
   cursor: default;
   opacity: 0.45;
+}
+.pmd-home-workspace-open:focus-visible,
+.pmd-home-workspace-toggle:focus-visible,
+.pmd-home-workspace-select:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: 1px;
+}
+.pmd-home-workspace-panel {
+  margin: 6px 0 0;
+  padding: 4px;
+  background: var(--pmd-c-bg);
+  border: 1px solid var(--pmd-c-border-soft);
+  border-radius: var(--pmd-radius-lg);
+}
+.pmd-home-workspace-panel[hidden] { display: none; }
+.pmd-home-workspace-tools {
+  display: flex;
+  gap: 2px;
+  padding: 0 0 4px;
+  margin: 0 0 3px;
+  border-bottom: 1px solid var(--pmd-c-border-soft);
+}
+.pmd-home-workspace-forget {
+  margin-left: auto;
 }
 .pmd-home-workspace-list {
   display: flex;
@@ -4990,28 +4884,41 @@ html.pmd-home-active #speech-doc-banner {
   overflow-y: auto;
 }
 .pmd-home-workspace-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 3.4em minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 0.75rem;
+  gap: 10px;
   min-height: 30px;
-  padding: 0 0.5rem;
+  padding: 0 8px;
   border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   color: var(--pmd-c-text);
+}
+.pmd-home-workspace-item > .pmd-home-recent-name {
+  max-width: none;
 }
 .pmd-home-workspace-item:hover {
   background: var(--pmd-c-hover);
 }
 .pmd-home-workspace-item input {
-  flex: 0 0 auto;
   margin: 0;
   cursor: pointer;
   accent-color: var(--pmd-c-accent);
 }
 
-/* Collaboration sessions — dedicated section below Recent. Scrolls past
-   ~6 rows, and a session can never be displaced the way recents rotate. */
+/* Co-editing sessions: under the list, only when one exists. Scrolls
+   past ~6 rows; a session is never displaced the way recents rotate. */
+.pmd-home-sessions-section {
+  margin: 22px 0 0;
+}
+.pmd-home-sessions-section[hidden] { display: none; }
+.pmd-home-subtitle {
+  padding: 0 10px 4px;
+}
 .pmd-home-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   max-height: 16rem;
   overflow-y: auto;
 }
@@ -5019,7 +4926,10 @@ html.pmd-home-active #speech-doc-banner {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: var(--pmd-radius-sm);
+  border-radius: var(--pmd-radius-md);
+}
+.pmd-home-session:hover {
+  background: var(--pmd-c-bg);
 }
 .pmd-home-session-open {
   appearance: none;
@@ -5028,9 +4938,9 @@ html.pmd-home-active #speech-doc-banner {
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--pmd-radius-sm);
+  border-radius: var(--pmd-radius-md);
   min-height: 34px;
-  padding: 0 0.5rem;
+  padding: 0 0.6rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -5038,8 +4948,9 @@ html.pmd-home-active #speech-doc-banner {
   flex: 1 1 auto;
   min-width: 0;
 }
-.pmd-home-session-open:hover {
-  background: var(--pmd-c-hover);
+.pmd-home-session-open:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -2px;
 }
 .pmd-home-session-role {
   background: var(--pmd-c-accent);
@@ -5052,7 +4963,7 @@ html.pmd-home-active #speech-doc-banner {
   background: transparent;
   border: none;
   border-radius: var(--pmd-radius-sm);
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-text-faint);
   padding: 0.4rem 0.55rem;
   flex: 0 0 auto;
 }
@@ -5061,44 +4972,31 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-text);
 }
 
-/* Narrow windows: the sidebar becomes a wrapping row above the column. */
+/* Narrow windows: drop the folder column; keys stay visible. */
 @media (max-width: 720px) {
-  .pmd-home-shell {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .pmd-home-sidebar {
-    border-right: none;
-    border-bottom: 1px solid var(--pmd-c-ribbon-border);
-    padding: 8px;
-    gap: 6px;
-    overflow: visible;
-  }
-  .pmd-home-actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-  .pmd-home-actions-sep,
-  .pmd-home-action-key,
-  .pmd-home-sidebar-version {
-    display: none;
-  }
-  .pmd-home-update {
-    margin: 0;
-    align-self: flex-start;
-  }
   .pmd-home-main {
-    padding: 16px 16px 48px;
+    padding: 0 14px 56px;
   }
-  .pmd-home-recent {
-    grid-template-columns: 4.2em minmax(0, 1fr) 5em;
+  .pmd-home-column {
+    margin-top: 56px;
   }
-  .pmd-home-recent > .pmd-home-recent-path {
+  .pmd-home-recent,
+  .pmd-home-search-result {
+    grid-template-columns: 3.4em minmax(0, 1fr) 4.8em;
+  }
+  .pmd-home-search-result {
+    grid-template-columns: 3.4em minmax(0, 1fr) 4.8em 18px;
+  }
+  .pmd-home-recent > .pmd-home-recent-path,
+  .pmd-home-search-dir {
     display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pmd-home-start-thumb { transition: none; }
+  .pmd-home-file-search-input,
+  .pmd-home-recents-clear {
+    transition: none;
+  }
 }
 
 /* Hide the dropzone pill from the chrome when the user has
@@ -5182,13 +5080,6 @@ html.pmd-undoredo-hidden #undo-redo-stack {
 }
 .pmd-home-pill-dock > * {
   pointer-events: auto;
-}
-/* Center the dock under the main column, clear of the home sidebar
-   (`.pmd-home-shell`'s 216px first column; stacked at ≤720px). */
-@media (min-width: 721px) {
-  .pmd-home-pill-dock {
-    left: 216px;
-  }
 }
 /* The pop-up of a pill in the home dock. In the editor a pop-up's width
    follows the editor (`--pmd-pill-popup-max`, set by positionDropzone);

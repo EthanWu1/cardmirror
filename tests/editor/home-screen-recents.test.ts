@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /**
- * Home screen start page (2026-12 redesign): the Start row runs the same
- * actions as sidebar keys 2 / 4 / 1, Recent lists name · folder · when
- * with pinned files first, the pin toggle and "Clear unpinned" go
- * through the recents store, and the search box takes Enter / Down / Esc.
+ * Home screen start page (simple home): the three start actions run the
+ * same runners as keys 2 / 4 / 1, the one Recent list shows name, folder
+ * and time with pinned files first (flows included), the pin toggle and
+ * "Clear unpinned" go through the recents store, and the search box
+ * filters recents plus folder files and takes Enter / Down / Esc.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -54,31 +55,38 @@ describe('home screen — start row and recents', () => {
 
   afterEach(() => homeScreen.hide());
 
-  it('the Start tiles run New document, New flow and Open', () => {
-    const tiles = [...document.querySelectorAll<HTMLButtonElement>('.pmd-home-start-tile')];
-    expect(tiles.map((t) => t.textContent)).toEqual(['Blank document', 'Blank flow', 'Open a file…']);
-    tiles[0]!.click();
-    tiles[1]!.click();
-    tiles[2]!.click();
+  it('the three start actions run New document, New flow and Open', () => {
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('.pmd-home-actions .pmd-home-action')];
+    expect(buttons.map((b) => b.querySelector('.pmd-home-action-title')!.textContent)).toEqual([
+      'New document',
+      'New flow',
+      'Open…',
+    ]);
+    buttons[0]!.click();
+    buttons[1]!.click();
+    buttons[2]!.click();
     expect(cb.newDoc).toHaveBeenCalledTimes(1);
     expect(cb.newFlow).toHaveBeenCalledTimes(1);
     expect(cb.open).toHaveBeenCalledTimes(1);
   });
 
-  it('lists documents pinned first, with folder and relative time; flows apart', () => {
-    const recents = document.querySelector('.pmd-home-recents:not(.pmd-home-flows)')!;
-    expect(names(recents)).toEqual(['States CP', '1AC', 'Web']);
+  it('lists files pinned first, with folder and relative time; flows in the same list', () => {
+    const recents = document.querySelector('.pmd-home-recents')!;
+    expect(names(recents)).toEqual(['States CP', '1AC', 'R3', 'Web']);
     const first = recents.querySelector('.pmd-home-recent-row')!;
     expect(first.classList.contains('pmd-home-recent-pinned')).toBe(true);
     expect(first.querySelector('.pmd-home-recent-path')!.textContent).toContain('C:\\Cases\\Neg');
     expect(first.querySelector('.pmd-home-recent-path')!.textContent).not.toContain('States CP');
     expect(first.querySelector('.pmd-home-recent-when')!.textContent).toBe('3h ago');
-    expect(names(document.querySelector('.pmd-home-flows')!)).toEqual(['R3']);
+    // A flow is told apart by its badge.
+    const rows = [...recents.querySelectorAll('.pmd-home-recent-row')];
+    expect(rows[2]!.querySelector('.pmd-home-recent-format')!.textContent).toBe('FLOW');
+    expect(document.querySelectorAll('.pmd-home-recents')).toHaveLength(1);
   });
 
   it('a browser-only entry is shown dimmed, with no pin', () => {
-    const rows = [...document.querySelectorAll('.pmd-home-recents:not(.pmd-home-flows) .pmd-home-recent-row')];
-    const web = rows[2]!;
+    const rows = [...document.querySelectorAll('.pmd-home-recents .pmd-home-recent-row')];
+    const web = rows[3]!;
     expect(web.querySelector<HTMLButtonElement>('.pmd-home-recent')!.disabled).toBe(true);
     expect(web.querySelector('.pmd-home-recent-pin')).toBeNull();
   });
@@ -97,7 +105,7 @@ describe('home screen — start row and recents', () => {
     pinOf('1AC').click();
     expect(listRecents().find((r) => r.filename === '1AC.docx')!.pinned).toBe(true);
     // Both pinned now: store order (newest first) among the pinned.
-    expect(names(document.querySelector('.pmd-home-recents:not(.pmd-home-flows)')!)).toEqual(['1AC', 'States CP', 'Web']);
+    expect(names(document.querySelector('.pmd-home-recents')!)).toEqual(['1AC', 'States CP', 'R3', 'Web']);
     pinOf('States CP').click();
     expect(listRecents().find((r) => r.filename === 'States CP.cmir')!.pinned).toBeUndefined();
   });
@@ -107,7 +115,7 @@ describe('home screen — start row and recents', () => {
     expect(clear.textContent).toBe('Clear unpinned');
     clear.click();
     expect(listRecents().map((r) => r.filename)).toEqual(['States CP.cmir']);
-    expect(names(document.querySelector('.pmd-home-recents:not(.pmd-home-flows)')!)).toEqual(['States CP']);
+    expect(names(document.querySelector('.pmd-home-recents')!)).toEqual(['States CP']);
     // Nothing left to clear: the button hides.
     expect(clear.hidden).toBe(true);
   });
@@ -185,5 +193,99 @@ describe('home screen — search Enter waits for its own results', () => {
     await new Promise((r) => setTimeout(r, 0));
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     expect(openFilePath).toHaveBeenCalledWith('/c/Neg.cmir', 'Neg.cmir');
+  });
+});
+
+describe('home screen — one box for recents and folder files', () => {
+  afterEach(() => homeScreen.hide());
+
+  const type = (input: HTMLInputElement, value: string): void => {
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  it('lists matching recents first, at once, and Enter opens the top one before the folder reply', async () => {
+    localStorage.clear();
+    seed();
+    document.body.innerHTML = '';
+    const openFilePath = vi.fn();
+    let release: (rows: unknown[]) => void = () => {};
+    const searchFiles = vi.fn(() => new Promise((r) => (release = r)));
+    const cb = makeCallbacks({ openFilePath, searchFiles: searchFiles as HomeScreenCallbacks['searchFiles'] });
+    homeScreen.mount(document.body, cb);
+    homeScreen.show();
+    const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
+    type(input, 'states');
+    // Recent is replaced by the matches while the box holds a query.
+    expect(document.querySelector<HTMLElement>('.pmd-home-recents-section')!.hidden).toBe(true);
+    const rows = () => [...document.querySelectorAll<HTMLButtonElement>('.pmd-home-search-result')];
+    expect(rows().map((r) => r.querySelector('.pmd-home-search-name')!.textContent)).toEqual(['States CP']);
+    expect(rows()[0]!.classList.contains('pmd-home-search-top')).toBe(true);
+
+    // The folder reply adds files, skipping the one already listed as recent.
+    release([
+      { path: 'C:\\Cases\\Neg\\States CP.cmir', relPath: 'Neg\\States CP.cmir', mtimeMs: 2 },
+      { path: 'C:\\Cases\\Neg\\States CP 2.cmir', relPath: 'Neg\\States CP 2.cmir', mtimeMs: 1 },
+    ]);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(rows().map((r) => r.querySelector('.pmd-home-search-name')!.textContent)).toEqual([
+      'States CP',
+      'States CP 2',
+    ]);
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    expect(cb.openRecent).toHaveBeenCalledWith(expect.objectContaining({ filename: 'States CP.cmir' }));
+    expect(openFilePath).not.toHaveBeenCalled();
+
+    // Clearing the box brings Recent back.
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(document.querySelector<HTMLElement>('.pmd-home-recents-section')!.hidden).toBe(false);
+  });
+
+  it('filters recent files on a host without folder search (the web edition)', () => {
+    localStorage.clear();
+    seed();
+    document.body.innerHTML = '';
+    homeScreen.mount(document.body, makeCallbacks());
+    homeScreen.show();
+    const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
+    expect(document.querySelector<HTMLElement>('.pmd-home-search-section')!.hidden).toBe(false);
+    expect(input.placeholder).toBe('Search recent files…');
+    type(input, 'r3');
+    expect([...document.querySelectorAll('.pmd-home-search-name')].map((e) => e.textContent)).toEqual(['R3']);
+    type(input, 'zzz');
+    expect(document.querySelector('.pmd-home-search-status')!.textContent).toBe('No matches.');
+  });
+
+  it('Down from the empty box steps into Recent, Up from the first row returns', () => {
+    localStorage.clear();
+    seed();
+    document.body.innerHTML = '';
+    homeScreen.mount(document.body, makeCallbacks());
+    homeScreen.show();
+    const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
+    input.focus();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    const rows = [...document.querySelectorAll<HTMLButtonElement>('.pmd-home-recent:not(:disabled)')];
+    expect(document.activeElement).toBe(rows[0]);
+    rows[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(rows[1]);
+    rows[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    rows[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('typing a letter anywhere on home moves focus to the box; digits stay shortcuts', () => {
+    localStorage.clear();
+    document.body.innerHTML = '';
+    const cb = makeCallbacks();
+    homeScreen.mount(document.body, cb);
+    homeScreen.show();
+    const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+    expect(cb.newDoc).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).not.toBe(input);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(input);
   });
 });
