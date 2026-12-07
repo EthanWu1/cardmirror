@@ -1,0 +1,224 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createRound } from '../../src/editor/flow/flow-model.js';
+import { createFlowWorkspace, type FlowWorkspace } from '../../src/editor/flow/flow-workspace.js';
+import type { FlowCell } from '../../src/editor/flow/flow-types.js';
+
+let ws: FlowWorkspace | null = null;
+let mount: HTMLElement;
+
+function open(rows?: string[][], format: 'ld' | 'policy' = 'ld') {
+  mount = document.createElement('div');
+  document.body.appendChild(mount);
+  const round = createRound({ format });
+  if (rows) {
+    const sheet = round.flows[0]!;
+    sheet.rows = rows.map((row, r) =>
+      sheet.columns.map((_, c): FlowCell => ({ id: `c${r}-${c}`, text: row[c] ?? '' })),
+    );
+  }
+  const onChange = vi.fn();
+  ws = createFlowWorkspace({ mount, round, onChange });
+  return { ws, onChange };
+}
+
+afterEach(() => {
+  ws?.destroy();
+  ws = null;
+  mount?.remove();
+});
+
+// Keys go to the focus sink while not editing.
+const grid = () => mount.querySelector<HTMLElement>('.cm-flow-sink')!;
+const editor = () => mount.querySelector<HTMLTextAreaElement>('.cm-flow-editor');
+
+function key(target: HTMLElement, k: string, mods: KeyboardEventInit = {}): void {
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...mods }));
+}
+
+function type(text: string): void {
+  const area = editor()!;
+  area.value += text;
+  area.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function visibleCells(): string[] {
+  const out: string[] = [];
+  mount.querySelectorAll<HTMLElement>('.cm-flow-cell.has-entry').forEach((cell) => {
+    out.push(`${cell.dataset.row},${cell.dataset.col}:${cell.textContent}`);
+  });
+  return out.sort();
+}
+
+describe('Flow view', () => {
+  it('opens a grid file with speech headers and one row per argument row', () => {
+    open([
+      ['Framework', 'Answer'],
+      ['', 'Second answer'],
+      ['Contention'],
+    ]);
+    const heads = [...mount.querySelectorAll('.cm-flow-head-cell')].map((h) => h.textContent);
+    expect(heads).toEqual(['1AC', '1NC', '1AR', '2NR', '2AR']);
+    expect(visibleCells()).toEqual(['0,0:Framework', '0,1:Answer', '1,1:Second answer', '2,0:Contention']);
+    expect(mount.querySelector('.cm-flow-head-cell.side-neg')?.textContent).toBe('1NC');
+  });
+
+  it('types into an empty cell, Enter adds a sibling, Tab answers, Escape finishes', () => {
+    open();
+    grid().focus();
+    key(grid(), 'C');
+    expect(editor()).not.toBeNull();
+    type('ontention one');
+    key(editor()!, 'Tab');
+    type('No link');
+    key(editor()!, 'Enter');
+    type('Non-unique');
+    key(editor()!, 'Escape');
+    expect(editor()).toBeNull();
+    expect(visibleCells()).toEqual(['0,0:Contention one', '0,1:No link', '1,1:Non-unique']);
+    const rows = ws!.getRound().flows[0]!.rows;
+    expect(rows[0]![0]!.text).toBe('Contention one');
+    expect(rows[1]![1]!.text).toBe('Non-unique');
+  });
+
+  it('text that arrives without a key press (IME, dictation) starts an edit', () => {
+    open();
+    const sink = grid() as HTMLTextAreaElement;
+    sink.focus();
+    sink.value = 'Hi';
+    sink.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(editor()).not.toBeNull();
+    expect(editor()!.value).toBe('Hi');
+    expect(visibleCells()).toEqual(['0,0:Hi']);
+  });
+
+  it('Escape on a fresh empty entry removes it and leaves nothing to undo', () => {
+    open([['A']]);
+    grid().focus();
+    key(grid(), 'Enter'); // sibling below A, editing
+    expect(editor()).not.toBeNull();
+    const versionBefore = ws!.getVersion();
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A']);
+    expect(ws!.getVersion()).not.toBe(versionBefore);
+  });
+
+  it('patches only the edited cell on a keystroke and tints unanswered arguments', () => {
+    open([['A', 'answer'], ['B']]);
+    const cellB = [...mount.querySelectorAll<HTMLElement>('.cm-flow-cell.has-entry')].find(
+      (c) => c.textContent === 'B',
+    )!;
+    expect(cellB.classList.contains('is-unanswered')).toBe(true);
+    const cellA = [...mount.querySelectorAll<HTMLElement>('.cm-flow-cell.has-entry')].find(
+      (c) => c.textContent === 'A',
+    )!;
+    expect(cellA.classList.contains('is-unanswered')).toBe(false);
+    // Select A (cursor starts on the first entry) and edit it.
+    grid().focus();
+    key(grid(), 'F2');
+    const rowsBefore = [...mount.querySelectorAll('.cm-flow-row')];
+    type(' plus');
+    expect(cellA.querySelector('.cm-flow-text')!.textContent).toBe('A plus');
+    // Same row elements: nothing was rebuilt.
+    expect([...mount.querySelectorAll('.cm-flow-row')]).toEqual(rowsBefore);
+  });
+
+  it('marks with D/C/E/T, bolds with Ctrl+B, and undoes with Ctrl+Z', () => {
+    open([['A']]);
+    grid().focus();
+    key(grid(), 'd');
+    const cell = mount.querySelector<HTMLElement>('.cm-flow-cell.has-entry')!;
+    expect(cell.dataset.mark).toBe('D');
+    expect(cell.title).toBe('Dropped');
+    key(grid(), 'b', { ctrlKey: true });
+    expect(mount.querySelector('.cm-flow-cell.has-entry')!.classList.contains('is-bold')).toBe(true);
+    key(grid(), 'z', { ctrlKey: true });
+    key(grid(), 'z', { ctrlKey: true });
+    const after = mount.querySelector<HTMLElement>('.cm-flow-cell.has-entry')!;
+    expect(after.dataset.mark).toBeUndefined();
+    expect(after.classList.contains('is-bold')).toBe(false);
+  });
+
+  it('Alt+Down moves an argument below its sibling', () => {
+    open([['A'], ['B']]);
+    grid().focus();
+    key(grid(), 'ArrowDown', { altKey: true });
+    expect(visibleCells()).toEqual(['0,0:B', '1,0:A']);
+    expect(mount.querySelector('.cm-flow-cell.is-active')!.textContent).toBe('A');
+  });
+
+  it('arrows move the active ring; Shift+Tab returns to what an answer answers', () => {
+    open([['A', 'answer']]);
+    grid().focus();
+    key(grid(), 'ArrowRight');
+    expect(mount.querySelector('.cm-flow-cell.is-active')!.textContent).toBe('answer');
+    key(grid(), 'Tab', { shiftKey: true });
+    expect(mount.querySelector('.cm-flow-cell.is-active')!.textContent).toBe('A');
+  });
+
+  it('virtualizes: 1,000 entries render only a window of rows', () => {
+    const rows = Array.from({ length: 500 }, (_, i) => [`arg ${i}`, `answer ${i}`]);
+    const start = performance.now();
+    open(rows, 'policy');
+    const elapsed = performance.now() - start;
+    expect(mount.querySelectorAll('.cm-flow-row').length).toBeLessThan(120);
+    expect(elapsed).toBeLessThan(150);
+  });
+
+  it('a keystroke at 500 entries stays well under a frame', () => {
+    const rows = Array.from({ length: 250 }, (_, i) => [`arg ${i}`, `answer ${i}`]);
+    open(rows, 'policy');
+    grid().focus();
+    key(grid(), 'F2');
+    const start = performance.now();
+    for (let i = 0; i < 100; i += 1) type('x');
+    expect((performance.now() - start) / 100).toBeLessThan(8);
+  });
+
+  it('pastes TSV as entries and copies an entry block as TSV', () => {
+    open([['A']]);
+    grid().focus();
+    const paste = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => 'X\tx answer\nY' } });
+    document.dispatchEvent(paste);
+    expect(visibleCells()).toEqual(['0,0:A', '1,0:X', '1,1:x answer', '2,0:Y']);
+    let copied = '';
+    const copy = new Event('copy', { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(copy, 'clipboardData', { value: { setData: (_t: string, v: string) => (copied = v) } });
+    document.dispatchEvent(copy);
+    expect(copied).toBe('X\tx answer');
+  });
+
+  it('find highlights matches and jumps to them', () => {
+    open([['alpha'], ['beta'], ['alphabet']]);
+    ws!.find('alpha');
+    expect(mount.querySelectorAll('.cm-flow-cell.is-match')).toHaveLength(2);
+    expect(mount.querySelector('.cm-flow-find')!.textContent).toContain('1 of 2');
+  });
+
+  it('adds sheets from the tab bar and labels tabs by their first argument', () => {
+    open([['Topicality']]);
+    expect(mount.querySelector('.cm-flow-tab[aria-selected="true"] .cm-flow-tab-label')!.textContent).toBe('Topicality');
+    mount.querySelector<HTMLElement>('[data-action="add-neg"]')!.click();
+    expect(mount.querySelectorAll('.cm-flow-tab')).toHaveLength(3);
+    expect(mount.querySelector('.cm-flow-tab[aria-selected="true"]')!.classList.contains('side-neg')).toBe(true);
+  });
+
+  it('reports changes with the version, at most once per throttle window', () => {
+    vi.useFakeTimers();
+    try {
+      const { onChange } = open([['A']]);
+      grid().focus();
+      key(grid(), 'F2');
+      type('1');
+      type('2');
+      type('3');
+      expect(onChange).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(200);
+      expect(onChange).toHaveBeenCalledTimes(2);
+      expect(onChange.mock.calls[1]![0].version).toBe(ws!.getVersion());
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

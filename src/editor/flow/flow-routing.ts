@@ -36,7 +36,9 @@ export function flowSaveCleanCommit(opts: { savedGen: number; currentGen: number
 export function isMultiPaneFlowRouteFile(name: string | null | undefined): boolean {
   if (!name) return false;
   const lower = name.toLowerCase();
-  return lower.endsWith('.cmflow') || lower.endsWith('.flowline.json');
+  // Plain .json too: Flowline exports are often just `name.json`; the
+  // content decides whether it is really a Flow (parseAnyFlowFile).
+  return lower.endsWith('.cmflow') || lower.endsWith('.json');
 }
 
 export function canAdoptFlowSaveAsHandle(opts: {

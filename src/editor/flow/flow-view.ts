@@ -1,0 +1,1283 @@
+/**
+ * Flow sheet view: virtualized rows over a FlowStore.
+ *
+ * - Rows are absolutely positioned inside a body sized to the measured
+ *   (or estimated) height of every row; only the rows in view (plus a
+ *   margin) exist in the DOM, so a 1,000-entry flow renders ~40 rows.
+ * - Store events patch just what changed: a text event rewrites one cell's
+ *   text node; structure events re-place the visible rows.
+ * - One textarea moves into the cell being edited. The cell's own text is
+ *   kept in sync underneath it as a mirror, which gives the textarea its
+ *   height with no measuring on the keystroke path.
+ * - All pointer and key handling is delegated to a few root listeners.
+ */
+import { commandForKey, type FlowCommand } from './flow-keys.js';
+import { FLOW_STATUS_LABEL, type FlowEntry } from './flow-schema.js';
+import { isStructuredPaste, type FlowFocus, type FlowStore, type FlowStoreEvent } from './flow-store.js';
+import type { FlowLayout } from './flow-layout.js';
+import type { FlowSide } from './flow-types.js';
+
+export type FlowDensity = 'compact' | 'comfortable';
+
+export interface FlowViewOptions {
+  store: FlowStore;
+  onRequestSave?: () => void;
+  onConfirmDeleteSheet?: (title: string) => boolean | Promise<boolean>;
+}
+
+interface Cursor {
+  row: number;
+  col: number;
+  entryId: string | null;
+}
+
+interface EditState {
+  flowId: string;
+  entryId: string | null;
+  row: number;
+  col: number;
+}
+
+/** Blank rows kept below the last entry so there is always room to click. */
+const TRAILING_ROWS = 24;
+const OVERSCAN_ROWS = 8;
+const DENSITY_KEY = 'cm-flow-density';
+const ROW_MIN_PX: Record<FlowDensity, number> = { compact: 24, comfortable: 32 };
+const MARK_LETTER: Record<string, string> = { dropped: 'D', conceded: 'C', extended: 'E', turned: 'T' };
+
+export class FlowView {
+  readonly element: HTMLElement;
+  private readonly store: FlowStore;
+  private readonly opts: FlowViewOptions;
+  private readonly scroller: HTMLElement;
+  private readonly grid: HTMLElement;
+  private readonly head: HTMLElement;
+  private readonly body: HTMLElement;
+  private readonly tabsEl: HTMLElement;
+  private readonly findEl: HTMLElement;
+  private readonly zoomLabel: HTMLElement;
+  private readonly densityBtn: HTMLButtonElement;
+  private readonly editor: HTMLTextAreaElement;
+  /** Holds focus while not editing, so text that arrives without a key
+   *  press (IME composition, dictation, insertText) still starts an edit. */
+  private readonly sink: HTMLTextAreaElement;
+  private readonly unsubscribe: () => void;
+  private readonly resizeObserver: ResizeObserver | null;
+  private readonly paneObserver: ResizeObserver | null;
+  private paneHeight = 0;
+
+  private activeFlowId: string;
+  private cursors = new Map<string, Cursor>();
+  private edit: EditState | null = null;
+  private density: FlowDensity;
+  private destroyed = false;
+
+  // Virtualization state (active sheet only).
+  private layout: FlowLayout | null = null;
+  private layoutVersion = 0;
+  private rowKeys: string[] = [];
+  private heightByKey = new Map<string, number>();
+  private offsets: Float64Array = new Float64Array(1);
+  private offsetsDirty = true;
+  private rowMin = ROW_MIN_PX.compact;
+  private readonly rendered = new Map<number, HTMLElement>();
+  private readonly pool: HTMLElement[] = [];
+  private readonly cellByEntry = new Map<string, HTMLElement>();
+  private activeCellEl: HTMLElement | null = null;
+  private frame = 0;
+  private findQuery = '';
+  private findMatches: string[] = [];
+  private labelEntry = new Map<string, string | null>();
+  private dragFlowId: string | null = null;
+  /** Which side gives each column's speech (active sheet). */
+  private colSides: FlowSide[] = [];
+
+  constructor(opts: FlowViewOptions) {
+    this.opts = opts;
+    this.store = opts.store;
+    this.activeFlowId = this.store.sheets()[0]?.id ?? '';
+    this.density = readDensity();
+
+    const root = el('div', 'cm-flow');
+    root.dataset.density = this.density;
+    this.element = root;
+
+    this.scroller = el('div', 'cm-flow-scroller');
+    this.grid = el('div', 'cm-flow-grid');
+    this.grid.tabIndex = -1;
+    this.grid.setAttribute('role', 'grid');
+    this.head = el('div', 'cm-flow-head');
+    this.head.setAttribute('role', 'row');
+    this.body = el('div', 'cm-flow-body');
+    this.body.setAttribute('role', 'rowgroup');
+    this.grid.append(this.head, this.body);
+    this.scroller.append(this.grid);
+
+    const bar = el('div', 'cm-flow-bar');
+    this.tabsEl = el('div', 'cm-flow-tabs');
+    this.tabsEl.setAttribute('role', 'tablist');
+    this.tabsEl.setAttribute('aria-label', 'Flow sheets');
+    this.findEl = el('div', 'cm-flow-find');
+    this.findEl.setAttribute('role', 'status');
+    this.findEl.setAttribute('aria-live', 'polite');
+    this.findEl.hidden = true;
+    const tools = el('div', 'cm-flow-tools');
+    this.densityBtn = button('cm-flow-tool cm-flow-density', '', 'density');
+    const zoomOut = button('cm-flow-tool', '\u2212', 'zoom-out');
+    zoomOut.title = 'Zoom out';
+    zoomOut.setAttribute('aria-label', 'Zoom out');
+    this.zoomLabel = el('span', 'cm-flow-zoom');
+    const zoomIn = button('cm-flow-tool', '+', 'zoom-in');
+    zoomIn.title = 'Zoom in';
+    zoomIn.setAttribute('aria-label', 'Zoom in');
+    tools.append(this.densityBtn, zoomOut, this.zoomLabel, zoomIn);
+    bar.append(this.tabsEl, this.findEl, tools);
+    root.append(this.scroller, bar);
+
+    this.editor = document.createElement('textarea');
+    this.editor.className = 'cm-flow-editor';
+    this.editor.rows = 1;
+    this.editor.spellcheck = true;
+
+    this.sink = document.createElement('textarea');
+    this.sink.className = 'cm-flow-sink';
+    this.sink.rows = 1;
+    this.sink.spellcheck = false;
+    this.sink.setAttribute('aria-label', 'Flow sheet: type to edit, Enter for a new argument, Tab to answer');
+    this.sink.setAttribute('autocomplete', 'off');
+    // Outside the scroller, so focusing or typing into it never scrolls.
+    root.appendChild(this.sink);
+
+    this.resizeObserver =
+      typeof ResizeObserver === 'function' ? new ResizeObserver((items) => this.onRowsResized(items)) : null;
+
+    // The pane resizing changes how many blank rows fill it.
+    this.paneObserver =
+      typeof ResizeObserver === 'function'
+        ? new ResizeObserver(() => {
+            const height = this.scroller.clientHeight;
+            if (this.destroyed || Math.abs(height - this.paneHeight) < 1) return;
+            this.paneHeight = height;
+            this.relayout();
+            this.renderWindow();
+          })
+        : null;
+    this.paneObserver?.observe(this.scroller);
+
+    this.bindEvents(tools);
+    this.unsubscribe = this.store.subscribe((event) => this.onStoreEvent(event));
+    this.applyScale();
+    this.renderTabs();
+    this.renderHead();
+    this.relayout();
+    this.renderWindow();
+  }
+
+  // ── public ───────────────────────────────────────────────────────────
+
+  get activeSheetId(): string {
+    return this.activeFlowId;
+  }
+
+  setActiveSheet(flowId: string): void {
+    if (!this.store.sheet(flowId) || flowId === this.activeFlowId) return;
+    this.stopEdit();
+    this.activeFlowId = flowId;
+    this.resetSheetView();
+  }
+
+  focus(): void {
+    if (this.destroyed) return;
+    if (this.edit) focusNoScroll(this.editor);
+    else this.focusSink();
+  }
+
+  /** Highlight matches in every sheet's entries and jump to the next one. */
+  find(query: string): void {
+    this.findQuery = String(query ?? '').trim();
+    this.refreshFind();
+    if (this.findMatches.length > 0) {
+      // A new search starts at the cursor when it is already on a match.
+      const current = this.cursorFor(this.activeFlowId).entryId;
+      const index = current ? this.findMatches.indexOf(current) : -1;
+      if (index >= 0) {
+        this.selectEntry(current);
+        this.findEl.textContent = `Find “${this.findQuery}”: ${index + 1} of ${this.findMatches.length}`;
+      } else {
+        this.findNext(1);
+      }
+    }
+    this.repatchVisible();
+  }
+
+  /** Test hook: run pending render work now. */
+  flush(): void {
+    if (this.frame) {
+      cancelFrame(this.frame);
+      this.frame = 0;
+    }
+    this.renderWindow();
+  }
+
+  get cursor(): Readonly<Cursor> {
+    return this.cursorFor(this.activeFlowId);
+  }
+
+  get isEditing(): boolean {
+    return this.edit !== null;
+  }
+
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    if (this.frame) cancelFrame(this.frame);
+    this.unsubscribe();
+    this.resizeObserver?.disconnect();
+    this.paneObserver?.disconnect();
+    document.removeEventListener('copy', this.onDocCopy);
+    document.removeEventListener('cut', this.onDocCut);
+    document.removeEventListener('paste', this.onDocPaste);
+    this.element.remove();
+    this.element.replaceChildren();
+    this.rendered.clear();
+    this.cellByEntry.clear();
+  }
+
+  // ── store events ─────────────────────────────────────────────────────
+
+  private onStoreEvent(event: FlowStoreEvent): void {
+    if (this.destroyed) return;
+    switch (event.type) {
+      case 'text': {
+        if (event.flowId !== this.activeFlowId) {
+          this.maybeUpdateLabel(event.flowId, event.entryId);
+          return;
+        }
+        const cell = this.cellByEntry.get(event.entryId);
+        const entry = this.store.entry(event.flowId, event.entryId);
+        if (cell && entry) {
+          setCellText(cell, entry.text);
+          if (this.findQuery) this.patchFindClass(cell, entry);
+        }
+        if (this.edit?.entryId === event.entryId && entry && this.editor.value !== entry.text) {
+          // Undo / redo while editing: show the store's text.
+          this.editor.value = entry.text;
+        }
+        this.maybeUpdateLabel(event.flowId, event.entryId);
+        return;
+      }
+      case 'entry':
+        if (event.flowId !== this.activeFlowId) return;
+        this.relayout();
+        this.repatchVisible();
+        return;
+      case 'structure':
+        this.labelEntry.delete(event.flowId);
+        if (event.flowId !== this.activeFlowId) {
+          this.renderTabs();
+          return;
+        }
+        this.relayout();
+        this.reconcileCursor();
+        this.renderWindow();
+        this.updateTabLabel(event.flowId);
+        return;
+      case 'sheets':
+        if (!this.store.sheet(this.activeFlowId)) {
+          this.stopEdit(false);
+          this.activeFlowId = this.store.sheets()[0]?.id ?? '';
+          this.resetSheetView();
+        }
+        this.renderTabs();
+        return;
+      case 'settings':
+        this.applyScale();
+        this.heightByKey.clear();
+        this.offsetsDirty = true;
+        this.renderWindow();
+        return;
+      case 'reset':
+        this.edit = null;
+        this.cursors.clear();
+        this.labelEntry.clear();
+        if (!this.store.sheet(this.activeFlowId)) this.activeFlowId = this.store.sheets()[0]?.id ?? '';
+        this.applyScale();
+        this.renderTabs();
+        this.resetSheetView();
+        return;
+    }
+  }
+
+  private resetSheetView(): void {
+    for (const row of this.rendered.values()) this.recycleRow(row);
+    this.rendered.clear();
+    this.cellByEntry.clear();
+    this.heightByKey.clear();
+    this.activeCellEl = null;
+    this.scroller.scrollTop = 0;
+    this.renderHead();
+    this.renderTabs();
+    this.relayout();
+    this.refreshFind();
+    this.renderWindow();
+  }
+
+  // ── layout + virtualization ──────────────────────────────────────────
+
+  private relayout(): void {
+    this.layout = this.store.layout(this.activeFlowId);
+    this.layoutVersion += 1;
+    const layout = this.layout;
+    // Enough blank rows to fill the pane, and room to click below the end.
+    const fill = Math.ceil((this.scroller.clientHeight || 0) / Math.max(1, this.rowMin));
+    const total = Math.max(layout.rowCount + TRAILING_ROWS, fill + 2);
+    const keys: string[] = new Array(total);
+    for (let r = 0; r < total; r += 1) {
+      let key = '';
+      for (let c = 0; c < layout.colCount; c += 1) {
+        const id = layout.at(r, c);
+        if (id) key += `${id}|`;
+      }
+      keys[r] = key;
+    }
+    this.rowKeys = keys;
+    this.offsetsDirty = true;
+    this.grid.setAttribute('aria-rowcount', String(total + 1));
+  }
+
+  private totalRows(): number {
+    return this.rowKeys.length;
+  }
+
+  private rowHeight(row: number): number {
+    const key = this.rowKeys[row] ?? '';
+    if (!key) return this.rowMin;
+    return this.heightByKey.get(key) ?? this.rowMin;
+  }
+
+  private ensureOffsets(): void {
+    if (!this.offsetsDirty) return;
+    const total = this.totalRows();
+    if (this.offsets.length !== total + 1) this.offsets = new Float64Array(total + 1);
+    let acc = 0;
+    for (let r = 0; r < total; r += 1) {
+      this.offsets[r] = acc;
+      acc += this.rowHeight(r);
+    }
+    this.offsets[total] = acc;
+    this.offsetsDirty = false;
+    this.body.style.height = `${acc}px`;
+  }
+
+  private rowAtOffset(y: number): number {
+    const total = this.totalRows();
+    let lo = 0;
+    let hi = total - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if ((this.offsets[mid] ?? 0) <= y) lo = mid;
+      else hi = mid - 1;
+    }
+    return Math.max(0, lo);
+  }
+
+  private scheduleRender(): void {
+    if (this.frame || this.destroyed) return;
+    this.frame = requestFrame(() => {
+      this.frame = 0;
+      this.renderWindow();
+    });
+  }
+
+  private renderWindow(): void {
+    if (this.destroyed || !this.layout) return;
+    this.ensureOffsets();
+    const total = this.totalRows();
+    const headHeight = this.head.offsetHeight || 0;
+    const viewTop = Math.max(0, this.scroller.scrollTop - headHeight);
+    const viewHeight = this.scroller.clientHeight || 900;
+    let start = this.rowAtOffset(viewTop);
+    let end = this.rowAtOffset(viewTop + viewHeight) + 1;
+    start = Math.max(0, start - OVERSCAN_ROWS);
+    end = Math.min(total, end + OVERSCAN_ROWS);
+
+    const patched: HTMLElement[] = [];
+    const wanted = new Set<number>();
+    for (let r = start; r < end; r += 1) wanted.add(r);
+    const cursor = this.cursorFor(this.activeFlowId);
+    if (cursor.row < total) wanted.add(cursor.row);
+    if (this.edit && this.edit.flowId === this.activeFlowId && this.edit.row < total) wanted.add(this.edit.row);
+
+    for (const [row, rowEl] of this.rendered) {
+      if (!wanted.has(row)) {
+        this.rendered.delete(row);
+        this.recycleRow(rowEl);
+      }
+    }
+    for (const row of wanted) {
+      let rowEl = this.rendered.get(row);
+      if (!rowEl) {
+        rowEl = this.takeRow();
+        rowEl.dataset.row = String(row);
+        rowEl.dataset.lv = '';
+        this.rendered.set(row, rowEl);
+        this.body.appendChild(rowEl);
+        this.resizeObserver?.observe(rowEl);
+      }
+      if (rowEl.dataset.lv !== String(this.layoutVersion)) {
+        this.patchRow(rowEl, row);
+        patched.push(rowEl);
+      }
+      rowEl.style.top = `${this.offsets[row] ?? 0}px`;
+    }
+    this.placeEditor();
+    this.paintCursor();
+    // A structure change can give a row new content (and a new height key)
+    // without its box changing size, so the ResizeObserver stays silent:
+    // measure re-patched rows here, all reads after all writes.
+    if (patched.length > 0) this.measureRows(patched);
+  }
+
+  private measureRows(rows: readonly HTMLElement[]): void {
+    let changed = false;
+    for (const rowEl of rows) {
+      const key = this.rowKeys[Number(rowEl.dataset.row)];
+      if (!key || !rowEl.isConnected) continue;
+      const height = rowEl.offsetHeight;
+      if (height && Math.abs((this.heightByKey.get(key) ?? this.rowMin) - height) > 0.5) {
+        this.heightByKey.set(key, height);
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    this.offsetsDirty = true;
+    this.ensureOffsets();
+    for (const [row, rowEl] of this.rendered) rowEl.style.top = `${this.offsets[row] ?? 0}px`;
+  }
+
+  private takeRow(): HTMLElement {
+    const cols = this.layout?.colCount ?? 1;
+    const pooled = this.pool.pop();
+    if (pooled && pooled.childElementCount === cols) return pooled;
+    const rowEl = el('div', 'cm-flow-row');
+    rowEl.setAttribute('role', 'row');
+    for (let c = 0; c < cols; c += 1) {
+      const cell = el('div', 'cm-flow-cell');
+      cell.setAttribute('role', 'gridcell');
+      cell.dataset.col = String(c);
+      const text = el('div', 'cm-flow-text');
+      cell.appendChild(text);
+      rowEl.appendChild(cell);
+    }
+    return rowEl;
+  }
+
+  private recycleRow(rowEl: HTMLElement): void {
+    this.resizeObserver?.unobserve(rowEl);
+    for (const cell of Array.from(rowEl.children) as HTMLElement[]) {
+      const id = cell.dataset.entry;
+      if (id && this.cellByEntry.get(id) === cell) this.cellByEntry.delete(id);
+      if (cell === this.activeCellEl) this.activeCellEl = null;
+      if (this.editor.parentElement === cell) this.editor.remove();
+    }
+    rowEl.remove();
+    if (this.pool.length < 80) this.pool.push(rowEl);
+  }
+
+  private patchRow(rowEl: HTMLElement, row: number): void {
+    const layout = this.layout;
+    if (!layout) return;
+    rowEl.dataset.lv = String(this.layoutVersion);
+    rowEl.dataset.row = String(row);
+    rowEl.setAttribute('aria-rowindex', String(row + 2));
+    const cells = rowEl.children;
+    for (let c = 0; c < cells.length; c += 1) {
+      const cell = cells[c] as HTMLElement;
+      cell.dataset.row = String(row);
+      const side = this.colSides[c];
+      cell.classList.toggle('side-aff', side === 'aff');
+      cell.classList.toggle('side-neg', side === 'neg');
+      this.patchCell(cell, layout.at(row, c));
+    }
+  }
+
+  private patchCell(cell: HTMLElement, entryId: string | null): void {
+    const previous = cell.dataset.entry || null;
+    if (previous && previous !== entryId && this.cellByEntry.get(previous) === cell) this.cellByEntry.delete(previous);
+    const entry = entryId ? this.store.entry(this.activeFlowId, entryId) : undefined;
+    if (entry && entryId) {
+      cell.dataset.entry = entryId;
+      this.cellByEntry.set(entryId, cell);
+      setCellText(cell, entry.text);
+    } else {
+      delete cell.dataset.entry;
+      setCellText(cell, '');
+    }
+    const cls = cell.classList;
+    cls.toggle('has-entry', Boolean(entry));
+    cls.toggle('is-bold', Boolean(entry?.bold));
+    cls.toggle('is-italic', Boolean(entry?.italic));
+    cls.toggle('is-underline', Boolean(entry?.underline));
+    cls.toggle('is-unanswered', Boolean(entry && this.layout?.unanswered.has(entry.id)));
+    if (entry?.status) {
+      cell.dataset.mark = MARK_LETTER[entry.status] ?? '';
+      cell.dataset.status = entry.status;
+      cell.title = FLOW_STATUS_LABEL[entry.status];
+    } else {
+      delete cell.dataset.mark;
+      delete cell.dataset.status;
+      cell.removeAttribute('title');
+    }
+    if (entry) this.patchFindClass(cell, entry);
+    else cls.remove('is-match');
+  }
+
+  private patchFindClass(cell: HTMLElement, entry: FlowEntry): void {
+    const match = Boolean(this.findQuery) && entry.text.toLowerCase().includes(this.findQuery.toLowerCase());
+    cell.classList.toggle('is-match', match);
+  }
+
+  private repatchVisible(): void {
+    this.layoutVersion += 1;
+    this.renderWindow();
+  }
+
+  private onRowsResized(items: readonly ResizeObserverEntry[]): void {
+    if (this.destroyed) return;
+    this.measureRows(items.map((item) => item.target as HTMLElement));
+  }
+
+  // ── head + tabs ──────────────────────────────────────────────────────
+
+  private renderHead(): void {
+    const sheet = this.store.sheet(this.activeFlowId);
+    const cols = sheet?.columns ?? [];
+    this.colSides = cols.map((column, index) => speechSide(column.label, index, sheet?.side ?? 'aff'));
+    this.element.style.setProperty('--cm-flow-cols', String(Math.max(1, cols.length)));
+    this.head.replaceChildren(
+      ...cols.map((column, index) => {
+        const cell = el('div', `cm-flow-head-cell side-${this.colSides[index] ?? 'aff'}`);
+        cell.setAttribute('role', 'columnheader');
+        cell.textContent = column.label;
+        return cell;
+      }),
+    );
+    this.grid.setAttribute('aria-label', `${sheet ? this.sheetLabel(sheet.id) : 'Flow'} sheet`);
+    this.grid.setAttribute('aria-colcount', String(cols.length));
+  }
+
+  private renderTabs(): void {
+    const tabs = this.store.sheets().map((sheet) => {
+      const tab = el('div', `cm-flow-tab side-${sheet.side}`);
+      tab.setAttribute('role', 'tab');
+      tab.tabIndex = -1;
+      tab.draggable = true;
+      tab.dataset.flowId = sheet.id;
+      tab.setAttribute('aria-selected', sheet.id === this.activeFlowId ? 'true' : 'false');
+      const label = el('span', 'cm-flow-tab-label');
+      label.textContent = this.sheetLabel(sheet.id);
+      const close = button('cm-flow-tab-close', '\u00d7', 'close-sheet');
+      close.setAttribute('aria-label', `Delete ${label.textContent} flow`);
+      close.title = 'Delete flow';
+      close.tabIndex = -1;
+      tab.append(label, close);
+      return tab;
+    });
+    const addAff = button('cm-flow-add side-aff', '+ Aff', 'add-aff');
+    addAff.title = 'New AFF flow';
+    const addNeg = button('cm-flow-add side-neg', '+ Neg', 'add-neg');
+    addNeg.title = 'New NEG flow';
+    this.tabsEl.replaceChildren(...tabs, addAff, addNeg);
+  }
+
+  private sheetLabel(flowId: string): string {
+    const sheet = this.store.sheet(flowId);
+    if (!sheet) return 'Flow';
+    let entryId = this.labelEntry.get(flowId);
+    if (entryId === undefined) {
+      entryId = null;
+      for (const id of this.store.layout(flowId).order) {
+        if (/\S/.test(this.store.entry(flowId, id)?.text ?? '')) {
+          entryId = id;
+          break;
+        }
+      }
+      this.labelEntry.set(flowId, entryId);
+    }
+    const text = entryId ? (this.store.entry(flowId, entryId)?.text ?? '') : '';
+    const clean = text.replace(/\s+/g, ' ').trim();
+    return clean ? clean.slice(0, 40) : sheet.title;
+  }
+
+  private maybeUpdateLabel(flowId: string, entryId: string): void {
+    const current = this.labelEntry.get(flowId);
+    if (current === undefined || current === entryId || current === null) {
+      this.labelEntry.delete(flowId);
+      this.updateTabLabel(flowId);
+    }
+  }
+
+  private updateTabLabel(flowId: string): void {
+    const tab = this.tabsEl.querySelector<HTMLElement>(`.cm-flow-tab[data-flow-id="${cssEscape(flowId)}"] .cm-flow-tab-label`);
+    const label = this.sheetLabel(flowId);
+    if (tab && tab.textContent !== label) tab.textContent = label;
+  }
+
+  // ── scale ────────────────────────────────────────────────────────────
+
+  private applyScale(): void {
+    const zoom = this.store.zoomPercent;
+    const scale = zoom / 100;
+    this.rowMin = Math.round(ROW_MIN_PX[this.density] * scale);
+    this.element.style.setProperty('--cm-flow-scale', String(scale));
+    this.element.style.setProperty('--cm-flow-row-min', `${this.rowMin}px`);
+    this.element.dataset.density = this.density;
+    this.zoomLabel.textContent = `${zoom}%`;
+    this.densityBtn.textContent = this.density === 'compact' ? 'Compact' : 'Comfortable';
+    this.densityBtn.title = `Row spacing: ${this.densityBtn.textContent} (click to switch)`;
+    this.offsetsDirty = true;
+  }
+
+  // ── cursor ───────────────────────────────────────────────────────────
+
+  private cursorFor(flowId: string): Cursor {
+    let cursor = this.cursors.get(flowId);
+    if (!cursor) {
+      const layout = flowId === this.activeFlowId && this.layout ? this.layout : this.store.layout(flowId);
+      const first = layout.order[0] ?? null;
+      cursor = first
+        ? { row: layout.rowOf.get(first) ?? 0, col: layout.colOf.get(first) ?? 0, entryId: first }
+        : { row: 0, col: 0, entryId: null };
+      this.cursors.set(flowId, cursor);
+    }
+    return cursor;
+  }
+
+  private setCursor(row: number, col: number, opts: { reveal?: boolean } = {}): void {
+    const layout = this.layout;
+    if (!layout) return;
+    const maxRow = Math.max(0, this.totalRows() - 1);
+    const r = Math.max(0, Math.min(maxRow, row));
+    const c = Math.max(0, Math.min(layout.colCount - 1, col));
+    this.store.sealTyping();
+    this.cursors.set(this.activeFlowId, { row: r, col: c, entryId: layout.at(r, c) });
+    this.renderWindow();
+    if (opts.reveal !== false) this.reveal(r, c);
+  }
+
+  private selectEntry(entryId: string | null, reveal = true): void {
+    const layout = this.layout;
+    if (!layout || !entryId) return;
+    const row = layout.rowOf.get(entryId);
+    const col = layout.colOf.get(entryId);
+    if (row === undefined || col === undefined) return;
+    this.setCursor(row, col, { reveal });
+  }
+
+  /** After a structure change, keep the cursor on its entry. */
+  private reconcileCursor(): void {
+    const layout = this.layout;
+    const cursor = this.cursors.get(this.activeFlowId);
+    if (!layout || !cursor) return;
+    if (cursor.entryId && layout.rowOf.has(cursor.entryId)) {
+      cursor.row = layout.rowOf.get(cursor.entryId)!;
+      cursor.col = layout.colOf.get(cursor.entryId)!;
+    } else {
+      cursor.entryId = layout.at(cursor.row, cursor.col);
+    }
+    if (this.edit?.entryId && layout.rowOf.has(this.edit.entryId)) {
+      this.edit.row = layout.rowOf.get(this.edit.entryId)!;
+      this.edit.col = layout.colOf.get(this.edit.entryId)!;
+    }
+  }
+
+  private paintCursor(): void {
+    const cursor = this.cursorFor(this.activeFlowId);
+    const cell = this.cellAt(cursor.row, cursor.col);
+    if (cell === this.activeCellEl) return;
+    this.activeCellEl?.classList.remove('is-active');
+    this.activeCellEl?.removeAttribute('aria-selected');
+    this.activeCellEl = cell;
+    if (cell) {
+      cell.classList.add('is-active');
+      cell.setAttribute('aria-selected', 'true');
+    }
+  }
+
+  private cellAt(row: number, col: number): HTMLElement | null {
+    const rowEl = this.rendered.get(row);
+    return (rowEl?.children[col] as HTMLElement | undefined) ?? null;
+  }
+
+  private reveal(row: number, col: number): void {
+    this.ensureOffsets();
+    const headHeight = this.head.offsetHeight || 0;
+    const top = (this.offsets[row] ?? 0) + headHeight;
+    const bottom = top + this.rowHeight(row);
+    const viewTop = this.scroller.scrollTop + headHeight;
+    const viewBottom = this.scroller.scrollTop + this.scroller.clientHeight;
+    if (this.scroller.clientHeight > 0) {
+      if (top < viewTop) this.scroller.scrollTop = top - headHeight;
+      else if (bottom > viewBottom) this.scroller.scrollTop = bottom - this.scroller.clientHeight;
+    }
+    const cell = this.cellAt(row, col);
+    if (cell && this.scroller.clientWidth > 0) {
+      const left = cell.offsetLeft;
+      const right = left + cell.offsetWidth;
+      if (left < this.scroller.scrollLeft) this.scroller.scrollLeft = left;
+      else if (right > this.scroller.scrollLeft + this.scroller.clientWidth) {
+        this.scroller.scrollLeft = right - this.scroller.clientWidth;
+      }
+    }
+    this.renderWindow();
+  }
+
+  // ── editing ──────────────────────────────────────────────────────────
+
+  private startEdit(initialText?: string): void {
+    if (this.destroyed) return;
+    const cursor = this.cursorFor(this.activeFlowId);
+    let entryId = cursor.entryId;
+    this.store.sealTyping();
+    if (initialText !== undefined) {
+      if (entryId) this.store.setText(this.activeFlowId, entryId, initialText);
+      else entryId = this.store.createAt(this.activeFlowId, cursor.row, cursor.col, initialText);
+    }
+    const entry = entryId ? this.store.entry(this.activeFlowId, entryId) : undefined;
+    this.edit = { flowId: this.activeFlowId, entryId: entry ? entry.id : null, row: cursor.row, col: cursor.col };
+    if (entry) this.selectEntry(entry.id);
+    this.editor.value = entry?.text ?? '';
+    this.renderWindow();
+    this.placeEditor();
+    focusNoScroll(this.editor);
+    const end = this.editor.value.length;
+    this.editor.setSelectionRange(end, end);
+    this.element.classList.add('is-editing');
+  }
+
+  /** Put the textarea in the edited cell (after any re-render). */
+  private placeEditor(): void {
+    if (!this.edit || this.edit.flowId !== this.activeFlowId) {
+      if (this.editor.parentElement) this.editor.remove();
+      return;
+    }
+    const cell = this.edit.entryId ? this.cellByEntry.get(this.edit.entryId) : this.cellAt(this.edit.row, this.edit.col);
+    if (!cell) return;
+    if (this.editor.parentElement !== cell) {
+      const hadFocus = document.activeElement === this.editor;
+      const start = this.editor.selectionStart;
+      const end = this.editor.selectionEnd;
+      this.grid.querySelector('.cm-flow-cell.is-editing')?.classList.remove('is-editing');
+      cell.appendChild(this.editor);
+      cell.classList.add('is-editing');
+      if (hadFocus) {
+        focusNoScroll(this.editor);
+        this.editor.setSelectionRange(start, end);
+      }
+    }
+    if (!this.edit.entryId) setCellText(cell, this.editor.value);
+  }
+
+  private onEditorInput(): void {
+    const edit = this.edit;
+    if (!edit) return;
+    const value = this.editor.value;
+    if (edit.entryId && this.store.entry(edit.flowId, edit.entryId)) {
+      this.store.setText(edit.flowId, edit.entryId, value);
+      return;
+    }
+    if (!value) return;
+    const id = this.store.createAt(edit.flowId, edit.row, edit.col, value);
+    if (id) {
+      edit.entryId = id;
+      this.selectEntry(id);
+      this.placeEditor();
+    }
+  }
+
+  /** Leave edit mode. An entry left empty is removed. */
+  private stopEdit(refocus = true): void {
+    const edit = this.edit;
+    if (!edit) return;
+    this.edit = null;
+    this.store.sealTyping();
+    const cell = this.editor.parentElement;
+    cell?.classList.remove('is-editing');
+    const hadFocus = document.activeElement === this.editor;
+    this.editor.remove();
+    this.element.classList.remove('is-editing');
+    if (edit.entryId) this.store.discardEmpty(edit.flowId, edit.entryId);
+    else if (cell) setCellText(cell, '');
+    if (refocus && hadFocus) this.focusSink();
+  }
+
+  // ── commands ─────────────────────────────────────────────────────────
+
+  private run(command: FlowCommand): void {
+    const flowId = this.activeFlowId;
+    const cursor = this.cursorFor(flowId);
+    const entryId = this.edit ? this.edit.entryId : cursor.entryId;
+    switch (command.kind) {
+      case 'move': {
+        if (this.edit) this.stopEdit();
+        const c = this.cursorFor(flowId);
+        this.setCursor(c.row + command.dRow, c.col + command.dCol);
+        return;
+      }
+      case 'moveTo': {
+        const layout = this.layout;
+        if (!layout) return;
+        const row = command.row === 'first' ? 0 : cursor.row;
+        const col = command.col === 'first' ? 0 : command.col === 'last' ? layout.colCount - 1 : cursor.col;
+        this.setCursor(row, col);
+        return;
+      }
+      case 'sibling': {
+        if (!entryId) {
+          if (this.edit) this.stopEdit();
+          this.run({ kind: 'move', dRow: 1, dCol: 0 });
+          return;
+        }
+        const entry = this.store.entry(flowId, entryId);
+        if (this.edit && entry && !/\S/.test(entry.text)) {
+          // Enter on an empty new entry: done, like leaving a list.
+          this.stopEdit();
+          return;
+        }
+        this.stopEdit(false);
+        const id = this.store.insertSiblingAfter(flowId, entryId);
+        if (id) {
+          this.selectEntry(id);
+          this.startEdit();
+        }
+        return;
+      }
+      case 'answer': {
+        if (!entryId) {
+          if (this.edit) this.stopEdit();
+          this.run({ kind: 'move', dRow: 0, dCol: 1 });
+          return;
+        }
+        this.stopEdit(false);
+        const exists = this.store.entry(flowId, entryId);
+        if (!exists) return;
+        const id = this.store.insertAnswer(flowId, entryId);
+        if (id) {
+          this.selectEntry(id);
+          this.startEdit();
+        } else {
+          this.focusSink();
+        }
+        return;
+      }
+      case 'parent': {
+        const entry = entryId ? this.store.entry(flowId, entryId) : undefined;
+        const parentId = entry?.parentId ?? null;
+        this.stopEdit();
+        if (parentId && this.store.entry(flowId, parentId)) this.selectEntry(parentId);
+        else if (!entry) this.run({ kind: 'move', dRow: 0, dCol: -1 });
+        this.focusSink();
+        return;
+      }
+      case 'reorder':
+        if (entryId && this.store.moveEntry(flowId, entryId, command.delta)) {
+          this.selectEntry(entryId);
+          this.placeEditor();
+        }
+        return;
+      case 'edit':
+        this.startEdit();
+        return;
+      case 'type':
+        this.startEdit(command.text);
+        return;
+      case 'stopEdit':
+        this.stopEdit();
+        return;
+      case 'newline': {
+        const area = this.editor;
+        const start = area.selectionStart ?? area.value.length;
+        const end = area.selectionEnd ?? start;
+        area.setRangeText('\n', start, end, 'end');
+        this.onEditorInput();
+        return;
+      }
+      case 'mark':
+        if (entryId) this.store.toggleStatus(flowId, entryId, command.status);
+        return;
+      case 'bold':
+        if (entryId) this.store.toggleBold(flowId, [entryId]);
+        return;
+      case 'undo':
+      case 'redo': {
+        const wasEditing = Boolean(this.edit);
+        if (this.edit) {
+          this.edit = null;
+          this.editor.parentElement?.classList.remove('is-editing');
+          this.editor.remove();
+          this.element.classList.remove('is-editing');
+        }
+        const focus = command.kind === 'undo' ? this.store.undo() : this.store.redo();
+        this.applyFocus(focus);
+        if (wasEditing) this.focusSink();
+        return;
+      }
+      case 'save':
+        this.opts.onRequestSave?.();
+        return;
+      case 'delete':
+        if (!entryId) return;
+        if (this.store.children(flowId, entryId).length > 0) {
+          // Keep its answers: clear the text instead of deleting the block.
+          this.store.setText(flowId, entryId, '');
+          this.store.sealTyping();
+        } else {
+          this.store.deleteEntry(flowId, entryId);
+        }
+        return;
+      case 'clear':
+        if (this.findQuery) this.find('');
+        return;
+      case 'findNext':
+        this.findNext(command.delta);
+        return;
+    }
+  }
+
+  private applyFocus(focus: FlowFocus | null): void {
+    if (!focus) return;
+    if (focus.flowId !== this.activeFlowId && this.store.sheet(focus.flowId)) {
+      this.activeFlowId = focus.flowId;
+      this.resetSheetView();
+    }
+    if (focus.entryId) this.selectEntry(focus.entryId);
+    this.renderTabs();
+  }
+
+  private findNext(delta: 1 | -1): void {
+    if (this.findMatches.length === 0) return;
+    const cursor = this.cursorFor(this.activeFlowId);
+    const index = cursor.entryId ? this.findMatches.indexOf(cursor.entryId) : -1;
+    const next = index < 0 ? (delta > 0 ? 0 : this.findMatches.length - 1) : (index + delta + this.findMatches.length) % this.findMatches.length;
+    const id = this.findMatches[next];
+    if (id) this.selectEntry(id);
+    this.findEl.textContent = `Find \u201c${this.findQuery}\u201d: ${next + 1} of ${this.findMatches.length}`;
+  }
+
+  private refreshFind(): void {
+    const query = this.findQuery.toLowerCase();
+    this.findMatches = [];
+    if (query) {
+      const layout = this.store.layout(this.activeFlowId);
+      for (const id of layout.order) {
+        if ((this.store.entry(this.activeFlowId, id)?.text ?? '').toLowerCase().includes(query)) {
+          this.findMatches.push(id);
+        }
+      }
+    }
+    this.findEl.hidden = !query;
+    this.findEl.textContent = query
+      ? this.findMatches.length
+        ? `Find \u201c${this.findQuery}\u201d: ${this.findMatches.length} found`
+        : `Find \u201c${this.findQuery}\u201d: no matches`
+      : '';
+  }
+
+  // ── clipboard ────────────────────────────────────────────────────────
+
+  private hasFocus(): boolean {
+    const active = document.activeElement;
+    return Boolean(active && this.element.contains(active));
+  }
+
+  private readonly onDocCopy = (event: ClipboardEvent): void => {
+    if (this.hasFocus()) this.onCopy(event, false);
+  };
+
+  private readonly onDocCut = (event: ClipboardEvent): void => {
+    if (this.hasFocus()) this.onCopy(event, true);
+  };
+
+  private readonly onDocPaste = (event: ClipboardEvent): void => {
+    if (this.hasFocus()) this.onPaste(event);
+  };
+
+  private onCopy(event: ClipboardEvent, cut: boolean): void {
+    if (this.edit) return; // the textarea handles its own text
+    const cursor = this.cursorFor(this.activeFlowId);
+    if (!cursor.entryId) return;
+    const tsv = this.store.copyAsTsv(this.activeFlowId, cursor.entryId);
+    event.preventDefault();
+    event.clipboardData?.setData('text/plain', tsv);
+    if (cut) this.store.deleteEntry(this.activeFlowId, cursor.entryId);
+  }
+
+  private onPaste(event: ClipboardEvent): void {
+    const text = event.clipboardData?.getData('text/plain') ?? '';
+    if (!text) return;
+    if (this.edit && !isStructuredPaste(text)) return; // plain text into the textarea
+    event.preventDefault();
+    const flowId = this.activeFlowId;
+    let anchor: { row: number; col: number; entryId: string | null };
+    if (this.edit) {
+      const edit = this.edit;
+      this.stopEdit(false);
+      const alive = edit.entryId && this.store.entry(flowId, edit.entryId) ? edit.entryId : null;
+      anchor = { row: edit.row, col: edit.col, entryId: alive };
+    } else {
+      const cursor = this.cursorFor(flowId);
+      anchor = { row: cursor.row, col: cursor.col, entryId: cursor.entryId };
+    }
+    const created = this.store.pasteTsv(flowId, anchor, text);
+    const last = created[created.length - 1];
+    if (last) this.selectEntry(created[0] ?? last);
+    this.focusSink();
+  }
+
+  // ── events ───────────────────────────────────────────────────────────
+
+  private bindEvents(tools: HTMLElement): void {
+    this.scroller.addEventListener('scroll', () => this.scheduleRender(), { passive: true });
+
+    this.grid.addEventListener('mousedown', (event) => {
+      const target = event.target as HTMLElement;
+      if (target === this.editor) return;
+      const cell = target.closest<HTMLElement>('.cm-flow-cell');
+      if (!cell || event.button !== 0) return;
+      event.preventDefault();
+      const row = Number(cell.dataset.row);
+      const col = Number(cell.dataset.col);
+      if (this.edit) this.stopEdit(false);
+      this.setCursor(row, col, { reveal: false });
+      this.focusSink();
+    });
+    this.grid.addEventListener('dblclick', (event) => {
+      const target = event.target as HTMLElement;
+      if (target === this.editor) return;
+      if (!target.closest('.cm-flow-cell')) return;
+      event.preventDefault();
+      this.startEdit();
+    });
+    // On the root: keys come from the focus sink or the editor, both outside
+    // or inside the grid.
+    this.element.addEventListener('keydown', (event) => this.onKeyDown(event));
+    this.grid.addEventListener('focus', () => this.focusSink());
+    this.sink.addEventListener('input', (event) => {
+      if ((event as InputEvent).isComposing) return;
+      this.takeSinkText();
+    });
+    this.sink.addEventListener('compositionend', () => this.takeSinkText());
+    // Document-level: with no text selection the browser targets <body>,
+    // not the focused grid, so filter on focus instead.
+    document.addEventListener('copy', this.onDocCopy);
+    document.addEventListener('cut', this.onDocCut);
+    document.addEventListener('paste', this.onDocPaste);
+    this.editor.addEventListener('input', () => this.onEditorInput());
+    this.editor.addEventListener('blur', () => {
+      // Clicking elsewhere in the app ends the edit (text is already saved).
+      queueMicrotask(() => {
+        if (this.destroyed || !this.edit || document.activeElement === this.editor) return;
+        if (this.element.contains(document.activeElement)) return;
+        this.stopEdit(false);
+      });
+    });
+    this.scroller.addEventListener(
+      'wheel',
+      (event) => {
+        if (!(event.ctrlKey || event.metaKey)) return;
+        event.preventDefault();
+        this.store.setZoom(this.store.zoomPercent + (event.deltaY < 0 ? 10 : -10));
+      },
+      { passive: false },
+    );
+
+    this.tabsEl.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
+      if (action === 'add-aff' || action === 'add-neg') {
+        this.addSheet(action === 'add-aff' ? 'aff' : 'neg');
+        return;
+      }
+      const tab = target.closest<HTMLElement>('.cm-flow-tab');
+      const flowId = tab?.dataset.flowId;
+      if (!flowId) return;
+      if (action === 'close-sheet') {
+        event.stopPropagation();
+        void this.deleteSheet(flowId);
+        return;
+      }
+      this.setActiveSheet(flowId);
+      this.renderTabs();
+      this.focusSink();
+    });
+    this.tabsEl.addEventListener('dragstart', (event) => {
+      const tab = (event.target as HTMLElement).closest<HTMLElement>('.cm-flow-tab');
+      if (!tab?.dataset.flowId) return;
+      this.dragFlowId = tab.dataset.flowId;
+      tab.classList.add('is-dragging');
+      event.dataTransfer?.setData('text/plain', tab.dataset.flowId);
+      if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+    });
+    this.tabsEl.addEventListener('dragover', (event) => {
+      const tab = (event.target as HTMLElement).closest<HTMLElement>('.cm-flow-tab');
+      if (!this.dragFlowId || !tab || tab.dataset.flowId === this.dragFlowId) return;
+      event.preventDefault();
+      this.tabsEl.querySelector('.is-drop-target')?.classList.remove('is-drop-target');
+      tab.classList.add('is-drop-target');
+    });
+    this.tabsEl.addEventListener('drop', (event) => {
+      const tab = (event.target as HTMLElement).closest<HTMLElement>('.cm-flow-tab');
+      const dragged = this.dragFlowId;
+      this.dragFlowId = null;
+      if (!tab || !dragged) return;
+      event.preventDefault();
+      const index = this.store.sheets().findIndex((s) => s.id === tab.dataset.flowId);
+      if (index >= 0) this.store.reorderSheet(dragged, index);
+    });
+    this.tabsEl.addEventListener('dragend', () => {
+      this.dragFlowId = null;
+      this.renderTabs();
+    });
+
+    tools.addEventListener('click', (event) => {
+      const action = (event.target as HTMLElement).closest<HTMLElement>('[data-action]')?.dataset.action;
+      if (action === 'zoom-in') this.store.setZoom(this.store.zoomPercent + 10);
+      else if (action === 'zoom-out') this.store.setZoom(this.store.zoomPercent - 10);
+      else if (action === 'density') {
+        this.density = this.density === 'compact' ? 'comfortable' : 'compact';
+        writeDensity(this.density);
+        this.applyScale();
+        this.heightByKey.clear();
+        this.offsetsDirty = true;
+        this.repatchVisible();
+      }
+    });
+  }
+
+  private focusSink(): void {
+    if (this.destroyed) return;
+    focusNoScroll(this.sink);
+  }
+
+  /** Text typed into the focus sink (no keydown we could map): edit with it. */
+  private takeSinkText(): void {
+    const text = this.sink.value;
+    this.sink.value = '';
+    if (!text || this.edit) return;
+    this.startEdit(text);
+  }
+
+  private onKeyDown(event: KeyboardEvent): void {
+    if (this.destroyed || event.isComposing) return;
+    if (event.target !== this.sink && event.target !== this.editor) return;
+    const editing = Boolean(this.edit) && event.target === this.editor;
+    if (this.edit && !editing) {
+      // Focus left the textarea but we are still editing: end it first.
+      this.stopEdit(false);
+    }
+    const cursor = this.cursorFor(this.activeFlowId);
+    const hasEntry = Boolean(editing ? this.edit?.entryId : cursor.entryId);
+    const command = commandForKey(event, editing ? 'edit' : 'nav', { hasEntry });
+    if (!command) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.run(command);
+  }
+
+  private addSheet(side: FlowSide): void {
+    this.stopEdit(false);
+    const id = this.store.addSheet(side);
+    this.setActiveSheet(id);
+    this.renderTabs();
+    this.focusSink();
+  }
+
+  private async deleteSheet(flowId: string): Promise<void> {
+    if (this.store.sheets().length <= 1) return;
+    if (this.store.entryCount(flowId) > 0) {
+      const title = this.sheetLabel(flowId);
+      const ok = this.opts.onConfirmDeleteSheet
+        ? await this.opts.onConfirmDeleteSheet(title)
+        : Boolean(globalThis.confirm?.(`Delete "${title}"?`));
+      if (!ok || this.destroyed) return;
+    }
+    if (flowId === this.activeFlowId) this.stopEdit(false);
+    this.store.deleteSheet(flowId);
+  }
+
+  /** Programmatic add (ribbon Add AFF / NEG). */
+  addSheetFromCommand(side: FlowSide): void {
+    this.addSheet(side);
+  }
+}
+
+// ── helpers ────────────────────────────────────────────────────────────
+
+function el(tag: string, className: string): HTMLElement {
+  const node = document.createElement(tag);
+  node.className = className;
+  return node;
+}
+
+function button(className: string, text: string, action: string): HTMLButtonElement {
+  const node = document.createElement('button');
+  node.type = 'button';
+  node.className = className;
+  node.textContent = text;
+  node.dataset.action = action;
+  return node;
+}
+
+function setCellText(cell: HTMLElement, text: string): void {
+  const textEl = cell.firstElementChild as HTMLElement | null;
+  if (!textEl) return;
+  if (textEl.textContent !== text) textEl.textContent = text;
+}
+
+function focusNoScroll(node: HTMLElement): void {
+  try {
+    node.focus({ preventScroll: true });
+  } catch {
+    node.focus();
+  }
+}
+
+function cssEscape(value: string): string {
+  return globalThis.CSS?.escape ? globalThis.CSS.escape(value) : value.replace(/["\\]/g, '\\$&');
+}
+
+/** Which side gives a speech, from its label (1AC, NC, Block, 2AR...). */
+export function speechSide(label: string, index: number, sheetSide: FlowSide): FlowSide {
+  const upper = label.toUpperCase();
+  if (/\bBLOCK\b/.test(upper)) return 'neg';
+  if (/^\d?N/.test(upper)) return 'neg';
+  if (/^\d?A/.test(upper)) return 'aff';
+  // Unknown label: alternate from the sheet's own side.
+  return index % 2 === 0 ? sheetSide : sheetSide === 'aff' ? 'neg' : 'aff';
+}
+
+function readDensity(): FlowDensity {
+  try {
+    return globalThis.localStorage?.getItem(DENSITY_KEY) === 'comfortable' ? 'comfortable' : 'compact';
+  } catch {
+    return 'compact';
+  }
+}
+
+function writeDensity(density: FlowDensity): void {
+  try {
+    globalThis.localStorage?.setItem(DENSITY_KEY, density);
+  } catch {
+    // Storage blocked: the choice lasts for this session only.
+  }
+}
+
+function requestFrame(fn: () => void): number {
+  if (typeof requestAnimationFrame === 'function') return requestAnimationFrame(fn);
+  return setTimeout(fn, 16) as unknown as number;
+}
+
+function cancelFrame(id: number): void {
+  if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id);
+  else clearTimeout(id);
+}

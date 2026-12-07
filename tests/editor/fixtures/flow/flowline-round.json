@@ -1,0 +1,24 @@
+{
+  "flowlineVersion": 34,
+  "title": "Flowline export",
+  "format": "pf",
+  "settings": { "defaultFormat": "pf", "rowCount": 30, "zoomPercent": 100 },
+  "flows": [
+    {
+      "name": "PRO case",
+      "rows": [
+        { "cells": { "case": { "text": "C1: Economy" }, "nc": "Turn: inflation", "rebuttal": { "text": "No turn", "marks": { "bold": true } } } },
+        { "cells": { "nc": "Delink" } },
+        { "cells": {} },
+        { "cells": { "case": "C2: Health", "summary": "Extend C2" } }
+      ]
+    },
+    {
+      "name": "NEG case",
+      "rows": [
+        ["Contention 1", "Response A", "", "Frontline"],
+        ["", "Response B"]
+      ]
+    }
+  ]
+}

@@ -8,7 +8,9 @@ export function flowFormatForFilename(name: string | null | undefined): OpenedFl
   if (!name) return null;
   const lower = name.toLowerCase();
   if (lower.endsWith('.cmflow')) return 'cmflow';
-  if (lower.endsWith('.flowline.json')) return 'flowline-json';
+  // Any .json: Flowline exports are often plain `name.json`. The content
+  // decides (parseAnyFlowFile), with a clear toast when it is not a Flow.
+  if (lower.endsWith('.json')) return 'flowline-json';
   return null;
 }
 

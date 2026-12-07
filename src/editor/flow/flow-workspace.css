@@ -1,516 +1,457 @@
+/*
+ * Flow sheet. App tokens only (var(--pmd-c-*)), so light, dark and the
+ * colour-vision presets all follow the app theme. Calm and Word-like:
+ * ruled-pad rows, thin column rules, one clear ring on the active cell.
+ *
+ * Scale comes from --cm-flow-scale (zoom) and --cm-flow-row-min (set by
+ * flow-view.ts from zoom x density).
+ */
+
 .cm-flow-workspace {
-  --cm-flow-zoom: 100%;
-  --cm-flow-column-count: 1;
-  --line: var(--pmd-c-table-border, #d9d9d9);
-  --line-soft: var(--pmd-c-border-soft, #ececec);
-  --surface: var(--pmd-c-doc-paper, #ffffff);
-  --workspace: var(--pmd-c-surface, #f5f6f7);
-  --header: color-mix(in srgb, var(--pmd-c-ribbon, #adadb0) 34%, #fff);
-  --selection: var(--pmd-c-accent-soft, #eef1f5);
-  --active-ring: var(--pmd-c-focus, #60666f);
-  --row-height: 26px;
-  --cell-font-size: 12.5px;
-  --cell-line-height: 1.24;
-  --cell-min-width: 156px;
-  --column-count: var(--cm-flow-column-count);
-  --header-height: 42px;
-  --header-font-size: 17px;
-  --editor-line-height: 16px;
-  --editor-min-height: 28px;
-  --aff: var(--pmd-flow-aff, #244c73);
-  --neg: var(--pmd-flow-neg, #b63a3a);
   display: block;
-  min-height: 0;
   width: 100%;
   height: 100%;
+  min-height: 0;
   overflow: hidden;
-  font-family: var(--pmd-ui-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
-  color: var(--pmd-c-text, #1f2329);
-  background: var(--workspace);
 }
 
-.cm-flow-workspace, .cm-flow-workspace * {
+.cm-flow {
+  --cm-flow-scale: 1;
+  --cm-flow-cols: 1;
+  --cm-flow-row-min: 24px;
+  --cm-flow-col-min: calc(168px * var(--cm-flow-scale));
+  --cm-flow-font: calc(13px * var(--cm-flow-scale));
+  --cm-flow-pad-y: 3px;
+  --cm-flow-pad-x: 8px;
+  --cm-flow-paper: var(--pmd-c-bg);
+  --cm-flow-ink: var(--pmd-c-text);
+  --cm-flow-rule: var(--pmd-c-border-soft);
+  --cm-flow-rule-faint: color-mix(in srgb, var(--pmd-c-border-soft) 45%, transparent);
+  --cm-flow-aff: color-mix(in srgb, var(--pmd-c-aff) 72%, var(--pmd-c-text));
+  --cm-flow-neg: color-mix(in srgb, var(--pmd-c-neg) 72%, var(--pmd-c-text));
+  --cm-flow-aff-wash: color-mix(in srgb, var(--pmd-c-aff) 4%, var(--pmd-c-bg));
+  --cm-flow-neg-wash: color-mix(in srgb, var(--pmd-c-neg) 4%, var(--pmd-c-bg));
+  --cm-flow-ring: var(--pmd-c-accent);
+  --cm-flow-active-wash: color-mix(in srgb, var(--pmd-c-accent) 9%, transparent);
+  --cm-flow-unanswered: color-mix(in srgb, var(--pmd-c-warning) 11%, transparent);
+  --cm-flow-unanswered-bar: color-mix(in srgb, var(--pmd-c-warning) 75%, transparent);
+
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--cm-flow-ink);
+  background: var(--cm-flow-paper);
+  font-family: var(--pmd-ui-font, system-ui, sans-serif);
+}
+
+.cm-flow[data-density='comfortable'] {
+  --cm-flow-pad-y: 7px;
+  --cm-flow-pad-x: 11px;
+}
+
+.cm-flow *,
+.cm-flow *::before,
+.cm-flow *::after {
   box-sizing: border-box;
 }
 
-.flowline-shell {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  background: var(--surface);
-}
+/* ── sheet ─────────────────────────────────────────────────────────── */
 
-.flowline-workspace {
-  display: block;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  background: var(--surface);
-}
-
-.flowline-flow {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  background: var(--surface);
-}
-
-.sheet-frame {
+.cm-flow-scroller {
   position: relative;
   min-height: 0;
   overflow: auto;
-  background: var(--surface);
-  padding-bottom: 36px;
-  scroll-behavior: auto;
   overscroll-behavior: contain;
-  zoom: var(--cm-flow-zoom);
+  background: var(--cm-flow-paper);
 }
 
-.flowline-sheet {
-  min-width: calc(var(--cell-min-width) * var(--column-count));
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  font: var(--cell-font-size)/var(--cell-line-height) var(--pmd-ui-font, "Segoe UI", system-ui, sans-serif);
-}
-
-.flowline-sheet th {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  height: var(--header-height);
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--header);
-  text-align: center;
-  font-size: var(--header-font-size);
-  font-weight: 700;
-  color: var(--aff);
-  user-select: none;
-}
-
-.flowline-sheet th.neg {
-  color: var(--neg);
-}
-
-.flowline-sheet th.speech-aff {
-  color: var(--aff);
-}
-
-.flowline-sheet th.speech-neg {
-  color: var(--neg);
-}
-
-.flowline-row-header-corner,
-.flowline-row-header {
-  width: 38px;
-  min-width: 38px;
-  max-width: 38px;
-  color: var(--pmd-c-text-secondary, #605e5c);
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
-  user-select: none;
-  background: var(--header);
-}
-
-.flowline-row-header-corner {
-  left: 0;
-  z-index: 8;
-}
-
-.flowline-row-header {
-  position: sticky;
-  left: 0;
-  z-index: 5;
-  height: var(--row-height);
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line-soft);
-  background: var(--header);
-  vertical-align: middle;
-}
-
-.flowline-sheet td {
+.cm-flow-grid {
   position: relative;
-  height: var(--row-height);
-  min-height: var(--row-height);
-  border-right: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-  padding: 0;
-  vertical-align: top;
-  white-space: normal;
-  overflow: visible;
-  background: #fff;
-  cursor: cell;
-}
-
-.flowline-sheet td.neg {
-  color: var(--neg);
-}
-
-.flowline-sheet td.aff {
-  color: var(--aff);
-}
-
-.flowline-sheet td.speech-aff {
-  color: var(--aff);
-}
-
-.flowline-sheet td.speech-neg {
-  color: var(--neg);
-}
-
-.flowline-sheet td:focus {
+  min-width: calc(var(--cm-flow-col-min) * var(--cm-flow-cols));
   outline: none;
 }
 
-.flowline-sheet td:hover .cell-value {
-  background: color-mix(in srgb, var(--pmd-c-accent, #1b5ea8) 5%, #fff);
+.cm-flow-head,
+.cm-flow-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cm-flow-cols), minmax(var(--cm-flow-col-min), 1fr));
 }
 
-.flowline-sheet td.is-active:hover .cell-value {
-  background: transparent;
+/* Sticky speech headers. */
+.cm-flow-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--pmd-c-table-header-bg);
+  border-bottom: 1px solid var(--pmd-c-border);
 }
 
-.flowline-sheet td.is-selected {
-  background: #fff;
+.cm-flow-head-cell {
+  padding: calc(6px * var(--cm-flow-scale)) var(--cm-flow-pad-x);
+  border-right: 1px solid var(--cm-flow-rule);
+  font-size: calc(12.5px * var(--cm-flow-scale));
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-align: center;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: inset 0 -2px 0 var(--cm-flow-side, transparent);
 }
 
-.flowline-sheet td.is-active {
-  background: #fff;
+.cm-flow-head-cell.side-aff {
+  --cm-flow-side: color-mix(in srgb, var(--pmd-c-aff) 55%, transparent);
+  color: var(--cm-flow-aff);
 }
 
-.cell-value {
-  display: flex;
-  align-items: flex-start;
-  min-height: var(--row-height);
-  padding: 4px 6px 5px;
-  line-height: var(--cell-line-height);
+.cm-flow-head-cell.side-neg {
+  --cm-flow-side: color-mix(in srgb, var(--pmd-c-neg) 55%, transparent);
+  color: var(--cm-flow-neg);
+}
+
+.cm-flow-body {
+  position: relative;
+}
+
+.cm-flow-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  contain: layout style;
+}
+
+.cm-flow-cell {
+  position: relative;
+  min-height: var(--cm-flow-row-min);
+  border-right: 1px solid var(--cm-flow-rule);
+  border-bottom: 1px solid var(--cm-flow-rule-faint);
+  cursor: cell;
+}
+
+.cm-flow-cell.side-aff {
+  background: var(--cm-flow-aff-wash);
+  color: var(--cm-flow-aff);
+}
+
+.cm-flow-cell.side-neg {
+  background: var(--cm-flow-neg-wash);
+  color: var(--cm-flow-neg);
+}
+
+/* Wrapped text; the zero-width space keeps a trailing line break's height
+   (the editing textarea sits over this text and takes its size). */
+.cm-flow-text,
+.cm-flow-editor {
+  padding: var(--cm-flow-pad-y) var(--cm-flow-pad-x);
+  font: inherit;
+  font-size: var(--cm-flow-font);
+  line-height: 1.38;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.cell-value.is-bold {
+.cm-flow-text {
+  /* The cell's 1px bottom rule completes the row height. */
+  min-height: calc(var(--cm-flow-row-min) - 1px);
+}
+
+.cm-flow-text::after {
+  content: '\200b';
+}
+
+.cm-flow-cell.is-bold .cm-flow-text,
+.cm-flow-cell.is-bold .cm-flow-editor {
   font-weight: 700;
 }
 
-.flowline-sheet td.is-editing {
-  z-index: 4;
-  background: #fff;
+.cm-flow-cell.is-italic .cm-flow-text,
+.cm-flow-cell.is-italic .cm-flow-editor {
+  font-style: italic;
 }
 
-.cell-editor {
-  display: block;
+.cm-flow-cell.is-underline .cm-flow-text,
+.cm-flow-cell.is-underline .cm-flow-editor {
+  text-decoration: underline;
+}
+
+/* Nothing answered it, though the next speech has arguments: tint plus a
+   bar (shape, not colour alone). */
+.cm-flow-cell.is-unanswered {
+  background-image: linear-gradient(var(--cm-flow-unanswered), var(--cm-flow-unanswered));
+  box-shadow: inset 3px 0 0 var(--cm-flow-unanswered-bar);
+}
+
+/* Marks: D / C / E / T badge in the corner, with a title for the word. */
+.cm-flow-cell[data-mark]::after {
+  content: attr(data-mark);
   position: absolute;
-  z-index: 5;
-  inset: -2px;
-  width: calc(100% + 4px);
-  min-height: var(--editor-min-height);
-  border: 2px solid transparent;
-  padding: 4px 6px 5px;
-  margin: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  line-height: var(--editor-line-height);
-  outline: 0;
-  resize: none;
-  overflow: hidden;
-  cursor: text;
-  caret-color: #1f1f1f;
+  top: calc(3px * var(--cm-flow-scale));
+  right: calc(4px * var(--cm-flow-scale));
+  min-width: calc(15px * var(--cm-flow-scale));
+  padding: 0 calc(3px * var(--cm-flow-scale));
+  border-radius: 3px;
+  font-size: calc(10px * var(--cm-flow-scale));
+  font-weight: 700;
+  line-height: calc(15px * var(--cm-flow-scale));
+  text-align: center;
+  color: var(--pmd-c-text-on-accent, var(--pmd-c-bg));
+  background: var(--pmd-c-text-secondary);
+  pointer-events: none;
 }
 
-.flowline-sheet td.is-editing .cell-value {
+.cm-flow-cell[data-status='dropped']::after {
+  background: var(--pmd-c-warning);
+}
+
+.cm-flow-cell[data-status='conceded']::after {
+  background: var(--pmd-c-success);
+}
+
+.cm-flow-cell[data-status='extended']::after {
+  background: var(--pmd-c-accent);
+}
+
+.cm-flow-cell[data-status='turned']::after {
+  background: var(--pmd-c-neg);
+}
+
+.cm-flow-cell[data-mark] .cm-flow-text {
+  padding-right: calc(var(--cm-flow-pad-x) + 18px * var(--cm-flow-scale));
+}
+
+.cm-flow-cell[data-status='conceded'] .cm-flow-text {
+  color: var(--pmd-c-text-secondary);
+}
+
+.cm-flow-cell.is-match .cm-flow-text {
+  background: color-mix(in srgb, var(--pmd-c-highlight-default) 50%, transparent);
+}
+
+/* Active cell: one clear ring; grey when the sheet is not focused. */
+.cm-flow-cell.is-active {
+  z-index: 1;
+  background-color: var(--cm-flow-active-wash);
+  outline: 2px solid var(--cm-flow-ring);
+  outline-offset: -2px;
+}
+
+.cm-flow:not(:focus-within) .cm-flow-cell.is-active {
+  outline-color: var(--pmd-c-border);
+  background-color: transparent;
+}
+
+.cm-flow-cell.is-editing {
+  z-index: 2;
+  background: var(--cm-flow-paper);
+  outline: 2px solid var(--cm-flow-ring);
+  outline-offset: -2px;
+  cursor: text;
+}
+
+.cm-flow-cell.is-editing .cm-flow-text {
   visibility: hidden;
 }
 
-.flowline-sheet td.is-editing .cell-editor {
-  border-color: var(--active-ring);
-  background: #fff;
-  box-shadow: 0 0 0 1px #fff;
-}
-
-.selection-frame {
+.cm-flow-editor {
   position: absolute;
-  top: 0;
-  left: 0;
-  display: none;
-  z-index: 3;
-  pointer-events: none;
-  border: 2px solid var(--active-ring);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4);
-  will-change: transform, width, height;
-  transition: transform 150ms cubic-bezier(.16, 1, .3, 1), width 150ms cubic-bezier(.16, 1, .3, 1), height 150ms cubic-bezier(.16, 1, .3, 1);
-}
-
-.selection-frame.is-visible {
+  inset: 0;
   display: block;
-}
-
-.selection-frame::after {
-  content: "";
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 5px;
-  height: 5px;
-  background: var(--active-ring);
-  border: 1px solid #fff;
-}
-
-.flow-find {
-  position: absolute;
-  right: 12px;
-  top: 10px;
-  z-index: 12;
-  min-height: 24px;
-  display: none;
-  align-items: center;
-  padding: 3px 8px;
-  border: 1px solid #c8c6c4;
-  border-radius: 4px;
-  background: #fff;
-  color: var(--pmd-c-text-secondary, #605e5c);
-  font-size: 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
-}
-
-.sheet-tabs {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 16;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px 6px;
-  border-top: 0;
-  background: transparent;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.cm-flow-toolbar {
-  background: transparent;
-  border-color: transparent;
-  color: var(--pmd-c-ribbon-text, #1f1f1f);
-}
-
-.round-title-input {
-  height: 24px;
-  width: 128px;
-  min-width: 64px;
-  max-width: 16vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  background: transparent;
-  color: #323130;
-  padding: 0 6px;
-  text-align: left;
-  white-space: nowrap;
-  font-weight: 600;
-  flex: 0 0 auto;
-}
-
-.round-title-input:hover {
-  background: #fafafa;
-  border-color: #e9e7e5;
-}
-
-.round-title-input:focus {
-  background: #fff;
-  border-color: #8a8886;
-  outline: 0;
-  box-shadow: inset 0 0 0 1px #8a8886;
-}
-
-/* Segmented tab bar — one quiet floating group (Excel/Flowline sheet
-   tabs, not loose pills; field feedback 2026-07-19). The BAR carries the
-   surface + border; the tabs inside are flat segments. */
-.flow-tabs {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-width: 80px;
-  overflow-x: auto;
-  overflow-y: visible;
-  flex: 0 1 auto;
-  scrollbar-width: none;
-  pointer-events: auto;
-  padding: 3px;
-  border: 1px solid var(--line, #dcdcde);
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
-}
-
-.flow-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-/* Segments inside the bar: flat and quiet until selected; selection =
-   solid AFF-blue / NEG-red fill with white text. No per-tab borders or
-   drop shadows — the BAR owns the chrome. */
-.sheet-tab {
-  position: relative;
-  height: 26px;
-  max-width: 156px;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  color: #444;
-  background: transparent;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: none;
-  transition: background-color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out, transform 120ms ease-out;
-}
-
-.sheet-tab:hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  box-shadow: none;
-}
-
-.sheet-tab.side-aff {
-  color: var(--aff);
-}
-
-.sheet-tab.side-neg {
-  color: var(--neg);
-}
-
-.sheet-tab[aria-selected="true"] {
-  box-shadow: none;
-}
-
-.cm-flow-tab[aria-selected="true"] {
-  font-weight: 700;
-}
-
-.sheet-tab.side-aff[aria-selected="true"] {
-  background: var(--aff);
-  border-color: var(--aff);
-  color: #fff;
-}
-
-.sheet-tab.side-neg[aria-selected="true"] {
-  background: var(--neg);
-  border-color: var(--neg);
-  color: #fff;
-}
-
-.sheet-tab-label {
-  height: 24px;
-  max-width: 116px;
-  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   border: 0;
-  background: transparent;
-  color: inherit;
-  padding: 0 6px 0 9px;
-  white-space: nowrap;
+  outline: none;
+  resize: none;
   overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 24px;
+  color: inherit;
+  background: transparent;
+  caret-color: var(--pmd-c-text);
+}
+
+/* ── bottom bar: sheet tabs, find status, zoom ─────────────────────── */
+
+.cm-flow-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 8px 0 0;
+  border-top: 1px solid var(--pmd-c-border);
+  background: var(--pmd-c-surface);
+  font-size: 12px;
+  color: var(--pmd-c-text-secondary);
+  user-select: none;
+}
+
+.cm-flow-tabs {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.cm-flow-tab {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  padding: 0 4px 0 12px;
+  border-right: 1px solid var(--pmd-c-border-soft);
+  color: var(--pmd-c-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cm-flow-tab::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pmd-c-aff);
+}
+
+.cm-flow-tab.side-neg::before {
+  background: var(--pmd-c-neg);
+}
+
+.cm-flow-tab:hover {
+  background: var(--pmd-c-hover);
+}
+
+.cm-flow-tab[aria-selected='true'] {
+  color: var(--pmd-c-text);
+  font-weight: 600;
+  background: var(--cm-flow-paper);
+  box-shadow: inset 0 2px 0 var(--pmd-c-aff);
+}
+
+.cm-flow-tab.side-neg[aria-selected='true'] {
+  box-shadow: inset 0 2px 0 var(--pmd-c-neg);
 }
 
 .cm-flow-tab.is-dragging {
-  opacity: .58;
+  opacity: 0.5;
 }
 
 .cm-flow-tab.is-drop-target {
-  background: rgba(255, 255, 255, .86);
-  border-color: currentColor;
-  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 22%, transparent);
+  box-shadow: inset 2px 0 0 var(--pmd-c-accent);
+}
+
+.cm-flow-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cm-flow-tab-close,
+.cm-flow-add,
+.cm-flow-tool {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
 }
 
 .cm-flow-tab-close {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 4px;
+  width: 18px;
+  height: 18px;
   padding: 0;
-  margin: 0;
-  background: transparent;
-  color: inherit;
+  font-size: 14px;
+  line-height: 18px;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 100ms ease-out, background-color 100ms ease-out;
 }
 
-.cm-flow-tab-close::before {
-  content: "x";
-  font-size: 11px;
-  line-height: 1;
-}
-
-.cm-flow-tab:hover .cm-flow-tab-close {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.cm-flow-tab:focus-within .cm-flow-tab-close {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.cm-flow-tab:hover .sheet-tab-label {
-  padding-right: 22px;
-}
-
-.cm-flow-tab:focus-within .sheet-tab-label {
-  padding-right: 22px;
-}
-
-.cm-flow-tab-close:hover,
+.cm-flow-tab:hover .cm-flow-tab-close,
+.cm-flow-tab[aria-selected='true'] .cm-flow-tab-close,
 .cm-flow-tab-close:focus-visible {
-  background: rgba(255, 255, 255, .28);
-  outline: none;
+  opacity: 0.7;
 }
 
-.cm-flow-title:focus,
-.cm-flow-tab:focus-visible {
-  outline: 1px solid var(--active-ring);
-  outline-offset: -1px;
+.cm-flow-tab-close:hover {
+  opacity: 1;
+  background: var(--pmd-c-hover-strong, var(--pmd-c-hover));
 }
 
-@media (max-width: 720px) {
-  .sheet-tabs {
-    gap: 4px;
-    padding: 0 5px;
-  }
+.cm-flow-add {
+  padding: 0 10px;
+  white-space: nowrap;
+}
 
-  .flow-tabs {
-    min-width: 64px;
-  }
+.cm-flow-add.side-aff {
+  color: var(--cm-flow-aff);
+}
 
-  .flow-find {
-    right: 6px;
-    top: 6px;
-    max-width: calc(100vw - 12px);
+.cm-flow-add.side-neg {
+  color: var(--cm-flow-neg);
+}
+
+.cm-flow-add:hover,
+.cm-flow-tool:hover {
+  background: var(--pmd-c-hover);
+}
+
+.cm-flow-find {
+  align-self: center;
+  white-space: nowrap;
+  color: var(--pmd-c-text);
+}
+
+.cm-flow-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.cm-flow-tool {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+}
+
+.cm-flow-zoom {
+  min-width: 40px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-flow-add:focus-visible,
+.cm-flow-tool:focus-visible,
+.cm-flow-tab-close:focus-visible {
+  outline: 2px solid var(--pmd-c-focus);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .cm-flow-cell.is-active,
+  .cm-flow-cell.is-editing {
+    outline-color: Highlight;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet-tab,
-  .selection-frame {
-    transition: none;
-  }
+/* Focus holder while not editing (see flow-view.ts): invisible, in place. */
+.cm-flow {
+  position: relative;
+}
+
+.cm-flow-sink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  overflow: hidden;
+  pointer-events: none;
 }
