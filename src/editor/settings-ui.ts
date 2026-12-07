@@ -11,6 +11,9 @@ import { WORD_COUNT_ORDERS, type WordCountOrder } from './word-count-order.js';
 import { confirmDialog, promptForRouteChoice } from './text-prompt.js';
 import { requestVoiceCalibration } from './voice/hooks.js';
 import { isLiteBuild } from './lite.js';
+import { applyMeaningSearch, meaningSearchOffered, meaningStatusText } from './meaning-search.js';
+import { existingEvidenceIndexClient, getEvidenceIndexClient } from './evidence-search-client.js';
+import type { SemanticStatus } from './evidence-index-protocol.js';
 import { entryConflictWarnings } from './custom-autocorrect-plugin.js';
 import {
   CUSTOMIZABLE_COLOR_TOKENS,
@@ -1042,6 +1045,10 @@ class SettingsModal {
     } else if (meta.kind === 'voiceModel') {
       row.appendChild(text);
       row.appendChild(buildVoiceModelEditor());
+      return row;
+    } else if (meta.kind === 'meaningSearch') {
+      row.appendChild(text);
+      row.appendChild(buildMeaningSearchEditor());
       return row;
     } else if (meta.kind === 'voiceHoldKey') {
       row.appendChild(text);
@@ -4636,6 +4643,81 @@ function buildVoiceModelEditor(): HTMLElement {
         if (!res.ok) status.textContent = `Delete failed: ${res.error ?? 'unknown'}`;
         void refresh();
       });
+    });
+  });
+  return wrap;
+}
+
+/** Meaning search: on/off (turning on downloads the model) plus a live
+ *  status line (download %, "Meaning index 42%", ready, error + Retry). */
+function buildMeaningSearchEditor(): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'pmd-meaning-search-editor';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'pmd-settings-btn';
+  const status = document.createElement('div');
+  status.className = 'pmd-meaning-search-status';
+  wrap.append(button, status);
+  if (!meaningSearchOffered()) {
+    button.style.display = 'none';
+    status.textContent = 'Desktop only.';
+    return wrap;
+  }
+  let last: SemanticStatus | null | undefined;
+  const render = (): void => {
+    const on = settings.get('meaningSearch');
+    const mb = last?.modelMB ?? 23;
+    if (!on) {
+      button.textContent = `Turn on (downloads ~${mb} MB once)`;
+      status.textContent = 'Off — Search Evidence uses keywords only.';
+      return;
+    }
+    button.textContent = last?.state === 'error' ? 'Retry' : 'Turn off';
+    status.textContent = last === undefined ? 'Starting…' : meaningStatusText(last);
+  };
+  let unsub: (() => void) | null = null;
+  const watch = (): void => {
+    if (unsub) return;
+    const pending = settings.get('meaningSearch') ? getEvidenceIndexClient() : existingEvidenceIndexClient();
+    void pending?.then((client) => {
+      if (!client || unsub) return;
+      unsub = client.onStatus((st) => {
+        if (!wrap.isConnected) {
+          unsub?.();
+          return;
+        }
+        last = st.semantic ?? null;
+        render();
+      });
+      void client.status().then((st) => {
+        last = st.semantic ?? null;
+        render();
+      }).catch(() => {});
+    });
+  };
+  render();
+  watch();
+  button.addEventListener('click', () => {
+    const on = settings.get('meaningSearch');
+    if (on && last?.state === 'error') {
+      last = undefined;
+      render();
+      void applyMeaningSearch(true).then((st) => {
+        last = st;
+        render();
+      });
+      return;
+    }
+    settings.set('meaningSearch', !on);
+    last = undefined;
+    render();
+    watch();
+    // The setting watcher (meaning-search.ts) tells the service; this
+    // only waits for its first answer to show.
+    void applyMeaningSearch(!on).then((st) => {
+      last = st;
+      render();
     });
   });
   return wrap;

@@ -504,6 +504,9 @@ interface PaletteResult {
   evidenceAnchor?: AnchorDescriptor;
   evidenceKind?: EvidenceSearchRow['kind'];
   evidenceFileName?: string;
+  /** Found by Meaning search alone (no keyword match): a small
+   *  "meaning match" badge says why it is listed. */
+  meaningMatch?: boolean;
   /** Absolute path to open (file source). */
   filePath?: string;
   /** File's mtime — the warm-cache freshness key (file source). */
@@ -1072,7 +1075,7 @@ export function evidenceResult(
   row: Pick<
     EvidenceSearchRow,
     'kind' | 'filePath' | 'fileName' | 'mtimeMs' | 'label' | 'text' | 'snippet' | 'anchor'
-  >,
+  > & { semantic?: 'only' | 'both' },
 ): PaletteResult {
   // The row's OWN text is the headline, with the structural label as context
   // in the meta line. Leading with `label` made every row under one tag render
@@ -1091,6 +1094,7 @@ export function evidenceResult(
     evidenceAnchor: row.anchor,
     evidenceKind: row.kind,
     evidenceFileName: row.fileName,
+    ...(row.semantic === 'only' ? { meaningMatch: true } : {}),
   };
 }
 
@@ -1935,7 +1939,12 @@ class QuickCardSearchUI {
   }
 
   private onEvidenceServiceStatus(st: EvidenceIndexStatus): void {
+    const prev = this.evidenceSvcStatus?.semantic;
     this.evidenceSvcStatus = st;
+    // Keep the "Meaning index 42%" hint current.
+    if (this.root && this.mode === 'evidence' && (prev?.state !== st.semantic?.state || prev?.indexPct !== st.semantic?.indexPct || prev?.downloadPct !== st.semantic?.downloadPct)) {
+      this.renderHints();
+    }
     if (!this.root || this.mode !== 'evidence' || this.results.length > 0) return;
     if (this.input.value.trim().length < 2) return;
     this.emptyText = this.evidenceServiceEmptyText(st);
@@ -3081,6 +3090,9 @@ class QuickCardSearchUI {
     if (inFile && this.input.value.trim() === '' && this.results.some((r) => r.collapsible)) {
       segs.push('right-click: expand/collapse');
     }
+    const meaning = this.mode === 'evidence' ? this.evidenceSvcStatus?.semantic : undefined;
+    if (meaning?.state === 'indexing') segs.push(`Meaning index ${meaning.indexPct}%`);
+    else if (meaning?.state === 'downloading') segs.push(`Meaning model ${meaning.downloadPct}%`);
     segs.push(inFile
       ? (this.inFile?.returnBrowse ? 'esc back to folder' : 'esc back to files')
       : this.browseActive && this.browseLocation ? 'esc folder up' : 'esc close');
@@ -3176,6 +3188,13 @@ class QuickCardSearchUI {
       badge.className = `pmd-qcs-row-badge pmd-qcs-badge-${r.source}`;
       badge.textContent = badgeText(r);
       top.appendChild(badge);
+      if (r.meaningMatch) {
+        const meaning = document.createElement('span');
+        meaning.className = 'pmd-qcs-meaning-badge';
+        meaning.textContent = 'meaning match';
+        meaning.title = 'Found by meaning: no keyword match, but it says something close to your search.';
+        top.appendChild(meaning);
+      }
       const name = document.createElement('span');
       name.className = 'pmd-qcs-row-name';
       name.textContent = r.name;

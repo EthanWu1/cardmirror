@@ -18979,3 +18979,26 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text);
   text-decoration: underline;
 }
+
+/* Search Evidence: a row found by Meaning search alone. */
+.pmd-qcs-meaning-badge {
+  flex: 0 0 auto;
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+  padding: 0.05rem 0.3rem;
+  border-radius: var(--pmd-radius-sm);
+  color: var(--pmd-c-accent);
+  border: 1px dashed var(--pmd-c-accent);
+  align-self: center;
+  white-space: nowrap;
+}
+.pmd-meaning-search-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+.pmd-meaning-search-status {
+  font-size: 0.8rem;
+  color: var(--pmd-c-text-muted);
+}

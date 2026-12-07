@@ -73,6 +73,7 @@ function fakeClient(importedIdb: boolean) {
       return { queued: files.length, removed: 0 };
     },
     saved: async () => {},
+    semantic: async () => null,
     query: async () => {
       throw new Error('unused');
     },

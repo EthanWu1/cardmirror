@@ -22,6 +22,8 @@ import type {
   EvidenceQueryParams,
   EvidenceQueryResult,
   EvidenceSyncResult,
+  SemanticConfig,
+  SemanticStatus,
 } from './evidence-index-protocol.js';
 
 export interface EvidenceIndexClient {
@@ -37,6 +39,8 @@ export interface EvidenceIndexClient {
   status(): Promise<EvidenceIndexStatus>;
   importBatch(entries: EvidenceImportEntry[]): Promise<{ accepted: number }>;
   importDone(): Promise<void>;
+  /** Turn Meaning search on/off; null from a service without it. */
+  semantic(cfg: SemanticConfig): Promise<SemanticStatus | null>;
   /** The index changed (files added, edited, removed). */
   onChanged(handler: () => void): () => void;
   onStatus(handler: (status: EvidenceIndexStatus) => void): () => void;
@@ -48,6 +52,20 @@ const SYNC_TIMEOUT_MS = 2 * 60_000;
 const PORT_MESSAGE = 'cardmirror:evidence-index-port';
 
 let clientPromise: Promise<EvidenceIndexClient | null> | null = null;
+
+/** Run for every newly connected client (a restarted service included),
+ *  e.g. to re-send the Meaning search setting. */
+const clientInits = new Set<(client: EvidenceIndexClient) => void>();
+export function onEvidenceClientConnected(init: (client: EvidenceIndexClient) => void): () => void {
+  clientInits.add(init);
+  return () => clientInits.delete(init);
+}
+
+/** The client if this window already talks to the service (never
+ *  connects one). */
+export function existingEvidenceIndexClient(): Promise<EvidenceIndexClient | null> | null {
+  return clientPromise;
+}
 
 /** The window-wide service client, or null when the host has none. A
  *  failed acquisition resets so the next caller retries. */
@@ -83,9 +101,17 @@ async function acquire(): Promise<EvidenceIndexClient | null> {
     window.addEventListener('message', onMessage);
   });
   if (!host.requestEvidenceIndexPort()) return null;
-  return wrapEvidencePort(await portPromise, () => {
+  const client = wrapEvidencePort(await portPromise, () => {
     clientPromise = null;
   });
+  for (const init of clientInits) {
+    try {
+      init(client);
+    } catch {
+      /* one initializer failing must not cost the connection */
+    }
+  }
+  return client;
 }
 
 /** Wrap a port speaking the service protocol. Exported for tests. */
@@ -162,6 +188,7 @@ export function wrapEvidencePort(port: MessagePort, onDead: () => void = () => {
     status: () => request('status', {}),
     importBatch: (entries) => request('importBatch', { entries }, SYNC_TIMEOUT_MS),
     importDone: () => request('importDone', {}, SYNC_TIMEOUT_MS),
+    semantic: (cfg) => request<SemanticStatus | null>('semantic', cfg).catch(() => null),
     onChanged: (h) => {
       changed.add(h);
       return () => changed.delete(h);
