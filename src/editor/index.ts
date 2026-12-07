@@ -257,7 +257,7 @@ import {
   collabCloseKeepResumable,
   collabEndOrLeaveSession,
   collabCaptureSessionHandoff,
-  collabLiveSessionCount,
+  collabLiveSessionUids,
   collabRoomIsLive,
   collabRoomClaimKey,
   notifyCollabFocusChange,
@@ -1275,6 +1275,7 @@ let multiDocSetFilenameForUid: ((uid: string, name: string) => void) | null = nu
 let multiDocSetSharedDocForUid: ((uid: string, sharedDoc: SharedDocMetadata | null) => void) | null = null;
 let multiDocPersistSharedDocForUid: ((uid: string, sharedDoc: SharedDocMetadata) => Promise<void>) | null = null;
 let multiDocSharedDocForUid: ((uid: string) => SharedDocMetadata | null) | null = null;
+let multiDocSharedDocUidForHandle: ((handle: string) => string | null) | null = null;
 let multiDocDetachSharedDocForUid: ((uid: string) => void) | null = null;
 /** App-quit path: the shell prompts to save every unsaved pane, returning false
  *  if the user cancels (abort the quit). null in single-doc mode. */
@@ -1444,6 +1445,9 @@ export function enableMultiDocMode(opts: {
   persistSharedDocForUid?: (uid: string, sharedDoc: SharedDocMetadata) => Promise<void>;
   /** The room pointer the open doc with `uid` carries (null: none / not open). */
   sharedDocForUid?: (uid: string) => SharedDocMetadata | null;
+  /** The uid of the open doc whose file is `handle`, when it carries a room
+   *  pointer (null: none open here). */
+  sharedDocUidForHandle?: (handle: string) => string | null;
   /** Turn autosave off for the doc with `uid`: a shared doc that won't reach
    *  its room here (see markSharedDocDetached). */
   detachSharedDocForUid?: (uid: string) => void;
@@ -1515,6 +1519,7 @@ export function enableMultiDocMode(opts: {
   multiDocSetSharedDocForUid = opts.setSharedDocForUid ?? null;
   multiDocPersistSharedDocForUid = opts.persistSharedDocForUid ?? null;
   multiDocSharedDocForUid = opts.sharedDocForUid ?? null;
+  multiDocSharedDocUidForHandle = opts.sharedDocUidForHandle ?? null;
   multiDocDetachSharedDocForUid = opts.detachSharedDocForUid ?? null;
   multiDocPromptSaveAllForQuit = opts.promptSaveAllForQuit ?? null;
   multiDocOpenTabCount = opts.openTabCount ?? null;
@@ -10099,6 +10104,32 @@ async function reloadActiveFromDisk(handle: string): Promise<void> {
   }
 }
 
+/** The open doc whose file is `path`, when it is a shared `.cmir` live in its
+ *  co-editing session here (null otherwise). Its file is written by whichever
+ *  peer the session elected, so a change on disk is a partner's save of
+ *  content this window already has through the session. */
+function liveSharedDocUidForPath(path: string): string | null {
+  const uid = multiDocActive
+    ? (multiDocSharedDocUidForHandle?.(path) ?? null)
+    : singleDocHost.handle === path && currentSharedDoc
+      ? singleDocHost.uid
+      : null;
+  if (!uid || sharedDocDetached(uid) || collabCopresenceFor(uid) == null) return null;
+  return uid;
+}
+
+/** Main's poller saw `path` change on disk. For a shared doc live in its
+ *  session that is the elected writer's save — not a conflict: no amber pill,
+ *  no Reload / Keep mine / Overwrite. Take the new file as the baseline, so
+ *  this window's own writes (should it become the writer) aren't refused. */
+function handleDiskChanged(path: string): void {
+  if (liveSharedDocUidForPath(path)) {
+    void registerDocPath(path);
+    return;
+  }
+  noteDiskChanged(path);
+}
+
 let diskBadgeInstalled = false;
 /** Create the cloud pill (bottom-right tray, the mirror of the Send /
  *  Receive tray) and wire main's disk-changed pushes. Idempotent. Waits
@@ -10135,7 +10166,7 @@ function ensureDiskBadge(): void {
     },
     openOriginal: (original) => openFileByPath(original, original.split(/[\\/]/u).pop() ?? original),
   });
-  getElectronHost()?.onDiskChanged(({ path }) => noteDiskChanged(path));
+  getElectronHost()?.onDiskChanged(({ path }) => handleDiskChanged(path));
   setDiskInfoListener(sendDiskInfoToSiblingWindows);
   subscribeTimer(() => refreshDiskBadge());
 }
@@ -12236,8 +12267,9 @@ async function handleModeSwitchInner(newValue: boolean): Promise<void> {
       : 'This window keeps the current document. Your other open documents will be closed — you’ll be prompted to save any with unsaved changes — and stay available in Recent Files.';
   }
   // Co-edited docs don't survive the reload as live sessions (they close and
-  // stay resumable) — say so before the user commits.
-  const liveSessions = collabLiveSessionCount();
+  // stay resumable) — say so before the user commits. A shared .cmir is the
+  // exception: it reopens and reconnects on its own (reopensAcrossModeSwitch).
+  const liveSessions = collabLiveSessionUids().filter((uid) => !reopensAcrossModeSwitch(uid)).length;
   if (liveSessions > 0) {
     message +=
       liveSessions === 1
@@ -12381,21 +12413,32 @@ async function journalForModeSwitchExcludingSessions(): Promise<ModeSwitchDoc[]>
   } catch (err) {
     console.warn('Mode-switch session flush failed:', err);
   }
+  // Read before the journaling: which co-edited docs are shared .cmir files.
+  const reopening = new Set([...sessionUids].filter((uid) => reopensAcrossModeSwitch(uid)));
   const docs = await journalAllForModeSwitch();
   if (sessionUids.size === 0) return docs;
+  const closing = (d: ModeSwitchDoc): boolean => sessionUids.has(d.uid) && !reopening.has(d.uid);
   // Delete the journals we just wrote for the co-edited docs so they don't
   // resurface as crash-recovery drafts on a later normal launch. (Their
   // content lives on in the just-flushed session records.)
   const host = getHost();
-  await Promise.all(
-    docs
-      .filter((d) => sessionUids.has(d.uid))
-      .map((d) => host.deleteJournal(d.uid).catch(() => {})),
-  );
+  await Promise.all(docs.filter(closing).map((d) => host.deleteJournal(d.uid).catch(() => {})));
   console.log(
-    `[cardmirror] modeswitch: left ${sessionUids.size} co-editing session(s) resumable`,
+    `[cardmirror] modeswitch: left ${sessionUids.size - reopening.size} co-editing session(s) resumable, ` +
+      `reopening ${reopening.size} shared document(s)`,
   );
-  return docs.filter((d) => !sessionUids.has(d.uid));
+  // A shared .cmir reopens CLEAN whatever its dirty state: its edits are in
+  // the session record just flushed, which its reconnect resumes (a dirty
+  // reopen would be treated as a recovered draft and cut off from its room).
+  return docs.filter((d) => !closing(d)).map((d) => (reopening.has(d.uid) ? { ...d, dirty: false } : d));
+}
+
+/** A co-edited doc that reopens across a layout switch instead of closing: a
+ *  shared `.cmir` (it carries a room pointer, and is not detached from its
+ *  room). Its file is where partners find the room, so it never shows in the
+ *  Sessions list; it reconnects on reopen like any open of the file. */
+function reopensAcrossModeSwitch(uid: string): boolean {
+  return sharedDocForUid(uid) != null && !sharedDocDetached(uid);
 }
 
 /** Journal every currently-open doc so the post-reload recovery
@@ -12492,6 +12535,8 @@ async function runStartupRecoveryInner(): Promise<void> {
     // Co-edited docs were NOT journaled into this switch (they close
     // keep-resumable) — nothing to auto-resume here. The user reopens them
     // from the home-screen Sessions list, which slot-picks like a join.
+    // Shared .cmir files are the exception: they reopened above, clean, and
+    // reconnect through their room pointer.
     return;
   }
   if (entries.length === 0) return;
@@ -12869,9 +12914,12 @@ async function applyRecovery(
   // re-associate (and a never-saved doc's cards stay keyed to the
   // reused uid above). adoptDocId registers it when present. The room
   // pointer rides along, but a recovered draft never auto-joins — the
-  // room's content would replace what it recovered.
+  // room's content would replace what it recovered. A shared doc reopened
+  // clean by a layout switch does: it was live in its room, and the session
+  // record flushed before the switch holds its edits
+  // (journalForModeSwitchExcludingSessions).
   adoptDocId(parsed.docId, entry.filename, entry.handle, entry.format, parsed.sharedDoc, {
-    autoConnect: false,
+    autoConnect: opts?.markDirty === false && parsed.sharedDoc != null,
   });
   // Crash recovery restores content that wasn't successfully saved
   // on the previous session, so it mounts dirty. A mode-switch

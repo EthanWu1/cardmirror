@@ -4371,6 +4371,13 @@ class MultiPaneShell {
     return this.docRecordForUid(uid)?.sharedDoc ?? null;
   }
 
+  /** The uid of the open doc whose file is `handle`, when that doc carries a
+   *  shared-doc room pointer (null: no such doc open here). */
+  sharedDocUidForHandle(handle: string): string | null {
+    const record = this.findRecordByHandle(handle)?.record;
+    return record?.sharedDoc ? record.host.uid : null;
+  }
+
   /** The doc with `uid` won't reach its room here (markSharedDocDetached):
    *  its autosave goes off — this pane's doc only, the file's remembered
    *  preference untouched. */
@@ -4559,6 +4566,11 @@ class MultiPaneShell {
     if (entry.dirty && record.sharedDoc) {
       markSharedDocDetached(record.host.uid);
       this.detachSharedDocForUid(record.host.uid);
+    } else if (record.sharedDoc) {
+      // Reopened clean by a layout switch (crash recovery is always dirty):
+      // it was live in its room, and the session record flushed before the
+      // switch holds its edits — reconnect, as opening the file does.
+      void connectOpenedDocToSession(record.host.uid, sessionInfoOf(record));
     }
     // Same focus-after-mount as every other slot-populating path
     // (2026-07-27 focus audit) — this one runs on crash recovery AND
@@ -6106,6 +6118,7 @@ export function mountMultiPaneShell(): void {
     setSharedDocForUid: (uid, sharedDoc) => shell!.setSharedDocForUid(uid, sharedDoc),
     persistSharedDocForUid: (uid, sharedDoc) => shell!.persistSharedDocForUid(uid, sharedDoc),
     sharedDocForUid: (uid) => shell!.sharedDocForUid(uid),
+    sharedDocUidForHandle: (handle) => shell!.sharedDocUidForHandle(handle),
     detachSharedDocForUid: (uid) => shell!.detachSharedDocForUid(uid),
     promptSaveAllForQuit: () => shell!.promptSaveAllForQuit(),
     openTabCount: () => shell!.openTabCount(),

@@ -393,6 +393,18 @@ export function collabLiveSessionCount(): number {
   return sessionCountProvider?.() ?? 0;
 }
 
+/** The owner doc uids of this window's live sessions (no flush). Provided by
+ *  collab-ui; empty when collab isn't loaded. */
+let sessionUidsProvider: (() => string[]) | null = null;
+
+export function setCollabSessionUidsProvider(fn: (() => string[]) | null): void {
+  sessionUidsProvider = fn;
+}
+
+export function collabLiveSessionUids(): string[] {
+  return sessionUidsProvider?.() ?? [];
+}
+
 /** Is a session for `roomId` live in THIS window? Synchronous probe for the
  *  always-loaded paths (home-screen Sessions rows) that must refuse before
  *  spawning a window. Provided by collab-ui; false when collab isn't loaded. */

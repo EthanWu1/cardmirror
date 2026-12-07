@@ -50,6 +50,7 @@ import {
   setCollabCloseActions,
   setCollabHandoffProvider,
   setCollabSessionCountProvider,
+  setCollabSessionUidsProvider,
   setCollabLiveRoomProbe,
   setCollabFocusChangeHandler,
   setCollabShareCodeGetter,
@@ -306,6 +307,7 @@ setCollabHandoffProvider(async () => {
   return list;
 });
 setCollabSessionCountProvider(() => sessions.size);
+setCollabSessionUidsProvider(() => [...sessions.keys()]);
 setCollabLiveRoomProbe((roomId) =>
   [...sessions.values()].some((s) => s.session.roomId === roomId),
 );

@@ -14,6 +14,7 @@ import type { EditorView } from 'prosemirror-view';
 import type { Node as PMNode } from 'prosemirror-model';
 import { schema, newHeadingId } from '../../src/schema/index.js';
 import { serializeNative, parseNative } from '../../src/index.js';
+import type { SharedDocMetadata } from '../../src/native/index.js';
 import type { JournalEntry } from '../../src/editor/host/types.js';
 
 export interface FakeDisk {
@@ -86,8 +87,8 @@ export function sampleDoc(text = 'Body text'): PMNode {
   ]);
 }
 
-export function cmirBytes(doc: PMNode, docId?: string): Uint8Array {
-  return serializeNative(doc, docId ? { docId } : {});
+export function cmirBytes(doc: PMNode, docId?: string, sharedDoc?: SharedDocMetadata): Uint8Array {
+  return serializeNative(doc, { ...(docId ? { docId } : {}), ...(sharedDoc ? { sharedDoc } : {}) });
 }
 
 function basename(p: string): string {
@@ -96,7 +97,7 @@ function basename(p: string): string {
 
 export interface BootOptions {
   /** Open this file in the window at startup (as a spawned window does). */
-  open?: { path: string; doc: PMNode; docId?: string };
+  open?: { path: string; doc: PMNode; docId?: string; sharedDoc?: SharedDocMetadata };
   /** Crash-recovery journals left by a previous run. */
   journals?: JournalEntry[];
   /** Files already on the fake disk. */
@@ -162,7 +163,7 @@ export async function bootApp(opts: BootOptions = {}): Promise<App> {
   let initial = opts.open
     ? {
         filename: basename(opts.open.path),
-        bytes: cmirBytes(opts.open.doc, opts.open.docId),
+        bytes: cmirBytes(opts.open.doc, opts.open.docId, opts.open.sharedDoc),
         handle: opts.open.path,
         format: 'cmir' as const,
         uid: null,
