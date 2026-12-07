@@ -968,6 +968,8 @@ async function copyCardsWithMatchingCiteIn(sourceView: EditorView): Promise<void
  *  unset, the new window opens unsaved and the user picks a save
  *  location later via Save As. */
 async function runNewSpeechDocumentSingleDoc(): Promise<void> {
+  // A Flow window holds only its Flow: documents belong to the workspace.
+  if (await forwardToWorkspace({ kind: 'new-speech-doc' })) return;
   const host = getHost();
   if (!host.canSpawnWindow) {
     void alertDialog(
@@ -8287,6 +8289,7 @@ const homeCallbacks: HomeScreenCallbacks = {
       return;
     }
     void (async () => {
+      if (await forwardToWorkspace({ kind: 'new-speech-doc' })) return;
       const created = await createSpeechDocInPlace();
       if (created) homeScreen.hide();
     })();
@@ -8715,6 +8718,7 @@ function installWorkspaceCommandListener(): void {
   if (!electron?.onWorkspaceCommand) return;
   electron.onWorkspaceCommand((cmd) => {
     if (cmd.kind === 'new-doc') homeCallbacks.newDoc();
+    else if (cmd.kind === 'new-speech-doc') homeCallbacks.newSpeechDoc();
     else if (cmd.kind === 'open-dialog') void runOpenFlow();
     else if (cmd.kind === 'open-path') void openFileByPath(cmd.path, cmd.path.replace(/^.*[\\/]/, ''));
   });

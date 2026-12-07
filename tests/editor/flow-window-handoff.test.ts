@@ -60,6 +60,40 @@ describe('Flow window: New / Open go to the workspace window', () => {
     expect(forward).toBeLessThan(body.indexOf('host.spawnWindow(null)'));
   });
 
+  it('New Speech Document (ribbon, palette, key) asks the workspace window before prompting or spawning', () => {
+    // The palette / rebindable key / ribbon button all reach
+    // ribbonContext.newSpeechDocument, which in a Flow window (never
+    // three-pane) lands here.
+    const ctx = fnBody(indexSrc, 'async function runNewSpeechDocumentSingleDoc(');
+    const forward = ctx.indexOf("await forwardToWorkspace({ kind: 'new-speech-doc' })");
+    expect(forward).toBeGreaterThan(0);
+    expect(forward).toBeLessThan(ctx.indexOf('promptForText('));
+    expect(forward).toBeLessThan(ctx.indexOf('host.spawnWindow('));
+    expect(forward).toBeLessThan(ctx.indexOf('alertDialog('));
+    const route = indexSrc.slice(indexSrc.indexOf('  newSpeechDocument: () => {'));
+    expect(route.slice(0, route.indexOf('\n  },'))).toContain('void runNewSpeechDocumentSingleDoc();');
+  });
+
+  it('the in-place New Speech (home screen) path forwards too', () => {
+    const start = indexSrc.indexOf('  newSpeechDoc: () => {');
+    const body = indexSrc.slice(start, indexSrc.indexOf('\n  },', start));
+    const forward = body.indexOf("if (await forwardToWorkspace({ kind: 'new-speech-doc' })) return;");
+    expect(forward).toBeGreaterThan(0);
+    expect(forward).toBeLessThan(body.indexOf('createSpeechDocInPlace()'));
+  });
+
+  it("'new-speech-doc' is an allowed command end to end", () => {
+    const types = read('src/editor/host/types.ts');
+    const wc = types.slice(types.indexOf('export type WorkspaceCommand'));
+    expect(wc.slice(0, wc.indexOf(';\n\n'))).toContain("{ kind: 'new-speech-doc' }");
+    const start = mainSrc.indexOf("ipcMain.handle('host:workspace-forward'");
+    const handler = mainSrc.slice(start, mainSrc.indexOf('\n});\n', start));
+    expect(handler).toContain("kind === 'new-speech-doc'");
+    expect(preloadSrc.match(/\{ kind: 'new-speech-doc' \}/g)?.length).toBe(3);
+    const listener = fnBody(indexSrc, 'function installWorkspaceCommandListener(');
+    expect(listener).toContain("cmd.kind === 'new-speech-doc') homeCallbacks.newSpeechDoc()");
+  });
+
   it('Open (menu / Ctrl+O) hands the dialog to the workspace window first', () => {
     const body = fnBody(indexSrc, 'async function runOpenFlow(');
     const forward = body.indexOf("await forwardToWorkspace({ kind: 'open-dialog' })");

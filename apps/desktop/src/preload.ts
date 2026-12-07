@@ -440,15 +440,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  blank window. Returns an unsubscribe. */
   /** Flow window: hand New / Open to the three-pane workspace window. */
   workspaceForward: (
-    cmd: { kind: 'new-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string },
+    cmd: { kind: 'new-doc' } | { kind: 'new-speech-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string },
   ): Promise<{ delivered: boolean }> => ipcRenderer.invoke('host:workspace-forward', cmd),
   /** Workspace window: New / Open handed over by a Flow window. */
   onWorkspaceCommand(
-    handler: (cmd: { kind: 'new-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string }) => void,
+    handler: (cmd: { kind: 'new-doc' } | { kind: 'new-speech-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string }) => void,
   ): () => void {
     const listener = (
       _evt: unknown,
-      cmd: { kind: 'new-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string },
+      cmd: { kind: 'new-doc' } | { kind: 'new-speech-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string },
     ): void => handler(cmd);
     ipcRenderer.on('host:workspace-command', listener);
     return () => ipcRenderer.removeListener('host:workspace-command', listener);

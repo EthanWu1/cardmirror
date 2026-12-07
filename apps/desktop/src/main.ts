@@ -2321,8 +2321,12 @@ ipcMain.handle('host:workspace-forward', async (event, cmd: unknown) => {
   const sender = BrowserWindow.fromWebContents(event.sender);
   const c = cmd as { kind?: unknown; path?: unknown } | null;
   const kind = c?.kind;
-  let payload: { kind: 'new-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string };
-  if (kind === 'new-doc' || kind === 'open-dialog') payload = { kind };
+  let payload:
+    | { kind: 'new-doc' }
+    | { kind: 'new-speech-doc' }
+    | { kind: 'open-dialog' }
+    | { kind: 'open-path'; path: string };
+  if (kind === 'new-doc' || kind === 'new-speech-doc' || kind === 'open-dialog') payload = { kind };
   else if (kind === 'open-path' && typeof c?.path === 'string' && c.path) payload = { kind, path: c.path };
   else return { delivered: false };
   let target: BrowserWindow | null = null;
