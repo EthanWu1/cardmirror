@@ -74,8 +74,11 @@ opaque ciphertext: store, forward, count — never decode.
 Env:
   RELAY_TOKEN    required — the shared bearer your CardMirror clients
                  configure as "Custom relay token".
-  DATABASE_URL   required — Postgres, e.g.
+  DATABASE_URL   optional — Postgres, e.g.
                  postgresql://user:pass@localhost:5432/relay
+                 Unset (or a sqlite:/// URL) runs on SQLite instead.
+  RELAY_DB_PATH  optional — the SQLite file when DATABASE_URL is unset
+                 (default: data/relay.db next to this file).
   PORT           optional (default 8000; the Dockerfile wires this up).
   RELAY_CORS_ORIGINS  optional (default "*") — comma-separated allowed
                  origins for browser/PWA collab clients. "*" is safe
@@ -108,7 +111,8 @@ from typing import AsyncIterator, Optional
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response, StreamingResponse
-from sqlalchemy import BigInteger, Boolean, Column, DateTime, Index, String, create_engine
+from starlette.concurrency import run_in_threadpool
+from sqlalchemy import JSON, BigInteger, Boolean, Column, DateTime, Index, Integer, String, create_engine
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.exc import TimeoutError as SATimeoutError
@@ -119,9 +123,14 @@ logger = logging.getLogger("relay")
 
 # ── Storage ──────────────────────────────────────────────────────────
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = (os.getenv("DATABASE_URL") or "").strip()
 if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL environment variable is required")
+    # No database server configured: run on a local SQLite file. Fine for a
+    # small self-hosted relay (one worker, a few dozen users).
+    _db_path = os.getenv("RELAY_DB_PATH") or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "data", "relay.db"
+    )
+    DATABASE_URL = "sqlite:///" + os.path.abspath(_db_path).replace("\\", "/")
 
 # SQLAlchemy 2.1 made psycopg (3) the default driver for plain
 # `postgresql://` URLs; 2.0 still reads them as psycopg2. Only psycopg
@@ -133,19 +142,76 @@ for _scheme in ("postgresql://", "postgres://"):
         DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len(_scheme):]
         break
 
-# Pool sized to Starlette's sync-handler threadpool (AnyIO default: 40
-# tokens) so worker threads never convoy behind connection checkout. A
-# short pool_timeout turns exhaustion into a clean 503 (see the
-# TimeoutError handler below) instead of an unbounded queue.
-engine = create_engine(
-    DATABASE_URL,
-    pool_pre_ping=True,
-    pool_size=40,
-    max_overflow=0,
-    pool_timeout=5,
-)
+IS_SQLITE = DATABASE_URL.startswith("sqlite:")
+
+if IS_SQLITE:
+    # SQLite: ONE connection, shared by every request in turn.
+    #  - All database work is serialized through the pool (pool_size=1), so
+    #    two writers can never collide inside this process and SQLite never
+    #    answers "database is locked". Handlers hold the connection for
+    #    milliseconds, so a queue of 40 threadpool workers drains quickly;
+    #    the long pool_timeout keeps a burst from turning into 503s.
+    #  - Every transaction starts with BEGIN IMMEDIATE (see _sqlite_begin),
+    #    which takes SQLite's write lock up front. That is what stands in for
+    #    Postgres's row locks (with_for_update, which SQLite ignores): a
+    #    transaction's read-then-write can never interleave with another
+    #    writer, even one in a different process (an admin's sqlite3 shell).
+    #  - WAL lets readers outside the process (the nightly .backup) run
+    #    without blocking the relay; busy_timeout makes the relay wait, not
+    #    fail, if such a process briefly holds the lock.
+    from sqlalchemy import event
+    from sqlalchemy.engine import make_url
+
+    _sqlite_file = make_url(DATABASE_URL).database
+    if _sqlite_file and _sqlite_file != ":memory:" and not _sqlite_file.startswith("file:"):
+        os.makedirs(os.path.dirname(os.path.abspath(_sqlite_file)), exist_ok=True)
+    engine = create_engine(
+        DATABASE_URL,
+        pool_size=1,
+        max_overflow=0,
+        pool_timeout=30,
+        connect_args={"check_same_thread": False, "timeout": 30},
+    )
+
+    @event.listens_for(engine, "connect")
+    def _sqlite_on_connect(dbapi_conn, _record) -> None:
+        # Hand transaction control to SQLAlchemy (pysqlite's own legacy
+        # handling would BEGIN lazily and only before writes), then set the
+        # per-connection pragmas. journal_mode must be set outside a
+        # transaction, which is why this happens here.
+        dbapi_conn.isolation_level = None
+        cur = dbapi_conn.cursor()
+        try:
+            cur.execute("PRAGMA journal_mode=WAL")
+            cur.execute("PRAGMA synchronous=NORMAL")
+            cur.execute("PRAGMA busy_timeout=30000")
+            cur.execute("PRAGMA foreign_keys=ON")
+        finally:
+            cur.close()
+
+    @event.listens_for(engine, "begin")
+    def _sqlite_begin(conn) -> None:
+        conn.exec_driver_sql("BEGIN IMMEDIATE")
+else:
+    # Pool sized to Starlette's sync-handler threadpool (AnyIO default: 40
+    # tokens) so worker threads never convoy behind connection checkout. A
+    # short pool_timeout turns exhaustion into a clean 503 (see the
+    # TimeoutError handler below) instead of an unbounded queue.
+    engine = create_engine(
+        DATABASE_URL,
+        pool_pre_ping=True,
+        pool_size=40,
+        max_overflow=0,
+        pool_timeout=5,
+    )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 Base = declarative_base()
+
+# Postgres keeps its native types; SQLite gets the portable equivalents.
+# BIGINT is not a rowid alias in SQLite (it would never autoincrement), so
+# the update log's key is INTEGER there — SQLite integers are 64-bit anyway.
+_JSONB = JSON().with_variant(JSONB(), "postgresql")
+_BIGINT_PK = BigInteger().with_variant(Integer(), "sqlite")
 
 
 class RelayMessage(Base):
@@ -153,7 +219,7 @@ class RelayMessage(Base):
 
     id = Column(String, primary_key=True)
     recipient_code = Column(String, nullable=False)
-    body = Column(JSONB, nullable=False)
+    body = Column(_JSONB, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
 
     __table_args__ = (
@@ -217,13 +283,18 @@ class RelayRoomUpdate(Base):
 
     # Global autoincrement doubles as the per-room delivery cursor (`seq`).
     # Gaps within a room are expected; clients only rely on "after N".
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(_BIGINT_PK, primary_key=True, autoincrement=True)
     room_id = Column(String, nullable=False)
     blob = Column(String, nullable=False)  # base64 ciphertext, opaque
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     __table_args__ = (
         Index("ix_relay_room_updates_room_id_id", "room_id", "id"),
+        # SQLite: AUTOINCREMENT so an id is never reused. Without it SQLite
+        # hands out max(id)+1, and after a compaction deletes the newest
+        # updates the next one could get a seq at or below the snapshot's
+        # coversThroughSeq — clients asking "after N" would never see it.
+        {"sqlite_autoincrement": True},
     )
 
 
@@ -237,6 +308,11 @@ class RelayRoomSnapshot(Base):
 
 
 def get_db():
+    """Used as Depends(get_db, scope="function"): the session closes when the
+    handler returns, BEFORE the response is sent. With the default request
+    scope a read-only handler kept its connection (and on SQLite the one
+    pooled connection, with its write lock) until a slow client had finished
+    downloading the body, stalling every other request."""
     db = SessionLocal()
     try:
         yield db
@@ -347,6 +423,24 @@ def _push_to_room(room_id: str, frame: dict, skip_sid: Optional[str] = None) -> 
             q.put_nowait(frame)
         except asyncio.QueueFull:
             pass
+
+
+# Rooms ended recently, newest last (loop-owned). A stream admitted in the
+# moment between its database check and its registration would otherwise
+# miss the room's one "end" frame; stream_room checks this after registering.
+_recently_ended: "OrderedDict[str, None]" = OrderedDict()
+RECENTLY_ENDED_MAX = 1000
+
+
+def _end_room(room_id: str) -> None:
+    """Runs ON the loop after a room is tombstoned: tell open streams, drop
+    its presence tail (a late poller must not see it), remember it."""
+    _push_to_room(room_id, {"t": "end"})
+    _room_presence.pop(room_id, None)
+    _recently_ended[room_id] = None
+    _recently_ended.move_to_end(room_id)
+    while len(_recently_ended) > RECENTLY_ENDED_MAX:
+        _recently_ended.popitem(last=False)
 
 
 def _sweep(db: Session) -> int:
@@ -566,7 +660,7 @@ async def _raw_body(request: Request) -> bytes:
 def post_message(
     raw: bytes = Depends(_raw_body),
     content_encoding: Optional[str] = Header(None),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> JSONResponse:
     if len(raw) > MAX_COMPRESSED_BYTES:
         raise HTTPException(413, "payload too large")
@@ -631,7 +725,7 @@ def maybe_gzip_json(request: Request, payload: dict) -> Response:
 def get_messages(
     request: Request,
     recipient: str = Query(..., min_length=1),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> Response:
     # Lazy expiry via cutoff filter; the sweeper owns actual deletion.
     cutoff = datetime.utcnow() - TTL
@@ -694,7 +788,7 @@ async def stream_messages(
     status_code=204,
     dependencies=[Depends(require_relay_token)],
 )
-def delete_message(msg_id: str, db: Session = Depends(get_db)) -> Response:
+def delete_message(msg_id: str, db: Session = Depends(get_db, scope="function")) -> Response:
     db.query(RelayMessage).filter(RelayMessage.id == msg_id).delete(
         synchronize_session=False
     )
@@ -709,7 +803,10 @@ def _room_or_error(db: Session, room_id: str, *, for_update: bool = False, for_s
     """Load the room. `for_update` takes the row lock that serializes writers
     (compaction vs. compaction, compaction vs. the bytes_used updates);
     `for_share` lets readers see snapshot + tail from one consistent point
-    rather than straddling a compaction commit. (sqlite ignores both.)"""
+    rather than straddling a compaction commit. (SQLite ignores both; there
+    every transaction already holds the database write lock from its first
+    statement — BEGIN IMMEDIATE on the one pooled connection — which is a
+    stronger guarantee than either row lock.)"""
     q = db.query(RelayRoom).filter(RelayRoom.id == room_id)
     if for_update:
         q = q.with_for_update()
@@ -738,7 +835,7 @@ def _room_last_seq(db: Session, room_id: str) -> int:
 
 
 @app.post("/relay/rooms", status_code=201, dependencies=[Depends(require_relay_token)])
-def create_room(db: Session = Depends(get_db)) -> JSONResponse:
+def create_room(db: Session = Depends(get_db, scope="function")) -> JSONResponse:
     room_id = uuid.uuid4().hex
     db.add(RelayRoom(id=room_id))
     db.commit()
@@ -880,7 +977,7 @@ def _claimed_response(db: Session, row: RelayDocumentClaim) -> JSONResponse:
 
 @app.post("/relay/docs", status_code=201, dependencies=[Depends(require_relay_token)])
 def create_document_room(
-    request: Request, raw: bytes = Depends(_raw_body), db: Session = Depends(get_db)
+    request: Request, raw: bytes = Depends(_raw_body), db: Session = Depends(get_db, scope="function")
 ) -> JSONResponse:
     """Create a PERSISTENT document room.
 
@@ -939,7 +1036,7 @@ def create_document_room(
     status_code=204,
     dependencies=[Depends(require_relay_token)],
 )
-def release_document_claim(claim: str, db: Session = Depends(get_db)) -> Response:
+def release_document_claim(claim: str, db: Session = Depends(get_db, scope="function")) -> Response:
     """The winner's pointer is in the file now: the claim has done its job.
     Only a holder of the file can name the claim id. Idempotent."""
     if not _CLAIM_RE.match(claim):
@@ -967,7 +1064,7 @@ def _sweep_expired_claims(db: Session) -> int:
 def list_document_rooms(
     include_archived: bool = Query(False, alias="includeArchived"),
     limit: int = Query(100, ge=1, le=500),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> dict:
     q = db.query(RelayDocument)
     if not include_archived:
@@ -977,7 +1074,7 @@ def list_document_rooms(
 
 
 @app.get("/relay/docs/{doc_id}", dependencies=[Depends(require_relay_token)])
-def get_document_room(doc_id: str, db: Session = Depends(get_db)) -> dict:
+def get_document_room(doc_id: str, db: Session = Depends(get_db, scope="function")) -> dict:
     doc = db.get(RelayDocument, doc_id)
     if doc is None:
         raise HTTPException(404, "no such document")
@@ -989,7 +1086,7 @@ def get_document_room(doc_id: str, db: Session = Depends(get_db)) -> dict:
     status_code=204,
     dependencies=[Depends(require_relay_token)],
 )
-def delete_document_room(doc_id: str, db: Session = Depends(get_db)) -> Response:
+def delete_document_room(doc_id: str, db: Session = Depends(get_db, scope="function")) -> Response:
     """End a shared document for everyone: tombstone the room and archive it."""
     doc = db.get(RelayDocument, doc_id)
     if doc is None:
@@ -1010,8 +1107,7 @@ def delete_document_room(doc_id: str, db: Session = Depends(get_db)) -> Response
         pushed = True
     db.commit()
     if pushed and _loop is not None:
-        _loop.call_soon_threadsafe(_push_to_room, doc.room_id, {"t": "end"})
-        _loop.call_soon_threadsafe(_room_presence.pop, doc.room_id, None)
+        _loop.call_soon_threadsafe(_end_room, doc.room_id)
     return Response(status_code=204)
 
 
@@ -1023,7 +1119,7 @@ def delete_document_room(doc_id: str, db: Session = Depends(get_db)) -> Response
 def post_room_update(
     room_id: str,
     raw: bytes = Depends(_raw_body),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> JSONResponse:
     if not raw:
         raise HTTPException(400, "empty update")
@@ -1050,7 +1146,7 @@ def get_room_updates(
     room_id: str,
     after: int = Query(0, ge=0),
     have_snap: Optional[int] = Query(None, alias="haveSnap", ge=0),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> Response:
     # Share lock on the room row: a compaction committing between the
     # snapshot read and the tail read would hand the client an old snapshot
@@ -1094,7 +1190,7 @@ def get_room_updates(
 def post_room_snapshot(
     room_id: str,
     raw: bytes = Depends(_raw_body),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> Response:
     try:
         payload = json.loads(raw)
@@ -1238,27 +1334,40 @@ async def get_room_presence(room_id: str) -> JSONResponse:
     return JSONResponse({"presence": _recent_presence(room_id)})
 
 
+def _stream_room_open(room_id: str) -> int:
+    """404 / 410, else touch the room's activity and return its cursor.
+    Runs on a worker thread."""
+    db = SessionLocal()
+    try:
+        room = _room_or_error(db, room_id, for_update=True)
+        last_seq = _room_last_seq(db, room_id)
+        room.last_activity = datetime.utcnow()
+        db.commit()
+        return last_seq
+    finally:
+        db.close()
+
+
 @app.get("/relay/rooms/{room_id}/stream", dependencies=[Depends(require_relay_token)])
 async def stream_room(
     request: Request,
     room_id: str,
     sid: Optional[str] = Query(None, max_length=64),
     cid: Optional[str] = Query(None, max_length=64),
-    db: Session = Depends(get_db),
 ) -> StreamingResponse:
     """SSE: `event: hello` with the current cursor, then update/presence
     frames. The participant cap is enforced here — holding a stream IS
     being in the room."""
-    room = db.get(RelayRoom, room_id)
-    if room is None:
-        raise HTTPException(404, "no such room")
-    if room.tombstoned:
-        raise HTTPException(410, "session ended")
+    # Database work runs on a worker thread: waiting for a pooled connection
+    # on the event loop would stall every open stream (and with SQLite's
+    # single connection that wait is a real possibility under load). It all
+    # happens BEFORE the slot logic below, which must not await anything.
+    last_seq = await run_in_threadpool(_stream_room_open, room_id)
 
     # Per-client slot reclaim: if this client already holds a stream in the
     # room, evict that one FIRST — a reconnect must reclaim its own slot, not
-    # stack a second onto it. Done before the cap check, and synchronously
-    # (no awaits), so the slot is free at once and nothing interleaves.
+    # stack a second onto it. From here to registration there are no awaits,
+    # so concurrent connects cannot both pass the cap or both claim one slot.
     owner = cid or sid
     owners = _room_stream_owners.get(room_id)
     prev = owners.pop(owner, None) if owner and owners is not None else None
@@ -1274,14 +1383,15 @@ async def stream_room(
     open_count = len(_room_streams.get(room_id, {}))
     if open_count >= MAX_STREAMS_PER_ROOM:
         raise HTTPException(409, "room is full")
-    last_seq = _room_last_seq(db, room_id)
-    room.last_activity = datetime.utcnow()
-    db.commit()
 
     queue: "asyncio.Queue[dict]" = asyncio.Queue(maxsize=STREAM_QUEUE_MAX)
     _room_streams.setdefault(room_id, {})[queue] = sid
     if owner:
         _room_stream_owners.setdefault(room_id, {})[owner] = queue
+    if room_id in _recently_ended:
+        # Ended while we were reading the database: deliver the "end" frame
+        # this stream missed (gen() then closes after the hello).
+        queue.put_nowait({"t": "end"})
 
     async def gen() -> AsyncIterator[str]:
         deadline = (
@@ -1334,7 +1444,7 @@ async def stream_room(
     status_code=204,
     dependencies=[Depends(require_relay_token)],
 )
-def delete_room(room_id: str, db: Session = Depends(get_db)) -> Response:
+def delete_room(room_id: str, db: Session = Depends(get_db, scope="function")) -> Response:
     room = db.get(RelayRoom, room_id)
     if room is None:
         raise HTTPException(404, "no such room")
@@ -1350,7 +1460,5 @@ def delete_room(room_id: str, db: Session = Depends(get_db)) -> Response:
         )
         db.commit()
         if _loop is not None:
-            _loop.call_soon_threadsafe(_push_to_room, room_id, {"t": "end"})
-            # An ended room's presence must not be served to a late poller.
-            _loop.call_soon_threadsafe(_room_presence.pop, room_id, None)
+            _loop.call_soon_threadsafe(_end_room, room_id)
     return Response(status_code=204)

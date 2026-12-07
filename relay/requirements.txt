@@ -1,4 +1,4 @@
-fastapi>=0.109
+fastapi>=0.121  # Depends(scope="function")
 uvicorn[standard]>=0.27
 sqlalchemy>=2.0
 psycopg[binary]>=3.1

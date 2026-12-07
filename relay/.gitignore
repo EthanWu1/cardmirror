@@ -1,0 +1,4 @@
+# local virtualenv for running the relay tests
+.venv/
+# default SQLite database (DATABASE_URL unset)
+data/
