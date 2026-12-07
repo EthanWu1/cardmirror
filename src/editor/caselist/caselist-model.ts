@@ -69,6 +69,9 @@ const time = (v: unknown): number | null => {
   return Number.isFinite(t) ? t : null;
 };
 
+/** A school / team URL name usable as one path segment. */
+const okName = (name: string): boolean => !!name && name !== '.' && name !== '..' && !/[\u0000-\u001f]/.test(name);
+
 function rows(data: unknown): Record<string, unknown>[] {
   if (!Array.isArray(data)) throw new CaselistError('bad-response');
   return data.filter((r): r is Record<string, unknown> => r != null && typeof r === 'object');
@@ -103,7 +106,7 @@ export function readSchools(data: unknown): CaselistSchool[] {
   const out: CaselistSchool[] = [];
   for (const r of rows(data)) {
     const name = str(r['name']);
-    if (!name) continue;
+    if (!okName(name)) continue;
     out.push({ name, displayName: str(r['display_name']) || str(r['displayName']) || name, state: str(r['state']) });
   }
   return out.sort((a, b) => a.displayName.localeCompare(b.displayName));
@@ -113,7 +116,7 @@ export function readTeams(data: unknown): CaselistTeam[] {
   const out: CaselistTeam[] = [];
   for (const r of rows(data)) {
     const name = str(r['name']);
-    if (!name) continue;
+    if (!okName(name)) continue;
     const debaters: string[] = [];
     for (let i = 1; i <= 4; i++) {
       const full = `${str(r[`debater${i}_first`])} ${str(r[`debater${i}_last`])}`.trim();

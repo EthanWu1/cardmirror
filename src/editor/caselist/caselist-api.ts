@@ -120,12 +120,37 @@ export interface CaselistClientOptions {
   onAuthLost?: () => void;
 }
 
-const enc = encodeURIComponent;
+/** A path segment: encoded, and never "." or ".." (which a URL parser
+ *  would resolve into another endpoint). */
+const enc = (segment: string): string => {
+  if (segment === '.' || segment === '..' || /[\u0000-\u001f]/.test(segment)) throw new CaselistError('bad-response');
+  return encodeURIComponent(segment);
+};
+
+const REQUEST_TIMEOUT_MS = 30_000;
+const DOWNLOAD_TIMEOUT_MS = 120_000;
+/** Open-source docs are Word files; anything past this is not one. */
+const MAX_DOWNLOAD_BYTES = 60 * 1024 * 1024;
 
 /** Last path segment of an openCaselist file path, for a filename. */
 export function basenameOfPath(path: string): string {
   const parts = path.split(/[\\/]/).filter(Boolean);
   return parts[parts.length - 1] ?? 'caselist-file';
+}
+
+/** A downloaded file's display name made safe: last path segment only,
+ *  no control or reserved characters, no leading dots, at most 120
+ *  characters, and an extension that matches the bytes (.docx for a zip,
+ *  .cmir otherwise) — the name decides how the app opens the file. */
+export function safeDownloadName(name: string, bytes: Uint8Array): string {
+  const base = basenameOfPath(name)
+    .replace(/[\u0000-\u001f<>:"|?*\\/]+/g, ' ')
+    .replace(/^[.\s]+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const stem = (base.replace(/\.[A-Za-z0-9-]{1,12}$/, '') || 'caselist-file').slice(0, 110).trim();
+  const isZip = bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4b;
+  return `${stem}.${isZip ? 'docx' : 'cmir'}`;
 }
 
 /** The filename from a Content-Disposition header, or null. */
@@ -170,7 +195,7 @@ export class CaselistClient {
     return next;
   }
 
-  private async send(path: string, init: RequestInit = {}, signedIn = true): Promise<Response> {
+  private async send(path: string, init: RequestInit = {}, signedIn = true, timeoutMs = REQUEST_TIMEOUT_MS): Promise<Response> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (signedIn) {
       const token = this.token();
@@ -185,6 +210,10 @@ export class CaselistClient {
         headers,
         credentials: 'omit',
         cache: 'no-store',
+        // A hung request would hold the one-at-a-time queue forever.
+        ...(typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+          ? { signal: AbortSignal.timeout(timeoutMs) }
+          : {}),
       });
     } catch {
       throw new CaselistError('offline');
@@ -260,15 +289,19 @@ export class CaselistClient {
   /** Download one open-source file by its openCaselist path. */
   async download(path: string): Promise<DownloadedFile> {
     return this.serial(async () => {
-      const res = await this.send(`/download?path=${enc(path)}`);
+      const res = await this.send(`/download?path=${enc(path)}`, {}, true, DOWNLOAD_TIMEOUT_MS);
+      const declared = Number(res.headers.get('Content-Length') ?? '0');
+      if (declared > MAX_DOWNLOAD_BYTES) throw new CaselistError('bad-response', res.status);
       let buf: ArrayBuffer;
       try {
         buf = await res.arrayBuffer();
       } catch {
         throw new CaselistError('offline');
       }
-      const filename = filenameFromDisposition(res.headers.get('Content-Disposition')) ?? basenameOfPath(path);
-      return { filename, bytes: new Uint8Array(buf) };
+      if (buf.byteLength > MAX_DOWNLOAD_BYTES) throw new CaselistError('bad-response', res.status);
+      const bytes = new Uint8Array(buf);
+      const named = filenameFromDisposition(res.headers.get('Content-Disposition')) ?? basenameOfPath(path);
+      return { filename: safeDownloadName(named, bytes), bytes };
     });
   }
 }

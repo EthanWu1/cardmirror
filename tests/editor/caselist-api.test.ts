@@ -11,6 +11,7 @@ import {
   caselistMessage,
   downloadPathFromHref,
   filenameFromDisposition,
+  safeDownloadName,
   type FetchLike,
 } from '../../src/editor/caselist/caselist-api.js';
 import { readCaselists, readCites, readRounds, readSchools, readTeams } from '../../src/editor/caselist/caselist-model.js';
@@ -195,6 +196,24 @@ describe('download links', () => {
     expect(downloadPathFromHref('https://api.opencaselist.com/v1/caselists')).toBeNull();
     expect(downloadPathFromHref('https://api.opencaselist.com/v1/download?path=../etc/passwd')).toBeNull();
     expect(downloadPathFromHref('not a url')).toBeNull();
+  });
+
+  it('makes a downloaded name safe and matches its extension to the bytes', () => {
+    const zip = new Uint8Array([0x50, 0x4b, 3, 4]);
+    const other = new Uint8Array([1, 2, 3]);
+    expect(safeDownloadName('../../evil\\x.cmir-journal', zip)).toBe('x.docx');
+    expect(safeDownloadName('Aff R1.docx', zip)).toBe('Aff R1.docx');
+    expect(safeDownloadName('...hidden.flow', other)).toBe('hidden.cmir');
+    expect(safeDownloadName('a\u0000b<c>.docx', zip)).toBe('a b c.docx');
+    expect(safeDownloadName('x'.repeat(300) + '.docx', zip).length).toBeLessThanOrEqual(115);
+    expect(safeDownloadName('', zip)).toBe('caselist-file.docx');
+  });
+
+  it('refuses "." and ".." as a path segment', async () => {
+    const calls: Call[] = [];
+    const client = new CaselistClient({ token: () => 't', fetch: fakeFetch({}, calls) });
+    await expect(Promise.resolve().then(() => client.teams('hspolicy25', '..'))).rejects.toMatchObject({ kind: 'bad-response' });
+    expect(calls).toHaveLength(0);
   });
 
   it('parses Content-Disposition forms', () => {

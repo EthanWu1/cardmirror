@@ -130,7 +130,9 @@ export function readMdLines(text: string): MdLine[] {
   for (const raw of text.split('\n')) {
     const m = /^\s*(#{1,6})\s*(.*)$/.exec(raw);
     const level = m ? m[1]!.length : 0;
+    // Capped first: the emphasis pattern below is not linear on a huge line.
     const body = (m ? m[2]! : raw)
+      .slice(0, 5000)
       .replace(/<[^>]{1,200}>/g, '')
       .replace(/(\*\*|__)(.+?)\1/g, '$2')
       .replace(/(^|\s)[*_](\S.*?\S|\S)[*_](?=\s|$)/g, '$1$2')

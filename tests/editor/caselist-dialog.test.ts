@@ -32,7 +32,7 @@ const routes = (): Record<string, () => Response> => ({
   [`${BASE}/rounds`]: () => json(fixture('rounds')),
   [`${BASE}/cites`]: () => json(fixture('cites')),
   '/download': () =>
-    new Response(new Uint8Array([1, 2, 3]), {
+    new Response(new Uint8Array([0x50, 0x4b, 3]), {
       status: 200,
       headers: { 'Content-Disposition': 'attachment; filename="Aff Blake R4.docx"' },
     }),
@@ -221,7 +221,7 @@ describe('Import from Caselist dialog', () => {
     expect(rows).toEqual(['Blake R4, Aff vs Lakemont SW', 'Glenbrooks R2, Neg vs Lakeside MR', 'Glenbrooks R1, Aff vs Brookfield KL']);
     [...document.querySelectorAll('button')].find((b) => b.textContent === 'Open as new doc')!.click();
     await flush();
-    expect(a.opened).toEqual([{ filename: 'Aff Blake R4.docx', bytes: new Uint8Array([1, 2, 3]), dirty: undefined }]);
+    expect(a.opened).toEqual([{ filename: 'Aff Blake R4.docx', bytes: new Uint8Array([0x50, 0x4b, 3]), dirty: undefined }]);
     expect(calls.some((c) => c.startsWith('/download?path=hspolicy25%2FHarborview%2FAvBe%2Fhspolicy25-Harborview-AvBe-Aff-Blake-Round4.docx'))).toBe(true);
 
     const b = makeDeps();

@@ -1069,9 +1069,12 @@ async function openCaselistDocument(
   opts: { dirty?: boolean } = {},
 ): Promise<void> {
   const format: 'cmir' | 'docx' = /\.cmir$/i.test(filename) ? 'cmir' : 'docx';
+  // Mark dirty only when the open actually mounted a new view: a cancelled
+  // slot picker or a refused open must not flag the doc that was there.
+  const before = getActiveView();
   if (multiDocActive && multiDocOnFileOpen) {
     await routeOpenedFile({ name: filename, bytes, handle: undefined });
-    if (opts.dirty) multiDocGetFocusedHost?.()?.setDirty(true);
+    if (opts.dirty && getActiveView() !== before) multiDocGetFocusedHost?.()?.setDirty(true);
     return;
   }
   const host = getHost();
@@ -1084,13 +1087,15 @@ async function openCaselistDocument(
     }
     return;
   }
-  if (!host.canSpawnWindow && !isPristineStarter) {
+  // Web, one doc per tab: the opened doc replaces this one, so unsaved
+  // edits get the same save prompt New gives.
+  if (!host.canSpawnWindow && !isPristineStarter && singleDocHost.dirty) {
     const choice = await confirmNewDocOverwrite();
     if (choice === 'cancel') return;
     if (choice === 'save' && !(await runSaveAsFlow())) return;
   }
   await routeOpenedFile({ name: filename, bytes, handle: undefined });
-  if (opts.dirty) markCurrentDocDirty();
+  if (opts.dirty && getActiveView() !== before) markCurrentDocDirty();
 }
 
 /** Insert a downloaded document's content into the focused doc, after the
@@ -1114,7 +1119,12 @@ async function insertCaselistDocument(filename: string, bytes: Uint8Array): Prom
   }
   const { state } = target;
   const $from = state.selection.$from;
-  const at = $from.depth >= 1 ? $from.after(1) : state.doc.content.size;
+  const at = $from.depth >= 1 ? $from.after(1) : state.selection.to;
+  const index = state.doc.resolve(at).index(0);
+  if (!state.doc.canReplace(index, index, content.content)) {
+    showToast(`Couldn't insert ${filename} here. Open it as a new document instead.`);
+    return true;
+  }
   target.dispatch(state.tr.insert(at, content.content).scrollIntoView());
   target.focus();
   showToast(`Inserted ${filename}.`);

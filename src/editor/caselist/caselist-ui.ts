@@ -57,7 +57,12 @@ const schoolsCache = new Map<string, CaselistSchool[]>();
 const teamsCache = new Map<string, CaselistTeam[]>();
 const roundsCache = new Map<string, CaselistRound[]>();
 
+/** Bumped on every sign-in / sign-out: an answer fetched under an older
+ *  session is not cached. */
+let sessionEpoch = 0;
+
 onCaselistSessionChange(() => {
+  sessionEpoch++;
   if (isCaselistSignedIn()) return;
   caselistsCache = null;
   schoolsCache.clear();
@@ -69,14 +74,18 @@ const teamKey = (slug: string, school: string): string => `${slug}\u0000${school
 const roundsKey = (slug: string, school: string, team: string): string => `${slug}\u0000${school}\u0000${team}`;
 
 async function loadCaselists(): Promise<CaselistInfo[]> {
-  if (!caselistsCache) caselistsCache = readCaselists(await caselistClient().caselists());
-  return caselistsCache;
+  if (caselistsCache) return caselistsCache;
+  const epoch = sessionEpoch;
+  const lists = readCaselists(await caselistClient().caselists());
+  if (epoch === sessionEpoch) caselistsCache = lists;
+  return lists;
 }
 async function loadSchools(slug: string): Promise<CaselistSchool[]> {
   let s = schoolsCache.get(slug);
   if (!s) {
+    const epoch = sessionEpoch;
     s = readSchools(await caselistClient().schools(slug));
-    schoolsCache.set(slug, s);
+    if (epoch === sessionEpoch) schoolsCache.set(slug, s);
   }
   return s;
 }
@@ -84,8 +93,9 @@ async function loadTeams(slug: string, school: string): Promise<CaselistTeam[]> 
   const key = teamKey(slug, school);
   let t = teamsCache.get(key);
   if (!t) {
+    const epoch = sessionEpoch;
     t = readTeams(await caselistClient().teams(slug, school));
-    teamsCache.set(key, t);
+    if (epoch === sessionEpoch) teamsCache.set(key, t);
   }
   return t;
 }
@@ -93,8 +103,9 @@ async function loadRounds(slug: string, school: string, team: string): Promise<C
   const key = roundsKey(slug, school, team);
   let r = roundsCache.get(key);
   if (!r) {
+    const epoch = sessionEpoch;
     r = readRounds(await caselistClient().rounds(slug, school, team)).sort(newestFirst);
-    roundsCache.set(key, r);
+    if (epoch === sessionEpoch) roundsCache.set(key, r);
   }
   return r;
 }
@@ -277,6 +288,17 @@ export function promptCaselistSignIn(): Promise<boolean> {
   });
 }
 
+/** Run the app-side step after a dialog has closed; a failure there is
+ *  the app's (not openCaselist's), so it gets its own message. */
+async function handOff(run: () => Promise<void>): Promise<void> {
+  try {
+    await run();
+  } catch (err) {
+    console.error('Caselist: opening the document failed:', err);
+    showToast(`Couldn't open the document: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
 // ─── Prep Out / Import dialog ─────────────────────────────────────────
 
 export type CaselistDialogMode = 'prep' | 'import';
@@ -373,7 +395,8 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
   let picked: Picked | null = null;
   let rounds: CaselistRound[] = [];
   let busy = false;
-  let generation = 0; // drops answers to superseded requests
+  let generation = 0; // drops answers to superseded picks and actions
+  let seasonGen = 0; // drops answers to superseded caselist / school loads
   let settled = false;
 
   const currentCaselist = (): CaselistInfo | null => caselists.find((c) => c.slug === caselistSelect.value) ?? null;
@@ -391,7 +414,12 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
   };
 
   const fail = (err: unknown): void => {
-    const e = toCaselistError(err);
+    if (!(err instanceof CaselistError)) {
+      console.error('Caselist:', err);
+      setStatus(status, `Something went wrong: ${err instanceof Error ? err.message : String(err)}`, true);
+      return;
+    }
+    const e = err;
     if (e.kind === 'auth') {
       showSignIn(caselistMessage('auth'));
       return;
@@ -404,6 +432,7 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
     settled = true;
     openDialog = false;
     generation++;
+    seasonGen++;
     popOverlay(token);
     overlay.remove();
     removeKeys();
@@ -439,17 +468,23 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
     insert.hidden = false;
     blurb.hidden = false;
     void loadSeason();
+    // A pick interrupted by the expired sign-in resumes.
+    if (picked) void loadPicked(picked);
+    else {
+      busy = false;
+      refreshButtons();
+    }
     input.focus();
   };
 
   // ── Loading ──
   const loadSeason = async (): Promise<void> => {
-    const gen = ++generation;
+    const gen = ++seasonGen;
     try {
       if (caselists.length === 0) {
         setStatus(status, 'Loading caselists…', false);
         caselists = await loadCaselists();
-        if (gen !== generation) return;
+        if (gen !== seasonGen) return;
         caselistSelect.replaceChildren();
         let lastArchived: boolean | null = null;
         let group: HTMLOptGroupElement | null = null;
@@ -474,11 +509,11 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
       }
       setStatus(status, 'Loading schools…', false);
       schools = await loadSchools(season.slug);
-      if (gen !== generation) return;
+      if (gen !== seasonGen) return;
       setStatus(status, picked ? status.textContent ?? '' : '', false);
       refreshSuggestions();
     } catch (err) {
-      if (gen === generation) fail(err);
+      if (gen === seasonGen) fail(err);
     }
   };
 
@@ -587,13 +622,13 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
     const season = currentCaselist();
     if (match.wantTeamsOf && season) {
       const school = match.wantTeamsOf;
-      const gen = generation;
+      const gen = seasonGen;
       void loadTeams(season.slug, school.name)
         .then(() => {
-          if (gen === generation && !settled) refreshSuggestions();
+          if (gen === seasonGen && !settled) refreshSuggestions();
         })
         .catch((err: unknown) => {
-          if (gen === generation && !settled) fail(err);
+          if (gen === seasonGen && !settled) fail(err);
         });
     }
   };
@@ -665,11 +700,11 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
       });
       const bytes = serializeNative(doc);
       close();
-      await deps.openDocument(prepDocFilename(p.team.displayName), bytes, { dirty: true });
+      await handOff(() => deps.openDocument(prepDocFilename(p.team.displayName), bytes, { dirty: true }));
     } catch (err) {
       if (gen === generation && !settled) fail(err);
     } finally {
-      if (!settled) {
+      if (gen === generation && !settled) {
         busy = false;
         refreshButtons();
       }
@@ -687,12 +722,14 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
       const file = await caselistClient().download(r.opensource);
       if (gen !== generation || settled) return;
       close();
-      if (into === 'new') await deps.openDocument(file.filename, file.bytes);
-      else if (!(await deps.insertDocument(file.filename, file.bytes))) showToast('Open a document to insert into.');
+      await handOff(async () => {
+        if (into === 'new') await deps.openDocument(file.filename, file.bytes);
+        else if (!(await deps.insertDocument(file.filename, file.bytes))) showToast('Open a document to insert into.');
+      });
     } catch (err) {
       if (gen === generation && !settled) fail(err);
     } finally {
-      if (!settled) {
+      if (gen === generation && !settled) {
         busy = false;
         refreshButtons();
       }
@@ -755,9 +792,9 @@ export async function openCaselistLink(href: string, deps: CaselistAppDeps): Pro
   if (!path) return;
   if (!isCaselistSignedIn() && !(await promptCaselistSignIn())) return;
   showToast('Downloading from openCaselist…');
+  let file;
   try {
-    const file = await caselistClient().download(path);
-    await deps.openDocument(file.filename, file.bytes);
+    file = await caselistClient().download(path);
   } catch (err) {
     const e = toCaselistError(err);
     if (e.kind === 'auth' && (await promptCaselistSignIn())) {
@@ -765,7 +802,9 @@ export async function openCaselistLink(href: string, deps: CaselistAppDeps): Pro
       return;
     }
     showToast(e.message);
+    return;
   }
+  await handOff(() => deps.openDocument(file.filename, file.bytes));
 }
 
 export { CaselistError };
