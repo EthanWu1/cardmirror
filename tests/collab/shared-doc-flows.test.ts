@@ -482,6 +482,32 @@ describe('shared .cmir co-editing flows', () => {
       expect(collabUi.activeSession()).toBe(checked);
     }, 30_000);
 
+    it('a claimed room whose state cannot be read is a mismatch: the probe is stopped and the opener hosts', async () => {
+      const content = docOf(para('unreadable claimed room'));
+      const first = await otherMachineOpens(content);
+      if (!('session' in first)) throw new Error('expected to host');
+      cleanups.push(() => first.session.stop());
+      const realJoin = CollabSession.join.bind(CollabSession);
+      let probe: CollabSession | null = null;
+      vi.spyOn(CollabSession, 'join').mockImplementationOnce(async (o) => {
+        const s = await realJoin(o);
+        probe = s;
+        // A malformed / hostile room: reading its imported state throws.
+        s.loroDoc.export = (() => {
+          throw new Error('corrupt room state');
+        }) as typeof s.loroDoc.export;
+        return s;
+      });
+      const stopped = vi.spyOn(CollabSession.prototype, 'stop');
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-throws', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(probe).not.toBeNull();
+      expect(stopped.mock.contexts, 'the probe session was stopped').toContain(probe);
+      expect(me.persisted.length, 'hosted its own room').toBe(1);
+      expect(me.persisted[0]!.roomId).not.toBe(first.sharedDoc.roomId);
+    }, 30_000);
+
     it('the winner retires its claim as soon as its pointer is in the file', async () => {
       const before = mock.claimReleases();
       collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-release');

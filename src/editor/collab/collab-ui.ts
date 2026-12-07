@@ -2271,11 +2271,7 @@ async function joinClaimedRoom(
   } catch {
     return 'mismatch';
   }
-  const ldoc = new LoroDoc();
-  configTextStyle(ldoc);
-  ldoc.import(session.loroDoc.export({ mode: 'snapshot' }));
-  const room = createNodeFromLoroObj(schema, ldoc.getMap('doc') as never, new Map()) as PMNode;
-  if (!room.eq(seeded)) {
+  if (!claimedStateMatches(session, seeded)) {
     await session.stop().catch(() => {});
     return 'mismatch';
   }
@@ -2297,6 +2293,20 @@ async function joinClaimedRoom(
   sessRef.lastStatus = { connected: true, queuedUpdates: 0 };
   if (isChipSession(ownerUid)) updateChip(sessRef.lastStatus);
   return true;
+}
+
+/** Whether the state `session` imported is exactly `seeded`. Any failure to
+ *  read it (a malformed or hostile room) counts as a mismatch. */
+function claimedStateMatches(session: CollabSession, seeded: PMNode): boolean {
+  try {
+    const ldoc = new LoroDoc();
+    configTextStyle(ldoc);
+    ldoc.import(session.loroDoc.export({ mode: 'snapshot' }));
+    const room = createNodeFromLoroObj(schema, ldoc.getMap('doc') as never, new Map()) as PMNode;
+    return room.eq(seeded);
+  } catch {
+    return false;
+  }
 }
 
 /** Wait (bounded) for a just-claimed room to receive its seed: the claimer

@@ -90,7 +90,6 @@ See README.md for one-command deployment with docker compose.
 import asyncio
 import base64
 import gzip
-import hashlib
 import hmac
 import json
 import logging
@@ -100,6 +99,7 @@ import threading
 import time
 import uuid
 import zlib
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import AsyncIterator, Optional
@@ -769,37 +769,54 @@ def _document_info(db: Session, doc: RelayDocument) -> dict:
 # room they created.
 CLAIM_TTL_SECONDS = 120
 _CLAIM_RE = re.compile(r"^[0-9a-f]{64}$")
-# Claim-bearing creates per PRINCIPAL per minute (a claim is one per file
-# open; anything faster is a script squatting claims). The principal is the
-# authenticated bearer plus the machine's routing code when it sends one —
-# never the client address, which behind a reverse proxy is the proxy's for
-# everyone. On a shared-token self-host without routing codes every member
-# shares one bucket, so the default leaves headroom; a client refused here
-# (429) simply creates its room without a claim, so the open never fails.
-CLAIM_RATE_PER_MINUTE = int(os.getenv("CLAIM_RATE_PER_MINUTE", "60"))
-_claim_rate: dict = {}
+# Claim-bearing creates are rate-limited per CLIENT ADDRESS and globally (a
+# claim is one per file open; anything faster is a script squatting claims).
+# The address is the TCP peer, or — only when that peer is listed in
+# TRUSTED_PROXIES (comma-separated IPs of your own reverse proxies) — the
+# first untrusted hop of X-Forwarded-For, read right to left. The bearer
+# token is shared by every user and the routing header is client-set, so
+# neither can key a limit. A client refused here (429) creates its room
+# without a claim, so the open never fails.
+CLAIM_RATE_PER_MINUTE = int(os.getenv("CLAIM_RATE_PER_MINUTE", "20"))
+CLAIM_GLOBAL_RATE_PER_MINUTE = int(os.getenv("CLAIM_GLOBAL_RATE_PER_MINUTE", "600"))
+CLAIM_RATE_MAX_KEYS = 10_000
+TRUSTED_PROXIES = frozenset(
+    p.strip() for p in os.getenv("TRUSTED_PROXIES", "").split(",") if p.strip()
+)
+_claim_rate: "OrderedDict[str, list]" = OrderedDict()
+_claim_global: list = []
 _claim_rate_lock = threading.Lock()
 
 
-def _claim_principal(request: Request) -> str:
-    auth = request.headers.get("authorization", "")
-    routing = request.headers.get("x-cardmirror-routing", "")
-    return hashlib.sha256(f"{auth}|{routing}".encode("utf-8")).hexdigest()
+def _claim_client_key(request: Request) -> str:
+    peer = request.client.host if request.client else "?"
+    if peer in TRUSTED_PROXIES:
+        hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+        for hop in reversed(hops):
+            if hop not in TRUSTED_PROXIES:
+                return hop
+    return peer
 
 
-def _claim_rate_ok(addr: str) -> bool:
+def _claim_rate_ok(key: str) -> bool:
     now = time.monotonic()
     with _claim_rate_lock:
-        stamps = [t for t in _claim_rate.get(addr, []) if now - t < 60.0]
+        global _claim_global
+        _claim_global = [t for t in _claim_global if now - t < 60.0]
+        if len(_claim_global) >= CLAIM_GLOBAL_RATE_PER_MINUTE:
+            return False
+        stamps = [t for t in _claim_rate.pop(key, []) if now - t < 60.0]
         if len(stamps) >= CLAIM_RATE_PER_MINUTE:
-            _claim_rate[addr] = stamps
+            _claim_rate[key] = stamps  # re-inserted as newest
             return False
         stamps.append(now)
-        _claim_rate[addr] = stamps
-        if len(_claim_rate) > 10_000:  # bound memory: drop idle addresses
-            for k in [k for k, v in _claim_rate.items() if not v or now - v[-1] >= 60.0]:
-                _claim_rate.pop(k, None)
+        _claim_rate[key] = stamps
+        _claim_global.append(now)
+        # Hard cap on tracked addresses: evict the least recently seen.
+        while len(_claim_rate) > CLAIM_RATE_MAX_KEYS:
+            _claim_rate.popitem(last=False)
         return True
+
 
 
 def _claim_age_seconds(row: RelayDocumentClaim) -> float:
@@ -863,7 +880,7 @@ def create_document_room(
             if isinstance(c, str) and _CLAIM_RE.match(c) and isinstance(w, str) and 0 < len(w) <= 1024:
                 claim, wrapped = c, w
     if claim is not None:
-        if not _claim_rate_ok(_claim_principal(request)):
+        if not _claim_rate_ok(_claim_client_key(request)):
             raise HTTPException(429, "too many document claims")
         row = _live_claim(db, claim)
         if row is not None:
