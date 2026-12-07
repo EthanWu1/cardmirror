@@ -7,6 +7,7 @@ stand-ins — the code under test is the shipped code, unmodified.
     python -m unittest relay/test_claim_limits.py
 """
 
+import ipaddress
 import os
 import pathlib
 import threading
@@ -25,7 +26,7 @@ def load(env: dict) -> dict:
     old = {k: os.environ.get(k) for k in env}
     os.environ.update(env)
     try:
-        ns: dict = {"os": os, "time": time, "threading": threading, "OrderedDict": OrderedDict, "Request": object}
+        ns: dict = {"ipaddress": ipaddress, "os": os, "time": time, "threading": threading, "OrderedDict": OrderedDict, "Request": object}
         exec(compile(section, "server.py:claim-limits", "exec"), ns)
         return ns
     finally:
@@ -76,6 +77,25 @@ class ClaimRateLimit(unittest.TestCase):
             ns["_claim_rate_ok"](f"k{i}")
         self.assertLessEqual(len(ns["_claim_rate"]), 50)
         self.assertIn("k499", ns["_claim_rate"], "the newest address is kept")
+
+    def test_lookup_of_a_live_claim_is_answered_while_the_global_cap_is_exhausted(self):
+        ns = load({"CLAIM_RATE_PER_MINUTE": "100", "CLAIM_GLOBAL_RATE_PER_MINUTE": "3"})
+        for i in range(3):
+            self.assertEqual(ns["_claim_decision"](False, f"flood-{i}"), "create")
+        self.assertEqual(ns["_claim_decision"](False, "flood-x"), "limited", "new claims are capped")
+        self.assertEqual(ns["_claim_decision"](True, "partner"), "existing", "a partner still finds the room")
+
+    def test_ipv6_clients_share_a_budget_per_64(self):
+        ns = load({"TRUSTED_PROXIES": "", "CLAIM_RATE_PER_MINUTE": "2", "CLAIM_GLOBAL_RATE_PER_MINUTE": "1000"})
+        key = ns["_claim_client_key"]
+        a = key(request("2001:db8:1:2::1"))
+        b = key(request("2001:db8:1:2:ffff::9"))
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, key(request("2001:db8:1:3::1")))
+        self.assertEqual(key(request("203.0.113.5")), "203.0.113.5")
+        self.assertTrue(ns["_claim_rate_ok"](a))
+        self.assertTrue(ns["_claim_rate_ok"](b))
+        self.assertFalse(ns["_claim_rate_ok"](key(request("2001:db8:1:2::77"))))
 
 
 if __name__ == "__main__":

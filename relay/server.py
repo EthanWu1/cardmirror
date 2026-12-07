@@ -91,6 +91,7 @@ import asyncio
 import base64
 import gzip
 import hmac
+import ipaddress
 import json
 import logging
 import os
@@ -788,14 +789,39 @@ _claim_global: list = []
 _claim_rate_lock = threading.Lock()
 
 
+def _claim_addr_group(addr: str) -> str:
+    """IPv6 clients are grouped by /64 (one subscriber's prefix: rotating
+    through its addresses must not multiply the budget); IPv4 stays exact."""
+    try:
+        ip = ipaddress.ip_address(addr)
+    except ValueError:
+        return addr
+    if ip.version == 6:
+        if ip.ipv4_mapped is not None:
+            return str(ip.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+    return str(ip)
+
+
 def _claim_client_key(request: Request) -> str:
     peer = request.client.host if request.client else "?"
     if peer in TRUSTED_PROXIES:
         hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
         for hop in reversed(hops):
             if hop not in TRUSTED_PROXIES:
-                return hop
-    return peer
+                return _claim_addr_group(hop)
+    return _claim_addr_group(peer)
+
+
+def _claim_decision(existing: bool, key: str) -> str:
+    """What a claim-bearing create gets. Looking up a LIVE claim is always
+    answered — a flood of new claims must never stop a partner finding the
+    winner's room — and only creating a NEW claim spends the per-client and
+    global budgets: 'existing' | 'create' | 'limited' (429; the client then
+    creates its room without a claim)."""
+    if existing:
+        return "existing"
+    return "create" if _claim_rate_ok(key) else "limited"
 
 
 def _claim_rate_ok(key: str) -> bool:
@@ -880,11 +906,12 @@ def create_document_room(
             if isinstance(c, str) and _CLAIM_RE.match(c) and isinstance(w, str) and 0 < len(w) <= 1024:
                 claim, wrapped = c, w
     if claim is not None:
-        if not _claim_rate_ok(_claim_client_key(request)):
-            raise HTTPException(429, "too many document claims")
         row = _live_claim(db, claim)
-        if row is not None:
+        decision = _claim_decision(row is not None, _claim_client_key(request))
+        if decision == "existing":
             return _claimed_response(db, row)
+        if decision == "limited":
+            raise HTTPException(429, "too many document claims")
         stale = db.get(RelayDocumentClaim, claim)
         if stale is not None:
             db.delete(stale)
