@@ -199,6 +199,8 @@ export function startRoomsMock(): Promise<RoomsMock> {
       return;
     }
     if (paused || Date.now() < pausedUntil) return json(res, 503, { error: 'paused' });
+    // Unauthenticated, like the real relay's health check.
+    if (req.method === 'GET' && path === '/relay/health') return json(res, 200, { ok: true });
     if (rejectAuth) return json(res, 401, { detail: 'invalid token' });
     if (portalMode) {
       res.writeHead(401, { 'Content-Type': 'text/html' });

@@ -1616,6 +1616,8 @@ class SettingsModal {
     }
 
     row.appendChild(label);
+    // The relay token is the last relay field: test the pair right under it.
+    if (meta.key === 'pairingRelayToken') row.appendChild(buildRelayTestEditor());
     return row;
   }
 }
@@ -3931,6 +3933,42 @@ function buildPairingGroupsEditor(): HTMLElement {
   render();
   const unsub = settings.subscribe(() => render());
   registerRowCleanup(wrap, () => unsub());
+  return wrap;
+}
+
+/** "Test connection" for the relay settings above it: reaches the relay the
+ *  app would use (custom or built-in) and checks the token, then says in
+ *  one line what worked or what to fix. */
+function buildRelayTestEditor(): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'pmd-relay-test';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pmd-settings-btn';
+  btn.textContent = 'Test connection';
+  const status = document.createElement('span');
+  status.className = 'pmd-relay-test-status';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  btn.addEventListener('click', () => {
+    btn.disabled = true;
+    status.textContent = 'Testing…';
+    status.dataset['state'] = 'busy';
+    void import('./collab/relay-test.js')
+      .then((m) => m.testRelayConnection())
+      .then((r) => {
+        status.textContent = r.message;
+        status.dataset['state'] = r.ok ? 'ok' : 'error';
+      })
+      .catch(() => {
+        status.textContent = 'The test could not run. Try again.';
+        status.dataset['state'] = 'error';
+      })
+      .finally(() => {
+        btn.disabled = false;
+      });
+  });
+  wrap.append(btn, status);
   return wrap;
 }
 

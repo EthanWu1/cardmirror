@@ -123,6 +123,12 @@ function resolveCredential(): { token: string; routingCode: string } {
   return { token, routingCode };
 }
 
+/** The credential the rooms client would send right now — for the
+ *  Settings "Test connection" probe only. */
+export function relayCredentialForTest(): { token: string; routingCode: string } {
+  return resolveCredential();
+}
+
 export function relayClient(): RoomsClient | null {
   const url = relayBaseUrl();
   if (!url || !resolveCredential().token) return null;

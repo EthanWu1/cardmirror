@@ -10452,6 +10452,26 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   color: var(--pmd-c-danger);
 }
 
+/* Settings → Collaboration "Test connection" row. */
+.pmd-relay-test {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+.pmd-relay-test-status {
+  font-size: 0.85rem;
+  color: var(--pmd-c-text-muted);
+  min-width: 0;
+}
+.pmd-relay-test-status[data-state='ok'] {
+  color: var(--pmd-c-success);
+}
+.pmd-relay-test-status[data-state='error'] {
+  color: var(--pmd-c-danger-bg);
+}
+
 .pmd-settings-btn {
   flex: 0 0 auto;
   padding: 0.35rem 0.8rem;
