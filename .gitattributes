@@ -1,0 +1,13 @@
+# Source files stay LF in every checkout: several tests read source text
+# and match multi-line snippets, which a Windows CRLF checkout breaks.
+*.ts text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
