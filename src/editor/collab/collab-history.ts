@@ -82,14 +82,7 @@ export function attachSessionHistory(
   hostForTests?: HistoryHostLike,
   opts: { onFailure?: (consecutive: number) => void } = {},
 ): HistoryHandle {
-  const candidate: HistoryHostLike | null = hostForTests ?? getElectronHost();
-  // A host without the history bridge (an older preload, a partial shim) is
-  // no host: every write would throw, and after three the user got a
-  // "history isn't being saved" notice for a feature the build lacks.
-  const host =
-    candidate && typeof candidate.writeHistory === 'function' && typeof candidate.readHistory === 'function'
-      ? candidate
-      : null;
+  const host: HistoryHostLike | null = hostForTests ?? getElectronHost();
   let disposed = false;
   // Set synchronously by dispose(): an in-flight write's finally must not
   // re-arm the schedule while the dispose-time write is still draining.
