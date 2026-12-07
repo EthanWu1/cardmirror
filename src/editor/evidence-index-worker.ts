@@ -1,8 +1,5 @@
-import type { Node as PMNode } from 'prosemirror-model';
-import { fromDocx } from '../import/index.js';
-import { parseNative } from '../native/index.js';
+import { extractEvidenceFromBytes } from './evidence-parse.js';
 import {
-  extractEvidenceRows,
   evidenceSearchText,
   type EvidenceSearchRow,
   type FileEntry,
@@ -34,19 +31,17 @@ interface EvidenceIndexFailure {
 
 type EvidenceIndexResponse = EvidenceIndexSuccess | EvidenceIndexFailure;
 
-async function parseEvidenceFile(bytes: Uint8Array, format: OpenableFileFormat): Promise<PMNode> {
-  if (format === 'docx') return fromDocx(bytes);
-  if (format === 'cmflow') throw new Error('Flow files do not have searchable document objects.');
-  return parseNative(bytes).doc;
-}
-
 self.addEventListener('message', (event: MessageEvent<EvidenceIndexRequest>) => {
   const request = event.data;
   if (!request || request.type !== 'index-evidence-file') return;
   void (async () => {
     try {
-      const doc = await parseEvidenceFile(request.bytes, request.format);
-      const rows = extractEvidenceRows(doc, request.entry, request.limits ?? {});
+      const rows = await extractEvidenceFromBytes(
+        request.bytes,
+        request.format,
+        request.entry,
+        request.limits ?? {},
+      );
       for (const row of rows) row.searchText ??= evidenceSearchText(row);
       const response: EvidenceIndexResponse = {
         type: 'evidence-file-indexed',

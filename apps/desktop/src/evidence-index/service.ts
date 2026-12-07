@@ -1,0 +1,139 @@
+/**
+ * Evidence index service — utilityProcess entry (bundled to
+ * dist/evidence-index-service.cjs). A thin port shim over core.ts, same
+ * shape as file-index-service.ts: main forks this once and forwards one
+ * MessagePort per renderer window; each window then talks to the service
+ * directly. Protocol: src/editor/evidence-index-protocol.ts.
+ *
+ * Env (utilityProcess has no `app`):
+ *   CM_EVIDENCE_DATA_DIR  userData
+ *   CM_EVIDENCE_WORKER    path to dist/evidence-parse-worker.cjs (asar-
+ *                         unpacked in packaged builds). Absent or failing
+ *                         -> files are parsed on this process's own thread
+ *                         (slower answers while indexing, never wrong).
+ */
+
+import * as os from 'node:os';
+import * as fs from 'node:fs';
+import { createEvidenceIndexCore, type ParseJob } from './core.js';
+import { createParsePool, type ParsePool } from './parse-pool.js';
+import { extractEvidenceFromBytes } from '../../../../src/editor/evidence-parse.js';
+import type { EvidenceSearchRow } from '../../../../src/editor/file-search.js';
+
+interface PortLike {
+  on(event: 'message', handler: (e: { data: unknown; ports: PortLike[] }) => void): void;
+  on(event: 'close', handler: () => void): void;
+  start?(): void;
+  postMessage(message: unknown): void;
+}
+
+const dataDir = process.env['CM_EVIDENCE_DATA_DIR'];
+if (!dataDir) {
+  console.error('[evidence-index] CM_EVIDENCE_DATA_DIR missing — exiting');
+  process.exit(1);
+}
+
+const workerPath = process.env['CM_EVIDENCE_WORKER'];
+const poolSize = Math.max(1, Math.min(os.cpus().length - 1, 2));
+let pool: ParsePool | null =
+  workerPath && fs.existsSync(workerPath) ? createParsePool(workerPath, poolSize) : null;
+let poolFailures = 0;
+
+async function parseInProcess(job: ParseJob): Promise<EvidenceSearchRow[]> {
+  return extractEvidenceFromBytes(job.bytes, job.format, job.entry, job.limits);
+}
+
+async function parse(job: ParseJob): Promise<EvidenceSearchRow[]> {
+  if (!pool) return parseInProcess(job);
+  try {
+    return await pool.parse(job);
+  } catch (err) {
+    // Workers that cannot even start (a packaging problem) would otherwise
+    // fail every file: after a few spawn-level failures, parse here.
+    if (err instanceof Error && /exited|spawn|Cannot find module|ENOENT/i.test(err.message)) {
+      if (++poolFailures >= 3) {
+        void pool.close();
+        pool = null;
+      }
+      return parseInProcess(job);
+    }
+    throw err;
+  }
+}
+
+const ports = new Set<PortLike>();
+const broadcast = (msg: unknown): void => {
+  for (const port of ports) {
+    try {
+      port.postMessage(msg);
+    } catch {
+      /* port gone — pruned on 'close' */
+    }
+  }
+};
+
+const core = createEvidenceIndexCore({
+  dataDir,
+  parse,
+  concurrency: poolSize,
+  onChanged: () => broadcast({ push: 'changed' }),
+  onStatus: (status) => broadcast({ push: 'status', status }),
+});
+
+interface Request {
+  id: number;
+  op: string;
+  args: unknown;
+}
+
+let sessionCounter = 0;
+
+function wirePort(port: PortLike): void {
+  const session = `s${++sessionCounter}`;
+  ports.add(port);
+  const handle = async (req: Request): Promise<unknown> => {
+    const a = (req.args ?? {}) as Record<string, unknown>;
+    switch (req.op) {
+      case 'sync':
+        return core.sync((a['files'] as never) ?? []);
+      case 'saved':
+        return core.notifySaved((a['paths'] as string[]) ?? []);
+      case 'query':
+        return core.query(session, a as never);
+      case 'page':
+        return core.page(session, a as never);
+      case 'cancel':
+        core.cancel(session, Number(a['qid']) || 0);
+        return null;
+      case 'status':
+        await core.ready;
+        return core.status();
+      case 'importBatch':
+        return core.importEntries((a['entries'] as never) ?? []);
+      case 'importDone':
+        return core.importDone();
+      default:
+        throw new Error(`unknown op ${req.op}`);
+    }
+  };
+  port.on('message', (e) => {
+    const req = e.data as Request | null;
+    if (!req || typeof req.id !== 'number' || typeof req.op !== 'string') return;
+    void handle(req)
+      .then((result) => port.postMessage({ id: req.id, ok: true, result }))
+      .catch((err) =>
+        port.postMessage({ id: req.id, ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+  });
+  port.on('close', () => {
+    ports.delete(port);
+    core.closeSession(session);
+  });
+  port.start?.();
+}
+
+const parentPort = (process as unknown as { parentPort: PortLike }).parentPort;
+parentPort.on('message', (e) => {
+  const msg = e.data as { type?: string } | null;
+  if (msg?.type === 'port' && e.ports[0]) wirePort(e.ports[0]);
+});
