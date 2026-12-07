@@ -90,6 +90,7 @@ See README.md for one-command deployment with docker compose.
 import asyncio
 import base64
 import gzip
+import hashlib
 import hmac
 import json
 import logging
@@ -768,11 +769,22 @@ def _document_info(db: Session, doc: RelayDocument) -> dict:
 # room they created.
 CLAIM_TTL_SECONDS = 120
 _CLAIM_RE = re.compile(r"^[0-9a-f]{64}$")
-# Claim-bearing creates per client address per minute (a claim is one per
-# file open; anything faster is a script squatting claims).
-CLAIM_RATE_PER_MINUTE = int(os.getenv("CLAIM_RATE_PER_MINUTE", "20"))
+# Claim-bearing creates per PRINCIPAL per minute (a claim is one per file
+# open; anything faster is a script squatting claims). The principal is the
+# authenticated bearer plus the machine's routing code when it sends one —
+# never the client address, which behind a reverse proxy is the proxy's for
+# everyone. On a shared-token self-host without routing codes every member
+# shares one bucket, so the default leaves headroom; a client refused here
+# (429) simply creates its room without a claim, so the open never fails.
+CLAIM_RATE_PER_MINUTE = int(os.getenv("CLAIM_RATE_PER_MINUTE", "60"))
 _claim_rate: dict = {}
 _claim_rate_lock = threading.Lock()
+
+
+def _claim_principal(request: Request) -> str:
+    auth = request.headers.get("authorization", "")
+    routing = request.headers.get("x-cardmirror-routing", "")
+    return hashlib.sha256(f"{auth}|{routing}".encode("utf-8")).hexdigest()
 
 
 def _claim_rate_ok(addr: str) -> bool:
@@ -851,8 +863,7 @@ def create_document_room(
             if isinstance(c, str) and _CLAIM_RE.match(c) and isinstance(w, str) and 0 < len(w) <= 1024:
                 claim, wrapped = c, w
     if claim is not None:
-        addr = request.client.host if request.client else "?"
-        if not _claim_rate_ok(addr):
+        if not _claim_rate_ok(_claim_principal(request)):
             raise HTTPException(429, "too many document claims")
         row = _live_claim(db, claim)
         if row is not None:

@@ -100,6 +100,8 @@ export interface RoomsMock {
   /** Off = an older relay that ignores first-opener claims (every POST
    *  /docs creates a new room). Default on. */
   setClaimsHonored(on: boolean): void;
+  /** Refuse every claim-bearing create with 429 (the relay's rate limit). */
+  setClaimRateLimited(on: boolean): void;
   /** Claim lifetime (default 120s, as on the relay). */
   setClaimTtl(ms: number): void;
   /** Claims released by their winners (DELETE /doc-claims). */
@@ -128,6 +130,7 @@ export function startRoomsMock(): Promise<RoomsMock> {
   const claims = new Map<string, { docId: string; wrappedKey: string; at: number }>();
   let claimsHonored = true;
   let claimTtlMs = 120_000;
+  let claimRateLimited = false;
   let claimReleases = 0;
   let portalMode = false;
   let stuckPaging = false;
@@ -236,6 +239,7 @@ export function startRoomsMock(): Promise<RoomsMock> {
             return json(res, 400, { detail: 'invalid JSON body' });
           }
         }
+        if (claim && claimRateLimited) return json(res, 429, { detail: 'too many document claims' });
         if (claim && claimsHonored) {
           const prev = claims.get(claim);
           const room = prev ? rooms.get(prev.docId) : undefined;
@@ -533,6 +537,9 @@ export function startRoomsMock(): Promise<RoomsMock> {
         addGhostStreams: (roomId, n, ttlMs) => {
           const until = Date.now() + ttlMs;
           ghosts.set(roomId, [...(ghosts.get(roomId) ?? []), ...Array.from({ length: n }, () => until)]);
+        },
+        setClaimRateLimited: (on) => {
+          claimRateLimited = on;
         },
         setClaimTtl: (ms) => {
           claimTtlMs = ms;

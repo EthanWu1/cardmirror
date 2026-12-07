@@ -454,6 +454,34 @@ describe('shared .cmir co-editing flows', () => {
       expect(docText(me.view.state.doc)).not.toContain('something else');
     }, 30_000);
 
+    it('a relay refusing the claim (rate limit) never fails the open: it hosts without one', async () => {
+      mock.setClaimRateLimited(true);
+      try {
+        collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-429');
+        const me = openDoc('shared-claim-429', docOf(para('rate limited opener')));
+        expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+        expect(me.persisted.length, 'hosted and wrote its pointer').toBe(1);
+      } finally {
+        mock.setClaimRateLimited(false);
+      }
+    }, 30_000);
+
+    it('the content check runs on the very session that gets bound — no second fetch between check and use', async () => {
+      const content = docOf(para('checked then used'));
+      const first = await otherMachineOpens(content);
+      if (!('session' in first)) throw new Error('expected to host');
+      first.session.start();
+      cleanups.push(() => first.session.stop());
+      const join = vi.spyOn(CollabSession, 'join');
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-once', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(join, 'one join: the checked session is the bound one').toHaveBeenCalledTimes(1);
+      const checked = await join.mock.results[0]!.value;
+      expect(collabCopresenceFor('shared-claim-once')).not.toBeNull();
+      expect(collabUi.activeSession()).toBe(checked);
+    }, 30_000);
+
     it('the winner retires its claim as soon as its pointer is in the file', async () => {
       const before = mock.claimReleases();
       collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-release');

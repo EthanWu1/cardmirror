@@ -558,7 +558,15 @@ export class CollabSession {
       const claim = opts.claim
         ? { claim: opts.claim.claimId, wrappedKey: await wrapClaimedKey(opts.claim, keyBytes, floor) }
         : undefined;
-      let doc = await opts.client.createPersistentDoc(claim);
+      let doc: Awaited<ReturnType<RoomsClient['createPersistentDoc']>>;
+      try {
+        doc = await opts.client.createPersistentDoc(claim);
+      } catch (err) {
+        // The claim is an optimization, never a gate: a relay refusing it
+        // (rate limit, a body it can't read) must not fail the open.
+        if (!claim || !(err instanceof RoomsError) || (err.status !== 429 && err.status !== 400)) throw err;
+        doc = await opts.client.createPersistentDoc();
+      }
       if (
         doc.claimedWrappedKey !== undefined &&
         (doc.claimAgeMs === undefined || doc.claimAgeMs < 0 || doc.claimAgeMs > CLAIM_JOIN_WINDOW_MS)

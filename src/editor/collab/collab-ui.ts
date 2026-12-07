@@ -2220,45 +2220,83 @@ export async function autoStartSharedDocFlow(deps: CollabUiDeps): Promise<boolea
   // only — the claimer writes it into the file, and two machines writing
   // the same synced file is the very race this avoids. Anything typed here
   // since the file opened is replayed on top of the room's copy.
+  //
+  // Follow the claim only into a room holding EXACTLY this machine's copy of
+  // the file, checked on the very state the session binds (no re-fetch
+  // between check and use). Anyone who once had the file can derive its
+  // claim; a room seeded with anything else, or already edited past the
+  // shared starting point, is never joined automatically — host normally.
+  // Residual risk, accepted: someone holding an EXACT copy of the file who
+  // races its opener inside the claim window can host the room both end up
+  // in, and so read edits made there. They already hold the content; the
+  // window stays short (2 min TTL on the relay and here) and the winner
+  // deletes the claim the moment its pointer is in the file.
   const ownerUid = deps.getOwnerUid?.() ?? '';
   const client = relayClient();
-  // Follow the claim only into a room holding EXACTLY this machine's copy of
-  // the file. Anyone who once had the file can derive its claim; a room
-  // they seeded with anything else (or one already edited past the shared
-  // starting point) is never joined automatically — host normally instead.
-  if (
-    !ownerUid ||
-    !client ||
-    !(await roomSeeded(client, r.joinInstead.roomId)) ||
-    !(await claimedRoomMatches(client, r.joinInstead, r.seeded))
-  ) {
+  const joined =
+    ownerUid && client && (await roomSeeded(client, r.joinInstead.roomId))
+      ? await joinClaimedRoom(deps, ownerUid, client, r.joinInstead, r.seeded)
+      : 'mismatch';
+  if (joined === 'mismatch') {
     console.info('[collab] not joining the claimed room (unseeded or different content) — hosting here instead');
     return (await autoStartSharedDocInner(deps, { noClaim: true })) === true;
   }
-  deps.setSharedDocForUid?.(ownerUid, r.joinInstead);
-  if (!sharedDocBaselines.has(ownerUid)) sharedDocBaselines.set(ownerUid, r.seeded);
-  return connectSharedDocFlow(deps, r.joinInstead, { openedDoc: r.seeded });
+  return joined;
 }
 
-/** Whether a claimed room's document is exactly `seeded` (this machine's copy
- *  of the file as opened): read it with a throwaway, never-started session —
- *  nothing is posted, no presence is announced. */
-async function claimedRoomMatches(client: RoomsClient, pointer: SharedDocMetadata, seeded: PMNode): Promise<boolean> {
+/** Join a claimed room and bind it into `ownerUid`'s doc — but only when the
+ *  document the session imported is exactly `seeded` (this machine's copy of
+ *  the file as opened). The session is checked before it is started: until
+ *  then nothing is posted and no presence is announced, so a mismatch leaves
+ *  no trace in the room. */
+async function joinClaimedRoom(
+  deps: CollabUiDeps,
+  ownerUid: string,
+  client: RoomsClient,
+  pointer: SharedDocMetadata,
+  seeded: PMNode,
+): Promise<boolean | 'mismatch'> {
   const decoded = decodeShareCode(pointer.shareCode);
-  if (!decoded || decoded.roomId !== pointer.roomId) return false;
-  let probe: CollabSession | null = null;
+  if (!decoded || decoded.roomId !== pointer.roomId) return 'mismatch';
+  let session: CollabSession;
+  let sessRef: ActiveSession | null = null;
   try {
-    probe = await CollabSession.join({ ...decoded, client, durableRoom: true });
-    const ldoc = new LoroDoc();
-    configTextStyle(ldoc);
-    ldoc.import(probe.loroDoc.export({ mode: 'snapshot' }));
-    const room = createNodeFromLoroObj(schema, ldoc.getMap('doc') as never, new Map()) as PMNode;
-    return room.eq(seeded);
+    session = await CollabSession.join({
+      ...decoded,
+      client,
+      durableRoom: true,
+      ...sessionTuning,
+      callbacks: sessionCallbacks(deps, () => sessRef),
+    });
   } catch {
-    return false;
-  } finally {
-    await probe?.stop().catch(() => {});
+    return 'mismatch';
   }
+  const ldoc = new LoroDoc();
+  configTextStyle(ldoc);
+  ldoc.import(session.loroDoc.export({ mode: 'snapshot' }));
+  const room = createNodeFromLoroObj(schema, ldoc.getMap('doc') as never, new Map()) as PMNode;
+  if (!room.eq(seeded)) {
+    await session.stop().catch(() => {});
+    return 'mismatch';
+  }
+  const view = ownerViewFor(deps, ownerUid);
+  if (!view || sessionFor(ownerUid)) {
+    await session.stop().catch(() => {});
+    return sessionFor(ownerUid)?.session.roomId === pointer.roomId;
+  }
+  // The room is the file as opened; what was typed here since goes on top.
+  const local = view.state.doc;
+  sharedDocBaselines.set(ownerUid, seeded);
+  sessRef = installSeams(session, deps, pointer.shareCode, ownerUid);
+  deps.setSharedDocForUid?.(ownerUid, pointer);
+  refreshOwnerPlugins(deps, ownerUid);
+  replayAfterBind(deps, ownerUid, local);
+  sharedDocBaselines.delete(ownerUid);
+  sessRef.commentsSync.pull();
+  session.start();
+  sessRef.lastStatus = { connected: true, queuedUpdates: 0 };
+  if (isChipSession(ownerUid)) updateChip(sessRef.lastStatus);
+  return true;
 }
 
 /** Wait (bounded) for a just-claimed room to receive its seed: the claimer
