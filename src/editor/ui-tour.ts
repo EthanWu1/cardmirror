@@ -112,16 +112,16 @@ function buildSteps(opts: { includeCreateDoc: boolean }): TourStep[] {
       id: 'styles',
       title: 'Structural styles',
       body:
-        'Turn a paragraph into a Pocket, Hat, Block, Tag, Analytic, or Undertag with one ' +
-        'click — or one keystroke (F4–F7 and friends; you can always look them up in the keyboard reference later).',
+        'Turn a paragraph into a Pocket, Hat, Block, or Tag with one click, or with the key ' +
+        'shown under each name. Analytic and Undertag are under the arrow beside them.',
       target: el('formatting-panel'),
     },
     {
       id: 'char-styles',
       title: 'Character styles',
       body:
-        'F9 underlines, F10 emphasizes, F11 highlights, F8 marks a cite. The color ' +
-        'panel beside them handles highlight colors, background shading, and font color.',
+        'F8 marks a cite, F9 underlines, F10 emphasizes, F11 highlights, F12 clears. The ' +
+        'arrow beside Highlight picks its color; background and font color are in Format.',
       target: el('cite-panel'),
       union: el('color-panel'),
     },
@@ -144,8 +144,8 @@ function buildSteps(opts: { includeCreateDoc: boolean }): TourStep[] {
       id: 'files',
       title: 'Open, new, save',
       body:
-        'CardMirror reads and writes the same .docx files as Verbatim. Open a real file, ' +
-        'start a new one, save — and the fourth button toggles autosave.',
+        'CardMirror reads and writes the same .docx files as Verbatim. The File menu opens ' +
+        'and starts documents; Save saves, and Auto turns autosave on or off.',
       target: el('file-stack'),
     },
     {
@@ -189,9 +189,9 @@ function buildSteps(opts: { includeCreateDoc: boolean }): TourStep[] {
       id: 'learn',
       title: 'Study your evidence',
       body:
-        'Turn evidence into spaced-repetition flashcards: create one from a selection, ' +
-        'manage the deck, and watch for the red dot when reviews are due.',
-      target: () => document.getElementById('manage-flashcards-btn')?.parentElement ?? null,
+        'Turn evidence into spaced-repetition flashcards from the Tools menu: create one ' +
+        'from a selection, manage the deck, and watch Tools for a red dot when reviews are due.',
+      target: el('tools-menu-btn'),
     },
     {
       id: COMMAND_BAR_STEP_ID,
