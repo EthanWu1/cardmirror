@@ -297,6 +297,10 @@ interface ElectronAPI {
    *  arrives via the `cardmirror:file-index-port` window message (see
    *  file-search-client.ts). Optional: older shells lack the service. */
   requestFileIndexPort?: () => void;
+  /** Same hand-off for the evidence index service (Search Evidence); the
+   *  port arrives as the `cardmirror:evidence-index-port` window message.
+   *  Optional: older shells lack the service. */
+  requestEvidenceIndexPort?: () => void;
   requestDocHostPort?: () => void;
   writeFileAtPath(
     filePath: string,
@@ -997,6 +1001,15 @@ export class ElectronHost implements Host {
    *  reads as unavailable, like an empty roots list). */
   requestFileIndexPort(): boolean {
     const fn = api().requestFileIndexPort;
+    if (typeof fn !== 'function') return false;
+    fn();
+    return true;
+  }
+
+  /** Kick the evidence-index-port hand-off. False when the shell has no
+   *  evidence index service (Search Evidence then indexes in the window). */
+  requestEvidenceIndexPort(): boolean {
+    const fn = api().requestEvidenceIndexPort;
     if (typeof fn !== 'function') return false;
     fn();
     return true;

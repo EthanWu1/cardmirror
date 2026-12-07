@@ -1,0 +1,261 @@
+// @vitest-environment jsdom
+/**
+ * Search Evidence with the desktop evidence index service (B1): the
+ * palette queries the service on every keystroke, coalesced per frame,
+ * drops stale replies, pages "show more" from the service, never indexes
+ * in the window (no rows held), and falls back to the in-window indexer
+ * when the service fails.
+ */
+
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { EvidenceIndexOptions, EvidenceIndexResult } from '../../src/editor/evidence-index.js';
+import type { EvidenceIndexClient } from '../../src/editor/evidence-search-client.js';
+import type {
+  EvidenceHit,
+  EvidenceIndexStatus,
+  EvidencePageParams,
+  EvidenceQueryParams,
+  EvidenceQueryResult,
+} from '../../src/editor/evidence-index-protocol.js';
+
+const hostState = vi.hoisted(() => ({
+  files: [] as Array<{ path: string; relPath: string; mtimeMs: number; size: number }>,
+}));
+const indexer = vi.hoisted(() => ({
+  runs: [] as Array<{ opts: EvidenceIndexOptions; resolve: (r: EvidenceIndexResult) => void }>,
+}));
+const svc = vi.hoisted(() => ({
+  client: null as EvidenceIndexClient | null,
+}));
+
+vi.mock('../../src/editor/host/index.js', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('../../src/editor/host/index.js')>();
+  return {
+    ...mod,
+    getElectronHost: () => ({ readFileAtPath: async () => null, listFilesRecursive: async () => [] }),
+  };
+});
+vi.mock('../../src/editor/file-search-client.js', async () => {
+  const { makeFakeFileIndexClient } = await import('./_fake-file-index.js');
+  return {
+    getFileIndexClient: async () => makeFakeFileIndexClient(hostState),
+    setFileIndexClientForTests: () => {},
+  };
+});
+vi.mock('../../src/editor/evidence-search-client.js', () => ({
+  getEvidenceIndexClient: async () => svc.client,
+  noteEvidenceFileSaved: () => {},
+}));
+vi.mock('../../src/editor/evidence-index.js', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('../../src/editor/evidence-index.js')>();
+  return {
+    ...mod,
+    indexEvidenceFiles: (opts: EvidenceIndexOptions) =>
+      new Promise<EvidenceIndexResult>((resolve) => indexer.runs.push({ opts, resolve })),
+  };
+});
+
+import { quickCardSearchUI } from '../../src/editor/quick-card-search-ui.js';
+import { settings } from '../../src/editor/settings.js';
+
+const STATUS: EvidenceIndexStatus = {
+  files: 3,
+  rows: 500,
+  pending: 0,
+  corpusFiles: 3,
+  synced: true,
+  importedIdb: true,
+  segments: 1,
+};
+
+function hit(text: string, i = 0): EvidenceHit {
+  return {
+    kind: 'tag',
+    filePath: '/root/Aff.cmir',
+    fileName: 'Aff',
+    relPath: 'Aff.cmir',
+    mtimeMs: 3,
+    label: text,
+    text,
+    snippet: text,
+    anchor: { quote: text, prefix: '', suffix: '', approxPos: i + 1 },
+    from: i + 1,
+    to: i + 1 + text.length,
+    tier: 1,
+  };
+}
+
+interface Deferred<T> {
+  resolve: (v: T) => void;
+  reject: (e: Error) => void;
+}
+
+function makeClient() {
+  const queries: Array<{ params: EvidenceQueryParams } & Deferred<EvidenceQueryResult>> = [];
+  const pages: Array<{ params: EvidencePageParams } & Deferred<EvidenceQueryResult>> = [];
+  const changed = new Set<() => void>();
+  const cancelled: number[] = [];
+  const synced: number[] = [];
+  const client: EvidenceIndexClient = {
+    sync: async (files) => {
+      synced.push(files.length);
+      return { queued: 0, removed: 0 };
+    },
+    saved: async () => {},
+    query: (params) => new Promise((resolve, reject) => queries.push({ params, resolve, reject })),
+    page: (params) => new Promise((resolve, reject) => pages.push({ params, resolve, reject })),
+    cancel: (qid) => void cancelled.push(qid),
+    status: async () => STATUS,
+    importBatch: async () => ({ accepted: 0 }),
+    importDone: async () => {},
+    onChanged: (h) => {
+      changed.add(h);
+      return () => changed.delete(h);
+    },
+    onStatus: () => () => {},
+  };
+  const reply = (q: { params: EvidenceQueryParams } & Deferred<EvidenceQueryResult>, hits: EvidenceHit[], total = hits.length): void =>
+    q.resolve({ qid: q.params.qid, cancelled: false, total, offset: 0, hits, status: STATUS, tookMs: 1 });
+  return { client, queries, pages, changed, cancelled, synced, reply };
+}
+
+function open(): void {
+  quickCardSearchUI.open({ view: null, paneEl: null, runCommand: () => {}, openFilePath: () => {}, mode: 'evidence' });
+}
+function type(q: string): void {
+  const input = document.querySelector<HTMLInputElement>('.pmd-qcs-input')!;
+  input.value = q;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+const settle = (ms = 40): Promise<void> => new Promise((r) => setTimeout(r, ms));
+const rowNames = (): string[] =>
+  [...document.querySelectorAll('.pmd-qcs-row-name')].map((el) => el.textContent ?? '');
+
+let fake: ReturnType<typeof makeClient>;
+
+beforeEach(() => {
+  hostState.files = [{ path: '/root/Aff.cmir', relPath: 'Aff.cmir', mtimeMs: 3, size: 1 }];
+  indexer.runs = [];
+  fake = makeClient();
+  svc.client = fake.client;
+  settings.set('fileSearchRoots', ['/root']);
+  settings.set('fileSearchExclusions', []);
+});
+
+afterEach(() => {
+  if (quickCardSearchUI.isOpen()) quickCardSearchUI.close();
+  document.body.innerHTML = '';
+});
+
+describe('Search Evidence through the index service', () => {
+  it('sends one query per frame with the latest text, and never indexes in the window', async () => {
+    open();
+    await settle();
+    type('wa');
+    type('war');
+    type('warm');
+    await settle();
+    expect(fake.queries.map((q) => q.params.query)).toEqual(['warm']);
+    fake.reply(fake.queries[0]!, [hit('Warming causes extinction')]);
+    await settle(0);
+    expect(rowNames()).toEqual(['Warming causes extinction']);
+    expect(indexer.runs).toHaveLength(0);
+    expect(fake.synced).toEqual([1]); // the open synced the corpus listing
+  });
+
+  it('drops a stale reply that lands after a newer one', async () => {
+    open();
+    await settle();
+    type('cl');
+    await settle();
+    type('climate');
+    await settle();
+    expect(fake.queries.map((q) => q.params.query)).toEqual(['cl', 'climate']);
+    expect(fake.queries[1]!.params.qid).toBeGreaterThan(fake.queries[0]!.params.qid);
+    fake.reply(fake.queries[1]!, [hit('Climate change is real')]);
+    await settle(0);
+    fake.reply(fake.queries[0]!, [hit('Clouds'), hit('Clocks', 1)]);
+    await settle(0);
+    expect(rowNames()).toEqual(['Climate change is real']);
+  });
+
+  it('pages "show more" from the service and holds only fetched rows', async () => {
+    open();
+    await settle();
+    type('the');
+    await settle();
+    const first = Array.from({ length: 50 }, (_x, i) => hit(`Row ${i}`, i));
+    fake.reply(fake.queries[0]!, first, 120);
+    await settle(0);
+    const more = document.querySelector<HTMLElement>('.pmd-qcs-more')!;
+    expect(more.textContent).toContain('Showing 50 of 120');
+    more.click();
+    await settle(0);
+    expect(fake.pages).toHaveLength(1);
+    expect(fake.pages[0]!.params).toMatchObject({ qid: fake.queries[0]!.params.qid, offset: 50 });
+    fake.pages[0]!.resolve({
+      qid: fake.pages[0]!.params.qid,
+      cancelled: false,
+      total: 120,
+      offset: 50,
+      hits: Array.from({ length: 50 }, (_x, i) => hit(`Row ${50 + i}`, 50 + i)),
+      status: STATUS,
+      tookMs: 1,
+    });
+    await settle(0);
+    expect(rowNames()).toHaveLength(100);
+    expect(rowNames()[99]).toBe('Row 99');
+    expect(document.querySelector('.pmd-qcs-more')!.textContent).toContain('Showing 100 of 120');
+  });
+
+  it('re-runs the shown query when the index changes', async () => {
+    open();
+    await settle();
+    type('warming');
+    await settle();
+    fake.reply(fake.queries[0]!, [hit('Old warming row')]);
+    await settle(0);
+    for (const h of fake.changed) h();
+    await settle(450);
+    expect(fake.queries).toHaveLength(2);
+    expect(fake.queries[1]!.params.query).toBe('warming');
+    // The old row stays until the reply lands.
+    expect(rowNames()).toEqual(['Old warming row']);
+    fake.reply(fake.queries[1]!, [hit('New warming row')]);
+    await settle(0);
+    expect(rowNames()).toEqual(['New warming row']);
+  });
+
+  it('cancels the service query when the palette closes', async () => {
+    open();
+    await settle();
+    type('warming');
+    await settle();
+    const qid = fake.queries[0]!.params.qid;
+    quickCardSearchUI.close();
+    expect(fake.cancelled).toContain(qid);
+    fake.reply(fake.queries[0]!, [hit('Late')]);
+    await settle(0);
+    expect(document.querySelector('.pmd-qcs')).toBeNull();
+  });
+
+  it('falls back to the in-window indexer when the service fails', async () => {
+    open();
+    await settle();
+    type('warming');
+    await settle();
+    fake.queries[0]!.reject(new Error('evidence-index request timeout'));
+    await settle();
+    expect(indexer.runs).toHaveLength(1);
+  });
+
+  it('falls back when the host has no service', async () => {
+    svc.client = null;
+    open();
+    await settle();
+    type('warming');
+    await settle();
+    expect(fake.queries).toHaveLength(0);
+    expect(indexer.runs).toHaveLength(1);
+  });
+});

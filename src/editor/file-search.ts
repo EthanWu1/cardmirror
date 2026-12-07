@@ -18,6 +18,15 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import { collectHeadings, computeHeadingRange } from './headings.js';
 import { createDescriptorBuilder, type AnchorDescriptor } from './learn-anchor.js';
+import {
+  evidenceLowerText,
+  evidenceSnippet,
+  matchTierLower,
+  startsAtWordBoundary,
+  tokenizeQuery,
+} from './evidence-tier.js';
+
+export { tokenizeQuery } from './evidence-tier.js';
 
 /** Structural object kinds that can appear in within-file results. */
 export type FileObjectKind = 'pocket' | 'hat' | 'block' | 'tag' | 'cite' | 'analytic';
@@ -220,23 +229,6 @@ export function stripFileExt(name: string): string {
 export function dirName(relPath: string): string {
   const i = Math.max(relPath.lastIndexOf('/'), relPath.lastIndexOf('\\'));
   return i < 0 ? '' : relPath.slice(0, i);
-}
-
-/** Does `tok` begin at a word boundary anywhere in `text` (both lowercased)?
- *  "war" is a word-start of "at: warming" but not of "software". */
-function startsAtWordBoundary(text: string, tok: string): boolean {
-  for (let i = text.indexOf(tok); i >= 0; i = text.indexOf(tok, i + 1)) {
-    if (i === 0 || !/[a-z0-9]/.test(text[i - 1]!)) return true;
-  }
-  return false;
-}
-
-/** Lowercased whitespace-split query tokens — the palette's shared
- *  tokenization, exported (with `matchesAllTokens`) for filter-style
- *  surfaces like the live-view picker that share the matching but keep
- *  their own ordering. */
-export function tokenizeQuery(query: string): string[] {
-  return query.toLowerCase().split(/\s+/).filter(Boolean);
 }
 
 /** Order-independent multi-token AND-match: every token must land in the
@@ -462,12 +454,6 @@ export interface EvidenceSearchRow {
   searchText?: string;
 }
 
-/** Bare filename from a path/relPath (handles `/` and `\`). */
-
-/** Whitespace other than single spaces. Extraction already collapses it, so
- *  this only trips for rows built elsewhere (tests, older producers). */
-const IRREGULAR_WHITESPACE = /\s\s|[^\S ]/;
-
 /** The row's lowercase search haystack: its text (whitespace-normalized),
  *  then label, file name and folder. The text comes FIRST and ends at the
  *  first '\n' — normalized text holds none — so the ranker reads it back as
@@ -476,30 +462,9 @@ export function evidenceSearchText(row: EvidenceSearchRow): string {
   // Memoized onto the row: this ran four toLowerCase calls per row per
   // keystroke across the whole corpus before.
   if (row.searchText !== undefined) return row.searchText;
-  let text = row.text.toLowerCase();
-  if (IRREGULAR_WHITESPACE.test(text)) text = text.replace(/\s+/g, ' ');
+  const text = evidenceLowerText(row.text);
   return (row.searchText =
     `${text}\n${row.label.toLowerCase()}\n${row.fileName.toLowerCase()}\n${dirName(row.relPath).toLowerCase()}`);
-}
-
-/** Does `tok` begin at a word boundary anywhere in `text` (both lowercased)?
- *  "war" is a word-start of "at: warming" but not of "software". */
-
-/** Rank a row whose `searchText` already contains every token; `p` is its
- *  lowercase, whitespace-normalized text. */
-function matchTierLower(p: string, tokens: readonly string[], q: string, t0: string): number {
-  if (p === q) return 0;
-  if (p.startsWith(q)) return 1;
-  // PHRASE tiers: the query's words appear together, in order. Without
-  // these, "climate change" in a tag ranked no higher than a 600-word body
-  // that happened to contain "climate" near the top and "change" near the
-  // bottom — and since bodies are long, scattered matches outnumbered real
-  // phrase hits and the results read as random. `p` is whitespace-normalized
-  // (see evidenceSearchText), so a line break in the source doesn't hide a
-  // phrase from `includes`.
-  if (p.includes(q)) return startsAtWordBoundary(p, q) ? 2 : 3;
-  if (tokens.every((tok) => p.includes(tok))) return startsAtWordBoundary(p, t0) ? 4 : 5;
-  return 6;
 }
 
 /** Match tier of one evidence row, or null when some token is missing.
@@ -507,7 +472,7 @@ function matchTierLower(p: string, tokens: readonly string[], q: string, t0: str
  *  plus its label / file / folder fields, and tokens never contain
  *  whitespace, so this is the same test as a joined haystack without
  *  building (and flattening) one per row per keystroke. */
-function evidenceRowTier(
+export function evidenceRowTier(
   row: EvidenceSearchRow,
   tokens: readonly string[],
   q: string,
@@ -538,29 +503,6 @@ function evidenceKindForNode(type: string): EvidenceRowKind | null {
   return null;
 }
 
-/** Preview window centered on the match. A row can qualify via a SECONDARY
- *  field (label/filename/folder) that isn't in `text` at all, so not every
- *  token is guaranteed to appear here — but when several ARE, the window
- *  spans from the earliest to the latest hit instead of just the first
- *  query token, so a multi-word match doesn't read as if only one word had
- *  been searched. */
-function snippetFor(text: string, query: string): string {
-  const clean = text.replace(/\s+/g, ' ').trim();
-  const lower = clean.toLowerCase();
-  const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = tokens
-    .map((tok) => ({ tok, at: lower.indexOf(tok) }))
-    .filter((h) => h.at >= 0);
-  if (hits.length === 0) return clean.length > 150 ? `${clean.slice(0, 147)}...` : clean;
-  const firstAt = Math.min(...hits.map((h) => h.at));
-  const lastHit = hits.reduce((a, b) => (b.at > a.at ? b : a));
-  const lastEnd = lastHit.at + Math.max(lastHit.tok.length, 1);
-  const from = Math.max(0, firstAt - 52);
-  const to = Math.min(clean.length, Math.max(firstAt + 90, lastEnd + 20));
-  const prefix = from > 0 ? '...' : '';
-  const suffix = to < clean.length ? '...' : '';
-  return `${prefix}${clean.slice(from, to)}${suffix}`;
-}
 
 /** Cap on the stored `anchor.quote` for an evidence row. A card body can run
  *  thousands of chars; without a cap the quote silently duplicates the row's
@@ -685,7 +627,7 @@ export function extractEvidenceRows(
       mtimeMs: file.mtimeMs,
       label,
       text,
-      // Always overwritten with a trimmed snippetFor() result before a row
+      // Always overwritten with a trimmed evidenceSnippet() result before a row
       // reaches the UI (both searchEvidenceRows branches do this) — storing
       // the full text here a second time would be pure waste.
       snippet: '',
@@ -725,7 +667,7 @@ export function searchEvidenceRows(
       .slice(0, scanLimit)
       .sort(cmp)
       .slice(0, finiteLimit)
-      .map((row) => ({ ...row, snippet: snippetFor(row.text, query) }));
+      .map((row) => ({ ...row, snippet: evidenceSnippet(row.text, query) }));
   }
 
   const q = tokens.join(' ');
@@ -744,7 +686,7 @@ export function searchEvidenceRows(
   for (const bucket of buckets) {
     bucket.sort(cmp);
     for (const row of bucket) {
-      out.push({ ...row, snippet: snippetFor(row.text, query) });
+      out.push({ ...row, snippet: evidenceSnippet(row.text, query) });
       if (out.length >= finiteLimit) return out;
     }
   }
@@ -809,7 +751,7 @@ export async function searchEvidenceRowsAsync(
     return scanned
       .sort(cmp)
       .slice(0, finiteLimit)
-      .map((row) => ({ ...row, snippet: snippetFor(row.text, query) }));
+      .map((row) => ({ ...row, snippet: evidenceSnippet(row.text, query) }));
   }
 
   const q = tokens.join(' ');
@@ -842,7 +784,7 @@ export async function searchEvidenceRowsAsync(
     throwIfEvidenceSearchAborted(opts.signal);
     bucket.sort(cmp);
     for (const row of bucket) {
-      out.push({ ...row, snippet: snippetFor(row.text, query) });
+      out.push({ ...row, snippet: evidenceSnippet(row.text, query) });
       if (out.length >= finiteLimit) return out;
     }
     await yieldNow();
