@@ -98,6 +98,7 @@ import { dragController, rewriteHeadingIds } from './drag-controller.js';
 import { isBenchmarkActive } from './benchmark-state.js';
 import {
   countReadAloudSplit,
+  countReadAloudDoc,
   totalWords,
   formatReadTimeFor,
   formatNumber,
@@ -115,7 +116,7 @@ import { isUntouchedBlank, makeBlankDoc } from './blank-doc.js';
 import { opensAsBlank, blankDocumentBytes } from './empty-open.js';
 import { homeScreen } from './home-screen.js';
 import { captureCleanToken } from './save-clean-token.js';
-import { scheduleIdle, cancelIdle, type IdleHandle } from './idle-scheduler.js';
+import { scheduleIdleAfterQuiet, cancelIdle, type IdleHandle } from './idle-scheduler.js';
 import { getSpeechDocResolver } from './speech-doc-registry.js';
 import { sendToSpeech as runSendToSpeech } from './speech-doc-send.js';
 import { selfRefSelectionPos } from './self-transclusion-commands.js';
@@ -1640,7 +1641,7 @@ class Slot {
       if (this.wcDocCache && this.wcDocCache.doc === rec.view.state.doc) {
         counts = this.wcDocCache.counts;
       } else {
-        counts = countReadAloudSplit(rec.view.state.doc);
+        counts = countReadAloudDoc(rec.view.state.doc);
         this.wcDocCache = { doc: rec.view.state.doc, counts };
       }
       primary = primaryReadSegment(counts, { selection: false, selectionLabel: 'Sel' });
@@ -5179,12 +5180,12 @@ function buildDocRecord(
         // Sync-arrived headings fold to this pane's current depth (the
         // joined-session initial fill used to land fully expanded) —
         // parity with single-doc, and it must run before the debounced
-        // rebuild refreshes lastSeenIds.
-        if (isSyncOrigin(tx)) record.navPanel.applyMaxLevelToNewHeadings();
+        // rebuild refreshes lastSeenIds. Fold only; that rebuild paints.
+        if (isSyncOrigin(tx)) record.navPanel.foldSyncedHeadings(tx);
         if (record.heavyUpdateTimer !== null) {
           cancelIdle(record.heavyUpdateTimer);
         }
-        record.heavyUpdateTimer = scheduleIdle(() => {
+        record.heavyUpdateTimer = scheduleIdleAfterQuiet(() => {
           record.heavyUpdateTimer = null;
           try {
             record.navPanel.update(view.state.doc);
@@ -5203,7 +5204,7 @@ function buildDocRecord(
           // have moved panes (`sendDocToSlotN`); refreshing the old
           // slot would leave this pane's count stale.
           record.owner.refreshWordCount();
-        }, 200);
+        }, 200, record.heavyUpdateTimer); // keeps the burst's max wait (see index.ts)
       }
       // Selection-only changes refresh just this pane's word-count
       // readout so the read time reflects the selection immediately,

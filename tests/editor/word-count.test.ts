@@ -7,11 +7,12 @@
  * arithmetic exactly.
  */
 
-import { describe, expect, it } from 'vitest';
-import type { Node as PMNode } from 'prosemirror-model';
+import { describe, expect, it, vi } from 'vitest';
+import { Node as PMNode } from 'prosemirror-model';
 import { schema } from '../../src/schema/index.js';
 import {
   countReadAloudSplit,
+  countReadAloudDoc,
   countReadAloudWords,
   countCards,
   totalWords,
@@ -68,6 +69,36 @@ describe('countReadAloudSplit', () => {
 
   it('empty range counts nothing', () => {
     expect(countReadAloudSplit(fixtureDoc(), 3, 3)).toEqual({ body: 0, other: 0 });
+  });
+});
+
+describe('countReadAloudDoc', () => {
+  it('matches the whole-doc walk, and an edit recounts only the child it replaced', () => {
+    const doc = n['doc']!.create(null, [
+      ...fixtureDoc().content.content,
+      n['paragraph']!.create(null, schema.text('top level read', [m['highlight']!.create()])),
+      n['block']!.create({ id: 'B' }, schema.text('Block heading')),
+      ...fixtureDoc().content.content,
+    ]);
+    expect(countReadAloudDoc(doc)).toEqual(countReadAloudSplit(doc));
+
+    // An edit replaces one top-level child and shares the rest (as a
+    // ProseMirror transaction does): retype the trailing analytic.
+    const last = doc.childCount - 1;
+    const edited = doc.copy(
+      doc.content.replaceChild(last, n['analytic']!.create({ id: 'A2' }, schema.text('two more words here extend this'))),
+    );
+    const visited: PMNode[] = [];
+    const spy = vi.spyOn(edited.child(0), 'nodesBetween').mockImplementation(function (this: PMNode, ...args) {
+      visited.push(this);
+      return PMNode.prototype.nodesBetween.apply(this, args);
+    });
+    const recount = countReadAloudDoc(edited);
+    spy.mockRestore();
+    // The untouched first child was served from the cache, not re-walked.
+    expect(visited).toEqual([]);
+    expect(recount).toEqual(countReadAloudSplit(edited));
+    expect(recount).not.toEqual(countReadAloudSplit(doc));
   });
 });
 

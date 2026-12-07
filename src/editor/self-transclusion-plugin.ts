@@ -12,7 +12,8 @@
  *    filter lets it through. The children are held OUT of collab sync (a
  *    loro-prosemirror patch makes `self_ref` sync childless), so every peer runs
  *    this LOCALLY against the shared source: the projection is never a CRDT value,
- *    so there is no concurrent-re-projection conflict to reconcile.
+ *    so there is no concurrent-re-projection conflict to reconcile. A transaction
+ *    whose steps miss every view and source section (`viewReads`) skips it.
  *  - READ-ONLY (filterTransaction): reject a transaction whose edits ALL land
  *    INSIDE views (typing into one, a single find/replace match inside one)
  *    — except the re-derive. A transaction that ALSO edits outside a view
@@ -28,9 +29,20 @@
 
 import { Plugin, PluginKey } from 'prosemirror-state';
 import type { Transaction, EditorState } from 'prosemirror-state';
-import type { Node as PMNode, Fragment } from 'prosemirror-model';
+import type { Node as PMNode, Fragment, Slice } from 'prosemirror-model';
+import {
+  AddMarkStep,
+  AddNodeMarkStep,
+  RemoveMarkStep,
+  RemoveNodeMarkStep,
+  ReplaceAroundStep,
+  ReplaceStep,
+  type Mappable,
+  type Step,
+} from 'prosemirror-transform';
 import { isSelfRef, makeProjectionResolver, typesHoldingSelfRef } from './self-transclusion.js';
 import { rewriteHeadingIdsInFragment } from './transclusion.js';
+import { TYPE_TO_LEVEL } from './headings.js';
 
 export const selfRefPluginKey = new PluginKey('selfRefContent');
 
@@ -81,23 +93,36 @@ function editsInsideView(tr: Transaction): boolean {
   return inside > 0;
 }
 
+type Span = { from: number; to: number };
+
+/** Per doc: the spans its views READ — each view's own node and its source
+ *  section, heading included (a nested view inside a source is a real node
+ *  with its own entry). Recorded by every re-derive, carried forward through
+ *  edits that touch none of them. Keyed by doc, it is a pure function of the
+ *  doc, so any state or pane holding that doc can share it. */
+const viewReads = new WeakMap<PMNode, Span[]>();
+
 /** A transaction re-deriving every stale view's children, or null when all views
- *  already match their projected source. */
+ *  already match their projected source. Records the doc's `viewReads`. */
 function rederiveTransaction(state: EditorState): Transaction | null {
   const doc = state.doc;
   const resolve = makeProjectionResolver(doc);
   const holders = typesHoldingSelfRef(doc.type.schema);
   const edits: { from: number; to: number; content: Fragment }[] = [];
+  const reads: Span[] = [];
   doc.descendants((node, pos) => {
     if (!isSelfRef(node)) return holders.has(node.type);
-    const target = rewriteHeadingIdsInFragment(
-      resolve(String(node.attrs['source_heading_id'] ?? '')).content,
-      () => '',
-    );
+    const projection = resolve(String(node.attrs['source_heading_id'] ?? ''));
+    reads.push({ from: pos, to: pos + node.nodeSize });
+    if (projection.source) reads.push(projection.source);
+    const target = rewriteHeadingIdsInFragment(projection.content, () => '');
     if (!node.content.eq(target)) edits.push({ from: pos + 1, to: pos + node.nodeSize - 1, content: target });
     return false; // a view's children hold no nested view (they're inlined) — don't descend
   });
-  if (!edits.length) return null;
+  if (!edits.length) {
+    viewReads.set(doc, reads);
+    return null;
+  }
   const tr = state.tr;
   // High position first, so an earlier replacement never shifts a later one.
   for (const e of edits.sort((a, b) => b.from - a.from)) {
@@ -105,7 +130,61 @@ function rederiveTransaction(state: EditorState): Transaction | null {
   }
   tr.setMeta(SELF_REF_REDERIVE, true);
   tr.setMeta('addToHistory', false);
+  viewReads.set(tr.doc, mapSpans(reads, tr.mapping));
   return tr;
+}
+
+function mapSpans(spans: readonly Span[], mapping: Mappable): Span[] {
+  return spans.map((s) => ({ from: mapping.map(s.from, -1), to: mapping.map(s.to, 1) }));
+}
+
+/** Does the slice bring in a view (a new, childless one to fill) or a heading
+ *  (a missing source coming back, or an earlier heading with a source's id,
+ *  which `extractSection` would pick instead)? */
+function sliceBringsViewOrHeading(slice: Slice): boolean {
+  let hit = false;
+  slice.content.descendants((node) => {
+    if (hit) return false;
+    if (isSelfRef(node) || node.type.name in TYPE_TO_LEVEL) hit = true;
+    return !hit && !node.isTextblock;
+  });
+  return hit;
+}
+
+/** Could `step` change what some view shows, given the spans views read (in
+ *  the coordinates `step` applies to)? Mark and node-mark steps have empty
+ *  StepMaps, so read their positions directly. An unknown step kind (an attr
+ *  step) is a maybe. */
+function stepReachesViews(step: Step, reads: readonly Span[]): boolean {
+  let from: number;
+  let to: number;
+  if (step instanceof ReplaceStep || step instanceof ReplaceAroundStep) {
+    if (sliceBringsViewOrHeading(step.slice)) return true;
+    ({ from, to } = step);
+  } else if (step instanceof AddMarkStep || step instanceof RemoveMarkStep) {
+    ({ from, to } = step);
+  } else if (step instanceof AddNodeMarkStep || step instanceof RemoveNodeMarkStep) {
+    from = step.pos;
+    to = step.pos + 1;
+  } else {
+    return true;
+  }
+  // Inclusive: an edit right at a section's end (the next heading inserted,
+  // deleted or retyped) moves the section's boundary.
+  return reads.some((s) => from <= s.to && to >= s.from);
+}
+
+/** The views' read spans carried through `trs`, or null when some step could
+ *  change what a view shows (a re-derive is needed). */
+function readsAfter(trs: readonly Transaction[], reads: readonly Span[]): Span[] | null {
+  let spans = reads as Span[];
+  for (const tr of trs) {
+    for (let i = 0; i < tr.steps.length; i++) {
+      if (stepReachesViews(tr.steps[i]!, spans)) return null;
+      spans = mapSpans(spans, tr.mapping.maps[i]!);
+    }
+  }
+  return spans;
 }
 
 export function makeSelfRefPlugin(): Plugin {
@@ -116,9 +195,19 @@ export function makeSelfRefPlugin(): Plugin {
       if (!tr.docChanged) return true;
       return !editsInsideView(tr);
     },
-    appendTransaction(trs, _old, newState) {
+    appendTransaction(trs, oldState, newState) {
       if (!trs.some((t) => t.docChanged)) return null;
       if (trs.some((t) => t.getMeta(SELF_REF_REDERIVE))) return null; // our own output
+      // Typing outside every view and source can't change any view: carry the
+      // read spans forward instead of re-deriving (a heading walk per source,
+      // a copy and a deep compare per view, on every keystroke and every
+      // received co-edit batch).
+      const reads = viewReads.get(oldState.doc);
+      const carried = reads && readsAfter(trs, reads);
+      if (carried) {
+        viewReads.set(newState.doc, carried);
+        return null;
+      }
       return rederiveTransaction(newState);
     },
     view(editorView) {

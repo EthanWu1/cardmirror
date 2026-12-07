@@ -197,7 +197,7 @@ import { commentsPlugin, commentsKey, loadThreads, getCommentsState, gcOrphanThr
 import { commentClipboardPlugin } from './comment-clipboard.js';
 import { commentGuardPlugin } from './comment-guard.js';
 import { pillScrollClearancePlugin } from './pill-scroll-clearance.js';
-import { scheduleIdle, cancelIdle, type IdleHandle } from './idle-scheduler.js';
+import { scheduleIdle, scheduleIdleAfterQuiet, cancelIdle, type IdleHandle } from './idle-scheduler.js';
 import { CommentsColumn, addCommentToSelection, FC_PREFIX, AI_PREFIX, NOTE_PREFIX } from './comments-ui.js';
 import { runAiCreateCite } from './ai/cite-creator.js';
 import { runReformatAllCites } from './ai/reformat-all-cites.js';
@@ -382,6 +382,7 @@ import { postNotice, wireStatusNotices } from './status-notices.js';
 import {
   countReadAloudWords,
   countReadAloudSplit,
+  countReadAloudDoc,
   totalWords,
   formatReadTimeFor,
   formatNumber,
@@ -5396,7 +5397,7 @@ function refreshWordCount(opts?: { selectionOnly?: boolean }): void {
       // cache instead of re-walking the doc on every cursor move.
       counts = lastWholeDocWords;
     } else {
-      counts = countReadAloudSplit(view.state.doc);
+      counts = countReadAloudDoc(view.state.doc);
       lastWholeDocWords = counts;
     }
     primary = primaryReadSegment(counts, { selection: false, selectionLabel: 'Selection' });
@@ -6303,7 +6304,8 @@ function mountView(doc: PMNode, threads: Thread[] = []): void {
         // depth instead of landing fully expanded. Synchronous, before
         // the debounced rebuild — the hook diffs against lastSeenIds,
         // which any intervening render would refresh (see its JSDoc).
-        if (isSyncOrigin(tx)) navPanel.applyMaxLevelToNewHeadings();
+        // Fold only; the scheduleHeavyUpdate above paints.
+        if (isSyncOrigin(tx)) navPanel.foldSyncedHeadings(tx);
       }
       // Selection-only changes refresh just the word-count readout so
       // the read time reflects the selection immediately instead of
@@ -6501,11 +6503,14 @@ let needsCommentsGC = false;
 
 function scheduleHeavyUpdate(): void {
   if (pendingHeavyUpdate !== null) cancelIdle(pendingHeavyUpdate);
-  // Schedule via requestIdleCallback (setTimeout fallback) so the
-  // nav / word-count / GC burst runs only when the browser has frame
-  // budget to spare — a fixed timer would fire regardless of whether
-  // the browser is busy and collide with paint frames.
-  pendingHeavyUpdate = scheduleIdle(() => {
+  // A real trailing debounce (200ms with no further edit), then the
+  // next idle frame, so the nav / word-count / GC burst runs once per
+  // typing pause and only when the browser has frame budget to spare.
+  // A bare requestIdleCallback fired between every pair of keystrokes.
+  // Passing the replaced handle keeps the burst's max wait: a partner's
+  // batches (every 120ms) never leave a 200ms gap, and the outline must
+  // not stay stale for as long as they keep typing.
+  pendingHeavyUpdate = scheduleIdleAfterQuiet(() => {
     pendingHeavyUpdate = null;
     if (!view) return;
     navPanel.update(view.state.doc);
@@ -6526,7 +6531,7 @@ function scheduleHeavyUpdate(): void {
       needsCommentsGC = false;
       gcOrphanThreads(view);
     }
-  }, HEAVY_UPDATE_DELAY_MS);
+  }, HEAVY_UPDATE_DELAY_MS, pendingHeavyUpdate);
 }
 
 /** Journal-carried on-disk baselines for docs about to mount from a

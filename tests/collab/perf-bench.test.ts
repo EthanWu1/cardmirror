@@ -191,17 +191,21 @@ describe('coediting per-frame cost bench', () => {
     const catchUpMs = performance.now() - tCatch;
     console.log('[bench] catchUp at parity after ~200 stream frames:', catchUpMs.toFixed(1), 'ms');
 
-    // Self-ref rederive: the always-on appendTransaction cost. (a) walk-only
-    // on a doc with NO live views; (b) with 3 live views mirroring sections.
+    // Self-ref rederive: the appendTransaction cost of a transaction that
+    // reaches a view (one that misses every view and source skips it). (a)
+    // walk-only on a doc with NO live views; (b) with 3 live views mirroring
+    // sections. The cold old state has no recorded view reads, which forces
+    // the full re-derive every call.
     const { makeSelfRefPlugin } = await import('../../src/editor/self-transclusion-plugin.js');
     const { createSelfRefNode } = await import('../../src/editor/self-transclusion.js');
     const plugin = makeSelfRefPlugin() as unknown as {
       spec: { appendTransaction: (trs: unknown[], o: unknown, s: unknown) => unknown };
     };
     const fakeTr = [{ docChanged: true, getMeta: () => undefined }];
+    const cold = ES.create({ schema });
     const noViewState = ES.create({ doc: joinView.state.doc });
     let t2 = performance.now();
-    for (let i = 0; i < 50; i++) plugin.spec.appendTransaction(fakeTr, null, noViewState);
+    for (let i = 0; i < 50; i++) plugin.spec.appendTransaction(fakeTr, cold, noViewState);
     const rederiveNoViewsMs = (performance.now() - t2) / 50;
 
     // Build a doc with 3 self_refs pointing at real tag ids.
@@ -216,10 +220,10 @@ describe('coediting per-frame cost bench', () => {
     ]);
     const viewState = ES.create({ doc: withViews });
     // Fill the views once (mount behavior), then measure steady-state rederive.
-    const fill = plugin.spec.appendTransaction(fakeTr, null, viewState) as { doc?: PMNode } | null;
+    const fill = plugin.spec.appendTransaction(fakeTr, cold, viewState) as { doc?: PMNode } | null;
     const filledState = fill ? ES.create({ doc: (fill as unknown as { doc: PMNode }).doc }) : viewState;
     let t3 = performance.now();
-    for (let i = 0; i < 50; i++) plugin.spec.appendTransaction(fakeTr, null, filledState);
+    for (let i = 0; i < 50; i++) plugin.spec.appendTransaction(fakeTr, cold, filledState);
     const rederiveViewsMs = (performance.now() - t3) / 50;
     console.log(
       '[bench] selfRef rederive per docChanged tx — no views:',
