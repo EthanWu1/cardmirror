@@ -338,7 +338,7 @@ setCollabCopresenceProvider((uid) => {
 });
 // A pane footer's status label opens that doc's chat (focus follows the
 // footer's slot first, in the shell, so the panel shows the right session).
-setCollabChatToggle((uid) => toggleChatFlow(uid));
+setCollabChatToggle((uid, focus) => toggleChatFlow(uid, focus));
 // A pane footer's profile circle jumps to that partner's cursor in ITS doc.
 setCollabJumpToPeer((uid, peer) => sessionFor(uid)?.cursors.jumpToPeer(peer) ?? false);
 
@@ -378,7 +378,7 @@ setCollabLiveRoomProbe((roomId) =>
 setCollabFocusChangeHandler(() => {
   refreshChipForFocus();
   // Three-pane: the chat panel follows the focused doc's session.
-  chatPanel?.refresh();
+  safeChatRefresh();
 });
 
 // Cross-window live-session claims. Desktop rides the duplicate-open
@@ -607,7 +607,21 @@ function chatSourceFor(sess: ActiveSession): ChatPanelSource {
     title: () => sessionDocTitle(sess.ownerUid) || sharedDocTitle(sess.session) || 'Untitled',
     selfPeer: () => sess.session.loroDoc.peerIdStr,
     view: () => sess.ownerView(),
+    nameFor: (peer) => {
+      const p = sess.cursors.presence().find((x) => x.peer === peer);
+      return p ? p.name : null;
+    },
   };
+}
+
+/** Refresh the panel; a failure here (bad partner data) must never break the
+ *  caller — the pane-focus path runs inside setActiveView. */
+function safeChatRefresh(): void {
+  try {
+    chatPanel?.refresh();
+  } catch (e) {
+    console.warn('[collab-chat] panel refresh failed', e);
+  }
 }
 
 function ensureChatPanel(): ChatPanel {
@@ -628,15 +642,21 @@ function repaintChatBadges(): void {
 }
 
 /** Command / chip / footer: open or close the session chat. */
-export function toggleChatFlow(uid: string | null = null): void {
+/** `uid` + `focus` (a pane footer): what the panel showed is read BEFORE
+ *  `focus` moves to that pane — focusing re-points the open panel at the
+ *  pane's session, after which "is it showing this doc?" is always yes and a
+ *  click meant to switch the panel would close it. */
+export function toggleChatFlow(uid: string | null = null, focus?: () => void): void {
   const panel = ensureChatPanel();
+  const wasShowing = panel.showingKey();
+  focus?.();
   if (!panel.isOpen() && !actionSession()) {
     showToast('Chat is available while this document is in a co-editing session.');
     return;
   }
   // A pane footer of a DIFFERENT session than the one shown: switch to it
   // rather than closing.
-  if (panel.isOpen() && uid !== null && panel.showingKey() !== uid) {
+  if (panel.isOpen() && uid !== null && wasShowing !== uid) {
     panel.open({ focusInput: true });
     return;
   }
@@ -645,7 +665,7 @@ export function toggleChatFlow(uid: string | null = null): void {
 
 /** A session's chat changed (local send or partner message). */
 function onChatChange(sess: ActiveSession): void {
-  if (chatPanel?.isOpen() && actionSession() === sess) chatPanel.refresh();
+  if (chatPanel?.isOpen() && actionSession() === sess) safeChatRefresh();
   repaintChatBadges();
 }
 
@@ -1048,7 +1068,7 @@ function teardownSession(
   // The chat goes with the session: a panel showing it closes, and (unless
   // another doc's session is focused) the panel never shows it again.
   if (chatPanel?.isOpen() && chatPanel.showingKey() === sess.ownerUid) chatPanel.close();
-  else chatPanel?.refresh();
+  else safeChatRefresh();
   sess.cursors.dispose();
   // History stops writing but its file is NEVER cleared here — the
   // whole point is surviving Leave/End/tombstone. Pruning is age-based,

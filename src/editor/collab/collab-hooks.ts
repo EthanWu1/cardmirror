@@ -281,18 +281,18 @@ export function sharedDocDetached(uid: string | null | undefined): boolean {
   return uid != null && detachedSharedDocs.has(uid);
 }
 
-let chatToggleProvider: ((uid: string | null) => void) | null = null;
+let chatToggleProvider: ((uid: string | null, focus?: () => void) => void) | null = null;
 
-export function setCollabChatToggle(fn: ((uid: string | null) => void) | null): void {
+export function setCollabChatToggle(fn: ((uid: string | null, focus?: () => void) => void) | null): void {
   chatToggleProvider = fn;
 }
 
 /** Open or close the session chat panel for the doc `uid` (a pane footer's
  *  status label was clicked; null = the focused doc). False when collab
  *  isn't loaded yet. */
-export function collabToggleChat(uid: string | null): boolean {
+export function collabToggleChat(uid: string | null, focus?: () => void): boolean {
   if (!chatToggleProvider) return false;
-  chatToggleProvider(uid);
+  chatToggleProvider(uid, focus);
   return true;
 }
 

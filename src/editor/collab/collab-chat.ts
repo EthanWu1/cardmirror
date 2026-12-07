@@ -98,15 +98,21 @@ function str(v: unknown, max: number): string | null {
   return typeof v === 'string' ? v.slice(0, max) : null;
 }
 
-/** Validate one list entry (a partner wrote it). Null drops it. */
-export function sanitizeChatEntry(raw: unknown): ChatMessage | null {
+/** Largest |ms| a JS Date can hold — beyond it toISOString() throws. */
+const MAX_DATE_MS = 8.64e15;
+
+/** Validate one list entry (a partner wrote it). Null drops it. A time that
+ *  is missing or outside what a Date can hold becomes `fallbackTime` (the
+ *  receive time). */
+export function sanitizeChatEntry(raw: unknown, fallbackTime = 0): ChatMessage | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
   const id = str(r['id'], 64);
   const peer = str(r['peer'], 64);
   const text = str(r['text'], CHAT_MAX_TEXT);
   if (!id || peer === null || text === null) return null;
-  const time = typeof r['time'] === 'number' && Number.isFinite(r['time']) ? r['time'] : 0;
+  const t = r['time'];
+  const time = typeof t === 'number' && Number.isFinite(t) && Math.abs(t) <= MAX_DATE_MS ? t : fallbackTime;
   const name = (str(r['name'], MAX_NAME) ?? '').trim() || 'Partner';
   const colorRaw = str(r['color'], 64) ?? '';
   const msg: ChatMessage = {
@@ -136,6 +142,12 @@ export function sanitizeChatEntry(raw: unknown): ChatMessage | null {
   return msg;
 }
 
+/** Identity of a message: its verified author plus its id (a partner can
+ *  reuse someone else's id, never their author). */
+function msgKey(m: ChatMessage): string {
+  return `${m.peer}:${m.id}`;
+}
+
 function newId(): string {
   const c = globalThis.crypto;
   if (c && typeof c.randomUUID === 'function') return c.randomUUID();
@@ -151,6 +163,17 @@ export function installChat(
   const listeners = new Set<(c: ChatChange) => void>();
   let disposed = false;
 
+  // Receive time per message, for entries whose own time is unusable.
+  const received = new Map<string, number>();
+  const receivedAt = (k: string): number => {
+    let t = received.get(k);
+    if (t === undefined) {
+      t = now();
+      received.set(k, t);
+    }
+    return t;
+  };
+
   const read = (): ChatMessage[] => {
     const out: ChatMessage[] = [];
     let raw: unknown[] = [];
@@ -159,11 +182,27 @@ export function installChat(
     } catch {
       return out;
     }
-    const ids = new Set<string>();
-    for (const r of Array.isArray(raw) ? raw : []) {
-      const m = sanitizeChatEntry(r);
-      if (!m || ids.has(m.id)) continue;
-      ids.add(m.id);
+    const entries = Array.isArray(raw) ? raw : [];
+    const keys = new Set<string>();
+    for (let i = 0; i < entries.length; i++) {
+      // The AUTHOR is the peer that made the insert op — read from the CRDT,
+      // never from the entry, which any partner can fill with someone else's
+      // peer id (posing as them, or as "you"). An entry whose claimed peer
+      // isn't its op's author is forged: drop it.
+      let author: string | undefined;
+      try {
+        author = list.getIdAt(i)?.peer;
+      } catch {
+        author = undefined;
+      }
+      if (!author) continue;
+      const r = entries[i];
+      const rawId = r && typeof r === 'object' ? (r as { id?: unknown }).id : undefined;
+      const m = sanitizeChatEntry(r, receivedAt(`${author}:${String(rawId)}`));
+      if (!m || m.peer !== author) continue;
+      const k = msgKey(m);
+      if (keys.has(k)) continue;
+      keys.add(k);
       out.push(m);
     }
     // Chronological by the sender's clock, CRDT order breaking ties: both
@@ -176,13 +215,13 @@ export function installChat(
 
   // Everything already in the room when this seat arrives counts as read:
   // joining a document room with old chat shouldn't light up a badge.
-  const seen = new Set<string>(read().map((m) => m.id));
+  const seen = new Set<string>(read().map(msgKey));
   let notified = new Set<string>(seen);
 
   const unread = (msgs: ChatMessage[]): number => {
     const selfPeer = opts.self().peer;
     let n = 0;
-    for (const m of msgs) if (m.peer !== selfPeer && !seen.has(m.id)) n++;
+    for (const m of msgs) if (m.peer !== selfPeer && !seen.has(msgKey(m))) n++;
     return n;
   };
 
@@ -196,8 +235,8 @@ export function installChat(
       const msgs = read();
       const selfPeer = opts.self().peer;
       let incoming = 0;
-      for (const m of msgs) if (!notified.has(m.id) && m.peer !== selfPeer) incoming++;
-      notified = new Set(msgs.map((m) => m.id));
+      for (const m of msgs) if (!notified.has(msgKey(m)) && m.peer !== selfPeer) incoming++;
+      notified = new Set(msgs.map(msgKey));
       for (const fn of [...listeners]) {
         try {
           fn({ incoming });
@@ -233,14 +272,14 @@ export function installChat(
       list.push(JSON.parse(JSON.stringify(msg)) as Record<string, unknown>);
       const over = list.length - CHAT_MAX_MESSAGES;
       if (over > 0) list.delete(0, over);
-      seen.add(msg.id);
+      seen.add(msgKey(msg));
       doc.commit({ origin: CHAT_COMMIT_ORIGIN });
       notify();
       return msg;
     },
     unreadCount: () => unread(read()),
     markRead() {
-      for (const m of read()) seen.add(m.id);
+      for (const m of read()) seen.add(msgKey(m));
     },
     subscribe(fn) {
       listeners.add(fn);

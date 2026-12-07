@@ -1782,9 +1782,16 @@ class Slot {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pmd-pane-copresence-label';
+      // The pane's own mousedown focuses the slot, which re-points an open
+      // chat panel at this pane BEFORE the click could tell "switch" from
+      // "close" — so the button keeps its mousedown and hands the focus to
+      // the toggle, which reads what the panel showed first.
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
       btn.addEventListener('click', () => {
-        this.shell.focusSlot(this);
-        collabToggleChat(this.visible?.host.uid ?? null);
+        collabToggleChat(this.visible?.host.uid ?? null, () => this.shell.focusSlot(this));
       });
       btn.append(Object.assign(document.createElement('span'), { className: 'pmd-pane-copresence-text' }));
       const badge = document.createElement('span');

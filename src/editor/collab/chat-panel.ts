@@ -15,6 +15,7 @@ import { icon } from '../icons.js';
 import { CHAT_MAX_TEXT, type ChatAnchor, type ChatCardRef, type ChatHandle, type ChatMessage } from './collab-chat.js';
 import { anchorAt, cardAt, resolveAnchor, resolveCard } from './chat-anchor.js';
 import { presenceInitials } from './presence-avatars.js';
+import { peerColor } from './collab-cursors.js';
 
 export interface ChatPanelSource {
   /** Owner doc uid — identity of the session the panel shows. */
@@ -23,6 +24,8 @@ export interface ChatPanelSource {
   loroDoc: LoroDoc;
   title(): string;
   selfPeer(): string;
+  /** Live presence name for a peer, when they are in the room now. */
+  nameFor?(peer: string): string | null;
   view(): EditorView | null;
 }
 
@@ -165,9 +168,8 @@ export function createChatPanel(deps: ChatPanelDeps): ChatPanel {
     }, 6000);
   };
 
-  const jumpTo = (pos: number | null, what: string): void => {
-    const src = deps.current();
-    const view = src?.view();
+  /** Move `view` (the view the position was resolved against) to `pos`. */
+  const jumpTo = (view: EditorView | null, pos: number | null, what: string): void => {
     if (!view || view.isDestroyed) return;
     if (pos === null) {
       showNotice(`That ${what} isn’t in the document anymore.`);
@@ -245,11 +247,15 @@ export function createChatPanel(deps: ChatPanelDeps): ChatPanel {
       if (brk) list.appendChild(el('div', 'pmd-chat-sep', chatDayLabel(m.time)));
       const grouped = !brk && prev !== null && prev.peer === m.peer && m.time - prev.time < GROUP_MS;
       const row = el('div', 'pmd-chat-msg' + (grouped ? ' pmd-chat-msg-cont' : '') + (m.peer === self ? ' pmd-chat-msg-self' : ''));
+      // m.peer is the VERIFIED author (collab-chat reads it from the CRDT op);
+      // a live partner's name comes from presence over what the entry claims.
+      const name = src.nameFor?.(m.peer) ?? m.name;
       row.dataset['id'] = m.id;
       const gutter = el('div', 'pmd-chat-gutter');
       if (!grouped) {
-        const av = el('span', 'pmd-collab-avatar pmd-chat-avatar', presenceInitials(m.name));
-        av.style.background = m.color;
+        const av = el('span', 'pmd-collab-avatar pmd-chat-avatar', presenceInitials(name));
+        // Same deterministic per-peer color as the presence avatars and carets.
+        av.style.background = peerColor(m.peer);
         av.setAttribute('aria-hidden', 'true');
         gutter.appendChild(av);
       }
@@ -257,10 +263,11 @@ export function createChatPanel(deps: ChatPanelDeps): ChatPanel {
       if (!grouped) {
         const meta = el('div', 'pmd-chat-meta');
         meta.append(
-          el('span', 'pmd-chat-name', m.peer === self ? `${m.name} (you)` : m.name),
+          el('span', 'pmd-chat-name', m.peer === self ? `${name} (you)` : name),
           el('time', 'pmd-chat-time', chatClockTime(m.time)),
         );
-        (meta.lastChild as HTMLElement).setAttribute('datetime', new Date(m.time).toISOString());
+        const when = new Date(m.time);
+        if (!Number.isNaN(when.getTime())) (meta.lastChild as HTMLElement).setAttribute('datetime', when.toISOString());
         body.appendChild(meta);
       } else {
         row.title = chatClockTime(m.time);
@@ -275,7 +282,7 @@ export function createChatPanel(deps: ChatPanelDeps): ChatPanel {
           links.appendChild(
             renderLink('anchor', anchor.label || anchor.snippet || 'Their position', () => {
               const view = src.view();
-              jumpTo(view ? resolveAnchor(view.state, src.loroDoc, anchor) : null, 'spot');
+              jumpTo(view, view ? resolveAnchor(view.state, src.loroDoc, anchor) : null, 'spot');
             }),
           );
         }
@@ -283,7 +290,7 @@ export function createChatPanel(deps: ChatPanelDeps): ChatPanel {
           links.appendChild(
             renderLink('card', card.title, () => {
               const view = src.view();
-              jumpTo(view ? resolveCard(view.state.doc, card) : null, 'card');
+              jumpTo(view, view ? resolveCard(view.state.doc, card) : null, 'card');
             }),
           );
         }

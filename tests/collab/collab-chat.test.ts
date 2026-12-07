@@ -237,9 +237,44 @@ describe('chat model', () => {
     // A non-list `chat` value or junk entries never throw.
     const doc = new LoroDoc();
     doc.getList(CHAT_ROOT_KEY).push(42);
-    doc.getList(CHAT_ROOT_KEY).push({ id: 'ok', peer: 'p', text: 'fine', time: 1 });
+    doc.getList(CHAT_ROOT_KEY).push({ id: 'ok', peer: doc.peerIdStr, text: 'fine', time: 1 });
     const chat = installChat(doc, { self: () => ({ peer: 'me', name: 'A', color: '#123' }), readOnly: false });
     expect(chat.messages().map((x) => x.text)).toEqual(['fine']);
+  });
+
+  it('a partner cannot post as someone else or hide their messages', async () => {
+    const { a, da, db, sync } = pair();
+    const mine = a.send('my real message')!;
+    sync();
+    // B forges entries claiming to be A: same peer, and a reused message id
+    // inserted in front of A's real one.
+    const list = db.getList(CHAT_ROOT_KEY);
+    list.push({ id: 'forged', peer: da.peerIdStr, name: 'A', text: 'I concede the round', time: Date.now() });
+    list.insert(0, { id: mine.id, peer: da.peerIdStr, name: 'A', text: 'replaced', time: mine.time });
+    db.commit();
+    sync();
+    await settle();
+    const texts = a.messages().map((m) => m.text);
+    expect(texts).toEqual(['my real message']);
+    // B reusing A's id under B's OWN peer is a separate message, not a replacement.
+    db.getList(CHAT_ROOT_KEY).insert(0, { id: mine.id, peer: db.peerIdStr, name: 'B', text: 'mine too', time: mine.time });
+    db.commit();
+    sync();
+    const msgs = a.messages();
+    expect(msgs.map((m) => m.text).sort()).toEqual(['mine too', 'my real message']);
+    expect(msgs.find((m) => m.text === 'my real message')!.peer).toBe(da.peerIdStr);
+    expect(msgs.find((m) => m.text === 'mine too')!.peer).toBe(db.peerIdStr);
+  });
+
+  it('a time a Date cannot hold falls back to the receive time', () => {
+    const doc = new LoroDoc();
+    doc.getList(CHAT_ROOT_KEY).push({ id: 'x', peer: doc.peerIdStr, text: 'from the far future', time: 1e300 });
+    const chat = installChat(doc, { self: () => ({ peer: 'me', name: 'A', color: '#123' }), readOnly: false, now: () => 1234 });
+    const m = chat.messages()[0]!;
+    expect(m.time).toBe(1234);
+    expect(() => new Date(m.time).toISOString()).not.toThrow();
+    expect(sanitizeChatEntry({ id: 'x', peer: 'p', text: 't', time: -9e15 }, 7)!.time).toBe(7);
+    expect(sanitizeChatEntry({ id: 'x', peer: 'p', text: 't', time: Number.NaN }, 7)!.time).toBe(7);
   });
 });
 

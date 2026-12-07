@@ -101,6 +101,47 @@ describe('chat panel', () => {
     expect((document.querySelector('.pmd-chat-readonly') as HTMLElement).hidden).toBe(false);
   });
 
+  it('a partner message with an impossible time still renders', async () => {
+    const mine = new LoroDoc();
+    const theirs = new LoroDoc();
+    theirs.getList('chat').push({ id: 'z', peer: theirs.peerIdStr, name: 'Marcus Lee', text: 'time bomb', time: 1e300 });
+    theirs.commit();
+    const me = installChat(mine, { self: () => ({ peer: mine.peerIdStr, name: 'Priya', color: '#123' }), readOnly: false });
+    mine.import(theirs.export({ mode: 'update' }));
+    await settle();
+    panel = createChatPanel({
+      current: () => ({ key: 'k', chat: me, loroDoc: mine, title: () => 'T', selfPeer: () => mine.peerIdStr, view: () => null }),
+      onUnreadChange: () => {},
+    });
+    expect(() => panel!.open()).not.toThrow();
+    expect(document.querySelector('.pmd-chat-text')?.textContent).toBe('time bomb');
+  });
+
+  it('shows a live partner under their presence name, and never as "you"', async () => {
+    const mine = new LoroDoc();
+    const theirs = new LoroDoc();
+    // The partner claims to be the local user by name.
+    const partner = installChat(theirs, { self: () => ({ peer: theirs.peerIdStr, name: 'Priya Shah', color: '#123' }), readOnly: false });
+    partner.send('trust me');
+    mine.import(theirs.export({ mode: 'update' }));
+    const me = installChat(mine, { self: () => ({ peer: mine.peerIdStr, name: 'Priya Shah', color: '#123' }), readOnly: false });
+    panel = createChatPanel({
+      current: () => ({
+        key: 'k',
+        chat: me,
+        loroDoc: mine,
+        title: () => 'T',
+        selfPeer: () => mine.peerIdStr,
+        view: () => null,
+        nameFor: (peer) => (peer === theirs.peerIdStr ? 'Marcus Lee' : null),
+      }),
+      onUnreadChange: () => {},
+    });
+    panel.open();
+    expect(document.querySelector('.pmd-chat-name')?.textContent).toBe('Marcus Lee');
+    expect(document.querySelector('.pmd-chat-msg-self')).toBeNull();
+  });
+
   it('day labels', () => {
     const now = new Date(2026, 11, 7, 15, 0).getTime();
     expect(chatDayLabel(now - 60_000, now)).toMatch(/^Today, /);
