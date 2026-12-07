@@ -95,6 +95,26 @@ describe('dialog keys never reach the editor', () => {
     view.destroy();
   });
 
+  it('route choices: a danger tone renders red, descriptions are tooltips, Enter never picks a danger choice', async () => {
+    const view = mkView();
+    const p = promptForRouteChoice<'end' | 'forget'>({
+      message: 'End the session?',
+      choices: [
+        { value: 'end', label: 'End Session', tone: 'danger', description: 'Ends it for everyone.' },
+        { value: 'forget', label: 'Forget My Copy' },
+      ],
+    });
+    const [end, forget] = [...document.querySelectorAll<HTMLButtonElement>('.pmd-route-btn')];
+    expect(end!.classList.contains('pmd-route-btn-danger')).toBe(true);
+    expect(end!.title).toBe('Ends it for everyone.'); // the span is hidden by CSS
+    expect(forget!.classList.contains('pmd-route-btn-danger')).toBe(false);
+    pressOnEditor(view, 'Enter'); // swallowed: the first choice is destructive
+    expect(document.querySelector('.pmd-route-dialog')).not.toBeNull();
+    pressOnEditor(view, '1'); // a deliberate pick still works
+    await expect(p).resolves.toBe('end');
+    view.destroy();
+  });
+
   it('installModalKeys contract — used directly by the hand-rolled dialogs', () => {
     // confirmCloseUnsaved (Mod-W), confirmNewDocOverwrite (Mod-N) and
     // the pane picker build their own DOM but share this helper, so

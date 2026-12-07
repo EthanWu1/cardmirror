@@ -315,12 +315,19 @@ async function onBadgeClick(): Promise<void> {
   // 2026-09-06): keep theirs (reload), keep mine (overwrite), keep both.
   const host = badgeDeps.isSessionHost(handle);
   const dirty = badgeDeps.isDirty?.() ?? false;
-  const choices: Array<{ value: 'theirs' | 'mine' | 'both'; label: string; description: string }> = [];
+  const choices: Array<{
+    value: 'theirs' | 'mine' | 'both';
+    label: string;
+    description: string;
+    tone?: 'danger';
+  }> = [];
   if (!host) {
     choices.push({
       value: 'theirs',
       label: 'Keep their changes',
       description: `Load their changes from disk. ${dirty ? 'Discards your unsaved changes.' : 'You have no unsaved changes.'}`,
+      // Losing unsaved work: red, and not Enter's default.
+      ...(dirty ? { tone: 'danger' as const } : {}),
     });
   }
   choices.push({
@@ -337,9 +344,13 @@ async function onBadgeClick(): Promise<void> {
     message:
       `"${name ?? 'This document'}" was changed by another device or program while you were editing it` +
       `${info.provider ? ` (it is in ${PROVIDER_LABEL[info.provider]})` : ''}.`,
+    // The dialog hides button descriptions, so the data-loss warning goes
+    // in the visible detail line.
     ...(host
       ? { detail: 'Keeping their changes is unavailable while you host a co-editing session — end the session first.' }
-      : {}),
+      : dirty
+        ? { detail: 'Keeping their changes discards your unsaved changes.' }
+        : {}),
     choices,
   });
   if (choice === 'theirs') await badgeDeps.reloadFromDisk(handle);

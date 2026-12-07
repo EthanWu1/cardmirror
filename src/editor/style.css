@@ -1183,6 +1183,18 @@ button {
   background: var(--pmd-c-doc-paper);
 }
 
+/* The flow sheet is always paper (its cells are hard-coded white and its
+   containers keep --pmd-c-doc-paper), so with the dark theme applied to
+   the document give it the same light tokens the rule above gives the
+   editor — otherwise its row numbers and labels go light-on-white. */
+:root[data-theme="dark"][data-theme-doc="dark"] .cm-flow-workspace {
+  --pmd-c-surface: #f3f3f3;
+  --pmd-c-text: #222;
+  --pmd-c-text-secondary: #555;
+  --pmd-c-border-soft: #d0d0d0;
+  --pmd-c-table-border: #888;
+}
+
 /* Scroll-padding on the root scroll container so the browser's
    built-in caret-scroll-into-view (triggered on Enter / arrow keys
    / new heading insertion / etc.) doesn't park the caret behind
@@ -1520,12 +1532,13 @@ body.pmd-multi-doc .pmd-pill-tray-right {
   background: #f1ecfb;
 }
 .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-icon { color: #5a4a8a; }
-@media (prefers-color-scheme: dark) {
-  .pmd-disk-badge[data-state='changed'] .pmd-pill-bar { color: #f0c66a; border-color: #8a6a1a; background: #3a2e0e; }
-  .pmd-disk-badge[data-state='changed'] .pmd-pill-icon { color: #f0c66a; }
-  .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-bar { color: #c9b8f5; border-color: #5f4c9a; background: #2a2340; }
-  .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-icon { color: #c9b8f5; }
-}
+/* Dark palette keyed to the APP theme (data-theme), like every other dark
+   rule — not the OS's prefers-color-scheme, which disagrees with an
+   explicit Light/Dark choice. */
+:root[data-theme="dark"] .pmd-disk-badge[data-state='changed'] .pmd-pill-bar { color: #f0c66a; border-color: #8a6a1a; background: #3a2e0e; }
+:root[data-theme="dark"] .pmd-disk-badge[data-state='changed'] .pmd-pill-icon { color: #f0c66a; }
+:root[data-theme="dark"] .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-bar { color: #c9b8f5; border-color: #5f4c9a; background: #2a2340; }
+:root[data-theme="dark"] .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-icon { color: #c9b8f5; }
 /* The pill overlaps the editor's bottom-right corner: give the last
    lines the same runway the left tray gets, so scrolling to the end
    still shows the bottom-most text. Single-doc pads #editor; three-pane
@@ -2183,7 +2196,11 @@ body:not(.pmd-multi-doc) #app {
   bottom: var(--status-bar-height);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--pmd-c-doc-paper);
+  /* The themed page color, not --pmd-c-doc-paper: with the dark theme
+     applied to the document the text is light, so the page must be dark
+     too. Dark chrome + light document keeps paper via the companion
+     rule near the top of this file. */
+  background: var(--pmd-c-bg);
 }
 
 /* ---------------------------------------------- Status bar */
@@ -2206,28 +2223,48 @@ body:not(.pmd-multi-doc) #app {
   color: var(--pmd-c-ribbon-text-secondary);
 }
 
-/* Update chip (install-on-confirm): accent-outlined, clickable. Hidden
-   ([hidden]) until the desktop main process reports an update. */
+/* Update chip (install-on-confirm): a solid accent button, clickable —
+   accent text/outline was unreadable on the gray status bar and on the
+   home screen's dark sidebar. Hidden ([hidden]) until the desktop main
+   process reports an update. */
 #update-chip,
 .pmd-home-update {
   cursor: pointer;
   font-family: inherit;
   font-size: inherit;
-  color: var(--pmd-c-accent);
-  background: transparent;
+  color: var(--pmd-c-text-on-accent);
+  background: var(--pmd-c-accent);
   border: 1px solid var(--pmd-c-accent);
-  border-radius: 999px;
+  border-radius: 3px;
   padding: 0 0.6rem;
   line-height: 1.4;
 }
 #update-chip:hover,
 .pmd-home-update:hover {
-  color: #fff;
-  background: var(--pmd-c-accent);
+  color: var(--pmd-c-text-on-accent);
+  background: var(--pmd-c-accent-hover);
+  border-color: var(--pmd-c-accent-hover);
 }
 #update-chip[hidden],
 .pmd-home-update[hidden] {
   display: none;
+}
+
+/* Notice chip: a <button> with no look of its own drew as a browser-
+   default (ButtonFace, outset border) box on the gray bar. Flat like the
+   other status-bar buttons; the severity tiers further down tint it. */
+#notice-chip {
+  font: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 0 0.4rem;
+  line-height: 1.4;
+  cursor: pointer;
+  color: var(--pmd-c-ribbon-text);
+}
+#notice-chip:hover {
+  background: var(--pmd-c-ribbon-hover);
 }
 
 .status-segment {
@@ -2316,16 +2353,16 @@ body:not(.pmd-multi-doc) #app {
   height: 1.15rem;
   margin-left: 0.4rem;
   padding: 0;
-  background: var(--pmd-c-bg);
+  background-color: transparent;
   background-position: center;
   background-size: 80%;
   background-repeat: no-repeat;
-  border: 1px solid var(--pmd-c-border);
+  border: 1px solid transparent;
   border-radius: 3px;
   cursor: grab;
 }
 #file-drag-mark:hover {
-  background-color: var(--pmd-c-hover);
+  background-color: var(--pmd-c-ribbon-hover);
 }
 #file-drag-mark:active {
   cursor: grabbing;
@@ -2559,10 +2596,13 @@ code {
 /* display:flex above beats the UA's [hidden]{display:none} — restate it, or
    collapse/filter (which hide rows via the hidden attribute) do nothing. */
 .pmd-selfref-picker-row[hidden] { display: none; }
-.pmd-selfref-picker-row:hover { background: var(--pmd-c-surface); }
+/* The picker is a route dialog — the dark dialog surface in both themes —
+   so rows hover/highlight with the translucent chrome tints, not the
+   paper ones (white row text on a light-gray active row was unreadable). */
+.pmd-selfref-picker-row:hover { background: var(--pmd-c-chrome-hover); }
 .pmd-selfref-picker-row-active {
-  background: var(--pmd-c-surface);
-  outline: 1px solid var(--pmd-c-border-soft);
+  background: var(--pmd-c-chrome-active);
+  outline: 1px solid var(--pmd-c-dialog-border);
 }
 .pmd-selfref-picker-row-disabled { opacity: 0.55; cursor: default; }
 .pmd-selfref-picker-row-disabled:hover { background: none; }
@@ -2588,7 +2628,7 @@ code {
   gap: 2px;
   padding-bottom: 0.35rem;
   margin-bottom: 0.35rem;
-  border-bottom: 1px solid var(--pmd-c-border-soft);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 .pmd-selfref-picker-favorites[hidden] { display: none; }
 .pmd-selfref-picker-favorites-title {
@@ -2597,7 +2637,7 @@ code {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-dialog-muted);
 }
 .pmd-selfref-picker-fav { padding-left: 12px; }
 .pmd-selfref-picker-star {
@@ -2612,8 +2652,8 @@ code {
   cursor: pointer;
 }
 .pmd-selfref-picker-star[hidden] { display: none; }
-.pmd-selfref-picker-star:hover { opacity: 1; background: var(--pmd-c-hover); }
-.pmd-selfref-picker-star-on { opacity: 1; color: var(--pmd-c-accent); }
+.pmd-selfref-picker-star:hover { opacity: 1; background: var(--pmd-c-chrome-hover); }
+.pmd-selfref-picker-star-on { opacity: 1; color: var(--pmd-c-nav-find-marker); }
 /* A disabled row (the cursor's own section) can still be starred for later. */
 .pmd-selfref-picker-row-disabled .pmd-selfref-picker-star { cursor: pointer; opacity: 0.55; }
 .pmd-selfref-picker-row-disabled .pmd-selfref-picker-star-on { opacity: 1; }
@@ -4246,11 +4286,12 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-text-muted);
   font-size: 0.95rem;
 }
-/* Home screen's copy of the update chip (styled with #update-chip). */
+/* Home screen's copy of the update chip (styled with #update-chip), at
+   the foot of the sidebar's actions (the sidebar's gap spaces it). */
 .pmd-home-update {
-  margin-top: 0.75rem;
   font-size: 0.85rem;
   padding: 0.2rem 0.75rem;
+  border-radius: 4px;
 }
 .pmd-home-actions {
   display: flex;
@@ -4431,7 +4472,10 @@ html.pmd-home-active #speech-doc-banner {
    sessions list) so a 24-document workspace can't push the utilities
    off screen. */
 .pmd-home-workspace-section {
-  margin-bottom: 1.1rem;
+  /* The same centered 720px column as the header and Recent below. */
+  width: min(720px, 100%);
+  max-width: 720px;
+  margin: 0 auto 1.1rem;
 }
 .pmd-home-workspace-row {
   display: flex;
@@ -5137,7 +5181,7 @@ body.pmd-nav-resize-active {
   align-items: center;
   gap: 0.25rem 0.6rem;
   font-size: 0.75rem;
-  color: var(--pmd-c-text-secondary);
+  color: var(--pmd-c-chrome-text-secondary);
 }
 .pmd-nav-search-level {
   font: inherit;
@@ -5161,14 +5205,16 @@ body.pmd-nav-resize-active {
 .pmd-nav-search-status {
   font-size: 0.7rem;
   font-style: italic;
-  color: var(--pmd-c-text-faint);
+  color: var(--pmd-c-chrome-text-secondary);
 }
 .pmd-nav-search-status:empty {
   display: none;
 }
 .pmd-nav-search-match {
   background: var(--pmd-c-find-match-strong);
-  color: inherit;
+  /* Dark text on the yellow: the nav rows' light chrome text is
+     unreadable on it. */
+  color: var(--pmd-c-band-fg-light);
   border-radius: 2px;
 }
 /* Matched only in the text under the heading: a small marker dot at the
@@ -5184,9 +5230,11 @@ body.pmd-nav-resize-active {
   background: var(--pmd-c-find-match-strong);
   box-shadow: 0 0 0 1px var(--pmd-c-find-match-current-outline-soft);
 }
+/* The row arrow keys step to. The nav is dark chrome in both themes, so
+   use the chrome tokens (a pale paper tint would wash out its text). */
 .pmd-nav-item.pmd-nav-search-active {
-  background: var(--pmd-c-drop-soft);
-  border-left-color: var(--pmd-c-drop);
+  background: var(--pmd-c-chrome-active);
+  border-left-color: var(--pmd-c-nav-find-marker);
 }
 
 .pmd-nav-list {
@@ -6020,11 +6068,19 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 .pmd-settings-searching {
   overflow-y: auto;
 }
+/* The tabbed dialog is a two-column grid that pins every panel to the
+   same cell (col 2 / row 2), so search mode — where every tab with a
+   match is shown — switches back to a single flex column; otherwise the
+   matching panels would paint on top of each other. */
+.pmd-settings-dialog.pmd-settings-searching {
+  display: flex;
+  flex-direction: column;
+}
 .pmd-settings-searching .pmd-settings-header {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--pmd-c-bg);
+  background: var(--pmd-c-ribbon);
 }
 .pmd-settings-searching .pmd-settings-tabs-bar {
   display: none;
@@ -9945,14 +10001,6 @@ body.pmd-recovery-active:not(.pmd-multi-doc) #app {
   cursor: pointer;
   color: var(--pmd-c-text);
 }
-/* Shared scaffolding (surface hover).
-   Diverge by pulling a selector out, not by re-copying.
-   `--pmd-c-hover` (not `--pmd-c-surface`) — the pane footer these sit
-   on is already `--pmd-c-surface`, so a same-shade hover would be
-   invisible. */
-.pmd-recovery-sidebar-done:hover,
-.pmd-pane-chip-stack:hover,
-.pmd-pane-open:hover,
 .pmd-route-btn:hover {
   background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
   color: var(--pmd-c-dialog-button-text);
@@ -11998,7 +12046,8 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   
   overscroll-behavior: contain;
   position: relative;
-  background: var(--pmd-c-doc-paper);
+  /* Themed page color (see `body:not(.pmd-multi-doc) #app`). */
+  background: var(--pmd-c-bg);
 }
 .pmd-pane-editor {
   width: 100%;
@@ -12009,7 +12058,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   
   font-size: var(--pmd-size-normal);
   line-height: var(--pmd-line-height);
-  background: var(--pmd-c-doc-paper);
+  background: var(--pmd-c-bg);
 }
 /* Re-use the global editor styling for the per-pane ProseMirror
  * surface (the ProseMirror's own root element gets class
@@ -12236,7 +12285,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-dialog-muted);
   margin: 0.2rem 0 0.25rem;
 }
 .pmd-rejoin-list {
@@ -12265,6 +12314,20 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   justify-content: flex-end;
 }
 .pmd-rejoin-footer .pmd-route-cancel { align-self: center; }
+/* The rows are the home screen's, but they sit on the dark route dialog
+   (both themes): use the dialog's colors, not the page's. */
+.pmd-rejoin-list .pmd-home-session-open {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-rejoin-list .pmd-home-recent-path,
+.pmd-rejoin-list .pmd-home-session-forget {
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-rejoin-list .pmd-home-session-open:hover,
+.pmd-rejoin-list .pmd-home-session-forget:hover {
+  background: var(--pmd-c-chrome-hover);
+  color: var(--pmd-c-dialog-text);
+}
 
 /* In the create-flashcard dialog, size the Cancel button to match the manage
    screen's New card / Import / Export buttons (.pmd-learn-manage-new), so it
@@ -12292,7 +12355,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 .pmd-text-prompt-detail {
   margin: 0.15rem 0 0.5rem;
   font-size: 0.85rem;
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-dialog-muted);
   line-height: 1.4;
 }
 .pmd-text-prompt-input {
@@ -12976,8 +13039,10 @@ html.pmd-timer-right #timer-panel {
   padding: 0 0.35rem;
   border: 1px solid var(--pmd-c-ribbon-border);
   border-radius: 3px;
-  background: var(--pmd-c-doc-paper);
-  color: var(--pmd-c-ribbon-text);
+  /* Themed, so the digits stay readable in dark theme (paper-white
+     behind the light ribbon text was unreadable there). */
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
   font-size: 1.15rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -16325,19 +16390,27 @@ body.pmd-multi-doc #collab-chip {
   --pmd-c-notice-warning: #eab308;
 }
 
+/* The chip sits on the gray status bar, where red/yellow text alone is
+   too faint: the alarm tiers get a tinted fill with a colored edge. */
 #notice-chip[data-severity='error'] {
+  background: var(--pmd-c-error-bg);
+  border-color: var(--pmd-c-error);
   color: var(--pmd-c-error);
   font-weight: 600;
 }
 
+/* The notice yellow as the edge and tint; yellow text itself is
+   unreadable on the bar, so the label keeps the page text color. */
 #notice-chip[data-severity='warning'] {
-  color: var(--pmd-c-notice-warning);
+  background: color-mix(in srgb, var(--pmd-c-notice-warning) 22%, var(--pmd-c-bg));
+  border-color: var(--pmd-c-notice-warning);
+  color: var(--pmd-c-text);
   font-weight: 600;
 }
 
 /* Info tier: low-key status updates — no alarm color, no bold. */
 #notice-chip[data-severity='info'] {
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-ribbon-text-secondary);
 }
 
 .pmd-notice-panel {
@@ -17233,6 +17306,13 @@ body.pmd-multi-doc #collab-chip {
   min-height: 0;
 }
 
+/* Shared scaffolding (surface hover).
+   Diverge by pulling a selector out, not by re-copying.
+   `--pmd-c-hover` (not `--pmd-c-surface`) — the pane footer these sit
+   on is already `--pmd-c-surface`, so a same-shade hover would be
+   invisible. Background only: each keeps its resting text color (the
+   route button's dialog-button text was near-black on the dark-theme
+   hover). */
 .pmd-recovery-sidebar-done:hover,
 .pmd-pane-chip-stack:hover,
 .pmd-pane-open:hover {
@@ -17271,6 +17351,16 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text-on-accent);
 }
 
+/* Save As is on the dark dialog system in BOTH themes: the rules below
+   style its text for the dark body, so the container must be dark too
+   (the shared rule above paints it --pmd-c-bg, white in light theme). */
+.pmd-save-as-dialog {
+  background: var(--pmd-c-dialog-bg);
+  border: 1px solid var(--pmd-c-dialog-border);
+  color: var(--pmd-c-dialog-text);
+  max-width: 400px;
+}
+
 .pmd-save-as-header {
   padding: 0.7rem 1rem;
   border-bottom: 1px solid var(--pmd-c-dialog-border);
@@ -17279,6 +17369,11 @@ body.pmd-multi-doc #collab-chip {
 .pmd-save-as-header h2 {
   color: var(--pmd-c-dialog-text);
   font-size: 0.98rem;
+}
+
+.pmd-save-as-body {
+  padding: 0.8rem 1rem 0.9rem;
+  gap: 0.6rem;
 }
 
 .pmd-save-as-dialog .pmd-save-as-field,
@@ -17313,6 +17408,15 @@ body.pmd-multi-doc #collab-chip {
 
 .pmd-save-as-close {
   color: var(--pmd-c-dialog-muted);
+}
+
+.pmd-save-as-close:hover {
+  color: var(--pmd-c-dialog-control-hover);
+}
+
+.pmd-save-as-footer {
+  padding-top: 0.6rem;
+  border-top: 1px solid color-mix(in srgb, var(--pmd-c-dialog-border) 60%, transparent);
 }
 
 .pmd-save-as-dialog .pmd-save-as-btn {
@@ -17379,6 +17483,18 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   flex-direction: column;
   gap: 0.85rem;
   min-width: 360px;
+}
+/* Upstream's dialog contents (plugin browse/settings, voice calibration)
+   were written for a white dialog: on the dark dialog surface their
+   secondary text and row dividers take the dialog's tokens. Only the
+   color is set, so the last rows' `border-bottom: none` still holds. */
+.pmd-route-dialog :is(.pmd-plugin-browse-desc, .pmd-plugin-browse-repo, .pmd-settings-row-desc,
+  .pmd-voice-calibrate-intro, .pmd-voice-calibrate-role, .pmd-voice-calibrate-progress,
+  .pmd-voice-calibrate-report) {
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-route-dialog :is(.pmd-plugin-browse-row, .pmd-plugin-settings-row) {
+  border-bottom-color: var(--pmd-c-dialog-border);
 }
 .pmd-route-header {
   color: var(--pmd-c-dialog-text);
@@ -18122,4 +18238,16 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   border-radius: 0.6rem;
   pointer-events: none;
   z-index: 4;
+}
+/* Reader overlays live on the editor's PARENT (#app / .pmd-pane-body),
+   outside the :is(#editor, .pmd-pane-editor) light-document remap, but
+   they sit on that paper-white scroller: give them the paper tokens
+   (values from the remap), or dark theme paints black gutters and a dark
+   page chip beside the white page. Tokens only — not that remap's
+   selector, whose forced background would make the edge buttons opaque. */
+:root[data-theme="dark"]:not([data-theme-doc="dark"]) .pmd-reader-overlay-host > :is(.pmd-reader-gutter, .pmd-reader-page-indicator, .pmd-reader-edge) {
+  --pmd-c-bg: var(--pmd-c-doc-paper);
+  --pmd-c-text-faint: #888;
+  --pmd-c-text-strong: #000;
+  --pmd-c-hover: #ebebeb;
 }

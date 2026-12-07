@@ -126,9 +126,15 @@ async function pickSeatToUnlink(
     const choices = candidates.map((c) => {
       const linked = fmt(c.boundAt);
       const seen = fmt(c.lastSeenAt);
+      const name = c.label?.trim();
+      // The dates go in the label: the dialog hides descriptions, and two
+      // seats can share a hostname (a wiped laptop linked again).
+      const when = [name && linked ? `linked ${linked}` : '', seen ? `last active ${seen}` : '']
+        .filter(Boolean)
+        .join(', ');
       return {
         value: c.routingCode,
-        label: `Unlink ${c.label?.trim() || `the machine linked ${linked || 'earlier'}`}`,
+        label: `Unlink ${name || `the machine linked ${linked || 'earlier'}`}${when ? ` (${when})` : ''}`,
         description: [linked ? `Linked ${linked}` : '', seen ? `last active ${seen}` : '']
           .filter(Boolean)
           .join(' · '),
