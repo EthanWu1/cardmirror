@@ -5300,6 +5300,82 @@ body.pmd-nav-resize-active {
 .pmd-nav-search-status:empty {
   display: none;
 }
+/* Pinned cards (card-pins-ui.ts): a short list on its own row of the nav
+   header, so it stays in sight while the outline scrolls. */
+.pmd-nav-pins {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 9.5rem;
+  overflow-y: auto;
+}
+.pmd-nav-pins[hidden] {
+  display: none;
+}
+.pmd-nav-pins-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pmd-c-chrome-text-secondary);
+}
+.pmd-nav-pin {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 3px;
+}
+.pmd-nav-pin:hover {
+  background: var(--pmd-c-chrome-hover);
+}
+.pmd-nav-pin-jump {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.15rem 0.3rem;
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  color: var(--pmd-c-chrome-text);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmd-nav-pin-jump:focus-visible,
+.pmd-nav-pin-remove:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -2px;
+}
+.pmd-nav-pin-gone .pmd-nav-pin-jump {
+  color: var(--pmd-c-chrome-text-secondary);
+  font-style: italic;
+  text-decoration: line-through;
+  cursor: default;
+}
+.pmd-nav-pin-remove {
+  flex: 0 0 auto;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--pmd-c-chrome-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  opacity: 0;
+}
+.pmd-nav-pin:hover .pmd-nav-pin-remove,
+.pmd-nav-pin-remove:focus-visible {
+  opacity: 1;
+}
 .pmd-nav-search-match {
   background: var(--pmd-c-find-match-strong);
   /* Dark text on the yellow: the nav rows' light chrome text is
@@ -11843,6 +11919,32 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 }
 .pmd-list-pick-row-muted .pmd-list-pick-row-name {
   color: var(--pmd-c-text-muted);
+}
+/* Go to Card (go-to-card-ui.ts) — the list-pick dialog in neutral chrome
+   (the shared header's gold is the speech doc's colour). */
+.pmd-goto-card-overlay {
+  align-items: flex-start;
+  padding-top: 12vh;
+}
+.pmd-goto-card-dialog .pmd-list-pick-header {
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  border-bottom-color: var(--pmd-c-border);
+}
+.pmd-goto-card-dialog .pmd-list-pick-filter {
+  margin-top: 0.75rem;
+}
+.pmd-goto-card-scope {
+  margin: 0 1rem 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--pmd-c-text-muted);
+}
+.pmd-goto-card-dialog .pmd-list-pick-row[aria-selected='true'] {
+  background: var(--pmd-c-hover);
+  border-color: var(--pmd-c-accent);
 }
 .pmd-select-speech-row-indicator {
   flex: 0 0 1.25rem;

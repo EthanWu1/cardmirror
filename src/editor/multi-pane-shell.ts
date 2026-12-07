@@ -197,6 +197,7 @@ import {
   type PanePosition,
   type RestoreHandle,
 } from './pane-position.js';
+import { setNavRevealer } from './nav-history.js';
 import { pushOverlay, popOverlay, isTopOverlay } from './overlay-stack.js';
 
 type SlotId = 'slot1' | 'slot2' | 'slot3';
@@ -2649,6 +2650,24 @@ class MultiPaneShell {
     slot.showRecord(rec);
     this.surfaceSlot(slot);
     focusPaneRecord(rec);
+  }
+
+  /** Bring the document behind `view` on screen and focus it, exactly as a
+   *  click on its tab would (round navigation: Go Back across documents,
+   *  Go to Card in another doc, the speech-doc toggle). True when `view` is
+   *  now the focused view. */
+  revealView(view: EditorView): boolean {
+    for (const id of SLOT_IDS) {
+      const slot = this.slots[id];
+      const rec = slot.stack.find((r) => isDocRecord(r) && r.view === view);
+      if (!rec) continue;
+      slot.showRecord(rec);
+      this.surfaceSlot(slot);
+      focusPaneRecord(rec);
+      this.refreshTabsNow();
+      return getActiveView() === view;
+    }
+    return false;
   }
 
   /** Tab ✕ clicked: close that record (prompts if dirty / co-edited). */
@@ -6037,6 +6056,8 @@ export function mountMultiPaneShell(): void {
   if (shell) return;
   shell = new MultiPaneShell();
   setMultiDocReloadFromDisk((handle) => shell!.reloadFromDisk(handle));
+  // Round navigation raises a background tab / focuses another pane.
+  setNavRevealer((view) => shell!.revealView(view));
   enableMultiDocMode({
     onFileOpen: (file, o) => shell!.onFileOpen(file, o),
     onFilesOpen: (files) => shell!.onFilesOpen(files),

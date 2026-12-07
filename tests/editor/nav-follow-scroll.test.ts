@@ -243,3 +243,47 @@ describe('navFollowScroll and the pane itself', () => {
     expect(() => h.scroll()).not.toThrow();
   });
 });
+
+// The fork's three-pane shell (and single-doc) rebuild the outline on every
+// debounced doc change and then resync the caret highlight; a co-editor's
+// edit also remaps the caret. Neither is the user moving the cursor, so the
+// viewport-lit section must survive both — only a real caret move gives the
+// highlight back to the caret.
+describe('navFollowScroll survives resyncs', () => {
+  function scrolledAway(): Harness {
+    const h = setup();
+    putCursor(h, inCardBody(h.view.state.doc, 1));
+    h.caretAt(-500);
+    h.topShows(inCardBody(h.view.state.doc, 4));
+    h.scroll();
+    expect(h.highlighted()).toContain('Tag four');
+    return h;
+  }
+
+  it('an outline rebuild + positional resync keeps the viewport section', () => {
+    const h = scrolledAway();
+    h.panel.update(h.view.state.doc);
+    h.panel.setCaretHeading(h.view.state.selection.from, null, { preserveMultiSelect: true });
+    expect(h.highlighted()).toContain('Tag four');
+  });
+
+  it("an edit that only shifts the caret (a partner typing above) keeps it", () => {
+    const h = scrolledAway();
+    const tr = h.view.state.tr.insertText('remote ', 2);
+    h.view.dispatch(tr);
+    h.panel.remapPositions(tr.mapping);
+    // The dispatch path sees `selection.from` change and re-lights.
+    h.panel.setCaretHeading(h.view.state.selection.from);
+    expect(h.highlighted()).toContain('Tag four');
+  });
+
+  it('a real caret move hands the highlight back to the caret', () => {
+    const h = scrolledAway();
+    h.caretAt(100);
+    putCursor(h, inCardBody(h.view.state.doc, 2));
+    expect(h.highlighted()).toContain('Tag two');
+    // …and a later rebuild resyncs to the caret as before.
+    h.panel.setCaretHeading(h.view.state.selection.from, null, { preserveMultiSelect: true });
+    expect(h.highlighted()).toContain('Tag two');
+  });
+});

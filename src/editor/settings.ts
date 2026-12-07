@@ -479,6 +479,9 @@ export interface Settings {
    *  so typing or arrowing that scrolls the editor doesn't steal it.
    *  Off by default. */
   navFollowScroll: boolean;
+  /** When true, the navigation pane lists the document's pinned cards
+   *  (card-pins.ts) above the outline. On by default. */
+  navShowPinnedCards: boolean;
   /** Master switch for drag-to-rearrange: nav-pane row drags and the
    *  editor's pickup-modifier drag. OFF turns those gestures inert
    *  (clicks still navigate; nothing moves) — for touch devices where
@@ -1885,6 +1888,7 @@ const DEFAULTS: Settings = {
   navSearchContent: false,
   navFollowCursor: true,
   navFollowScroll: false,
+  navShowPinnedCards: true,
   dragInteractions: true,
   copyPreviousCiteNearestOnly: true,
   insertHeadingsAfterSection: false,
@@ -2569,6 +2573,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'general',
     section: 'Workspace',
     aliases: ['scroll spy', 'scrollspy', 'sync scroll', 'nav follows scroll', 'outline follows scroll'],
+  },
+  {
+    key: 'navShowPinnedCards',
+    label: 'Show pinned cards in the navigation pane',
+    description:
+      'Cards you pin (Pin Current Card) are listed at the top of the navigation pane for one-click jumps',
+    kind: 'toggle',
+    category: 'general',
+    section: 'Workspace',
+    aliases: ['pins', 'pinned cards', 'bookmarks', 'favorite cards', 'round navigation'],
   },
   {
     key: 'mobileLayout',
@@ -4996,6 +5010,7 @@ function sanitize(s: Settings): Settings {
     navSearchContent: s.navSearchContent === true,
     navFollowCursor: s.navFollowCursor !== false,
     navFollowScroll: s.navFollowScroll === true,
+    navShowPinnedCards: s.navShowPinnedCards !== false,
     dragInteractions: s.dragInteractions !== false,
     readerReduceMotion: s.readerReduceMotion === true,
     // Default-on: preserve `false` only when explicitly set so the
