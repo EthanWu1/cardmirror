@@ -3,8 +3,9 @@
  * Save As dialog (2026-12 redesign): the name field holds the name only,
  * the extension is a segmented format control, a typed .cmir / .docx
  * picks the format, the primary reads "Save" for the full save and "Save
- * Custom" once a box leaves it, Esc cancels, and the desktop-only folder
- * choice comes back on the result.
+ * Custom" once a box leaves it, Esc cancels, the desktop-only folder
+ * choice comes back on the result, and (2026-12 "one line") everything
+ * past name, folder and Save sits under More options.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { openSaveAs } from '../../src/editor/save-as-ui.js';
@@ -88,7 +89,7 @@ describe('Save As dialog', () => {
     expect(document.querySelector('.pmd-save-as-location')).toBeNull();
   });
 
-  it('offers the doc folder, recent folders as chips and Browse; returns the pick', async () => {
+  it('offers the doc folder, recent folders as chips and Change…; returns the pick', async () => {
     const browse = vi.fn(async () => 'D:\\Picked');
     const pending = openSaveAs({
       initialFilename: 'doc',
@@ -103,7 +104,7 @@ describe('Save As dialog', () => {
     expect(chips[1]!.getAttribute('aria-pressed')).toBe('true');
     expect(q('.pmd-save-as-folder').textContent).toContain('C:\\Cases\\Neg');
 
-    [...document.querySelectorAll<HTMLButtonElement>('.pmd-save-as-btn')].find((b) => b.textContent === 'Browse…')!.click();
+    q<HTMLButtonElement>('button.pmd-save-as-change').click(); // Change… opens the system folder picker
     expect(browse).toHaveBeenCalledWith('C:\\Cases\\Neg');
     await new Promise((r) => setTimeout(r, 0));
     expect(q('.pmd-save-as-folder').textContent).toContain('D:\\Picked');
@@ -125,5 +126,67 @@ describe('Save As dialog — location edge cases', () => {
     chips[0]!.click();
     submit();
     expect((await pending)?.folder).toBe('/Users/d/Cases/Aff');
+  });
+
+  it('without a folder picker, Change… opens More options at the recent folders', () => {
+    void openSaveAs({
+      initialFilename: 'doc',
+      defaultFormat: 'cmir',
+      location: { initial: 'C:\\Cases\\Aff', recent: ['C:\\Cases\\Neg'] },
+    });
+    q<HTMLButtonElement>('button.pmd-save-as-change').click();
+    expect(q<HTMLElement>('.pmd-save-as-more').hidden).toBe(false);
+    expect(document.activeElement?.textContent).toBe('Aff');
+  });
+});
+
+describe('Save As dialog — one line (2026-12)', () => {
+  it('shows only the name, the folder line and the buttons until More options opens', () => {
+    void openSaveAs({
+      initialFilename: 'doc',
+      defaultFormat: 'cmir',
+      location: { initial: 'C:\\Cases\\Aff', recent: ['C:\\Cases\\Neg'], browse: async () => null },
+    });
+    const panel = q<HTMLElement>('.pmd-save-as-more');
+    const toggle = q<HTMLButtonElement>('button.pmd-save-as-more-toggle');
+    // Copies, Include boxes and recent folders all live in the folded panel.
+    for (const sel of ['.pmd-save-as-preset-btn', '.pmd-save-as-option', '.pmd-save-as-folder-chip']) {
+      expect(panel.contains(q(sel)), sel).toBe(true);
+    }
+    expect(panel.hidden).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe(panel.id);
+    toggle.click();
+    expect(panel.hidden).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    toggle.click();
+    expect(panel.hidden).toBe(true);
+  });
+
+  it('the format toggle sits inside the name box, and the tab order runs name, format, Change…, More options, Cancel, Save', () => {
+    void openSaveAs({
+      initialFilename: 'doc',
+      defaultFormat: 'cmir',
+      location: { initial: 'C:\\Cases\\Aff', recent: [], browse: async () => null },
+    });
+    expect(q('.pmd-save-as-name-row').contains(q('.pmd-save-as-format'))).toBe(true);
+    const focusable = [...q('.pmd-save-as-dialog').querySelectorAll<HTMLElement>('input, button')].filter(
+      (el) => !el.closest('[hidden]') && !(el instanceof HTMLInputElement && el.type === 'radio' && !el.checked),
+    );
+    const names = focusable.map((el) =>
+      el instanceof HTMLInputElement ? (el.type === 'radio' ? 'format' : 'name') : el.textContent,
+    );
+    expect(names).toEqual(['name', 'format', 'Change…', 'More options', 'Cancel', 'Save']);
+  });
+
+  it('a preset still saves straight from the folded panel', async () => {
+    const pending = openSaveAs({ initialFilename: 'Aff', defaultFormat: 'docx' });
+    const send = [...document.querySelectorAll<HTMLButtonElement>('button.pmd-save-as-preset-btn')].find(
+      (b) => b.textContent === 'Send Doc',
+    )!;
+    send.click();
+    const r = await pending;
+    expect(r?.presetCopy).toBe('sendDoc');
+    expect(r?.format).toBe('docx');
   });
 });
