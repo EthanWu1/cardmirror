@@ -108,7 +108,9 @@ import {
   isWriteAllowed,
   grantLegacyRecents,
   isReadAllowed,
+  isFileGranted,
 } from './read-scope.js';
+import { isJsonPath, looksLikeFlowJson, readGrantedFlowJson, MAX_FLOW_JSON_BYTES } from './flow-json.js';
 import { promises as fs } from 'node:fs';
 import {
   parseHistoryEnvelope,
@@ -355,7 +357,10 @@ let pendingLaunchFile: string | null = null;
 function pickFileFromArgv(argv: readonly string[]): string | null {
   for (const a of argv) {
     if (typeof a !== 'string') continue;
-    if (formatForPath(a)) return a;
+    // A .json argument counts only as an absolute path ("Open with…"),
+    // never a relative config path a launcher may pass.
+    if (isJsonPath(a) && !path.isAbsolute(a)) continue;
+    if (formatForPath(a) || isJsonPath(a)) return a;
   }
   return null;
 }
@@ -460,8 +465,22 @@ async function isEmptyOnDisk(filePath: string, bytes: Buffer): Promise<boolean> 
  *  a fresh window with the file as its initial doc (VS Code / Word-like,
  *  and the single-pane behavior is unchanged). */
 async function openExternalFile(filePath: string): Promise<void> {
-  const format = formatForPath(filePath);
+  // A plain .json Flow (Flowline export) opens from the OS too; checked below.
+  const format: EditorFileFormat | null = formatForPath(filePath) ?? (isJsonPath(filePath) ? 'cmflow' : null);
   if (!format) return;
+  if (isJsonPath(filePath)) {
+    // A .json opens only when it really is a Flow.
+    try {
+      const st = await fs.stat(filePath);
+      if (st.size > MAX_FLOW_JSON_BYTES || !looksLikeFlowJson(new Uint8Array(await fs.readFile(filePath)))) {
+        console.warn('Not a Flow, not opening:', filePath);
+        return;
+      }
+    } catch (err) {
+      console.warn('Failed to open external file:', filePath, err);
+      return;
+    }
+  }
   grantReadPath(filePath); // OS handed it to us → the user opened it
   // Duplicate-open guard for the OS-open path. The in-app Open dialog
   // gets this via `host:open-path-check`; Finder / Dock / "Open with…"
@@ -1156,6 +1175,18 @@ ipcMain.handle('host:grant-legacy-recents', async (_event, paths: unknown) =>
 ipcMain.handle('host:read-file-at-path', async (_event, filePath: string) => {
   if (typeof filePath !== 'string' || !filePath) return null;
   if (!(await isReadAllowed(filePath))) return null;
+  // A plain .json (Flowline export) only when the user put THAT file in
+  // play (OS open, drop, dialog) — not for living under a library root or
+  // granted folder — and only when its content is a Flow.
+  if (isJsonPath(filePath)) {
+    const bytes = await readGrantedFlowJson(filePath, {
+      isFileGranted,
+      size: async (p) => (await fs.stat(p)).size,
+      read: async (p) => new Uint8Array(await fs.readFile(p)),
+    });
+    if (!bytes) return null;
+    return { name: path.basename(filePath), bytes, handle: filePath, format: 'cmflow' as const, emptyOnDisk: false };
+  }
   // Checked before the read so an unsupported file is never read.
   const format = formatForPath(filePath);
   if (!format) return null;
@@ -2962,10 +2993,48 @@ ipcMain.handle(
   },
 );
 
+/** Windows with a native Flow open → when their Flow was last focused.
+ *  Send to Flow from a window without one goes to the most recent. */
+const nativeFlowWindows = new Map<number, number>();
+let nativeFlowClock = 0;
+
+ipcMain.handle('host:flow-native-register', (event, has: unknown) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win) return;
+  if (has === true) nativeFlowWindows.set(win.id, ++nativeFlowClock);
+  else nativeFlowWindows.delete(win.id);
+});
+
+ipcMain.handle('host:flow-native-send', (event, payload: { cells?: unknown }) => {
+  const sender = BrowserWindow.fromWebContents(event.sender);
+  const cells = Array.isArray(payload?.cells)
+    ? payload.cells.slice(0, 2000).map((c) => String(c ?? '').slice(0, 20000))
+    : [];
+  if (cells.length === 0) return { delivered: false, reason: 'empty' };
+  let target: BrowserWindow | null = null;
+  let best = -1;
+  for (const [id, at] of nativeFlowWindows) {
+    const win = BrowserWindow.fromId(id);
+    if (!win || win.isDestroyed()) {
+      nativeFlowWindows.delete(id);
+      continue;
+    }
+    if (sender && win.id === sender.id) continue;
+    if (at > best) {
+      best = at;
+      target = win;
+    }
+  }
+  if (!target) return { delivered: false, reason: 'no-flow' };
+  target.webContents.send('flow:incoming-entries', { cells });
+  return { delivered: true };
+});
+
 // Clean up registrations when windows die without unregistering
 // (force-close, crash, etc.).
 app.on('browser-window-created', (_event, win) => {
   win.on('closed', () => {
+    nativeFlowWindows.delete(win.id);
     const docs = windowDocs.get(win.id);
     if (docs) {
       for (const uid of docs) docOwners.delete(uid);

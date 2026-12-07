@@ -219,6 +219,10 @@ interface ElectronAPI {
   flowPull?(): Promise<FlowResult>;
   flowCreate?(templatePath?: string): Promise<FlowResult>;
   flowStartHost?(): Promise<FlowResult>;
+  /** Native Flow across windows (optional: older preloads lack it). */
+  flowNativeRegister?(has: boolean): Promise<void>;
+  flowNativeSend?(payload: { cells: string[] }): Promise<{ delivered: boolean; reason?: string }>;
+  onIncomingFlowEntries?(handler: (payload: { cells: string[] }) => void): () => void;
   /** Card-cutter local plugin (experimental; optional so an older
    *  preload tolerates its absence). */
   cardCutterPickFile?(): Promise<string | null>;
@@ -681,6 +685,23 @@ export class ElectronHost implements Host {
   }
   async flowStartHost(): Promise<FlowResult> {
     return (await api().flowStartHost?.()) ?? { ok: false, error: 'unsupported' };
+  }
+
+  /** Native Flow across windows: tell main whether this window has a Flow
+   *  open (and that it was just focused). No-op on an older preload. */
+  async flowNativeRegister(has: boolean): Promise<void> {
+    await api().flowNativeRegister?.(has);
+  }
+
+  /** Send cells to the native Flow in another window (main picks the one
+   *  focused last). `delivered: false` when no other window has a Flow. */
+  async flowNativeSend(payload: { cells: string[] }): Promise<{ delivered: boolean; reason?: string }> {
+    return (await api().flowNativeSend?.(payload)) ?? { delivered: false, reason: 'unsupported' };
+  }
+
+  /** Cells sent to this window's native Flow from another window. */
+  onIncomingFlowEntries(handler: (payload: { cells: string[] }) => void): () => void {
+    return api().onIncomingFlowEntries?.(handler) ?? (() => undefined);
   }
 
   /** Card-cutter local plugin: pick the engine file / load it from disk

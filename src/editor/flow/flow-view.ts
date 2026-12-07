@@ -16,13 +16,30 @@ import { FLOW_STATUS_LABEL, type FlowEntry } from './flow-schema.js';
 import { isStructuredPaste, type FlowFocus, type FlowStore, type FlowStoreEvent } from './flow-store.js';
 import type { FlowLayout } from './flow-layout.js';
 import type { FlowSide } from './flow-types.js';
+import { fillColumn, importPositions, isDefaultSheetTitle, landEntries } from './flow-integrate.js';
+import type { FlowSeed, PositionSheet } from './flow-outline.js';
+import {
+  buildVocabulary,
+  expandShorthandAt,
+  flowAssistConfig,
+  suggestCompletion,
+  type Vocabulary,
+} from './flow-assist.js';
 
 export type FlowDensity = 'compact' | 'comfortable';
+
+export interface FlowSpeechFocus {
+  flowId: string;
+  col: number;
+  label: string;
+}
 
 export interface FlowViewOptions {
   store: FlowStore;
   onRequestSave?: () => void;
   onConfirmDeleteSheet?: (title: string) => boolean | Promise<boolean>;
+  /** The user moved to another speech column (or sheet). */
+  onActiveSpeech?: (focus: FlowSpeechFocus) => void;
 }
 
 interface Cursor {
@@ -91,6 +108,16 @@ export class FlowView {
   private dragFlowId: string | null = null;
   /** Which side gives each column's speech (active sheet). */
   private colSides: FlowSide[] = [];
+  /** The last entry a send landed, so the next send continues its list
+   *  while the cursor stays on it. */
+  private lastLanded: { flowId: string; entryId: string } | null = null;
+  /** Ghost-text completion shown after the edited text. */
+  private readonly ghost: HTMLElement;
+  private ghostSuffix: string | null = null;
+  private vocab: Vocabulary | null = null;
+  /** The last shorthand expansion, so Backspace right after undoes it. */
+  private lastExpansion: { before: string; beforeCaret: number; after: string; afterCaret: number } | null = null;
+  private lastSpeechKey = '';
 
   constructor(opts: FlowViewOptions) {
     this.opts = opts;
@@ -138,6 +165,9 @@ export class FlowView {
     this.editor.className = 'cm-flow-editor';
     this.editor.rows = 1;
     this.editor.spellcheck = true;
+
+    this.ghost = el('div', 'cm-flow-ghost');
+    this.ghost.setAttribute('aria-hidden', 'true');
 
     this.sink = document.createElement('textarea');
     this.sink.className = 'cm-flow-sink';
@@ -225,6 +255,75 @@ export class FlowView {
 
   get isEditing(): boolean {
     return this.edit !== null;
+  }
+
+  /** The active sheet's side. */
+  get activeSide(): FlowSide {
+    return this.store.sheet(this.activeFlowId)?.side ?? 'aff';
+  }
+
+  /** Text sent from a document: answers to the selected entry, else new
+   *  entries in the selected speech (see landEntries). */
+  receiveEntries(texts: readonly string[]): { written: number; mode: 'answers' | 'column' } {
+    if (this.destroyed || !this.store.sheet(this.activeFlowId)) return { written: 0, mode: 'column' };
+    // A send can arrive mid-edit (from another window): keep the keyboard
+    // in the Flow.
+    const hadFocus = document.activeElement === this.editor;
+    this.stopEdit(false);
+    if (hadFocus) this.focusSink();
+    if (!this.layout) this.relayout();
+    const flowId = this.activeFlowId;
+    const cursor = this.cursorFor(flowId);
+    const continueAfter =
+      this.lastLanded && this.lastLanded.flowId === flowId && this.lastLanded.entryId === cursor.entryId
+        ? this.lastLanded.entryId
+        : null;
+    const result = landEntries(this.store, flowId, cursor, texts, continueAfter);
+    if (result.ids.length > 0) {
+      if (result.mode === 'column') {
+        const last = result.ids[result.ids.length - 1]!;
+        this.selectEntry(last);
+        this.lastLanded = { flowId, entryId: last };
+      } else {
+        this.lastLanded = null;
+        this.selectEntry(result.ids[result.ids.length - 1]!, true);
+        if (cursor.entryId) this.selectEntry(cursor.entryId, false);
+      }
+    }
+    return { written: result.ids.length, mode: result.mode };
+  }
+
+  /** Add seeds as new arguments in the cursor's speech on the active sheet. */
+  fillActiveColumn(seeds: readonly FlowSeed[]): number {
+    if (this.destroyed || !this.store.sheet(this.activeFlowId)) return 0;
+    this.stopEdit(false);
+    const col = this.cursorFor(this.activeFlowId).col;
+    const ids = fillColumn(this.store, this.activeFlowId, col, seeds);
+    if (ids[0]) this.selectEntry(ids[0]);
+    return ids.length;
+  }
+
+  /** One sheet per position; shows the first. */
+  importPositions(sheets: readonly PositionSheet[], defaultSide: FlowSide): { sheets: number; added: number } {
+    if (this.destroyed || sheets.length === 0) return { sheets: 0, added: 0 };
+    this.stopEdit(false);
+    const result = importPositions(this.store, sheets, defaultSide);
+    const first = result.sheetIds[0];
+    if (first) {
+      this.setActiveSheet(first);
+      this.renderTabs();
+    }
+    return { sheets: result.sheetIds.length, added: result.added };
+  }
+
+  /** A new sheet with a title (named from a heading); shows it. */
+  addNamedSheet(title: string, side: FlowSide): string {
+    this.stopEdit(false);
+    const id = this.store.addSheet(side, title);
+    this.setActiveSheet(id);
+    this.renderTabs();
+    this.focusSink();
+    return id;
   }
 
   destroy(): void {
@@ -479,6 +578,7 @@ export class FlowView {
       if (id && this.cellByEntry.get(id) === cell) this.cellByEntry.delete(id);
       if (cell === this.activeCellEl) this.activeCellEl = null;
       if (this.editor.parentElement === cell) this.editor.remove();
+      if (this.ghost.parentElement === cell) this.ghost.remove();
     }
     rowEl.remove();
     if (this.pool.length < 80) this.pool.push(rowEl);
@@ -593,6 +693,8 @@ export class FlowView {
   private sheetLabel(flowId: string): string {
     const sheet = this.store.sheet(flowId);
     if (!sheet) return 'Flow';
+    // A sheet named on purpose (from a heading, an import) keeps its name.
+    if (sheet.title && !isDefaultSheetTitle(sheet.title)) return sheet.title.slice(0, 40);
     let entryId = this.labelEntry.get(flowId);
     if (entryId === undefined) {
       entryId = null;
@@ -753,6 +855,80 @@ export class FlowView {
     const end = this.editor.value.length;
     this.editor.setSelectionRange(end, end);
     this.element.classList.add('is-editing');
+    this.vocab = null;
+    this.lastExpansion = null;
+    this.updateGhost();
+  }
+
+  // ── typing help (shorthand, ghost completion) ───────────────────────
+
+  private vocabulary(): Vocabulary {
+    if (!this.vocab) {
+      const texts: string[] = [];
+      for (const sheet of this.store.sheets()) {
+        for (const id of this.store.layout(sheet.id).order) {
+          if (this.edit && id === this.edit.entryId) continue;
+          const text = this.store.entry(sheet.id, id)?.text;
+          if (text) texts.push(text);
+        }
+      }
+      for (const phrase of flowAssistConfig().headingPhrases()) texts.push(phrase);
+      this.vocab = buildVocabulary(texts);
+    }
+    return this.vocab;
+  }
+
+  /** Show (or hide) the completion for the edited text. */
+  private updateGhost(): void {
+    const config = flowAssistConfig();
+    const area = this.editor;
+    const value = area.value;
+    const atEnd = area.selectionStart === value.length && area.selectionEnd === value.length;
+    let suffix: string | null = null;
+    if (this.edit && config.autocomplete && atEnd && value && !/\s$/.test(value)) {
+      suffix = suggestCompletion(value, this.vocabulary(), config.headingPhrases());
+    }
+    this.ghostSuffix = suffix || null;
+    if (!this.ghostSuffix) {
+      if (this.ghost.parentElement) this.ghost.remove();
+      return;
+    }
+    const typed = document.createElement('span');
+    typed.className = 'cm-flow-ghost-typed';
+    typed.textContent = value;
+    const rest = document.createElement('span');
+    rest.className = 'cm-flow-ghost-rest';
+    rest.textContent = this.ghostSuffix;
+    this.ghost.replaceChildren(typed, rest);
+    const cell = this.editor.parentElement;
+    if (cell && this.ghost.parentElement !== cell) cell.appendChild(this.ghost);
+  }
+
+  /** Right Arrow at the end of the text takes the completion. */
+  private acceptGhost(): boolean {
+    const suffix = this.ghostSuffix;
+    const area = this.editor;
+    if (!suffix || !this.edit) return false;
+    const end = area.value.length;
+    if (area.selectionStart !== end || area.selectionEnd !== end) return false;
+    area.setRangeText(suffix, end, end, 'end');
+    this.lastExpansion = null;
+    this.onEditorInput();
+    return true;
+  }
+
+  /** Backspace right after a shorthand expansion restores the shorthand. */
+  private revertExpansion(): boolean {
+    const last = this.lastExpansion;
+    const area = this.editor;
+    if (!last || area.value !== last.after || area.selectionStart !== last.afterCaret || area.selectionEnd !== last.afterCaret) {
+      return false;
+    }
+    area.value = last.before;
+    area.setSelectionRange(last.beforeCaret, last.beforeCaret);
+    this.lastExpansion = null;
+    this.onEditorInput();
+    return true;
   }
 
   /** Put the textarea in the edited cell (after any re-render). */
@@ -774,13 +950,40 @@ export class FlowView {
         focusNoScroll(this.editor);
         this.editor.setSelectionRange(start, end);
       }
+      // The completion follows the editor to its new cell.
+      if (this.ghostSuffix && this.ghost.parentElement !== cell) cell.appendChild(this.ghost);
     }
     if (!this.edit.entryId) setCellText(cell, this.editor.value);
   }
 
-  private onEditorInput(): void {
+  private onEditorInput(event?: Event): void {
     const edit = this.edit;
     if (!edit) return;
+    const input = event as InputEvent | undefined;
+    if (input && input.inputType === 'insertText' && typeof input.data === 'string' && input.data.length === 1) {
+      this.lastExpansion = null;
+      const config = flowAssistConfig();
+      if (config.shorthandEnabled) {
+        const area = this.editor;
+        const caret = area.selectionStart ?? area.value.length;
+        if (caret === area.selectionEnd) {
+          const before = area.value;
+          const expanded = expandShorthandAt(before, caret, config.shorthand);
+          if (expanded) {
+            area.value = expanded.value;
+            area.setSelectionRange(expanded.caret, expanded.caret);
+            this.lastExpansion = { before, beforeCaret: caret, after: expanded.value, afterCaret: expanded.caret };
+          }
+        }
+      }
+    } else if (input) {
+      this.lastExpansion = null;
+    }
+    this.syncEditorText(edit);
+    this.updateGhost();
+  }
+
+  private syncEditorText(edit: EditState): void {
     const value = this.editor.value;
     if (edit.entryId && this.store.entry(edit.flowId, edit.entryId)) {
       this.store.setText(edit.flowId, edit.entryId, value);
@@ -805,6 +1008,9 @@ export class FlowView {
     cell?.classList.remove('is-editing');
     const hadFocus = document.activeElement === this.editor;
     this.editor.remove();
+    this.ghost.remove();
+    this.ghostSuffix = null;
+    this.lastExpansion = null;
     this.element.classList.remove('is-editing');
     if (edit.entryId) this.store.discardEmpty(edit.flowId, edit.entryId);
     else if (cell) setCellText(cell, '');
@@ -915,6 +1121,8 @@ export class FlowView {
           this.edit = null;
           this.editor.parentElement?.classList.remove('is-editing');
           this.editor.remove();
+          this.ghost.remove();
+          this.ghostSuffix = null;
           this.element.classList.remove('is-editing');
         }
         const focus = command.kind === 'undo' ? this.store.undo() : this.store.redo();
@@ -1050,6 +1258,7 @@ export class FlowView {
       if (this.edit) this.stopEdit(false);
       this.setCursor(row, col, { reveal: false });
       this.focusSink();
+      this.notifySpeech();
     });
     this.grid.addEventListener('dblclick', (event) => {
       const target = event.target as HTMLElement;
@@ -1072,7 +1281,11 @@ export class FlowView {
     document.addEventListener('copy', this.onDocCopy);
     document.addEventListener('cut', this.onDocCut);
     document.addEventListener('paste', this.onDocPaste);
-    this.editor.addEventListener('input', () => this.onEditorInput());
+    this.editor.addEventListener('input', (event) => this.onEditorInput(event));
+    // Moving the caret off the end hides the completion.
+    this.editor.addEventListener('keyup', (event) => {
+      if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') this.updateGhost();
+    });
     this.editor.addEventListener('blur', () => {
       // Clicking elsewhere in the app ends the edit (text is already saved).
       queueMicrotask(() => {
@@ -1109,6 +1322,7 @@ export class FlowView {
       this.setActiveSheet(flowId);
       this.renderTabs();
       this.focusSink();
+      this.notifySpeech();
     });
     this.tabsEl.addEventListener('dragstart', (event) => {
       const tab = (event.target as HTMLElement).closest<HTMLElement>('.cm-flow-tab');
@@ -1175,6 +1389,18 @@ export class FlowView {
       // Focus left the textarea but we are still editing: end it first.
       this.stopEdit(false);
     }
+    if (editing && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      if (event.key === 'ArrowRight' && this.acceptGhost()) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      if (event.key === 'Backspace' && this.revertExpansion()) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+    }
     const cursor = this.cursorFor(this.activeFlowId);
     const hasEntry = Boolean(editing ? this.edit?.entryId : cursor.entryId);
     const command = commandForKey(event, editing ? 'edit' : 'nav', { hasEntry });
@@ -1182,6 +1408,21 @@ export class FlowView {
     event.preventDefault();
     event.stopPropagation();
     this.run(command);
+    if (command.kind === 'move' || command.kind === 'moveTo' || command.kind === 'answer' || command.kind === 'parent') {
+      this.notifySpeech();
+    }
+  }
+
+  /** Tell the host which speech the cursor is in, when that changed. */
+  private notifySpeech(): void {
+    const sheet = this.store.sheet(this.activeFlowId);
+    if (!sheet || !this.opts.onActiveSpeech) return;
+    const col = this.cursorFor(this.activeFlowId).col;
+    const label = sheet.columns[col]?.label ?? '';
+    const key = `${sheet.id}:${col}`;
+    if (key === this.lastSpeechKey) return;
+    this.lastSpeechKey = key;
+    this.opts.onActiveSpeech({ flowId: sheet.id, col, label });
   }
 
   private addSheet(side: FlowSide): void {

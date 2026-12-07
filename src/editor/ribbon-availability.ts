@@ -32,10 +32,8 @@ import { isLiteBuild } from './lite.js';
 import { getElectronHost, isWindowsHost } from './host/index.js';
 
 const FLOW_COMMANDS = new Set<RibbonCommandId>([
-  'sendToFlowColumn',
-  'sendToFlowCell',
-  'sendHeadingsToFlowColumn',
-  'sendHeadingsToFlowCell',
+  // Not the four Send to Flow commands: they send to the native Flow
+  // first and only fall back to Excel on Windows (flow-send.ts).
   'pullFromFlow',
   // Not 'createFlow': that is the cross-platform native Flow now.
   'createLegacyExcelFlow',

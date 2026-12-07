@@ -4726,6 +4726,12 @@ export type RibbonCommandId =
   | 'flowFind'
   | 'importFlowlineJson'
   | 'exportFlowlineJson'
+  | 'flowFillFromSpeechDoc'
+  | 'flowImportPositions'
+  | 'flowNewSheetFromHeading'
+  | 'flowRoundLayout'
+  | 'flowExportDocx'
+  | 'flowPrint'
   | 'createLegacyExcelFlow'
   | 'addAffFlow'
   | 'addNegFlow'
@@ -5029,6 +5035,12 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   'flowFind',
   'importFlowlineJson',
   'exportFlowlineJson',
+  'flowFillFromSpeechDoc',
+  'flowImportPositions',
+  'flowNewSheetFromHeading',
+  'flowRoundLayout',
+  'flowExportDocx',
+  'flowPrint',
   'createLegacyExcelFlow',
   'addAffFlow',
   'addNegFlow',
@@ -5274,6 +5286,12 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   flowFind: 'Find in Flow',
   importFlowlineJson: 'Import Flowline JSON',
   exportFlowlineJson: 'Export Flowline JSON',
+  flowFillFromSpeechDoc: 'Fill Flow from Speech Doc',
+  flowImportPositions: 'Import Positions to Flow',
+  flowNewSheetFromHeading: 'New Flow Sheet from Heading',
+  flowRoundLayout: 'Round Layout (Speech | Flow | Evidence)',
+  flowExportDocx: 'Export Flow to Word',
+  flowPrint: 'Print Flow',
   createLegacyExcelFlow: 'Create Excel Flow (Legacy)',
   addAffFlow: 'Add Aff Flow',
   addNegFlow: 'Add Neg Flow',
@@ -5737,6 +5755,12 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   flowFind: '',
   importFlowlineJson: '',
   exportFlowlineJson: '',
+  flowFillFromSpeechDoc: '',
+  flowImportPositions: '',
+  flowNewSheetFromHeading: '',
+  flowRoundLayout: '',
+  flowExportDocx: '',
+  flowPrint: '',
   createLegacyExcelFlow: '',
   addAffFlow: '',
   addNegFlow: '',
@@ -6053,6 +6077,12 @@ export interface RibbonContext {
   flowFind: () => void;
   importFlowlineJson: () => void;
   exportFlowlineJson: () => void;
+  flowFillFromSpeechDoc: () => void;
+  flowImportPositions: () => void;
+  flowNewSheetFromHeading: () => void;
+  flowRoundLayout: () => void;
+  flowExportDocx: () => void;
+  flowPrint: () => void;
   createLegacyExcelFlow: () => void;
   addAffFlow: () => void;
   addNegFlow: () => void;
@@ -6299,6 +6329,12 @@ const DEFAULT_RIBBON_CONTEXT: RibbonContext = {
   flowFind: () => {},
   importFlowlineJson: () => {},
   exportFlowlineJson: () => {},
+  flowFillFromSpeechDoc: () => {},
+  flowImportPositions: () => {},
+  flowNewSheetFromHeading: () => {},
+  flowRoundLayout: () => {},
+  flowExportDocx: () => {},
+  flowPrint: () => {},
   createLegacyExcelFlow: () => {},
   addAffFlow: () => {},
   addNegFlow: () => {},
@@ -6751,6 +6787,42 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
       return (_state, dispatch) => {
         if (!dispatch) return true;
         ctx.exportFlowlineJson();
+        return true;
+      };
+    case 'flowFillFromSpeechDoc':
+      return (_state, dispatch) => {
+        if (!dispatch) return true;
+        ctx.flowFillFromSpeechDoc();
+        return true;
+      };
+    case 'flowImportPositions':
+      return (_state, dispatch) => {
+        if (!dispatch) return true;
+        ctx.flowImportPositions();
+        return true;
+      };
+    case 'flowNewSheetFromHeading':
+      return (_state, dispatch) => {
+        if (!dispatch) return true;
+        ctx.flowNewSheetFromHeading();
+        return true;
+      };
+    case 'flowRoundLayout':
+      return (_state, dispatch) => {
+        if (!dispatch) return true;
+        ctx.flowRoundLayout();
+        return true;
+      };
+    case 'flowExportDocx':
+      return (_state, dispatch) => {
+        if (!dispatch) return true;
+        ctx.flowExportDocx();
+        return true;
+      };
+    case 'flowPrint':
+      return (_state, dispatch) => {
+        if (!dispatch) return true;
+        ctx.flowPrint();
         return true;
       };
     case 'createFlow':

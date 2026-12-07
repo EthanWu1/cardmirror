@@ -13,7 +13,7 @@ import {
   serializeFlowFile,
   exportFlowlineJson as serializeFlowlineJson,
 } from './flow/flow-file.js';
-import { createFlowWorkspace, defaultFlowName, type FlowWorkspace } from './flow/flow-workspace.js';
+import { createFlowWorkspace, defaultFlowName, lastFocusedFlowWorkspace, type FlowWorkspace } from './flow/flow-workspace.js';
 import {
   flowFormatForFilename,
   suggestedFlowSaveName,
@@ -212,11 +212,20 @@ import { runTranslate } from './translate.js';
 import { runRepairText } from './ai/repair-text.js';
 import { runRepairFormatting } from './ai/repair-formatting.js';
 import {
-  runSendToFlow,
   runPullFromFlow,
   runCreateLegacyExcelFlow,
   runStartFlowHost,
 } from './flow-port.js';
+import { runSendToFlowAnywhere } from './flow/flow-send.js';
+import {
+  flowSourceView,
+  installFlowIntegration,
+  runExportFlowDocx,
+  runFillFlowFromSpeechDoc,
+  runImportPositionsToFlow,
+  runNewFlowSheetFromHeading,
+  runPrintFlow,
+} from './flow-integration.js';
 import {
   readModePlugin,
   PMD_READ_MODE_TOGGLE,
@@ -1196,6 +1205,7 @@ let multiDocOnNewDoc: (() => Promise<void> | void) | null = null;
  *  read-mode ribbon button to the shell's per-pane toggle. */
 let multiDocToggleReadMode: (() => void) | null = null;
 let multiDocArrangeForSpeech: ((side: 'left' | 'right', speechPct: number) => boolean) | null = null;
+let multiDocArrangeRound: (() => boolean) | null = null;
 let multiDocToggleAutosave: (() => void) | null = null;
 /** Assigned by `wireColorPanel(...)` further below. Referenced by the
  *  `togglePaintbrushHighlight` / `togglePaintbrushShading` ribbon
@@ -1471,6 +1481,8 @@ export function enableMultiDocMode(opts: {
   toggleAllNav?: () => void;
   showAllNav?: () => void;
   arrangeForSpeech?: (side: 'left' | 'right', speechPct: number) => boolean;
+  /** Round layout: speech doc | Flow | other documents. */
+  arrangeRound?: () => boolean;
 }): void {
   multiDocActive = true;
   multiDocOnFileOpen = opts.onFileOpen;
@@ -1494,6 +1506,7 @@ export function enableMultiDocMode(opts: {
   multiDocNewSpeechDocument = opts.newSpeechDocument ?? null;
   multiDocMarkActiveAsSpeech = opts.markActiveAsSpeech ?? null;
   multiDocArrangeForSpeech = opts.arrangeForSpeech ?? null;
+  multiDocArrangeRound = opts.arrangeRound ?? null;
   multiDocSendToSpeechAtCursor = opts.sendToSpeechAtCursor ?? null;
   multiDocSendToSpeechAtEnd = opts.sendToSpeechAtEnd ?? null;
   multiDocSendToDropzone = opts.sendToDropzone ?? null;
@@ -2265,16 +2278,16 @@ const ribbonContext: RibbonContext = {
     runRepairFormatting(view);
   },
   sendToFlowColumn: () => {
-    if (view) void runSendToFlow(view, { mode: 'column', headingsOnly: false });
+    if (view) void runSendToFlowAnywhere(view, { mode: 'column', headingsOnly: false });
   },
   sendToFlowCell: () => {
-    if (view) void runSendToFlow(view, { mode: 'cell', headingsOnly: false });
+    if (view) void runSendToFlowAnywhere(view, { mode: 'cell', headingsOnly: false });
   },
   sendHeadingsToFlowColumn: () => {
-    if (view) void runSendToFlow(view, { mode: 'column', headingsOnly: true });
+    if (view) void runSendToFlowAnywhere(view, { mode: 'column', headingsOnly: true });
   },
   sendHeadingsToFlowCell: () => {
-    if (view) void runSendToFlow(view, { mode: 'cell', headingsOnly: true });
+    if (view) void runSendToFlowAnywhere(view, { mode: 'cell', headingsOnly: true });
   },
   pullFromFlow: () => {
     if (view) void runPullFromFlow(view);
@@ -2287,6 +2300,26 @@ const ribbonContext: RibbonContext = {
   },
   exportFlowlineJson: () => {
     void runExportActiveFlowlineJson();
+  },
+  flowFillFromSpeechDoc: () => {
+    runFillFlowFromSpeechDoc(flowForIntegration());
+  },
+  flowImportPositions: () => {
+    runImportPositionsToFlow(flowForIntegration(), flowSourceDocTitle());
+  },
+  flowNewSheetFromHeading: () => {
+    runNewFlowSheetFromHeading(flowForIntegration());
+  },
+  flowRoundLayout: () => {
+    runRoundLayout();
+  },
+  flowExportDocx: () => {
+    const flow = targetFlow();
+    const fallback = flow ? null : lastFocusedFlowWorkspace();
+    void runExportFlowDocx(flow?.workspace ?? fallback, flow?.filename ?? null, flow?.handle ?? null);
+  },
+  flowPrint: () => {
+    runPrintFlow(flowForIntegration());
   },
   flowFind: () => {
     void runFindInActiveFlow();
@@ -5007,6 +5040,12 @@ const VIEWLESS_RIBBON_COMMANDS = new Set<AnyCommandId>([
   'openFlow',
   'importFlowlineJson',
   'exportFlowlineJson',
+  'flowFillFromSpeechDoc',
+  'flowImportPositions',
+  'flowNewSheetFromHeading',
+  'flowRoundLayout',
+  'flowExportDocx',
+  'flowPrint',
   'flowFind',
   'flowSaveNow',
   'createLegacyExcelFlow',
@@ -5054,6 +5093,12 @@ function runViewlessRibbon(id: AnyCommandId): void {
     case 'openFlow': ribbonContext.openFlow(); return;
     case 'importFlowlineJson': ribbonContext.importFlowlineJson(); return;
     case 'exportFlowlineJson': ribbonContext.exportFlowlineJson(); return;
+    case 'flowFillFromSpeechDoc': ribbonContext.flowFillFromSpeechDoc(); return;
+    case 'flowImportPositions': ribbonContext.flowImportPositions(); return;
+    case 'flowNewSheetFromHeading': ribbonContext.flowNewSheetFromHeading(); return;
+    case 'flowRoundLayout': ribbonContext.flowRoundLayout(); return;
+    case 'flowExportDocx': ribbonContext.flowExportDocx(); return;
+    case 'flowPrint': ribbonContext.flowPrint(); return;
     case 'flowFind': ribbonContext.flowFind(); return;
     case 'flowSaveNow': ribbonContext.flowSaveNow(); return;
     case 'createLegacyExcelFlow': ribbonContext.createLegacyExcelFlow(); return;
@@ -8601,7 +8646,9 @@ function installExternalOpenListener(): void {
 function installDragToOpen(): void {
   const electron = getElectronHost();
   if (!electron) return;
-  const SUPPORTED = /\.(cmir|cmflow|cmir-journal|docx)$/i;
+  // .json: a Flowline export (the Flow opener checks the content and says
+  // so when it is not a Flow).
+  const SUPPORTED = /\.(cmir|cmflow|cmir-journal|docx|json)$/i;
   // Permit the drop (and suppress Electron's default navigate-to-the-file) only
   // while an OS file is being dragged — internal card drags carry no 'Files'
   // type, so drag-and-drop card moves are left completely untouched.
@@ -11347,6 +11394,9 @@ if (
 // on Electron; safe to install in both single-doc and (will-be)
 // multi-pane paths since the resolver filters by uid.
 installIncomingSpeechSliceHandler();
+// Flow integrations: native Send to Flow from other windows, timer follows
+// the Flow, shorthand / completion settings, the last document focused.
+installFlowIntegration(() => view);
 // Persistent web cross-window coordination: tracks live peer windows and answers
 // mode-switch please-close (journal our doc(s), report, self-close) + same-file
 // queries (is this file already open here?). No-op on Electron (coordinates
@@ -13440,6 +13490,29 @@ async function runImportFlowlineJson(): Promise<boolean> {
   // Whatever the name, the content decides (mountOpenedFlowInPlace sniffs).
   const asJson = flowFormatForFilename(opened.name) ? opened : { ...opened, name: `${opened.name}.json` };
   return mountOpenedFlowInPlace({ ...asJson, handle: null });
+}
+
+/** The Flow the integration commands (fill, import, new sheet, print)
+ *  act on: the focused Flow, else the Flow in this window focused last. */
+function flowForIntegration(): FlowWorkspace | null {
+  return targetFlow()?.workspace ?? lastFocusedFlowWorkspace();
+}
+
+/** Filename of the document the integration commands read (import). */
+function flowSourceDocTitle(): string | null {
+  const source = flowSourceView('active');
+  // activeFile() follows the focused pane; only trust it for that doc.
+  if (!source || source !== view) return null;
+  return activeFile().filename ?? null;
+}
+
+/** Round layout (three-pane): speech doc | Flow | other documents. */
+function runRoundLayout(): void {
+  if (!multiDocActive || !multiDocArrangeRound) {
+    showToast('Round layout needs the three-pane workspace (Settings → General → Workspace).');
+    return;
+  }
+  multiDocArrangeRound();
 }
 
 /** The Flow the Flow commands act on: the focused three-pane Flow pane,

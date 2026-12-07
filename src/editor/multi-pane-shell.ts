@@ -32,7 +32,7 @@ import { showPaneRouteOverlay, type PaneRouteSlot, type PaneRouteChoice } from '
 import { createRound } from './flow/flow-model.js';
 import type { FlowFormat, FlowRound, FlowSide } from './flow/flow-model.js';
 import { parseAnyFlowFile, serializeFlowFile } from './flow/flow-file.js';
-import { createFlowWorkspace, defaultFlowName, type FlowWorkspace } from './flow/flow-workspace.js';
+import { createFlowWorkspace, defaultFlowName, lastFocusedFlowWorkspace, type FlowWorkspace } from './flow/flow-workspace.js';
 import {
   canOpenFlowSeparate,
   canAdoptFlowSaveAsHandle as canAdoptFlowSaveAsHandleDecision,
@@ -5194,6 +5194,58 @@ class MultiPaneShell {
     return true;
   }
 
+  /** Round layout: the speech doc on the left, the Flow in the middle,
+   *  every other document on the right (kept for evidence). Opens a new
+   *  Flow when none is open. */
+  arrangeRound(): boolean {
+    const all: PaneRecord[] = SLOT_IDS.flatMap((id) => this.slots[id].stack);
+    if (this.expandedSlot) this.toggleExpanded(this.expandedSlot);
+    this.revealAllSlots();
+    this.clearArrangedSplit();
+    const speechView = getSpeechDocResolver().getSpeechView();
+    const docs = all.filter((r): r is DocRecord => isDocRecord(r));
+    const focused = this.focusedSlot?.visible ?? null;
+    const speechRec =
+      docs.find((r) => r.view === speechView) ?? (isDocRecord(focused) ? focused : null) ?? docs[0] ?? null;
+    const flows = all.filter((r): r is FlowRecord => isFlowRecord(r));
+    const lastFlow = lastFocusedFlowWorkspace();
+    let flowRec: FlowRecord | null = flows.find((r) => r.workspace === lastFlow) ?? flows[0] ?? null;
+    this.arranging = true;
+    try {
+      for (const rec of all) {
+        if (rec !== speechRec && rec !== flowRec) this.moveRecordToSlot(rec, this.slots.slot3);
+      }
+      if (speechRec) this.moveRecordToSlot(speechRec, this.slots.slot1);
+      if (flowRec) this.moveRecordToSlot(flowRec, this.slots.slot2);
+    } finally {
+      this.arranging = false;
+    }
+    if (!flowRec) {
+      const round = createRound({ format: settings.get('defaultFlowFormat') });
+      this.mountFlowIntoSlot(
+        {
+          round,
+          filename: defaultFlowName(round.format),
+          handle: null,
+          format: 'cmflow',
+          clean: true,
+          createdAt: round.createdAt,
+        },
+        'slot2',
+      );
+      const mounted = this.slots.slot2.visible;
+      flowRec = isFlowRecord(mounted) ? mounted : null;
+    }
+    this.refreshLayout();
+    if (speechRec) speechRec.owner.showRecord(speechRec);
+    if (flowRec) {
+      flowRec.owner.showRecord(flowRec);
+      this.focusSlot(flowRec.owner);
+      flowRec.focus();
+    }
+    return true;
+  }
+
   /** Hand `rec` from wherever it lives to `target` (no-op if already
    *  there). Goes through the same release/push pair send-to-slot uses. */
   private moveRecordToSlot(rec: PaneRecord, target: Slot): void {
@@ -6077,6 +6129,7 @@ export function mountMultiPaneShell(): void {
     getFocusedFlow: () => shell!.getFocusedFlow(),
     toggleReadMode: () => shell!.toggleFocusedReadMode(),
     arrangeForSpeech: (side, pct) => shell!.arrangeForSpeech(side, pct),
+    arrangeRound: () => shell!.arrangeRound(),
     toggleReaderView: () => shell!.toggleFocusedReaderView(),
     toggleAutosave: () => shell!.toggleFocusedAutosave(),
     newView: () => shell!.openNewView(),
