@@ -161,6 +161,32 @@ describe('file keeps the v1 grid plus round.argumentModel', () => {
     expect(entries.map((e) => e.text)).toContain('Framework: util');
   });
 
+  it('ignores a hostile model whose gaps would lay out millions of rows', () => {
+    const file = parseFlowFile(fixture('ld-round.cmflow'));
+    const saved = withModel(file.round);
+    const raw = JSON.parse(new TextDecoder().decode(serializeFlowFile({ round: saved })));
+    // Each gap passes the per-entry cap; together they are far past any grid.
+    for (const sheet of raw.round.argumentModel.sheets) {
+      for (const entry of sheet.entries) entry.gapBefore = 9999;
+      for (let i = 0; i < 500; i += 1) {
+        sheet.entries.push({ id: `evil-${i}`, speech: 0, parentId: null, order: 100 + i, text: '', gapBefore: 9999 });
+      }
+    }
+    const reread = parseFlowFile(new TextEncoder().encode(JSON.stringify(raw)));
+    const entries = roundEntries(reread.round).get('flow-aff')!;
+    // Fell back to the grid: original text, no injected entries.
+    expect(entries.some((e) => e.id.startsWith('evil-'))).toBe(false);
+    expect(entries.map((e) => e.text)).toContain('Framework: util');
+    // And layout clamps even when handed such a tree directly.
+    const evil = Array.from({ length: 1000 }, (_, i) => ({
+      id: `x${i}`, speech: 0, parentId: null, order: i, text: 'x', gapBefore: 9999,
+    }));
+    const start = performance.now();
+    const layout = layoutTree(new EntryTree(evil, 5), 5);
+    expect(layout.rowCount).toBeLessThanOrEqual(20001);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
   it('Flowline export stays plain (no argument model)', () => {
     const saved = withModel(createRound({ format: 'policy' }));
     expect(JSON.parse(exportFlowlineJson(saved)).argumentModel).toBeUndefined();

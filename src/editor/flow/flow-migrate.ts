@@ -226,10 +226,25 @@ function entryCell(entry: FlowEntry): FlowCell {
   return cell;
 }
 
+/** Saved grids never exceed MAX_STORED_ROWS (flow-model's row cap), so a
+ *  stored model that could lay out more rows than that is not ours:
+ *  hostile or corrupt. Its grid is used instead. */
+const MAX_STORED_ROWS = 10000;
+
+export function modelWithinLimits(entries: readonly FlowEntry[]): boolean {
+  if (entries.length > MAX_STORED_ROWS * 16) return false;
+  let rows = 0;
+  for (const entry of entries) {
+    rows += (entry.gapBefore ?? 0) + 1;
+    if (rows > MAX_STORED_ROWS) return false;
+  }
+  return true;
+}
+
 /** The entries for one sheet: the stored model when it matches the grid,
  *  otherwise rebuilt from the grid (an older build edited the file). */
 export function sheetEntries(sheet: FlowSheet, stored: FlowSheetArguments | undefined): FlowEntry[] {
-  if (stored && stored.gridHash === hashGrid(sheet.rows)) {
+  if (stored && stored.gridHash === hashGrid(sheet.rows) && modelWithinLimits(stored.entries)) {
     return stored.entries.map((entry) => ({ ...entry }));
   }
   return gridToModel(sheet);

@@ -11,6 +11,10 @@
  */
 import type { FlowEntry } from './flow-schema.js';
 
+/** Hard ceiling on laid-out rows: a hostile model (huge gapBefore values)
+ *  can never make the view or the grid writer allocate millions of rows. */
+export const MAX_LAYOUT_ROWS = 20000;
+
 export interface FlowTree {
   readonly roots: readonly string[];
   childrenOf(id: string): readonly string[];
@@ -64,7 +68,7 @@ export function layoutTree(tree: FlowTree, colCount: number): FlowLayout {
     for (const childId of tree.childrenOf(id)) {
       const child = tree.get(childId);
       if (!child) continue;
-      cursor += gapOf(child);
+      cursor = Math.min(cursor + gapOf(child), MAX_LAYOUT_ROWS);
       cursor = place(childId, cursor);
     }
     const end = Math.max(row + 1, cursor);
@@ -77,7 +81,7 @@ export function layoutTree(tree: FlowTree, colCount: number): FlowLayout {
   for (const rootId of tree.roots) {
     const root = tree.get(rootId);
     if (!root) continue;
-    cursor += gapOf(root);
+    cursor = Math.min(cursor + gapOf(root), MAX_LAYOUT_ROWS);
     cursor = place(rootId, cursor);
   }
 
@@ -92,7 +96,7 @@ export function layoutTree(tree: FlowTree, colCount: number): FlowLayout {
   }
 
   return {
-    rowCount: cursor,
+    rowCount: Math.min(cursor, MAX_LAYOUT_ROWS + 1),
     colCount: cols,
     rowOf,
     colOf,
