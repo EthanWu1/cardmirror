@@ -1214,6 +1214,27 @@ class SettingsModal {
       row.appendChild(text);
       row.appendChild(buildPasteCursorEditor());
       return row;
+    } else if (meta.kind === 'citeShortFormat') {
+      row.appendChild(text);
+      row.appendChild(
+        buildRadioChoiceEditor('citeShortFormat', [
+          { value: 'yy', label: 'Smith 20 (default)' },
+          { value: 'apos', label: "Smith '20" },
+          { value: 'yyyy', label: 'Smith 2020' },
+        ]),
+      );
+      return row;
+    } else if (meta.kind === 'citeDateFormat') {
+      row.appendChild(text);
+      row.appendChild(
+        buildRadioChoiceEditor('citeDateFormat', [
+          { value: 'mdy-dash', label: '12-7-2026 (default)' },
+          { value: 'mdy-slash', label: '12/7/2026' },
+          { value: 'iso', label: '2026-12-07' },
+          { value: 'long', label: 'December 7, 2026' },
+        ]),
+      );
+      return row;
     } else if (meta.kind === 'versionHistory') {
       row.appendChild(text);
       row.appendChild(buildVersionHistoryEditor());
@@ -6701,6 +6722,37 @@ function buildVersionHistoryEditor(): HTMLElement {
     actions.style.marginTop = '0.4rem';
     actions.appendChild(clearBtn);
     wrap.append(usageRow, actions);
+  }
+  return wrap;
+}
+
+/** A radio list over one string-valued setting (the Cites section's
+ *  short-cite and date formats). Same markup as the paste-cursor rows. */
+function buildRadioChoiceEditor<K extends 'citeShortFormat' | 'citeDateFormat'>(
+  key: K,
+  options: ReadonlyArray<{ value: Settings[K]; label: string }>,
+): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'pmd-heading-mode-editor';
+  wrap.setAttribute('role', 'radiogroup');
+  const groupName = `pmd-${key}-${Math.random().toString(36).slice(2, 8)}`;
+  for (const o of options) {
+    const row = document.createElement('label');
+    row.className = 'pmd-heading-mode-row';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = groupName;
+    input.value = o.value;
+    input.checked = o.value === settings.get(key);
+    input.addEventListener('change', () => {
+      if (input.checked) settings.set(key, o.value);
+    });
+    row.appendChild(input);
+    const label = document.createElement('span');
+    label.className = 'pmd-heading-mode-row-label';
+    label.textContent = o.label;
+    row.appendChild(label);
+    wrap.appendChild(row);
   }
   return wrap;
 }

@@ -84,7 +84,12 @@ import {
 } from './speech-doc-send.js';
 import { promptForChoice, promptForText, promptForRouteChoice, alertDialog, confirmDialog, installModalKeys, armDialogFocus } from './text-prompt.js';
 import { pushOverlay, popOverlay, isTopOverlay } from './overlay-stack.js';
-import { openDocMenu } from './doc-menu-ui.js';
+import {
+  wireRibbonMenus,
+  openRibbonMenu,
+  showRibbonMenu,
+  refreshRibbonMenuState,
+} from './ribbon-menus.js';
 import { createReference } from './create-reference.js';
 import { showToast } from './toast.js';
 import { installFileDragMark } from './file-drag-mark.js';
@@ -207,7 +212,7 @@ import {
   ZOOM_MAX_PCT,
   CHROME_SCALE_MIN_PCT,
   CHROME_SCALE_MAX_PCT,
-  migrateAutoUpdateOptOut, migrateDistinguishShadingDefault, effectiveDocTypeFormat } from './settings.js';
+  migrateAutoUpdateOptOut, migrateDistinguishShadingDefault, migrateRibbonDefaults, effectiveDocTypeFormat } from './settings.js';
 import { openSaveAs, type SaveAsLocation } from './save-as-ui.js';
 import { highlightColorLabel, shadingColorLabel } from './color-palette.js';
 import { viewportSpellcheckPlugin } from './viewport-spellcheck.js';
@@ -244,6 +249,7 @@ import {
   readModeAwareRedo,
 } from './read-mode-plugin.js';
 import { markUnreadPlugin, MARK_UNREAD_TOGGLE } from './mark-unread-plugin.js';
+import { citeCheckPlugin } from './cite-check-plugin.js';
 import { makeSelfRefPlugin } from './self-transclusion-plugin.js';
 import {
   enterBelowSelfRef,
@@ -2221,6 +2227,10 @@ const ribbonContext: RibbonContext = {
     })();
   },
   roundNav: (action) => runRoundNav(action),
+  showNavPane: () => {
+    if (multiDocActive && multiDocShowAllNav) multiDocShowAllNav();
+    else if (!settings.get('navPaneVisible')) settings.set('navPaneVisible', true);
+  },
   placeWindow: (req) => {
     // Always the OS window, three-pane included — slots have Mod-1/2/3.
     // A Move that has nowhere to go (Left from the left half) resolves
@@ -2916,12 +2926,25 @@ const ribbonContext: RibbonContext = {
     homeScreen.show({ canReturnToDoc });
   },
   openHighlightPicker: () => colorPanel?.openPicker('highlight'),
-  openShadingPicker: () => colorPanel?.openPicker('shading'),
-  openFontColorPicker: () => colorPanel?.openPicker('fontcolor'),
-  openFontSizePicker: () => fontSizePickerBtn?.click(),
-  openDocToolsMenu: () => docMenuBtn?.click(),
-  openCardToolsMenu: () => cardMenuBtn?.click(),
-  openTableMenu: () => tableMenuBtn?.click(),
+  // These pickers anchor to controls inside the Format menu: show the
+  // menu first so the picker has a live anchor to sit under.
+  openShadingPicker: () => {
+    showRibbonMenu('rb-pop-format');
+    colorPanel?.openPicker('shading');
+  },
+  openFontColorPicker: () => {
+    showRibbonMenu('rb-pop-format');
+    colorPanel?.openPicker('fontcolor');
+  },
+  openFontSizePicker: () => {
+    showRibbonMenu('rb-pop-format');
+    fontSizePickerBtn?.click();
+  },
+  // Doc / Card / Table were separate dropdowns; their items now live in
+  // the ribbon's Tools and Insert menus, which these commands open.
+  openDocToolsMenu: () => openRibbonMenu('rb-pop-tools', { focusFirst: true }),
+  openCardToolsMenu: () => openRibbonMenu('rb-pop-tools', { focusFirst: true }),
+  openTableMenu: () => openRibbonMenu('rb-pop-insert', { focusFirst: true }),
 };
 
 // Toolbar convention (same as homeBtn below): don't let the click
@@ -3218,113 +3241,6 @@ if (insertImageBtn) {
   insertImageBtn.addEventListener('click', () => runRibbon('insertImage'));
 }
 
-const docMenuBtn = document.getElementById('doc-menu-btn') as HTMLButtonElement | null;
-if (docMenuBtn) {
-  docMenuBtn.addEventListener('mousedown', (e) => e.preventDefault());
-  docMenuBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    // Sections alphabetical by title — Cleanup, Highlighting, Select.
-    // Each entry that touches body text is selection-sensitive
-    // (selection if non-empty, doc-wide otherwise).
-    openDocMenu(docMenuBtn, view, [
-      {
-        title: 'Cleanup',
-        items: [
-          {
-            label: 'Convert Analytics to Tags',
-            commandId: 'convertAnalyticsToTags',
-            run: () => runRibbon('convertAnalyticsToTags'),
-          },
-          {
-            label: 'Convert Cited Analytics to Tags',
-            commandId: 'convertCitedAnalyticsToTags',
-            run: () => runRibbon('convertCitedAnalyticsToTags'),
-          },
-          {
-            label: 'Fix Formatting Gaps',
-            commandId: 'fixFormattingGaps',
-            run: () => runRibbon('fixFormattingGaps'),
-          },
-          {
-            label: 'Remove Hyperlinks',
-            commandId: 'removeHyperlinks',
-            run: () => runRibbon('removeHyperlinks'),
-          },
-          {
-            label: 'Link URLs',
-            commandId: 'linkUrls',
-            run: () => runRibbon('linkUrls'),
-          },
-        ],
-      },
-      {
-        title: 'Highlighting',
-        items: [
-          {
-            label: 'Standardize Highlighting',
-            commandId: 'standardizeHighlight',
-            run: () => runRibbon('standardizeHighlight'),
-          },
-          {
-            label: 'Standardize Background Color',
-            commandId: 'standardizeShading',
-            run: () => runRibbon('standardizeShading'),
-          },
-          // The menu is rebuilt on every open, so these labels show
-          // the live exception colors from settings.
-          {
-            label: `Standardize Highlighting (except ${highlightColorLabel(settings.get('standardizeHighlightException'))})`,
-            commandId: 'standardizeHighlightExcept',
-            run: () => runRibbon('standardizeHighlightExcept'),
-          },
-          {
-            label: `Standardize Background Color (except ${shadingColorLabel(settings.get('standardizeShadingException'))})`,
-            commandId: 'standardizeShadingExcept',
-            run: () => runRibbon('standardizeShadingExcept'),
-          },
-        ],
-      },
-      {
-        title: 'Select',
-        items: [
-          {
-            label: 'Select Similar Formatting',
-            commandId: 'selectSimilar',
-            run: () => runRibbon('selectSimilar'),
-          },
-        ],
-      },
-    ]);
-  });
-}
-
-// Table dropdown — same openDocMenu shape as Doc / Card, lives in
-// the format-menu panel. Sections alphabetical by title.
-const tableMenuBtn = document.getElementById('table-menu-btn') as HTMLButtonElement | null;
-if (tableMenuBtn) {
-  tableMenuBtn.addEventListener('mousedown', (e) => e.preventDefault());
-  tableMenuBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    openDocMenu(tableMenuBtn, view, [
-      {
-        title: 'Table',
-        items: [
-          { label: 'Insert Table (3×3)', commandId: 'insertTable', run: () => runRibbon('insertTable') },
-          { label: 'Insert Row Above', commandId: 'addRowBefore', run: () => runRibbon('addRowBefore') },
-          { label: 'Insert Row Below', commandId: 'addRowAfter', run: () => runRibbon('addRowAfter') },
-          { label: 'Insert Column Left', commandId: 'addColumnBefore', run: () => runRibbon('addColumnBefore') },
-          { label: 'Insert Column Right', commandId: 'addColumnAfter', run: () => runRibbon('addColumnAfter') },
-          { label: 'Delete Row', commandId: 'deleteTableRow', run: () => runRibbon('deleteTableRow') },
-          { label: 'Delete Column', commandId: 'deleteTableColumn', run: () => runRibbon('deleteTableColumn') },
-          { label: 'Merge Cells', commandId: 'mergeTableCells', run: () => runRibbon('mergeTableCells') },
-          { label: 'Split Cell', commandId: 'splitTableCell', run: () => runRibbon('splitTableCell') },
-          { label: 'Delete Table', commandId: 'deleteTable', run: () => runRibbon('deleteTable') },
-        ],
-      },
-    ]);
-  });
-}
-
 // Inline formatting toggles — same runRibbon dispatch as Mod-B/Mod-I,
 // so a binding override or future shadow-selection change applies
 // uniformly. Press state isn't reflected on these buttons — they're
@@ -3346,75 +3262,6 @@ if (strikethroughBtn) {
   strikethroughBtn.addEventListener('click', () => runRibbon('toggleStrikethrough'));
 }
 
-const cardMenuBtn = document.getElementById('card-menu-btn') as HTMLButtonElement | null;
-if (cardMenuBtn) {
-  cardMenuBtn.addEventListener('mousedown', (e) => e.preventDefault());
-  cardMenuBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    // Sections are kept alphabetical by title — Condense, Excerpt,
-    // Highlighting. All items route through `getRibbonCommand` so a
-    // user-bound key fires the same code path as clicking the menu.
-    openDocMenu(cardMenuBtn, view, [
-      {
-        title: 'Condense',
-        items: [
-          { label: 'Condense', commandId: 'condenseDefault', run: () => runRibbon('condenseDefault') },
-          {
-            label: 'Condense without paragraph integrity',
-            commandId: 'condenseNoIntegrity',
-            run: () => runRibbon('condenseNoIntegrity'),
-          },
-          {
-            label: 'Condense with pilcrows',
-            commandId: 'condenseNoIntegrityWithPilcrows',
-            run: () => runRibbon('condenseNoIntegrityWithPilcrows'),
-          },
-          {
-            label: 'Condense with warning',
-            commandId: 'condenseWithWarning',
-            run: () => runRibbon('condenseWithWarning'),
-          },
-          { label: 'Uncondense', commandId: 'uncondense', run: () => runRibbon('uncondense') },
-        ],
-      },
-      {
-        title: 'Excerpt',
-        items: [
-          {
-            label: 'Create Reference',
-            commandId: 'createReference',
-            run: () => runRibbon('createReference'),
-          },
-          {
-            label: 'Extract Undertag',
-            commandId: 'extractUndertag',
-            run: () => runRibbon('extractUndertag'),
-          },
-        ],
-      },
-      {
-        title: 'Highlighting',
-        items: [
-          {
-            label: 'Lock Highlighting',
-            commandId: 'lockHighlighting',
-            run: () => runRibbon('lockHighlighting'),
-          },
-          {
-            label: 'Highlight to Background',
-            commandId: 'highlightToShading',
-            run: () => runRibbon('highlightToShading'),
-          },
-          {
-            label: 'Background to Highlight',
-            commandId: 'shadingToHighlight',
-            run: () => runRibbon('shadingToHighlight'),
-          },
-        ],
-      },
-    ]);
-  });
-}
 readModeBtn.addEventListener('click', () => runRibbon('toggleReadMode'));
 wordCountBtn.addEventListener('click', () => runRibbon('wordCountSelection'));
 
@@ -3585,6 +3432,9 @@ function refreshFlashcardDueDot(): void {
     settings.get('flashcardDueDot') &&
     learnStore.dueCount({ kind: 'all' }, localToday()) > 0;
   manageFlashcardsBtn.classList.toggle('pmd-ribbon-due-dot', show);
+  // The row lives in the Tools menu — repeat the dot on the menu button
+  // so a due review is visible without opening it.
+  document.getElementById('tools-menu-btn')?.classList.toggle('pmd-ribbon-due-dot', show);
 }
 learnStore.subscribe(refreshFlashcardDueDot);
 // Web edition only: the desktop app's main process owns quit/close (its own
@@ -3646,7 +3496,7 @@ function renderCustomRibbonButtons(): void {
     if (!label) continue;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'ribbon-doc-ops-btn';
+    btn.className = 'rb-tool rb-icon-only';
     setIcon(btn, cfg.icon);
     btn.setAttribute('aria-label', label);
     // Keep the editor selection alive across the click (selection commands).
@@ -3893,9 +3743,10 @@ function applyFormattingPanel(
   formattingPanelEl.classList.toggle('hidden', mode === 'hidden');
   formattingPanelEl.classList.toggle('style-preview', preview);
   if (citePanelEl) {
-    // Cite panel hidden when the whole formatting panel is hidden,
-    // OR when the "Show character styles" setting is off.
-    citePanelEl.classList.toggle('hidden', mode === 'hidden' || !showCharacterStyles);
+    // Cite / Underline / Emphasis / Clear hide when the whole formatting
+    // panel is hidden OR "Show character styles" is off. The Highlight
+    // split button in the same group always stays.
+    citePanelEl.classList.toggle('rb-styles-off', mode === 'hidden' || !showCharacterStyles);
     citePanelEl.classList.toggle('style-preview', preview);
   }
   for (const { id, btn } of formattingPanelBtnRefs) {
@@ -3903,14 +3754,16 @@ function applyFormattingPanel(
       primaryKeyFor(id, settings.get('ribbonKeyOverrides')),
     );
     const shortLabel = FORMATTING_PANEL_SHORT_LABEL[id];
-    // ' · ' matches the separator used in the status-bar read-time
-    // display, so the visual rhythm is consistent across the chrome.
-    btn.textContent =
-      mode === 'shortcuts'
-        ? (keyDisplay || shortLabel)
-        : mode === 'both' && keyDisplay
-        ? `${shortLabel} · ${keyDisplay}`
-        : shortLabel;
+    // Name on top, the live key underneath (a keycap). 'labels' drops the
+    // key, 'shortcuts' shows the key alone, 'both' shows both.
+    const name = document.createElement('span');
+    name.className = 'rb-name';
+    name.textContent = mode === 'shortcuts' ? (keyDisplay || shortLabel) : shortLabel;
+    const key = document.createElement('kbd');
+    key.className = 'rb-key';
+    key.textContent = mode === 'both' ? keyDisplay : '';
+    key.classList.toggle('rb-key-empty', key.textContent === '');
+    btn.replaceChildren(name, key);
     // Title is managed by the ribbon-tooltip controller (registered
     // for these buttons above) — `reapplyAllRibbonTooltips()` runs
     // from the settings subscriber whenever the relevant inputs
@@ -4740,97 +4593,63 @@ settings.subscribe((s) => {
   notifyEditorLayoutChanged();
 });
 
-/** ResizeObserver-driven progressive ribbon hiding. Watches the
- *  ribbon's intrinsic content width (`scrollWidth`) against its
- *  available width (`clientWidth`); when content overflows, hides
- *  the next panel in the priority list (least-essential first).
- *  When the ribbon grows, optimistically un-hides one panel and
- *  checks for overflow; if it fits, leaves it visible; otherwise
- *  hides it again. Converges in O(panel count) iterations.
+/** The ribbon's narrow-window behaviour, measured rather than
+ *  media-queried (works at any chrome scale / OS font size / group mix).
  *
- *  Measured, not media-queried: panels hide only when they
- *  LITERALLY don't fit, at any chrome scale / OS font size /
- *  visible-panel-mix combination. */
+ *  Step 0 is the full ribbon. Step 1 folds it to ONE ROW
+ *  (`html.pmd-ribbon-compact`: group captions, key hints and tool labels
+ *  drop out). Step 2 shrinks the menus to icons (`pmd-ribbon-tight`).
+ *  Steps 3+ hide whole groups, least-used first. Every hidden
+ *  group stays reachable: its commands sit in the File / Insert / Format /
+ *  Tools / View menus, the command bar and their keys. The user's
+ *  `ribbonCompact` setting pins step 1 on at any width.
+ *
+ *  On shrink: step up until the left section no longer runs into the
+ *  right cluster. On grow: step down one at a time while it still fits.
+ *  Converges in O(steps). */
 function initRibbonResizer(): void {
   const ribbon = document.getElementById('ribbon');
   if (!ribbon) return;
-  // Hide order from "least essential" to "most essential".
-  // Each entry is the set of element IDs to hide/show together.
-  // Adding a new group? Just append to this list.
-  const panelIds: string[][] = [
-    ['cite-panel'],              // (a) Character styles
-    ['formatting-panel'],        // (b) Structural styles
-    ['numbering-panel'],         // (c) Card numbering cluster — hide THIRD
-    ['custom-ribbon-panel'],     // (d) User custom buttons
-    ['doc-name-chip'],           // (d) Active-doc filename pill (opt-in)
-    ['format-menu-panel'],       // (d) Table / image / sub / sup / strike
-    ['doc-ops-panel'],           // (e) Paragraph integrity
-    ['font-size-up-btn',         // (f) Font-size step buttons
-     'font-size-down-btn'],
-    ['color-panel'],             // (g) Highlight / shading / font color
-                                 //     / font-size input + picker. Hiding
-                                 //     the whole color-panel also covers
-                                 //     the step buttons in (f), which is
-                                 //     fine — display:none is idempotent.
-    ['comments-ops-panel'],      // (h) Comments toggle + add-comment.
-    ['open-btn', 'new-btn',      // (i) File ops: open, new, save,
-     'export-btn', 'autosave-btn'], //     autosave-toggle.
-    ['view-ops-panel'],          // (j) Read mode + nav-pane toggle.
-    ['settings-btn',             // (k) Settings + keyboard-shortcuts
-     'reference-btn'],           //     reference. Genuinely last —
-                                 //     reaching them requires user
-                                 //     intent and they don't compete
-                                 //     for ribbon real estate during
-                                 //     normal editing.
+  const root = document.documentElement;
+  // Groups to hide, least essential first. The heading / text style
+  // groups go last: they are the ribbon's reason to exist.
+  const hideOrder: string[][] = [
+    ['custom-ribbon-group'],  // your buttons (also in the command bar)
+    ['doc-name-chip'],        // opt-in filename pill
+    ['numbering-panel'],      // opt-in; Format ▸ Numbering
+    ['quickcards-stack'],     // opt-in; command bar
+    ['undo-redo-stack'],      // opt-in; Ctrl+Z / Ctrl+Y
+    ['card-group'],           // Condense F3 / Shrink Ctrl+8; Tools menu
+    ['speech-stack'],         // Round: ` / Ctrl+` / View > Read mode
+    ['cite-panel'],           // F8–F12
+    ['formatting-panel'],     // F4–F7
   ];
-  let hideCount = 0;
-  function setVisible(idx: number, visible: boolean): void {
-    for (const id of panelIds[idx]!) {
-      const el = document.getElementById(id);
-      if (el) el.style.display = visible ? '' : 'none';
-    }
+  // +2: the one-row fold, then the menus shrinking to their icons.
+  const steps = hideOrder.length + 2;
+  let step = 0;
+  const pinnedCompact = (): boolean => settings.get('ribbonCompact');
+  function apply(n: number): void {
+    root.classList.toggle('pmd-ribbon-compact', n >= 1 || pinnedCompact());
+    root.classList.toggle('pmd-ribbon-tight', n >= 2);
+    hideOrder.forEach((ids, i) => {
+      const hide = n >= i + 3;
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('rb-folded', hide);
+      }
+    });
   }
-  // Reserve a small buffer between the rightmost visible panel
-  // (in `.ribbon-left`) and the pinned-right elements (in
-  // `.ribbon-right`, e.g. timer toggle). Without the buffer the
-  // rightmost panel button can sit flush against the timer button
-  // just before the next panel hides. The buffer matches the
-  // column-gap inside a panel — same spacing intra-panel buttons
-  // get from each other — so the visual rhythm reads as the same
-  // unit on both sides.
-  //
-  // Can't piggyback on `scrollWidth > clientWidth + 1` for this:
-  // `.ribbon-center` is `flex: 1 1 auto`, so when the ribbon
-  // isn't actually overflowing, the center grows to fill remaining
-  // space and `scrollWidth === clientWidth`. Subtracting a buffer
-  // from `clientWidth` in that predicate would fire the overflow
-  // trigger unconditionally and hide every panel. Instead, measure
-  // the actual visual gap between `.ribbon-left`'s right edge and
-  // `.ribbon-right`'s left edge, minus any visible center content
-  // (doc-name chip) — that's the real free space and shrinks
-  // monotonically as panels are added back.
-  function measureIntraPanelGap(): number {
-    for (const id of ['cite-panel', 'formatting-panel', 'color-panel']) {
-      const el = document.getElementById(id);
-      if (!el) continue;
-      const cs = getComputedStyle(el);
-      const raw = cs.columnGap === 'normal' ? cs.gap : cs.columnGap;
-      const n = parseFloat(raw);
-      if (Number.isFinite(n) && n > 0) return n;
-    }
-    return 4;
-  }
-  const overflowBuffer = measureIntraPanelGap();
   const leftSection = ribbon.querySelector<HTMLElement>('.ribbon-left');
   const rightSection = ribbon.querySelector<HTMLElement>('.ribbon-right');
   const centerSection = ribbon.querySelector<HTMLElement>('.ribbon-center');
+  // Keep at least one group gap between the last left group and the
+  // right cluster so they never sit flush.
+  const buffer = 8;
   const isOverflowing = (): boolean => {
-    if (!leftSection || !rightSection) {
-      // Structure not present (shouldn't happen, but defensive):
-      // fall back to the old true-overflow check.
-      return ribbon.scrollWidth > ribbon.clientWidth + 1;
-    }
-    const leftRight = leftSection.getBoundingClientRect().right;
+    if (!leftSection || !rightSection) return ribbon.scrollWidth > ribbon.clientWidth + 1;
+    // The left section can't shrink (flex: none), so its scrollWidth is
+    // its true content width even while it overflows.
+    const leftRight = leftSection.getBoundingClientRect().left + leftSection.scrollWidth;
     const rightLeft = rightSection.getBoundingClientRect().left;
     let centerWidth = 0;
     if (centerSection) {
@@ -4838,47 +4657,96 @@ function initRibbonResizer(): void {
         centerWidth += (child as HTMLElement).getBoundingClientRect().width;
       }
     }
-    return rightLeft - leftRight - centerWidth < overflowBuffer;
+    return rightLeft - leftRight - centerWidth < buffer;
   };
   let reflowing = false;
   function reflow(): void {
     if (reflowing) return;
     reflowing = true;
     try {
-      // Hide more panels until the ribbon fits.
-      while (hideCount < panelIds.length && isOverflowing()) {
-        setVisible(hideCount, false);
-        hideCount++;
-      }
-      // Try to bring panels back when there's room.
-      while (hideCount > 0) {
-        setVisible(hideCount - 1, true);
-        if (isOverflowing()) {
-          setVisible(hideCount - 1, false);
-          break;
-        }
-        hideCount--;
-      }
+      // Hidden ribbon (home screen, mobile shell): nothing to measure.
+      if (ribbon!.clientWidth === 0) return;
+      // Smallest step that fits, searched from the full ribbon up — a
+      // handful of layouts, and immune to any step being wider than the
+      // one before it.
+      step = 0;
+      apply(0);
+      while (step < steps && isOverflowing()) apply(++step);
     } finally {
       reflowing = false;
     }
   }
   const observer = new ResizeObserver(reflow);
   observer.observe(ribbon);
-  // ALSO observe the elements whose visibility can change while
-  // the ribbon's own width stays constant (window-driven). When
-  // the user toggles the timer panel or the doc-name chip, the
-  // ribbon's `scrollWidth` jumps but `clientWidth` doesn't, so a
-  // ribbon-only observer never fires. Observing these specific
-  // elements catches the show / hide → 0 ↔ N transition and
-  // re-runs the cascade.
-  for (const id of ['timer-panel', 'doc-name-chip', 'custom-ribbon-panel', 'numbering-panel']) {
+  // Groups whose visibility changes while the ribbon's own width stays
+  // put (timer panel, opt-in groups, custom buttons) re-run the cascade.
+  // The left section itself too: style-panel settings (key hints,
+  // previews, character styles) change its width with the window still.
+  if (leftSection) observer.observe(leftSection);
+  for (const id of ['timer-panel', 'doc-name-chip', 'custom-ribbon-panel', 'numbering-panel', 'quickcards-stack', 'undo-redo-stack']) {
     const el = document.getElementById(id);
     if (el) observer.observe(el);
   }
+  // The pinned one-row setting changes the measurements too.
+  let lastPinned = pinnedCompact();
+  settings.subscribe(() => {
+    const now = pinnedCompact();
+    if (now === lastPinned) return;
+    lastPinned = now;
+    apply(step);
+    reflow();
+  });
+  apply(0);
   reflow();
 }
 initRibbonResizer();
+
+// Ribbon menus (File / Insert / Format / Tools / View / More): static
+// popovers in index.html; rows with `data-rb-command` run commands the
+// way the keyboard does, `<kbd data-rb-key>` hints show live keys.
+const RIBBON_TOGGLE_SETTINGS = new Set(['ribbonCompact']);
+wireRibbonMenus({
+  runCommand: (id) => runRibbonCommandById(id as AnyCommandId),
+  isAvailable: (id) => availableRibbonCommandIds().includes(id as AnyCommandId),
+  keyLabelFor: (id) =>
+    formatKeyForDisplay(primaryKeyFor(id as AnyCommandId, settings.get('ribbonKeyOverrides'))),
+  focusEditor: () => view?.focus(),
+  getSetting: (key) =>
+    RIBBON_TOGGLE_SETTINGS.has(key) ? settings.get(key as 'ribbonCompact') : false,
+  setSetting: (key, value) => {
+    if (RIBBON_TOGGLE_SETTINGS.has(key)) settings.set(key as 'ribbonCompact', value);
+  },
+  onOpen: (popId) => {
+    if (popId !== 'rb-pop-tools') return;
+    // Live exception colors, read on every open (they're settings).
+    const hl = document.getElementById('rb-std-highlight-except');
+    if (hl) {
+      hl.textContent = `Standardize highlighting, keep ${highlightColorLabel(settings.get('standardizeHighlightException'))}`;
+    }
+    const sh = document.getElementById('rb-std-shading-except');
+    if (sh) {
+      sh.textContent = `Standardize background, keep ${shadingColorLabel(settings.get('standardizeShadingException'))}`;
+    }
+  },
+});
+{
+  let lastOverrides = settings.get('ribbonKeyOverrides');
+  let lastCutter = settings.get('cardCutterEnabled');
+  let lastCompact = settings.get('ribbonCompact');
+  settings.subscribe((s) => {
+    if (
+      s.ribbonKeyOverrides === lastOverrides &&
+      s.cardCutterEnabled === lastCutter &&
+      s.ribbonCompact === lastCompact
+    ) {
+      return;
+    }
+    lastOverrides = s.ribbonKeyOverrides;
+    lastCutter = s.cardCutterEnabled;
+    lastCompact = s.ribbonCompact;
+    refreshRibbonMenuState();
+  });
+}
 
 applyTheme(settings.get('theme'), settings.get('themeAppliesToDocument'));
 applyShowDocNameChip(settings.get('showDocNameChip'));
@@ -4950,19 +4818,16 @@ if (timerToggleBtn) {
     const el = byId(id);
     if (el) registerRibbonTooltip({ el, commandId, label });
   };
-  button('open-btn', 'openFile');
-  button('new-btn', 'newDocument');
-  button('home-btn', 'goHome', 'Home');
+  // Menu rows (.rb-item) get no tooltip: the row already shows its
+  // label and live key. Ribbon-face buttons do.
   button('export-btn', 'save');
   button('settings-btn', 'openSettings');
-  button('reference-btn', 'openShortcutsReference');
+  button('search-btn', 'openQuickCardSearch');
   button('read-mode-btn', 'toggleReadMode');
-  button('reader-view-btn', 'toggleReaderView');
-  button('comments-toggle-btn', 'toggleCommentsVisible');
-  button('add-comment-btn', 'addCommentToSelection');
-  button('create-flashcard-btn', 'createFlashcard', 'Create flashcard from selection');
-  button('manage-flashcards-btn', 'manageFlashcards', 'Manage flashcards');
-  button('ask-ai-btn', 'aiAskAboutSelection', 'Ask AI about selection');
+  button('condense-btn', 'condenseDefault');
+  button('shrink-btn', 'shrink');
+  button('dropzone-send-btn', 'sendToDropzone');
+  button('speech-send-cursor-btn', 'sendToSpeechAtCursor');
   button('highlight-btn', 'applyHighlight');
   button('highlight-picker-btn', 'openHighlightPicker', 'Highlight color');
   button('shading-btn', 'applyShading');
@@ -4972,28 +4837,19 @@ if (timerToggleBtn) {
   button('font-size-up-btn', 'adjustFontSizeUp');
   button('font-size-down-btn', 'adjustFontSizeDown');
   button('font-size-picker-btn', 'openFontSizePicker', 'Font size');
-  button('doc-menu-btn', 'openDocToolsMenu', 'Document utilities');
-  button('card-menu-btn', 'openCardToolsMenu', 'Card utilities');
-  button('table-menu-btn', 'openTableMenu', 'Table operations');
-  button('image-btn', 'insertImage');
   button('superscript-btn', 'toggleSuperscript');
   button('subscript-btn', 'toggleSubscript');
   button('strikethrough-btn', 'toggleStrikethrough');
-  button('paragraph-integrity-btn', 'toggleParagraphIntegrity');
   button('num-role-btn', 'toggleNumberRole');
   button('num-sub-role-btn', 'toggleSubRole');
   button('num-restart-btn', 'toggleNumRestart');
   const numVisEl = byId('num-visibility-btn');
   if (numVisEl) registerRibbonTooltip({ el: numVisEl, label: 'Show or hide card numbering' });
-  button(
-    'plain-paste-toggle-btn',
-    'pasteAsText',
-    'Paste the clipboard as unformatted text',
-  );
-  button('new-speech-btn', 'newSpeechDocument');
-  button('mark-active-as-speech-btn', 'markActiveAsSpeech');
-  button('send-to-speech-cursor-btn', 'sendToSpeechAtCursor');
-  button('send-to-speech-end-btn', 'sendToSpeechAtEnd');
+  button('file-menu-btn', undefined, 'File');
+  button('view-menu-btn', undefined, 'View');
+  button('insert-menu-btn', 'openTableMenu', 'Insert');
+  button('format-menu-btn', undefined, 'Format');
+  button('tools-menu-btn', 'openDocToolsMenu', 'Tools');
   // Targets without a ribbon-command id — pass a label only.
   // Title appears in `tooltip` and `both` modes; absent in
   // `shortcut` (no shortcut to show) and `none`.
@@ -6036,7 +5892,7 @@ function makeStarterDoc(): PMNode {
     // Section 1: Try it
     n['hat']!.create({ id: newHeadingId() }, schema.text('1. Open your own files')),
     paraText(
-      'Click 📂 in the ribbon to open a real Verbatim file. CardMirror renders its styles and structure faithfully; Save As (💾, or Mod-Shift-S) writes back a Verbatim-native .docx.',
+      'Open a real Verbatim file from File in the ribbon (or Mod-O). CardMirror renders its styles and structure faithfully; File ▸ Save as (or Mod-Shift-S) writes back a Verbatim-native .docx.',
     ),
     blank(),
     paraText(
@@ -6414,6 +6270,9 @@ export function buildEditorPlugins(
     // (Send to Speech's backtick) keeps working while reading.
     readModePlugin,
     markUnreadPlugin,
+    // Smart Cite Help: background cite check + margin markers. Inert until
+    // Check Cites runs or live markers are on (cite-check-plugin.ts).
+    citeCheckPlugin(),
     commentsPlugin,
     // Copied comments carry their threads through the clipboard
     // (comment-clipboard.ts) — restore on paste, both shells.
@@ -10654,7 +10513,19 @@ function flashSavedGlyph(el: HTMLElement): void {
     // (the glyph would never come back after the ✓ flash).
     flashOrigHtml.set(el, el.innerHTML);
   }
-  el.textContent = '✓';
+  if (el.querySelector('.rb-label')) {
+    // Labelled ribbon button: swap to a check + "Saved" in the same
+    // icon-over-label shape so the button doesn't jump in width.
+    const check = document.createElement('span');
+    check.className = 'pmd-icon pmd-icon-check';
+    check.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'rb-label';
+    label.textContent = 'Saved';
+    el.replaceChildren(check, label);
+  } else {
+    el.textContent = '✓';
+  }
   // A success flash supersedes the in-flight amber immediately (the
   // depth-counted clear runs a beat later, in runSaveFlow's finally).
   el.classList.remove('pmd-save-saving');
@@ -12290,6 +12161,9 @@ async function initSingleDocBoot(): Promise<void> {
     // "Distinguish background color from highlighting" became ON by
     // default (2026-09-21): flip an older install's stored `false` once.
     migrateDistinguishShadingDefault();
+    // The simplified ribbon (2026-12): style buttons show their keys and
+    // the numbering group moved to Format > Numbering. Once per install.
+    migrateRibbonDefaults();
     // Update checks became opt-OUT (2026-07-27): flip an older
     // install's stored `false` default exactly once, with a one-time
     // notice pointing at the toggle. Runs before the launch check so

@@ -101,6 +101,7 @@ function buildChrome(opts: { speech?: boolean } = {}): void {
   fakeRect(nav, { left: 0, top: 60, width: 240, height: 400 });
   document.body.appendChild(nav);
   const learn = document.createElement('div');
+  learn.id = 'tools-menu-btn';
   const manage = document.createElement('button');
   manage.id = 'manage-flashcards-btn';
   learn.appendChild(manage);

@@ -12,264 +12,336 @@
     <link rel="stylesheet" href="/src/editor/icons.css" />
   </head>
   <body>
+    <!-- The ribbon. One row of labelled groups in Verbatim's own order:
+         the F-key styles read left to right exactly as they sit on the
+         keyboard (F3 condense ... F12 clear), each button carrying its live
+         key under its name. Everything used less often lives in the File /
+         Insert / Format / Tools / View menus and the ... menu at the right
+         (static popovers, wired by ribbon-menus.ts) and in the command bar.
+         Popover rows are the real buttons (same ids, same wiring as before),
+         so pressed states, due dots and autosave state keep working there.
+         Narrow windows fold the ribbon to one row (captions, key hints and
+         tool labels drop out), then hide whole groups — every one of which
+         stays reachable through a menu, the command bar and its shortcut. -->
     <header id="ribbon">
-      <!-- Timer panel — mounted by `timer-ui.ts`. Hidden until the
-           user toggles it via the ⏱ button in the right stack
-           (per-window transient setting). Lives at the LEFT edge
-           of the ribbon when shown; the rest of the ribbon shifts
-           right to accommodate it. -->
+      <!-- Timer panel — mounted by `timer-ui.ts`. Hidden until the user
+           toggles it (timer button at the right, or the Timer command). -->
       <section id="timer-panel" class="ribbon-section pmd-timer-panel" hidden></section>
       <div class="ribbon-section ribbon-left">
-        <!-- Undo / redo stack — hidden unless the showUndoRedoButtons
-             setting is on (html.pmd-undoredo-hidden, mirroring the
-             quick-cards cluster). Sits left of the file buttons;
-             right of the timer panel when that's shown on the left. -->
-        <div id="undo-redo-stack" class="ribbon-button-stack">
-          <button id="undo-btn" type="button" title="Undo" aria-label="Undo"><span class="pmd-icon pmd-icon-undo" aria-hidden="true"></span></button>
-          <button id="redo-btn" type="button" title="Redo" aria-label="Redo"><span class="pmd-icon pmd-icon-redo" aria-hidden="true"></span></button>
-        </div>
-        <div id="file-stack" class="ribbon-button-stack">
-          <button id="open-btn" type="button" title="Open a document" aria-label="Open"><span class="pmd-icon pmd-icon-open" aria-hidden="true"></span></button>
-          <button id="new-btn" type="button" title="New document" aria-label="New document"><span class="pmd-icon pmd-icon-new" aria-hidden="true"></span></button>
-          <button id="export-btn" type="button" disabled title="Save" aria-label="Save"><span class="pmd-icon pmd-icon-save" aria-hidden="true"></span></button>
-          <button id="autosave-btn" type="button" aria-pressed="false"
-                  title="Autosave is off — click to turn on" aria-label="Toggle autosave"><span class="pmd-icon pmd-icon-autosave" aria-hidden="true"></span></button>
-        </div>
-        <!-- Speech-doc buttons. Same 2-row stack rhythm as the file
-             buttons so they line up. Visible only in multi-doc mode
-             (a CSS rule hides the whole stack in single-doc — the
-             commands don't make sense without a second pane). Order
-             with `grid-auto-flow: row` so HTML reads:
-                 new          mark/unmark
-                 send-cursor  send-end          -->
-        <div id="speech-stack" class="ribbon-button-stack ribbon-speech-stack">
-          <button id="speech-new-btn" type="button"
-                  title="New speech document" aria-label="New speech document"><span class="pmd-icon pmd-icon-mic" aria-hidden="true"></span></button>
-          <button id="speech-mark-btn" type="button"
-                  aria-pressed="false" title="Mark / unmark the active doc as the speech doc"
-                  aria-label="Mark active doc as speech doc"><span class="pmd-icon pmd-icon-speech-mark" aria-hidden="true"></span></button>
-          <button id="speech-send-cursor-btn" type="button"
-                  title="Send to speech doc at cursor (`)" aria-label="Send to speech at cursor"><span class="pmd-icon pmd-icon-send-cursor" aria-hidden="true"></span></button>
-          <button id="speech-send-end-btn" type="button"
-                  title="Send to speech doc at end (Alt-`)" aria-label="Send to speech at end"><span class="pmd-icon pmd-icon-send-end" aria-hidden="true"></span></button>
-        </div>
-        <!-- Quick Cards 2×2 cluster (row-major):
-               search   tag picker
-               manage   add
-             Visible in BOTH single- and multi-doc (quick cards work
-             everywhere). Search / Tag Picker / Manage are stubbed for
-             now; Add is live. -->
-        <div id="quickcards-stack" class="ribbon-button-stack ribbon-quickcards-stack" role="group" aria-label="Quick Cards">
-          <button id="qc-search-btn" type="button"
-                  title="Toggle command bar" aria-label="Toggle command bar"><span class="pmd-icon pmd-icon-search" aria-hidden="true"></span></button>
-          <button id="qc-tagpicker-btn" type="button"
-                  title="Filter quick cards by tag" aria-label="Quick card tag picker"><span class="pmd-icon pmd-icon-tag" aria-hidden="true"></span></button>
-          <button id="qc-manage-btn" type="button"
-                  title="Manage quick cards" aria-label="Manage quick cards"><span class="pmd-icon pmd-icon-manage" aria-hidden="true"></span></button>
-          <button id="qc-add-btn" type="button"
-                  title="Add quick card from selection" aria-label="Add quick card"><span class="pmd-icon pmd-icon-add" aria-hidden="true"></span></button>
-        </div>
-        <div id="formatting-panel" class="ribbon-formatting-panel" role="group" aria-label="Formatting panel">
-          <!-- Column-major order so the 3×2 grid lays out as:
-                 Pocket   Hat      Analytic
-                 Tag      Block    Undertag -->
-          <button id="style-pocket-btn" class="formatting-panel-btn formatting-panel-pocket" type="button">Pocket</button>
-          <button id="style-tag-btn" class="formatting-panel-btn formatting-panel-tag" type="button">Tag</button>
-          <button id="style-hat-btn" class="formatting-panel-btn formatting-panel-hat" type="button">Hat</button>
-          <button id="style-block-btn" class="formatting-panel-btn formatting-panel-block" type="button">Block</button>
-          <button id="style-analytic-btn" class="formatting-panel-btn formatting-panel-analytic" type="button">Analytic</button>
-          <button id="style-undertag-btn" class="formatting-panel-btn formatting-panel-undertag" type="button">Undertag</button>
-        </div>
-        <div id="cite-panel" class="ribbon-cite-panel" role="group" aria-label="Inline marks">
-          <!-- Column-major 2×2 layout:
-                 Cite       Emphasis
-                 Underline  Normal -->
-          <button id="cite-btn" class="formatting-panel-btn formatting-panel-cite" type="button">Cite</button>
-          <button id="underline-btn" class="formatting-panel-btn formatting-panel-underline" type="button">Underline</button>
-          <button id="emphasis-btn" class="formatting-panel-btn formatting-panel-emphasis" type="button">Emphasis</button>
-          <button id="normal-btn" class="formatting-panel-btn formatting-panel-normal" type="button">Clear</button>
-        </div>
-        <div id="color-panel" class="ribbon-color-panel" role="group" aria-label="Colors">
-          <!-- Three split buttons: main click applies current color, arrow
-               opens a swatch picker. Each control shows a colored bar at
-               the bottom reflecting the active selection. -->
-          <div class="ribbon-color-control" data-control="highlight">
-            <button id="highlight-btn" class="ribbon-color-main" type="button" title="Highlight (F11)">
-              <span class="ribbon-color-glyph pmd-icon pmd-icon-highlight" aria-hidden="true"></span>
-              <span class="ribbon-color-bar" id="highlight-bar"></span>
-            </button>
-            <button id="highlight-picker-btn" class="ribbon-color-arrow" type="button" title="Highlight color"
-                    aria-haspopup="true" aria-expanded="false"><span class="pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
+        <!-- Undo / redo — hidden unless the showUndoRedoButtons setting is on
+             (html.pmd-undoredo-hidden). -->
+        <div id="undo-redo-stack" class="rb-group ribbon-button-stack" role="group" aria-label="Undo and redo">
+          <div class="rb-row">
+            <button id="undo-btn" class="rb-tool rb-icon-only" type="button" title="Undo" aria-label="Undo"><span class="pmd-icon pmd-icon-undo" aria-hidden="true"></span></button>
+            <button id="redo-btn" class="rb-tool rb-icon-only" type="button" title="Redo" aria-label="Redo"><span class="pmd-icon pmd-icon-redo" aria-hidden="true"></span></button>
           </div>
-          <div class="ribbon-color-control" data-control="shading">
-            <button id="shading-btn" class="ribbon-color-main" type="button" title="Background color">
-              <span class="ribbon-color-glyph pmd-icon pmd-icon-shading" aria-hidden="true"></span>
-              <span class="ribbon-color-bar" id="shading-bar"></span>
-            </button>
-            <button id="shading-picker-btn" class="ribbon-color-arrow" type="button" title="Background color"
-                    aria-haspopup="true" aria-expanded="false"><span class="pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
-          </div>
-          <div class="ribbon-color-control" data-control="fontcolor">
-            <button id="fontcolor-btn" class="ribbon-color-main" type="button" title="Font color">
-              <span class="ribbon-color-glyph" id="fontcolor-glyph">A</span>
-              <span class="ribbon-color-bar" id="fontcolor-bar"></span>
-            </button>
-            <button id="fontcolor-picker-btn" class="ribbon-color-arrow" type="button" title="Font color"
-                    aria-haspopup="true" aria-expanded="false"><span class="pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
-          </div>
-          <!-- Font size split-control: input for the current pt
-               (Enter / blur applies), arrow opens a preset-size
-               dropdown. Sits in the 4th cell of the color panel's
-               2×2 grid. -->
-          <div class="ribbon-color-control ribbon-font-size-control" data-control="fontsize">
-            <input id="font-size-input" class="ribbon-font-size-input" type="text"
-                   inputmode="numeric" autocomplete="off" spellcheck="false"
-                   aria-label="Font size at cursor" title="Font size — Enter to apply" />
-            <button id="font-size-picker-btn" class="ribbon-color-arrow" type="button" title="Font size"
-                    aria-haspopup="true" aria-expanded="false"><span class="pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
-          </div>
-          <!-- 3rd column: increment/decrement font size of selection. -->
-          <button id="font-size-up-btn" class="ribbon-font-size-step" type="button"
-                  title="Increase font size" aria-label="Increase font size"
-                  ><span>A</span><span class="ribbon-font-size-step-arrow ribbon-font-size-step-up-arrow pmd-icon pmd-icon-chevron-up" aria-hidden="true"></span></button>
-          <button id="font-size-down-btn" class="ribbon-font-size-step" type="button"
-                  title="Decrease font size" aria-label="Decrease font size"
-                  ><span>A</span><span class="ribbon-font-size-step-arrow pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
+          <span class="rb-caption" aria-hidden="true">Undo</span>
         </div>
-        <!-- Document/card-level utility menus. "Doc" holds doc-wide
-             operations (Verbatim's Doc menu — standardize highlighting
-             across the whole document, etc.). "Card" holds operations
-             scoped to a selection (typically: a card the user is
-             actively editing). Stacked vertically like the other
-             two-button panels. -->
-        <div id="doc-menu-panel" class="ribbon-doc-menu-panel" role="group" aria-label="Document utilities">
-          <button id="doc-menu-btn" class="ribbon-doc-menu-btn" type="button"
-                  title="Document utilities" aria-haspopup="true" aria-expanded="false">Doc <span class="ribbon-doc-menu-arrow pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
-          <button id="card-menu-btn" class="ribbon-doc-menu-btn" type="button"
-                  title="Card utilities" aria-haspopup="true" aria-expanded="false">Card <span class="ribbon-doc-menu-arrow pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
-        </div>
-        <!-- Normal-formatting panel: Table dropdown on top, three small
-             inline-formatting toggles (super / sub / strikethrough)
-             below. Sits between the Doc/Card menu panel and the
-             doc-ops toggles. Same 2-row vertical rhythm as its
-             neighbors so the chrome grid stays aligned. -->
-        <div id="format-menu-panel" class="ribbon-format-menu-panel" role="group" aria-label="Formatting utilities">
-          <button id="table-menu-btn" class="ribbon-doc-menu-btn ribbon-format-table-btn" type="button"
-                  title="Table operations" aria-haspopup="true" aria-expanded="false">Table <span class="ribbon-doc-menu-arrow pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
-          <button id="insert-image-btn" class="ribbon-format-inline-btn ribbon-format-image-btn" type="button"
-                  title="Insert image at cursor" aria-label="Insert image"><span class="pmd-icon pmd-icon-image" aria-hidden="true"></span></button>
-          <div class="ribbon-format-inline-row" role="group" aria-label="Inline marks">
-            <button id="superscript-btn" class="ribbon-format-inline-btn" type="button"
-                    title="Superscript">x<sup>2</sup></button>
-            <button id="subscript-btn" class="ribbon-format-inline-btn" type="button"
-                    title="Subscript">x<sub>2</sub></button>
-            <button id="strikethrough-btn" class="ribbon-format-inline-btn" type="button"
-                    title="Strikethrough"><s>S</s></button>
+
+        <div id="file-stack" class="rb-group" role="group" aria-label="File">
+          <div class="rb-row">
+            <button id="file-menu-btn" class="rb-tool rb-menu-btn" type="button" data-rb-pop="rb-pop-file"
+                    aria-haspopup="true" aria-expanded="false" aria-label="File menu"><span class="pmd-icon pmd-icon-open" aria-hidden="true"></span><span class="rb-label">File<span class="rb-chev pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></span></button>
+            <button id="export-btn" class="rb-tool" type="button" disabled aria-label="Save"><span class="pmd-icon pmd-icon-save" aria-hidden="true"></span><span class="rb-label">Save</span></button>
+            <button id="autosave-btn" class="rb-tool" type="button" aria-pressed="false"
+                    title="Autosave is off — click to turn on" aria-label="Toggle autosave"><span class="pmd-icon pmd-icon-autosave" aria-hidden="true"></span><span class="rb-label">Auto</span></button>
+          </div>
+          <span class="rb-caption" aria-hidden="true">File</span>
+          <div id="rb-pop-file" class="rb-pop" role="menu" aria-label="File" hidden>
+            <div class="rb-pop-col">
+              <button id="new-btn" class="rb-item" type="button" role="menuitem"><span class="pmd-icon pmd-icon-new" aria-hidden="true"></span><span class="rb-item-label">New document</span><kbd class="rb-item-key" data-rb-key="newDocument"></kbd></button>
+              <button id="open-btn" class="rb-item" type="button" role="menuitem"><span class="pmd-icon pmd-icon-open" aria-hidden="true"></span><span class="rb-item-label">Open…</span><kbd class="rb-item-key" data-rb-key="openFile"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="saveAs"><span class="pmd-icon pmd-icon-save" aria-hidden="true"></span><span class="rb-item-label">Save as…</span><kbd class="rb-item-key" data-rb-key="saveAs"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="openContainingFolder"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Show in folder</span><kbd class="rb-item-key" data-rb-key="openContainingFolder"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="recoverPreviousVersion"><span class="pmd-icon pmd-icon-reset" aria-hidden="true"></span><span class="rb-item-label">Recover a previous version…</span><kbd class="rb-item-key" data-rb-key="recoverPreviousVersion"></kbd></button>
+              <div class="rb-pop-sep" role="separator"></div>
+              <div class="rb-pop-title">Save a copy for the round</div>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="saveSendDoc"><span class="pmd-icon pmd-icon-send" aria-hidden="true"></span><span class="rb-item-label">Save send doc</span><kbd class="rb-item-key" data-rb-key="saveSendDoc"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="saveReadDoc"><span class="pmd-icon pmd-icon-read-mode" aria-hidden="true"></span><span class="rb-item-label">Save read doc</span><kbd class="rb-item-key" data-rb-key="saveReadDoc"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="saveMarkedCards"><span class="pmd-icon pmd-icon-flag" aria-hidden="true"></span><span class="rb-item-label">Save marked cards</span><kbd class="rb-item-key" data-rb-key="saveMarkedCards"></kbd></button>
+              <!-- Speech-doc controls: three-pane / multi-window only. -->
+              <div class="rb-pop-sep rb-multi-only" role="separator"></div>
+              <div class="rb-pop-title rb-multi-only">Speech</div>
+              <button id="speech-new-btn" class="rb-item rb-multi-only" type="button" role="menuitem"><span class="pmd-icon pmd-icon-mic" aria-hidden="true"></span><span class="rb-item-label">New speech document</span><kbd class="rb-item-key" data-rb-key="newSpeechDocument"></kbd></button>
+              <button id="speech-mark-btn" class="rb-item rb-multi-only" type="button" role="menuitemcheckbox" aria-pressed="false"><span class="pmd-icon pmd-icon-speech-mark" aria-hidden="true"></span><span class="rb-item-label">This is the speech doc</span><kbd class="rb-item-key" data-rb-key="markActiveAsSpeech"></kbd></button>
+              <button id="speech-send-end-btn" class="rb-item rb-multi-only" type="button" role="menuitem"><span class="pmd-icon pmd-icon-send-end" aria-hidden="true"></span><span class="rb-item-label">Send to end of speech</span><kbd class="rb-item-key" data-rb-key="sendToSpeechAtEnd"></kbd></button>
+              <div class="rb-pop-sep" role="separator"></div>
+              <button id="home-btn" class="rb-item" type="button" role="menuitem"><span class="pmd-icon pmd-icon-home" aria-hidden="true"></span><span class="rb-item-label">Home</span><kbd class="rb-item-key" data-rb-key="goHome"></kbd></button>
+            </div>
           </div>
         </div>
-        <div id="numbering-panel" class="ribbon-numbering-panel" role="group" aria-label="Card numbering">
-          <!-- 2×2: number-role / sub-role on top, restart / show-hide below.
-               The 1. and a) faces re-render to match the configured format. -->
-          <button id="num-role-btn" class="ribbon-doc-ops-btn ribbon-numbering-btn" type="button"
-                  aria-pressed="false" title="Number this card">1.</button>
-          <button id="num-sub-role-btn" class="ribbon-doc-ops-btn ribbon-numbering-btn" type="button"
-                  aria-pressed="false" title="Mark as substructure">a)</button>
-          <button id="num-restart-btn" class="ribbon-doc-ops-btn ribbon-numbering-btn" type="button"
-                  aria-pressed="false" title="Restart numbering here">↻</button>
-          <button id="num-visibility-btn" class="ribbon-doc-ops-btn ribbon-numbering-btn" type="button"
-                  aria-pressed="true" title="Show or hide card numbering"><span class="pmd-icon pmd-icon-list" aria-hidden="true"></span></button>
+
+        <!-- Quick Cards — hidden unless showQuickCardButtons is on. -->
+        <div id="quickcards-stack" class="rb-group ribbon-button-stack ribbon-quickcards-stack" role="group" aria-label="Quick Cards">
+          <div class="rb-row">
+            <button id="qc-search-btn" class="rb-tool rb-icon-only" type="button"
+                    title="Toggle command bar" aria-label="Toggle command bar"><span class="pmd-icon pmd-icon-search" aria-hidden="true"></span></button>
+            <button id="qc-tagpicker-btn" class="rb-tool rb-icon-only" type="button"
+                    title="Filter quick cards by tag" aria-label="Quick card tag picker"><span class="pmd-icon pmd-icon-tag" aria-hidden="true"></span></button>
+            <button id="qc-manage-btn" class="rb-tool rb-icon-only" type="button"
+                    title="Manage quick cards" aria-label="Manage quick cards"><span class="pmd-icon pmd-icon-manage" aria-hidden="true"></span></button>
+            <button id="qc-add-btn" class="rb-tool rb-icon-only" type="button"
+                    title="Add quick card from selection" aria-label="Add quick card"><span class="pmd-icon pmd-icon-add" aria-hidden="true"></span></button>
+          </div>
+          <span class="rb-caption" aria-hidden="true">Quick cards</span>
         </div>
-        <div id="doc-ops-panel" class="ribbon-doc-ops-panel" role="group" aria-label="Document operations">
-          <!-- Doc-level toggles, stacked vertically. ¶ on top drives
-               F3's default condense behavior; T below arms F2's plain-
-               paste mode (next Ctrl/Cmd+V strips formatting). -->
-          <button id="paragraph-integrity-btn" class="ribbon-doc-ops-btn" type="button"
-                  aria-pressed="true" title="Paragraph Integrity"><span class="pmd-icon pmd-icon-paragraph-integrity" aria-hidden="true"></span></button>
-          <button id="plain-paste-toggle-btn" class="ribbon-doc-ops-btn" type="button"
-                  aria-pressed="false" title="Paste Text (F2) — paste the clipboard as unformatted text">T</button>
+
+        <div id="card-group" class="rb-group" role="group" aria-label="Card">
+          <div class="rb-row">
+            <button id="condense-btn" class="rb-key-btn" type="button" data-rb-command="condenseDefault"><span class="rb-name">Condense</span><kbd class="rb-key" data-rb-key="condenseDefault"></kbd></button>
+            <button id="shrink-btn" class="rb-key-btn" type="button" data-rb-command="shrink"><span class="rb-name">Shrink</span><kbd class="rb-key" data-rb-key="shrink"></kbd></button>
+          </div>
+          <span class="rb-caption" aria-hidden="true">Card</span>
         </div>
-        <div id="view-ops-panel" class="ribbon-doc-ops-panel" role="group" aria-label="View tools">
-          <!-- View tools stacked vertically: read mode on top,
-               nav-pane toggle below. Word-count selection summary
-               lives on the status bar (next to the live read-aloud
-               counter) since they answer the same family of
-               question. -->
-          <button id="read-mode-btn" class="ribbon-doc-ops-btn" type="button"
-                  title="Read mode" aria-label="Read mode"><span class="pmd-icon pmd-icon-read-mode" aria-hidden="true"></span></button>
-          <button id="reader-view-btn" class="ribbon-doc-ops-btn" type="button"
-                  title="Reading view" aria-label="Reading view"><span class="pmd-icon pmd-icon-book" aria-hidden="true"></span></button>
+
+        <!-- Heading styles F4–F7. Labels / key hints / previews are
+             rendered by applyFormattingPanel (formattingPanelMode). -->
+        <div id="formatting-panel" class="rb-group ribbon-formatting-panel" role="group" aria-label="Heading styles">
+          <div class="rb-row">
+            <button id="style-pocket-btn" class="rb-key-btn formatting-panel-btn formatting-panel-pocket" type="button">Pocket</button>
+            <button id="style-hat-btn" class="rb-key-btn formatting-panel-btn formatting-panel-hat" type="button">Hat</button>
+            <button id="style-block-btn" class="rb-key-btn formatting-panel-btn formatting-panel-block" type="button">Block</button>
+            <button id="style-tag-btn" class="rb-key-btn formatting-panel-btn formatting-panel-tag" type="button">Tag</button>
+            <button id="styles-more-btn" class="rb-tool rb-more-btn" type="button" data-rb-pop="rb-pop-styles"
+                    aria-haspopup="true" aria-expanded="false" aria-label="More heading styles" title="Analytic and Undertag"><span class="pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
+          </div>
+          <span class="rb-caption" aria-hidden="true">Headings</span>
+          <div id="rb-pop-styles" class="rb-pop rb-pop-styles" role="menu" aria-label="More heading styles" hidden>
+            <button id="style-analytic-btn" class="rb-key-btn formatting-panel-btn formatting-panel-analytic" type="button" role="menuitem">Analytic</button>
+            <button id="style-undertag-btn" class="rb-key-btn formatting-panel-btn formatting-panel-undertag" type="button" role="menuitem">Undertag</button>
+          </div>
         </div>
-        <div id="comments-ops-panel" class="ribbon-doc-ops-panel ribbon-doc-ops-panel-3col" role="group" aria-label="Comments">
-          <!-- 2-row × 3-col grid (row-major):
-                  comments-toggle    add-comment       add-note
-                  manage-flashcards  create-flashcard  ask-ai
-               Top row toggles the column / adds a comment / adds a
-               private note to the selection; bottom row opens Manage
-               Flashcards (with a red due-today dot), makes a flashcard
-               from the selection, and asks AI about the selection. The
-               Ask-AI button is hidden while AI features are disabled
-               (Settings). -->
-          <button id="comments-toggle-btn" class="ribbon-doc-ops-btn" type="button"
-                  aria-pressed="false" title="Show/hide comments" aria-label="Show or hide comments"><span class="pmd-icon pmd-icon-comments" aria-hidden="true"></span></button>
-          <button id="comments-add-btn" class="ribbon-doc-ops-btn" type="button"
-                  title="Add a comment on the selection" aria-label="Add comment"><span class="pmd-icon pmd-icon-plus" aria-hidden="true"></span></button>
-          <button id="add-note-btn" class="ribbon-doc-ops-btn" type="button"
-                  title="Add a private note on the selection" aria-label="Add note"><span class="pmd-icon pmd-icon-note" aria-hidden="true"></span></button>
-          <button id="manage-flashcards-btn" class="ribbon-doc-ops-btn" type="button"
-                  title="Manage flashcards" aria-label="Manage flashcards"><span class="pmd-icon pmd-icon-manage" aria-hidden="true"></span></button>
-          <button id="create-flashcard-btn" class="ribbon-doc-ops-btn" type="button"
-                  title="Create flashcard from selection" aria-label="Create flashcard from selection"><span class="pmd-icon pmd-icon-flashcard" aria-hidden="true"></span></button>
-          <button id="ask-ai-btn" class="ribbon-doc-ops-btn" type="button" hidden
-                  title="Ask AI about selection" aria-label="Ask AI about selection"><span class="pmd-icon pmd-icon-ai" aria-hidden="true"></span></button>
+
+        <!-- Character styles F8–F12, with the highlight split button
+             (main applies the current color; the arrow picks a color). -->
+        <div id="cite-panel" class="rb-group ribbon-cite-panel" role="group" aria-label="Text styles">
+          <div class="rb-row">
+            <button id="cite-btn" class="rb-key-btn formatting-panel-btn formatting-panel-cite" type="button">Cite</button>
+            <button id="underline-btn" class="rb-key-btn formatting-panel-btn formatting-panel-underline" type="button">Underline</button>
+            <button id="emphasis-btn" class="rb-key-btn formatting-panel-btn formatting-panel-emphasis" type="button">Emphasis</button>
+            <div class="ribbon-color-control rb-highlight-control" data-control="highlight">
+              <button id="highlight-btn" class="ribbon-color-main rb-key-btn" type="button">
+                <span class="rb-name"><span class="rb-highlight-swatch" id="highlight-bar"></span>Highlight</span><kbd class="rb-key" data-rb-key="applyHighlight"></kbd>
+              </button>
+              <button id="highlight-picker-btn" class="ribbon-color-arrow" type="button"
+                      aria-haspopup="true" aria-expanded="false" aria-label="Highlight color"><span class="pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
+            </div>
+            <button id="normal-btn" class="rb-key-btn formatting-panel-btn formatting-panel-normal" type="button">Clear</button>
+          </div>
+          <span class="rb-caption" aria-hidden="true">Text</span>
         </div>
-        <!-- Custom user-configured buttons (up to 6), populated from settings
-             by renderCustomRibbonButtons(). Sits to the right of the comments
-             cluster; hidden entirely when none are configured, and the third
-             panel to disappear in the ribbon's narrow cascade. -->
-        <div id="custom-ribbon-panel" class="ribbon-doc-ops-panel ribbon-doc-ops-panel-3col" role="group" aria-label="Custom buttons" hidden></div>
+
+        <!-- Round: send to the speech doc (three-pane / multi-window), send
+             to the cross-window dropzone, and read mode for the podium. -->
+        <div id="speech-stack" class="rb-group" role="group" aria-label="Round">
+          <div class="rb-row">
+            <button id="speech-send-cursor-btn" class="rb-tool rb-multi-only" type="button" aria-label="Send to speech doc at cursor"><span class="pmd-icon pmd-icon-send-cursor" aria-hidden="true"></span><span class="rb-label">Speech</span></button>
+            <button id="dropzone-send-btn" class="rb-tool" type="button" data-rb-command="sendToDropzone" aria-label="Send to dropzone"><span class="pmd-icon pmd-icon-shelf" aria-hidden="true"></span><span class="rb-label">Dropzone</span></button>
+            <button id="read-mode-btn" class="rb-tool" type="button" aria-label="Read mode"><span class="pmd-icon pmd-icon-read-mode" aria-hidden="true"></span><span class="rb-label">Read</span></button>
+          </div>
+          <span class="rb-caption" aria-hidden="true">Round</span>
+        </div>
+
+        <!-- Card numbering — hidden unless showNumberingButtons is on (the
+             same commands sit in Format ▸ Numbering). The 1. and a) faces
+             re-render to match the configured format. -->
+        <div id="numbering-panel" class="rb-group ribbon-numbering-panel" role="group" aria-label="Card numbering">
+          <div class="rb-row">
+            <button id="num-role-btn" class="rb-tool rb-icon-only ribbon-numbering-btn" type="button"
+                    aria-pressed="false" title="Number this card">1.</button>
+            <button id="num-sub-role-btn" class="rb-tool rb-icon-only ribbon-numbering-btn" type="button"
+                    aria-pressed="false" title="Mark as substructure">a)</button>
+            <button id="num-restart-btn" class="rb-tool rb-icon-only ribbon-numbering-btn" type="button"
+                    aria-pressed="false" title="Restart numbering here">↻</button>
+            <button id="num-visibility-btn" class="rb-tool rb-icon-only ribbon-numbering-btn" type="button"
+                    aria-pressed="true" title="Show or hide card numbering"><span class="pmd-icon pmd-icon-list" aria-hidden="true"></span></button>
+          </div>
+          <span class="rb-caption" aria-hidden="true">Numbering</span>
+        </div>
+
+        <!-- Custom user-configured buttons (ribbonCustomButtons), populated
+             by renderCustomRibbonButtons(); hidden when none are set. -->
+        <div id="custom-ribbon-group" class="rb-group" role="group" aria-label="Your buttons">
+          <div id="custom-ribbon-panel" class="rb-row" hidden></div>
+          <span class="rb-caption" aria-hidden="true">Yours</span>
+        </div>
+
+        <div id="rb-menus" class="rb-group" role="group" aria-label="Menus">
+          <div class="rb-row">
+            <button id="insert-menu-btn" class="rb-tool rb-menu-btn" type="button" data-rb-pop="rb-pop-insert"
+                    aria-haspopup="true" aria-expanded="false" aria-label="Insert menu"><span class="pmd-icon pmd-icon-plus" aria-hidden="true"></span><span class="rb-label">Insert<span class="rb-chev pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></span></button>
+            <button id="format-menu-btn" class="rb-tool rb-menu-btn" type="button" data-rb-pop="rb-pop-format"
+                    aria-haspopup="true" aria-expanded="false" aria-label="Format menu"><span class="pmd-icon pmd-icon-palette" aria-hidden="true"></span><span class="rb-label">Format<span class="rb-chev pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></span></button>
+            <button id="tools-menu-btn" class="rb-tool rb-menu-btn" type="button" data-rb-pop="rb-pop-tools"
+                    aria-haspopup="true" aria-expanded="false" aria-label="Tools menu"><span class="pmd-icon pmd-icon-tool" aria-hidden="true"></span><span class="rb-label">Tools<span class="rb-chev pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></span></button>
+            <button id="view-menu-btn" class="rb-tool rb-menu-btn" type="button" data-rb-pop="rb-pop-view"
+                    aria-haspopup="true" aria-expanded="false" aria-label="View menu"><span class="pmd-icon pmd-icon-book" aria-hidden="true"></span><span class="rb-label">View<span class="rb-chev pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></span></button>
+          </div>
+          <span class="rb-caption" aria-hidden="true">More</span>
+
+          <div id="rb-pop-view" class="rb-pop" role="menu" aria-label="View" hidden>
+            <div class="rb-pop-col">
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="toggleReadMode"><span class="pmd-icon pmd-icon-read-mode" aria-hidden="true"></span><span class="rb-item-label">Read mode</span><kbd class="rb-item-key" data-rb-key="toggleReadMode"></kbd></button>
+              <button id="reader-view-btn" class="rb-item" type="button" role="menuitemcheckbox"><span class="pmd-icon pmd-icon-book" aria-hidden="true"></span><span class="rb-item-label">Reading view</span><kbd class="rb-item-key" data-rb-key="toggleReaderView"></kbd></button>
+              <button id="comments-toggle-btn" class="rb-item" type="button" role="menuitemcheckbox" aria-pressed="false"><span class="pmd-icon pmd-icon-comments" aria-hidden="true"></span><span class="rb-item-label">Comments</span><kbd class="rb-item-key" data-rb-key="toggleCommentsVisible"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="toggleNavPane"><span class="pmd-icon pmd-icon-nav-toggle" aria-hidden="true"></span><span class="rb-item-label">Navigation pane</span><kbd class="rb-item-key" data-rb-key="toggleNavPane"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="wordCountSelection"><span class="pmd-icon pmd-icon-hash" aria-hidden="true"></span><span class="rb-item-label">Word count of selection</span><kbd class="rb-item-key" data-rb-key="wordCountSelection"></kbd></button>
+              <div class="rb-pop-sep" role="separator"></div>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="cycleTheme"><span class="pmd-icon pmd-icon-moon" aria-hidden="true"></span><span class="rb-item-label">Switch theme</span><kbd class="rb-item-key" data-rb-key="cycleTheme"></kbd></button>
+              <button id="ribbon-compact-item" class="rb-item" type="button" role="menuitemcheckbox" aria-pressed="false" data-rb-setting-toggle="ribbonCompact"><span class="pmd-icon pmd-icon-chevron-up" aria-hidden="true"></span><span class="rb-item-label">One-row ribbon</span><kbd class="rb-item-key"></kbd></button>
+            </div>
+          </div>
+
+          <div id="rb-pop-insert" class="rb-pop rb-pop-wide" role="menu" aria-label="Insert" hidden>
+            <div class="rb-pop-col">
+              <div class="rb-pop-title">Insert</div>
+              <button id="insert-image-btn" class="rb-item" type="button" role="menuitem"><span class="pmd-icon pmd-icon-image" aria-hidden="true"></span><span class="rb-item-label">Image…</span><kbd class="rb-item-key" data-rb-key="insertImage"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="insertTable"><span class="pmd-icon pmd-icon-grid" aria-hidden="true"></span><span class="rb-item-label">Table (3×3)</span><kbd class="rb-item-key" data-rb-key="insertTable"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="insertFootnote"><span class="pmd-icon pmd-icon-hash" aria-hidden="true"></span><span class="rb-item-label">Footnote</span><kbd class="rb-item-key" data-rb-key="insertFootnote"></kbd></button>
+              <button id="comments-add-btn" class="rb-item" type="button" role="menuitem"><span class="pmd-icon pmd-icon-comments" aria-hidden="true"></span><span class="rb-item-label">Comment</span><kbd class="rb-item-key" data-rb-key="addCommentToSelection"></kbd></button>
+              <button id="add-note-btn" class="rb-item" type="button" role="menuitem"><span class="pmd-icon pmd-icon-note" aria-hidden="true"></span><span class="rb-item-label">Private note</span><kbd class="rb-item-key" data-rb-key="addNoteToSelection"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="insertLiveZone"><span class="pmd-icon pmd-icon-link" aria-hidden="true"></span><span class="rb-item-label">Live zone from a file…</span><kbd class="rb-item-key" data-rb-key="insertLiveZone"></kbd></button>
+            </div>
+            <div class="rb-pop-col">
+              <div class="rb-pop-title">Table</div>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="addRowBefore"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Row above</span><kbd class="rb-item-key" data-rb-key="addRowBefore"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="addRowAfter"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Row below</span><kbd class="rb-item-key" data-rb-key="addRowAfter"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="addColumnBefore"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Column left</span><kbd class="rb-item-key" data-rb-key="addColumnBefore"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="addColumnAfter"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Column right</span><kbd class="rb-item-key" data-rb-key="addColumnAfter"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="mergeTableCells"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Merge cells</span><kbd class="rb-item-key" data-rb-key="mergeTableCells"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="splitTableCell"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Split cell</span><kbd class="rb-item-key" data-rb-key="splitTableCell"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="deleteTableRow"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Delete row</span><kbd class="rb-item-key" data-rb-key="deleteTableRow"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="deleteTableColumn"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Delete column</span><kbd class="rb-item-key" data-rb-key="deleteTableColumn"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="deleteTable"><span class="pmd-icon pmd-icon-trash" aria-hidden="true"></span><span class="rb-item-label">Delete table</span><kbd class="rb-item-key" data-rb-key="deleteTable"></kbd></button>
+            </div>
+          </div>
+
+          <!-- Format: the font controls (real split buttons, wired by
+               color-panel.ts), inline marks, paragraph and paste toggles,
+               and card numbering. Stays open while you adjust size. -->
+          <div id="rb-pop-format" class="rb-pop rb-pop-wide" role="menu" aria-label="Format" hidden>
+            <div class="rb-pop-col">
+              <div class="rb-pop-title">Font</div>
+              <div id="color-panel" class="ribbon-color-panel" role="group" aria-label="Colors and size">
+                <div class="ribbon-color-control" data-control="shading">
+                  <button id="shading-btn" class="ribbon-color-main" type="button" aria-label="Background color">
+                    <span class="ribbon-color-glyph pmd-icon pmd-icon-shading" aria-hidden="true"></span>
+                    <span class="ribbon-color-bar" id="shading-bar"></span>
+                  </button>
+                  <button id="shading-picker-btn" class="ribbon-color-arrow" type="button" aria-label="Background color"
+                          aria-haspopup="true" aria-expanded="false"><span class="pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
+                </div>
+                <div class="ribbon-color-control" data-control="fontcolor">
+                  <button id="fontcolor-btn" class="ribbon-color-main" type="button" aria-label="Font color">
+                    <span class="ribbon-color-glyph" id="fontcolor-glyph">A</span>
+                    <span class="ribbon-color-bar" id="fontcolor-bar"></span>
+                  </button>
+                  <button id="fontcolor-picker-btn" class="ribbon-color-arrow" type="button" aria-label="Font color"
+                          aria-haspopup="true" aria-expanded="false"><span class="pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
+                </div>
+                <div class="ribbon-color-control ribbon-font-size-control" data-control="fontsize" data-rb-keep-open>
+                  <input id="font-size-input" class="ribbon-font-size-input" type="text"
+                         inputmode="numeric" autocomplete="off" spellcheck="false"
+                         aria-label="Font size at cursor" title="Font size — Enter to apply" />
+                  <button id="font-size-picker-btn" class="ribbon-color-arrow" type="button" aria-label="Font size"
+                          aria-haspopup="true" aria-expanded="false"><span class="pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
+                </div>
+                <button id="font-size-up-btn" class="ribbon-font-size-step" type="button" data-rb-keep-open
+                        aria-label="Increase font size"><span>A</span><span class="ribbon-font-size-step-arrow ribbon-font-size-step-up-arrow pmd-icon pmd-icon-chevron-up" aria-hidden="true"></span></button>
+                <button id="font-size-down-btn" class="ribbon-font-size-step" type="button" data-rb-keep-open
+                        aria-label="Decrease font size"><span>A</span><span class="ribbon-font-size-step-arrow pmd-icon pmd-icon-chevron-down" aria-hidden="true"></span></button>
+              </div>
+              <div class="rb-inline-marks" role="group" aria-label="Inline marks">
+                <button id="superscript-btn" class="ribbon-format-inline-btn" type="button" aria-label="Superscript">x<sup>2</sup></button>
+                <button id="subscript-btn" class="ribbon-format-inline-btn" type="button" aria-label="Subscript">x<sub>2</sub></button>
+                <button id="strikethrough-btn" class="ribbon-format-inline-btn" type="button" aria-label="Strikethrough"><s>S</s></button>
+              </div>
+              <div class="rb-pop-sep" role="separator"></div>
+              <button id="paragraph-integrity-btn" class="rb-item" type="button" role="menuitemcheckbox" aria-pressed="true"><span class="pmd-icon pmd-icon-paragraph-integrity" aria-hidden="true"></span><span class="rb-item-label">Paragraph integrity</span><kbd class="rb-item-key" data-rb-key="toggleParagraphIntegrity"></kbd></button>
+              <button id="plain-paste-toggle-btn" class="rb-item" type="button" role="menuitemcheckbox" aria-pressed="false"><span class="rb-item-icon rb-item-glyph" aria-hidden="true">T</span><span class="rb-item-label">Paste next as plain text</span><kbd class="rb-item-key" data-rb-key="pasteAsText"></kbd></button>
+            </div>
+            <div class="rb-pop-col">
+              <div class="rb-pop-title">Numbering</div>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="toggleNumberRole"><span class="rb-item-icon rb-item-glyph" aria-hidden="true">1.</span><span class="rb-item-label">Number this card</span><kbd class="rb-item-key" data-rb-key="toggleNumberRole"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="toggleSubRole"><span class="rb-item-icon rb-item-glyph" aria-hidden="true">a)</span><span class="rb-item-label">Substructure</span><kbd class="rb-item-key" data-rb-key="toggleSubRole"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="toggleNumRestart"><span class="rb-item-icon rb-item-glyph" aria-hidden="true">↻</span><span class="rb-item-label">Restart numbering here</span><kbd class="rb-item-key" data-rb-key="toggleNumRestart"></kbd></button>
+              <div class="rb-pop-sep" role="separator"></div>
+              <div class="rb-pop-title">Text</div>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="toggleBold"><span class="pmd-icon pmd-icon-bold" aria-hidden="true"></span><span class="rb-item-label">Bold</span><kbd class="rb-item-key" data-rb-key="toggleBold"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="toggleItalic"><span class="pmd-icon pmd-icon-italic" aria-hidden="true"></span><span class="rb-item-label">Italic</span><kbd class="rb-item-key" data-rb-key="toggleItalic"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="toggleCase"><span class="rb-item-icon rb-item-glyph" aria-hidden="true">Aa</span><span class="rb-item-label">Change case</span><kbd class="rb-item-key" data-rb-key="toggleCase"></kbd></button>
+            </div>
+          </div>
+
+          <div id="rb-pop-tools" class="rb-pop rb-pop-wide" role="menu" aria-label="Tools" hidden>
+            <div class="rb-pop-col">
+              <div class="rb-pop-title">Card</div>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="condenseDefault"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Condense</span><kbd class="rb-item-key" data-rb-key="condenseDefault"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="shrink"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Shrink</span><kbd class="rb-item-key" data-rb-key="shrink"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="condenseNoIntegrity"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Condense, ignore paragraph integrity</span><kbd class="rb-item-key" data-rb-key="condenseNoIntegrity"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="condenseNoIntegrityWithPilcrows"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Condense with pilcrows</span><kbd class="rb-item-key" data-rb-key="condenseNoIntegrityWithPilcrows"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="condenseWithWarning"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Condense with warning</span><kbd class="rb-item-key" data-rb-key="condenseWithWarning"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="uncondense"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Uncondense</span><kbd class="rb-item-key" data-rb-key="uncondense"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="smartShrink"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Smart shrink</span><kbd class="rb-item-key" data-rb-key="smartShrink"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="regrow"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Regrow</span><kbd class="rb-item-key" data-rb-key="regrow"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="copyPreviousCite"><span class="pmd-icon pmd-icon-copy" aria-hidden="true"></span><span class="rb-item-label">Copy previous cite</span><kbd class="rb-item-key" data-rb-key="copyPreviousCite"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="createReference"><span class="pmd-icon pmd-icon-anchor" aria-hidden="true"></span><span class="rb-item-label">Create reference</span><kbd class="rb-item-key" data-rb-key="createReference"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="extractUndertag"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Extract undertag</span><kbd class="rb-item-key" data-rb-key="extractUndertag"></kbd></button>
+            </div>
+            <div class="rb-pop-col">
+              <div class="rb-pop-title">Highlighting</div>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="standardizeHighlight"><span class="pmd-icon pmd-icon-highlight" aria-hidden="true"></span><span class="rb-item-label">Standardize highlighting</span><kbd class="rb-item-key" data-rb-key="standardizeHighlight"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="standardizeHighlightExcept"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label" id="rb-std-highlight-except">Standardize highlighting, keep one color</span><kbd class="rb-item-key" data-rb-key="standardizeHighlightExcept"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="standardizeShading"><span class="pmd-icon pmd-icon-shading" aria-hidden="true"></span><span class="rb-item-label">Standardize background color</span><kbd class="rb-item-key" data-rb-key="standardizeShading"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="standardizeShadingExcept"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label" id="rb-std-shading-except">Standardize background, keep one color</span><kbd class="rb-item-key" data-rb-key="standardizeShadingExcept"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="highlightToShading"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Highlight to background</span><kbd class="rb-item-key" data-rb-key="highlightToShading"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="shadingToHighlight"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Background to highlight</span><kbd class="rb-item-key" data-rb-key="shadingToHighlight"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="lockHighlighting"><span class="pmd-icon pmd-icon-lock" aria-hidden="true"></span><span class="rb-item-label">Lock highlighting</span><kbd class="rb-item-key" data-rb-key="lockHighlighting"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="selectSimilar"><span class="pmd-icon pmd-icon-target" aria-hidden="true"></span><span class="rb-item-label">Select similar formatting</span><kbd class="rb-item-key" data-rb-key="selectSimilar"></kbd></button>
+            </div>
+            <div class="rb-pop-col">
+              <div class="rb-pop-title">Clean up document</div>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="convertAnalyticsToTags"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Analytics to tags</span><kbd class="rb-item-key" data-rb-key="convertAnalyticsToTags"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="convertCitedAnalyticsToTags"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Cited analytics to tags</span><kbd class="rb-item-key" data-rb-key="convertCitedAnalyticsToTags"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="fixFormattingGaps"><span class="rb-item-icon" aria-hidden="true"></span><span class="rb-item-label">Fix formatting gaps</span><kbd class="rb-item-key" data-rb-key="fixFormattingGaps"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="removeHyperlinks"><span class="pmd-icon pmd-icon-link-broken" aria-hidden="true"></span><span class="rb-item-label">Remove hyperlinks</span><kbd class="rb-item-key" data-rb-key="removeHyperlinks"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="linkUrls"><span class="pmd-icon pmd-icon-link" aria-hidden="true"></span><span class="rb-item-label">Link URLs</span><kbd class="rb-item-key" data-rb-key="linkUrls"></kbd></button>
+              <div class="rb-pop-sep" role="separator"></div>
+              <div id="rb-study" class="rb-pop-title">Study</div>
+              <button id="create-flashcard-btn" class="rb-item" type="button" role="menuitem"><span class="pmd-icon pmd-icon-flashcard" aria-hidden="true"></span><span class="rb-item-label">Flashcard from selection</span><kbd class="rb-item-key" data-rb-key="createFlashcard"></kbd></button>
+              <button id="manage-flashcards-btn" class="rb-item" type="button" role="menuitem"><span class="pmd-icon pmd-icon-manage" aria-hidden="true"></span><span class="rb-item-label">Manage flashcards</span><kbd class="rb-item-key" data-rb-key="manageFlashcards"></kbd></button>
+              <button id="ask-ai-btn" class="rb-item" type="button" role="menuitem" hidden><span class="pmd-icon pmd-icon-ai" aria-hidden="true"></span><span class="rb-item-label">Ask AI about selection</span><kbd class="rb-item-key" data-rb-key="aiAskAboutSelection"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="addQuickCard"><span class="pmd-icon pmd-icon-add" aria-hidden="true"></span><span class="rb-item-label">Add quick card</span><kbd class="rb-item-key" data-rb-key="addQuickCard"></kbd></button>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="ribbon-section ribbon-center">
-        <!-- Active doc filename chip. Opt-in via Settings →
-             Appearance → "Show doc name in ribbon" (default off),
-             gated by `html.pmd-doc-name-chip-on`. Even when on, the
-             chip is auto-hidden in multi-pane mode (each per-pane
-             chip already shows its slot's filename) and when the
-             active doc has no filename yet. The ribbon resizer
-             will hide it after the formatting panel when the
-             ribbon runs out of horizontal room. -->
-        <!-- Starts `hidden` — the chip shouldn't appear (even as an
-             empty pill) until JS confirms there's a filename to put
-             in it. `updateWindowTitle` toggles `[hidden]` on / off
-             based on the active filename; the setting class on <html>
-             gates the chip behind the user opt-in. -->
+        <!-- Active doc filename chip. Opt-in via Settings → Appearance →
+             "Show doc name in ribbon" (html.pmd-doc-name-chip-on). Starts
+             hidden; updateWindowTitle toggles it once a filename exists. -->
         <div id="doc-name-chip" class="pmd-doc-name-chip" title="" hidden>
           <span class="pmd-doc-name-chip-text" id="doc-name-chip-text"></span>
         </div>
       </div>
+      <!-- Right cluster: search, timer, settings, and the … menu (keyboard
+           reference, tour, and on the web edition the desktop download and
+           source links — web-download.ts removes those two on desktop). -->
       <div class="ribbon-section ribbon-right">
-        <!-- 2×2 grid (row-major):
-                shortcuts   settings
-                timer       home
-             Home is single-doc only — CSS hides it in multi-doc,
-             which leaves the timer alone in the bottom row.
-             On the WEB edition two extra buttons open a third column
-             on the left (download desktop app / GitHub repo) — they
-             start hidden and web-download.ts reveals them (plus the
-             grid's pmd-web-buttons class) when there's no Electron
-             host, so the desktop app never shows them:
-                download   shortcuts   settings
-                github     timer       home       -->
-        <div class="ribbon-right-grid">
-          <button id="download-app-btn" type="button" hidden
-                  title="Download the desktop app" aria-label="Download the desktop app"><span class="pmd-icon pmd-icon-download" aria-hidden="true"></span></button>
-          <button id="reference-btn" type="button" title="Keyboard shortcuts" aria-label="Keyboard shortcuts"><span class="pmd-icon pmd-icon-shortcuts" aria-hidden="true"></span></button>
-          <button id="settings-btn" type="button" title="Settings" aria-label="Settings"><span class="pmd-icon pmd-icon-settings" aria-hidden="true"></span></button>
-          <button id="github-btn" type="button" hidden
-                  title="CardMirror on GitHub" aria-label="CardMirror on GitHub"><span class="pmd-icon pmd-icon-github" aria-hidden="true"></span></button>
-          <button id="timer-toggle-btn" type="button" aria-pressed="false"
-                  title="Show / hide the timer panel" aria-label="Toggle timer panel"><span class="pmd-icon pmd-icon-timer" aria-hidden="true"></span></button>
-          <button id="home-btn" type="button" class="ribbon-home-btn"
-                  title="Home" aria-label="Home"><span class="pmd-icon pmd-icon-home" aria-hidden="true"></span></button>
+        <div class="ribbon-right-grid" role="group" aria-label="App">
+          <button id="search-btn" class="rb-tool rb-icon-only" type="button" data-rb-command="openQuickCardSearch" aria-label="Search everything"><span class="pmd-icon pmd-icon-search" aria-hidden="true"></span></button>
+          <button id="timer-toggle-btn" class="rb-tool rb-icon-only" type="button" aria-pressed="false" aria-label="Timer"><span class="pmd-icon pmd-icon-timer" aria-hidden="true"></span></button>
+          <button id="settings-btn" class="rb-tool rb-icon-only" type="button" aria-label="Settings"><span class="pmd-icon pmd-icon-settings" aria-hidden="true"></span></button>
+          <button id="more-menu-btn" class="rb-tool rb-icon-only" type="button" data-rb-pop="rb-pop-more"
+                  aria-haspopup="true" aria-expanded="false" aria-label="More" title="More"><span class="pmd-icon pmd-icon-more" aria-hidden="true"></span></button>
+          <div id="rb-pop-more" class="rb-pop" role="menu" aria-label="More" hidden>
+            <div class="rb-pop-col">
+              <button id="reference-btn" class="rb-item" type="button" role="menuitem"><span class="pmd-icon pmd-icon-shortcuts" aria-hidden="true"></span><span class="rb-item-label">Keyboard shortcuts</span><kbd class="rb-item-key" data-rb-key="openShortcutsReference"></kbd></button>
+              <button class="rb-item" type="button" role="menuitem" data-rb-command="startUiTour"><span class="pmd-icon pmd-icon-compass" aria-hidden="true"></span><span class="rb-item-label">Take the tour</span><kbd class="rb-item-key" data-rb-key="startUiTour"></kbd></button>
+              <button id="download-app-btn" class="rb-item" type="button" role="menuitem" hidden><span class="pmd-icon pmd-icon-download" aria-hidden="true"></span><span class="rb-item-label">Get the desktop app</span><kbd class="rb-item-key"></kbd></button>
+              <button id="github-btn" class="rb-item" type="button" role="menuitem" hidden><span class="pmd-icon pmd-icon-github" aria-hidden="true"></span><span class="rb-item-label">Source code</span><kbd class="rb-item-key"></kbd></button>
+            </div>
+          </div>
         </div>
       </div>
     </header>

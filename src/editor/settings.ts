@@ -650,6 +650,10 @@ export interface Settings {
    *  the left, left of the file buttons). Off by default — undo/redo
    *  always work by keyboard; this is a mouse-first affordance. */
   showUndoRedoButtons: boolean;
+  /** One-row ribbon: drop the group captions, key hints and tool labels
+   *  so the ribbon takes a single short row. Off by default; the ribbon
+   *  also folds to one row on its own when the window is too narrow. */
+  ribbonCompact: boolean;
   /** Whether to check for updates automatically (desktop only).
    *  ON by default since 2026-07-27 (opt-OUT — was opt-in; the fleet
    *  wasn't converging and old builds dominated relay traffic). The
@@ -889,7 +893,8 @@ export interface Settings {
    *  Authoring a role auto-enables it. See NUMBERING_PLAN.md §6. */
   showCardNumbering: boolean;
   /** Whether the ribbon's numbering button cluster (number / substructure /
-   *  restart / visibility) is shown. On by default; this only hides the buttons,
+   *  restart / visibility) is shown. Off by default (the same commands are in
+   *  Format > Numbering); this only hides the buttons,
    *  never the numbers themselves (that's `showCardNumbering`). */
   showNumberingButtons: boolean;
   /** Separator after the NUMBER glyph (display-only, does NOT round-trip — the
@@ -956,6 +961,20 @@ export interface Settings {
    *  single nearest preceding cite paragraph. Off = every cite under
    *  the source card / run (the Verbatim-style behavior). */
   copyPreviousCiteNearestOnly: boolean;
+  /** Smart Cite Help (cite-check.ts / cite-fix.ts): how the short cite's
+   *  year reads — 'yy' "Smith 20", 'yyyy' "Smith 2020", 'apos' "Smith '20".
+   *  Years a two-digit form would misread keep four digits. */
+  citeShortFormat: 'yy' | 'yyyy' | 'apos';
+  /** Smart Cite Help: how dates the fixes write (the access date, a cite
+   *  built from a URL) read — 'mdy-dash' 12-7-2026, 'mdy-slash' 12/7/2026,
+   *  'iso' 2026-12-07, 'long' December 7, 2026. */
+  citeDateFormat: 'mdy-dash' | 'mdy-slash' | 'iso' | 'long';
+  /** Smart Cite Help: a cite with no URL is flagged. On by default. */
+  citeRequireUrl: boolean;
+  /** Smart Cite Help: keep cite markers in the left margin as you work
+   *  (re-checked in the background). Off by default — Check Cites shows
+   *  them on demand. */
+  citeLiveMarkers: boolean;
   /** Insert at cursor (receive pill, dropzone shelf, send-to-speech,
    *  quick cards): a card or heading lands at the first valid outline
    *  slot AT OR AFTER the cursor — a hat after the end of the hat section
@@ -1913,6 +1932,10 @@ const DEFAULTS: Settings = {
   navShowPinnedCards: true,
   dragInteractions: true,
   copyPreviousCiteNearestOnly: true,
+  citeShortFormat: 'yy',
+  citeDateFormat: 'mdy-dash',
+  citeRequireUrl: true,
+  citeLiveMarkers: false,
   insertHeadingsAfterSection: false,
   showOnboardingStarter: true,
   hasSeenUiTour: false,
@@ -1943,6 +1966,7 @@ const DEFAULTS: Settings = {
   iconSet: 'modern',
   showDocNameChip: false,
   showUndoRedoButtons: false,
+  ribbonCompact: false,
   checkForUpdatesOnLaunch: true,
   updateChecksPausedUntil: 0,
   commentsColumnWidth: 320,
@@ -1991,7 +2015,7 @@ const DEFAULTS: Settings = {
   includeSpeechDocPocket: true,
   showCitePreview: true,
   showCardNumbering: true,
-  showNumberingButtons: true,
+  showNumberingButtons: false,
   cardNumberingFormat: 'period',
   cardNumberingSubFormat: 'period',
   cardNumberingSubCapitalized: false,
@@ -2089,7 +2113,7 @@ const DEFAULTS: Settings = {
   lineHeightAnalytic: 1.2,
   lineHeightHeading: 1.2,
   lineHeightUndertag: 1.2,
-  formattingPanelMode: 'labels',
+  formattingPanelMode: 'both',
   formattingPanelPreview: true,
   showCharacterStyles: true,
   lastHighlightColor: 'yellow',
@@ -2352,6 +2376,8 @@ export interface SettingMeta {
     | 'numberingExport'
     | 'formattingGapClass'
     | 'pasteCursor'
+    | 'citeShortFormat'
+    | 'citeDateFormat'
     | 'versionHistory'
     | 'sendDocDestination'
     | 'readDocDestination'
@@ -3540,17 +3566,27 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'showUndoRedoButtons',
     label: 'Show undo / redo buttons',
     description:
-      'Off by default. When on, a stacked Undo / Redo button pair appears at the far left of the ribbon, before the file buttons (after the timer panel when that is shown on the left). Undo and redo always work by keyboard either way.',
+      'Off by default. When on, Undo and Redo buttons appear at the far left of the ribbon, before File (after the timer panel when that is shown on the left). Undo and redo always work by keyboard either way.',
     kind: 'toggle',
     category: 'appearance',
     section: 'Theme & chrome',
     aliases: ['undo button', 'redo button', 'undo redo'],
   },
   {
+    key: 'ribbonCompact',
+    label: 'One-row ribbon',
+    description:
+      'Off by default. When on, the ribbon drops its group names, key hints and button labels and takes one short row. It also does this on its own when the window is too narrow for the full ribbon. Also in View ▸ One-row ribbon.',
+    kind: 'toggle',
+    category: 'appearance',
+    section: 'Theme & chrome',
+    aliases: ['compact ribbon', 'collapse ribbon', 'small ribbon', 'minimize ribbon', 'toolbar size'],
+  },
+  {
     key: 'ribbonTooltipMode',
     label: 'Ribbon tooltips',
     description:
-      'What hovering a ribbon button reveals. "Both" shows the action label and its current keyboard shortcut. "Label only" hides the shortcut. "Shortcut only" hides the label and is recommended for users who already know what each button does but still want a key reminder. "None" disables ribbon tooltips entirely. Dropdown menu items (Doc / Card / Table menus, etc.) always show shortcut-only — the menu label already says what the action does.',
+      'What hovering a ribbon button reveals. "Both" shows the action label and its current keyboard shortcut. "Label only" hides the shortcut. "Shortcut only" hides the label and is recommended for users who already know what each button does but still want a key reminder. "None" disables ribbon tooltips entirely. Menu rows (File, Insert, Format, Tools, View) show their shortcut beside the label instead of a tooltip.',
     kind: 'ribbonTooltipMode',
     category: 'appearance',
     section: 'Theme & chrome',
@@ -3559,7 +3595,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'ribbonCustomButtons',
     label: 'Custom ribbon buttons',
     description:
-      'Up to 10 buttons to the right of the comments buttons, each running a command of your choice with an icon you pick. Add as many as you like — with none configured the section is hidden. They are the third thing to disappear when the ribbon runs out of room.',
+      'Up to 10 buttons of your own in the ribbon (the Yours group, after View), each running a command of your choice with an icon you pick. With none configured the group is hidden. They are the first thing to fold away when the ribbon runs out of room.',
     kind: 'ribbonCustomButtons',
     category: 'appearance',
     section: 'Custom ribbon buttons',
@@ -3665,7 +3701,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'formattingPanelMode',
     label: 'Formatting panel',
     description:
-      'How the Pocket / Hat / Block / Tag / Analytic buttons in the ribbon are displayed. "Labels" shows the style name, "Shortcuts" shows the keyboard binding, "Both" shows name · shortcut, "Hidden" removes the panel.',
+      'How the style buttons in the ribbon (Pocket, Hat, Block, Tag, Cite, Underline, Emphasis, Clear) are displayed. "Both" (default) shows the style name with its key underneath, "Labels" shows the name only, "Shortcuts" shows the key only, "Hidden" removes the style buttons.',
     kind: 'formattingPanelMode',
     category: 'appearance',
     section: 'Formatting panel',
@@ -3735,7 +3771,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'showNumberingButtons',
     label: 'Show numbering buttons in the ribbon',
     description:
-      'Show the ribbon cluster for numbering (number, substructure, restart, and show/hide). On by default; turning it off hides only the buttons — your numbering and its display are untouched.',
+      'Show the ribbon group for numbering (number, substructure, restart, and show/hide). Off by default — the same commands are always in Format ▸ Numbering and the command bar. Hiding the group never changes your numbering or how it displays.',
     kind: 'toggle',
     category: 'appearance',
     section: 'Card numbering',
@@ -3951,6 +3987,46 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'editing',
     section: 'Cites',
     aliases: ['copy last cite', 'previous cite', 'nearest cite', 'single cite'],
+  },
+  {
+    key: 'citeLiveMarkers',
+    label: 'Cite check: live markers',
+    description:
+      'Keep small markers in the left margin next to cards whose cite needs attention (missing author, date, source or URL; a tag with no cite), re-checked in the background as you type. Off by default: Check Cites shows the markers and a list on demand.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['cite checker', 'check cites', 'cite markers', 'cite lint', 'cite errors', 'smart cite help'],
+  },
+  {
+    key: 'citeRequireUrl',
+    label: 'Cite check: require a URL',
+    description:
+      'Flag cites without a URL. Turn this off if you cite many books or print sources.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['cite url', 'missing url', 'link in cite', 'smart cite help'],
+  },
+  {
+    key: 'citeShortFormat',
+    label: 'Short cite format',
+    description:
+      'How Fix Cite writes the short cite before the full cite. Years a two-digit form would misread (a century back) keep four digits.',
+    kind: 'citeShortFormat',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['short cite', 'lastname yy', 'cite year', 'author date', 'smart cite help'],
+  },
+  {
+    key: 'citeDateFormat',
+    label: 'Cite date format',
+    description:
+      'How Fix Cite writes dates: the access date it fills in, and the date of a cite it builds from a URL.',
+    kind: 'citeDateFormat',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['access date', 'accessed', 'date accessed', 'cite date', 'smart cite help'],
   },
   {
     key: 'enterAfterPocket',
@@ -5172,6 +5248,7 @@ function sanitize(s: Settings): Settings {
     iconSet: s.iconSet === 'classic' ? 'classic' : 'modern',
     showDocNameChip: !!s.showDocNameChip,
     showUndoRedoButtons: !!s.showUndoRedoButtons,
+    ribbonCompact: !!s.ribbonCompact,
     checkForUpdatesOnLaunch: !!s.checkForUpdatesOnLaunch,
     updateChecksPausedUntil:
       Number.isFinite(Number(s.updateChecksPausedUntil)) && Number(s.updateChecksPausedUntil) > 0
@@ -5256,7 +5333,7 @@ function sanitize(s: Settings): Settings {
       s.includeSpeechDocPocket === false ? false : true,
     showCitePreview: !!s.showCitePreview,
     showCardNumbering: s.showCardNumbering === false ? false : true,
-    showNumberingButtons: s.showNumberingButtons === false ? false : true,
+    showNumberingButtons: !!s.showNumberingButtons,
     cardNumberingFormat: NUMBERING_SEPARATORS.includes(
       s.cardNumberingFormat as NumberingSeparator,
     )
@@ -5281,6 +5358,10 @@ function sanitize(s: Settings): Settings {
     flashcardDueDot: s.flashcardDueDot === false ? false : true,
     editorSpellcheck: !!s.editorSpellcheck,
     copyPreviousCiteNearestOnly: s.copyPreviousCiteNearestOnly === false ? false : true,
+    citeShortFormat: s.citeShortFormat === 'yyyy' || s.citeShortFormat === 'apos' ? s.citeShortFormat : 'yy',
+    citeDateFormat: s.citeDateFormat === 'mdy-slash' || s.citeDateFormat === 'iso' || s.citeDateFormat === 'long' ? s.citeDateFormat : 'mdy-dash',
+    citeRequireUrl: s.citeRequireUrl !== false,
+    citeLiveMarkers: s.citeLiveMarkers === true,
     insertHeadingsAfterSection: !!s.insertHeadingsAfterSection,
     smartQuotes: !!s.smartQuotes,
     smartQuoteDatesAsApostrophes:
@@ -6544,6 +6625,26 @@ export function migrateDistinguishShadingDefault(): void {
     return;
   }
   if (!settings.get('distinguishShading')) settings.set('distinguishShading', true);
+}
+
+/** One-shot migration for the simplified ribbon (2026-12): the style
+ *  buttons show their keys by default (`formattingPanelMode` 'both', was
+ *  'labels') and the numbering group is off by default (its commands now
+ *  live in Format ▸ Numbering). Same reasoning as
+ *  `migrateDistinguishShadingDefault`: `persist()` snapshots every key, so
+ *  without this an existing install would keep the old look forever.
+ *  Moves only the old DEFAULT values, exactly once per install (marker
+ *  outside the blob); a later change back sticks. */
+export function migrateRibbonDefaults(): void {
+  const MARKER = 'cm-ribbon-simplified-migrated';
+  try {
+    if (localStorage.getItem(MARKER) !== null) return;
+    localStorage.setItem(MARKER, '1');
+  } catch {
+    return;
+  }
+  if (settings.get('formattingPanelMode') === 'labels') settings.set('formattingPanelMode', 'both');
+  if (settings.get('showNumberingButtons')) settings.set('showNumberingButtons', false);
 }
 
 /** The format a silent per-type save writes: the type's own setting, or the

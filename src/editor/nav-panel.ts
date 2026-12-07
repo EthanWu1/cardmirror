@@ -73,6 +73,7 @@ function collectOutlineWithWindows(doc: PMNode): HeadingEntry[] {
 }
 import { preciseScrollIntoView, scrollToHeadingId } from './precise-scroll.js';
 import { PinnedCardsStrip } from './card-pins-ui.js';
+import { CiteCheckStrip } from './cite-check-ui.js';
 import { markNavJump, markNavStep } from './nav-history.js';
 import {
   collectHeadings,
@@ -221,6 +222,8 @@ export class NavigationPanel {
   private inScrollFollow = false;
   /** The "Pinned" list above the outline (card-pins-ui.ts). */
   private readonly pinsStrip = new PinnedCardsStrip();
+  /** The "Cites" list from Check Cites (cite-check-ui.ts). */
+  private readonly citesStrip = new CiteCheckStrip();
   private readonly readOnly: boolean = false;
   private listEl: HTMLOListElement;
   private emptyEl: HTMLElement;
@@ -582,6 +585,7 @@ export class NavigationPanel {
     // Pinned cards (card-pins-ui.ts): in the header, so they stay in sight
     // while the outline scrolls. Hidden until the doc has a pin.
     if (!this.readOnly) header.appendChild(this.pinsStrip.el);
+    if (!this.readOnly) header.appendChild(this.citesStrip.el);
     this.syncSearchControls();
 
     this.root.appendChild(header);
@@ -671,6 +675,7 @@ export class NavigationPanel {
     this.render(this.currentDoc);
     this.installScrollFollow(view);
     this.pinsStrip.attach(view);
+    this.citesStrip.attach(view);
 
     // Register as a drop-target surface and subscribe to drag events
     // so we render indicators regardless of which surface initiated
@@ -728,6 +733,7 @@ export class NavigationPanel {
     this.detachScrollFollow = null;
     this.unsubscribeSettings?.();
     this.pinsStrip.destroy();
+    this.citesStrip.destroy();
     this.unsubscribeSettings = null;
     this.unsubscribeDrag?.();
     this.unsubscribeDrag = null;
@@ -883,6 +889,7 @@ export class NavigationPanel {
     this.currentDoc = doc;
     this.renderList(doc, true);
     this.pinsStrip.refresh();
+    this.citesStrip.refresh();
     if (dragController.isActive()) this.restoreDragChrome();
   }
 

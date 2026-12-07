@@ -637,6 +637,12 @@ button {
   --pmd-c-ribbon-text: #1f1f1f;
   --pmd-c-ribbon-text-secondary: #555a62;
   --pmd-c-ribbon-hover: rgba(0, 0, 0, 0.06);
+  /* Ribbon groups, captions and the keycap hints under style names. */
+  --pmd-c-ribbon-sep: #cbced3;
+  --pmd-c-ribbon-caption: #646a73;
+  --pmd-c-keycap-bg: rgba(255, 255, 255, 0.7);
+  --pmd-c-keycap-border: #bfc3ca;
+  --pmd-c-keycap-text: #4b5260;
   --pmd-c-status: #e3e4e7;
   --pmd-c-status-border: #c9ccd1;
   /* Side chrome: nav pane, home sidebar, multi-pane rail, tab strip. */
@@ -874,6 +880,11 @@ button {
   --pmd-c-ribbon-text: #e8e8e8;
   --pmd-c-ribbon-text-secondary: #b0b0b0;
   --pmd-c-ribbon-hover: rgba(255, 255, 255, 0.1);
+  --pmd-c-ribbon-sep: #3d4045;
+  --pmd-c-ribbon-caption: #9ba0a8;
+  --pmd-c-keycap-bg: rgba(255, 255, 255, 0.05);
+  --pmd-c-keycap-border: #50545b;
+  --pmd-c-keycap-text: #c4c8ce;
   --pmd-c-status: #2b2d30;
   --pmd-c-status-border: #1c1e20;
   --pmd-c-nav-bg: #252526;
@@ -1334,28 +1345,6 @@ html:has(body.pmd-speech-banner-visible) {
   background: var(--pmd-c-ribbon-hover);
 }
 
-/* Ribbon-right 2×2 grid: shortcuts / settings on top, timer /
-   home on the bottom. Uses the same 2px×3px intra-panel gap as
-   the left-side panels so spacing reads consistently. All four
-   buttons are sized uniformly, overriding the default 1.7rem
-   square. */
-.ribbon-right-grid {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  grid-auto-flow: column;
-  gap: 2px;
-  align-content: center;
-  align-items: center;
-  padding-left: 0.5rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-}
-/* Web edition: the download / GitHub buttons open a third column on the
-   left (row-major DOM order puts them first in each row). Gated on the
-   class web-download.ts adds alongside un-hiding the buttons, so the
-   desktop app keeps its 2×2. */
-.ribbon-right-grid.pmd-web-buttons {
-  grid-template-columns: repeat(3, auto);
-}
 /* Octocat for the web-only GitHub button. Lives HERE, not in
    icons.css: that file is regenerated from the Untitled UI set (which
    has no octocat), and a hand-added entry there was silently dropped
@@ -1365,11 +1354,6 @@ html:has(body.pmd-speech-banner-visible) {
    guards every referenced icon class against this. */
 .pmd-icon-github { --pmd-icon: url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2016%2016%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M8%200C3.58%200%200%203.58%200%208c0%203.54%202.29%206.53%205.47%207.59.4.07.55-.17.55-.38%200-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01%201.08.58%201.23.82.72%201.21%201.87.87%202.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95%200-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12%200%200%20.67-.21%202.2.82.64-.18%201.32-.27%202-.27s1.36.09%202%20.27c1.53-1.04%202.2-.82%202.2-.82.44%201.1.16%201.92.08%202.12.51.56.82%201.27.82%202.15%200%203.07-1.87%203.75-3.65%203.95.29.25.54.73.54%201.48%200%201.07-.01%201.93-.01%202.2%200%20.21.15.46.55.38A8.012%208.012%200%200%200%2016%208c0-4.42-3.58-8-8-8Z%22%2F%3E%3C%2Fsvg%3E"); }
 :root[data-icons="classic"] .pmd-icon-github::before { content: "\1F419 "; }
-#ribbon .ribbon-right-grid button {
-  width: 1.6rem;
-  height: 1.45rem;
-  font-size: 0.85rem;
-}
 /* Shared scaffolding (accent fill (2-prop)).
    Diverge by pulling a selector out, not by re-copying. */
 #ribbon #timer-toggle-btn[aria-pressed="true"],
@@ -1382,32 +1366,6 @@ html:has(body.pmd-speech-banner-visible) {
 #ribbon button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-/* Stacked pair of icon buttons (e.g., Open / Export). Each button
-   matches one row of the formatting / cite / color panels so the
-   open button's top + bottom align with the panels' top row, and
-   the export button's top + bottom align with the panels' bottom
-   row. 1.45rem row height + 2px inter-row gap = the same rhythm. */
-.ribbon-button-stack {
-  /* 2-row × N-column grid (Open / New on top, Save below) rather
-   * than a column flex: added buttons flow into new columns instead
-   * of a third row, preserving the 2-row chrome rhythm. */
-  display: grid;
-  grid-template-rows: repeat(2, auto);
-  grid-auto-flow: column;
-  gap: 2px 3px;
-  align-content: center;
-}
-
-/* Prefix with `#ribbon` so this rule beats the generic
-   `#ribbon button` (ID + element) specificity — without the prefix
-   the height and font-size silently fall back to the 1.7rem /
-   0.95rem ribbon defaults. */
-#ribbon .ribbon-button-stack button {
-  height: 1.45rem;
-  width: 1.5rem;
-  font-size: 0.78rem;
 }
 
 /* Save-success flash. Briefly tints the button green, gives it a
@@ -1428,13 +1386,13 @@ html:has(body.pmd-speech-banner-visible) {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.55; }
 }
-#ribbon .ribbon-button-stack button.pmd-save-saving {
+#ribbon #export-btn.pmd-save-saving {
   color: var(--pmd-c-warning);
   background: var(--pmd-c-warning-soft);
   animation: pmd-save-saving-pulse 1.2s ease-in-out infinite;
 }
 
-#ribbon .ribbon-button-stack button.pmd-save-flash {
+#ribbon :is(#export-btn, #autosave-btn).pmd-save-flash {
   color: var(--pmd-c-success);
   animation: pmd-save-flash-pulse 1400ms ease-out;
 }
@@ -1482,33 +1440,6 @@ html:has(body.pmd-speech-banner-visible) {
 #ribbon #autosave-btn[aria-pressed="true"][data-autosave-error]:focus-visible {
   outline: 2px solid var(--pmd-c-focus);
   outline-offset: -2px;
-}
-
-/* Speech-doc button stack. Same layout rhythm as the file stack
-   (Open/New/Save), placed immediately to its right. Hidden in
-   single-doc — the speech-send gesture requires a separate
-   destination doc that single-doc can't provide, and the
-   commands all hand off to the multi-pane shell. A thin
-   left-side rule separates this cluster from the file buttons
-   so they read as two distinct groups. */
-.ribbon-speech-stack {
-  
-  grid-auto-flow: row;
-  grid-template-columns: repeat(2, auto);
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-  padding-left: 0.4rem;
-  margin-left: 0.2rem;
-}
-body:not(.pmd-multi-doc):not(.pmd-multi-window) #speech-stack { display: none; }
-
-/* Quick Cards button stack — same 2×2 rhythm as the speech stack, but
-   shown in every mode (quick cards aren't tied to a second pane). */
-.ribbon-quickcards-stack {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(2, auto);
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-  padding-left: 0.4rem;
-  margin-left: 0.2rem;
 }
 
 /* Active-doc filename chip. Lives in the ribbon-center section
@@ -1662,70 +1593,6 @@ body.pmd-multi-doc #speech-doc-banner { display: none; }
      "inert" to "effective", so hide it. */
 body.pmd-host-electron #plain-paste-toggle-btn { display: none; }
 body:not(.pmd-inplace-save) #autosave-btn { display: none; }
-/* `mark active as speech` is a toggle — when this button is the
-   active doc's speech designation, it stays pressed-down so the
-   user can see at a glance which slot holds the speech doc. */
-#speech-mark-btn[aria-pressed="true"] {
-  background: var(--pmd-c-hover-strong);
-}
-
-/* Formatting panel — Verbatim-style apply-paragraph-style buttons.
-   3×2 grid laid out column-major (grid-auto-flow: column), so the HTML
-   order Pocket / Tag / Hat / Block / Analytic / Undertag renders as:
-     Pocket  Hat    Analytic
-     Tag     Block  Undertag
-   Sits to the right of the Open/Save stack, separated by a divider. */
-.ribbon-formatting-panel {
-  display: grid;
-  
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, auto);
-  grid-auto-flow: column;
-  gap: 2px 3px;
-  align-content: center;
-  padding-left: 0.5rem;
-  margin-left: 0.25rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-}
-
-/* Cite panel — sits to the right of the formatting panel, separated
-   by the same divider. 2-row grid (column-flow) so it matches the
-   formatting panel's height and lines up its top row. Two columns:
-   col 1 = Cite/Underline, col 2 = Emphasis (with the second slot
-   reserved for future inline-mark buttons). */
-.ribbon-cite-panel {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: 1.45rem 1.45rem;
-  grid-auto-flow: column;
-  gap: 2px 3px;
-  align-content: center;
-  padding-left: 0.5rem;
-  margin-left: 0.25rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-}
-
-.ribbon-cite-panel.hidden { display: none; }
-
-/* Color panel — three split buttons for Highlight / Background /
-   Font Color. 2×2 grid with column-major flow:
-     Col 1 row 1: Highlight    Col 2 row 1: Font color
-     Col 1 row 2: Shading      Col 2 row 2: (reserved)
-   Matches the cite panel's stacked layout so the whole ribbon-left
-   section reads as a series of equal-height stacked groups. */
-.ribbon-color-panel {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: 1.45rem 1.45rem;
-  grid-auto-flow: column;
-  gap: 2px 3px;
-  align-content: center;
-  padding-left: 0.5rem;
-  margin-left: 0.25rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-}
-.ribbon-color-panel.hidden { display: none; }
-
 /* The split-button wrapper. Carries the white background and outer
    border so the whole assembly matches the other ribbon buttons
    (`#ribbon button`'s white field). Inner halves stay transparent
@@ -1826,78 +1693,6 @@ body:not(.pmd-inplace-save) #autosave-btn { display: none; }
   border-color: var(--pmd-c-button-press-soft-border);
 }
 
-/* Doc-ops panel — currently just the Paragraph Integrity toggle. Same
-   1.45rem vertical rhythm as the other panels so the buttons align
-   with the formatting panel's rows. */
-.ribbon-doc-ops-panel {
-  display: grid;
-  grid-template-columns: auto;
-  grid-template-rows: 1.45rem 1.45rem;
-  align-content: center;
-  
-  gap: 2px 3px;
-  padding-left: 0.5rem;
-  margin-left: 0.25rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-}
-.ribbon-doc-ops-panel.hidden { display: none; }
-/* 3-column variant (comments group with the note button): keeps the
-   original 2×2 (toggle / add-comment on top, flashcard / AI below) in
-   columns 1–2 and adds the note button as a third column, top row —
-   rather than spilling into a third row. */
-.ribbon-doc-ops-panel-3col {
-  grid-template-columns: auto auto auto;
-}
-/* Custom buttons vary in count (0–10): fill column-major (2 per column,
-   adding columns rightward) so a few buttons stay compact instead of leaving
-   a gappy half-empty row. Columns beyond the -3col template are implicit
-   tracks — auto-sized like the explicit ones — so the panel grows to 5
-   columns; the real cap is MAX_RIBBON_CUSTOM_BUTTONS at the data level. */
-#custom-ribbon-panel {
-  grid-auto-flow: column;
-}
-/* `#ribbon button` forces `display: inline-flex`, which defeats the UA
-   `[hidden]` rule — restore it so the Ask-AI button can hide when AI is
-   off. */
-#ribbon .ribbon-doc-ops-btn[hidden] {
-  display: none;
-}
-
-/* Numbering cluster — 2×2: number-role / sub-role on top, restart / show-hide
-   below. Mirrors the doc-ops panel's height + left separator, with a second
-   column (like the comments 2-col variant). */
-.ribbon-numbering-panel {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: 1.45rem 1.45rem;
-  align-content: center;
-  gap: 2px 3px;
-  padding-left: 0.5rem;
-  margin-left: 0.25rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-}
-/* The number / substructure faces re-render to the configured format (e.g.
-   "1—", "a)", "1---"), so let them grow to their glyph instead of the fixed
-   doc-ops width; `auto` columns then keep each column aligned to its widest
-   button so nothing clips. Two classes deep so these win over the shared
-   `#ribbon .ribbon-doc-ops-btn` rule (same 1-id-1-class specificity) regardless
-   of source order — otherwise its fixed width / 0.85rem font clobber ours. The
-   glyph text matches the structural-style buttons' 0.78rem, not the icon-sized
-   doc-ops font. */
-#ribbon .ribbon-numbering-panel .ribbon-numbering-btn {
-  width: auto;
-  min-width: 1.5rem;
-  padding: 0 0.25rem;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-/* Setting-driven hide (default on). `!important` so it wins over the shrink
-   waterfall, which toggles inline `display` on the same panel. */
-html.pmd-numbering-hidden #numbering-panel {
-  display: none !important;
-}
-
 /* Editable font-size control inside the color panel — sits in the
    4th cell of the 2×2 grid alongside the three color controls.
    Numeric input on the left, dropdown arrow on the right (split-
@@ -1994,43 +1789,6 @@ html.pmd-numbering-hidden #numbering-panel {
   background: var(--pmd-c-button-hover);
 }
 
-/* Single-button cell matching the formatting panel's row height. */
-#ribbon .ribbon-doc-ops-btn {
-  height: 1.45rem;
-  width: 1.5rem;
-  font-size: 0.85rem;
-  line-height: 1;
-  color: var(--pmd-c-ribbon-text);
-}
-
-/* Red "flashcards due today" dot on the Manage Flashcards button.
-   Toggled by the `pmd-ribbon-due-dot` class (see index.ts). */
-#ribbon .ribbon-doc-ops-btn.pmd-ribbon-due-dot {
-  position: relative;
-}
-#ribbon .ribbon-doc-ops-btn.pmd-ribbon-due-dot::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--pmd-c-notify-dot);
-  /* Small ring so the dot stays visible against the icon / hover bg. */
-  box-shadow: 0 0 0 1px var(--pmd-c-bg);
-  pointer-events: none;
-}
-
-/* Toggle "pressed" state for the Paragraph Integrity button — same
-   visual treatment as the color-panel paintbrush-active state, so
-   the chrome reads consistently. */
-#ribbon .ribbon-doc-ops-btn[aria-pressed="true"] {
-  background: var(--pmd-c-button-press);
-  border-color: var(--pmd-c-button-press-border);
-  box-shadow: inset 0 1px 2px var(--pmd-c-shadow);
-}
-
 /* Paintbrush modes on the editor (classes added to view.dom, the
    .ProseMirror element). The classes serve as hooks for descendant
    selectors (e.g. dimming non-target marks); the cursor itself is
@@ -2101,117 +1859,565 @@ html.pmd-numbering-hidden #numbering-panel {
   padding: 0 2px;
 }
 
-.ribbon-formatting-panel.hidden { display: none; }
+/* ==== Ribbon ===========================================================
+   One row of captioned groups, Word-style. The style groups read like
+   Verbatim's function row: each button shows the style's name (previewed
+   in that style) over a keycap with its live key, F3 through F12 in
+   keyboard order. The cursor's current style lights its button: an
+   accent wash plus a bar along the bottom edge, like a lit key.
 
-#ribbon .formatting-panel-btn {
-  width: auto;
-  min-width: 3rem;
-  padding: 0 0.45rem;
-  height: 1.45rem;
-  font-size: 0.78rem;
+   Button kinds:
+     .rb-key-btn   name over keycap (styles, Condense, Shrink)
+     .rb-tool      icon over label (File, Save, Read, Send...)
+     .rb-icon-only icon only (right cluster, opt-in groups)
+     .rb-item      a row in a ribbon menu (.rb-pop)
+
+   html.pmd-ribbon-compact folds everything to one short row: captions,
+   keycaps and tool labels drop out. The ribbonCompact setting pins it;
+   the resizer in index.ts also applies it when the window is narrow,
+   then folds whole groups (.rb-folded) — all reachable from the menus.
+   ===================================================================== */
+
+/* Anything in the ribbon with [hidden] stays hidden, whatever display
+   a later rule gives it (the classic hidden-attribute trap). */
+#ribbon [hidden] {
+  display: none !important;
+}
+
+#ribbon {
+  align-items: stretch;
+  padding: 0 0.35rem;
   font-family: var(--pmd-ui-font);
 }
-
-/* Cursor-on-style indicator: a style button shows the same toggled-on
-   wash as other ribbon toggle buttons when the cursor is on text
-   carrying that character / structural style. The aria-pressed attribute
-   is set per-button on every selection change (refreshFormattingPanel-
-   ButtonStates in index.ts). */
-#ribbon .formatting-panel-btn[aria-pressed="true"] {
-  background: var(--pmd-c-button-active);
+#ribbon .ribbon-section {
+  align-items: stretch;
+  gap: 0;
+}
+#ribbon .ribbon-center {
+  align-items: center;
 }
 
-/* Style previews — gated on the container's .style-preview class so
-   the settings toggle can disable them without removing the buttons. */
-#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-btn {
+.rb-group {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  padding: 5px 0.25rem 3px;
+  border-right: 1px solid var(--pmd-c-ribbon-sep);
+  min-width: 0;
+}
+#rb-menus {
+  border-right: none;
+}
+/* #ribbon is its own stacking layer (z-index 200): lift it above the
+   find bar, status bar and pill trays while one of its menus is open —
+   but under the color / font-size pickers (1000) its rows open. */
+#ribbon:has(.rb-pop-open) {
+  z-index: 999;
+}
+.rb-group.rb-folded {
+  display: none !important;
+}
+.rb-row {
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  height: 2.6rem;
+}
+.rb-caption {
+  font-size: 0.68rem;
+  line-height: 1;
+  color: var(--pmd-c-ribbon-caption);
+  padding-top: 3px;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ---- Shared button frame ---- */
+#ribbon .rb-key-btn,
+#ribbon .rb-tool {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  height: 100%;
+  padding: 0 0.3rem;
+  border: 1px solid transparent;
+  border-radius: var(--pmd-radius-sm);
+  color: var(--pmd-c-ribbon-text);
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+#ribbon .rb-key-btn {
+  min-width: 2.4rem;
+}
+#ribbon .rb-tool {
+  min-width: 2.3rem;
+}
+#ribbon .rb-tool .pmd-icon {
+  font-size: 1.1rem;
+}
+#ribbon .rb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 0.7rem;
+  color: var(--pmd-c-ribbon-text);
+}
+#ribbon .rb-chev {
+  font-size: 0.6rem;
+  color: var(--pmd-c-ribbon-text-secondary);
+}
+#ribbon .rb-tool.rb-icon-only {
+  min-width: 0;
+  width: 1.9rem;
+  padding: 0;
+}
+
+/* The name of a style, and the keycap beneath it. */
+#ribbon .rb-name {
+  font-size: 0.78rem;
+  line-height: 1.15;
+  padding: 0 1px;
+}
+#ribbon .rb-key {
+  display: inline-block;
+  min-width: 1.35rem;
+  padding: 1px 4px 1px;
+  border: 1px solid var(--pmd-c-keycap-border);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--pmd-c-keycap-bg);
+  color: var(--pmd-c-keycap-text);
+  font-family: var(--pmd-ui-font);
+  font-size: 0.6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  font-style: normal;
+}
+#ribbon .rb-key-empty {
+  display: none;
+}
+
+/* Hover / open / on. */
+#ribbon .rb-menu-btn.rb-open,
+#ribbon .rb-more-btn.rb-open,
+#ribbon #more-menu-btn.rb-open {
+  background: var(--pmd-c-chrome-active);
+}
+/* The cursor's style (aria-pressed from refreshFormattingPanelButton-
+   States), read mode and other on-states: accent wash + a lit bottom bar. */
+#ribbon .rb-key-btn[aria-pressed="true"],
+#ribbon .rb-tool[aria-pressed="true"],
+#ribbon .rb-tool.pmd-active {
+  background: var(--pmd-c-accent-soft);
+  box-shadow: inset 0 -2px 0 var(--pmd-c-accent);
+}
+#ribbon .rb-key-btn[aria-pressed="true"] .rb-key {
+  border-color: var(--pmd-c-accent);
+  color: var(--pmd-c-accent);
+}
+#ribbon .rb-tool[aria-pressed="true"] .pmd-icon,
+#ribbon .rb-tool.pmd-active .pmd-icon {
+  color: var(--pmd-c-accent);
+}
+
+/* "More heading styles" caret at the end of the Headings group. */
+#ribbon .rb-more-btn {
+  min-width: 0;
+  width: 1.15rem;
+  padding: 0;
+}
+#ribbon .rb-more-btn .pmd-icon {
+  font-size: 0.7rem;
+  color: var(--pmd-c-ribbon-text-secondary);
+}
+
+/* Highlight split button inside the Text group. */
+#ribbon .rb-highlight-control {
+  height: 100%;
+  align-items: stretch;
+}
+#ribbon .rb-highlight-control button.ribbon-color-main {
+  width: auto;
+  min-width: 3.2rem;
+  padding: 0 0.2rem 0 0.3rem;
+  gap: 4px;
+  flex-direction: column;
+}
+#ribbon .rb-highlight-control button.ribbon-color-arrow {
+  width: 0.95rem;
+}
+#ribbon .rb-highlight-control:hover {
+  background: transparent;
+}
+#ribbon .rb-highlight-control button:hover {
+  background: var(--pmd-c-ribbon-hover);
+}
+.rb-highlight-swatch {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 4px;
+  vertical-align: 0;
+  border: 1px solid var(--pmd-c-shadow-hairline);
+  border-radius: 2px;
+  background: var(--pmd-c-color-bar);
+}
+
+/* Send: the speech button needs a second document. */
+body:not(.pmd-multi-doc):not(.pmd-multi-window) .rb-multi-only {
+  display: none !important;
+}
+
+/* Opt-in groups. */
+html.pmd-numbering-hidden #numbering-panel {
+  display: none !important;
+}
+#custom-ribbon-group:has(> #custom-ribbon-panel[hidden]) {
+  display: none;
+}
+#ribbon .ribbon-numbering-btn {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Right cluster: search, timer, settings, more. */
+#ribbon .ribbon-right {
+  align-items: center;
+  padding-left: 0.35rem;
+  border-left: 1px solid var(--pmd-c-ribbon-sep);
+}
+.ribbon-right-grid {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+#ribbon .ribbon-right-grid .rb-tool.rb-icon-only {
+  height: 1.9rem;
+}
+
+/* ---- Menus (popovers) ---- */
+.rb-pop {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: var(--pmd-c-dialog-bg);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-md);
+  box-shadow: var(--pmd-shadow-pop);
+  color: var(--pmd-c-dialog-text);
+  font-size: 0.82rem;
+  /* Tall menus scroll instead of running under the status bar. */
+  max-height: calc(100vh - var(--ribbon-height) - 1rem);
+  overflow-y: auto;
+  -webkit-app-region: no-drag;
+  cursor: default;
+}
+.rb-pop-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 13.5rem;
+}
+.rb-pop-col + .rb-pop-col {
+  padding-left: 4px;
+  border-left: 1px solid var(--pmd-c-divider);
+}
+.rb-pop-title {
+  padding: 6px 8px 3px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--pmd-c-dialog-muted);
+}
+.rb-pop-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--pmd-c-divider);
+}
+#ribbon .rb-item {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 1.85rem;
+  padding: 0 0.5rem 0 0.25rem;
+  border-radius: var(--pmd-radius-sm);
+  color: var(--pmd-c-dialog-text);
+  font-size: 0.82rem;
+  text-align: left;
+  justify-content: stretch;
+}
+#ribbon .rb-item:hover:not(:disabled),
+#ribbon .rb-item:focus-visible {
+  background: var(--pmd-c-dialog-hover);
+}
+#ribbon .rb-item > :first-child {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--pmd-radius-sm);
+  color: var(--pmd-c-dialog-muted);
+}
+#ribbon .rb-item > .pmd-icon:first-child {
+  width: 1rem;
+  height: 1rem;
+  padding: 0.25rem;
+  box-sizing: content-box;
+  background-clip: content-box;
+}
+#ribbon .rb-item-glyph {
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.rb-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#ribbon .rb-item-key {
+  font-family: var(--pmd-ui-font);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--pmd-c-dialog-muted);
+}
+/* A toggle row that's on: its icon sits in a lit box. */
+#ribbon .rb-item[aria-pressed="true"] > :first-child,
+#ribbon .rb-item.pmd-active > :first-child {
+  color: var(--pmd-c-accent);
+  background-color: var(--pmd-c-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--pmd-c-accent);
+}
+#ribbon .rb-item[aria-pressed="true"] > .pmd-icon:first-child,
+#ribbon .rb-item.pmd-active > .pmd-icon:first-child {
+  background-color: var(--pmd-c-accent);
+  background-clip: content-box;
+}
+#ribbon .rb-unavailable {
+  display: none !important;
+}
+
+/* Heading-styles overflow (Analytic, Undertag): key buttons in a row. */
+.rb-pop-styles {
+  gap: 2px;
+}
+#ribbon .rb-pop-styles .rb-key-btn {
+  height: 2.6rem;
+  color: var(--pmd-c-dialog-text);
+}
+
+/* Format menu: the font controls as one toolbar strip. */
+#ribbon .rb-pop .ribbon-color-panel,
+#ribbon .rb-pop .rb-inline-marks {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px 5px;
+}
+#ribbon .rb-pop .ribbon-color-control {
+  height: 1.8rem;
+  border-color: var(--pmd-c-border-soft);
+  background: var(--pmd-c-dialog-control);
+}
+#ribbon .rb-pop .ribbon-color-control:hover {
+  background: var(--pmd-c-dialog-control-hover);
+}
+#ribbon .rb-pop .ribbon-color-control button.ribbon-color-main {
+  width: 1.9rem;
+}
+#ribbon .rb-pop .ribbon-color-control button:hover {
+  background: var(--pmd-c-dialog-hover);
+}
+#ribbon .rb-pop .ribbon-font-size-input {
+  width: 2.2rem;
+  flex-basis: 2.2rem;
+  color: var(--pmd-c-dialog-text);
+}
+#ribbon .rb-pop .ribbon-font-size-step,
+#ribbon .rb-pop .ribbon-format-inline-btn {
+  width: 1.9rem;
+  height: 1.8rem;
+  color: var(--pmd-c-dialog-text);
+  font-size: 0.78rem;
+}
+#ribbon .rb-pop .ribbon-format-inline-btn sup,
+#ribbon .rb-pop .ribbon-format-inline-btn sub {
+  font-size: 0.7em;
+  line-height: 0;
+}
+#ribbon .rb-pop .rb-inline-marks button:hover,
+#ribbon .rb-pop .ribbon-font-size-step:hover {
+  background: var(--pmd-c-dialog-hover);
+}
+
+/* Red "flashcards due" dot — on the Manage flashcards row and repeated
+   on the Tools button that holds it. */
+#ribbon .pmd-ribbon-due-dot {
+  position: relative;
+}
+#ribbon .pmd-ribbon-due-dot::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pmd-c-notify-dot);
+  box-shadow: 0 0 0 1px var(--pmd-c-ribbon);
+  pointer-events: none;
+}
+#ribbon .rb-item.pmd-ribbon-due-dot::after {
+  top: 50%;
+  right: auto;
+  left: 1.35rem;
+  margin-top: -7px;
+  box-shadow: 0 0 0 1px var(--pmd-c-dialog-bg);
+}
+
+/* "More" glyph (three dots), same stroke family as the generated set. */
+.pmd-icon-more { --pmd-icon: url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M12%2013a1%201%200%201%200%200-2%201%201%200%200%200%200%202ZM19%2013a1%201%200%201%200%200-2%201%201%200%200%200%200%202ZM5%2013a1%201%200%201%200%200-2%201%201%200%200%200%200%202Z%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+:root[data-icons="classic"] .pmd-icon-more::before { content: "\22EF "; }
+
+/* ---- Style previews (formattingPanelPreview) ----
+   Each name is drawn in the style it applies; the keycap below stays
+   plain. Gated on the group's .style-preview class. */
+#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-btn .rb-name {
   font-weight: bold;
 }
-
-#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-pocket {
-  border-width: 2px;
-  border-color: var(--pmd-c-emphasis-box);
+#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-pocket .rb-name {
+  padding: 0 3px;
+  outline: 1.5px solid var(--pmd-c-emphasis-box);
+  outline-offset: 0;
 }
-
-#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-hat {
+#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-hat .rb-name {
   text-decoration: underline double;
   text-underline-offset: 2px;
 }
-:root.pmd-hat-underline-single #ribbon .ribbon-formatting-panel.style-preview .formatting-panel-hat {
+:root.pmd-hat-underline-single #ribbon .ribbon-formatting-panel.style-preview .formatting-panel-hat .rb-name {
   text-decoration: underline;
 }
-
-#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-block {
+#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-block .rb-name {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-
-/* Tag — bold only (handled by the .style-preview rule above). */
-
-#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-analytic {
+#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-analytic .rb-name {
   color: var(--pmd-color-analytic);
 }
-
-/* Undertag — color always follows --pmd-color-undertag; italic and
-   bold are gated on the same flags the editor's undertag rendering
-   uses (mirrored onto documentElement by applyDisplayTypography).
-   Default to non-bold/non-italic so the rule we add below is what
-   actually toggles them on. */
-#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-undertag {
+#ribbon .ribbon-formatting-panel.style-preview .formatting-panel-undertag .rb-name {
   color: var(--pmd-color-undertag);
   font-weight: normal;
   font-style: normal;
 }
-
-.pmd-undertag-italic #ribbon .ribbon-formatting-panel.style-preview .formatting-panel-undertag {
+.pmd-undertag-italic #ribbon .ribbon-formatting-panel.style-preview .formatting-panel-undertag .rb-name {
   font-style: italic;
 }
-
-.pmd-undertag-bold #ribbon .ribbon-formatting-panel.style-preview .formatting-panel-undertag {
+.pmd-undertag-bold #ribbon .ribbon-formatting-panel.style-preview .formatting-panel-undertag .rb-name {
   font-weight: bold;
 }
-
-/* Cite panel previews — each button styled as the mark it applies.
-   Cite: bold (mirrors Verbatim's Cite character style); the
-   citeUnderlined display flag also adds an underline.
-   Underline: text-decoration underline. */
-#ribbon .ribbon-cite-panel.style-preview .formatting-panel-cite {
+#ribbon .ribbon-cite-panel.style-preview .formatting-panel-cite .rb-name {
   font-weight: bold;
 }
-
-.pmd-cite-unbold #ribbon .ribbon-cite-panel.style-preview .formatting-panel-cite {
+.pmd-cite-unbold #ribbon .ribbon-cite-panel.style-preview .formatting-panel-cite .rb-name {
   font-weight: normal;
 }
-
-.pmd-cite-underlined #ribbon .ribbon-cite-panel.style-preview .formatting-panel-cite {
+.pmd-cite-underlined #ribbon .ribbon-cite-panel.style-preview .formatting-panel-cite .rb-name {
   text-decoration: underline;
   text-decoration-thickness: var(--pmd-underline-size, auto);
 }
-
-#ribbon .ribbon-cite-panel.style-preview .formatting-panel-underline {
+#ribbon .ribbon-cite-panel.style-preview .formatting-panel-underline .rb-name {
   text-decoration: underline;
   text-decoration-thickness: var(--pmd-underline-size, auto);
 }
-
-/* Emphasis preview: always underlined (matches .pmd-emphasis); the
-   bold / italic / box decorations are gated on the same display-
-   typography flags the editor uses, mirrored onto documentElement. */
-#ribbon .ribbon-cite-panel.style-preview .formatting-panel-emphasis {
+#ribbon .ribbon-cite-panel.style-preview .formatting-panel-emphasis .rb-name {
   text-decoration: underline;
   text-decoration-thickness: var(--pmd-underline-size, auto);
   font-weight: normal;
   font-style: normal;
 }
-
-.pmd-emphasis-bold #ribbon .ribbon-cite-panel.style-preview .formatting-panel-emphasis {
+.pmd-emphasis-bold #ribbon .ribbon-cite-panel.style-preview .formatting-panel-emphasis .rb-name {
   font-weight: bold;
 }
-
-.pmd-emphasis-italic #ribbon .ribbon-cite-panel.style-preview .formatting-panel-emphasis {
+.pmd-emphasis-italic #ribbon .ribbon-cite-panel.style-preview .formatting-panel-emphasis .rb-name {
   font-style: italic;
 }
+.pmd-emphasis-box #ribbon .ribbon-cite-panel.style-preview .formatting-panel-emphasis .rb-name {
+  outline: var(--pmd-emphasis-box-size) solid var(--pmd-c-emphasis-box);
+  padding: 0 2px;
+}
+/* formattingPanelMode = hidden / showCharacterStyles = off. */
+#ribbon .ribbon-formatting-panel.hidden {
+  display: none;
+}
+/* Highlight stays when the character-style buttons are hidden. */
+#ribbon .ribbon-cite-panel.rb-styles-off .formatting-panel-btn {
+  display: none;
+}
 
-.pmd-emphasis-box #ribbon .ribbon-cite-panel.style-preview .formatting-panel-emphasis {
-  border: var(--pmd-emphasis-box-size) solid var(--pmd-c-emphasis-box);
+/* ---- One-row ribbon ---- */
+html.pmd-ribbon-compact {
+  --ribbon-height: 2.5rem;
+}
+html.pmd-ribbon-compact .rb-group {
+  grid-template-rows: 1fr;
+  padding: 4px 0.3rem;
+}
+html.pmd-ribbon-compact .rb-caption,
+html.pmd-ribbon-compact #ribbon .rb-key,
+html.pmd-ribbon-compact #ribbon .rb-tool:not(.rb-menu-btn) .rb-label {
+  display: none;
+}
+html.pmd-ribbon-compact .rb-row {
+  height: 100%;
+}
+html.pmd-ribbon-compact #ribbon .rb-tool:not(.rb-icon-only) {
+  flex-direction: row;
+  gap: 4px;
+  min-width: 1.9rem;
+  padding: 0 0.35rem;
+}
+html.pmd-ribbon-compact #ribbon .rb-tool .pmd-icon {
+  font-size: 1rem;
+}
+/* Menus fold to their names (File, Insert...) — the name says more
+   than the icon, and it keeps the one-row ribbon narrower than the
+   full one. */
+html.pmd-ribbon-compact #ribbon .rb-menu-btn > .pmd-icon {
+  display: none;
+}
+html.pmd-ribbon-compact #ribbon .rb-key-btn {
+  min-width: 0;
+}
+html.pmd-ribbon-compact #ribbon .rb-label {
+  font-size: 0.78rem;
+}
+/* Tight: menus shrink to icon + caret (names stay in tooltips). */
+html.pmd-ribbon-tight #ribbon .rb-menu-btn > .pmd-icon {
+  display: inline-block;
+}
+html.pmd-ribbon-tight #ribbon .rb-menu-btn .rb-label {
+  font-size: 0;
+}
+html.pmd-ribbon-tight #ribbon .rb-menu-btn .rb-chev {
+  font-size: 0.6rem;
+}
+/* The pop-up row keeps its keycaps. */
+html.pmd-ribbon-compact #ribbon .rb-pop .rb-key {
+  display: inline-block;
+}
+html.pmd-ribbon-compact #ribbon .rb-pop .rb-key-empty {
+  display: none;
 }
 
 #app {
@@ -5015,15 +5221,8 @@ html.pmd-quickcards-hidden #quickcards-stack {
   display: none !important;
 }
 
-/* Undo / redo stack — off by default; the showUndoRedoButtons setting
-   removes the class. Undo/redo themselves always work by keyboard.
-   The right-side rule separates the pair from the file buttons, in
-   the same language as the speech stack's left-side rule. */
-#undo-redo-stack {
-  border-right: 1px solid var(--pmd-c-border-soft);
-  padding-right: 0.4rem;
-  margin-right: 0.2rem;
-}
+/* Undo / redo group — off by default; the showUndoRedoButtons setting
+   removes the class. Undo/redo themselves always work by keyboard. */
 html.pmd-undoredo-hidden #undo-redo-stack {
   display: none !important;
 }
@@ -5595,6 +5794,186 @@ body.pmd-nav-resize-active {
 .pmd-nav-pin:hover .pmd-nav-pin-remove,
 .pmd-nav-pin-remove:focus-visible {
   opacity: 1;
+}
+/* Smart Cite Help — the "Cites" list (cite-check-ui.ts), under the pins in
+   the nav header. Same rhythm as the Pinned list; each row's bar glyph is
+   the margin marker it matches (solid = error, dashed = warning). */
+.pmd-nav-cites {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pmd-nav-cites[hidden] {
+  display: none;
+}
+.pmd-nav-cites-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.pmd-nav-cites-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pmd-c-chrome-text);
+}
+.pmd-nav-cites-count {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--pmd-c-chrome-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmd-nav-cites-action {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.3rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--pmd-c-accent);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pmd-nav-cites-action:hover {
+  background: var(--pmd-c-chrome-hover);
+}
+.pmd-nav-cites-action:focus-visible,
+.pmd-nav-cite-jump:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -2px;
+}
+.pmd-nav-cites-tips[aria-pressed='true'] {
+  color: var(--pmd-c-chrome-text-secondary);
+}
+.pmd-nav-cites-close {
+  opacity: 1;
+}
+.pmd-nav-cites-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.pmd-nav-cites-empty {
+  padding: 0.15rem 0.3rem;
+  font-size: 0.8rem;
+  color: var(--pmd-c-chrome-text-secondary);
+}
+.pmd-nav-cite {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 3px;
+}
+.pmd-nav-cite:hover {
+  background: var(--pmd-c-chrome-hover);
+}
+.pmd-nav-cite-jump {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+  padding: 0.2rem 0.3rem;
+  font: inherit;
+  text-align: left;
+  color: var(--pmd-c-chrome-text);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.pmd-nav-cite-glyph {
+  flex: 0 0 3px;
+  border-radius: 1px;
+  background: var(--pmd-c-chrome-text-secondary);
+}
+.pmd-nav-cite-error .pmd-nav-cite-glyph {
+  background: var(--pmd-c-error);
+}
+.pmd-nav-cite-warn .pmd-nav-cite-glyph {
+  background: repeating-linear-gradient(to bottom, var(--pmd-c-warning) 0 3px, transparent 3px 5px);
+}
+.pmd-nav-cite-info .pmd-nav-cite-glyph {
+  align-self: center;
+  height: 0.5rem;
+}
+.pmd-nav-cite-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pmd-nav-cite-tag,
+.pmd-nav-cite-issue {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmd-nav-cite-tag {
+  font-size: 0.8rem;
+}
+.pmd-nav-cite-issue {
+  font-size: 0.72rem;
+  color: var(--pmd-c-chrome-text-secondary);
+}
+.pmd-nav-cite-fix {
+  opacity: 0;
+}
+.pmd-nav-cite:hover .pmd-nav-cite-fix,
+.pmd-nav-cite-fix:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pmd-nav-cite-fix {
+    opacity: 1;
+  }
+}
+/* Margin markers (cite-check-plugin.ts): a change bar left of the flagged
+   cite line (or tag, when the card has no cite), like Word's revision bar.
+   Solid = error, dashed = warning. Drawn with ::before, so no DOM enters
+   the text and the caret never meets it. */
+.pmd-cite-flag {
+  position: relative;
+}
+/* `content-visibility: auto` on cards clips paint to the card box; the bar
+   sits left of it. Only flagged cards opt out. */
+:is(#editor, .pmd-pane-editor) .pmd-card.pmd-cite-flagged-card {
+  content-visibility: visible;
+}
+.pmd-cite-flag::before {
+  content: '';
+  position: absolute;
+  left: -0.85rem;
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 3px;
+  border-radius: 1px;
+  pointer-events: none;
+}
+.pmd-cite-flag-error::before {
+  background: var(--pmd-c-error);
+}
+.pmd-cite-flag-warn::before {
+  background: repeating-linear-gradient(to bottom, var(--pmd-c-warning) 0 4px, transparent 4px 7px);
+}
+@media (forced-colors: active) {
+  .pmd-cite-flag::before,
+  .pmd-nav-cite-glyph {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+@media print {
+  .pmd-cite-flag::before {
+    display: none;
+  }
 }
 .pmd-nav-search-match {
   background: var(--pmd-c-find-match-strong);
@@ -7969,129 +8348,6 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   transition: none;
 }
 
-/* Doc / Card dropdown stack — Verbatim parity. Sits between the
-   font-size controls and the doc-ops toggles. Two-row grid like
-   the other stacked button pairs so the chrome rows align. */
-.ribbon-doc-menu-panel {
-  display: grid;
-  grid-template-columns: auto;
-  grid-template-rows: 1.45rem 1.45rem;
-  align-content: center;
-  gap: 2px 3px;
-  padding-left: 0.5rem;
-  margin-left: 0.25rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-}
-
-/* Normal-formatting panel — Table dropdown on top, three small
-   inline-formatting toggles (super / sub / strikethrough) below.
-   Same vertical rhythm as the Doc/Card panel; the second row hosts
-   a sub-grid of three glyph-sized toggle buttons sized to fit
-   side-by-side under the Table button. */
-/* 2-row × 3-column grid where every column is one inline-slot
-   wide (1.45rem) and the gaps match the inline-row's 2px gutters.
-   Total panel width = 3 × 1.45rem + 2 × 2px, exactly matching the
-   3-glyph row below. Row 1: Table dropdown spans cols 1–2, image
-   button sits in col 3. Row 2: the inline-mark sub-grid spans all
-   three columns. */
-.ribbon-format-menu-panel {
-  display: grid;
-  grid-template-columns: repeat(3, 1.45rem);
-  grid-template-rows: 1.45rem 1.45rem;
-  align-content: center;
-  gap: 2px 3px;
-  padding-left: 0.5rem;
-  margin-left: 0.25rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-}
-
-#ribbon .ribbon-format-table-btn {
-  grid-column: 1 / span 2;
-  width: 100%;
-  justify-self: stretch;
-}
-
-#ribbon .ribbon-format-image-btn {
-  grid-column: 3;
-}
-
-.ribbon-format-inline-row {
-  /* Span all three top-row columns so the 3 glyphs sit under the
-     Table + image cluster as a unified second row. Column-gap
-     matches the parent panel's `gap: 2px 3px` so the x² / x₂ / S
-     glyphs line up vertically under the Table-spans-2 + image
-     cluster above — otherwise row 2's tighter 2px gap pulls the
-     row's right edge in by 2px relative to row 1. */
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, 1.45rem);
-  gap: 2px 3px;
-}
-
-#ribbon .ribbon-format-inline-btn {
-  width: 1.45rem;
-  height: 1.45rem;
-  padding: 0;
-  font-size: 0.78rem;
-  /* Plain inline-block centering (not flex) so the native baseline
-     shift of <sup> / <sub> inside the label survives — flex
-     alignment would flatten the digits onto the cell center. */
-  line-height: 1.45rem;
-  text-align: center;
-  white-space: nowrap;
-}
-
-/* Restore conspicuous baseline shift inside the small button cells.
-   At 0.78rem the browser default ~0.5em offset reads as a barely-
-   noticeable wobble; tighten the font-size and push the digit a hair
-   further off the baseline. */
-#ribbon .ribbon-format-inline-btn sup,
-#ribbon .ribbon-format-inline-btn sub {
-  font-size: 0.7em;
-  line-height: 0;
-  position: relative;
-  vertical-align: baseline;
-}
-#ribbon .ribbon-format-inline-btn sup { top: -0.45em; }
-#ribbon .ribbon-format-inline-btn sub { top: 0.3em; }
-
-#ribbon .ribbon-format-inline-btn[aria-pressed="true"] {
-  background: var(--pmd-c-button-active);
-}
-
-#ribbon .ribbon-doc-menu-btn {
-  height: 1.45rem;
-  width: auto;
-  /* Compact side padding leaves room for each label and chevron
-     without letting either intrude into the button's padding box. */
-  padding: 0 0.25rem;
-  font-size: 0.78rem;
-  line-height: 1;
-  justify-content: space-between;
-  gap: 0.12rem;
-}
-
-/* Table's fixed two-track width is about 1.2px narrower than the
-   intrinsic label + icon + gap at the shared padding. Release that
-   final fraction so both visual insets remain equal. */
-#ribbon .ribbon-doc-menu-btn.ribbon-format-table-btn {
-  padding-inline: 0.2rem;
-}
-
-/* Doc / Card / Table dropdown-arrow chevron — gray to match the
-   color-panel arrows. The button owns the inter-item gap, so this icon
-   can occupy the same stable right-hand position for every label. */
-.ribbon-doc-menu-arrow {
-  color: var(--pmd-c-ribbon-text-secondary);
-  font-size: 0.65rem;
-}
-/* `.pmd-icon`'s normal -0.125em baseline correction has no effect when
-   the icon is a flex item. Reapply that optical offset in modern mode;
-   the classic ▾ is a text glyph with its own baseline and side-bearing. */
-:root[data-icons='modern'] .ribbon-doc-menu-arrow {
-  transform: translateY(0.125em);
-}
-
 .pmd-doc-menu {
   position: fixed;
   z-index: 1000;
@@ -10150,8 +10406,6 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   border-radius: var(--pmd-radius-xs);
 }
 
-/* The comments panel uses the standard 2-row ops-panel rhythm
-   (`.ribbon-doc-ops-panel`) — no bespoke selector needed. */
 
 /* ---------------------------------------------- Activity cycler */
 
@@ -13699,7 +13953,7 @@ html.pmd-timer-right #timer-panel {
    font-size silently fall back to the ribbon-wide defaults
    (1.7rem implicit height from line-height, 0.95rem font)
    and the timer rows tower over the adjacent file-ops button
-   stack. Same trick `.ribbon-button-stack button` uses. */
+   stack. */
 :is(#ribbon, body.pmd-timer-popout-page) .pmd-timer-panel button {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
