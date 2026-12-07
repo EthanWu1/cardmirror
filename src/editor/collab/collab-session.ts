@@ -194,6 +194,11 @@ export interface CollabSessionOptions {
   /** Host compaction cadence: upload an encrypted snapshot every N
    *  posted updates. */
   snapshotEvery?: number;
+  /** ...but at most once per this many ms (default 2 min; tests pass 0).
+   *  With the 120ms flush a POST is about one keystroke, so 50 posts were
+   *  ~10s of typing — a full main-thread export + upload on the host, and
+   *  a snapshot re-download on every participant, several times a minute. */
+  snapshotMinIntervalMs?: number;
   /** Persistent `.cmir` document rooms are DURABLE: they outlive their
    *  participants, so missing-room responses during reconnect keep retrying
    *  instead of tearing the editor down. */
@@ -240,6 +245,7 @@ export class CollabSession {
   private blindSince: number | null = null;
   private lastBlindMs = 0;
   private readonly snapshotEvery: number;
+  private readonly snapshotMinIntervalMs: number;
   private readonly echoTimeoutMs: number;
   private readonly auditDelayMs: number;
   private readonly updateByteLimitBase: number;
@@ -283,6 +289,11 @@ export class CollabSession {
    *  gates on the ATTEMPT: gating on success would retry at tick rate for as
    *  long as the relay keeps erroring. */
   private lastCatchUpTickAt = 0;
+  /** Consecutive failed catch-ups. Backs off the degraded REST poll (and
+   *  its presence poll) while REST fails too, and thins the failure log;
+   *  reset by any success, a stream hello and a stream drop (a fresh
+   *  outage starts at the fast cadence, not where an old streak left it). */
+  private catchUpFailures = 0;
   private auditTimer: ReturnType<typeof setInterval> | null = null;
   private auditKickoff: ReturnType<typeof setTimeout> | null = null;
   private sendRetryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -303,9 +314,10 @@ export class CollabSession {
    *  cursor frames back (pure egress savings — the cursor layer drops
    *  own-peer frames anyway). */
   /** Presence self-echo nonce, per SESSION and deliberately random. It is NOT
-   *  a client identity: the relay uses it only to skip echoing a presence
-   *  frame back to its sender, so two sessions on one machine must not share
-   *  it or each would suppress the other's presence. */
+   *  a client identity: the relay uses it to skip echoing a presence frame
+   *  back to its sender and to let this session's reconnects reclaim its own
+   *  stream slot, so two sessions on one machine must not share it or each
+   *  would suppress the other's presence and evict the other's stream. */
   private readonly streamSid: string = Math.random().toString(36).slice(2, 14);
   /** ROOM-HOLDINGS bookkeeping for the incremental history audit.
    *  The room's content is (verified snapshot) + (update rows above its
@@ -378,6 +390,7 @@ export class CollabSession {
     this.backlogNoticeMinBlindMs = opts.backlogNoticeMinBlindMs ?? 60_000;
     this.receiveBatchMs = opts.receiveBatchMs ?? 120;
     this.snapshotEvery = opts.snapshotEvery ?? 50;
+    this.snapshotMinIntervalMs = opts.snapshotMinIntervalMs ?? 120_000;
     this.echoTimeoutMs = opts.echoTimeoutMs ?? 8000;
     this.auditDelayMs = opts.auditDelayMs ?? 15_000;
     this.inboundBatchBytes = opts.inboundBatchBytes ?? 8 * 1024 * 1024;
@@ -450,6 +463,7 @@ export class CollabSession {
     stallMs?: number;
     maxBackoffMs?: number;
     snapshotEvery?: number;
+    snapshotMinIntervalMs?: number;
     updateByteLimit?: number;
   }): Promise<{ session: CollabSession; shareCode: string; guestPass: string | null }> {
     return CollabSession.hostWithRoom(opts, () => opts.client.createRoom());
@@ -603,6 +617,7 @@ export class CollabSession {
     stallMs?: number;
     maxBackoffMs?: number;
     snapshotEvery?: number;
+    snapshotMinIntervalMs?: number;
     /** Persistent document rooms are durable; see the constructor option. */
     durableRoom?: boolean;
   }): Promise<CollabSession> {
@@ -714,6 +729,8 @@ export class CollabSession {
       callbacks: {
         onHello: () => {
           this.connected = true;
+          this.authDead = false;
+          this.catchUpFailures = 0;
           // Close the blind window; the hello catch-up (below) consumes
           // its duration for the backlog-notice decision.
           if (this.blindSince !== null) {
@@ -723,6 +740,10 @@ export class CollabSession {
           this.emitStatus();
           void this.catchUp();
           void this.drainQueue();
+          // Partners who expired from the presence store while the stream
+          // was dead would otherwise reappear only on their next 15s
+          // keepalive; the relay's recent-presence tail has them now.
+          void this.pollPresence();
         },
         onUpdate: (u) => {
           if (u.seq > this.maxStreamSeq) this.maxStreamSeq = u.seq;
@@ -748,6 +769,7 @@ export class CollabSession {
         },
         onDown: () => {
           this.connected = false;
+          this.catchUpFailures = 0;
           if (this.blindSince === null) this.blindSince = Date.now();
           this.awaitingEcho = null;
           this.emitStatus();
@@ -775,13 +797,21 @@ export class CollabSession {
         }
         return;
       }
-      if (since < Math.min(this.catchUpMs, DEGRADED_POLL_MS)) return;
+      // REST failing as well (offline, relay down or shedding 503s, a dead
+      // credential): back off 8s, 16s, 32s, 60s instead of three requests
+      // every 4s all night. While REST works — the stream-slots-exhausted
+      // case this poll exists for — failures stay 0 and the cadence is 4s.
+      const degradedBase = Math.min(this.catchUpMs, DEGRADED_POLL_MS);
+      const degradedMs = Math.min(60_000, degradedBase * 2 ** Math.min(this.catchUpFailures, 4));
+      if (since < degradedMs) return;
       this.lastCatchUpTickAt = Date.now();
       void this.catchUp();
-      void this.drainQueue();
+      // A pending send retry drains the queue itself, on the send path's
+      // own backoff (including the 30s cooldown after a 401/403).
+      if (this.sendRetryTimer === null) void this.drainQueue();
       // Presence is push-only over the stream, so without this a stream-less
       // peer syncs edits but never sees anyone's avatar.
-      void this.pollPresence();
+      if (this.catchUpFailures === 0) void this.pollPresence();
     }, tick);
     // Every audit runs BEHIND a catch-up so its probe starts from a
     // current cursor: with its own unaligned timer the "~100B probe"
@@ -883,6 +913,12 @@ export class CollabSession {
   /** Wake-from-sleep hook. */
   restart(): void {
     this.stream?.restart();
+  }
+
+  /** How long the "connected" stream has been byte-silent (0 when it is not
+   *  connected) — see RoomStream.silentMs. */
+  streamSilentMs(): number {
+    return this.stream?.silentMs ?? 0;
   }
 
   /** Tab-return hook: a reconnect only if the stream is actually stale
@@ -994,6 +1030,13 @@ export class CollabSession {
   private offVisibility: (() => void) | null = null;
   private consecutiveSendFailures = 0;
   private consecutiveSnapshotFailures = 0;
+  /** Compaction bookkeeping: one upload at a time (a big doc's upload can
+   *  outlast the next 50 posts, and overlapping full uploads competed with
+   *  the real update POSTs), spaced by snapshotEvery posts AND
+   *  snapshotMinIntervalMs. */
+  private snapshotInFlight = false;
+  private lastSnapshotAt = 0;
+  private postsAtLastSnapshot = 0;
   private lastCatchUpError: string | null = null;
 
   /** Self-echo watchdog (see field docs on `awaitingEcho`). */
@@ -1132,7 +1175,12 @@ export class CollabSession {
           // an in-flight handshake from the send loop starves the
           // stream while the user types — see RoomStream.nudge.)
           this.stream?.nudge();
-          if (this.role === 'host' && this.postedCount % this.snapshotEvery === 0) {
+          if (
+            this.role === 'host' &&
+            !this.snapshotInFlight &&
+            this.postedCount - this.postsAtLastSnapshot >= this.snapshotEvery &&
+            Date.now() - this.lastSnapshotAt >= this.snapshotMinIntervalMs
+          ) {
             void this.uploadSnapshot();
           }
         } catch (err) {
@@ -1255,8 +1303,9 @@ export class CollabSession {
   /** A snapshot whose CONTENT we have actually decoded (downloaded and
    *  decrypted, or exported by us) becomes the verified floor; tail rows
    *  it covers are pruned. Trust is never transitive — a covers advance
-   *  alone (knownSnapCovers) verifies nothing. */
-  private foldSnapshotMeta(plain: Uint8Array, covers: number): void {
+   *  alone (knownSnapCovers) verifies nothing. Returns the snapshot's end
+   *  version (null when undecodable). */
+  private foldSnapshotMeta(plain: Uint8Array, covers: number): VersionVector | null {
     try {
       const meta = decodeImportBlobMeta(plain, false);
       const vv = new Map<string, number>();
@@ -1270,8 +1319,10 @@ export class CollabSession {
       this.tailMetas = this.tailMetas.filter((t) => t.seq > covers);
       if (this.tailMetas.length !== before && this.tailMetas.length === 0) this.tailBucketRowsInHead = 0;
       this.tailOverflow = this.tailMetas.length >= this.tailMetasCap;
+      return meta.partialEndVersionVector;
     } catch {
       /* undecodable snapshot — keep the previous verified state */
+      return null;
     }
   }
 
@@ -1431,8 +1482,14 @@ export class CollabSession {
         if (page.snapshot && page.snapshot.coversThroughSeq > this.lastSeq) {
           try {
             const plainSnap = await decryptBlob(this.key, page.snapshot.blob);
-            this.foldSnapshotMeta(plainSnap, page.snapshot.coversThroughSeq);
-            blobs.push(plainSnap);
+            const end = this.foldSnapshotMeta(plainSnap, page.snapshot.coversThroughSeq);
+            // A fresh compaction usually holds nothing new: the stream
+            // already delivered its ops, and only our lagging cursor makes
+            // the relay ship it. Re-importing it is an O(history) main-
+            // thread decode for nothing, so skip it when the doc already
+            // covers its end version.
+            const cmp = end ? this.loroDoc.version().compare(end) : undefined;
+            if (cmp === undefined || cmp < 0) blobs.push(plainSnap);
           } catch {
             // Undecryptable server snapshot (wrong key / corrupt ciphertext):
             // skip it like a bad update frame instead of throwing — the throw
@@ -1569,6 +1626,7 @@ export class CollabSession {
       // synced while push delivery is still down.
       this.connected = this.stream ? this.stream.connected : true;
       this.lastCatchUpAt = Date.now();
+      this.catchUpFailures = 0;
       this.emitStatus();
     } catch (err) {
       if (err instanceof RoomsError && (err.status === 410 || err.status === 404)) {
@@ -1578,7 +1636,11 @@ export class CollabSession {
           this.connected = false;
           this.awaitingEcho = null;
           this.emitStatus();
-          this.stream?.restart();
+          // Reconnect at once the first time only; after that the stream's
+          // own retry backoff paces it (a restart per degraded tick reset
+          // that backoff and reconnected every 4s while the room was missing).
+          if (this.catchUpFailures === 0) this.stream?.restart();
+          this.catchUpFailures++;
           return;
         }
         this.handleEnded();
@@ -1592,11 +1654,20 @@ export class CollabSession {
         if (rethrow) throw err;
         return;
       }
+      const firstFailure = this.catchUpFailures === 0;
       if (err instanceof RoomsError && (err.status === 401 || err.status === 403)) {
         this.notifyAuthRejected();
+        // Retrying a refused credential at the 4s cadence is the churn
+        // upstream fixed: go straight to the slowest degraded poll.
+        this.catchUpFailures = Math.max(this.catchUpFailures + 1, 4);
+      } else {
+        this.catchUpFailures++;
       }
       this.lastCatchUpError = (err as Error)?.message ?? String(err);
-      console.warn('[collab] catch-up failed:', this.lastCatchUpError);
+      // First failure, then every 5th: evidence without flooding.
+      if (firstFailure || this.catchUpFailures % 5 === 0) {
+        console.warn(`[collab] catch-up failed (${this.catchUpFailures} in a row):`, this.lastCatchUpError);
+      }
       this.connected = false;
       this.emitStatus();
       if (rethrow) throw err;
@@ -1750,17 +1821,27 @@ export class CollabSession {
 
   async sendPresence(blob: Uint8Array, opts: { keepalive?: boolean } = {}): Promise<void> {
     if (this.ended) return;
-    // Presence frames are DELIVERED over the stream, so while it isn't
-    // connected nobody can see ours (and we can't see theirs) — posting
-    // is pure waste, and on a dead credential it was the bulk of an
-    // all-night 401 churn (field observation 2026-08-28). The keepalive
-    // cadence resumes on the next post after the stream re-hellos.
-    if (!this.stream?.connected) return;
+    // Without OUR stream a post still reaches every other peer's stream
+    // (the relay fans it out) and the relay's recent-presence tail that
+    // stream-less peers poll, so a peer syncing over the degraded REST poll
+    // must keep announcing itself — upstream's blanket "skip while
+    // disconnected" made it vanish from its partners mid-edit. Skip only
+    // when posting really is wasted: a relay-confirmed dead credential (the
+    // all-night 401 churn, field observation 2026-08-28) or a REST path
+    // that is failing too.
+    if (!this.stream?.connected && (this.authDead || !this.restRecentlyOk())) return;
     try {
       await this.client.postPresence(this.roomId, await encryptBlob(this.key, blob), this.streamSid, opts);
     } catch {
       /* presence is fire-and-forget */
     }
+  }
+
+  /** Whether a relay request succeeded lately. The degraded poll hits REST
+   *  every few seconds while it works (and the healthy poll does while the
+   *  stream is up), so a stale stamp means REST is failing too. */
+  private restRecentlyOk(): boolean {
+    return Date.now() - this.client.stats.lastOkAt <= 3 * DEGRADED_POLL_MS;
   }
 
   // --- compaction ---
@@ -1787,7 +1868,13 @@ export class CollabSession {
     // NEVER compact over ops that haven't integrated: coversThroughSeq
     // truncates the stored log, and a snapshot exported while imports
     // pend does NOT contain them — the room loses them permanently.
-    if (this.pendingImports) return;
+    if (this.pendingImports || this.snapshotInFlight) return;
+    // The relay drops (204) a snapshot whose covers did not advance past
+    // its current one — don't pay the export and upload for nothing.
+    if (this.lastSeq <= this.knownSnapCovers) return;
+    this.snapshotInFlight = true;
+    this.postsAtLastSnapshot = this.postedCount;
+    this.lastSnapshotAt = Date.now();
     try {
       this.loroDoc.commit();
       const covers = this.lastSeq;
@@ -1808,6 +1895,8 @@ export class CollabSession {
           (err as Error)?.message ?? err,
         );
       }
+    } finally {
+      this.snapshotInFlight = false;
     }
   }
 
@@ -1874,6 +1963,9 @@ export class CollabSession {
   }
 
   private authNotified = false;
+  /** The stream saw the relay refuse our credential (onAuthDead); cleared by
+   *  the next hello. Gates presence posts while the stream is down. */
+  private authDead = false;
 
   private notifyAuthRejected(): void {
     if (this.authNotified) return;
@@ -1891,6 +1983,7 @@ export class CollabSession {
    *  once and let the stream retry at its ceiling, because an expired
    *  entitlement can quietly renew and heal the session. */
   private handleAuthDead(): void {
+    this.authDead = true;
     if (this.client.opts.guestAuth === true) {
       this.callbacks.onGuestAuthExpired?.();
       this.handleEnded();

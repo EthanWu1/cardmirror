@@ -593,6 +593,40 @@ describe('request deadlines + stream stall watchdog (2026-09-01 review, SC3/T1/T
   });
 });
 
+describe('stream silence is observable before the watchdog fires', () => {
+  it('silentMs grows on a helloed stream that stops receiving bytes', async () => {
+    // The solo auto-end reads this so a half-open but still "connected"
+    // stream never looks like "everyone left".
+    const { roomId } = await client.createRoom();
+    mock.setHeartbeat(40);
+    const stream = new RoomStream({
+      baseUrl: () => mock.url,
+      token: () => mock.token,
+      roomId,
+      minBackoffMs: 20,
+      maxBackoffMs: 50,
+      stallMs: 10_000, // the watchdog stays out of this window
+      callbacks: { onHello: () => {}, onUpdate: () => {}, onPresence: () => {}, onEnded: () => {}, onFull: () => {} },
+    });
+    expect(stream.silentMs, 'not helloed yet').toBe(0);
+    stream.start();
+    try {
+      await sleep(200);
+      expect(stream.connected).toBe(true);
+      expect(stream.silentMs, 'heartbeats keep it fresh').toBeLessThan(1_000);
+      mock.freezeStreams(true);
+      await sleep(400);
+      expect(stream.connected, 'still "connected"').toBe(true);
+      expect(stream.silentMs, 'but visibly silent').toBeGreaterThanOrEqual(300);
+    } finally {
+      mock.freezeStreams(false);
+      mock.setHeartbeat(0);
+      stream.stop();
+    }
+    expect(stream.silentMs, 'stopped').toBe(0);
+  });
+});
+
 describe('egress protocol additions (2026-07-24)', () => {
   it('fetchUpdates: haveSnap suppresses an unchanged snapshot; a different tag ships it', async () => {
     const { roomId } = await client.createRoom();

@@ -17,8 +17,8 @@ import 'fake-indexeddb/auto';
 import { schema } from '../../src/schema/index.js';
 import { seedSnapshot } from '../../src/editor/collab/collab-seed.js';
 import { seedSnapshotFromDocJSON } from '../../src/editor/collab/collab-seed-core.js';
-import { clearSeedCache, loadSeedCache } from '../../src/editor/collab/collab-store.js';
-import { LoroDoc } from 'loro-crdt';
+import { clearSeedCache, loadSeedCache, pruneSeedCache } from '../../src/editor/collab/collab-store.js';
+import { LoroDoc, type LoroMovableList } from 'loro-crdt';
 import type { Node as PMNode } from 'prosemirror-model';
 
 /** Big enough to clear INLINE_SEED_MAX_NODE_SIZE (40k) so the cache path runs. */
@@ -84,10 +84,52 @@ describe('seed cache', () => {
   it('a cached seed reproduces the same document as seeding from scratch', async () => {
     const doc = bigDoc(300);
     const viaCache = await seedSnapshot(doc);
-    const viaSeed = seedSnapshotFromDocJSON(doc.toJSON());
+    const viaSeed = seedSnapshotFromDocJSON(doc.toJSON(), true);
     expect(JSON.stringify(docFromSnapshot(viaCache))).toBe(
       JSON.stringify(docFromSnapshot(viaSeed)),
     );
+  });
+
+  it('seeds a MOVABLE room even where the binding global is unset (the worker)', async () => {
+    // The binding picks the root children kind from a page global that only
+    // collab-session sets on the renderer; the seed worker never loads it,
+    // so every big document used to start a legacy list room.
+    const saved = globalThis.__CM_MOVABLE_LIST__;
+    delete (globalThis as { __CM_MOVABLE_LIST__?: boolean }).__CM_MOVABLE_LIST__;
+    try {
+      const doc = bigDoc(300);
+      for (const snap of [seedSnapshotFromDocJSON(doc.toJSON(), true), await seedSnapshot(doc)]) {
+        const loro = new LoroDoc();
+        loro.import(snap);
+        expect((loro.getMap('doc').get('children') as LoroMovableList).kind()).toBe('MovableList');
+      }
+      expect(globalThis.__CM_MOVABLE_LIST__, 'the flag is applied only for the seed').toBeUndefined();
+      const list = new LoroDoc();
+      list.import(seedSnapshotFromDocJSON(doc.toJSON(), false));
+      expect((list.getMap('doc').get('children') as LoroMovableList).kind()).toBe('List');
+    } finally {
+      globalThis.__CM_MOVABLE_LIST__ = saved;
+    }
+  });
+
+  it('evicts oldest-first by byte cap without loading the snapshots', async () => {
+    const rec = (key: string, bytes: number, createdAt: number) => ({
+      key,
+      snapshot: new Uint8Array(bytes),
+      nodeSize: 1,
+      createdAt,
+    });
+    await pruneSeedCache(100, rec('a', 60, 1));
+    await pruneSeedCache(100, rec('b', 30, 2));
+    expect(await loadSeedCache('a')).not.toBeNull();
+    await pruneSeedCache(100, rec('c', 30, 3)); // 120 > 100: the oldest goes
+    expect(await loadSeedCache('a')).toBeNull();
+    expect(await loadSeedCache('b')).not.toBeNull();
+    expect(await loadSeedCache('c')).not.toBeNull();
+    // Re-saving a key replaces its entry rather than double-counting it.
+    await pruneSeedCache(100, rec('b', 30, 4));
+    expect(await loadSeedCache('b')).not.toBeNull();
+    expect(await loadSeedCache('c')).not.toBeNull();
   });
 
   it('small documents bypass the cache entirely', async () => {
@@ -112,5 +154,5 @@ async function loadSeedCacheForDoc(doc: { toJSON(): unknown }) {
   const key = Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
-  return loadSeedCache(key);
+  return loadSeedCache(`${key}:movable`);
 }

@@ -18,7 +18,7 @@ self.addEventListener('message', (event: MessageEvent<CollabSeedRequest>) => {
   const request = event.data;
   if (!request || request.type !== 'collab-seed') return;
   try {
-    const snapshot = seedSnapshotFromDocJSON(request.docJSON);
+    const snapshot = seedSnapshotFromDocJSON(JSON.parse(request.docJSONText), request.movable === true);
     const response: CollabSeedSuccess = {
       type: 'collab-seed-done',
       jobId: request.jobId,

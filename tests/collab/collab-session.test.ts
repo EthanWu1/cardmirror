@@ -538,6 +538,100 @@ describe('pendingImports must clear once the parked ops integrate', () => {
   }, 10_000);
 });
 
+describe('compaction cadence (the 120ms flush made it several times a minute)', () => {
+  /** Host types `rounds` times with a catch-up between posts (so its cursor,
+   *  and with it a snapshot's covers, keeps advancing); returns the room's
+   *  snapshot covers after the first and after the last round. */
+  async function coversWhileTyping(extra: { snapshotMinIntervalMs?: number }, rounds = 6) {
+    const { session: host } = await CollabSession.host({
+      pmDoc: simpleDoc('compact cadence'),
+      client,
+      ...FAST,
+      catchUpMs: 150,
+      snapshotEvery: 1,
+      ...extra,
+    });
+    const view = mkView(host.plugins());
+    await settle();
+    host.start();
+    await sleep(100);
+    let text = 'compact cadence';
+    const covers: number[] = [];
+    try {
+      for (let i = 0; i < rounds; i++) {
+        typeAfter(view, text, ` r${i}`);
+        text += ` r${i}`;
+        await sleep(FAST.flushMs * 3 + 400);
+        covers.push((await client.fetchUpdates(host.roomId, 0)).snapCovers);
+      }
+    } finally {
+      await host.stop();
+      view.destroy();
+    }
+    return { first: covers[0]!, last: covers[covers.length - 1]! };
+  }
+
+  it('the first compaction runs at once, later ones wait out snapshotMinIntervalMs', async () => {
+    const throttled = await coversWhileTyping({});
+    expect(throttled.first, 'first compaction is not delayed').toBeGreaterThan(0);
+    expect(throttled.last, 'no second upload inside the interval').toBe(throttled.first);
+    // Control: without the interval the same typing re-compacts.
+    const unthrottled = await coversWhileTyping({ snapshotMinIntervalMs: 0 });
+    expect(unthrottled.last).toBeGreaterThan(unthrottled.first);
+  }, 20_000);
+
+  it('a participant does not re-import a compaction its doc already covers', async () => {
+    const { session: host, shareCode } = await CollabSession.host({
+      pmDoc: simpleDoc('skip snap'),
+      client,
+      ...FAST,
+      catchUpMs: 150,
+      snapshotEvery: 1,
+      snapshotMinIntervalMs: 0,
+    });
+    const hostView = mkView(host.plugins());
+    await settle();
+    host.start();
+    // The joiner's own periodic catch-up stays out of the window (its
+    // cursor lags, the way a poll that ran just before the host's does);
+    // the stream delivers every op live.
+    const joiner = await CollabSession.join({ ...decodeShareCode(shareCode)!, client, ...FAST });
+    const joinView = mkView(joiner.plugins());
+    await settle();
+    joiner.start();
+    await sleep(200);
+    try {
+      let text = 'skip snap';
+      for (let i = 0; i < 4; i++) {
+        typeAfter(hostView, text, ` s${i}`);
+        text += ` s${i}`;
+        await sleep(FAST.flushMs * 3 + 300);
+      }
+      expect(docText(joinView.state.doc)).toContain(text);
+      const covers = (await client.fetchUpdates(host.roomId, 0)).snapCovers;
+      expect(covers, 'the host compacted past the joiner cursor').toBeGreaterThan(joiner.debugState().lastSeq);
+      const imported: Uint8Array[][] = [];
+      const doc = joiner.loroDoc as unknown as { importBatch: (b: Uint8Array[]) => unknown };
+      const orig = doc.importBatch.bind(doc);
+      doc.importBatch = (blobs: Uint8Array[]) => {
+        imported.push(blobs);
+        return orig(blobs);
+      };
+      // The relay ships the new snapshot (cursor < covers); its content is
+      // already in the doc, so nothing should be decoded again.
+      await joiner.catchUp();
+      expect(joiner.debugState().lastSeq).toBeGreaterThanOrEqual(covers);
+      expect(imported, 'no redundant snapshot import').toEqual([]);
+      expect(docText(joinView.state.doc)).toContain(text);
+    } finally {
+      await host.stop();
+      await joiner.stop();
+      hostView.destroy();
+      joinView.destroy();
+    }
+  }, 20_000);
+});
+
 describe('audit runs behind a fresh catch-up', () => {
   it('the audit probe sees a CURRENT cursor (no stale-window re-download)', async () => {
     // The 30-minute audit had its own timer, unaligned with the catch-up
