@@ -37,7 +37,7 @@ export interface SendOptions {
 /** The selected blocks' text as the list of cell values to write. When
  *  the selection is collapsed, expand to the enclosing card/unit (the
  *  Verbatim "select heading and content" fallback). */
-function selectionCells(view: EditorView, opts: SendOptions): string[] {
+export function selectionCells(view: EditorView, opts: SendOptions): string[] {
   const sel = view.state.selection;
   const blocks: string[] = [];
   const collect = (from: number, to: number): void => {

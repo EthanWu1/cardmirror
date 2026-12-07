@@ -15,6 +15,7 @@ import type { IconName } from './icons.js';
 import { getHost } from './host/index.js';
 import { isLiteBuild } from './lite.js';
 import { DEFAULT_SPEECH_FILENAME_TEMPLATE } from './speech-filename-default.js';
+import { DEFAULT_FLOW_SHORTHAND } from './flow/flow-assist.js';
 
 /** Body-text zoom bounds (percent). The live per-window / per-pane zoom AND the
  *  default-open zoom setting all clamp to these — one source of truth so
@@ -1688,6 +1689,15 @@ export interface Settings {
   tabbedWorkspace: boolean;
   /** Preset used when Create Flow opens a new native CardMirror Flow doc. */
   defaultFlowFormat: 'ld' | 'pf' | 'policy';
+  /** Moving to a speech column in a Flow loads that speech's length into
+   *  the speech timer (never while it runs or mid-speech). Off by default. */
+  flowTimerFollowsColumn: boolean;
+  /** Expand Flow shorthand (`flowShorthand`) after a space or punctuation. */
+  flowShorthandEnabled: boolean;
+  /** Flow shorthand dictionary: "b/c = because; w/ = with". */
+  flowShorthand: string;
+  /** Ghost-text completion in Flow entries (Right Arrow takes it). */
+  flowAutocomplete: boolean;
   /** Which UI shell the web edition uses on this device. `'auto'`
    *  picks the mobile shell on coarse-pointer screens narrower than
    *  1024px (resolved once per load — rotating mid-session doesn't
@@ -2145,6 +2155,10 @@ const DEFAULTS: Settings = {
   multiDocWorkspace: false,
   tabbedWorkspace: false,
   defaultFlowFormat: 'ld',
+  flowTimerFollowsColumn: false,
+  flowShorthandEnabled: true,
+  flowShorthand: DEFAULT_FLOW_SHORTHAND,
+  flowAutocomplete: true,
   mobileLayout: 'auto',
   multiDocLayoutMode: 'compact',
   openReplacesUntitled: false,
@@ -2872,6 +2886,47 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'files',
     section: 'New documents',
     aliases: ['flow format', 'flow preset', 'flow columns', 'ld', 'pf', 'public forum', 'policy'],
+  },
+  {
+    key: 'flowTimerFollowsColumn',
+    label: 'Speech timer follows the Flow',
+    description:
+      'When on, moving to a speech column in a Flow (1AC, 2NR, Final Focus...) loads that speech\'s length into the speech timer, using your timer profile (high school or college). It never changes a running clock or a speech paused part-way. Off by default.',
+    kind: 'toggle',
+    category: 'files',
+    section: 'New documents',
+    aliases: ['flow timer', 'timer follows flow', 'speech length'],
+  },
+  {
+    key: 'flowShorthandEnabled',
+    label: 'Expand Flow shorthand',
+    description:
+      'In a Flow entry, a shorthand followed by a space or punctuation becomes its full text ("b/c " becomes "because "). Backspace right after undoes it.',
+    kind: 'toggle',
+    category: 'files',
+    section: 'New documents',
+    aliases: ['flow shorthand', 'abbreviations', 'expand'],
+  },
+  {
+    key: 'flowShorthand',
+    label: 'Flow shorthand dictionary',
+    description:
+      'Pairs separated by semicolons: shorthand = full text. Example: b/c = because; w/ = with; uq = uniqueness. Case follows what you type.',
+    kind: 'text',
+    category: 'files',
+    section: 'New documents',
+    dependsOn: 'flowShorthandEnabled',
+    aliases: ['flow abbreviations', 'shorthand dictionary'],
+  },
+  {
+    key: 'flowAutocomplete',
+    label: 'Flow word completion',
+    description:
+      'While typing in a Flow, offers the rest of a word already on the flow or in the speech document\'s headings, in grey. Right Arrow at the end of the text takes it.',
+    kind: 'toggle',
+    category: 'files',
+    section: 'New documents',
+    aliases: ['flow autocomplete', 'ghost text', 'completion'],
   },
   {
     key: 'includeSpeechDocPocket',
@@ -5506,6 +5561,10 @@ function sanitize(s: Settings): Settings {
     tabbedWorkspace: !!s.tabbedWorkspace,
     defaultFlowFormat:
       s.defaultFlowFormat === 'pf' || s.defaultFlowFormat === 'policy' ? s.defaultFlowFormat : 'ld',
+    flowTimerFollowsColumn: s.flowTimerFollowsColumn === true,
+    flowShorthandEnabled: s.flowShorthandEnabled === false ? false : true,
+    flowShorthand: typeof s.flowShorthand === 'string' ? s.flowShorthand.slice(0, 20000) : DEFAULT_FLOW_SHORTHAND,
+    flowAutocomplete: s.flowAutocomplete === false ? false : true,
     openReplacesUntitled: s.openReplacesUntitled === true,
     mobileLayout:
       s.mobileLayout === 'mobile' || s.mobileLayout === 'desktop'

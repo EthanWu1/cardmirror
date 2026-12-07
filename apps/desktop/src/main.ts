@@ -355,6 +355,9 @@ let pendingLaunchFile: string | null = null;
 function pickFileFromArgv(argv: readonly string[]): string | null {
   for (const a of argv) {
     if (typeof a !== 'string') continue;
+    // A .json argument counts only as an absolute path ("Open with…"),
+    // never a relative config path a launcher may pass.
+    if (/\.json$/i.test(a) && !path.isAbsolute(a)) continue;
     if (formatForPath(a)) return a;
   }
   return null;
@@ -362,13 +365,16 @@ function pickFileFromArgv(argv: readonly string[]): string | null {
 
 /** The file types the editor opens by path (OS open, recents, drops):
  *  documents plus native Flow files, which the renderer routes to its
- *  Flow workspace. */
+ *  Flow workspace. A plain `.json` is a Flowline export as far as opening
+ *  goes: it reads as a Flow and the renderer decides by its content
+ *  (parseAnyFlowFile), with a clear message when it is not a Flow. */
 type EditorFileFormat = 'cmir' | 'docx' | 'cmflow';
 function formatForPath(filePath: string): EditorFileFormat | null {
   const ext = path.extname(filePath).toLowerCase();
   if (ext === '.cmir') return 'cmir';
   if (ext === '.docx') return 'docx';
   if (ext === '.cmflow') return 'cmflow';
+  if (ext === '.json') return 'cmflow';
   return null;
 }
 
@@ -2962,10 +2968,48 @@ ipcMain.handle(
   },
 );
 
+/** Windows with a native Flow open → when their Flow was last focused.
+ *  Send to Flow from a window without one goes to the most recent. */
+const nativeFlowWindows = new Map<number, number>();
+let nativeFlowClock = 0;
+
+ipcMain.handle('host:flow-native-register', (event, has: unknown) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win) return;
+  if (has === true) nativeFlowWindows.set(win.id, ++nativeFlowClock);
+  else nativeFlowWindows.delete(win.id);
+});
+
+ipcMain.handle('host:flow-native-send', (event, payload: { cells?: unknown }) => {
+  const sender = BrowserWindow.fromWebContents(event.sender);
+  const cells = Array.isArray(payload?.cells)
+    ? payload.cells.slice(0, 2000).map((c) => String(c ?? '').slice(0, 20000))
+    : [];
+  if (cells.length === 0) return { delivered: false, reason: 'empty' };
+  let target: BrowserWindow | null = null;
+  let best = -1;
+  for (const [id, at] of nativeFlowWindows) {
+    const win = BrowserWindow.fromId(id);
+    if (!win || win.isDestroyed()) {
+      nativeFlowWindows.delete(id);
+      continue;
+    }
+    if (sender && win.id === sender.id) continue;
+    if (at > best) {
+      best = at;
+      target = win;
+    }
+  }
+  if (!target) return { delivered: false, reason: 'no-flow' };
+  target.webContents.send('flow:incoming-entries', { cells });
+  return { delivered: true };
+});
+
 // Clean up registrations when windows die without unregistering
 // (force-close, crash, etc.).
 app.on('browser-window-created', (_event, win) => {
   win.on('closed', () => {
+    nativeFlowWindows.delete(win.id);
     const docs = windowDocs.get(win.id);
     if (docs) {
       for (const uid of docs) docOwners.delete(uid);

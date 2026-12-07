@@ -49,6 +49,8 @@ export interface FlowEntry {
   underline?: boolean;
   color?: string;
   backgroundColor?: string;
+  /** Id of the speech-doc heading this entry came from (fill / import). */
+  sourceHeadingId?: string;
 }
 
 export interface FlowSheetArguments {
@@ -119,6 +121,7 @@ function readEntry(raw: unknown): FlowEntry | null {
   if (raw.underline === true) entry.underline = true;
   if (typeof raw.color === 'string' && raw.color) entry.color = raw.color;
   if (typeof raw.backgroundColor === 'string' && raw.backgroundColor) entry.backgroundColor = raw.backgroundColor;
+  if (typeof raw.sourceHeadingId === 'string' && raw.sourceHeadingId) entry.sourceHeadingId = raw.sourceHeadingId;
   return entry;
 }
 

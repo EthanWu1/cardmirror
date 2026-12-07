@@ -97,6 +97,8 @@ export interface ExportOptions {
    *  (Debate.dotm's own Normal). `exportDoc` itself ignores it —
    *  `toDocx` applies it at packaging time. */
   defaultFont?: string;
+  /** Lay the page out landscape (Letter, half-inch margins). */
+  landscape?: boolean;
 }
 
 /** Map common image MIME types to file extensions. */
@@ -116,6 +118,8 @@ const DOCUMENT_OPEN = `${XML_PROLOG}
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="w14"><w:body>`;
 
 const SECT_PR_AND_DOCUMENT_CLOSE = `<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+/** Letter landscape with half-inch margins (wide tables: a Flow export). */
+const SECT_PR_LANDSCAPE_AND_DOCUMENT_CLOSE = `<w:sectPr><w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 
 const RELS_OPEN = `${XML_PROLOG}
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`;
@@ -195,7 +199,7 @@ class DocxExporter {
     // Close any comment ranges still open at end of doc (defensive —
     // shouldn't normally happen, but guards against schema drift).
     this.closeOpenCommentRanges();
-    this.parts.push(SECT_PR_AND_DOCUMENT_CLOSE);
+    this.parts.push(opts.landscape ? SECT_PR_LANDSCAPE_AND_DOCUMENT_CLOSE : SECT_PR_AND_DOCUMENT_CLOSE);
 
     const fn = this.footnotes.length > 0 ? buildNotesXml('footnote', this.footnotes) : null;
     const en = this.endnotes.length > 0 ? buildNotesXml('endnote', this.endnotes) : null;

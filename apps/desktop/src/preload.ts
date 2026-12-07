@@ -1014,6 +1014,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('host:flow-create', templatePath),
   /** Pre-warm the persistent PowerShell host (no Excel interaction). */
   flowStartHost: (): Promise<Record<string, unknown>> => ipcRenderer.invoke('host:flow-start'),
+  /** Native CardMirror Flow across windows: this window has a Flow open
+   *  (or just focused one); send cells to the Flow in another window;
+   *  receive cells sent to this window's Flow. */
+  flowNativeRegister: (has: boolean): Promise<void> => ipcRenderer.invoke('host:flow-native-register', !!has),
+  flowNativeSend: (payload: { cells: string[] }): Promise<{ delivered: boolean; reason?: string }> =>
+    ipcRenderer.invoke('host:flow-native-send', payload),
+  onIncomingFlowEntries(handler: (payload: { cells: string[] }) => void): () => void {
+    const listener = (_evt: unknown, payload: { cells: string[] }): void => handler(payload);
+    ipcRenderer.on('flow:incoming-entries', listener);
+    return () => ipcRenderer.removeListener('flow:incoming-entries', listener);
+  },
   /** Plugin bridge (plugin API v1 — see the plugin API spec). Jump
    *  broadcast + flow-app discovery/POST relay resolve through main;
    *  the jump request/result pair mirrors the external-insert pair

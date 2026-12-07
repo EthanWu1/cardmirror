@@ -87,6 +87,7 @@ export class FlowStore {
   private gen = 0;
   private sealed = true;
   private batch: UndoRecord[] | null = null;
+  private batchDepth = 0;
   private roundCache: { gen: number; round: FlowRound } | null = null;
   private lastEditAt = 0;
   /** Clock (ms); replaceable in tests. */
@@ -190,6 +191,24 @@ export class FlowStore {
     this.emit({ type: 'reset' });
   }
 
+  /** Run several edits as one undo step. */
+  transact<T>(fn: () => T): T {
+    this.beginBatch();
+    try {
+      return fn();
+    } finally {
+      this.endBatch();
+    }
+  }
+
+  /** The entry in `flowId` that came from speech-doc heading `headingId`. */
+  findBySource(flowId: string, headingId: string): string | null {
+    const state = this.state(flowId);
+    if (!state || !headingId) return null;
+    for (const entry of state.entries.values()) if (entry.sourceHeadingId === headingId) return entry.id;
+    return null;
+  }
+
   // ── text ─────────────────────────────────────────────────────────────
 
   /** The keystroke path. Consecutive typing in one entry merges into one
@@ -239,7 +258,15 @@ export class FlowStore {
   /** Insert a new entry. Returns its id, or null if the spot is invalid. */
   insertEntry(
     flowId: string,
-    opts: { parentId: string | null; speech: number; index?: number; text?: string; gapBefore?: number },
+    opts: {
+      parentId: string | null;
+      speech: number;
+      index?: number;
+      text?: string;
+      gapBefore?: number;
+      bold?: boolean;
+      sourceHeadingId?: string;
+    },
   ): string | null {
     const state = this.state(flowId);
     if (!state) return null;
@@ -255,6 +282,8 @@ export class FlowStore {
     const index = clampIndex(opts.index ?? siblings.length, siblings.length);
     const entry: FlowEntry = { id: createEntryId(), speech, parentId: opts.parentId, order: index, text: opts.text ?? '' };
     if (opts.gapBefore && opts.gapBefore > 0) entry.gapBefore = Math.trunc(opts.gapBefore);
+    if (opts.bold) entry.bold = true;
+    if (opts.sourceHeadingId) entry.sourceHeadingId = opts.sourceHeadingId;
     const focusBefore = this.neighbourFocus(state, key, index);
     const doInsert = (): void => {
       this.attach(state, entry, key, index);
@@ -564,9 +593,10 @@ export class FlowStore {
 
   // ── sheets ───────────────────────────────────────────────────────────
 
-  addSheet(side: FlowSide): string {
+  addSheet(side: FlowSide, title?: string): string {
     const count = this.sheetList.filter((s) => s.meta.side === side).length + 1;
-    const sheet = createSheet(this.meta.format, side, `${side === 'neg' ? 'NEG' : 'AFF'} ${count}`);
+    const named = String(title ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const sheet = createSheet(this.meta.format, side, named || `${side === 'neg' ? 'NEG' : 'AFF'} ${count}`);
     const state = makeState(sheet, []);
     const index = this.sheetList.length;
     const add = (): void => {
@@ -841,11 +871,15 @@ export class FlowStore {
   }
 
   private beginBatch(): void {
+    this.batchDepth += 1;
     if (this.batch) return;
     this.batch = [];
   }
 
   private endBatch(): void {
+    // Nested batches (createAt inside transact) close with the outermost.
+    this.batchDepth = Math.max(0, this.batchDepth - 1);
+    if (this.batchDepth > 0) return;
     const records = this.batch;
     this.batch = null;
     if (!records || records.length === 0) return;

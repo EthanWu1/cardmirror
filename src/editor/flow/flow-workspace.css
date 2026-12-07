@@ -164,12 +164,14 @@
 }
 
 .cm-flow-cell.is-bold .cm-flow-text,
-.cm-flow-cell.is-bold .cm-flow-editor {
+.cm-flow-cell.is-bold .cm-flow-editor,
+.cm-flow-cell.is-bold .cm-flow-ghost {
   font-weight: 700;
 }
 
 .cm-flow-cell.is-italic .cm-flow-text,
-.cm-flow-cell.is-italic .cm-flow-editor {
+.cm-flow-cell.is-italic .cm-flow-editor,
+.cm-flow-cell.is-italic .cm-flow-ghost {
   font-style: italic;
 }
 
@@ -270,6 +272,31 @@
   color: inherit;
   background: transparent;
   caret-color: var(--pmd-c-text);
+}
+
+/* Ghost completion: the typed text (invisible, for spacing) and the rest
+   of the word in muted text, laid over the editor. Right Arrow takes it. */
+.cm-flow-ghost {
+  position: absolute;
+  inset: 0;
+  padding: var(--cm-flow-pad-y) var(--cm-flow-pad-x);
+  font: inherit;
+  font-size: var(--cm-flow-font);
+  line-height: 1.38;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cm-flow-ghost-typed {
+  visibility: hidden;
+}
+
+.cm-flow-ghost-rest {
+  color: var(--pmd-c-text-secondary);
+  opacity: 0.7;
 }
 
 /* ── bottom bar: sheet tabs, find status, zoom ─────────────────────── */
