@@ -100,7 +100,7 @@ describe('pane grab handle', () => {
     // Something in slot 2 to drop onto: a second view of the document.
     app.mod.runRibbon('newWindow');
     await app.until(() => app.dialog() !== null, 'the which-pane prompt');
-    app.clickDialog('Slot 2');
+    app.pickSlot(2);
     await app.until(() => Object.keys(shown()).length === 2, 'two panes showing');
     expect(Object.keys(shown())).toEqual(['slot1', 'slot2']);
 

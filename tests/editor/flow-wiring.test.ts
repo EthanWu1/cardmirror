@@ -73,9 +73,13 @@ describe('single-pane Flow save path', () => {
   });
 
   it('autosave writes the .cmflow, never the cleared document fields', () => {
-    const autosave = fnBody(indexSrc, 'async function runAutosaveAttempt(');
-    expect(autosave.indexOf('activeFlowBytes(')).toBeGreaterThan(0);
-    expect(autosave.indexOf('activeFlowBytes(')).toBeLessThan(autosave.indexOf('activeFile()'));
+    // Single-pane autosave runs through SingleDocHost.autosaveNow: a mounted
+    // Flow is routed to its own writer before the document paths.
+    const autosave = methodBody(indexSrc, 'override async autosaveNow(');
+    expect(autosave.indexOf('return autosaveActiveFlow();')).toBeGreaterThan(0);
+    expect(autosave.indexOf('return autosaveActiveFlow();')).toBeLessThan(autosave.indexOf('currentSharedDoc'));
+    expect(autosave.indexOf('return autosaveActiveFlow();')).toBeLessThan(autosave.lastIndexOf('super.autosaveNow()'));
+    expect(fnBody(indexSrc, 'async function autosaveActiveFlow(')).toContain('activeFlowBytes(');
     expect(fnBody(indexSrc, 'async function runActiveFlowSave(')).toContain('activeFlowBytes(');
     expect(fnBody(indexSrc, 'function activeFlowBytes(')).toContain('serializeFlowFile(');
   });
@@ -113,9 +117,14 @@ describe('single-pane Flow save path', () => {
     );
     const menu = indexSrc.slice(indexSrc.indexOf('electronHost.onMenuCommand('), indexSrc.indexOf('onPleaseCloseForModeSwitch('));
     expect(menu).toContain('runRibbonCommandById(command);');
+    // The command and the button share toggleAutosaveForActive, which
+    // stores the choice under the Flow's own handle when one is mounted.
+    expect(indexSrc).toContain('toggleAutosave: () => toggleAutosaveForActive(),');
     const button = indexSrc.slice(indexSrc.indexOf("autosaveBtn.addEventListener('click'"), indexSrc.indexOf('refreshAutosaveBtn();', indexSrc.indexOf("autosaveBtn.addEventListener('click'")));
-    expect(button.indexOf('ribbonContext.toggleAutosave()')).toBeGreaterThan(0);
-    expect(button.indexOf('if (activeFlowWorkspace)')).toBeLessThan(button.indexOf("settings.set('autosaveEnabled'"));
+    expect(button.indexOf('toggleAutosaveForActive()')).toBeGreaterThan(0);
+    const toggle = fnBody(indexSrc, 'function toggleAutosaveForActive(');
+    expect(toggle).toContain('activeFlowWorkspace ? activeFlowHandle');
+    expect(toggle.indexOf('activeFlowWorkspace ? activeFlowHandle')).toBeLessThan(toggle.indexOf('setAutosaveForPath(handle, next)'));
     expect(fnBody(indexSrc, 'function mountActiveFlowWorkspace(')).toContain('isAutosaveOnForPath(opts.handle)');
   });
 });

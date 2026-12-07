@@ -24,7 +24,7 @@ beforeAll(async () => {
   v1 = app.view();
   app.mod.runRibbon('newWindow');
   await app.until(() => app.dialog() !== null, 'the which-pane prompt');
-  app.clickDialog('Slot 2');
+  app.pickSlot(2);
   await app.until(() => app.mod.getActiveView() !== v1, 'the new view');
   v2 = app.view();
 }, 60_000);

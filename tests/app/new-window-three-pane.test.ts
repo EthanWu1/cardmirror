@@ -49,6 +49,8 @@ beforeAll(async () => {
   app = await bootApp({
     settings: { multiDocWorkspace: true },
     open: { path: PATH, doc: sampleDoc('Body text'), docId: 'doc-id-1' },
+    // The steps check the unsaved-changes prompt (see autosaveOff).
+    autosaveOff: [PATH],
   });
   v1 = app.view();
 }, 60_000);
@@ -58,7 +60,7 @@ describe('New Window in three-pane (whole app, fake disk)', () => {
     expect(chips()).toEqual(['File.cmir']);
     app.mod.runRibbon('newWindow');
     await app.until(() => app.dialog() !== null, 'the which-pane prompt');
-    app.clickDialog('Slot 2');
+    app.pickSlot(2);
     await app.until(() => app.mod.getActiveView() !== v1, 'the new view');
     v2 = app.view();
     expect(v2).not.toBe(v1);
@@ -126,7 +128,7 @@ describe('New Window in three-pane (whole app, fake disk)', () => {
     focusPane(v1);
     app.mod.runRibbon('newWindow');
     await app.until(() => app.dialog() !== null, 'the which-pane prompt');
-    app.clickDialog('Slot 3');
+    app.pickSlot(3);
     await app.until(() => app.mod.getActiveView() !== v1, 'the new view');
     v3 = app.view();
     expect(chips()).toEqual(['File.cmir:1', 'File.cmir:2']);

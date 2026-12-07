@@ -13,7 +13,11 @@ const RESCUED = '/elsewhere/Rescued.cmir';
 let app: App;
 
 beforeAll(async () => {
-  app = await bootApp({ open: { path: PATH, doc: sampleDoc('Body text'), docId: 'doc-id-1' } });
+  app = await bootApp({
+    open: { path: PATH, doc: sampleDoc('Body text'), docId: 'doc-id-1' },
+    // These steps are about the autosave-off flows (see autosaveOff).
+    autosaveOff: [PATH],
+  });
 }, 60_000);
 
 async function closeAsks(): Promise<boolean> {

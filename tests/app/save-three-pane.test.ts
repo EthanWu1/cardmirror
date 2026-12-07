@@ -16,6 +16,8 @@ beforeAll(async () => {
   app = await bootApp({
     settings: { multiDocWorkspace: true },
     open: { path: PATH, doc: sampleDoc('Body text'), docId: 'doc-id-1' },
+    // These steps are about the autosave-off flows (see autosaveOff).
+    autosaveOff: [PATH],
   });
 }, 60_000);
 

@@ -60,6 +60,20 @@ export interface App {
   dialog(): HTMLElement | null;
   /** Click the button in the open dialog whose label contains `label`. */
   clickDialog(label: string): void;
+  /** In the open which-pane prompt, pick pane `n` (1-3). The fork's
+   *  pane-route overlay labels its buttons with the bare number (upstream's
+   *  slot picker said "Slot n"). */
+  pickSlot(n: number): void;
+}
+
+/** The which-pane prompt's button for pane `n`, in either picker style. */
+function slotButton(root: ParentNode, n: number): HTMLButtonElement | undefined {
+  return (
+    root.querySelector<HTMLButtonElement>(`.pmd-pane-route-slot[data-slot="slot${n}"]`) ??
+    [...root.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      (b.textContent ?? '').includes(`Slot ${n}`),
+    )
+  );
 }
 
 export function sampleDoc(text = 'Body text'): PMNode {
@@ -89,6 +103,11 @@ export interface BootOptions {
   files?: Record<string, Uint8Array>;
   /** Values for the app's settings store. */
   settings?: Record<string, unknown>;
+  /** Paths whose autosave starts OFF. The fork turns autosave on by
+   *  default for a saved .cmir (upstream starts it off); tests about the
+   *  manual Save, the journal and the close prompt list their file here
+   *  so they still exercise the autosave-off flows. */
+  autosaveOff?: string[];
   /** Extra / overriding bridge methods. */
   api?: Record<string, (...args: never[]) => unknown>;
 }
@@ -119,6 +138,9 @@ export async function bootApp(opts: BootOptions = {}): Promise<App> {
   g['ResizeObserver'] ??= Observer;
   g['IntersectionObserver'] ??= Observer;
   if (opts.settings) localStorage.setItem('pmd-settings', JSON.stringify(opts.settings));
+  if (opts.autosaveOff?.length) {
+    localStorage.setItem('pmd-autosave-disabled-paths', JSON.stringify(opts.autosaveOff));
+  }
 
   const disk: FakeDisk = {
     files: new Map(),
@@ -229,9 +251,8 @@ export async function bootApp(opts: BootOptions = {}): Promise<App> {
   // Three-pane asks which pane the starting file goes in: take the first.
   for (let i = 0; i < 300 && !mod.getActiveView(); i++) {
     await settle();
-    const slot = [...document.querySelectorAll<HTMLElement>('.pmd-route-dialog button')].find((b) =>
-      (b.textContent ?? '').includes('Slot 1'),
-    );
+    const dlg = document.querySelector('.pmd-route-dialog');
+    const slot = dlg ? slotButton(dlg, 1) : undefined;
     if (slot) slot.click();
   }
   for (let i = 0; i < 10; i++) await settle();
@@ -283,6 +304,17 @@ export async function bootApp(opts: BootOptions = {}): Promise<App> {
       if (!btn) {
         throw new Error(
           `no "${label}" button; dialog has: ${[...d.querySelectorAll('button')].map((b) => b.textContent?.trim()).join(' | ')}`,
+        );
+      }
+      btn.click();
+    },
+    pickSlot(n) {
+      const d = dialog();
+      if (!d) throw new Error(`no dialog open (wanted pane ${n})`);
+      const btn = slotButton(d, n);
+      if (!btn) {
+        throw new Error(
+          `no pane ${n} button; dialog has: ${[...d.querySelectorAll('button')].map((b) => b.textContent?.trim()).join(' | ')}`,
         );
       }
       btn.click();
