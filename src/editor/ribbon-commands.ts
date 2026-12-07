@@ -4894,6 +4894,10 @@ export type RibbonCommandId =
   | 'toggleMorphMode'
   // Open an earlier state of a co-edited document as its own unsaved
   // copy, from the session-history file. No default key.
+  // openCaselist: build a prep doc for an opponent / pull one open-source
+  // document. No default keys; bind via Settings.
+  | 'prepOut'
+  | 'importFromCaselist'
   | 'recoverPreviousVersion'
   // Cycle the theme setting light → dark → system → light. No default
   // binding; bind via Settings → Keyboard shortcuts.
@@ -5179,6 +5183,8 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   'switchWindow',
   'openJournalsFolder',
   'toggleMorphMode',
+  'prepOut',
+  'importFromCaselist',
   'recoverPreviousVersion',
   'cycleTheme',
   'cycleTimerPreset',
@@ -5430,6 +5436,8 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   switchWindow: 'Switch Window',
   openJournalsFolder: 'Open Crash-Recovery Journals Folder',
   toggleMorphMode: 'Toggle Morph Mode',
+  prepOut: 'Prep Out (from openCaselist)',
+  importFromCaselist: 'Import from Caselist',
   recoverPreviousVersion: 'Recover Previous Version',
   cycleTheme: 'Cycle Theme (Light → Dark → System)',
   cycleTimerPreset: 'Cycle Timer Preset (College → High School → Pomodoro)',
@@ -5489,6 +5497,8 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   switchWindow: ['alt tab', 'go to window', 'jump to window', 'other window', 'window switcher', 'next window'],
   openJournalsFolder: ['crash', 'recovery', 'journal', 'restore', 'lost work', 'autosave folder'],
   toggleMorphMode: ['morph', 'sensel', 'control surface', 'jog wheel', 'overlay'],
+  prepOut: ['caselist', 'opencaselist', 'scout', 'opponent', 'disclosure', 'wiki', 'prep doc'],
+  importFromCaselist: ['opencaselist', 'open source', 'download', 'disclosure', 'wiki'],
   recoverPreviousVersion: ['history', 'version', 'restore', 'rollback', 'vandalism', 'session history'],
   collabStartSession: ['collaborate', 'coedit', 'co-edit', 'share session', 'live edit'],
   collabJoinSession: ['join session', 'rejoin session', 'resume session', 'recent sessions', 'share code', 'coedit'],
@@ -5948,6 +5958,8 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   switchWindow: 'Mod-Tab',
   openJournalsFolder: '',
   toggleMorphMode: '',
+  prepOut: '',
+  importFromCaselist: '',
   recoverPreviousVersion: '',
   cycleTheme: '',
   cycleTimerPreset: '',
@@ -6272,6 +6284,10 @@ export interface RibbonContext {
   /** Arm/disarm Morph mode (Sensel control-surface interpreter). */
   toggleMorphMode: () => void;
   /** Open an earlier state of a co-edited doc as its own unsaved copy. */
+  /** Prep Out: type an opponent, build a prep doc from their openCaselist disclosure. */
+  prepOut: () => void;
+  /** Pull one openCaselist open-source document into this doc or a new one. */
+  importFromCaselist: () => void;
   recoverPreviousVersion: () => void;
   /** Cycle the theme setting light → dark → system → light. */
   cycleTheme: () => void;
@@ -6432,6 +6448,8 @@ const DEFAULT_RIBBON_CONTEXT: RibbonContext = {
   switchWindow: () => {},
   openJournalsFolder: () => {},
   toggleMorphMode: () => {},
+  prepOut: () => {},
+  importFromCaselist: () => {},
   recoverPreviousVersion: () => {},
   cycleTheme: () => {},
   cycleTimerPreset: () => {},
@@ -7502,6 +7520,18 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
       return (_state, dispatch) => {
         if (!dispatch) return true;
         ctx.toggleMorphMode();
+        return true;
+      };
+    case 'prepOut':
+      return (_state, dispatch) => {
+        if (!dispatch) return true;
+        ctx.prepOut();
+        return true;
+      };
+    case 'importFromCaselist':
+      return (_state, dispatch) => {
+        if (!dispatch) return true;
+        ctx.importFromCaselist();
         return true;
       };
     case 'recoverPreviousVersion':

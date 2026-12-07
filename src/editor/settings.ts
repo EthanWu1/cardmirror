@@ -538,6 +538,10 @@ export interface Settings {
   prefixPresetSaveFilenames: boolean;
   /** Filename prefix for Send Doc saves when `prefixPresetSaveFilenames` is on.
    *  Default `SEND_`. Empty = no prefix for this type. */
+  /** openCaselist slug Prep Out / Import from Caselist open on (e.g.
+   *  hspolicy25). Empty = the newest current caselist. Updated when the
+   *  user picks another in the dialog. */
+  caselistDefault: string;
   sendDocPrefix: string;
   /** Filename prefix for Read Doc saves when `prefixPresetSaveFilenames` is on.
    *  Default `READ_`. */
@@ -1915,6 +1919,7 @@ const DEFAULTS: Settings = {
   speechDocFilenameTemplate: DEFAULT_SPEECH_FILENAME_TEMPLATE,
   defaultSaveFormat: 'docx',
   prefixPresetSaveFilenames: true,
+  caselistDefault: '',
   sendDocPrefix: 'SEND_',
   readDocPrefix: 'READ_',
   markedDocPrefix: 'MARKED_',
@@ -2246,7 +2251,8 @@ export type SettingsCategory =
   | 'shortcuts'
   | 'comments-ai'
   | 'pairing'
-  | 'plugins';
+  | 'plugins'
+  | 'caselist';
 
 export type SettingCondition =
   | keyof Settings
@@ -2965,6 +2971,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     kind: 'toggle',
     category: 'files',
     section: 'Send / Read / Marked docs',
+  },
+  {
+    key: 'caselistDefault',
+    label: 'Default caselist',
+    description:
+      'The openCaselist caselist Prep Out and Import from Caselist open on, by its short name (for example hspolicy25). Leave empty for the newest current caselist. Picking another caselist in the dialog updates this.',
+    kind: 'text',
+    category: 'caselist',
+    section: 'Prep Out',
+    aliases: ['opencaselist', 'season', 'prep out', 'wiki'],
   },
   {
     key: 'sendDocPrefix',
@@ -4681,7 +4697,7 @@ function isSettingActionable(m: SettingMeta, env: ToggleEnv): boolean {
  *  prefix + category so new AI/pairing rows inherit the rule. */
 export function hiddenInLite(meta: SettingMeta): boolean {
   if (!isLiteBuild()) return false;
-  if (meta.category === 'pairing' || meta.category === 'plugins') return true;
+  if (meta.category === 'pairing' || meta.category === 'plugins' || meta.category === 'caselist') return true;
   const k = meta.key as string;
   if (/^(ai|clod|anthropic|openrouter)/i.test(k)) return true;
   // Lite is local-only: no model download, no AI cleanup of dictation.
@@ -5112,6 +5128,7 @@ function sanitize(s: Settings): Settings {
     // Default-on: only an explicit `false` disables the preset
     // filename prefixes (survives upgrades from before this existed).
     prefixPresetSaveFilenames: s.prefixPresetSaveFilenames === false ? false : true,
+    caselistDefault: typeof s.caselistDefault === 'string' && /^[A-Za-z0-9_-]{0,32}$/.test(s.caselistDefault.trim()) ? s.caselistDefault.trim() : '',
     sendDocPrefix: typeof s.sendDocPrefix === 'string' ? s.sendDocPrefix : 'SEND_',
     readDocPrefix: typeof s.readDocPrefix === 'string' ? s.readDocPrefix : 'READ_',
     markedDocPrefix: typeof s.markedDocPrefix === 'string' ? s.markedDocPrefix : 'MARKED_',

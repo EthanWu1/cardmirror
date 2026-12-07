@@ -208,7 +208,16 @@ function maybeCloseLinkContextMenu(e: MouseEvent | KeyboardEvent): void {
   if (!openMenuEl.contains(e.target as Node)) closeLinkContextMenu();
 }
 
+/** A hook that may take over opening a link (true = handled), e.g. an
+ *  openCaselist download link, which needs the app's sign-in. */
+let linkOpenInterceptor: ((href: string) => boolean) | null = null;
+
+export function setLinkOpenInterceptor(fn: ((href: string) => boolean) | null): void {
+  linkOpenInterceptor = fn;
+}
+
 export function openLinkExternally(href: string): void {
+  if (linkOpenInterceptor?.(href)) return;
   const electron = getElectronHost();
   if (electron) {
     void electron.openExternal(href).catch((err) => {

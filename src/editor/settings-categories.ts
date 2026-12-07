@@ -36,6 +36,9 @@ export const CATEGORY_TABS: {
   // Plugins are installed/loaded by the Electron main process, so the whole
   // tab is desktop-only (hidden on web rather than shown empty).
   { id: 'plugins', label: 'Plugins', electronOnly: true },
+  // openCaselist sign-in and Prep Out defaults. Works on web too (the API
+  // allows browser requests); gone in Lite, which never goes online.
+  { id: 'caselist', label: 'Caselist' },
   // Accessibility intentionally lives at the far right — its
   // override-anything panel is a "last-resort" customization
   // surface, separated from the everyday tabs.
@@ -49,7 +52,7 @@ export function visibleCategoryTabs(): { id: SettingsCategory; label: string }[]
   const hostKind = getHost().kind;
   return CATEGORY_TABS.filter((t) => {
     // Lite: no collaboration, no plugins — the tabs vanish wholesale.
-    if (isLiteBuild() && (t.id === 'pairing' || t.id === 'plugins')) return false;
+    if (isLiteBuild() && (t.id === 'pairing' || t.id === 'plugins' || t.id === 'caselist')) return false;
     if (!t.electronOnly || hostKind === 'electron') return true;
     // Web-collab: the Collaboration tab surfaces on a browser host once
     // the collab gate is open — it shows only the non-electronOnly rows

@@ -86,4 +86,5 @@ export function __setCaselistClientForTests(opts: CaselistClientOptions | null):
   clientOverride = opts;
   client = null;
   state = null;
+  notify();
 }

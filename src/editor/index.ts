@@ -314,7 +314,9 @@ import { setRePickOpener, setOpenSourceOpener } from './transclusion-actions.js'
 import { isLiteBuild } from './lite.js';
 import { isTransclusionNode, fragmentHasZone } from './transclusion.js';
 import { showConfirm } from './confirm-dialog.js';
-import { linkContextMenuPlugin } from './link-context-menu-plugin.js';
+import { linkContextMenuPlugin, setLinkOpenInterceptor } from './link-context-menu-plugin.js';
+import { downloadPathFromHref } from './caselist/caselist-api.js';
+import type { CaselistAppDeps } from './caselist/caselist-ui.js';
 import { autolinkPlugin, autolinkEnterPlugin, linkModClickPlugin } from './autolink.js';
 import { isRightClickContextMenu } from './context-menu-gate.js';
 import { textContextMenuPlugin } from './text-context-menu-plugin.js';
@@ -1053,6 +1055,86 @@ async function runNewSpeechDocumentSingleDoc(): Promise<void> {
     );
   }
 }
+
+// ─── openCaselist (Prep Out / Import from Caselist) ────────────────
+
+/** Open bytes fetched from openCaselist (a built prep doc or a downloaded
+ *  open-source file) as a new, unsaved document wherever New would put
+ *  one: a pane in the three-pane workspace, a new window on desktop, or
+ *  this window on the web (after the usual save prompt). `dirty` marks a
+ *  generated doc as unsaved work so closing it asks first. */
+async function openCaselistDocument(
+  filename: string,
+  bytes: Uint8Array,
+  opts: { dirty?: boolean } = {},
+): Promise<void> {
+  const format: 'cmir' | 'docx' = /\.cmir$/i.test(filename) ? 'cmir' : 'docx';
+  if (multiDocActive && multiDocOnFileOpen) {
+    await routeOpenedFile({ name: filename, bytes, handle: undefined });
+    if (opts.dirty) multiDocGetFocusedHost?.()?.setDirty(true);
+    return;
+  }
+  const host = getHost();
+  if (host.canSpawnWindow && !isPristineStarter) {
+    try {
+      await host.spawnWindow({ filename, bytes, handle: null, format, uid: null, markDirty: opts.dirty === true });
+    } catch (err) {
+      console.error('Spawn window failed:', err);
+      void alertDialog(`Failed to open in new window: ${err instanceof Error ? err.message : err}`);
+    }
+    return;
+  }
+  if (!host.canSpawnWindow && !isPristineStarter) {
+    const choice = await confirmNewDocOverwrite();
+    if (choice === 'cancel') return;
+    if (choice === 'save' && !(await runSaveAsFlow())) return;
+  }
+  await routeOpenedFile({ name: filename, bytes, handle: undefined });
+  if (opts.dirty) markCurrentDocDirty();
+}
+
+/** Insert a downloaded document's content into the focused doc, after the
+ *  block holding the cursor. False when no document is open. */
+async function insertCaselistDocument(filename: string, bytes: Uint8Array): Promise<boolean> {
+  if (!getActiveView()) return false;
+  let content: PMNode;
+  try {
+    content = bytesLookLikeDocx(bytes) ? (await openDocxOffThread(bytes)).doc : parseNative(bytes).doc;
+  } catch (err) {
+    console.error('Caselist insert: could not read the file:', err);
+    void alertDialog(`Couldn't read ${filename}. Try opening it as a new document instead.`);
+    return true;
+  }
+  // Re-read after the parse: focus may have moved meanwhile.
+  const target = getActiveView();
+  if (!target) return false;
+  if (!target.editable) {
+    showToast('This document is read-only right now. Turn off Read mode to insert.');
+    return true;
+  }
+  const { state } = target;
+  const $from = state.selection.$from;
+  const at = $from.depth >= 1 ? $from.after(1) : state.doc.content.size;
+  target.dispatch(state.tr.insert(at, content.content).scrollIntoView());
+  target.focus();
+  showToast(`Inserted ${filename}.`);
+  return true;
+}
+
+const caselistDeps: CaselistAppDeps = {
+  openDocument: openCaselistDocument,
+  insertDocument: insertCaselistDocument,
+  hasActiveDocument: () => getActiveView() != null,
+};
+
+// Ctrl/Cmd+click (or Open Link) on a prep doc's open-source link downloads
+// the file with the openCaselist session and opens it here, instead of
+// sending the browser to an API URL that needs a sign-in.
+setLinkOpenInterceptor((href) => {
+  if (isLiteBuild() || !downloadPathFromHref(href)) return false;
+  void import('./caselist/caselist-ui.js').then((m) => m.openCaselistLink(href, caselistDeps));
+  return true;
+});
 
 /** Speech-doc starter: a Pocket heading carrying the user-supplied
  *  title plus a trailing empty paragraph for the cursor to land in.
@@ -2740,6 +2822,12 @@ const ribbonContext: RibbonContext = {
   },
   toggleMorphMode: () => {
     toggleMorphMode();
+  },
+  prepOut: () => {
+    void import('./caselist/caselist-ui.js').then((m) => m.openCaselistDialog('prep', caselistDeps));
+  },
+  importFromCaselist: () => {
+    void import('./caselist/caselist-ui.js').then((m) => m.openCaselistDialog('import', caselistDeps));
   },
   recoverPreviousVersion: () => {
     // Mode-aware opener: three-pane mounts the recovered copy into a
