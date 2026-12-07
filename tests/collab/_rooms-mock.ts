@@ -100,6 +100,10 @@ export interface RoomsMock {
   /** Off = an older relay that ignores first-opener claims (every POST
    *  /docs creates a new room). Default on. */
   setClaimsHonored(on: boolean): void;
+  /** Claim lifetime (default 120s, as on the relay). */
+  setClaimTtl(ms: number): void;
+  /** Claims released by their winners (DELETE /doc-claims). */
+  claimReleases(): number;
 }
 
 let maxStreamsPerRoom = 10;
@@ -123,6 +127,8 @@ export function startRoomsMock(): Promise<RoomsMock> {
   const persistentDocs = new Set<string>();
   const claims = new Map<string, { docId: string; wrappedKey: string; at: number }>();
   let claimsHonored = true;
+  let claimTtlMs = 120_000;
+  let claimReleases = 0;
   let portalMode = false;
   let stuckPaging = false;
   let updateFetches = 0;
@@ -202,6 +208,13 @@ export function startRoomsMock(): Promise<RoomsMock> {
     if (!isViewer && req.headers.authorization !== `Bearer ${token}`) {
       return json(res, 401, { error: 'unauthorized' });
     }
+    // A winner releasing its first-opener claim (pointer now in the file).
+    const claimMatch = /^\/relay\/doc-claims\/([0-9a-f]{64})$/.exec(path);
+    if (claimMatch && req.method === 'DELETE') {
+      claims.delete(claimMatch[1]!);
+      claimReleases++;
+      return json(res, 204);
+    }
     // Persistent document rooms: same room transport, different lifetime.
     const docsMatch = /^\/relay\/docs(?:\/([^/]+))?$/.exec(path);
     if (docsMatch) {
@@ -226,15 +239,22 @@ export function startRoomsMock(): Promise<RoomsMock> {
         if (claim && claimsHonored) {
           const prev = claims.get(claim);
           const room = prev ? rooms.get(prev.docId) : undefined;
-          const seeded = !!room && (room.updates.length > 0 || room.snapshot !== null);
+          // Short-lived, as on the relay: a claim lapses after its TTL
+          // whatever state its room is in.
           if (
             prev &&
             room &&
             !room.tombstoned &&
             persistentDocs.has(prev.docId) &&
-            (seeded || Date.now() - prev.at < 120_000)
+            Date.now() - prev.at <= claimTtlMs
           ) {
-            return json(res, 200, { docId: prev.docId, roomId: prev.docId, claimed: true, wrappedKey: prev.wrappedKey });
+            return json(res, 200, {
+              docId: prev.docId,
+              roomId: prev.docId,
+              claimed: true,
+              wrappedKey: prev.wrappedKey,
+              claimAgeMs: Date.now() - prev.at,
+            });
           }
         }
         const id = randomUUID().replace(/-/g, '');
@@ -514,6 +534,10 @@ export function startRoomsMock(): Promise<RoomsMock> {
           const until = Date.now() + ttlMs;
           ghosts.set(roomId, [...(ghosts.get(roomId) ?? []), ...Array.from({ length: n }, () => until)]);
         },
+        setClaimTtl: (ms) => {
+          claimTtlMs = ms;
+        },
+        claimReleases: () => claimReleases,
         setClaimsHonored: (on) => {
           claimsHonored = on;
         },

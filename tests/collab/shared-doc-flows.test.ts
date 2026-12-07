@@ -412,6 +412,56 @@ describe('shared .cmir co-editing flows', () => {
       expect(mine!.roomId).not.toBe('session' in first ? first.sharedDoc.roomId : '');
     }, 30_000);
 
+    it('an expired claim is never followed: the later opener hosts its own room', async () => {
+      // A claim only bridges two opens at the same moment; someone holding an
+      // old copy of the file must not be able to route a later opener.
+      mock.setClaimTtl(50);
+      try {
+        const content = docOf(para('claimed long ago'));
+        const first = await otherMachineOpens(content);
+        if ('session' in first) cleanups.push(() => first.session.stop());
+        await sleep(120);
+        collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+        const me = openDoc('shared-claim-expired', content);
+        expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+        expect(me.persisted.length, 'hosted and wrote its own pointer').toBe(1);
+        expect(me.persisted[0]!.roomId).not.toBe('session' in first ? first.sharedDoc.roomId : '');
+      } finally {
+        mock.setClaimTtl(120_000);
+      }
+    }, 30_000);
+
+    it('a claimed room seeded with anything but this file is never joined (a squatter with a copy)', async () => {
+      // The squatter derives the right claim from a copy of the file but
+      // seeds the room with other content: the opener checks the room's
+      // document against its own before following, and hosts instead.
+      const content = docOf(para('the real file'));
+      const claim = await deriveDocClaim(FILE_DOC_ID + '-squat', JSON.stringify(content.toJSON()));
+      const squat = await CollabSession.claimOrHostPersistent({
+        pmDoc: docOf(para('something else entirely')),
+        client,
+        claim,
+        ...FAST,
+      });
+      if ('session' in squat) cleanups.push(() => squat.session.stop());
+      const squatRoom = 'session' in squat ? squat.sharedDoc.roomId : '';
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-squat');
+      const me = openDoc('shared-claim-squat', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(me.persisted.length).toBe(1);
+      expect(me.persisted[0]!.roomId).not.toBe(squatRoom);
+      expect(docText(me.view.state.doc)).toContain('the real file');
+      expect(docText(me.view.state.doc)).not.toContain('something else');
+    }, 30_000);
+
+    it('the winner retires its claim as soon as its pointer is in the file', async () => {
+      const before = mock.claimReleases();
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-release');
+      const me = openDoc('shared-claim-release', docOf(para('first and only opener')));
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(await until(() => mock.claimReleases() > before)).toBe(true);
+    }, 30_000);
+
     it('a relay that predates claims still hosts (each opener its own room, as before)', async () => {
       mock.setClaimsHonored(false);
       const content = docOf(para('old relay'));

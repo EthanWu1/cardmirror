@@ -400,6 +400,7 @@ def _sweeper_loop() -> None:
             removed = _sweep(db)
             if removed:
                 logger.info("[relay] swept %d expired message(s)", removed)
+            _sweep_expired_claims(db)
         except Exception as e:  # never let the sweeper kill the thread
             logger.warning("[relay] sweep error: %s", e)
         finally:
@@ -760,24 +761,50 @@ def _document_info(db: Session, doc: RelayDocument) -> dict:
     }
 
 
-# A claim whose room never received its seed (the winner crashed between
-# creating the room and uploading the document) stops blocking after this.
-CLAIM_UNSEEDED_GRACE_SECONDS = 120
+# A claim only ever bridges the moment two machines open the same file at
+# once. It lapses after this long whatever state its room is in, and the
+# winner deletes it as soon as its pointer is in the file — so a copy of the
+# file in someone else's hands cannot be used later to pull an opener into a
+# room they created.
+CLAIM_TTL_SECONDS = 120
 _CLAIM_RE = re.compile(r"^[0-9a-f]{64}$")
+# Claim-bearing creates per client address per minute (a claim is one per
+# file open; anything faster is a script squatting claims).
+CLAIM_RATE_PER_MINUTE = int(os.getenv("CLAIM_RATE_PER_MINUTE", "20"))
+_claim_rate: dict = {}
+_claim_rate_lock = threading.Lock()
+
+
+def _claim_rate_ok(addr: str) -> bool:
+    now = time.monotonic()
+    with _claim_rate_lock:
+        stamps = [t for t in _claim_rate.get(addr, []) if now - t < 60.0]
+        if len(stamps) >= CLAIM_RATE_PER_MINUTE:
+            _claim_rate[addr] = stamps
+            return False
+        stamps.append(now)
+        _claim_rate[addr] = stamps
+        if len(_claim_rate) > 10_000:  # bound memory: drop idle addresses
+            for k in [k for k, v in _claim_rate.items() if not v or now - v[-1] >= 60.0]:
+                _claim_rate.pop(k, None)
+        return True
+
+
+def _claim_age_seconds(row: RelayDocumentClaim) -> float:
+    return (datetime.utcnow() - row.created_at).total_seconds()
 
 
 def _live_claim(db: Session, claim: str) -> Optional[RelayDocumentClaim]:
-    """The claim row if it still points at a usable document room."""
+    """The claim row if it is still inside its TTL and points at a usable
+    document room."""
     row = db.get(RelayDocumentClaim, claim)
     if row is None:
+        return None
+    if _claim_age_seconds(row) > CLAIM_TTL_SECONDS:
         return None
     doc = db.get(RelayDocument, row.doc_id)
     room = db.get(RelayRoom, doc.room_id) if doc is not None else None
     if doc is None or doc.archived or room is None or room.tombstoned:
-        return None
-    if _room_last_seq(db, room.id) == 0 and (
-        datetime.utcnow() - row.created_at
-    ).total_seconds() > CLAIM_UNSEEDED_GRACE_SECONDS:
         return None
     return row
 
@@ -785,14 +812,20 @@ def _live_claim(db: Session, claim: str) -> Optional[RelayDocumentClaim]:
 def _claimed_response(db: Session, row: RelayDocumentClaim) -> JSONResponse:
     doc = db.get(RelayDocument, row.doc_id)
     return JSONResponse(
-        {"docId": doc.id, "roomId": doc.room_id, "claimed": True, "wrappedKey": row.wrapped_key},
+        {
+            "docId": doc.id,
+            "roomId": doc.room_id,
+            "claimed": True,
+            "wrappedKey": row.wrapped_key,
+            "claimAgeMs": int(_claim_age_seconds(row) * 1000),
+        },
         status_code=200,
     )
 
 
 @app.post("/relay/docs", status_code=201, dependencies=[Depends(require_relay_token)])
 def create_document_room(
-    raw: bytes = Depends(_raw_body), db: Session = Depends(get_db)
+    request: Request, raw: bytes = Depends(_raw_body), db: Session = Depends(get_db)
 ) -> JSONResponse:
     """Create a PERSISTENT document room.
 
@@ -801,8 +834,10 @@ def create_document_room(
     shared `.cmir` reopened days later still finds its history.
 
     Optional JSON body `{claim, wrappedKey}` (see RelayDocumentClaim): when a
-    live claim with that id already exists, nothing is created — the answer is
-    200 with the existing room and its wrapped key (`claimed: true`).
+    live claim (younger than CLAIM_TTL_SECONDS) with that id exists, nothing
+    is created — the answer is 200 with the existing room, its wrapped key and
+    the claim's age (`claimed: true`). Claim-bearing creates are rate-limited
+    per client address.
     """
     claim: Optional[str] = None
     wrapped: Optional[str] = None
@@ -816,6 +851,9 @@ def create_document_room(
             if isinstance(c, str) and _CLAIM_RE.match(c) and isinstance(w, str) and 0 < len(w) <= 1024:
                 claim, wrapped = c, w
     if claim is not None:
+        addr = request.client.host if request.client else "?"
+        if not _claim_rate_ok(addr):
+            raise HTTPException(429, "too many document claims")
         row = _live_claim(db, claim)
         if row is not None:
             return _claimed_response(db, row)
@@ -839,6 +877,35 @@ def create_document_room(
         return _claimed_response(db, row)
     logger.info("[relay] document room created %s…", doc_id[:8])
     return JSONResponse({"docId": doc_id, "roomId": doc_id}, status_code=201)
+
+
+@app.delete(
+    "/relay/doc-claims/{claim}",
+    status_code=204,
+    dependencies=[Depends(require_relay_token)],
+)
+def release_document_claim(claim: str, db: Session = Depends(get_db)) -> Response:
+    """The winner's pointer is in the file now: the claim has done its job.
+    Only a holder of the file can name the claim id. Idempotent."""
+    if not _CLAIM_RE.match(claim):
+        raise HTTPException(400, "malformed claim")
+    row = db.get(RelayDocumentClaim, claim)
+    if row is not None:
+        db.delete(row)
+        db.commit()
+    return Response(status_code=204)
+
+
+def _sweep_expired_claims(db: Session) -> int:
+    """Drop claims past their TTL (called from the room sweeper)."""
+    cutoff = datetime.utcnow() - timedelta(seconds=CLAIM_TTL_SECONDS)
+    n = (
+        db.query(RelayDocumentClaim)
+        .filter(RelayDocumentClaim.created_at < cutoff)
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+    return int(n or 0)
 
 
 @app.get("/relay/docs", dependencies=[Depends(require_relay_token)])

@@ -46,6 +46,9 @@ import { schema } from '../../schema/index.js';
 /** Browsers cap the bytes a page may have in flight on keepalive requests
  *  (Chromium: 64 KB); the unload path only sends blobs under this. */
 const UNLOAD_KEEPALIVE_MAX_BYTES = 60_000;
+/** The longest-lived first-opener claim a client will follow into another
+ *  machine's room (the relay's own TTL is the same 2 minutes). */
+export const CLAIM_JOIN_WINDOW_MS = 120_000;
 import {
   bytesToBase64,
   decryptBlob,
@@ -555,7 +558,16 @@ export class CollabSession {
       const claim = opts.claim
         ? { claim: opts.claim.claimId, wrappedKey: await wrapClaimedKey(opts.claim, keyBytes, floor) }
         : undefined;
-      const doc = await opts.client.createPersistentDoc(claim);
+      let doc = await opts.client.createPersistentDoc(claim);
+      if (
+        doc.claimedWrappedKey !== undefined &&
+        (doc.claimAgeMs === undefined || doc.claimAgeMs < 0 || doc.claimAgeMs > CLAIM_JOIN_WINDOW_MS)
+      ) {
+        // A claim only bridges two opens of the same file at the same
+        // moment; an old one is never followed (whoever holds it may simply
+        // hold a copy of the file). Host normally instead.
+        doc = await opts.client.createPersistentDoc();
+      }
       docId = doc.docId;
       if (doc.claimedWrappedKey !== undefined && opts.claim) {
         const theirs = await unwrapClaimedKey(opts.claim, doc.claimedWrappedKey);

@@ -424,7 +424,7 @@ export class RoomsClient {
    *  later still finds its history. */
   async createPersistentDoc(
     claim?: { claim: string; wrappedKey: string },
-  ): Promise<PersistentDocRoom & { claimedWrappedKey?: string }> {
+  ): Promise<PersistentDocRoom & { claimedWrappedKey?: string; claimAgeMs?: number }> {
     // `claim` (first-opener claims): a relay that already holds a live claim
     // with this id answers 200 with THAT room and its wrapped key instead of
     // creating one. Older relays ignore the body and always create.
@@ -433,18 +433,32 @@ export class RoomsClient {
       headers: this.headers(claim ? { 'Content-Type': 'application/json' } : undefined),
       ...(claim ? { body: JSON.stringify(claim) } : {}),
     });
-    const body = await this.readJson<{ docId?: string; roomId?: string; claimed?: boolean; wrappedKey?: string }>(
-      res,
-      '/docs',
-    );
+    const body = await this.readJson<{
+      docId?: string;
+      roomId?: string;
+      claimed?: boolean;
+      wrappedKey?: string;
+      claimAgeMs?: number;
+    }>(res, '/docs');
     if (!body.docId || !body.roomId) {
       throw new RoomsError(0, 'malformed createPersistentDoc response');
     }
     return {
       docId: body.docId,
       roomId: body.roomId,
-      ...(body.claimed === true && typeof body.wrappedKey === 'string' ? { claimedWrappedKey: body.wrappedKey } : {}),
+      ...(body.claimed === true && typeof body.wrappedKey === 'string'
+        ? {
+            claimedWrappedKey: body.wrappedKey,
+            ...(typeof body.claimAgeMs === 'number' ? { claimAgeMs: body.claimAgeMs } : {}),
+          }
+        : {}),
     };
+  }
+
+  /** The claim winner's pointer is in the file: retire the claim so it can
+   *  never route a later opener anywhere. Best-effort (it lapses anyway). */
+  async releaseDocClaim(claimId: string): Promise<void> {
+    await this.request(`/doc-claims/${claimId}`, { method: 'DELETE', headers: this.headers() });
   }
 
   /** Whether a persistent document's room still exists — the cheap probe a
