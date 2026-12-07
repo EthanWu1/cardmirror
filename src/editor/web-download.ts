@@ -1,9 +1,9 @@
 /**
  * Web-edition header buttons: "Download the desktop app" + "GitHub".
  *
- * Both live in the ribbon's right-hand button grid (index.html) but start
- * hidden — `wireWebEditionHeaderButtons` reveals them (and widens the grid
- * to three columns) only when there's no Electron host, so the desktop app
+ * Both are rows of the ribbon's More (…) menu, inside the right-hand
+ * cluster (index.html), and start hidden — `wireWebEditionHeaderButtons`
+ * reveals them only when there's no Electron host, so the desktop app
  * never advertises its own installer.
  *
  * The download button auto-detects the platform + chip where the browser
