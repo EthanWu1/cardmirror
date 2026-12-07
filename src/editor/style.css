@@ -1830,12 +1830,6 @@ body:not(.pmd-inplace-save) #autosave-btn { display: none; }
   border-left: 1px solid var(--pmd-c-ribbon-border);
 }
 .ribbon-doc-ops-panel.hidden { display: none; }
-/* 2×2 variant (comments group: toggle / add on top, flashcard / AI
-   below) — a second column, same two fixed rows so the panel keeps the
-   ribbon's height. */
-.ribbon-doc-ops-panel-2col {
-  grid-template-columns: auto auto;
-}
 /* 3-column variant (comments group with the note button): keeps the
    original 2×2 (toggle / add-comment on top, flashcard / AI below) in
    columns 1–2 and adds the note button as a third column, top row —
@@ -4362,9 +4356,6 @@ html.pmd-home-active #speech-doc-banner {
   height: 100%;
   box-sizing: border-box;
 }
-.pmd-home-header {
-  margin-bottom: 2rem;
-}
 .pmd-home-back {
   appearance: none;
   font: inherit;
@@ -4386,12 +4377,6 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-chrome-text);
 }
 .pmd-home-back[hidden] { display: none; }
-.pmd-home-title {
-  margin: 0;
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
 /* The version beside the name: small, grey, on the name's baseline. */
 .pmd-home-version {
   margin-left: 0.6rem;
@@ -4399,11 +4384,6 @@ html.pmd-home-active #speech-doc-banner {
   font-weight: 400;
   letter-spacing: 0;
   color: var(--pmd-c-text-muted);
-}
-.pmd-home-tagline {
-  margin: 0.35rem 0 0;
-  color: var(--pmd-c-text-muted);
-  font-size: 0.95rem;
 }
 /* Home screen's copy of the update chip (styled with #update-chip), at
    the foot of the sidebar's actions (the sidebar's gap spaces it). */
@@ -4451,49 +4431,6 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-chrome-text-secondary);
   line-height: 1.35;
 }
-/* Quick Cards section — its single Manage button matches one primary
-   action card's dimensions. `auto-fill` (vs the actions row's
-   `auto-fit`) keeps the empty tracks so the lone button stays one
-   column wide instead of stretching across the row. */
-.pmd-home-qc-section,
-.pmd-home-learn-section {
-  margin-top: 1.5rem;
-}
-/* Match the Recent heading's gap to its first row (its header's
-   margin-bottom). */
-.pmd-home-qc-section .pmd-home-section-title,
-.pmd-home-learn-section .pmd-home-section-title {
-  margin-bottom: 0.85rem;
-}
-.pmd-home-qc-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0.75rem;
-  align-items: start;
-}
-/* Each labeled group = a heading stacked above its action card. */
-.pmd-home-labeled {
-  display: flex;
-  flex-direction: column;
-}
-/* The standalone Manage / Review cards have no tall sibling to stretch
-   against (the primary actions row stretches all three to the
-   3-line "New speech" card). Reserve 3 sub-lines here so these cards
-   are at least as tall as the New document button. */
-.pmd-home-qc-actions .pmd-home-action-sub {
-  min-height: 4.05em;
-}
-/* Learn — a two-column-spanning group to the right of Quick Cards. Its
-   two cards (Review all / Manage flashcards) sit side by side, each the
-   same size as a single utility card, under one "Learn" heading. */
-.pmd-home-labeled-learn {
-  grid-column: span 2;
-}
-.pmd-home-learn-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
 /* Disabled action card (e.g. "Review all" before any flashcards
    exist) — looks like an action card but muted and non-interactive.
    Its live siblings (e.g. Manage) stay fully interactive. */
@@ -4503,49 +4440,6 @@ html.pmd-home-active #speech-doc-banner {
   opacity: 0.6;
   background: var(--pmd-c-surface-soft);
   border-color: var(--pmd-c-border-soft);
-}
-/* Per-file / per-deck review rows under the Learn cards (full width of
-   the Learn group, below its two cards). */
-.pmd-home-learn-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 0.75rem;
-}
-.pmd-home-learn-row {
-  appearance: none;
-  font: inherit;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 0.4rem 0.55rem;
-  cursor: pointer;
-  color: var(--pmd-c-text);
-}
-.pmd-home-learn-row:hover {
-  background: var(--pmd-c-hover);
-  border-color: var(--pmd-c-border-soft);
-}
-.pmd-home-learn-badge {
-  flex: 0 0 auto;
-  min-width: 1.6rem;
-  text-align: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-  border-radius: 10px;
-  padding: 0.05rem 0.4rem;
-}
-.pmd-home-learn-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.88rem;
 }
 .pmd-home-recents-header {
   display: flex;
@@ -5183,14 +5077,6 @@ body.pmd-nav-resize-active {
   gap: 0.5rem;
 }
 
-.pmd-nav-title {
-  font-weight: 600;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--pmd-c-chrome-text-secondary);
-}
-
 .pmd-nav-level-group {
   display: flex;
   gap: 3px;
@@ -5225,8 +5111,7 @@ body.pmd-nav-resize-active {
 .pmd-clod-btn-primary,
 .pmd-recovery-sidebar-row-btn-open,
 .pmd-save-as-btn-primary,
-.pmd-qc-add-btn-primary,
-.pmd-qc-manage-primary {
+.pmd-qc-add-btn-primary {
   background: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
   border-color: var(--pmd-c-accent);
@@ -9296,9 +9181,6 @@ body.pmd-comments-resize-active {
   padding-left: 0.65rem;
   border-left: 2px solid var(--pmd-c-border-soft);
 }
-.pmd-comment-pending {
-  color: var(--pmd-c-text-muted);
-}
 
 .pmd-comment-header {
   display: flex;
@@ -10400,11 +10282,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   border-bottom: 1px solid var(--pmd-c-divider-faint);
 }
 
-.pmd-save-as-field-label {
-  font-size: 0.85rem;
-  color: var(--pmd-c-text-secondary);
-}
-
 .pmd-save-as-input {
   padding: 0.4rem 0.55rem;
   font-size: 0.95rem;
@@ -10798,8 +10675,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font-size: 0.75rem;
   color: var(--pmd-c-text-muted);
 }
-
-.pmd-qc-manage-row-src { flex: 0 0 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pmd-qc-manage-detail {
   flex: 1 1 auto;
   min-width: 0;
@@ -10812,13 +10687,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
      window is short. */
   overflow: hidden;
 }
-/* Content field absorbs the leftover vertical space and lets its
-   editor shrink (down to the editor's min-height) before the footer is
-   ever pushed off-screen. */
-.pmd-qc-manage-field-content {
-  flex: 1 1 0;
-  min-height: 0;
-}
 
 .pmd-qc-manage-field-label {
   font-size: 0.78rem;
@@ -10826,15 +10694,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--pmd-c-text-muted);
-}
-.pmd-qc-manage-input {
-  padding: 0.4rem 0.55rem;
-  font: inherit;
-  font-size: 0.95rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
 }
 /* The card's content: the Inbox's document pane (`.pmd-recover-preview-*`
    supplies the frame, the scrolling and the page padding), editable,
@@ -10849,13 +10708,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 .pmd-qc-manage-editor .ProseMirror {
   outline: none;
 }
-.pmd-qc-manage-detail-footer {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding-top: 0.5rem;
-}
 .pmd-qc-manage-btn {
   padding: 0.35rem 0.8rem;
   font: inherit;
@@ -10867,16 +10719,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   cursor: pointer;
 }
 .pmd-qc-manage-btn:hover { background: var(--pmd-c-button-hover); }
-
-.pmd-qc-manage-primary:hover { background: var(--pmd-c-accent-hover); }
-.pmd-qc-manage-danger { color: var(--pmd-c-danger); }
-/* Armed state of the two-click delete (confirmButton): solid danger fill,
-   mirroring the learn manager's armed Delete. */
-.pmd-qc-manage-danger.is-armed {
-  color: var(--pmd-c-text-on-accent);
-  background: var(--pmd-c-danger);
-  border-color: var(--pmd-c-danger);
-}
 .pmd-qc-manage-empty {
   color: var(--pmd-c-text-muted);
   font-size: 0.85rem;
@@ -14722,17 +14564,9 @@ body.pmd-mobile .pmd-nav-list {
   overscroll-behavior: contain;
 }
 
-/* Home screen on mobile: documents only — no Quick Cards, no
-   flashcards (both are desktop workflows). */
-body.pmd-mobile .pmd-home-qc-section,
-body.pmd-mobile .pmd-home-learn-section {
-  display: none;
-}
-
 /* No dropzone pill on mobile (no editor-surface drags at all). The
    mount is skipped in code; this covers anything that re-shows it. */
-body.pmd-mobile .pmd-dropzone-root,
-body.pmd-mobile .pmd-dropzone-runway-spacer {
+body.pmd-mobile .pmd-dropzone-root {
   display: none;
 }
 
@@ -14893,10 +14727,6 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
 }
 
 /* ── Card-cutter launch sheet (experimental, console-gated) ── */
-.pmd-cardcutter-dialog {
-  min-width: 22rem;
-  max-width: 30rem;
-}
 .pmd-cardcutter-section {
   margin: 0.75rem 0;
 }
@@ -14923,19 +14753,6 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   background: var(--pmd-c-accent);
   color: var(--pmd-c-bg);
   border-color: var(--pmd-c-accent);
-}
-.pmd-cardcutter-radio,
-.pmd-cardcutter-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.3rem 0;
-  color: var(--pmd-c-text);
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-.pmd-cardcutter-check {
-  margin-top: 0.5rem;
 }
 /* Non-modal cut panel — the doc stays interactive underneath so the
    user can select chunks and annotate them (U/D) while it's open.
@@ -15121,13 +14938,6 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
 }
 .pmd-cardcutter-flag-remove:hover {
   color: var(--pmd-c-text);
-}
-.pmd-cardcutter-proposal span {
-  display: block;
-}
-.pmd-cardcutter-proposal-detail {
-  font-size: 0.8rem;
-  color: var(--pmd-c-text-secondary);
 }
 
 /* Apply-then-refine trim checklist — a floating, non-blocking panel
@@ -16004,13 +15814,6 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-pairing-row-hidden .pmd-pairing-name,
 .pmd-pairing-row-hidden .pmd-pairing-code {
   opacity: 0.55;
-}
-
-.pmd-pairing-recent-heading {
-  color: var(--pmd-c-text-muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .pmd-pairing-recent .pmd-pairing-blocked-name {
   flex: 1 1 auto;
@@ -17311,32 +17114,6 @@ body.pmd-tabbed .pmd-multi-nav {
   outline-offset: -2px;
 }
 
-#ribbon .ribbon-window-btn {
-  display: none;
-}
-
-body.pmd-host-electron #ribbon .ribbon-window-btn {
-  display: inline-flex;
-}
-
-body.pmd-mac #ribbon .ribbon-window-btn {
-  display: none;
-}
-
-body.pmd-mac #ribbon {
-  padding-left: 78px;
-}
-
-#ribbon .ribbon-window-close-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--pmd-c-danger) 86%, transparent);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.ribbon-file-command-stack {
-  grid-template-columns: repeat(3, auto);
-  grid-template-rows: repeat(2, auto);
-}
-
 .ribbon-color-control:hover {
   background: var(--pmd-c-ribbon-hover);
 }
@@ -17458,66 +17235,6 @@ body.pmd-multi-doc #collab-chip {
 
 .pmd-collab-chip-label {
   font-weight: 600;
-}
-
-.pmd-status-pairing-controls {
-  display: none;
-  align-items: center;
-  gap: 0.25rem;
-  padding-left: 0.65rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-  min-width: 0;
-  overflow: visible;
-}
-
-.pmd-status-pairing-controls:has(.pmd-pill:not([hidden])) {
-  display: flex;
-}
-
-.pmd-status-pairing-controls .pmd-pill {
-  flex-direction: row;
-  align-items: center;
-}
-
-.pmd-status-pairing-controls .pmd-pill-bar {
-  height: 1.35rem;
-  padding: 0 0.38rem;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  box-shadow: none;
-  color: var(--pmd-c-ribbon-text);
-  font-size: 0.78rem;
-}
-
-.pmd-status-pairing-controls .pmd-pill-bar:hover {
-  background: var(--pmd-c-ribbon-hover);
-}
-
-.pmd-status-pairing-controls .pmd-pill-icon {
-  color: var(--pmd-c-ribbon-text);
-}
-
-.pmd-status-pairing-controls .pmd-pill-count,
-.pmd-status-pairing-controls .pmd-receive-badge {
-  background: rgba(0, 0, 0, 0.1);
-  color: var(--pmd-c-ribbon-text);
-}
-
-.pmd-status-pairing-controls .pmd-receive-badge-unread {
-  background: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.pmd-confirm-row {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: 0.8rem;
-  align-items: start;
-}
-
-.pmd-confirm-row-no-icon {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .pmd-confirm-danger:hover {
@@ -17715,11 +17432,6 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-cat-heading-fg);
 }
 
-.pmd-editor-pickup-selected {
-  outline-style: solid;
-  background: color-mix(in srgb, var(--pmd-c-drop-tint) 72%, transparent);
-}
-
 .pmd-pane-route-overlay {
   z-index: 1450;
   font-family: var(--pmd-ui-font);
@@ -17906,7 +17618,6 @@ body.pmd-multi-doc #collab-chip {
   border-bottom: 1px solid color-mix(in srgb, var(--pmd-c-dialog-border) 60%, transparent);
 }
 
-.pmd-save-as-field-label,
 .pmd-save-as-dialog .pmd-save-as-options-heading,
 .pmd-save-as-format-row-blurb,
 .pmd-save-as-preset-sub {
@@ -17985,16 +17696,6 @@ body.pmd-multi-doc #collab-chip {
   font-weight: 600;
 }
 
-body.pmd-pane-route-preview-left .pmd-multi-row {
-  transform: translateX(clamp(72px, 9vw, 132px));
-  filter: brightness(1.04);
-}
-
-body.pmd-pane-route-preview-right .pmd-multi-row {
-  transform: translateX(clamp(-132px, -9vw, -72px));
-  filter: brightness(1.04);
-}
-
 .pmd-route-dialog {
   background: var(--pmd-c-dialog-bg);
   border: 1px solid var(--pmd-c-dialog-border);
@@ -18033,154 +17734,6 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   background: var(--pmd-c-doc-paper);
 }
 
-.pmd-unsaved-close-dialog {
-  width: min(520px, calc(100vw - 32px));
-  min-width: 0;
-  padding: 1.05rem 1.2rem 0;
-  gap: 0.95rem;
-  border: 1px solid var(--pmd-c-dialog-border);
-  background: var(--pmd-c-dialog-bg);
-  color: var(--pmd-c-dialog-text);
-  box-shadow: 0 12px 34px var(--pmd-c-shadow-deep);
-}
-
-.pmd-unsaved-close-title {
-  color: color-mix(in srgb, var(--pmd-c-accent) 78%, #fff);
-  font-size: 1.18rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.pmd-unsaved-location {
-  display: grid;
-  gap: 0.42rem;
-}
-
-.pmd-unsaved-location-label {
-  color: var(--pmd-c-dialog-text);
-  font-size: 0.86rem;
-  font-weight: 600;
-}
-
-.pmd-unsaved-location-button {
-  width: 100%;
-  min-height: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.54rem 0.78rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-dialog-control);
-  color: #242424;
-  font: inherit;
-  font-size: 0.96rem;
-  cursor: pointer;
-}
-
-.pmd-unsaved-location-main {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.pmd-unsaved-location-icon {
-  position: relative;
-  flex: 0 0 auto;
-  width: 1.55rem;
-  height: 1.05rem;
-  margin-top: 0.15rem;
-  border: 2px solid #242424;
-  border-radius: 2px;
-}
-
-.pmd-unsaved-location-icon::before {
-  content: '';
-  position: absolute;
-  left: 0.12rem;
-  top: -0.42rem;
-  width: 0.72rem;
-  height: 0.36rem;
-  border: 2px solid #242424;
-  border-bottom: 0;
-  border-radius: 2px 2px 0 0;
-  background: var(--pmd-c-dialog-control);
-}
-
-.pmd-unsaved-location-button:hover {
-  background: var(--pmd-c-dialog-control-hover);
-  color: #242424;
-}
-
-.pmd-unsaved-location-button:hover .pmd-unsaved-location-icon::before {
-  background: var(--pmd-c-dialog-control-hover);
-}
-
-.pmd-unsaved-location-button:disabled {
-  cursor: wait;
-  opacity: 0.78;
-}
-
-.pmd-unsaved-location-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pmd-unsaved-location-chevron {
-  flex: 0 0 auto;
-  color: #242424;
-  font-size: 0.72rem;
-}
-
-.pmd-unsaved-close-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.55rem;
-  margin: 0 -1.2rem;
-  padding: 0.72rem 1.2rem 0.78rem;
-  border-top: 1px solid var(--pmd-c-dialog-border);
-  background: var(--pmd-c-dialog-bg-strong);
-}
-
-.pmd-unsaved-close-btn {
-  min-width: 5rem;
-  padding: 0.32rem 0.7rem;
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  border-radius: 4px;
-  background: var(--pmd-c-dialog-button);
-  color: var(--pmd-c-dialog-button-text);
-  font: inherit;
-  font-size: 0.82rem;
-  line-height: 1.2;
-  cursor: pointer;
-}
-
-.pmd-unsaved-close-btn:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 84%, #000);
-  color: var(--pmd-c-dialog-button-text);
-}
-
-.pmd-unsaved-close-btn:focus-visible {
-  outline: 2px solid #9bdfff;
-  outline-offset: 2px;
-}
-
-.pmd-unsaved-close-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 26%, transparent);
-}
-
-.pmd-unsaved-close-primary:hover {
-  background: var(--pmd-c-accent-hover);
-  color: var(--pmd-c-text-on-accent);
-}
-
 .pmd-route-btn-primary {
   background: var(--pmd-c-accent);
   border-color: var(--pmd-c-accent);
@@ -18200,236 +17753,6 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
 }
 
 .pmd-route-btn-danger:hover {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 62%, #fff);
-  color: #fff;
-}
-
-.pmd-slot-picker-dialog {
-  width: min(520px, calc(100vw - 32px));
-  min-width: 0;
-  padding: 0.95rem 1rem 0.85rem;
-}
-
-.pmd-slot-picker-dialog .pmd-route-header {
-  color: var(--pmd-c-dialog-text);
-  font-weight: 600;
-}
-
-.pmd-slot-picker-screen {
-  width: 100%;
-  min-height: 132px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  overflow: hidden;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 7px;
-  background: var(--pmd-c-dialog-control);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, #fff 68%, transparent),
-    0 10px 20px var(--pmd-c-shadow-soft);
-}
-
-.pmd-slot-picker-section {
-  min-width: 0;
-  appearance: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.24rem;
-  background: transparent;
-  border: 0;
-  border-right: 1px solid var(--pmd-c-border);
-  padding: 0.8rem 0.55rem;
-  color: #252525;
-  text-align: center;
-  cursor: pointer;
-}
-
-.pmd-slot-picker-section:last-child {
-  border-right: 0;
-}
-
-.pmd-slot-picker-number {
-  display: block;
-  border: 0;
-  background: transparent;
-  color: #252525;
-  font-size: 2.25rem;
-  font-weight: 650;
-  line-height: 1;
-}
-
-.pmd-slot-picker-title {
-  width: 100%;
-  max-width: 9rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.86rem;
-  font-weight: 400;
-}
-
-.pmd-slot-picker-section:hover {
-  background: color-mix(in srgb, var(--pmd-c-accent) 14%, var(--pmd-c-dialog-control-hover));
-  color: #111;
-}
-
-.pmd-slot-picker-section:hover .pmd-slot-picker-number {
-  color: #111;
-}
-
-.pmd-slot-picker-section:focus-visible {
-  outline: 2px solid var(--pmd-c-accent);
-  outline-offset: -4px;
-}
-
-.pmd-alert-dialog {
-  width: min(520px, calc(100vw - 32px));
-  min-width: min(340px, calc(100vw - 32px));
-  padding: 1rem 1.15rem 0.85rem;
-  gap: 0.85rem;
-}
-
-.pmd-alert-title {
-  color: var(--pmd-c-dialog-text);
-  font-size: 1.08rem;
-  font-weight: 650;
-  line-height: 1.2;
-}
-
-.pmd-alert-row {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: 0.8rem;
-  align-items: start;
-}
-
-.pmd-alert-row-no-icon {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.pmd-alert-icon {
-  width: 2.4rem;
-  height: 2.1rem;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 0.14rem;
-  background: #f2a12b;
-  color: #3d2600;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  font-size: 1.05rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.pmd-alert-icon-info,
-.pmd-alert-icon-question,
-.pmd-alert-icon-danger {
-  width: 2.1rem;
-  height: 2.1rem;
-  margin: 0 0.15rem;
-  align-items: center;
-  padding-bottom: 0;
-  clip-path: none;
-  border-radius: 50%;
-  font-size: 1.2rem;
-  color: #fff;
-}
-
-.pmd-alert-icon-info,
-.pmd-alert-icon-question {
-  background: var(--pmd-c-accent);
-}
-
-.pmd-alert-icon-info {
-  font-style: italic;
-  font-family: Georgia, 'Times New Roman', serif;
-}
-
-.pmd-alert-icon-danger {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-}
-
-.pmd-alert-message {
-  color: var(--pmd-c-dialog-text);
-  font-size: 0.88rem;
-  font-weight: 500;
-  line-height: 1.38;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.pmd-confirm-checkbox {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--pmd-c-dialog-text);
-  font-size: 0.82rem;
-  font-weight: 500;
-  user-select: none;
-}
-
-.pmd-confirm-checkbox input {
-  width: 0.95rem;
-  height: 0.95rem;
-  margin: 0;
-  accent-color: var(--pmd-c-accent);
-}
-
-.pmd-text-prompt-secondary {
-  background: var(--pmd-c-dialog-button);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-  box-shadow: none;
-}
-
-.pmd-text-prompt-secondary:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-}
-
-.pmd-text-prompt-danger,
-.pmd-text-prompt-danger.pmd-text-prompt-secondary {
-  background: color-mix(in srgb, var(--pmd-c-error) 68%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 52%, #fff);
-  color: #fff;
-}
-
-.pmd-text-prompt-danger:hover,
-.pmd-text-prompt-danger.pmd-text-prompt-secondary:hover {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 62%, #fff);
-  color: #fff;
-}
-
-.pmd-alert-dialog .pmd-text-prompt-ok {
-  background: var(--pmd-c-dialog-button);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-  padding: 0.3rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  border-radius: 4px;
-  box-shadow: none;
-}
-
-.pmd-alert-dialog .pmd-text-prompt-ok:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-}
-
-.pmd-alert-dialog .pmd-text-prompt-danger {
-  background: color-mix(in srgb, var(--pmd-c-error) 68%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 52%, #fff);
-  color: #fff;
-}
-
-.pmd-alert-dialog .pmd-text-prompt-danger:hover {
   background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
   border-color: color-mix(in srgb, var(--pmd-c-error) 62%, #fff);
   color: #fff;
@@ -18696,9 +18019,6 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
      host — promoting a pages-wide strip to a compositor layer blew
      the budget on big docs. */
 }
-.pmd-reader-view .ProseMirror.pmd-reader-no-anim,
-/* Exact column math needs everything rendered; and a tag/cite never
- * strands at a column bottom away from its first body line. */
 .pmd-reader-view .ProseMirror .pmd-card,
 .pmd-reader-view .ProseMirror .pmd-hat,
 .pmd-reader-view .ProseMirror .pmd-block {
@@ -19220,9 +18540,6 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   font: inherit;
   font-size: 0.85rem;
 }
-.pmd-inbox-actions-spacer {
-  flex: 1 1 auto;
-}
 .pmd-card-preview-actions > [hidden] {
   display: none;
 }
@@ -19380,13 +18697,6 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
 /* Manage Quick Cards: the notes box under the content. */
 .pmd-qc-manage-field-notes {
   flex: 0 0 auto;
-}
-.pmd-qc-manage-field-hint {
-  margin-left: 0.5rem;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--pmd-c-text-muted);
 }
 .pmd-qc-manage-notes {
   display: block;
