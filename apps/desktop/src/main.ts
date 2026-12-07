@@ -108,7 +108,9 @@ import {
   isWriteAllowed,
   grantLegacyRecents,
   isReadAllowed,
+  isFileGranted,
 } from './read-scope.js';
+import { isJsonPath, looksLikeFlowJson, readGrantedFlowJson, MAX_FLOW_JSON_BYTES } from './flow-json.js';
 import { promises as fs } from 'node:fs';
 import {
   parseHistoryEnvelope,
@@ -357,24 +359,21 @@ function pickFileFromArgv(argv: readonly string[]): string | null {
     if (typeof a !== 'string') continue;
     // A .json argument counts only as an absolute path ("Open with…"),
     // never a relative config path a launcher may pass.
-    if (/\.json$/i.test(a) && !path.isAbsolute(a)) continue;
-    if (formatForPath(a)) return a;
+    if (isJsonPath(a) && !path.isAbsolute(a)) continue;
+    if (formatForPath(a) || isJsonPath(a)) return a;
   }
   return null;
 }
 
 /** The file types the editor opens by path (OS open, recents, drops):
  *  documents plus native Flow files, which the renderer routes to its
- *  Flow workspace. A plain `.json` is a Flowline export as far as opening
- *  goes: it reads as a Flow and the renderer decides by its content
- *  (parseAnyFlowFile), with a clear message when it is not a Flow. */
+ *  Flow workspace. */
 type EditorFileFormat = 'cmir' | 'docx' | 'cmflow';
 function formatForPath(filePath: string): EditorFileFormat | null {
   const ext = path.extname(filePath).toLowerCase();
   if (ext === '.cmir') return 'cmir';
   if (ext === '.docx') return 'docx';
   if (ext === '.cmflow') return 'cmflow';
-  if (ext === '.json') return 'cmflow';
   return null;
 }
 
@@ -466,8 +465,22 @@ async function isEmptyOnDisk(filePath: string, bytes: Buffer): Promise<boolean> 
  *  a fresh window with the file as its initial doc (VS Code / Word-like,
  *  and the single-pane behavior is unchanged). */
 async function openExternalFile(filePath: string): Promise<void> {
-  const format = formatForPath(filePath);
+  // A plain .json Flow (Flowline export) opens from the OS too; checked below.
+  const format: EditorFileFormat | null = formatForPath(filePath) ?? (isJsonPath(filePath) ? 'cmflow' : null);
   if (!format) return;
+  if (isJsonPath(filePath)) {
+    // A .json opens only when it really is a Flow.
+    try {
+      const st = await fs.stat(filePath);
+      if (st.size > MAX_FLOW_JSON_BYTES || !looksLikeFlowJson(new Uint8Array(await fs.readFile(filePath)))) {
+        console.warn('Not a Flow, not opening:', filePath);
+        return;
+      }
+    } catch (err) {
+      console.warn('Failed to open external file:', filePath, err);
+      return;
+    }
+  }
   grantReadPath(filePath); // OS handed it to us → the user opened it
   // Duplicate-open guard for the OS-open path. The in-app Open dialog
   // gets this via `host:open-path-check`; Finder / Dock / "Open with…"
@@ -1162,6 +1175,18 @@ ipcMain.handle('host:grant-legacy-recents', async (_event, paths: unknown) =>
 ipcMain.handle('host:read-file-at-path', async (_event, filePath: string) => {
   if (typeof filePath !== 'string' || !filePath) return null;
   if (!(await isReadAllowed(filePath))) return null;
+  // A plain .json (Flowline export) only when the user put THAT file in
+  // play (OS open, drop, dialog) — not for living under a library root or
+  // granted folder — and only when its content is a Flow.
+  if (isJsonPath(filePath)) {
+    const bytes = await readGrantedFlowJson(filePath, {
+      isFileGranted,
+      size: async (p) => (await fs.stat(p)).size,
+      read: async (p) => new Uint8Array(await fs.readFile(p)),
+    });
+    if (!bytes) return null;
+    return { name: path.basename(filePath), bytes, handle: filePath, format: 'cmflow' as const, emptyOnDisk: false };
+  }
   // Checked before the read so an unsupported file is never read.
   const format = formatForPath(filePath);
   if (!format) return null;

@@ -34,9 +34,18 @@ const NEW_COMMANDS = [
 ] as const;
 
 describe('opening plain Flowline .json', () => {
-  it('main reads, OS-opens and argv-picks .json as a Flow', () => {
-    expect(fnBody(mainSrc, 'function formatForPath(')).toContain("if (ext === '.json') return 'cmflow';");
+  it('only user-driven paths take .json; the path reader checks grant and content', () => {
+    // The general document type list stays .cmir / .docx / .cmflow.
+    expect(fnBody(mainSrc, 'function formatForPath(')).not.toContain('json');
     expect(fnBody(mainSrc, 'function pickFileFromArgv(')).toContain('path.isAbsolute(a)');
+    expect(fnBody(mainSrc, 'function pickFileFromArgv(')).toContain('isJsonPath(a)');
+    const external = fnBody(mainSrc, 'async function openExternalFile(');
+    expect(external).toContain("isJsonPath(filePath) ? 'cmflow' : null");
+    expect(external.indexOf('looksLikeFlowJson(')).toBeLessThan(external.indexOf('grantReadPath(filePath)'));
+    const start = mainSrc.indexOf("ipcMain.handle('host:read-file-at-path'");
+    const reader = mainSrc.slice(start, mainSrc.indexOf('\n});\n', start));
+    expect(reader).toContain('readGrantedFlowJson(filePath');
+    expect(reader).toContain('isFileGranted,');
   });
 
   it('drag-and-drop accepts .json', () => {

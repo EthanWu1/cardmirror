@@ -114,13 +114,23 @@ export function importPositions(
   store.transact(() => {
     for (const position of sheets) {
       const side = position.side ?? defaultSide;
-      const existing = store.sheets().find((s) => s.side === side && s.title === position.title);
+      // Compare the title as addSheet stores it; a position with no side
+      // of its own matches a sheet of either side.
+      const title = storedSheetTitle(position.title);
+      const existing = store
+        .sheets()
+        .find((s) => s.title === title && (position.side === null || s.side === position.side));
       const flowId = existing ? existing.id : store.addSheet(side, position.title);
       sheetIds.push(flowId);
       added += fillColumn(store, flowId, 0, position.entries).length;
     }
   });
   return { sheetIds, added };
+}
+
+/** A sheet title as FlowStore.addSheet stores it. */
+export function storedSheetTitle(title: string): string {
+  return String(title ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
 }
 
 /** True for the titles sheets get by default ("AFF 1", "NEG flow",

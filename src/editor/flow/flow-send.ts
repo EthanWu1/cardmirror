@@ -55,7 +55,8 @@ export function registerFlowTarget(target: FlowSendTarget): { touch(): void; dis
       if (!registry.has(target)) return;
       reg.lastFocus = Date.now();
       reg.order = ++orderCounter;
-      reportPresence();
+      // Always: main ranks windows by their latest focus report.
+      reportPresence(true);
     },
     dispose() {
       if (!registry.delete(target)) return;
@@ -133,6 +134,8 @@ export function installIncomingFlowEntriesHandler(): void {
   const electron = getElectronHost();
   if (!electron?.onIncomingFlowEntries) return;
   incomingInstalled = true;
+  // Main may remember a Flow from before a reload: tell it what is open now.
+  reportPresence(true);
   electron.onIncomingFlowEntries(({ cells }) => {
     const list = Array.isArray(cells) ? cells.map((c) => String(c ?? '')) : [];
     if (!deliverToLocalFlow(list)) showToast('A send to Flow arrived, but this window has no Flow open.');

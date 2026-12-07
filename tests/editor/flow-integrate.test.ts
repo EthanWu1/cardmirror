@@ -103,6 +103,16 @@ describe('fillColumn / importPositions', () => {
     expect(store.sheets()).toHaveLength(4);
   });
 
+  it('reuses sheets for long titles and for positions with no side', () => {
+    const { store } = setup();
+    const long = `Topicality ${'x'.repeat(100)}`;
+    const sheets = [{ title: long, side: null, entries: [{ text: 'Interp', sourceHeadingId: 'i' }] }];
+    const first = importPositions(store, sheets, 'aff');
+    const again = importPositions(store, sheets, 'neg');
+    expect(again.sheetIds).toEqual(first.sheetIds);
+    expect(store.sheets()).toHaveLength(3);
+  });
+
   it('names sheets from addSheet titles and knows the default ones', () => {
     const { store } = setup();
     const id = store.addSheet('neg', '  Politics   DA ');

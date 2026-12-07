@@ -266,7 +266,11 @@ export class FlowView {
    *  entries in the selected speech (see landEntries). */
   receiveEntries(texts: readonly string[]): { written: number; mode: 'answers' | 'column' } {
     if (this.destroyed || !this.store.sheet(this.activeFlowId)) return { written: 0, mode: 'column' };
+    // A send can arrive mid-edit (from another window): keep the keyboard
+    // in the Flow.
+    const hadFocus = document.activeElement === this.editor;
     this.stopEdit(false);
+    if (hadFocus) this.focusSink();
     if (!this.layout) this.relayout();
     const flowId = this.activeFlowId;
     const cursor = this.cursorFor(flowId);
@@ -574,6 +578,7 @@ export class FlowView {
       if (id && this.cellByEntry.get(id) === cell) this.cellByEntry.delete(id);
       if (cell === this.activeCellEl) this.activeCellEl = null;
       if (this.editor.parentElement === cell) this.editor.remove();
+      if (this.ghost.parentElement === cell) this.ghost.remove();
     }
     rowEl.remove();
     if (this.pool.length < 80) this.pool.push(rowEl);
@@ -945,6 +950,8 @@ export class FlowView {
         focusNoScroll(this.editor);
         this.editor.setSelectionRange(start, end);
       }
+      // The completion follows the editor to its new cell.
+      if (this.ghostSuffix && this.ghost.parentElement !== cell) cell.appendChild(this.ghost);
     }
     if (!this.edit.entryId) setCellText(cell, this.editor.value);
   }

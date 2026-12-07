@@ -217,6 +217,19 @@ export async function isReadAllowed(p: string): Promise<boolean> {
   return false;
 }
 
+/** Was this exact file put in play by the user (a dialog pick, an OS open,
+ *  a drop, a save, or the same in a past session)? Unlike isReadAllowed,
+ *  sitting under a library root or a granted folder does NOT count — used
+ *  for file types (.json) that are only ever opened one at a time. */
+export async function isFileGranted(p: string): Promise<boolean> {
+  await loadJournalOnce();
+  const candidates = new Set<string>([fold(p), fold(await realOrRaw(p))]);
+  for (const c of candidates) {
+    if (grantedFiles.has(c) || journalPaths.includes(c)) return true;
+  }
+  return false;
+}
+
 /** Test hook: wipe all state (session + journal cache). */
 export function resetReadScopeForTests(): void {
   writeFolders = [];
