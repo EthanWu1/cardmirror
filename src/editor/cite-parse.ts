@@ -76,8 +76,14 @@ export interface ParsedCite {
 // ---------------------------------------------------------------- patterns
 
 const PARTICLE = "(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]e|[Dd]el|[Dd]ella|[Dd]i|[Dd]a|[Dd]u|[Ll]a|[Ll]e|[Dd]os|[Dd]as|[Bb]in|[Ii]bn|[Tt]en|[Tt]er|St\\.)";
-const WORD = "(?:(?:[Aa]l|[Ee]l)-\\p{Lu}[\\p{L}\\p{M}'’\\-]*|\\p{Lu}[\\p{L}\\p{M}'’\\-]*\\.?|\\p{Lu}\\.)";
-const NAME = `(?:${PARTICLE}\\s+)*${WORD}(?:\\s+(?:${PARTICLE}\\s+)*${WORD}){0,3}`;
+// Backtracking safety: WORD can never match a particle (the lookahead),
+// so "Van Van Van …" has exactly one way to parse; particle runs and name
+// words are bounded; and the alternatives don't overlap ("J." is only the
+// second one). With no ambiguity the regexes stay linear in the input.
+const WORD = `(?!${PARTICLE}\\s)(?:(?:[Aa]l|[Ee]l)-\\p{Lu}[\\p{L}\\p{M}'’\\-]*|\\p{Lu}[\\p{L}\\p{M}'’\\-]*\\.?)`;
+const NAME = `(?:${PARTICLE}\\s+){0,2}${WORD}(?:\\s+(?:${PARTICLE}\\s+){0,2}${WORD}){0,3}`;
+/** Longest comma segment tried as a person's name. */
+const MAX_NAME_SEGMENT = 120;
 const CONNECT = "(?:\\s*,\\s*(?:and\\s+|&\\s*)?|\\s*&\\s*|\\s+and\\s+)";
 const ETAL = "\\s+et\\.?\\s*al\\.?";
 const DATE_TOKEN = "(?:['’]\\d{2}(?!\\d)|\\d{1,2}\\/\\d{1,2}(?:\\/(?:\\d{4}|\\d{2}))?(?![\\d/])|\\d{4}(?!\\d)|\\d{2}(?![\\d/])|\\d(?![\\d/])|n\\.\\s?d\\.?)";
@@ -146,7 +152,7 @@ export function expandTwoDigitYear(yy: number, nowYear: number): number {
   return y <= nowYear + 1 ? y : 1900 + yy;
 }
 
-const URL_RE = /(?:https?:\/\/|www\.)[^\s<>"“”\]]+|\bdoi:\s*10\.\d{4,9}\/[^\s"<>\]]+|(?<![\w/.])10\.\d{4,9}\/[^\s"<>\])]+|\b(?:[a-z0-9-]+\.)+(?:com|org|net|edu|gov|int|mil|io|co|us|uk|ca|au|de|fr|in|info|news)\/[^\s<>"“”\]]*/gi;
+const URL_RE = /(?:https?:\/\/|www\.)[^\s<>"“”\]]+|\bdoi:\s*10\.\d{4,9}\/[^\s"<>\]]+|(?<![\w/.])10\.\d{4,9}\/[^\s"<>\])]+|(?<![\w.\-])(?:[a-z0-9-]{1,63}\.){1,6}(?:com|org|net|edu|gov|int|mil|io|co|us|uk|ca|au|de|fr|in|info|news)\/[^\s<>"“”\]]*/gi;
 
 const ACCESS_RE = /\b(?:date\s+(?:last\s+)?accessed|last\s+accessed|accessed(?:\s+on)?|access(?:ed)?\s+date|retrieved(?:\s+on)?|DOA|acc\.)\s*:?\s*/gi;
 const ND_RE = /(?<=^|[\s,(\[;])(n\.\s?d\.?|no date|undated)(?=$|[\s,;)\].])/gi;
@@ -339,6 +345,7 @@ function shortFromMarks(text: string, marked: Array<[number, number]>, nowYear: 
   const first = marked[0];
   if (!first || first[0] > 80) return null;
   const run = text.slice(first[0], first[1]);
+  if (run.length > 80) return null; // a short cite is name-sized
   const m = new RegExp(`^(\\s*)(.+?)\\s*,?\\s*(${DATE_TOKEN})\\s*$`, 'u').exec(run);
   // Only a name-sized run: no quotes, brackets, digits or URLs before the
   // date (a whole long cite in cite style is not a short cite).
@@ -442,8 +449,10 @@ export function parseCite(text: string, opts: ParseOptions = {}): ParsedCite {
   if (short && short.inline) {
     author = text.slice(short.namesFrom, short.namesTo).trim();
   } else if (firstSeg && !overlaps(firstSeg, urls)) {
-    const seg = firstSeg.text.replace(/^[[(]/, '');
-    if (PERSON_SEGMENT_RE.test(seg) && !/\d/.test(seg)) author = seg;
+    const seg = firstSeg.text.replace(/^[[(]/, '').slice(0, MAX_NAME_SEGMENT + 1);
+    if (seg.length > MAX_NAME_SEGMENT) {
+      // Too long to be a name; don't hand it to the name regexes.
+    } else if (PERSON_SEGMENT_RE.test(seg) && !/\d/.test(seg)) author = seg;
     else {
       const pm = PERSON_PREFIX_RE.exec(seg);
       if (pm) author = pm[1]!;

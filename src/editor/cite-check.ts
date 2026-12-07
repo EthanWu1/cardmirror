@@ -251,14 +251,25 @@ export function normalizedShortText(p: ParsedCite, fmt: ShortCiteFormat, nowYear
  *  Each edit replaces [from, to) with `insert`. Non-overlapping, sorted. */
 export function spacingEdits(text: string, protect: Array<{ from: number; to: number }>, joins: readonly number[] = []): Array<{ from: number; to: number; insert: string }> {
   const edits: Array<{ from: number; to: number; insert: string }> = [];
-  const blocked = (from: number, to: number): boolean =>
-    protect.some((p) => from < p.to && p.from < to) ||
-    joins.some((j) => j >= from && j < Math.max(to, from + 1)) ||
-    text.slice(from, to).includes(OBJ);
+  // Per-character masks keep every check O(edit length), so a pasted
+  // line of thousands of commas or spaces stays linear.
+  const locked = new Uint8Array(text.length + 1); // URLs, joins, inline objects
+  for (const p of protect) locked.fill(1, Math.max(0, p.from), Math.min(text.length, p.to));
+  for (const j of joins) if (j >= 0 && j < text.length) locked[j] = 1;
+  for (let i = text.indexOf(OBJ); i >= 0; i = text.indexOf(OBJ, i + 1)) locked[i] = 1;
+  const used = new Uint8Array(text.length + 1); // chars an edit already replaces
+  const inserts = new Set<number>();
+  const hit = (mask: Uint8Array, from: number, to: number): boolean => {
+    if (from === to) return from > 0 && mask[from - 1] === 1 && mask[from] === 1; // strictly inside
+    for (let i = from; i < to; i++) if (mask[i]) return true;
+    return false;
+  };
   const add = (from: number, to: number, insert: string): void => {
-    if (blocked(from, to)) return;
-    if (edits.some((e) => from < e.to && e.from < to)) return;
-    if (from === to && edits.some((e) => e.from === from && e.to === from)) return;
+    if (hit(locked, from, to) || hit(used, from, to)) return;
+    if (from === to) {
+      if (inserts.has(from)) return;
+      inserts.add(from);
+    } else used.fill(1, from, to);
     edits.push({ from, to, insert });
   };
   const run = (re: RegExp, fn: (m: RegExpExecArray) => void): void => {
@@ -269,10 +280,12 @@ export function spacingEdits(text: string, protect: Array<{ from: number; to: nu
   // Leading / trailing spaces.
   const lead = /^[ \t]+/.exec(text);
   if (lead) add(0, lead[0].length, '');
-  const trail = /[ \t]+$/.exec(text);
+  // The (?<![ \t]) anchors make each space run start one match attempt,
+  // not one per space — linear on a long run of spaces.
+  const trail = /(?<![ \t])[ \t]+$/.exec(text);
   if (trail && trail.index > 0) add(trail.index, text.length, '');
   // Space before , ; : ) ]
-  run(/[ \t]+(?=[,;:)\]])/g, (m) => {
+  run(/(?<![ \t])[ \t]+(?=[,;:)\]])/g, (m) => {
     if (m.index === 0) return;
     add(m.index, m.index + m[0].length, '');
   });

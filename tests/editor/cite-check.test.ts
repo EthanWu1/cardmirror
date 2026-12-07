@@ -195,6 +195,19 @@ describe('spacingEdits', () => {
     expect(apply('( John Smith)')).toBe('(John Smith)');
     expect(apply('  lead and trail  ')).toBe('lead and trail');
   });
+  it('stays fast on long adversarial runs', () => {
+    for (const t of [`a${' '.repeat(10_000)}b`, `a${' \t'.repeat(5_000)}`, ', '.repeat(5_000), '( '.repeat(5_000), ',a'.repeat(5_000)]) {
+      const t0 = performance.now();
+      spacingEdits(t, []);
+      expect(performance.now() - t0).toBeLessThan(50);
+    }
+    // And a whole card check on a 10k-char cite line.
+    const long = card(tag('T'), citeP(`[[Smith 20]] [${'Van '.repeat(2_500)}]`), body('x'));
+    const t0 = performance.now();
+    checkCardLocal(long, OPTS);
+    expect(performance.now() - t0).toBeLessThan(50);
+  });
+
   it('leaves numbers and URLs alone', () => {
     expect(apply('pp. 1,000-1,200')).toBe('pp. 1,000-1,200');
     const t = 'see https://example.com/a,b;c  ok';

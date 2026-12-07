@@ -122,6 +122,40 @@ describe('parseCite fixtures', () => {
   }
 });
 
+describe('parseCite stays fast on adversarial input', () => {
+  const N = 10_000;
+  const shapes: Array<[string, string]> = [
+    ['particles', 'Van '.repeat(N / 4)],
+    ['particle names', 'Van De '.repeat(N / 7) + 'x'],
+    ['initials', 'A. '.repeat(N / 3)],
+    ['capital words', 'Aaa '.repeat(N / 4) + ','],
+    ['names and connectors', 'John Smith & '.repeat(N / 13)],
+    ['name segment', `[${'John Smith and '.repeat(N / 15)}, "T," 2020]`],
+    ['dotted host', `${'a.'.repeat(N / 2)}`],
+    ['dotted host words', `${'ab-cd.'.repeat(N / 6)}com`],
+    ['digits', '1/'.repeat(N / 2)],
+    ['quotes', '“'.repeat(N)],
+    ['commas', ', '.repeat(N / 2)],
+    ['slashes', '//'.repeat(N / 2)],
+    ['hyphen words', 'Aa-'.repeat(N / 3) + ' 20'],
+    ['long url', `https://example.com/${'a'.repeat(N)}`],
+    ['access keywords', 'accessed '.repeat(N / 9)],
+    ['n.d. runs', 'n.d. '.repeat(N / 5)],
+    ['short cites', 'Smith 20 '.repeat(N / 9)],
+    ['month words', 'March '.repeat(N / 6) + '2020'],
+    ['spaces', `Smith 20${' '.repeat(N)}x`],
+  ];
+  for (const [name, text] of shapes) {
+    it(`${name} (${text.length} chars) parses in < 50 ms`, () => {
+      const marked: Array<[number, number]> = [[0, text.length]];
+      parseCite(text.slice(0, 200), { now: NOW }); // warm the regexes
+      const t0 = performance.now();
+      parseCite(text, { now: NOW, marked });
+      expect(performance.now() - t0).toBeLessThan(50);
+    });
+  }
+});
+
 describe('parseCite details', () => {
   it('mark ranges: lead covers name + date; inline skips first names', () => {
     const lead = parse('Smith & Jones 19 [x]');
