@@ -210,7 +210,8 @@ interface InitialDocPayload {
   filename: string;
   bytes: unknown; // arrives from renderer as Uint8Array / Buffer / ArrayBuffer
   handle: string | null;
-  format: 'cmir' | 'docx' | null;
+  /** `cmflow` spawns a Flow window rather than a document window. */
+  format: 'cmir' | 'docx' | 'cmflow' | null;
   uid: string | null;
   /** True when the file was GENUINELY 0 bytes on disk (stat size 0 — see
    *  isEmptyOnDisk); the renderer opens it as a blank document. Only the
@@ -273,9 +274,20 @@ let pendingLaunchFile: string | null = null;
 function pickFileFromArgv(argv: readonly string[]): string | null {
   for (const a of argv) {
     if (typeof a !== 'string') continue;
-    const lower = a.toLowerCase();
-    if (lower.endsWith('.cmir') || lower.endsWith('.docx')) return a;
+    if (formatForPath(a)) return a;
   }
+  return null;
+}
+
+/** The file types the editor opens by path (OS open, recents, drops):
+ *  documents plus native Flow files, which the renderer routes to its
+ *  Flow workspace. */
+type EditorFileFormat = 'cmir' | 'docx' | 'cmflow';
+function formatForPath(filePath: string): EditorFileFormat | null {
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === '.cmir') return 'cmir';
+  if (ext === '.docx') return 'docx';
+  if (ext === '.cmflow') return 'cmflow';
   return null;
 }
 
@@ -367,9 +379,7 @@ async function isEmptyOnDisk(filePath: string, bytes: Buffer): Promise<boolean> 
  *  a fresh window with the file as its initial doc (VS Code / Word-like,
  *  and the single-pane behavior is unchanged). */
 async function openExternalFile(filePath: string): Promise<void> {
-  const ext = path.extname(filePath).toLowerCase();
-  const format: 'cmir' | 'docx' | null =
-    ext === '.cmir' ? 'cmir' : ext === '.docx' ? 'docx' : null;
+  const format = formatForPath(filePath);
   if (!format) return;
   grantReadPath(filePath); // OS handed it to us → the user opened it
   // Duplicate-open guard for the OS-open path. The in-app Open dialog
@@ -982,12 +992,11 @@ ipcMain.handle('host:grant-legacy-recents', async (_event, paths: unknown) =>
 ipcMain.handle('host:read-file-at-path', async (_event, filePath: string) => {
   if (typeof filePath !== 'string' || !filePath) return null;
   if (!(await isReadAllowed(filePath))) return null;
+  // Checked before the read so an unsupported file is never read.
+  const format = formatForPath(filePath);
+  if (!format) return null;
   try {
     const bytes = await readDocumentBytes(filePath);
-    const ext = path.extname(filePath).toLowerCase();
-    const format: 'cmir' | 'docx' | null =
-      ext === '.cmir' ? 'cmir' : ext === '.docx' ? 'docx' : null;
-    if (!format) return null;
     return {
       name: path.basename(filePath),
       bytes: new Uint8Array(bytes),

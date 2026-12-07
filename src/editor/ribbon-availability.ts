@@ -6,8 +6,12 @@
  * keybindings editor, and the printed shortcuts reference) when they don't
  * apply:
  *
- *   - Verbatim Flow commands work only on the Windows desktop (the COM
- *     bridge is Windows-only); off Windows they'd toast "Windows-only".
+ *   - The legacy Excel / Verbatim Flow bridge commands work only on the
+ *     Windows desktop (the COM bridge is Windows-only); off Windows they'd
+ *     toast "Windows-only". The native Flow commands (Create Flow etc.)
+ *     are cross-platform and stay listed everywhere.
+ *   - Evidence search reads the File-search folders through the desktop
+ *     indexer; the web edition can only say it needs the desktop app.
  *   - Voice control is desktop-only.
  *   - The opt-in card-cutter commands (all three: cut, context, guidance)
  *     stay invisible until the experiment is enabled.
@@ -32,7 +36,8 @@ const FLOW_COMMANDS = new Set<RibbonCommandId>([
   'sendHeadingsToFlowColumn',
   'sendHeadingsToFlowCell',
   'pullFromFlow',
-  'createFlow',
+  // Not 'createFlow': that is the cross-platform native Flow now.
+  'createLegacyExcelFlow',
   'startFlowHost',
 ]);
 
@@ -71,6 +76,7 @@ export function isRibbonCommandAvailable(id: RibbonCommandId): boolean {
   if (isLiteBuild() && AI_COMMANDS.has(id)) return false;
   if (FLOW_COMMANDS.has(id)) return isWindowsHost();
   if (id === 'toggleVoice' || id === 'calibrateVoice') return getElectronHost() !== null;
+  if (id === 'openEvidenceSearch') return getElectronHost() !== null;
   // The dev console is Chromium DevTools via the Electron host; on the
   // web the browser's own DevTools exist and we can't open them anyway.
   if (id === 'openDevConsole') return getElectronHost() !== null;

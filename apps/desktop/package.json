@@ -72,6 +72,12 @@
         "name": "CardMirror Document",
         "description": "CardMirror native document",
         "role": "Editor"
+      },
+      {
+        "ext": "cmflow",
+        "name": "CardMirror Flow",
+        "description": "CardMirror flow",
+        "role": "Editor"
       }
     ],
     "mac": {

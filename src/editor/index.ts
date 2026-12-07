@@ -20,6 +20,7 @@ import {
   flowBaselineForRound,
   suggestedFlowSaveName,
   flowDirtyEquals,
+  shouldClearFlowStateBeforeBlankDocMount,
   type OpenedFlowFormat,
 } from './flow/flow-single-pane.js';
 import './flow/flow-workspace.css';
@@ -1041,6 +1042,7 @@ let multiDocOnFlowOpen: ((opened: OpenedFile) => Promise<boolean> | boolean) | n
 let multiDocSaveFocusedFlow: (() => Promise<boolean | null> | boolean | null) | null = null;
 let multiDocSaveFocusedFlowAs: (() => Promise<boolean | null> | boolean | null) | null = null;
 let multiDocAddFlowToFocused: ((side: FlowSide) => boolean | null) | null = null;
+let multiDocGetFocusedFlow: (() => { workspace: FlowWorkspace; filename: string; handle: unknown | null } | null) | null = null;
 /** When the multi-pane shell is active, this delegates file-open
  *  routing to its prompt-for-slot flow. */
 let multiDocOnFileOpen: ((opened: OpenedFile) => Promise<void> | void) | null = null;
@@ -1164,6 +1166,10 @@ let multiDocJournalAll: (() => Promise<ModeSwitchDoc[]>) | null = null;
  *  dirty ones), keeping only the focused doc for the single-doc window. Returns
  *  false if the user cancelled a save prompt (the switch aborts). */
 let multiDocReduceToFocused: (() => Promise<boolean>) | null = null;
+/** Mode switch: Flow panes aren't journaled, so the shell prompts to save
+ *  each unsaved one first (running `beforePrompt` once, only if it has to
+ *  ask). Returns false if the user cancels (abort). */
+let multiDocPromptSaveFlowsForModeSwitch: ((beforePrompt: () => Promise<void>) => Promise<boolean>) | null = null;
 /** Three-pane nav toggle: the global Show/Hide Navigation Pane control routes
  *  here so it acts on ALL per-slot outlines together (toggle = restore-all when
  *  any is hidden, else hide-all), and the pull-tab restores them all. */
@@ -1204,6 +1210,16 @@ export function enableMultiDocMode(opts: {
   onFilesOpen?: (opened: OpenedFile[]) => Promise<void> | void;
   showInContext?: (req: ShowInContextRequest) => Promise<void> | void;
   onNewDoc?: () => Promise<void> | void;
+  /** Native Flow in the workspace: create / open route through the
+   *  shell's slot picker; the save + add-sheet hooks return null when
+   *  the focused pane is not a Flow so the caller falls back. */
+  onCreateFlow?: () => Promise<boolean> | boolean;
+  onFlowOpen?: (opened: OpenedFile) => Promise<boolean> | boolean;
+  saveFocusedFlow?: () => Promise<boolean | null> | boolean | null;
+  saveFocusedFlowAs?: () => Promise<boolean | null> | boolean | null;
+  addFlowToFocused?: (side: FlowSide) => boolean | null;
+  /** The focused pane's Flow (Find in Flow / Export Flowline JSON), or null. */
+  getFocusedFlow?: () => { workspace: FlowWorkspace; filename: string; handle: unknown | null } | null;
   toggleReadMode?: () => void;
   toggleReaderView?: () => void;
   toggleAutosave?: () => void;
@@ -1267,6 +1283,7 @@ export function enableMultiDocMode(opts: {
   }) => Promise<void>;
   journalAll?: () => Promise<ModeSwitchDoc[]>;
   reduceToFocusedForModeSwitch?: () => Promise<boolean>;
+  promptSaveFlowsForModeSwitch?: (beforePrompt: () => Promise<void>) => Promise<boolean>;
   getOpenHandles?: () => unknown[];
   toggleAllNav?: () => void;
   showAllNav?: () => void;
@@ -1277,6 +1294,12 @@ export function enableMultiDocMode(opts: {
   multiDocOnFilesOpen = opts.onFilesOpen ?? null;
   multiDocShowInContext = opts.showInContext ?? null;
   multiDocOnNewDoc = opts.onNewDoc ?? null;
+  multiDocOnCreateFlow = opts.onCreateFlow ?? null;
+  multiDocOnFlowOpen = opts.onFlowOpen ?? null;
+  multiDocSaveFocusedFlow = opts.saveFocusedFlow ?? null;
+  multiDocSaveFocusedFlowAs = opts.saveFocusedFlowAs ?? null;
+  multiDocAddFlowToFocused = opts.addFlowToFocused ?? null;
+  multiDocGetFocusedFlow = opts.getFocusedFlow ?? null;
   multiDocToggleReadMode = opts.toggleReadMode ?? null;
   multiDocToggleReaderView = opts.toggleReaderView ?? null;
   multiDocToggleAutosave = opts.toggleAutosave ?? null;
@@ -1306,6 +1329,7 @@ export function enableMultiDocMode(opts: {
   multiDocOnRecoveredDoc = opts.onRecoveredDoc ?? null;
   multiDocJournalAll = opts.journalAll ?? null;
   multiDocReduceToFocused = opts.reduceToFocusedForModeSwitch ?? null;
+  multiDocPromptSaveFlowsForModeSwitch = opts.promptSaveFlowsForModeSwitch ?? null;
   multiDocGetOpenHandles = opts.getOpenHandles ?? null;
   multiDocToggleAllNav = opts.toggleAllNav ?? null;
   multiDocShowAllNav = opts.showAllNav ?? null;
@@ -2163,12 +2187,14 @@ const ribbonContext: RibbonContext = {
     }
     const next = !settings.get('autosaveEnabled');
     settings.set('autosaveEnabled', next);
+    // A mounted single-pane Flow keeps its handle outside the doc fields.
+    const handle = activeFlowWorkspace ? activeFlowHandle : activeFile().handle;
     // Remember the choice per-file so it survives close + reopen.
-    setAutosaveForPath(activeFile().handle, next);
+    setAutosaveForPath(handle, next);
     // Turning autosave ON: secure write permission now, while this click's
     // activation is fresh — autosave fires on a timer with no gesture to prompt
     // from, so it relies on the grant being in place already.
-    if (next) void getHost().ensureWritable(activeFile().handle);
+    if (next) void getHost().ensureWritable(handle);
   },
   newSpeechDocument: () => {
     if (multiDocNewSpeechDocument) {
@@ -4601,6 +4627,9 @@ const VIEWLESS_RIBBON_COMMANDS = new Set<AnyCommandId>([
   'resetDefaultColors',
   'openFile',
   'saveAs',
+  // Flips the window's autosave and remembers it for the active file —
+  // a mounted single-pane Flow has no view, and its toggle must still land.
+  'toggleAutosave',
   'openShortcutsReference',
   // `newSpeechDocument` creates a fresh doc and routes it through a
   // slot — no source view required. The other three speech
@@ -4648,6 +4677,17 @@ const VIEWLESS_RIBBON_COMMANDS = new Set<AnyCommandId>([
   // Voice toggle flips a session, not a doc — works with no pane focused.
   'toggleVoice',
   'calibrateVoice',
+  // Flow commands act on the mounted / focused Flow (or open / create
+  // one). A focused Flow means `view === null`, so they can't need it.
+  'createFlow',
+  'addAffFlow',
+  'addNegFlow',
+  'openFlow',
+  'importFlowlineJson',
+  'exportFlowlineJson',
+  'flowFind',
+  'flowSaveNow',
+  'createLegacyExcelFlow',
   // Pre-warming the Flow host spawns a process; no doc required.
   'startFlowHost',
   // Collaboration-session lifecycle operates on the app shell (state
@@ -4684,6 +4724,15 @@ function runViewlessRibbon(id: AnyCommandId): void {
     case 'manageQuickCards': ribbonContext.manageQuickCards(); return;
     case 'toggleVoice': ribbonContext.toggleVoice(); return;
     case 'calibrateVoice': ribbonContext.calibrateVoice(); return;
+    case 'createFlow': ribbonContext.createFlow(); return;
+    case 'addAffFlow': ribbonContext.addAffFlow(); return;
+    case 'addNegFlow': ribbonContext.addNegFlow(); return;
+    case 'openFlow': ribbonContext.openFlow(); return;
+    case 'importFlowlineJson': ribbonContext.importFlowlineJson(); return;
+    case 'exportFlowlineJson': ribbonContext.exportFlowlineJson(); return;
+    case 'flowFind': ribbonContext.flowFind(); return;
+    case 'flowSaveNow': ribbonContext.flowSaveNow(); return;
+    case 'createLegacyExcelFlow': ribbonContext.createLegacyExcelFlow(); return;
     case 'startFlowHost': ribbonContext.startFlowHost(); return;
     case 'collabStartSession': ribbonContext.collabStartSession(); return;
     case 'collabJoinSession': ribbonContext.collabJoinSession(); return;
@@ -6051,6 +6100,10 @@ installHoldToDictate({
 });
 
 function mountView(doc: PMNode, threads: Thread[] = []): void {
+  // Leaving a single-pane Flow: drop its grid, state and the
+  // `pmd-flow-active` chrome hiding, or the new doc mounts invisibly
+  // beneath the old Flow with no status bar or nav pane.
+  if (shouldClearFlowStateBeforeBlankDocMount(activeFlowWorkspace)) destroyActiveFlowWorkspace();
   if (view) {
     editorDragSurface.detach();
     view.destroy();
@@ -7233,6 +7286,9 @@ async function loadFileInPlace(file: {
 
 const homeCallbacks: HomeScreenCallbacks = {
   newFlow: () => {
+    // Multi-pane: the Flow route picker presents over the workspace, like
+    // newDoc's slot picker. Single-doc mounts (and hides home) itself.
+    if (multiDocActive) homeScreen.hide();
     void runCreateNativeFlow();
   },
   // Single-doc: load in-place in this window. Multi-pane: hide
@@ -7413,6 +7469,18 @@ async function handleCloseDocToHomeInner(): Promise<void> {
     mountFreshBlankDoc();
     homeScreen.show();
   };
+  // A single-pane Flow has no co-edit session and its own dirty state;
+  // finish() → mountView tears the Flow down.
+  if (activeFlowWorkspace) {
+    if (await activeFlowDirtyAfterAutosaveFlush()) {
+      const choice = await confirmCloseUnsaved();
+      if (choice === 'cancel') return;
+      if (choice === 'save' && !(await runActiveFlowSave())) return;
+      if (choice === 'saveAs' && !(await runActiveFlowSaveAs())) return;
+    }
+    finish();
+    return;
+  }
   // A co-edited doc gets the session-aware close first (keep resumable vs
   // end/leave), naming the doc.
   const co = await resolveCoEditedClose(currentDocUid, currentDocFilename ?? '');
@@ -7500,9 +7568,11 @@ async function pickAndLoadInPlace(): Promise<boolean> {
 async function openFileByPath(path: string, name: string): Promise<void> {
   const electron = getElectronHost();
   if (!electron) return;
-  let file: Awaited<ReturnType<typeof electron.readFileAtPath>>;
+  // Openable, not document-only: a .cmflow (drop, OS open into the
+  // workspace) routes to the Flow workspace via routeOpenedFile.
+  let file: Awaited<ReturnType<typeof electron.readOpenableFileAtPath>>;
   try {
-    file = await electron.readFileAtPath(path);
+    file = await electron.readOpenableFileAtPath(path);
   } catch {
     file = null;
   }
@@ -7673,7 +7743,7 @@ function installExternalOpenListener(): void {
 function installDragToOpen(): void {
   const electron = getElectronHost();
   if (!electron) return;
-  const SUPPORTED = /\.(cmir|cmir-journal|docx)$/i;
+  const SUPPORTED = /\.(cmir|cmflow|cmir-journal|docx)$/i;
   // Permit the drop (and suppress Electron's default navigate-to-the-file) only
   // while an OS file is being dragged — internal card drags carry no 'Files'
   // type, so drag-and-drop card moves are left completely untouched.
@@ -7902,12 +7972,22 @@ async function restoreWorkspace(snapshot: WorkspaceSnapshot): Promise<number> {
 async function openRecentInPlace(recent: RecentFile): Promise<void> {
   const electron = getElectronHost();
   if (!electron || recent.handle == null) return;
-  let file = await electron.readFileAtPath(recent.handle);
-  if (!file) {
+  const read = await electron.readOpenableFileAtPath(recent.handle);
+  if (!read) {
     showToast(`Couldn't open "${recent.filename}" — file moved or deleted.`);
     removeRecent(recent.handle);
     return;
   }
+  // Home ▸ Flows: a Flow opens in the Flow workspace — in-window mount,
+  // a new window, or the workspace's Flow route picker, with the
+  // duplicate-open guards (routeOpenedFlowFile) — never the doc importer.
+  if (read.format === 'cmflow' || isFlowFilename(read.name)) {
+    const flow = { name: read.name, bytes: read.bytes, handle: read.handle };
+    if (multiDocActive) homeScreen.hide();
+    if (await routeOpenedFlowFile(flow)) homeScreen.hide();
+    return;
+  }
+  let file = { ...read, format: read.format };
   // Genuinely-empty file (stat size 0): open blank instead of erroring —
   // same substitution resolveOpenedFile does for the Open-dialog path;
   // this path bypasses it, so substitute once here for all three exits.
@@ -8374,6 +8454,12 @@ export async function runSaveAsFlow(): Promise<boolean> {
 }
 
 async function runSaveAsFlowInner(): Promise<boolean> {
+  // A focused / mounted Flow saves itself as .cmflow, never the document.
+  if (multiDocActive && multiDocSaveFocusedFlowAs) {
+    const flowSaved = await multiDocSaveFocusedFlowAs();
+    if (flowSaved !== null) return flowSaved;
+  }
+  if (!multiDocActive && activeFlowWorkspace) return runActiveFlowSaveAs();
   const file = activeFile();
   const suggestedName = basenameWithoutExt(file.filename ?? 'untitled');
   // Existing on-disk handle wins (preserves the file's current
@@ -8939,6 +9025,12 @@ function ensureDiskBadge(): void {
 }
 
 async function runSaveFlowInner(): Promise<boolean> {
+  // A focused / mounted Flow saves itself as .cmflow, never the document.
+  if (multiDocActive && multiDocSaveFocusedFlow) {
+    const flowSaved = await multiDocSaveFocusedFlow();
+    if (flowSaved !== null) return flowSaved;
+  }
+  if (!multiDocActive && activeFlowWorkspace) return runActiveFlowSave();
   const file = activeFile();
   if (!file.handle || !file.format || !getHost().supportsInPlaceSave) {
     return runSaveAsFlow();
@@ -9298,6 +9390,21 @@ function captureActiveDocCleanToken(): () => boolean {
 
 async function runAutosaveAttempt(): Promise<void> {
   if (!settings.get('autosaveEnabled')) return;
+  // Single-pane Flow: write the .cmflow. The document fields are cleared
+  // while a Flow is mounted, and must never be autosaved in its place.
+  if (!multiDocActive && activeFlowWorkspace) {
+    if (!activeFlowAutosaveBacked() || !activeFlowIsDirty()) return;
+    try {
+      const round = activeFlowWorkspace.getRound();
+      const commitClean = captureActiveFlowCleanToken();
+      await getHost().saveExisting(activeFlowHandle, activeFlowBytes(round), { force: true });
+      commitActiveFlowSaveResult(activeFlowFilename ?? defaultFlowName(round.format), activeFlowHandle, commitClean);
+      flashSaveSuccess();
+    } catch (err) {
+      reportAutosaveFailure(activeFlowFilename ?? 'Untitled Flow', err);
+    }
+    return;
+  }
   const file = activeFile();
   // Autosave only saves `.cmir` files. The toDocx path is too
   // expensive for background firing; users keep manual control
@@ -9427,11 +9534,15 @@ function refreshAutosaveBtn(): void {
     autosaveBtn.dataset['autosaveEffective'] = 'false';
   } else {
     const file = activeFile();
-    const effective = file.format === 'cmir' && !!file.handle;
+    // A mounted single-pane Flow autosaves its own .cmflow. Keyed off the
+    // body class (set/cleared with the workspace) rather than the Flow
+    // state, which is declared later — this also runs at module init.
+    const flowMounted = !multiDocActive && document.body.classList.contains('pmd-flow-active');
+    const effective = flowMounted ? activeFlowAutosaveBacked() : file.format === 'cmir' && !!file.handle;
     autosaveBtn.dataset['autosaveEffective'] = effective ? 'true' : 'false';
     if (effective) {
-      label = 'Autosave is on — saves to .cmir every few seconds after edits';
-    } else if (file.format === 'docx') {
+      label = `Autosave is on — saves to ${flowMounted ? '.cmflow' : '.cmir'} every few seconds after edits`;
+    } else if (!flowMounted && file.format === 'docx') {
       label =
         'Autosave is on, but only fires for .cmir files (this doc is .docx). ' +
         'Save As to .cmir to enable.';
@@ -9453,6 +9564,12 @@ if (autosaveBtn) {
   autosaveBtn.addEventListener('click', () => {
     if (multiDocActive && multiDocToggleAutosave) {
       multiDocToggleAutosave();
+      return;
+    }
+    // A mounted Flow remembers the choice for its .cmflow path, which the
+    // next mount reads back (mountActiveFlowWorkspace).
+    if (activeFlowWorkspace) {
+      ribbonContext.toggleAutosave();
       return;
     }
     settings.set('autosaveEnabled', !settings.get('autosaveEnabled'));
@@ -9559,12 +9676,13 @@ function pushNativeMenuBindings(): void {
         default:
           // Fallback for the Speech / View / Help / Toggle Autosave
           // entries. All of them are valid ribbon command ids; route
-          // each through runRibbon so menu and keyboard paths use a
-          // single implementation. Unknown commands are silently
-          // ignored (no menu item should send something we don't
-          // recognize).
+          // each the way the keyboard does (view-less commands run
+          // without a view, e.g. while a Flow is mounted) so menu and
+          // keyboard paths use a single implementation. Unknown
+          // commands are silently ignored (no menu item should send
+          // something we don't recognize).
           if (isRibbonCommandId(command)) {
-            runRibbon(command);
+            runRibbonCommandById(command);
           }
       }
     });
@@ -9576,6 +9694,9 @@ function pushNativeMenuBindings(): void {
     electronHost.onPleaseCloseForModeSwitch(() => {
       void (async (): Promise<void> => {
         try {
+          // A mounted Flow isn't journaled and there is no time to prompt
+          // here: at least write its pending autosave before closing.
+          if (activeFlowWorkspace) await activeFlowDirtyAfterAutosaveFlush();
           // Journals this window's open doc(s) — single doc or, in
           // the rare multi-pane-with-extra-windows case, every pane —
           // and reports the uid + dirty list to main so the surviving
@@ -9674,7 +9795,9 @@ async function handleUserCloseRequestInner(
     }
     // 'run-normal' → fall through to the dirty/save flow below.
   }
-  if (!currentDocDirty) {
+  // A mounted Flow tracks its own dirty state (save/saveAs below route to it).
+  const dirty = activeFlowWorkspace ? await activeFlowDirtyAfterAutosaveFlush() : currentDocDirty;
+  if (!dirty) {
     await electronHost.closeSelf();
     return;
   }
@@ -10826,6 +10949,13 @@ async function handleModeSwitchInner(newValue: boolean): Promise<void> {
     modeSwitchInFlight = false;
     return;
   }
+  // Flows aren't journaled, so the reload would drop their unsaved edits:
+  // settle them (save / discard) before any window closes, or stay put.
+  if (!(await settleFlowsForModeSwitch())) {
+    settings.set('multiDocWorkspace', BOOT_MULTI_DOC_WORKSPACE);
+    modeSwitchInFlight = false;
+    return;
+  }
   try {
     // If we're on Electron and other windows are open, have each
     // of them journal their current doc and close before we
@@ -10889,6 +11019,28 @@ async function handleModeSwitchInner(newValue: boolean): Promise<void> {
     return;
   }
   window.location.reload();
+}
+
+/** Before a mode switch: an unsaved Flow (single-pane or a three-pane pane)
+ *  gets the close prompt, since no journal carries it across the reload. An
+ *  autosave-backed single-pane Flow is written first and only prompts if
+ *  that failed. Returns false if the user cancels or a save fails. */
+async function settleFlowsForModeSwitch(): Promise<boolean> {
+  // Prompts belong over the Flow, not the Settings pane the toggle was
+  // flipped in (lazy module: never fetched means never open).
+  const closeSettings = async (): Promise<void> => {
+    if (settingsUiModule) (await settingsUiModule).closeSettings();
+  };
+  if (multiDocActive) {
+    return multiDocPromptSaveFlowsForModeSwitch ? multiDocPromptSaveFlowsForModeSwitch(closeSettings) : true;
+  }
+  if (!activeFlowWorkspace || !(await activeFlowDirtyAfterAutosaveFlush())) return true;
+  await closeSettings();
+  const choice = await confirmCloseUnsaved();
+  if (choice === 'cancel') return false;
+  if (choice === 'save') return runActiveFlowSave();
+  if (choice === 'saveAs') return runActiveFlowSaveAs();
+  return true; // discard
 }
 
 /** Mode-switch journaling with the co-editing contract applied: FLUSH every
@@ -11524,6 +11676,139 @@ function captureActiveFlowCleanToken(): () => boolean {
 }
 
 
+/** Whether the mounted Flow autosaves: a saved .cmflow, autosave on, and a
+ *  host that can write in place. */
+function activeFlowAutosaveBacked(): boolean {
+  return (
+    activeFlowWorkspace !== null &&
+    activeFlowFormat === 'cmflow' &&
+    activeFlowHandle != null &&
+    getHost().supportsInPlaceSave &&
+    settings.get('autosaveEnabled')
+  );
+}
+
+
+/** Close / replace a dirty single-pane Flow: an autosave-backed .cmflow is
+ *  written first (through the autosave chain, so it can't race a debounced
+ *  write) and only prompts if that write failed. Returns whether unsaved
+ *  Flow edits remain. */
+async function activeFlowDirtyAfterAutosaveFlush(): Promise<boolean> {
+  if (!activeFlowIsDirty()) return false;
+  if (activeFlowAutosaveBacked()) await flushSinglePaneAutosave(activeFlowFilename ?? 'Untitled Flow');
+  return activeFlowIsDirty();
+}
+
+
+/** Run the pending single-pane autosave (doc or Flow) now instead of
+ *  after its debounce. Goes through the autosave chain so it can't race
+ *  a debounced write; `runAutosaveAttempt` no-ops when autosave is off or
+ *  the content has no in-place-writable file. */
+async function flushSinglePaneAutosave(filename: string): Promise<void> {
+  if (autosaveTimer !== null) {
+    window.clearTimeout(autosaveTimer);
+    autosaveTimer = null;
+  }
+  autosaveChain = autosaveChain
+    .then(() => runAutosaveAttempt())
+    .catch((err) => reportAutosaveFailure(filename, err));
+  await autosaveChain;
+}
+
+
+function ensureCmflowFilename(name: string): string {
+  return /\.cmflow$/i.test(name) ? name : `${name.replace(/\.+$/, '')}.cmflow`;
+}
+
+
+function activeFlowBytes(round: FlowRound): Uint8Array {
+  return serializeFlowFile({
+    round,
+    createdAt: activeFlowCreatedAt ?? round.createdAt,
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+
+function commitActiveFlowSaveResult(filename: string, handle: unknown | null, commitClean: () => boolean): void {
+  activeFlowFilename = filename;
+  activeFlowFormat = 'cmflow';
+  setActiveFlowHandle(handle);
+  commitClean();
+  recordRecent({
+    handle: typeof handle === 'string' ? handle : null,
+    filename,
+    format: 'cmflow',
+  });
+  updateWindowTitle();
+  reportAutosaveSuccess();
+  refreshAutosaveBtn();
+  markNonPristineStarter();
+}
+
+
+/** Single-pane Flow Save As: writes the .cmflow (never the document
+ *  behind it — `view` is null while a Flow is mounted, so the document
+ *  save path would serialize the stale previous doc). */
+async function runActiveFlowSaveAs(): Promise<boolean> {
+  const round = activeFlowRound();
+  if (!round) return false;
+  const suggestedName = ensureCmflowFilename(
+    suggestedFlowSaveName(activeFlowFilename ?? defaultFlowName(round.format)),
+  );
+  try {
+    const commitClean = captureActiveFlowCleanToken();
+    const bytes = activeFlowBytes(round);
+    const result = await getHost().saveAs(suggestedName, bytes, {
+      filters: CMFLOW_SAVE_FILTERS,
+      ...(typeof activeFlowHandle === 'string' && activeFlowHandle ? { nearPath: activeFlowHandle } : {}),
+    });
+    if (!result) return false;
+    commitActiveFlowSaveResult(result.name, result.handle ?? null, commitClean);
+    flashSaveSuccess();
+    return true;
+  } catch (err) {
+    console.error('Flow Save As failed:', err);
+    void alertDialog(`Flow Save As failed: ${err instanceof Error ? err.message : err}`);
+    return false;
+  }
+}
+
+
+/** Single-pane Flow Save: in place for a saved .cmflow, Save As otherwise
+ *  (new Flow, imported Flowline JSON, or a host without in-place saves). */
+async function runActiveFlowSave(): Promise<boolean> {
+  if (!activeFlowWorkspace) return false;
+  if (!activeFlowHandle || activeFlowFormat !== 'cmflow' || !getHost().supportsInPlaceSave) {
+    return runActiveFlowSaveAs();
+  }
+  if (!(await getHost().ensureWritable(activeFlowHandle))) {
+    return runActiveFlowSaveAs();
+  }
+  try {
+    const commitClean = captureActiveFlowCleanToken();
+    const round = activeFlowRound();
+    if (!round) return false;
+    await getHost().saveExisting(activeFlowHandle, activeFlowBytes(round), { force: true });
+    commitActiveFlowSaveResult(activeFlowFilename ?? defaultFlowName(round.format), activeFlowHandle, commitClean);
+    flashSaveSuccess();
+    return true;
+  } catch (err) {
+    console.error('Flow save failed:', err);
+    if (isFileGoneError(err)) {
+      const rescue = await confirmDialog(
+        `"${activeFlowFilename ?? 'This Flow'}" couldn't be saved because its file no longer ` +
+          `exists at the saved location. Choose a new location to keep your work.`,
+        { title: 'File location not found', okLabel: 'Save As…' },
+      );
+      return rescue ? runActiveFlowSaveAs() : false;
+    }
+    void alertDialog(`Flow save failed: ${err instanceof Error ? err.message : err}`);
+    return false;
+  }
+}
+
+
 function mountActiveFlowWorkspace(opts: {
   round: FlowRound;
   filename: string | null;
@@ -11565,7 +11850,9 @@ function mountActiveFlowWorkspace(opts: {
     onChange: () => {
       activeFlowEditGen++;
       markNonPristineStarter();
-      if (activeFlowIsDirty()) void runAutosaveAttempt();
+      // Same debounce + write chain as document autosave (the attempt
+      // checks dirty itself) — never a full .cmflow write per keystroke.
+      notifyEditForAutosave();
       refreshAutosaveBtn();
     },
     onRequestSave: () => {
@@ -11617,12 +11904,29 @@ function isFlowFilename(name: string | null | undefined): boolean {
 
 
 async function confirmFlowInPlaceReplacement(): Promise<boolean> {
-  // Mirrors the New-document path: only prompt when there are real edits to
-  // lose, then honour save / discard / cancel.
+  // Only prompt when there are real edits to lose: a clean or
+  // autosave-backed doc / Flow is replaced without asking (its pending
+  // autosave is written first), then honour save / discard / cancel.
   if (isPristineStarter) return true;
+  if (activeFlowWorkspace) {
+    if (!(await activeFlowDirtyAfterAutosaveFlush())) return true;
+  } else {
+    // A co-edited doc gets the same session-aware close as Close-to-home,
+    // so its live session is kept resumable or ended — never orphaned
+    // when the Flow destroys the view.
+    const co = await resolveCoEditedClose(currentDocUid, currentDocFilename ?? '');
+    if (co === 'cancel') return false;
+    if (co === 'keep') {
+      await clearCurrentJournal().catch(() => {});
+      return true;
+    }
+    if (currentDocDirty) await flushSinglePaneAutosave(currentDocFilename ?? 'Untitled');
+    if (!currentDocDirty) return true;
+  }
   const choice = await confirmNewDocOverwrite();
   if (choice === 'cancel') return false;
-  if (choice === 'save') return runSaveAsFlow();
+  // In place for a saved file; Save As only when there is no handle.
+  if (choice === 'save') return runSaveFlow();
   return true;
 }
 
@@ -11641,7 +11945,9 @@ async function mountOpenedFlowInPlace(opened: OpenedFile): Promise<boolean> {
         format,
         baselineJson: flowBaselineForRound(file.round),
         createdAt: file.createdAt,
-        recordRecent: true,
+        // A new Flow spawned into this window has no file yet — nothing
+        // the home screen could reopen.
+        recordRecent: opened.handle != null,
       });
       return true;
     }
@@ -11708,6 +12014,10 @@ const FLOW_OPEN_FILTERS = [
   { name: 'Flowline JSON (.flowline.json)', extensions: ['flowline.json'] },
 ];
 
+const CMFLOW_SAVE_FILTERS = [
+  { name: 'CardMirror Flow (.cmflow)', extensions: ['cmflow'] },
+];
+
 const FLOWLINE_JSON_SAVE_FILTERS = [
   { name: 'Flowline JSON (.flowline.json)', extensions: ['flowline.json'] },
 ];
@@ -11759,18 +12069,27 @@ async function runImportFlowlineJson(): Promise<boolean> {
   }
 }
 
+/** The Flow the Flow commands act on: the focused three-pane Flow pane,
+ *  or the mounted single-pane Flow. */
+function targetFlow(): { workspace: FlowWorkspace; filename: string | null; handle: unknown | null } | null {
+  if (multiDocActive) return multiDocGetFocusedFlow?.() ?? null;
+  if (!activeFlowWorkspace) return null;
+  return { workspace: activeFlowWorkspace, filename: activeFlowFilename, handle: activeFlowHandle };
+}
+
 async function runExportActiveFlowlineJson(): Promise<boolean> {
-  const round = activeFlowRound();
-  if (!round) {
+  const flow = targetFlow();
+  const round = flow?.workspace.getRound() ?? null;
+  if (!flow || !round) {
     showToast('Open a Flow before exporting Flowline JSON.');
     return false;
   }
-  const filename = (activeFlowFilename ?? defaultFlowName(round.format)).replace(/\.cmflow$/i, '.flowline.json');
+  const filename = (flow.filename ?? defaultFlowName(round.format)).replace(/\.cmflow$/i, '.flowline.json');
   try {
     const bytes = new TextEncoder().encode(serializeFlowlineJson(round));
     const result = await getHost().saveAs(filename, bytes, {
       filters: FLOWLINE_JSON_SAVE_FILTERS,
-      ...(typeof activeFlowHandle === 'string' && activeFlowHandle ? { nearPath: activeFlowHandle } : {}),
+      ...(typeof flow.handle === 'string' && flow.handle ? { nearPath: flow.handle } : {}),
     });
     if (!result) return false;
     flashSaveSuccess();
@@ -11783,7 +12102,8 @@ async function runExportActiveFlowlineJson(): Promise<boolean> {
 }
 
 async function runFindInActiveFlow(): Promise<void> {
-  if (!activeFlowWorkspace) {
+  const workspace = targetFlow()?.workspace;
+  if (!workspace) {
     showToast('Open a Flow before searching.');
     return;
   }
@@ -11793,7 +12113,8 @@ async function runFindInActiveFlow(): Promise<void> {
     okLabel: 'Find',
   });
   if (query == null) return;
-  activeFlowWorkspace.find(query);
+  // A destroyed workspace ignores find(), so a pane closed meanwhile is safe.
+  workspace.find(query);
 }
 
 /** The "open a doc" flow. Asks the host for a file, detects format
@@ -11807,6 +12128,25 @@ async function runCreateNativeFlow(): Promise<boolean> {
   }
   const format = settings.get('defaultFlowFormat');
   const round = createRound({ format });
+  // Like New document: a window already holding real content opens the
+  // Flow in a new window (it boots pristine, so no prompt anywhere).
+  const host = getHost();
+  if (host.canSpawnWindow && !isPristineStarter && !homeScreen.isVisible()) {
+    try {
+      await host.spawnWindow({
+        filename: defaultFlowName(format),
+        bytes: serializeFlowFile({ round, createdAt: round.createdAt }),
+        handle: null,
+        format: 'cmflow',
+        uid: null,
+      });
+      return true;
+    } catch (err) {
+      console.error('Spawn Flow window failed:', err);
+      void alertDialog(`Failed to open Flow in a new window: ${err instanceof Error ? err.message : err}`);
+      return false;
+    }
+  }
   if (!(await confirmFlowInPlaceReplacement())) return false;
   mountActiveFlowWorkspace({
     round,

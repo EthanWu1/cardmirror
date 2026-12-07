@@ -1159,8 +1159,10 @@ class Slot {
     const runDirtyPrompt = async (): Promise<boolean> => {
       const choice = await confirmCloseUnsaved();
       if (choice === 'cancel') return false;
-      if (choice === 'save') return runSaveFlow();
-      if (choice === 'saveAs') return runSaveAsFlow();
+      // A Flow pane saves its own .cmflow; the document save flows would
+      // serialize whichever doc was focused before it.
+      if (choice === 'save') return isFlowRecord(closing) ? closing.save() : runSaveFlow();
+      if (choice === 'saveAs') return isFlowRecord(closing) ? closing.saveAs() : runSaveAsFlow();
       return true; // discard: fall through; existing journal-clear path runs.
     };
     if (coedited) {
@@ -1200,10 +1202,11 @@ class Slot {
         speechResolver.setSpeechByUid(null);
       }
       speechResolver.unregisterView(closing.uid);
-      // Release the cross-window path claim before destroying the
-      // view — re-opening this file in any window should succeed.
-      syncDocPathClaim(closing.handle, null);
     }
+    // Release the cross-window path claim (docs and Flows both hold one)
+    // before destroying the record — re-opening this file in any window
+    // should succeed.
+    syncDocPathClaim(closing.handle, null);
     destroyPaneRecord(closing);
     this.stack.splice(idx, 1);
     if (this.stack.length === 0) {
@@ -1248,18 +1251,20 @@ class Slot {
    *  closing anything (the window is about to close, and sessions persist on
    *  quit, so no session dialog). Returns false if the user cancels a prompt or
    *  a save fails — the quit aborts and the workspace is left intact. Discard
-   *  drops that doc's recovery journal so it doesn't resurface next launch. */
-  async promptSaveDirtyForQuit(): Promise<boolean> {
+   *  drops that doc's recovery journal so it doesn't resurface next launch.
+   *  `only` narrows the prompt (the mode switch asks about Flows alone). */
+  async promptSaveDirtyForQuit(only?: (rec: PaneRecord) => boolean): Promise<boolean> {
     for (const rec of [...this.stack]) {
       if (!rec.dirty) continue;
+      if (only && !only(rec)) continue;
       this.showRecord(rec); // surface it so the prompt has context
       this.shell.focusSlot(this); // save commands route via the focused doc
       const choice = await confirmCloseUnsaved();
       if (choice === 'cancel') return false;
       if (choice === 'save') {
-        if (!(await runSaveFlow())) return false;
+        if (!(await (isFlowRecord(rec) ? rec.save() : runSaveFlow()))) return false;
       } else if (choice === 'saveAs') {
-        if (!(await runSaveAsFlow())) return false;
+        if (!(await (isFlowRecord(rec) ? rec.saveAs() : runSaveAsFlow()))) return false;
       } else if (choice === 'discard') {
         if (isDocRecord(rec)) void clearJournalForRecord(rec);
       }
@@ -1972,7 +1977,7 @@ class MultiPaneShell {
           filename: rec.filename || '(untitled)',
           dirty: rec.dirty,
           active: i === slot.visibleIndex,
-          kind: 'doc' as const,
+          kind: rec.kind,
         })),
       };
     });
@@ -2427,6 +2432,12 @@ class MultiPaneShell {
     if (!isFlowRecord(rec)) return null;
     rec.workspace.addFlow(side);
     return true;
+  }
+
+  getFocusedFlow(): { workspace: FlowWorkspace; filename: string; handle: unknown | null } | null {
+    const rec = this.focusedSlot?.visible;
+    if (!isFlowRecord(rec)) return null;
+    return { workspace: rec.workspace, filename: rec.filename, handle: rec.handle };
   }
 
   private async routeFlowRound(opts: {
@@ -3086,6 +3097,20 @@ class MultiPaneShell {
     return true;
   }
 
+  /** Mode switch: journalAll covers documents only, so prompt to save each
+   *  unsaved Flow pane before the reload drops it. `beforePrompt` runs once,
+   *  only when there is something to ask. Returns false if the user cancels —
+   *  the switch aborts and the workspace is untouched. */
+  async promptSaveFlowsForModeSwitch(beforePrompt: () => Promise<void>): Promise<boolean> {
+    const dirtyFlow = SLOT_IDS.some((id) => this.slots[id].stack.some((r) => isFlowRecord(r) && r.dirty));
+    if (!dirtyFlow) return true;
+    await beforePrompt();
+    for (const id of SLOT_IDS) {
+      if (!(await this.slots[id].promptSaveDirtyForQuit(isFlowRecord))) return false;
+    }
+    return true;
+  }
+
   /** Mark `slot` as focused. The shared ribbon / chrome will route
    *  through its visible doc's EditorView. In wide-scroll layout
    *  with three active panes, also scroll the focused pane into
@@ -3296,7 +3321,8 @@ class MultiPaneShell {
    *  doc's dirty flag. Null when no pane is focused. */
   captureFocusedCleanToken(): (() => boolean) | null {
     const rec = this.focusedSlot?.visible;
-    if (!rec) return null;
+    // A Flow pane commits its own clean state (FlowRecord.save/saveAs).
+    if (!isDocRecord(rec)) return null;
     return captureCleanToken({
       editGen: () => rec.editGen,
       markClean: () => {
@@ -3430,7 +3456,8 @@ class MultiPaneShell {
     const slot = this.focusedSlot;
     if (!slot) return;
     const rec = slot.visible;
-    if (!rec) return;
+    // Document save results only — a Flow pane never takes a .cmir/.docx identity.
+    if (!isDocRecord(rec)) return;
     rec.filename = file.filename;
     // Save-As may have moved this doc to a new on-disk location;
     // re-sync the cross-window path claim so the new path is
@@ -3686,6 +3713,12 @@ class MultiPaneShell {
    *  `onFileOpen` callback. The shell shows the inline slot picker
    *  before loading, since the user didn't pre-choose a destination. */
   async onFileOpen(opened: OpenedFile): Promise<void> {
+    // A Flow (Home Flows recent, OS open) gets the Flow route picker —
+    // it runs its own duplicate guards.
+    if (isMultiPaneFlowRouteFile(opened.name)) {
+      await this.routeOpenedFlowFile(opened);
+      return;
+    }
     if (await this.surfaceDuplicateIfOpen(opened)) return;
     const choice = await this.promptForSlot(opened.name);
     if (!choice) return;
@@ -3712,7 +3745,8 @@ class MultiPaneShell {
   private async loadBatchIntoSlot(files: OpenedFile[], target: SlotId): Promise<void> {
     const damaged: OpenedFile[] = [];
     for (const file of files) {
-      if (await this.findOpenRecordByHandle(file.handle ?? null)) {
+      // Any pane kind — a Flow already open here must not get a second pane.
+      if (await this.findOpenPaneByHandle(file.handle ?? null)) {
         showToast(`"${file.name}" is already open.`);
         continue;
       }
@@ -3827,9 +3861,10 @@ class MultiPaneShell {
    *  workspace, focus + show the existing copy, toast the user,
    *  and return true so the caller can short-circuit. The shell
    *  doesn't currently support having multiple copies of the same
-   *  doc open. */
+   *  doc open. Flow panes count too: two panes on one .cmflow would
+   *  overwrite each other's autosaves. */
   private async surfaceDuplicateIfOpen(opened: OpenedFile): Promise<boolean> {
-    const existing = await this.findOpenRecordByHandle(opened.handle ?? null);
+    const existing = await this.findOpenPaneByHandle(opened.handle ?? null);
     if (!existing) return false;
     existing.slot.showRecord(existing.record);
     this.focusSlot(existing.slot);
@@ -3859,6 +3894,12 @@ class MultiPaneShell {
     // (`onFileOpen` + `openFileIntoSlot`) BEFORE the slot picker
     // shows, so we don't pester the user with a slot prompt for a
     // doc they already have open.
+    // Every slot-targeted open funnels here; a Flow mounts as a Flow pane
+    // instead of going to the .docx importer.
+    if (isMultiPaneFlowRouteFile(opened.name)) {
+      await this.loadOpenedFlowIntoSlot(opened, target);
+      return;
+    }
     const format = formatFromFilename(opened.name) ?? 'docx';
     // Genuinely-empty file (stat size 0): load as a blank document —
     // same substitution the single-pane funnel does in resolveOpenedFile
@@ -3941,7 +3982,8 @@ class MultiPaneShell {
   }
 
   /** Look for an already-open DocRecord whose on-disk handle
-   *  matches `handle`. Used by the duplicate-open guard. Returns
+   *  matches `handle`. Used by Show in context and workspace restore
+   *  (the duplicate-open guard uses findOpenPaneByHandle). Returns
    *  the slot + record so the caller can re-focus the existing
    *  copy. Null when `handle` is null (never-saved doc) or no
    *  match — never-saved docs aren't deduped (we have no identity
@@ -4529,10 +4571,18 @@ function buildFlowRecord(
       round: workspace.getRound(),
       createdAt: record.createdAt ?? undefined,
     });
-    const result = await getHost().saveAs(suggestedFlowSaveName(record.filename), bytes, {
-      filters: CMFLOW_SAVE_FILTERS,
-      ...(typeof record.handle === 'string' && record.handle ? { nearPath: record.handle } : {}),
-    });
+    let result: Awaited<ReturnType<ReturnType<typeof getHost>['saveAs']>>;
+    try {
+      result = await getHost().saveAs(suggestedFlowSaveName(record.filename), bytes, {
+        filters: CMFLOW_SAVE_FILTERS,
+        ...(typeof record.handle === 'string' && record.handle ? { nearPath: record.handle } : {}),
+      });
+    } catch (err) {
+      // Never reject: close / quit prompts await this directly.
+      console.error('Flow Save As failed:', err);
+      void alertDialog(`Flow Save As failed: ${err instanceof Error ? err.message : err}`);
+      return false;
+    }
     if (!result) return false;
     const nextHandle = result.handle ?? null;
     if (!(await record.owner.shell.canAdoptFlowSaveAsHandle(record, nextHandle))) {
@@ -4924,6 +4974,12 @@ export function mountMultiPaneShell(): void {
     onFilesOpen: (files) => shell!.onFilesOpen(files),
     showInContext: (req) => shell!.showInContext(req),
     onNewDoc: () => shell!.createNewDoc(),
+    onCreateFlow: () => shell!.createNewFlow(settings.get('defaultFlowFormat')),
+    onFlowOpen: (opened) => shell!.routeOpenedFlowFile(opened),
+    saveFocusedFlow: () => shell!.saveFocusedFlow(),
+    saveFocusedFlowAs: () => shell!.saveFocusedFlowAs(),
+    addFlowToFocused: (side) => shell!.addFlowToFocused(side),
+    getFocusedFlow: () => shell!.getFocusedFlow(),
     toggleReadMode: () => shell!.toggleFocusedReadMode(),
     arrangeForSpeech: (side, pct) => shell!.arrangeForSpeech(side, pct),
     toggleReaderView: () => shell!.toggleFocusedReaderView(),
@@ -4953,6 +5009,7 @@ export function mountMultiPaneShell(): void {
     onRecoveredDoc: (entry) => shell!.onRecoveredDoc(entry),
     journalAll: () => shell!.journalAll(),
     reduceToFocusedForModeSwitch: () => shell!.reduceToFocusedForModeSwitch(),
+    promptSaveFlowsForModeSwitch: (beforePrompt) => shell!.promptSaveFlowsForModeSwitch(beforePrompt),
     getOpenHandles: () => shell!.getAllHandles(),
     toggleAllNav: () => shell!.toggleAllNav(),
     showAllNav: () => shell!.setAllNavHidden(false),

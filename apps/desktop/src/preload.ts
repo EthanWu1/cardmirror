@@ -225,7 +225,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       name: string;
       bytes: Uint8Array;
       handle: string;
-      format: 'cmir' | 'docx';
+      format: 'cmir' | 'docx' | 'cmflow';
     } | null>,
 
   /** stat a file (mtime + size) for the recovery-save staleness check.

@@ -237,7 +237,7 @@ interface ElectronAPI {
     name: string;
     bytes: Uint8Array;
     handle: string;
-    format: 'cmir' | 'docx';
+    format: 'cmir' | 'docx' | 'cmflow';
     /** Optional so an older main without the stat-0 flag is tolerated. */
     emptyOnDisk?: boolean;
   } | null>;
@@ -799,11 +799,28 @@ export class ElectronHost implements Host {
   async grantLegacyRecents(paths: string[]): Promise<boolean> {
     return (await api().grantLegacyRecents?.(paths)) ?? false;
   }
+  /** Read a DOCUMENT (.cmir / .docx) by path. Main's reader also serves
+   *  native Flow files; those resolve to null here so the document-only
+   *  callers (restore, reload, search, bulk tools) never get one. The
+   *  open-by-path entry points use `readOpenableFileAtPath`. */
   async readFileAtPath(filePath: string): Promise<{
     name: string;
     bytes: Uint8Array;
     handle: string;
     format: 'cmir' | 'docx';
+    emptyOnDisk?: boolean;
+  } | null> {
+    const result = await this.readOpenableFileAtPath(filePath);
+    if (!result || result.format === 'cmflow') return null;
+    return { ...result, format: result.format };
+  }
+  /** Read any file the editor opens by path — a document or a native
+   *  Flow (.cmflow), which the caller routes to the Flow workspace. */
+  async readOpenableFileAtPath(filePath: string): Promise<{
+    name: string;
+    bytes: Uint8Array;
+    handle: string;
+    format: 'cmir' | 'docx' | 'cmflow';
     emptyOnDisk?: boolean;
   } | null> {
     const result = await api().readFileAtPath(filePath);
