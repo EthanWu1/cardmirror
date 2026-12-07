@@ -180,6 +180,7 @@ import { coordinatorBlocks, coordinatorKey, flashLockedLeases } from './ai/edit-
 import {
   tagCollabTransaction,
   collabCopresenceFor,
+  collabToggleChat,
   collabYieldDiskWriter,
   markSharedDocDetached,
   sharedDocDetached,
@@ -1777,15 +1778,44 @@ class Slot {
     let labelEl = this.copresenceEl.querySelector('.pmd-pane-copresence-label');
     let dots = this.copresenceEl.querySelector('.pmd-collab-chip-dots');
     if (!(labelEl instanceof HTMLElement) || !(dots instanceof HTMLElement)) {
-      labelEl = document.createElement('span');
-      labelEl.className = 'pmd-pane-copresence-label';
+      // The status word is the chat button (with its unread badge), as on
+      // the single-pane status-bar chip.
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pmd-pane-copresence-label';
+      // The pane's own mousedown focuses the slot, which re-points an open
+      // chat panel at this pane BEFORE the click could tell "switch" from
+      // "close" — so the button keeps its mousedown and hands the focus to
+      // the toggle, which reads what the panel showed first.
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      btn.addEventListener('click', () => {
+        collabToggleChat(this.visible?.host.uid ?? null, () => this.shell.focusSlot(this));
+      });
+      btn.append(Object.assign(document.createElement('span'), { className: 'pmd-pane-copresence-text' }));
+      const badge = document.createElement('span');
+      badge.className = 'pmd-chat-unread';
+      badge.hidden = true;
+      btn.appendChild(badge);
+      labelEl = btn;
       // Reuse the status-bar chip's avatar strip so per-slot and single-pane
       // presence read identically.
       dots = document.createElement('span');
       dots.className = 'pmd-collab-chip-dots';
       this.copresenceEl.replaceChildren(labelEl, dots);
     }
-    labelEl.textContent = text;
+    const textEl = labelEl.querySelector('.pmd-pane-copresence-text');
+    if (textEl) textEl.textContent = text;
+    const unread = cp.chatUnread ?? 0;
+    const badge = labelEl.querySelector('.pmd-chat-unread');
+    if (badge instanceof HTMLElement) {
+      badge.hidden = unread <= 0;
+      badge.textContent = unread > 99 ? '99+' : String(unread);
+      badge.setAttribute('aria-label', `${unread} unread chat message${unread === 1 ? '' : 's'}`);
+    }
+    (labelEl as HTMLElement).title = (cp.statusDetail ? `${cp.statusDetail}\n` : '') + 'Click to open the session chat.';
     // A partner's circle jumps to their cursor in the doc this slot shows NOW.
     // Focus the slot first: a keyboard activation (Tab to the circle, Enter)
     // never hits the pane's mousedown, and the jump moves DOM focus into this

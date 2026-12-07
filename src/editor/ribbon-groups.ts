@@ -55,6 +55,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'collabCopyViewLink',
       'collabInviteStarred',
       'collabEndSession',
+      'collabToggleChat',
     ],
   },
   {
