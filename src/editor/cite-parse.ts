@@ -541,7 +541,9 @@ export type CiteDateFormat = 'mdy-dash' | 'mdy-slash' | 'iso' | 'long';
  *  four digits for years a two-digit token would read as the next century. */
 export function formatShortYear(year: number, fmt: ShortCiteFormat, nowYear: number): string {
   if (fmt === 'yyyy') return String(year);
-  if (year <= nowYear + 1 - 100) return String(year);
+  // Two digits only when they read back as the same year: 2035 (future)
+  // and 1910 (a century back) keep four digits.
+  if (expandTwoDigitYear(year % 100, nowYear) !== year) return String(year);
   const yy = String(year % 100).padStart(2, '0');
   return fmt === 'apos' ? `'${yy}` : yy;
 }

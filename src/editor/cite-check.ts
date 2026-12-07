@@ -416,6 +416,8 @@ export function checkCardLocal(card: PMNode, opts: CiteCheckOptions): CardLocal 
 export interface CardCiteReport {
   /** Position of the card node. */
   pos: number;
+  /** Position just after the card node. */
+  end: number;
   /** Position of the cite paragraph, or -1 when there's none. */
   citePos: number;
   tagText: string;
@@ -495,7 +497,7 @@ export function checkCites(
       for (let i = 0; i < c.local.citeIndex; i++) citePos += c.node.child(i).nodeSize;
     }
     issues.sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]);
-    out.push({ pos: c.pos, citePos, tagText: c.local.tagText, issues, worst: worstOf(issues) });
+    out.push({ pos: c.pos, end: c.pos + c.node.nodeSize, citePos, tagText: c.local.tagText, issues, worst: worstOf(issues) });
   }
   return out;
 }

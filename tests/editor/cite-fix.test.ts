@@ -77,6 +77,11 @@ describe('fixes', () => {
     expect(show(firstCite(fixAll(d, { ...OPTS, shortFormat: 'apos' }).state.doc))).toMatch(/^\[\[Smith '20\]\] \[John/);
   });
 
+  it('never shortens an out-of-range year into a different one', () => {
+    const d = doc(card(tag('T'), citeP('[[Jones 2035]] [Bo Jones, "O," Example Affairs, 2035, https://example.com/o, accessed 1-1-2021]'), body('x')));
+    expect(show(firstCite(fixAll(d).state.doc))).toMatch(/^\[\[Jones 2035\]\] \[/);
+  });
+
   it('normalizes connectors: and → &, three authors → et al.', () => {
     const { state } = fixAll(doc(
       card(tag('A'), citeP('[[Smith and Jones 2019]] [Ann Smith and Bo Jones, "G," Policy Brief, 2019, https://example.org/g, accessed 1-1-2021]'), body('x')),

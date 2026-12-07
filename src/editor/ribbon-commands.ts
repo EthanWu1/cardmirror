@@ -67,6 +67,15 @@ import {
   type RoundNavCommandId,
 } from './round-nav-commands.js';
 import {
+  CITE_HELP_ALIASES,
+  CITE_HELP_COMMAND_IDS,
+  CITE_HELP_DEFAULT_KEYS,
+  CITE_HELP_LABELS,
+  isCiteHelpCommandId,
+  type CiteHelpCommandId,
+} from './cite-help-commands.js';
+import { checkCitesIn, fixAllCites, fixCiteAtCursor } from './cite-help.js';
+import {
   isPluginCommandId,
   pluginCommandIds,
   pluginCommandLabel,
@@ -4716,6 +4725,7 @@ export type RibbonCommandId =
   | 'arrangeWindows'
   | WindowPlaceCommandId
   | RoundNavCommandId
+  | CiteHelpCommandId
   | 'toggleCommentsVisible'
   | 'addCommentToSelection'
   | 'addNoteToSelection'
@@ -5026,6 +5036,7 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   'arrangeWindows',
   ...WINDOW_PLACE_COMMAND_IDS,
   ...ROUND_NAV_COMMAND_IDS,
+  ...CITE_HELP_COMMAND_IDS,
   'toggleCommentsVisible',
   'addCommentToSelection',
   'addNoteToSelection',
@@ -5278,6 +5289,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   arrangeWindows: 'Arrange Windows',
   ...WINDOW_PLACE_LABELS,
   ...ROUND_NAV_LABELS,
+  ...CITE_HELP_LABELS,
   toggleCommentsVisible: 'Show / Hide Comments',
   addCommentToSelection: 'Add Comment to Selection',
   addNoteToSelection: 'Add Note to Selection',
@@ -5535,6 +5547,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   arrangeWindows: ['window arranger', 'arrange for speech', 'tile windows', 'speech doc side by side', 'split screen', 'organize windows'],
   ...WINDOW_PLACE_ALIASES,
   ...ROUND_NAV_ALIASES,
+  ...CITE_HELP_ALIASES,
   toggleAutosave: ['enable autosave', 'disable autosave', 'turn on autosave', 'turn off autosave'],
   newWindow: ['new view', 'second view', 'split view', 'open another view of this document', 'duplicate window'],
   markActiveAsSpeech: ['toggle speech doc', 'set speech document'],
@@ -5745,6 +5758,7 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   // Ctrl+Fn+Arrow, so users pick chords that fit their platform.
   ...WINDOW_PLACE_DEFAULT_KEYS,
   ...ROUND_NAV_DEFAULT_KEYS,
+  ...CITE_HELP_DEFAULT_KEYS,
   toggleCommentsVisible: '',
   addCommentToSelection: '',
   addNoteToSelection: 'Mod-Shift-n',
@@ -6066,6 +6080,9 @@ export interface RibbonContext {
    *  (round-nav.ts). One hook for the five commands; the table in
    *  round-nav-commands.ts says which action each runs. */
   roundNav: (action: RoundNavAction) => void;
+  /** Bring the navigation pane into view (Check Cites opens its list
+   *  there): the single-doc pane, or every section in three-pane. */
+  showNavPane: () => void;
   openShortcutsReference: () => void;
   toggleCommentsVisible: () => void;
   addCommentToSelection: () => void;
@@ -6327,6 +6344,7 @@ const DEFAULT_RIBBON_CONTEXT: RibbonContext = {
   arrangeWindows: () => {},
   placeWindow: () => {},
   roundNav: () => {},
+  showNavPane: () => {},
   openShortcutsReference: () => {},
   toggleCommentsVisible: () => {},
   addCommentToSelection: () => {},
@@ -6474,6 +6492,19 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
   // The 23 Move / Snap Window commands share one hook; the table says
   // which request each sends. Resolved here so the switch below stays
   // exhaustive over the hand-written ids.
+  // Smart Cite Help (cite-help.ts). The fixes are plain commands; Check
+  // Cites also brings the nav pane forward, where its list lives.
+  if (isCiteHelpCommandId(id)) {
+    if (id === 'fixCiteAtCursor') return fixCiteAtCursor();
+    if (id === 'fixAllCites') return fixAllCites();
+    return (_state, dispatch, view) => {
+      if (!dispatch) return true;
+      if (!view) return false;
+      ctx.showNavPane();
+      checkCitesIn(view);
+      return true;
+    };
+  }
   if (isRoundNavCommandId(id)) {
     const action = ROUND_NAV_COMMANDS[id].action;
     return (_state, dispatch) => {

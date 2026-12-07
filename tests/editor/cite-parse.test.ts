@@ -205,6 +205,9 @@ describe('parseCite details', () => {
     expect(formatShortYear(2020, 'apos', 2026)).toBe("'20");
     expect(formatShortYear(2020, 'yyyy', 2026)).toBe('2020');
     expect(formatShortYear(1910, 'yy', 2026)).toBe('1910');
+    // A future year never shrinks to a token that reads as last century.
+    expect(formatShortYear(2035, 'yy', 2026)).toBe('2035');
+    expect(formatShortYear(2027, 'apos', 2026)).toBe("'27");
     const d = { year: 2026, month: 12, day: 7 };
     expect(formatCiteDate(d, 'mdy-dash')).toBe('12-7-2026');
     expect(formatCiteDate(d, 'mdy-slash')).toBe('12/7/2026');
