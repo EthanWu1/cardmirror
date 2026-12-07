@@ -9,26 +9,24 @@
  *     teammates still on Verbatim, or for any tournament-day round
  *     where the receiving party needs Word.
  *
- * Layout, top to bottom:
- *   - File name: the name field with the format as a segmented
- *     control (.cmir | .docx) beside it, and one line on what the
- *     selected format is for.
- *   - Location (desktop only, when the host passes `location`): the
- *     folder the system Save window will open in, a Browse button, and
- *     recent folders as chips.
- *   - Copies for others: one-click Send Doc / Read Doc / Marked Doc,
- *     each with its description beside it.
- *   - Custom save, folded: the Include checkboxes. While any box
- *     differs from the full save the primary button reads
- *     "Save Custom".
- *   - Footer: Cancel, then the primary Save (Enter). Save is the
- *     As-Is save: everything in the document, unless the custom boxes
- *     say otherwise.
+ * Layout ("One line", 2026-12): three lines by default, like a
+ * command-palette prompt or the compact macOS save sheet.
+ *   1. The name field (name selected), with the format as a small
+ *      .cmir | .docx toggle inside the field's right end. What the
+ *      format is for is announced (and shown as the toggle's tooltip).
+ *   2. A quiet line: the folder the system Save window opens in, with a
+ *      "Change…" link (desktop only, when the host passes `location`),
+ *      and the "More options" disclosure.
+ *   3. Cancel, then the primary Save (Enter). Save is the As-Is save:
+ *      everything in the document, unless the Include boxes say
+ *      otherwise, when it reads "Save Custom".
+ * More options (folded): recent folders as chips, the one-click copies
+ * for others (Send Doc / Read Doc / Marked Doc), and the Include boxes.
  */
 
 import { settings } from './settings.js';
 import type { NumberingExportMode } from './numbering-bake.js';
-import { setIcon } from './icons';
+import { icon } from './icons';
 import { pushOverlay, popOverlay } from './overlay-stack.js';
 import { installModalKeys, captureFocusForDialog } from './text-prompt.js';
 import { isBackdropClick } from './backdrop-click.js';
@@ -139,6 +137,9 @@ class SaveAsModal {
   private folder: string | null;
   private folderField: HTMLSpanElement | null = null;
   private folderChips: HTMLButtonElement[] = [];
+  /** The "More options" disclosure and the panel it folds. */
+  private moreBtn!: HTMLButtonElement;
+  private morePanel!: HTMLDivElement;
   /** Overlay-stack token + modal-key uninstaller + focus restorer
    *  (2026-07-27 focus audit: this dialog registered nothing, so
    *  background handlers saw "no modal open" while it was up, its
@@ -192,21 +193,12 @@ class SaveAsModal {
   }
 
   private render(): void {
-    const header = document.createElement('header');
-    header.className = 'pmd-save-as-header';
+    // The title is for assistive tech: the field itself is the dialog.
     const title = document.createElement('h2');
     title.id = 'pmd-save-as-title';
+    title.className = 'pmd-save-as-title';
     title.textContent = 'Save As';
-    header.appendChild(title);
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'pmd-save-as-close';
-    setIcon(closeBtn, 'close');
-    closeBtn.title = 'Cancel';
-    closeBtn.setAttribute('aria-label', 'Cancel');
-    closeBtn.addEventListener('click', () => this.cancel());
-    header.appendChild(closeBtn);
-    this.dialog.appendChild(header);
+    this.dialog.appendChild(title);
 
     const form = document.createElement('form');
     form.className = 'pmd-save-as-body';
@@ -218,9 +210,8 @@ class SaveAsModal {
     });
 
     form.appendChild(this.buildFileNameSection());
-    if (this.opts.location) form.appendChild(this.buildLocationSection(this.opts.location));
-    form.appendChild(this.buildPresetsSection());
-    form.appendChild(this.buildCustomSection());
+    form.appendChild(this.buildQuietLine());
+    form.appendChild(this.buildMorePanel());
 
     const footer = document.createElement('footer');
     footer.className = 'pmd-save-as-footer';
@@ -239,27 +230,21 @@ class SaveAsModal {
     this.dialog.appendChild(form);
   }
 
-  /** File name + format: the name field with the extension as a
-   *  segmented control beside it, then what the format is for. */
+  /** Line 1: the name field, with the format as a small toggle inside
+   *  its right end. The format note is announced, not shown. */
   private buildFileNameSection(): HTMLElement {
     const wrap = document.createElement('div');
     wrap.className = 'pmd-save-as-field';
-    const label = document.createElement('label');
-    label.className = 'pmd-save-as-label';
-    label.textContent = 'File name';
-    const inputId = `pmd-save-as-name-${Math.random().toString(36).slice(2, 8)}`;
-    label.htmlFor = inputId;
-    wrap.appendChild(label);
 
     const row = document.createElement('div');
     row.className = 'pmd-save-as-name-row';
     this.filenameInput = document.createElement('input');
     this.filenameInput.type = 'text';
-    this.filenameInput.id = inputId;
     this.filenameInput.className = 'pmd-save-as-input';
     this.filenameInput.value = stripExtension(this.opts.initialFilename);
     this.filenameInput.spellcheck = false;
     this.filenameInput.autocomplete = 'off';
+    this.filenameInput.setAttribute('aria-label', 'File name');
     row.appendChild(this.filenameInput);
 
     const seg = document.createElement('div');
@@ -271,18 +256,20 @@ class SaveAsModal {
     for (const id of ['cmir', 'docx'] as const) {
       const opt = document.createElement('label');
       opt.className = 'pmd-save-as-format-option';
-      opt.title = FORMAT_NAMES[id];
+      opt.title = `${FORMAT_NAMES[id]}: ${FORMAT_BLURBS[id]}`;
       const input = document.createElement('input');
       input.type = 'radio';
       input.name = groupName;
       input.value = id;
       input.checked = id === this.currentFormat;
+      input.setAttribute('aria-label', FORMAT_NAMES[id]);
       input.addEventListener('change', () => {
         if (input.checked) this.setFormat(id);
       });
       this.formatRadios[id] = input;
       const text = document.createElement('span');
       text.textContent = `.${id}`;
+      text.setAttribute('aria-hidden', 'true');
       opt.append(input, text);
       seg.appendChild(opt);
     }
@@ -297,66 +284,125 @@ class SaveAsModal {
     return wrap;
   }
 
-  /** Location: where the system Save window opens, Browse, and recent
-   *  folders as chips. */
+  /** Line 2: where the system Save window opens and "Change…" (desktop),
+   *  then the "More options" disclosure at the right. */
+  private buildQuietLine(): HTMLElement {
+    const line = document.createElement('div');
+    line.className = 'pmd-save-as-line';
+    const loc = this.opts.location;
+    if (loc) line.appendChild(this.buildLocationSection(loc));
+
+    this.moreBtn = document.createElement('button');
+    this.moreBtn.type = 'button';
+    this.moreBtn.className = 'pmd-save-as-more-toggle';
+    this.moreBtn.id = `pmd-save-as-more-${Math.random().toString(36).slice(2, 8)}`;
+    this.moreBtn.setAttribute('aria-expanded', 'false');
+    const label = document.createElement('span');
+    label.textContent = 'More options';
+    this.moreBtn.append(label, icon('chevron-down'));
+    this.moreBtn.addEventListener('click', () => this.setMoreOpen(this.morePanel.hidden));
+    line.appendChild(this.moreBtn);
+    return line;
+  }
+
+  /** The folder the system Save window will open in, and "Change…":
+   *  the system folder picker when the host offers one, otherwise the
+   *  recent folders under More options. */
   private buildLocationSection(loc: SaveAsLocation): HTMLElement {
     const wrap = document.createElement('div');
-    wrap.className = 'pmd-save-as-field pmd-save-as-location';
-    const label = document.createElement('div');
-    label.className = 'pmd-save-as-label';
-    label.textContent = 'Save in';
-    label.id = `pmd-save-as-in-${Math.random().toString(36).slice(2, 8)}`;
-    wrap.appendChild(label);
-
-    const row = document.createElement('div');
-    row.className = 'pmd-save-as-folder-row';
-    row.setAttribute('role', 'group');
-    row.setAttribute('aria-labelledby', label.id);
+    wrap.className = 'pmd-save-as-location';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Save in');
+    wrap.appendChild(icon('open'));
     const field = document.createElement('span');
     field.className = 'pmd-save-as-folder';
     this.folderField = field;
-    row.appendChild(field);
-    if (loc.browse) {
-      const browse = document.createElement('button');
-      browse.type = 'button';
-      browse.className = 'pmd-save-as-btn';
-      browse.textContent = 'Browse…';
-      browse.addEventListener('click', () => {
+    wrap.appendChild(field);
+
+    const recentCount = uniqueFolders([loc.initial, ...loc.recent]).length;
+    const hasChoices = recentCount > (loc.initial ? 1 : 0);
+    if (loc.browse || hasChoices) {
+      const change = document.createElement('button');
+      change.type = 'button';
+      change.className = 'pmd-save-as-link pmd-save-as-change';
+      change.textContent = 'Change…';
+      change.title = loc.browse ? 'Pick a folder' : 'Pick a recent folder';
+      change.addEventListener('click', () => {
+        if (!loc.browse) {
+          this.setMoreOpen(true);
+          (this.folderChips.find((c) => c.getAttribute('aria-pressed') === 'true') ?? this.folderChips[0])?.focus();
+          return;
+        }
         void loc
-          .browse!(this.folder)
+          .browse(this.folder)
           .then((picked) => {
             if (picked && !this.settled) this.setFolder(picked);
           })
           .catch((err: unknown) => console.warn('Folder picker failed:', err));
       });
-      row.appendChild(browse);
+      wrap.appendChild(change);
     }
-    wrap.appendChild(row);
-
-    const options = uniqueFolders([loc.initial, ...loc.recent]).slice(0, 5);
-    // Chips only when they offer a choice beyond the folder already shown.
-    if (options.length > (loc.initial ? 1 : 0)) {
-      const chips = document.createElement('div');
-      chips.className = 'pmd-save-as-folder-chips';
-      chips.setAttribute('role', 'group');
-      chips.setAttribute('aria-label', 'Recent folders');
-      for (const dir of options) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'pmd-save-as-folder-chip';
-        chip.dataset.folder = dir;
-        chip.textContent = folderLabel(dir);
-        chip.title = dir;
-        chip.addEventListener('click', () => this.setFolder(dir));
-        this.folderChips.push(chip);
-        chips.appendChild(chip);
-      }
-      wrap.appendChild(chips);
-    }
-    this.setFolder(this.folder);
     return wrap;
   }
 
+  /** The folded extras: recent folders, copies for others, Include. */
+  private buildMorePanel(): HTMLElement {
+    const panel = document.createElement('div');
+    panel.className = 'pmd-save-as-more';
+    panel.id = `${this.moreBtn.id}-panel`;
+    panel.hidden = true;
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', 'More options');
+    this.moreBtn.setAttribute('aria-controls', panel.id);
+    this.morePanel = panel;
+
+    const loc = this.opts.location;
+    if (loc) {
+      const options = uniqueFolders([loc.initial, ...loc.recent]).slice(0, 5);
+      // Chips only when they offer a choice beyond the folder already shown.
+      if (options.length > (loc.initial ? 1 : 0)) {
+        const section = this.panelSection('Recent folders');
+        const chips = document.createElement('div');
+        chips.className = 'pmd-save-as-folder-chips';
+        chips.setAttribute('role', 'group');
+        chips.setAttribute('aria-label', 'Recent folders');
+        for (const dir of options) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'pmd-save-as-folder-chip';
+          chip.dataset.folder = dir;
+          chip.textContent = folderLabel(dir);
+          chip.title = dir;
+          chip.addEventListener('click', () => this.setFolder(dir));
+          this.folderChips.push(chip);
+          chips.appendChild(chip);
+        }
+        section.appendChild(chips);
+        panel.appendChild(section);
+      }
+      this.setFolder(this.folder);
+    }
+    panel.appendChild(this.buildPresetsSection());
+    panel.appendChild(this.buildCustomSection());
+    return panel;
+  }
+
+  /** A titled group inside More options. */
+  private panelSection(title: string): HTMLElement {
+    const section = document.createElement('section');
+    section.className = 'pmd-save-as-section';
+    const heading = document.createElement('h3');
+    heading.className = 'pmd-save-as-label';
+    heading.textContent = title;
+    section.appendChild(heading);
+    return section;
+  }
+
+  private setMoreOpen(open: boolean): void {
+    this.morePanel.hidden = !open;
+    this.moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    this.dialog.classList.toggle('pmd-save-as-expanded', open);
+  }
   private setFolder(dir: string | null): void {
     this.folder = dir;
     if (this.folderField) {
@@ -376,13 +422,7 @@ class SaveAsModal {
   /** One-click copies for others. Each saves immediately with the name,
    *  format and folder above. */
   private buildPresetsSection(): HTMLElement {
-    const wrap = document.createElement('div');
-    wrap.className = 'pmd-save-as-field';
-    const heading = document.createElement('div');
-    heading.className = 'pmd-save-as-label';
-    heading.textContent = 'Save a copy for others';
-    wrap.appendChild(heading);
-
+    const wrap = this.panelSection('Save a copy for others');
     const presets = document.createElement('div');
     presets.className = 'pmd-save-as-presets';
     const none = { includeNotes: false, includeAiThreads: false } as const;
@@ -470,12 +510,8 @@ class SaveAsModal {
   /** Custom save, folded: the Include checkboxes. The footer's Save
    *  reads them, so changing one relabels it "Save Custom". */
   private buildCustomSection(): HTMLElement {
-    const details = document.createElement('details');
-    details.className = 'pmd-save-as-custom';
-    const summary = document.createElement('summary');
-    summary.className = 'pmd-save-as-label';
-    summary.textContent = 'Choose what to include';
-    details.appendChild(summary);
+    const details = this.panelSection('Custom save');
+    details.classList.add('pmd-save-as-custom');
 
     const options = document.createElement('div');
     options.className = 'pmd-save-as-options';
@@ -536,7 +572,7 @@ class SaveAsModal {
     this.saveBtn.textContent = full ? 'Save' : 'Save Custom';
     this.saveBtn.title = full
       ? 'Save everything in the document (As-Is)'
-      : 'Save with the boxes ticked under "Choose what to include"';
+      : 'Save with the boxes ticked under More options, Custom save';
   }
 
   /** Update the format: the segmented control and its one-line note. */
