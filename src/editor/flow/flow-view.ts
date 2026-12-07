@@ -1628,6 +1628,42 @@ export class FlowView {
   addSheetFromCommand(side: FlowSide): void {
     this.addSheet(side);
   }
+
+  /** The name shown on the active sheet's tab. */
+  activeSheetLabel(): string {
+    return this.sheetLabel(this.activeFlowId);
+  }
+
+  /** Rename the sheet on screen (toolbar). */
+  renameActiveSheet(title: string): boolean {
+    const ok = this.store.renameSheet(this.activeFlowId, title);
+    this.focusSink();
+    return ok;
+  }
+
+  /** Delete the sheet on screen (toolbar); asks first when it has entries. */
+  deleteActiveSheet(): Promise<void> {
+    return this.deleteSheet(this.activeFlowId);
+  }
+
+  get sheetCount(): number {
+    return this.store.sheets().length;
+  }
+
+  get currentDensity(): FlowDensity {
+    return this.density;
+  }
+
+  /** Switch row spacing (toolbar); returns the new density. */
+  toggleDensity(): FlowDensity {
+    this.density = this.density === 'compact' ? 'comfortable' : 'compact';
+    writeDensity(this.density);
+    this.applyScale();
+    this.heightByKey.clear();
+    this.offsetsDirty = true;
+    this.repatchVisible();
+    return this.density;
+  }
 }
 
 // ── helpers ────────────────────────────────────────────────────────────

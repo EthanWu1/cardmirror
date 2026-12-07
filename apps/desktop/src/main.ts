@@ -295,6 +295,10 @@ interface InitialDocPayload {
   handle: string | null;
   /** `cmflow` spawns a Flow window rather than a document window. */
   format: 'cmir' | 'docx' | 'cmflow' | null;
+  /** With `cmflow`: a dedicated Flow window (spawned from the three-pane
+   *  workspace). Its URL carries `?flowWindow=1` so the renderer boots
+   *  single-pane with the Flow toolbar even though three-pane is on. */
+  flowWindow?: boolean;
   uid: string | null;
   /** True when the file was GENUINELY 0 bytes on disk (stat size 0 — see
    *  isEmptyOnDisk); the renderer opens it as a blank document. Only the
@@ -719,8 +723,10 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
     firstWindowId = win.id;
   }
 
+  // A dedicated Flow window boots single-pane (see InitialDocPayload).
+  const flowWindow = initialDoc?.flowWindow === true && initialDoc.format === 'cmflow';
   if (!app.isPackaged) {
-    void win.loadURL(DEV_SERVER_URL);
+    void win.loadURL(flowWindow ? `${DEV_SERVER_URL}?flowWindow=1` : DEV_SERVER_URL);
     win.webContents.openDevTools({ mode: 'detach' });
   } else {
     // electron-builder packages the renderer's vite-build output
@@ -731,6 +737,7 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
     // packaged builds.
     void win.loadFile(
       path.join(process.resourcesPath, 'renderer', 'index.html'),
+      flowWindow ? { query: { flowWindow: '1' } } : undefined,
     );
   }
 
@@ -3046,6 +3053,31 @@ ipcMain.handle('host:flow-native-register', (event, has: unknown) => {
   if (!win) return;
   if (has === true) nativeFlowWindows.set(win.id, ++nativeFlowClock);
   else nativeFlowWindows.delete(win.id);
+});
+
+// Round layout (Flows in their own window): raise the Flow window focused
+// last, other than the asking window. `focused: false` when none is open.
+ipcMain.handle('host:flow-native-focus', (event) => {
+  const sender = BrowserWindow.fromWebContents(event.sender);
+  let target: BrowserWindow | null = null;
+  let best = -1;
+  for (const [id, at] of nativeFlowWindows) {
+    const win = BrowserWindow.fromId(id);
+    if (!win || win.isDestroyed()) {
+      nativeFlowWindows.delete(id);
+      continue;
+    }
+    if (sender && win.id === sender.id) continue;
+    if (at > best) {
+      best = at;
+      target = win;
+    }
+  }
+  if (!target) return { focused: false };
+  if (target.isMinimized()) target.restore();
+  target.show();
+  target.focus();
+  return { focused: true };
 });
 
 ipcMain.handle('host:flow-native-send', (event, payload: { cells?: unknown }) => {

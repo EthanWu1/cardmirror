@@ -366,6 +366,10 @@ export interface SpawnWindowPayload {
   handle: string | FileSystemFileHandle | null;
   /** `.cmflow` spawns a Flow window rather than a document window. */
   format: 'cmir' | 'docx' | 'cmflow' | null;
+  /** With `cmflow`: a dedicated Flow window spawned from the three-pane
+   *  workspace. It boots single-pane (Flow toolbar, no slots) even though
+   *  the three-pane setting is on; the host marks its URL `?flowWindow=1`. */
+  flowWindow?: boolean;
   /** True when the file was genuinely 0 bytes on disk — set by main's
    *  OS-open path only; the receiving window opens it as a blank doc
    *  (see OpenedFile.emptyOnDisk). Renderer-spawned payloads omit it. */

@@ -449,7 +449,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     filename: string;
     bytes: Uint8Array;
     handle: string | null;
-    format: 'cmir' | 'docx' | null;
+    format: 'cmir' | 'docx' | 'cmflow' | null;
+    flowWindow?: boolean;
     uid: string | null;
     markAsSpeech?: boolean;
     focusAnchor?: { quote: string; prefix: string; suffix: string; approxPos: number };
@@ -1025,6 +1026,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   flowNativeRegister: (has: boolean): Promise<void> => ipcRenderer.invoke('host:flow-native-register', !!has),
   flowNativeSend: (payload: { cells: string[] }): Promise<{ delivered: boolean; reason?: string }> =>
     ipcRenderer.invoke('host:flow-native-send', payload),
+  /** Raise the Flow window focused last (round layout). */
+  flowNativeFocus: (): Promise<{ focused: boolean }> => ipcRenderer.invoke('host:flow-native-focus'),
   onIncomingFlowEntries(handler: (payload: { cells: string[] }) => void): () => void {
     const listener = (_evt: unknown, payload: { cells: string[] }): void => handler(payload);
     ipcRenderer.on('flow:incoming-entries', listener);
