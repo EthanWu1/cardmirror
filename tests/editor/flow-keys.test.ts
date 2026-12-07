@@ -66,4 +66,13 @@ describe('Flowline-style keys', () => {
     expect(nav('Delete')).toEqual({ kind: 'delete' });
     expect(nav('Backspace', {}, false)).toBeNull();
   });
+
+  it('Ctrl+= / Ctrl+- / Ctrl+0 zoom the sheet in both modes', () => {
+    expect(nav('=', { ctrlKey: true })).toEqual({ kind: 'zoom', delta: 10 });
+    expect(nav('+', { ctrlKey: true, shiftKey: true })).toEqual({ kind: 'zoom', delta: 10 });
+    expect(edit('-', { metaKey: true })).toEqual({ kind: 'zoom', delta: -10 });
+    expect(nav('0', { ctrlKey: true })).toEqual({ kind: 'zoom', delta: 0 });
+    // Without the modifier they are just typing.
+    expect(nav('-')).toEqual({ kind: 'type', text: '-' });
+  });
 });

@@ -622,6 +622,55 @@ export class FlowStore {
     return sheet.id;
   }
 
+  /** Copy a sheet (its speeches and every entry, with fresh ids) to just
+   *  after it, as one undo step. Returns the copy's id, or null. */
+  duplicateSheet(flowId: string, title?: string): string | null {
+    const index = this.sheetList.findIndex((s) => s.meta.id === flowId);
+    if (index < 0) return null;
+    const source = this.sheetList[index]!;
+    const named = String(title ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const fresh = createSheet(this.meta.format, source.meta.side, named || `${source.meta.title} copy`.slice(0, 80));
+    const sheet: FlowSheet = {
+      ...fresh,
+      columns: source.meta.columns.map((column, i) => ({ id: fresh.columns[i]?.id ?? `${column.id}-copy`, label: column.label })),
+    };
+    const ids = new Map<string, string>();
+    for (const id of source.entries.keys()) ids.set(id, createEntryId());
+    // Sibling order lives in `kids`; write it back into `order` so the
+    // copy's tree is rebuilt in the same order.
+    const order = new Map<string, number>();
+    for (const list of source.kids.values()) list.forEach((id, i) => order.set(id, i));
+    const entries: FlowEntry[] = [...source.entries.values()].map((entry) => ({
+      ...entry,
+      id: ids.get(entry.id)!,
+      parentId: entry.parentId ? (ids.get(entry.parentId) ?? null) : null,
+      order: order.get(entry.id) ?? entry.order,
+    }));
+    const state = makeState(sheet, entries);
+    const at = index + 1;
+    const add = (): void => {
+      this.sheetList.splice(Math.min(at, this.sheetList.length), 0, state);
+      this.emit({ type: 'sheets' });
+    };
+    const remove = (): void => {
+      this.sheetList = this.sheetList.filter((s) => s !== state);
+      this.emit({ type: 'sheets' });
+    };
+    this.sealed = true;
+    add();
+    this.commit({
+      undo: remove,
+      redo: add,
+      before: 0,
+      after: 0,
+      at: this.now(),
+      focusUndo: { flowId, entryId: null },
+      focusRedo: { flowId: sheet.id, entryId: null },
+    });
+    this.touch();
+    return sheet.id;
+  }
+
   deleteSheet(flowId: string): boolean {
     if (this.sheetList.length <= 1) return false;
     const index = this.sheetList.findIndex((s) => s.meta.id === flowId);

@@ -28,6 +28,10 @@ import {
 
 export type FlowDensity = 'compact' | 'comfortable';
 
+/** Fired (bubbling, on the view's element) when the cursor moves to
+ *  another speech column or sheet. */
+export const FLOW_SPEECH_EVENT = 'cm-flow-speech';
+
 export interface FlowSpeechFocus {
   flowId: string;
   col: number;
@@ -132,6 +136,8 @@ export class FlowView {
   /** The last shorthand expansion, so Backspace right after undoes it. */
   private lastExpansion: { before: string; beforeCaret: number; after: string; afterCaret: number } | null = null;
   private lastSpeechKey = '';
+  private renaming: { flowId: string; input: HTMLInputElement } | null = null;
+  private sheetMenu: { element: HTMLElement; dispose(): void } | null = null;
 
   constructor(opts: FlowViewOptions) {
     this.opts = opts;
@@ -375,6 +381,8 @@ export class FlowView {
     this.destroyed = true;
     if (this.frame) cancelFrame(this.frame);
     if (this.focusRetry) cancelFrame(this.focusRetry);
+    this.closeSheetMenu(false);
+    this.renaming = null;
     this.unsubscribe();
     this.resizeObserver?.disconnect();
     this.paneObserver?.disconnect();
@@ -803,6 +811,8 @@ export class FlowView {
     (this.head.children[this.currentHeadCol] as HTMLElement | undefined)?.classList.remove('is-current');
     (this.head.children[col] as HTMLElement | undefined)?.classList.add('is-current');
     this.currentHeadCol = col;
+    // Hosts (the Flow toolbar) show which speech the cursor is in.
+    this.element.dispatchEvent(new CustomEvent(FLOW_SPEECH_EVENT, { bubbles: true }));
   }
 
   private renderTabs(): void {
@@ -813,13 +823,21 @@ export class FlowView {
       tab.draggable = true;
       tab.dataset.flowId = sheet.id;
       tab.setAttribute('aria-selected', sheet.id === this.activeFlowId ? 'true' : 'false');
+      tab.title = 'Double-click to rename, right-click for more';
       const label = el('span', 'cm-flow-tab-label');
       label.textContent = this.sheetLabel(sheet.id);
       const close = button('cm-flow-tab-close', '\u00d7', 'close-sheet');
       close.setAttribute('aria-label', `Delete ${label.textContent} flow`);
       close.title = 'Delete flow';
       close.tabIndex = -1;
-      tab.append(label, close);
+      // A rename in progress survives a re-render (its input moves over).
+      if (this.renaming?.flowId === sheet.id) {
+        tab.draggable = false;
+        tab.classList.add('is-renaming');
+        tab.append(this.renaming.input, close);
+      } else {
+        tab.append(label, close);
+      }
       return tab;
     });
     const addAff = button('cm-flow-add side-aff', 'Aff', 'add-aff');
@@ -831,6 +849,222 @@ export class FlowView {
     const adds = el('div', 'cm-flow-adds');
     adds.append(addAff, addNeg);
     this.tabsEl.replaceChildren(...tabs, adds);
+    if (this.renaming) {
+      // The sheet went away (undo, delete): drop the rename.
+      if (!this.renaming.input.isConnected) this.renaming = null;
+      else if (document.activeElement !== this.renaming.input) focusNoScroll(this.renaming.input);
+    }
+  }
+
+  // ── sheet tab rename + menu ──────────────────────────────────────────
+
+  /** Rename a sheet in place: its tab turns into a text box. Enter or
+   *  leaving the box keeps the name, Escape cancels. */
+  startRenameSheet(flowId: string = this.activeFlowId): void {
+    if (this.destroyed || !this.store.sheet(flowId)) return;
+    this.closeSheetMenu(false);
+    if (this.renaming?.flowId === flowId) {
+      this.renaming.input.select();
+      return;
+    }
+    this.finishRename(true);
+    this.stopEdit(false);
+    if (flowId !== this.activeFlowId) this.setActiveSheet(flowId);
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'cm-flow-tab-rename';
+    input.value = this.sheetLabel(flowId);
+    input.maxLength = 80;
+    input.spellcheck = false;
+    input.setAttribute('aria-label', 'Sheet name');
+    input.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        this.finishRename(true);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        this.finishRename(false);
+      }
+    });
+    input.addEventListener('blur', () => {
+      // A re-render moves the box and refocuses it; only a real leave ends it.
+      queueMicrotask(() => {
+        if (this.renaming?.input === input && document.activeElement !== input) this.finishRename(true, false);
+      });
+    });
+    input.addEventListener('mousedown', (event) => event.stopPropagation());
+    this.renaming = { flowId, input };
+    this.renderTabs();
+    input.select();
+  }
+
+  /** Whether a sheet tab is being renamed. */
+  get isRenamingSheet(): boolean {
+    return this.renaming !== null;
+  }
+
+  private finishRename(keep: boolean, refocus = true): void {
+    const current = this.renaming;
+    if (!current) return;
+    this.renaming = null;
+    const next = current.input.value;
+    if (!keep || !this.store.renameSheet(current.flowId, next)) this.renderTabs();
+    if (refocus) this.focusSink();
+  }
+
+  /** The right-click menu of a sheet tab. `at` is a viewport point; with
+   *  none it opens under the tab (keyboard). */
+  openSheetMenu(flowId: string = this.activeFlowId, at?: { x: number; y: number }): void {
+    if (this.destroyed || !this.store.sheet(flowId)) return;
+    this.closeSheetMenu(false);
+    this.finishRename(true, false);
+    if (flowId !== this.activeFlowId) {
+      this.setActiveSheet(flowId);
+      this.notifySpeech();
+    }
+    const sheets = this.store.sheets();
+    const index = sheets.findIndex((s) => s.id === flowId);
+    const menu = el('div', 'cm-flow-menu');
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', `${this.sheetLabel(flowId)} sheet`);
+    const item = (action: string, text: string, hint = '', disabled = false): HTMLButtonElement => {
+      const row = button('cm-flow-menu-item', '', action);
+      row.setAttribute('role', 'menuitem');
+      row.tabIndex = -1;
+      const name = el('span', 'cm-flow-menu-label');
+      name.textContent = text;
+      row.append(name);
+      if (hint) {
+        const kbd = el('kbd', 'cm-flow-menu-hint');
+        kbd.textContent = hint;
+        row.append(kbd);
+      }
+      row.disabled = disabled;
+      return row;
+    };
+    const sep = (): HTMLElement => {
+      const node = el('div', 'cm-flow-menu-sep');
+      node.setAttribute('role', 'separator');
+      return node;
+    };
+    menu.append(
+      item('rename', 'Rename', 'Double-click'),
+      item('duplicate', 'Duplicate'),
+      sep(),
+      item('move-left', 'Move left', '', index <= 0),
+      item('move-right', 'Move right', '', index < 0 || index >= sheets.length - 1),
+      sep(),
+      item('delete', 'Delete sheet', '', sheets.length <= 1),
+    );
+    menu.addEventListener('mousedown', (event) => event.preventDefault());
+    menu.addEventListener('click', (event) => {
+      const row = (event.target as HTMLElement).closest<HTMLButtonElement>('.cm-flow-menu-item');
+      if (!row || row.disabled) return;
+      this.runSheetMenu(flowId, row.dataset.action ?? '');
+    });
+    menu.addEventListener('keydown', (event) => {
+      const rows = [...menu.querySelectorAll<HTMLButtonElement>('.cm-flow-menu-item')].filter((r) => !r.disabled);
+      const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+      if (event.key === 'Escape' || event.key === 'Tab') {
+        event.preventDefault();
+        event.stopPropagation();
+        this.closeSheetMenu(true);
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        event.stopPropagation();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        rows[(at + step + rows.length) % rows.length]?.focus();
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        event.stopPropagation();
+        rows[event.key === 'Home' ? 0 : rows.length - 1]?.focus();
+      }
+    });
+    this.element.appendChild(menu);
+    // Place it at the pointer (or under the tab), kept inside the window.
+    const tab = this.tabsEl.querySelector<HTMLElement>(`.cm-flow-tab[data-flow-id="${cssEscape(flowId)}"]`);
+    const anchor = at ?? (() => {
+      const r = tab?.getBoundingClientRect();
+      return r ? { x: r.left, y: r.top } : { x: 8, y: 8 };
+    })();
+    const width = menu.offsetWidth || 200;
+    const height = menu.offsetHeight || 200;
+    const vw = window.innerWidth || 1024;
+    const vh = window.innerHeight || 768;
+    const x = Math.max(4, Math.min(anchor.x, vw - width - 4));
+    // Tabs sit at the bottom, so the menu opens upward when it would not fit.
+    const y = anchor.y + height + 4 > vh ? Math.max(4, anchor.y - height - (at ? 0 : 4)) : anchor.y;
+    menu.style.left = `${x}px`;
+    menu.style.top = `${y}px`;
+    tab?.classList.add('has-menu');
+    const onOutside = (event: Event): void => {
+      if (!menu.contains(event.target as Node)) this.closeSheetMenu(false);
+    };
+    const onBlur = (): void => this.closeSheetMenu(false);
+    document.addEventListener('mousedown', onOutside, true);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('resize', onBlur);
+    this.sheetMenu = {
+      element: menu,
+      dispose: () => {
+        document.removeEventListener('mousedown', onOutside, true);
+        window.removeEventListener('blur', onBlur);
+        window.removeEventListener('resize', onBlur);
+        this.tabsEl.querySelector('.has-menu')?.classList.remove('has-menu');
+        menu.remove();
+      },
+    };
+    menu.querySelector<HTMLButtonElement>('.cm-flow-menu-item:not(:disabled)')?.focus();
+  }
+
+  /** Whether a sheet tab menu is open. */
+  get isSheetMenuOpen(): boolean {
+    return this.sheetMenu !== null;
+  }
+
+  closeSheetMenu(refocus = true): void {
+    const menu = this.sheetMenu;
+    if (!menu) return;
+    this.sheetMenu = null;
+    menu.dispose();
+    if (refocus) this.focusSink();
+  }
+
+  private runSheetMenu(flowId: string, action: string): void {
+    this.closeSheetMenu(false);
+    const index = this.store.sheets().findIndex((s) => s.id === flowId);
+    switch (action) {
+      case 'rename':
+        this.startRenameSheet(flowId);
+        return;
+      case 'duplicate':
+        this.duplicateSheet(flowId);
+        return;
+      case 'move-left':
+      case 'move-right':
+        if (index >= 0) this.store.reorderSheet(flowId, index + (action === 'move-left' ? -1 : 1));
+        this.focusSink();
+        return;
+      case 'delete':
+        void this.deleteSheet(flowId);
+        return;
+    }
+    this.focusSink();
+  }
+
+  /** Copy a sheet next to it and show the copy. */
+  duplicateSheet(flowId: string = this.activeFlowId): string | null {
+    if (this.destroyed) return null;
+    this.stopEdit(false);
+    const id = this.store.duplicateSheet(flowId, `${this.sheetLabel(flowId)} copy`);
+    if (id) {
+      this.setActiveSheet(id);
+      this.renderTabs();
+      this.notifySpeech();
+    }
+    this.focusSink();
+    return id;
   }
 
   private sheetLabel(flowId: string): string {
@@ -1296,6 +1530,9 @@ export class FlowView {
       case 'findNext':
         this.findNext(command.delta);
         return;
+      case 'zoom':
+        this.store.setZoom(command.delta === 0 ? 100 : this.store.zoomPercent + command.delta);
+        return;
     }
   }
 
@@ -1470,6 +1707,12 @@ export class FlowView {
         void this.deleteSheet(flowId);
         return;
       }
+      if (target.closest('input')) return;
+      if (flowId === this.activeFlowId) {
+        // Keep the tab's node, so a second click can make a double-click.
+        this.focusSink();
+        return;
+      }
       this.setActiveSheet(flowId);
       this.renderTabs();
       this.focusSink();
@@ -1502,6 +1745,24 @@ export class FlowView {
     this.tabsEl.addEventListener('dragend', () => {
       this.dragFlowId = null;
       this.renderTabs();
+    });
+    // Double-click a tab to rename it; right-click for the sheet menu.
+    this.tabsEl.addEventListener('dblclick', (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('button, input')) return;
+      const flowId = target.closest<HTMLElement>('.cm-flow-tab')?.dataset.flowId;
+      if (!flowId) return;
+      event.preventDefault();
+      this.startRenameSheet(flowId);
+    });
+    this.tabsEl.addEventListener('contextmenu', (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('input')) return;
+      const flowId = target.closest<HTMLElement>('.cm-flow-tab')?.dataset.flowId;
+      if (!flowId) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.openSheetMenu(flowId, { x: event.clientX, y: event.clientY });
     });
 
     // Bar buttons act without taking focus: keys keep going to the sheet
@@ -1573,6 +1834,13 @@ export class FlowView {
         return;
       }
     }
+    if (!editing && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
+      // The keyboard way to the sheet tab menu.
+      event.preventDefault();
+      event.stopPropagation();
+      this.openSheetMenu(this.activeFlowId);
+      return;
+    }
     const cursor = this.cursorFor(this.activeFlowId);
     const hasEntry = Boolean(editing ? this.edit?.entryId : cursor.entryId);
     const command = commandForKey(event, editing ? 'edit' : 'nav', { hasEntry });
@@ -1627,6 +1895,15 @@ export class FlowView {
   /** Programmatic add (ribbon Add AFF / NEG). */
   addSheetFromCommand(side: FlowSide): void {
     this.addSheet(side);
+  }
+
+  /** The speech (column) the cursor is in on the sheet on screen. */
+  activeSpeech(): { label: string; col: number; side: FlowSide } | null {
+    const sheet = this.store.sheet(this.activeFlowId);
+    if (!sheet || sheet.columns.length === 0) return null;
+    const col = Math.max(0, Math.min(sheet.columns.length - 1, this.cursorFor(this.activeFlowId).col));
+    const label = sheet.columns[col]?.label ?? '';
+    return { label, col, side: speechSide(label, col, sheet.side) };
   }
 
   /** The name shown on the active sheet's tab. */

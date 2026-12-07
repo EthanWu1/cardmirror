@@ -44,6 +44,14 @@ export interface FlowWorkspace {
   activeSheetLabel(): string;
   sheetCount(): number;
   renameActiveSheet(title: string): boolean;
+  /** Turn the active sheet's tab into a name box (inline rename). */
+  startRenameActiveSheet(): void;
+  /** Copy the active sheet next to it and show the copy. */
+  duplicateActiveSheet(): void;
+  /** Debate format of the round (for speech lengths). */
+  format(): FlowFormat;
+  /** The speech column the cursor is in, and which side gives it. */
+  activeSpeech(): { label: string; col: number; side: FlowSide } | null;
   deleteActiveSheet(): Promise<void>;
   density(): FlowDensity;
   toggleDensity(): FlowDensity;
@@ -190,6 +198,21 @@ export function createFlowWorkspace(opts: FlowWorkspaceOptions): FlowWorkspace {
     renameActiveSheet(title: string) {
       if (destroyed) return false;
       return view.renameActiveSheet(title);
+    },
+    startRenameActiveSheet() {
+      if (destroyed) return;
+      view.startRenameSheet();
+    },
+    duplicateActiveSheet() {
+      if (destroyed) return;
+      view.duplicateSheet();
+    },
+    format() {
+      return store.format;
+    },
+    activeSpeech() {
+      if (destroyed) return null;
+      return view.activeSpeech();
     },
     deleteActiveSheet() {
       if (destroyed) return Promise.resolve();

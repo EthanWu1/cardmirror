@@ -234,6 +234,7 @@ import {
 } from './flow-port.js';
 import { runSendToFlowAnywhere } from './flow/flow-send.js';
 import {
+  flowClock,
   flowSourceView,
   installFlowIntegration,
   runExportFlowDocx,
@@ -13534,8 +13535,11 @@ function ensureFlowToolbar(): void {
     run: runFlowToolbarCommand,
     timerVisible: () => getTimerStateNow().visible,
     toggleTimer: () => setTimerVisible(!getTimerStateNow().visible),
-    promptSheetName: (current) =>
-      promptForText({ message: 'Rename sheet', initial: current, placeholder: 'Sheet name', okLabel: 'Rename' }),
+    clock: flowClock(),
+    keyLabelFor: (command) =>
+      command === 'openSettings'
+        ? ''
+        : formatKeyForDisplay(primaryKeyFor(command as AnyCommandId, settings.get('ribbonKeyOverrides'))),
     // A Flow window closes with its Flow; Home lives in the workspace window.
     showHome: !BOOT_FLOW_WINDOW,
   });

@@ -13,6 +13,7 @@
  *   D C E T        dropped / conceded / extended / turned (not editing)
  *   Ctrl+B Z Y     bold, undo, redo (Ctrl+Shift+Z redoes too)
  *   F3             next find match (Shift+F3 previous)
+ *   Ctrl+= - 0     zoom the sheet in / out / back to 100%
  *
  * Ctrl+C / X / V are left to the browser so copy / cut / paste events fire
  * with real clipboard access; the view handles those events.
@@ -47,7 +48,9 @@ export type FlowCommand =
   | { kind: 'save' }
   | { kind: 'delete' }
   | { kind: 'clear' }
-  | { kind: 'findNext'; delta: -1 | 1 };
+  | { kind: 'findNext'; delta: -1 | 1 }
+  /** Zoom by `delta` percent; 0 resets to 100%. */
+  | { kind: 'zoom'; delta: number };
 
 export interface FlowKeyContext {
   /** The cursor is on an entry (not an empty cell). */
@@ -66,6 +69,9 @@ export function commandForKey(input: FlowKeyInput, mode: FlowKeyMode, ctx: FlowK
     if (lower === 'b') return { kind: 'bold' };
     if (lower === 'z') return shift ? { kind: 'redo' } : { kind: 'undo' };
     if (lower === 'y') return { kind: 'redo' };
+    if (key === '=' || key === '+') return { kind: 'zoom', delta: 10 };
+    if (key === '-' || key === '_') return { kind: 'zoom', delta: -10 };
+    if (key === '0') return { kind: 'zoom', delta: 0 };
     if (mode === 'nav' && key === 'Home') return { kind: 'moveTo', row: 'first', col: 'first' };
     return null;
   }
