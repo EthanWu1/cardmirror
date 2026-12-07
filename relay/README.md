@@ -26,13 +26,55 @@ Then in CardMirror on every machine: **Settings → Collaboration** →
 token** = the same token. Use HTTPS (a reverse proxy such as Caddy or
 your platform's TLS) for anything beyond a LAN.
 
+## Free Google Cloud VM
+
+Google Cloud's Always Free tier includes one small VM, which is enough
+for a relay used by a team. The relay runs on SQLite there (no Docker,
+no Postgres), behind Caddy for automatic HTTPS.
+
+1. In the Google Cloud console, **Compute Engine → VM instances → Create
+   instance**: machine type **e2-micro**, a free-tier region
+   (`us-west1`, `us-central1` or `us-east1`), boot disk **Debian 12**,
+   standard persistent disk (up to 30 GB is free), and tick **Allow HTTP
+   traffic** and **Allow HTTPS traffic**. Check Google's current
+   free-tier terms before you create it.
+2. Open **SSH** on the VM and run:
+
+   ```sh
+   sudo apt-get install -y git
+   git clone https://github.com/EthanWu1/cardmirror.git
+   sudo bash cardmirror/relay/deploy/gcp-setup.sh
+   ```
+
+   It prints a **relay URL** like `https://34-56-78-90.sslip.io/relay`
+   and a **token**. To use your own domain instead, point its DNS A
+   record at the VM and run `sudo bash cardmirror/relay/deploy/gcp-setup.sh relay.example.com`.
+3. In CardMirror on every machine: **Settings → Collaboration** → paste
+   the URL and token → **Test connection**.
+
+Running the script again is safe: it keeps the token and the data.
+
+- Logs: `sudo journalctl -u cardmirror-relay -f`
+- Update: `cd cardmirror && git pull && sudo bash relay/deploy/update.sh`
+  (it rolls back if the new version does not start)
+- Token: `sudo cat /etc/cardmirror-relay.env`
+- Backups: daily, the newest 7 in `/var/lib/cardmirror-relay/backups`
+- The sslip.io name comes from the VM's external IP. If the IP changes
+  (an ephemeral IP can change when the VM is stopped), run the setup
+  script again and paste the new URL into the app; reserve a static IP
+  to avoid this.
+
 ## Running it elsewhere
 
-Any host that runs a Python process + Postgres works (Railway, Fly,
-a VPS…). Requirements:
+Any host that runs a Python process works (Railway, Fly, a VPS…).
+Requirements:
 
-- env `DATABASE_URL` (Postgres) and `RELAY_TOKEN` (any long random
-  string — it's the shared bearer, not the privacy mechanism).
+- env `RELAY_TOKEN` (any long random string — it's the shared bearer,
+  not the privacy mechanism).
+- A database: `DATABASE_URL` for Postgres, or leave it unset to use a
+  SQLite file (`data/relay.db` next to `server.py`, or the path in
+  `RELAY_DB_PATH`; a `sqlite:///…` URL also works). SQLite suits a
+  small relay on one machine; use Postgres for heavy use.
 - **Exactly one worker process** (`uvicorn server:app`, no
   `--workers`): the live-push registry is in-process.
 - Recommended: `--limit-concurrency 4096` (the Dockerfile sets this) as
@@ -46,6 +88,12 @@ a VPS…). Requirements:
 - The tables are created automatically on first start.
 
 Health check: `GET /relay/health` → `{"ok": true}` (no auth).
+
+Tests: `python -m venv .venv`, install `requirements.txt` plus `httpx
+pytest` into it, then `python -m pytest -q` in `relay/` (SQLite, including
+a concurrency test against a real uvicorn). Set `RELAY_TEST_PG_URL` to a
+throwaway Postgres database to run the same tests on Postgres too; its
+relay tables are dropped first.
 
 ## Notes
 
