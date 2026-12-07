@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { LoroDoc } from 'loro-crdt';
+import { LoroDoc, LoroText } from 'loro-crdt';
 import type { Node as PMNode } from 'prosemirror-model';
 import { schema, newHeadingId } from '../../src/schema/index.js';
 import type { CollabSession } from '../../src/editor/collab/collab-session.js';
@@ -27,6 +27,7 @@ import {
   type HistoryHostLike,
   type VersionRow,
 } from '../../src/editor/collab/collab-history.js';
+import { installChat } from '../../src/editor/collab/collab-chat.js';
 import { createLoroPeers, syncAll, docText, settle, findText, type LoroPeer } from './_loro-helpers.js';
 
 function card(i: number): PMNode {
@@ -416,4 +417,298 @@ describe('the writer', () => {
     handle.dispose();
     peer.destroy();
   });
+});
+
+describe('partner chat never reaches the history file', () => {
+  const SECRET = 'SECRET-CHAT-the plan is to kick the K';
+
+  function sessionFor(peer: LoroPeer, roomId: string): CollabSession {
+    return {
+      roomId,
+      loroDoc: peer.ldoc,
+      encodedVersion: () => {
+        peer.ldoc.commit();
+        return peer.ldoc.version().encode();
+      },
+      exportSnapshot: () => {
+        peer.ldoc.commit();
+        return peer.ldoc.export({ mode: 'snapshot' });
+      },
+    } as unknown as CollabSession;
+  }
+
+  function capture(): { host: HistoryHostLike; writes: HistoryEnvelopeWrite[] } {
+    const writes: HistoryEnvelopeWrite[] = [];
+    return {
+      writes,
+      host: {
+        writeHistory: (e) => {
+          writes.push({ ...e, changeTimes: [...e.changeTimes] });
+          return Promise.resolve();
+        },
+        readHistory: () => Promise.resolve(null),
+      },
+    };
+  }
+
+  /** Every way chat text could survive in a snapshot: the raw bytes, the
+   *  imported chat list, and the full exported op log. */
+  function expectNoChatText(snapshot: Uint8Array): void {
+    const raw = new TextDecoder('latin1').decode(snapshot);
+    expect(raw.includes('SECRET-CHAT'), 'raw snapshot bytes').toBe(false);
+    const d = new LoroDoc();
+    d.import(snapshot);
+    expect(JSON.stringify(d.getList('chat').toJSON())).not.toContain('SECRET-CHAT');
+    expect(JSON.stringify(d.exportJsonUpdates()), 'full op log').not.toContain('SECRET-CHAT');
+  }
+
+  const self = (peer: LoroPeer) => () => ({ peer: peer.ldoc.peerIdStr, name: 'Me', color: '#123456' });
+
+  it('chatting alone writes nothing new and adds no version rows; later writes carry no chat text', async () => {
+    const peers = await createLoroPeers(seed(), 2);
+    const [a, b] = peers as [LoroPeer, LoroPeer];
+    const { host, writes } = capture();
+    const handle = attachSessionHistory(sessionFor(a, 'room-chat-1'), () => 'T', host);
+    await handle.flush();
+    expect(writes.length).toBe(1);
+    const rowsOf = (snap: Uint8Array): number => {
+      const d = new LoroDoc();
+      d.import(snap);
+      return deriveVersionRows(d, []).length;
+    };
+    const rowsBefore = rowsOf(writes[0]!.snapshot);
+
+    // Both a local and a partner's message.
+    const chatA = installChat(a.ldoc, { self: self(a), readOnly: false });
+    const chatB = installChat(b.ldoc, { self: self(b), readOnly: false });
+    chatA.send(`${SECRET} (local)`);
+    chatB.send(`${SECRET} (partner)`, { anchor: { snippet: 'ANCHOR2', pos: 3, label: 'Tag 2' } });
+    await syncAll(peers);
+    expect(chatA.messages().length).toBe(2);
+
+    await handle.flush();
+    expect(writes.length, 'chat alone is not a new version').toBe(1);
+    // The list derived from the LIVE doc (chat text and all) doesn't grow
+    // from chat either — chat-only changes get no row.
+    expect(deriveVersionRows(a.ldoc, []).length).toBe(rowsBefore);
+
+    // A real edit afterwards is written — without the chat text, and the
+    // newest version still reproduces the live document exactly.
+    const r = findText(a.view.state.doc, 'ANCHOR4');
+    a.view.dispatch(a.view.state.tr.insert(r.to, schema.text('-EDIT')));
+    await settle();
+    await handle.flush();
+    expect(writes.length).toBe(2);
+    const snap = writes[1]!.snapshot;
+    expectNoChatText(snap);
+    const src = new LoroDoc();
+    src.import(snap);
+    const rows = deriveVersionRows(src, writes[1]!.changeTimes);
+    expect(rows.length).toBeGreaterThan(rowsBefore);
+    expect(materializeVersion(snap, rows[rows.length - 1]!.frontier).eq(a.view.state.doc)).toBe(true);
+    // The snapshot's op log covers the live one op-for-op (chat ops are
+    // there, emptied), so every peer counter and frontier lines up.
+    expect(src.oplogVersion().toJSON()).toEqual(a.ldoc.oplogVersion().toJSON());
+
+    chatA.dispose();
+    chatB.dispose();
+    handle.dispose();
+    peers.forEach((p) => p.destroy());
+  }, 60_000);
+
+  it('a room that already has chat before the first write (resume) is written chat-free', async () => {
+    const peers = await createLoroPeers(seed(), 1);
+    const a = peers[0]!;
+    const chat = installChat(a.ldoc, { self: self(a), readOnly: false });
+    for (let i = 0; i < 3; i++) chat.send(`${SECRET} #${i}`);
+    const r = findText(a.view.state.doc, 'ANCHOR1');
+    a.view.dispatch(a.view.state.tr.insert(r.to, schema.text('-MID')));
+    await settle();
+    chat.send(`${SECRET} last`);
+
+    const { host, writes } = capture();
+    const handle = attachSessionHistory(sessionFor(a, 'room-chat-2'), () => 'T', host);
+    await handle.flush();
+    expect(writes.length).toBe(1);
+    const snap = writes[0]!.snapshot;
+    expectNoChatText(snap);
+    const src = new LoroDoc();
+    src.import(snap);
+    const rows = deriveVersionRows(src, writes[0]!.changeTimes);
+    for (const row of rows) expect(materializeVersion(snap, row.frontier).type.name).toBe('doc');
+    expect(materializeVersion(snap, rows[rows.length - 1]!.frontier).eq(a.view.state.doc)).toBe(true);
+
+    // And it keeps tracking incrementally: more chat + an edit.
+    chat.send(`${SECRET} after`);
+    const r2 = findText(a.view.state.doc, 'ANCHOR5');
+    a.view.dispatch(a.view.state.tr.insert(r2.to, schema.text('-END')));
+    await settle();
+    await handle.flush();
+    expect(writes.length).toBe(2);
+    expectNoChatText(writes[1]!.snapshot);
+    const rows2 = deriveVersionRows(
+      (() => {
+        const d = new LoroDoc();
+        d.import(writes[1]!.snapshot);
+        return d;
+      })(),
+      [],
+    );
+    expect(materializeVersion(writes[1]!.snapshot, rows2[rows2.length - 1]!.frontier).eq(a.view.state.doc)).toBe(true);
+
+    chat.dispose();
+    handle.dispose();
+    a.destroy();
+  }, 60_000);
+
+  it('only the changes that touch chat go through JSON; the rest of the history imports as binary', async () => {
+    // A joiner (or a resumed session) whose first write already sees
+    // chat must not push the whole document through JSON — a full-doc
+    // JSON round trip is seconds of renderer freeze on a big file.
+    const peers = await createLoroPeers(seed(), 2);
+    const [a, b] = peers as [LoroPeer, LoroPeer];
+    const chatB = installChat(b.ldoc, { self: self(b), readOnly: false });
+    chatB.send(`${SECRET} partner`);
+    await syncAll(peers);
+    const r = findText(a.view.state.doc, 'ANCHOR2');
+    a.view.dispatch(a.view.state.tr.insert(r.to, schema.text('-LATER')));
+    await settle();
+
+    const jsonPeers: string[] = [];
+    const real = a.ldoc.exportJsonUpdates.bind(a.ldoc);
+    (a.ldoc as unknown as { exportJsonUpdates: typeof real }).exportJsonUpdates = (...args) => {
+      const out = real(...args);
+      for (const c of out.changes) {
+        const ref = c.id.slice(c.id.indexOf('@') + 1);
+        jsonPeers.push(out.peers?.[Number(ref)] ?? ref); // ids may be peer-compressed
+      }
+      return out;
+    };
+    const { host, writes } = capture();
+    const handle = attachSessionHistory(sessionFor(a, 'room-chat-4'), () => 'T', host);
+    await handle.flush();
+    expect(writes.length).toBe(1);
+    expectNoChatText(writes[0]!.snapshot);
+    // Only B's chat change went through JSON — not the seed, not A's edit.
+    expect(jsonPeers).toEqual([b.ldoc.peerIdStr]);
+    const snap = writes[0]!.snapshot;
+    const src = new LoroDoc();
+    src.import(snap);
+    expect(src.oplogVersion().toJSON()).toEqual(a.ldoc.oplogVersion().toJSON());
+    const rows = deriveVersionRows(src, []);
+    expect(materializeVersion(snap, rows[rows.length - 1]!.frontier).eq(a.view.state.doc)).toBe(true);
+    chatB.dispose();
+    handle.dispose();
+    peers.forEach((p) => p.destroy());
+  }, 60_000);
+
+  it('text written into a container a (modified) client put in the chat list is blanked too', async () => {
+    const peers = await createLoroPeers(seed(), 2);
+    const [a, b] = peers as [LoroPeer, LoroPeer];
+    const { host, writes } = capture();
+    const handle = attachSessionHistory(sessionFor(a, 'room-chat-5'), () => 'T', host);
+    await handle.flush();
+    const child = b.ldoc.getList('chat').insertContainer(0, new LoroText());
+    child.insert(0, `${SECRET} in a child`);
+    b.ldoc.commit();
+    await syncAll(peers);
+    // Later text in that child, in its own sync.
+    child.insert(0, 'SECRET-CHAT more ');
+    b.ldoc.commit();
+    await syncAll(peers);
+    await handle.flush();
+    expect(writes.length, 'chat containers alone are not a version').toBe(1);
+    const r = findText(a.view.state.doc, 'ANCHOR3');
+    a.view.dispatch(a.view.state.tr.insert(r.to, schema.text('-EDIT')));
+    await settle();
+    await handle.flush();
+    expect(writes.length).toBe(2);
+    expectNoChatText(writes[1]!.snapshot);
+    const src = new LoroDoc();
+    src.import(writes[1]!.snapshot);
+    expect(src.oplogVersion().toJSON()).toEqual(a.ldoc.oplogVersion().toJSON());
+    handle.dispose();
+    peers.forEach((p) => p.destroy());
+  }, 60_000);
+
+  it('a chat value that only LOOKS like a container reference is blanked; document and comments stay intact', async () => {
+    // Loro's own encoders refuse such strings, but a crafted binary update
+    // could carry one as plain text, and its JSON export is then
+    // indistinguishable from a real reference. Simulate that decode: the
+    // chat insert's values become forged references to the document and
+    // comment roots (top level and nested). Redaction must not trust the
+    // look — only a reference to the container the op itself creates.
+    const peers = await createLoroPeers(seed(), 2);
+    const [a, b] = peers as [LoroPeer, LoroPeer];
+    a.ldoc.getMap('comments').set('t1', 'thread one');
+    a.ldoc.commit();
+    await syncAll(peers);
+    const { host, writes } = capture();
+    const handle = attachSessionHistory(sessionFor(a, 'room-chat-6'), () => 'T', host);
+    await handle.flush();
+    const rowsBefore = (() => {
+      const d = new LoroDoc();
+      d.import(writes[0]!.snapshot);
+      return deriveVersionRows(d, []).length;
+    })();
+
+    const chatB = installChat(b.ldoc, { self: self(b), readOnly: false });
+    chatB.send(`${SECRET} one`);
+    chatB.send(`${SECRET} two`);
+    await syncAll(peers);
+    const real = a.ldoc.exportJsonUpdates.bind(a.ldoc);
+    const forged: unknown[] = ['\u{1F99C}:cid:root-doc:Map', { text: '\u{1F99C}:cid:root-comments:Map' }];
+    (a.ldoc as unknown as { exportJsonUpdates: typeof real }).exportJsonUpdates = (...args) => {
+      const out = real(...args);
+      for (const c of out.changes) {
+        for (const op of c.ops) {
+          const content = op.content as { type?: string; value?: unknown };
+          if (op.container === 'cid:root-chat:List' && content.type === 'insert' && Array.isArray(content.value)) {
+            content.value = content.value.map((_, i) => forged[i % forged.length]);
+          }
+        }
+      }
+      return out;
+    };
+    const r = findText(a.view.state.doc, 'ANCHOR4');
+    a.view.dispatch(a.view.state.tr.insert(r.to, schema.text('-EDIT')));
+    await settle();
+    await handle.flush();
+    expect(writes.length, 'the write still succeeds').toBe(2);
+    const snap = writes[1]!.snapshot;
+    expectNoChatText(snap);
+    const src = new LoroDoc();
+    src.import(snap);
+    const strip = (j: Record<string, unknown>): Record<string, unknown> => {
+      const { chat: _chat, ...rest } = j;
+      return rest;
+    };
+    expect(strip(src.toJSON() as Record<string, unknown>)).toEqual(strip(a.ldoc.toJSON() as Record<string, unknown>));
+    expect(src.getList('chat').toJSON()).toEqual([null, null]);
+    const rows = deriveVersionRows(src, []);
+    expect(rows.length).toBeGreaterThan(rowsBefore);
+    expect(materializeVersion(snap, rows[rows.length - 1]!.frontier).eq(a.view.state.doc)).toBe(true);
+    chatB.dispose();
+    handle.dispose();
+    peers.forEach((p) => p.destroy());
+  }, 60_000);
+
+  it('a session that never chats still writes the session snapshot as-is', async () => {
+    const peers = await createLoroPeers(seed(), 1);
+    const a = peers[0]!;
+    let exported = 0;
+    const session = sessionFor(a, 'room-chat-3');
+    const base = session.exportSnapshot.bind(session);
+    (session as unknown as { exportSnapshot: () => Uint8Array }).exportSnapshot = () => {
+      exported++;
+      return base();
+    };
+    const { host, writes } = capture();
+    const handle = attachSessionHistory(session, () => 'T', host);
+    await handle.flush();
+    expect(writes.length).toBe(1);
+    expect(exported, 'no mirror doc while there is no chat').toBe(1);
+    handle.dispose();
+    a.destroy();
+  }, 60_000);
 });

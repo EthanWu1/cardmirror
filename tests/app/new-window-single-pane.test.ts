@@ -86,13 +86,21 @@ beforeAll(async () => {
 
 let second: Follower;
 
-describe('New Window in single-pane (whole app, in-process document host)', () => {
+// Each step chains several app.until waits (~5s budget each); the default
+// 5s per-test timeout cut them short when the machine was loaded.
+describe('New Window in single-pane (whole app, in-process document host)', { timeout: 30_000 }, () => {
   it('hands the document to the host and opens a window that follows it', async () => {
     app.type(' ONE');
     await pause();
     const before = text();
     app.mod.runRibbon('newWindow');
     await app.until(() => spawned.length === 1, 'the second window to be spawned');
+    // The hand-off's 'create' travels the line like a port message (a
+    // later tick), while spawnWindow is called in the same turn — so the
+    // poll above can wake between the two. Under load (the full suite) it
+    // did, and documentCount read 0. Wait for delivery; the assertions
+    // below still pin what arrived.
+    await app.until(() => service.documentCount > 0, 'the host to receive the document');
     const p = spawned[0]!;
     expect(typeof p['linkDoc']).toBe('string');
     expect(p['handle']).toBe(PATH);
@@ -102,6 +110,9 @@ describe('New Window in single-pane (whole app, in-process document host)', () =
     expect(service.hostOf(p['linkDoc'] as string)!.state.doc.textContent).toBe(before);
     second = new Follower(p['linkDoc'] as string);
     await app.until(() => document.title.startsWith('File.cmir:1'), 'the first window to be numbered');
+    // Same for the follower's 'attached' reply: a later tick than the
+    // numbering it causes here.
+    await app.until(() => second.state !== undefined, 'the second window to attach');
     expect(second.state.doc.textContent).toBe(before);
   });
 

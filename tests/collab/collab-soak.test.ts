@@ -355,6 +355,18 @@ describe(`co-editing soak (${ROUNDS} rounds, seed ${SEED})`, () => {
     /** Another peer pastes a few paragraphs right above the paragraph A's
      *  caret is in: A's caret must stay on its text and nothing may scroll. */
     const pasteAboveA = async (): Promise<void> => {
+      // Quiesce first. A 'typing' round ends without a recover(), and even
+      // recover() only proves every queue is SENT, not received — so the
+      // last appends/deletes from B and C can still be in flight to A. One
+      // landing in the caret's paragraph (an append arrives exactly at the
+      // caret; a delete of a token inside the checked text) legitimately
+      // moves the text before the caret, and read as "the paste moved the
+      // caret" — the intermittent failure (e.g. seed 732703). With every
+      // peer showing the same document, the paste is the only remote
+      // change between placing the caret and checking it.
+      if (!(await until(() => peers.every((p) => p.view.state.doc.eq(viewA.state.doc)), RECOVERY_BOUND_MS))) {
+        fail('peers did not converge before the paste-above check');
+      }
       const ps = paragraphs(viewA.state.doc).filter((x) => /\[[A-Z]?\w*\d+\]/.test(x.node.textContent));
       if (ps.length < 2) return;
       const mine = pick(ps.slice(1));
@@ -513,7 +525,11 @@ describe(`co-editing soak (${ROUNDS} rounds, seed ${SEED})`, () => {
         expect(['Live', 'Syncing…', 'Offline — reconnecting', '']).toContain(s);
       }
       expect(longestOffline, 'never stuck on "Offline — reconnecting"').toBeLessThan(RECOVERY_BOUND_MS);
-      expect(chip.dataset['collabState']).toBe('Live');
+      // Ends Live — within the same bound as every other recovery. Docs
+      // can converge a beat before the last ack flips the chip from
+      // "Syncing…" (a final 'typing' round has no recover() of its own),
+      // so a snapshot read here flaked (seen with seed 440377).
+      expect(await until(allLive, RECOVERY_BOUND_MS), `ends Live (chip: ${chip.dataset['collabState']})`).toBe(true);
       console.info(
         `[soak] seed ${SEED}: ${ROUNDS} rounds, ${expected.length} live edits, longest Offline ${longestOffline}ms, states ${[...states].join('/')}`,
       );

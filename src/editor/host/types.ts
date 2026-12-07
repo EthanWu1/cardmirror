@@ -350,9 +350,11 @@ export interface Host {
  *  renderer to mount the doc without re-prompting via the file
  *  picker. */
 /** Document work a Flow window hands to the three-pane workspace window
- *  (desktop): New document, the Open dialog, or a path it already read. */
+ *  (desktop): New document, New Speech Document, the Open dialog, or a
+ *  path it already read. */
 export type WorkspaceCommand =
   | { kind: 'new-doc' }
+  | { kind: 'new-speech-doc' }
   | { kind: 'open-dialog' }
   | { kind: 'open-path'; path: string };
 
