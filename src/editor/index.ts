@@ -1049,8 +1049,9 @@ let multiDocSaveFocusedFlowAs: (() => Promise<boolean | null> | boolean | null) 
 let multiDocAddFlowToFocused: ((side: FlowSide) => boolean | null) | null = null;
 let multiDocGetFocusedFlow: (() => { workspace: FlowWorkspace; filename: string; handle: unknown | null } | null) | null = null;
 /** When the multi-pane shell is active, this delegates file-open
- *  routing to its prompt-for-slot flow. */
-let multiDocOnFileOpen: ((opened: OpenedFile) => Promise<void> | void) | null = null;
+ *  routing to its prompt-for-slot flow. `direct` skips the picker (a
+ *  freshly spawned window's own payload). */
+let multiDocOnFileOpen: ((opened: OpenedFile, opts?: { direct?: boolean }) => Promise<void> | void) | null = null;
 let multiDocOnFilesOpen: ((opened: OpenedFile[]) => Promise<void> | void) | null = null;
 /** When the multi-pane shell is active, "Show in context" routes a
  *  flashcard's source into a slot of this window (rather than a separate
@@ -1140,6 +1141,8 @@ let multiDocDetachSharedDocForUid: ((uid: string) => void) | null = null;
 /** App-quit path: the shell prompts to save every unsaved pane, returning false
  *  if the user cancels (abort the quit). null in single-doc mode. */
 let multiDocPromptSaveAllForQuit: (() => Promise<boolean>) | null = null;
+/** Docs open across every pane — a window close asks first when > 1. */
+let multiDocOpenTabCount: (() => number) | null = null;
 
 /** Full focused-file plumbing for the Save / Save-As flow — reads
  *  the filename plus the on-disk handle and on-disk format. */
@@ -1218,7 +1221,7 @@ let multiDocOnRecoveredDoc:
  *  to install the overrides that redirect the single-doc open /
  *  mountView paths into per-pane routing. */
 export function enableMultiDocMode(opts: {
-  onFileOpen: (opened: OpenedFile) => Promise<void> | void;
+  onFileOpen: (opened: OpenedFile, opts?: { direct?: boolean }) => Promise<void> | void;
   onFilesOpen?: (opened: OpenedFile[]) => Promise<void> | void;
   showInContext?: (req: ShowInContextRequest) => Promise<void> | void;
   onNewDoc?: () => Promise<void> | void;
@@ -1288,6 +1291,8 @@ export function enableMultiDocMode(opts: {
   /** App-quit path: prompt to save every unsaved doc across all panes (without
    *  closing them). Returns false if the user cancels — the quit aborts. */
   promptSaveAllForQuit?: () => Promise<boolean>;
+  /** Docs open across every pane and stack (the window-close confirm). */
+  openTabCount?: () => number;
   /** Called from single-doc save flows RIGHT BEFORE serializing so a
    *  successful save can mark the focused DocRecord clean + drop its
    *  journal — but only if no edits landed while the write was in
@@ -1353,6 +1358,7 @@ export function enableMultiDocMode(opts: {
   multiDocSharedDocForUid = opts.sharedDocForUid ?? null;
   multiDocDetachSharedDocForUid = opts.detachSharedDocForUid ?? null;
   multiDocPromptSaveAllForQuit = opts.promptSaveAllForQuit ?? null;
+  multiDocOpenTabCount = opts.openTabCount ?? null;
   multiDocCaptureFocusedCleanToken = opts.captureFocusedCleanToken ?? null;
   multiDocOnRecoveredDoc = opts.onRecoveredDoc ?? null;
   multiDocJournalAll = opts.journalAll ?? null;
@@ -7154,8 +7160,9 @@ async function routeOpenedFilesToSlot(opened: OpenedFile[]): Promise<void> {
  *  then multi-pane slot picker / spawn-a-new-window (unless this window
  *  is still a pristine starter) / mount-in-place. Shared by the Open
  *  dialog and the command-palette file search, so file search opens in
- *  a new window / the slot picker rather than replacing the current doc. */
-async function routeOpenedFile(opened: OpenedFile): Promise<void> {
+ *  a new window / the slot picker rather than replacing the current doc.
+ *  `direct` loads straight into a pane with no picker (multi-pane only). */
+async function routeOpenedFile(opened: OpenedFile, opts?: { direct?: boolean }): Promise<void> {
   if (isFlowFilename(opened.name)) {
     await routeOpenedFlowFile(opened);
     return;
@@ -7183,7 +7190,7 @@ async function routeOpenedFile(opened: OpenedFile): Promise<void> {
     // guard (checks every slot's stack) before showing the slot
     // picker.
     try {
-      await multiDocOnFileOpen({ name: src.name, bytes: src.bytes, handle: src.handle });
+      await multiDocOnFileOpen({ name: src.name, bytes: src.bytes, handle: src.handle }, opts);
     } catch (err) {
       if (err instanceof NativeDamagedError) {
         await offerDamagedSalvage(src.name, src.bytes);
@@ -8027,8 +8034,8 @@ function installDragToOpen(): void {
 
 /** A window spawned for an OS open carries an initial doc. Single-doc
  *  boot mounts it in place; multi-pane boot can't (the workspace owns
- *  layout), so route it through the slot picker instead of leaving the
- *  window blank. Returns true if a payload was consumed. */
+ *  layout), so load it into a pane instead of leaving the window blank.
+ *  Returns true if a payload was consumed. */
 async function routeInitialDocIntoWorkspace(): Promise<boolean> {
   const host = getHost();
   // Check for a spawn payload regardless of this window's own canSpawnWindow — a
@@ -8061,12 +8068,19 @@ async function routeInitialDocIntoWorkspace(): Promise<boolean> {
     await m.resumeSessionFlow(makeMultiPaneSessionDeps(), payload.resumeRoomId);
     return true;
   }
-  await routeOpenedFile({
-    name: payload.filename,
-    bytes: payload.bytes,
-    handle: payload.handle ?? null,
-    ...(payload.emptyOnDisk === true ? { emptyOnDisk: true } : {}),
-  });
+  // Straight into a pane, no picker: this window was just spawned with an
+  // empty workspace (often by the picker's own "Open separate", which must
+  // not ask again here — Cancel would leave a blank window holding the
+  // file's cross-window claim).
+  await routeOpenedFile(
+    {
+      name: payload.filename,
+      bytes: payload.bytes,
+      handle: payload.handle ?? null,
+      ...(payload.emptyOnDisk === true ? { emptyOnDisk: true } : {}),
+    },
+    { direct: true },
+  );
   return true;
 }
 
@@ -10202,6 +10216,20 @@ async function handleUserCloseRequestInner(
   // aborts the quit via `cancelClose` so a later ordinary close still leaves the
   // app in the dock on macOS.
   if (multiDocActive) {
+    // Several clean tabs would otherwise all close on one stray click of the
+    // window's X. A single tab closes as before (prompting only if dirty).
+    const tabCount = multiDocOpenTabCount ? multiDocOpenTabCount() : 1;
+    if (tabCount > 1) {
+      const go = await confirmDialog(`This window has ${tabCount} tabs open. Close them all?`, {
+        title: 'Close window',
+        okLabel: 'Close all tabs',
+        cancelLabel: 'Keep open',
+      });
+      if (!go) {
+        await electronHost.cancelClose?.();
+        return;
+      }
+    }
     const ok = multiDocPromptSaveAllForQuit ? await multiDocPromptSaveAllForQuit() : true;
     if (ok) {
       // Explicitly flush every live session's record before the window dies —

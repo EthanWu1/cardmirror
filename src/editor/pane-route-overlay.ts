@@ -1,6 +1,7 @@
 export type PaneRouteChoice<Slot extends string> = Slot | 'separate';
 import { pushOverlay, popOverlay } from './overlay-stack.js';
-import { captureFocusForDialog } from './text-prompt.js';
+import { captureFocusForDialog, installModalKeys } from './text-prompt.js';
+import { isBackdropClick } from './backdrop-click.js';
 
 export interface PaneRouteSlot<Slot extends string> {
   id: Slot;
@@ -75,6 +76,7 @@ export function showPaneRouteOverlay<Slot extends string>(
     dialog.setAttribute('aria-label', opts.ariaLabel ?? `Open ${opts.filename}`);
 
     let settled = false;
+    let removeKeys = (): void => {};
     const removalObserver = new MutationObserver(() => {
       if (!overlay.isConnected) finish(null);
     });
@@ -82,7 +84,7 @@ export function showPaneRouteOverlay<Slot extends string>(
     const finish = (choice: PaneRouteChoice<Slot> | null): void => {
       if (settled) return;
       settled = true;
-      document.removeEventListener('keydown', onKey);
+      removeKeys();
       removalObserver.disconnect();
       overlay.remove();
       popOverlay(overlayToken);
@@ -121,30 +123,34 @@ export function showPaneRouteOverlay<Slot extends string>(
     dialog.appendChild(actions);
 
     overlay.appendChild(dialog);
+    // A press that started on a slot button and drifted off before release
+    // lands its click on the backdrop — that is not a Cancel.
     overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) finish(null);
+      if (isBackdropClick(event, overlay)) finish(null);
     });
-
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        finish(null);
-        return;
-      }
-      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-      const index = Number(event.key) - 1;
-      if (Number.isInteger(index) && opts.slots[index]) {
-        event.preventDefault();
-        finish(opts.slots[index]!.id);
-      } else if (opts.allowSeparate && event.key.toLowerCase() === 's') {
-        event.preventDefault();
-        finish('separate');
-      }
-    };
 
     document.body.appendChild(overlay);
     removalObserver.observe(document.body, { childList: true });
-    document.addEventListener('keydown', onKey);
+    // Capture phase + top-of-stack guard (the shared modal-keys helper): a
+    // second picker opened over this one (Ctrl+N while it is up) takes the
+    // digits alone, instead of one keypress resolving both.
+    removeKeys = installModalKeys(dialog, overlayToken, (event) => {
+      if (event.key === 'Escape') {
+        finish(null);
+        return true;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+      const index = Number(event.key) - 1;
+      if (Number.isInteger(index) && opts.slots[index]) {
+        finish(opts.slots[index]!.id);
+        return true;
+      }
+      if (opts.allowSeparate && event.key.toLowerCase() === 's') {
+        finish('separate');
+        return true;
+      }
+      return false;
+    });
     (overlay.querySelector('button') as HTMLButtonElement | null)?.focus();
   });
 }

@@ -158,6 +158,11 @@ export class WorkspaceTabStrip {
   } | null = null;
   /** Insertion caret shown in the strip while reordering (created lazily). */
   private insertCaret: HTMLElement | null = null;
+  /** The model the DOM currently shows, serialized. The shell asks for a
+   *  render on every caret move and heavy update; an unchanged model must
+   *  not tear down every tab (losing a × press mid-click and keyboard focus)
+   *  and force a layout. */
+  private renderedSig = '';
 
   constructor(cb: WorkspaceTabStripCallbacks) {
     this.cb = cb;
@@ -208,6 +213,15 @@ export class WorkspaceTabStrip {
   }
 
   private rebuild(model: TabModel): void {
+    // Hold it while a tab is being dragged: replacing the elements drops the
+    // dragged tab's placeholder state. onTabPointerUp re-queues it.
+    if (this.drag?.started) {
+      this.pendingModel = model;
+      return;
+    }
+    const sig = JSON.stringify(model);
+    if (sig === this.renderedSig) return;
+    this.renderedSig = sig;
     const multiSegment = model.segments.length > 1;
     this.el.classList.toggle('pmd-tab-strip-split', multiSegment);
     const frag = document.createDocumentFragment();
@@ -411,6 +425,8 @@ export class WorkspaceTabStrip {
   private onTabPointerUp(e: PointerEvent, slotId: string, uid: string): void {
     const drag = this.drag;
     this.drag = null;
+    // A render held back during the drag (see rebuild).
+    if (this.pendingModel) this.render(this.pendingModel);
     if (!drag) return;
     drag.tabEl.classList.remove('pmd-tab-dragging');
     this.el.classList.remove('pmd-tab-strip-dragging');

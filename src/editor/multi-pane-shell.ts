@@ -28,7 +28,7 @@
 
 import { cloudSyncFolderLabel, cloudSyncCoEditWarning } from './cloud-sync-folder.js';
 import type { SharedDocMetadata } from '../native/index.js';
-import { showPaneRouteOverlay, type PaneRouteSlot } from './pane-route-overlay.js';
+import { showPaneRouteOverlay, type PaneRouteSlot, type PaneRouteChoice } from './pane-route-overlay.js';
 import { createRound } from './flow/flow-model.js';
 import type { FlowFormat, FlowRound, FlowSide } from './flow/flow-model.js';
 import { parseFlowFile, parseFlowlineJson, serializeFlowFile } from './flow/flow-file.js';
@@ -93,7 +93,7 @@ function formatFromFilename(name: string): DocFormat | null {
 }
 import { NavigationPanel, installNavResizeHandle } from './nav-panel.js';
 import { EditorDragSurface } from './drag-editor-surface.js';
-import { applyReaderViewToTarget } from './reader-view.js';
+import { applyReaderViewToTarget, disposeReaderView, readerControllerFor } from './reader-view.js';
 import { dragController, rewriteHeadingIds } from './drag-controller.js';
 import { isBenchmarkActive } from './benchmark-state.js';
 import {
@@ -222,6 +222,7 @@ function adoptFileForRecord(
   setViewDocPath(record.view, typeof file.handle === 'string' ? file.handle : null);
   record.format = file.format;
   record.owner.refreshChipFilename();
+  record.owner.shell.scheduleTabsRefresh();
   pushPaneDocInfo(record.uid, record.filename);
   refreshWindowTitle();
 }
@@ -398,6 +399,7 @@ async function runAutosaveForRecord(record: DocRecord): Promise<void> {
       editGen: () => record.editGen,
       markClean: () => {
         record.dirty = false;
+        record.owner.shell.scheduleTabsRefresh(); // the tab's unsaved dot
       },
       // Successful save → drop the journal. Mirrors the single-doc
       // post-save journal cleanup so a re-crash doesn't surface a
@@ -477,6 +479,15 @@ function scheduleAutosaveForRecord(record: DocRecord): void {
   }, AUTOSAVE_DELAY_MS);
 }
 
+/** See `DocRecord.savedAnchor`. `doc` pins the snapshot the position belongs
+ *  to: a background edit (a co-editor typing) shifts positions, and a stale
+ *  one would scroll to the wrong place — the raw scrollTop stands then. */
+interface ScrollAnchor {
+  pos: number;
+  topBefore: number;
+  doc: PMNode;
+}
+
 /**
  * One loaded document inside a slot's stack. Owns a live EditorView
  * (so swapping back to this record in the stack restores selection
@@ -485,7 +496,9 @@ function scheduleAutosaveForRecord(record: DocRecord): void {
  * surface. Scroll does NOT live in the retained view: the scroller
  * is the slot's shared `.pmd-pane-body`, which clamps to 0 the
  * moment the editor detaches — so the viewport is carried per-doc
- * via `savedScrollTop` across detach / mount instead.
+ * via `savedScrollTop` across detach / mount instead, refined against
+ * `savedAnchor` for the card virtualization. The outline's scroll
+ * (the slot's shared nav body) rides `navScrollMemory`.
  */
 interface DocRecord {
   kind: 'doc';
@@ -511,6 +524,13 @@ interface DocRecord {
    *  clamps it against the doc's height). 0 for fresh docs, so a
    *  doc opened on top of another starts at the top. */
   savedScrollTop: number;
+  /** A doc position that was ON SCREEN at detach, and its offset from the
+   *  pane top. `savedScrollTop` alone lands slightly off: cards virtualize
+   *  (`content-visibility: auto`), so heights above the target are
+   *  estimates until they materialize. The mount re-measures this position
+   *  and nudges until it sits where it was. Never the caret — measuring an
+   *  off-screen position returns an estimate too. */
+  savedAnchor: ScrollAnchor | null;
   navPanel: NavigationPanel;
   /** The slot this record currently lives in — maintained by
    *  `Slot.push`. The record's dispatchTransaction refreshes THIS
@@ -756,6 +776,10 @@ function destroyPaneRecord(record: PaneRecord): void {
     record.destroy();
     return;
   }
+  // Reading view's overlays sit on the slot body, not in the view: drop
+  // them first or they cover the next doc shown in this slot.
+  disposeReaderView(record.view);
+  record.readerView = false;
   record.view.destroy();
   record.dragSurface.detach();
   record.navPanel.destroy();
@@ -767,6 +791,10 @@ function focusPaneRecord(record: PaneRecord | null | undefined): void {
   else record.view.focus();
 }
 
+/** Each record's outline scroll while it was last visible. The outline's
+ *  scroller is the slot's shared nav body, which clamps to 0 when the record's
+ *  navEl leaves it — so a tab switch put the outline back at the top. */
+const navScrollMemory = new WeakMap<PaneRecord, number>();
 
 
 const cloudFolderWarned = new Set<string>();
@@ -1242,15 +1270,19 @@ class Slot {
     const coedited = !opts?.modeSwitch && collabCopresenceFor(closing.uid) != null;
     // Focus this pane so the confirm dialogs + save commands (which route via
     // `activeFile()`) target THIS doc, not whichever pane happened to be focused
-    // when the user clicked ×.
-    if (coedited || closing.dirty) this.shell.focusSlot(this);
+    // when the user clicked ×. Surfaced, not just focused: a pane hidden
+    // behind an expanded one refuses focus, and Save would then write the
+    // expanded doc while this one is destroyed.
+    if (coedited || closing.dirty) this.shell.surfaceSlot(this);
     // Unsaved-file prompt (save / save-as / discard / cancel). Returns false to
     // abort the close.
     const runDirtyPrompt = async (): Promise<boolean> => {
       const choice = await confirmCloseUnsaved();
       if (choice === 'cancel') return false;
-      // A Flow pane saves its own .cmflow; the document save flows would
-      // serialize whichever doc was focused before it.
+      // A Flow pane saves its own .cmflow. A document saves through the
+      // focused pane's visible doc: never let that land on another doc
+      // (abort the close instead).
+      if ((choice === 'save' || choice === 'saveAs') && !isFlowRecord(closing) && !this.isSaveTarget(closing)) return false;
       if (choice === 'save') return isFlowRecord(closing) ? closing.save() : runSaveFlow();
       if (choice === 'saveAs') return isFlowRecord(closing) ? closing.saveAs() : runSaveAsFlow();
       return true; // discard: fall through; existing journal-clear path runs.
@@ -1331,6 +1363,8 @@ class Slot {
     this.visibleIndex = Math.min(idx, this.stack.length - 1);
     this.mountVisible();
     this.shell.focusSlot(this);
+    // Layout unchanged (refreshLayout won't run): publish the snapshot.
+    this.shell.reportWorkspace();
     return true;
   }
 
@@ -1364,9 +1398,10 @@ class Slot {
       // by its session.) A write that fails falls through to the prompt.
       if (recordAutosaveBacked(rec) && (await flushAutosaveBackedRecord(rec as DocRecord))) continue;
       this.showRecord(rec); // surface it so the prompt has context
-      this.shell.focusSlot(this); // save commands route via the focused doc
+      this.shell.surfaceSlot(this); // save commands route via the focused doc
       const choice = await confirmCloseUnsaved();
       if (choice === 'cancel') return false;
+      if ((choice === 'save' || choice === 'saveAs') && !isFlowRecord(rec) && !this.isSaveTarget(rec)) return false;
       if (choice === 'save') {
         if (!(await (isFlowRecord(rec) ? rec.save() : runSaveFlow()))) return false;
       } else if (choice === 'saveAs') {
@@ -1378,6 +1413,68 @@ class Slot {
     return true;
   }
 
+  /** Whether the shared Save / Save As flows (which write the focused pane's
+   *  visible doc) would write `rec` right now. */
+  private isSaveTarget(rec: PaneRecord): boolean {
+    return this.shell.isFocusedSlot(this) && this.visible === rec;
+  }
+
+  /** A doc position currently visible near the top of this pane, plus its
+   *  offset from the pane's top edge — the reference the scroll restore
+   *  refines against (see `DocRecord.savedAnchor`). Probes a few depths
+   *  because the first hit-test can land in a card's gutter (no text there)
+   *  and return null. */
+  private captureVisibleAnchor(rec: DocRecord): ScrollAnchor | null {
+    const dom = rec.view.dom as HTMLElement;
+    if (!dom.isConnected) return null;
+    const paneTop = this.bodyEl.getBoundingClientRect().top;
+    const domRect = dom.getBoundingClientRect();
+    if (domRect.width <= 0) return null;
+    const left = domRect.left + domRect.width / 2;
+    for (const dy of [4, 24, 64, 140, 260]) {
+      let hit: { pos: number } | null = null;
+      try {
+        hit = rec.view.posAtCoords({ left, top: paneTop + dy });
+      } catch {
+        hit = null;
+      }
+      if (!hit) continue;
+      try {
+        const topBefore = rec.view.coordsAtPos(hit.pos).top - paneTop;
+        return { pos: hit.pos, topBefore, doc: rec.view.state.doc };
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  /** Nudge the pane scroll until `anchor.pos` sits where it was at detach.
+   *  coordsAtPos forces a synchronous layout, so the first pass is valid
+   *  immediately; later passes settle as off-screen cards materialize their
+   *  true heights. setTimeout, not rAF — rAF is throttled to a halt in a
+   *  backgrounded window. */
+  private refineScrollToAnchor(rec: DocRecord, anchor: ScrollAnchor): void {
+    const view = rec.view;
+    const refine = (tries: number): void => {
+      // A later switch (or close) owns the scroller now; an edit since the
+      // capture made the position stale.
+      if (!(view.dom as HTMLElement).isConnected || this.visible !== rec) return;
+      if (view.state.doc !== anchor.doc) return;
+      let y: number;
+      try {
+        y = view.coordsAtPos(anchor.pos).top - this.bodyEl.getBoundingClientRect().top;
+      } catch {
+        return;
+      }
+      const delta = y - anchor.topBefore;
+      if (Math.abs(delta) < 1) return;
+      this.bodyEl.scrollTop += delta;
+      if (tries > 0) setTimeout(() => refine(tries - 1), 16);
+    };
+    refine(6);
+  }
+
   /** Detach the currently-mounted record's DOM (without destroying
    *  its view — the view stays live for fast swap-back). */
   private detachVisible(): void {
@@ -1386,10 +1483,16 @@ class Slot {
     if (rec.editorEl.parentElement === this.bodyEl) {
       // Capture BEFORE removeChild — detaching collapses the
       // scroller's content and the browser clamps scrollTop to 0.
-      if (isDocRecord(rec)) rec.savedScrollTop = this.bodyEl.scrollTop;
+      if (isDocRecord(rec)) {
+        rec.savedScrollTop = this.bodyEl.scrollTop;
+        // Reading view pins the pane scroll at 0 and pages sideways — a
+        // vertical anchor would only fight it.
+        rec.savedAnchor = rec.readerView ? null : this.captureVisibleAnchor(rec);
+      }
       this.bodyEl.removeChild(rec.editorEl);
     }
     if (rec.navEl.parentElement === this.navBodyEl) {
+      navScrollMemory.set(rec, this.navBodyEl.scrollTop);
       this.navBodyEl.removeChild(rec.navEl);
     }
     // Closing the last doc in a slot needs to drop that filename
@@ -1406,10 +1509,27 @@ class Slot {
     if (!rec) return;
     this.paneEl.classList.toggle('pmd-pane-flow', isFlowRecord(rec));
     this.bodyEl.appendChild(rec.editorEl);
+    // A reading-view doc that changed slots takes its overlays along.
+    if (isDocRecord(rec)) readerControllerFor(rec.view)?.reattach();
     // After the append, so the restored content height is what the
-    // browser clamps against.
-    if (isDocRecord(rec)) this.bodyEl.scrollTop = rec.savedScrollTop;
+    // browser clamps against. Synchronous, before paint: the pane never
+    // flashes at the top and then jumps.
+    if (isDocRecord(rec)) {
+      this.bodyEl.scrollTop = rec.savedScrollTop;
+      if (rec.savedAnchor) this.refineScrollToAnchor(rec, rec.savedAnchor);
+    }
     this.navBodyEl.appendChild(rec.navEl);
+    // The outline list can still be short of its full height on the first
+    // pass; retry until the offset sticks.
+    const navTarget = navScrollMemory.get(rec) ?? 0;
+    const restoreNav = (tries: number): void => {
+      if (this.visible !== rec) return; // a later switch owns the scroller now
+      this.navBodyEl.scrollTop = navTarget;
+      if (tries > 0 && Math.abs(this.navBodyEl.scrollTop - navTarget) > 1) {
+        setTimeout(() => restoreNav(tries - 1), 16);
+      }
+    };
+    restoreNav(4);
     this.chipNameEl.textContent = rec.filename;
     this.refreshChip();
     this.refreshWordCount();
@@ -1536,9 +1656,9 @@ class Slot {
       remaining: remainingReadSegment(rec.view.state),
     });
     this.wcEl.textContent = segments.join(' | ');
-    // The debounced per-pane chrome refresh (heavy-update tick, mount, focus,
-    // settings) is the natural point to keep the tab strip's dirty dots and
-    // active state current without a per-keystroke rebuild.
+    // Keeps the tab strip's dirty dots and active state current. Not
+    // debounced: this runs on every caret move while `liveContainerReadTime`
+    // is on — the strip skips the rebuild when its model hasn't changed.
     this.shell.scheduleTabsRefresh();
   }
 
@@ -1591,21 +1711,20 @@ class Slot {
   }
 
   /** Close a specific record (not necessarily the visible one).
-   *  Prompts if the record has unsaved changes. */
-  async closeRecord(rec: PaneRecord): Promise<void> {
+   *  Prompts if the record has unsaved changes. Resolves false when it
+   *  stayed open (the user cancelled a prompt, or its save failed). */
+  async closeRecord(rec: PaneRecord): Promise<boolean> {
     const idx = this.stack.indexOf(rec);
-    if (idx < 0) return;
+    if (idx < 0) return true; // already gone
     if (idx === this.visibleIndex) {
-      await this.closeVisible();
-      return;
+      return await this.closeVisible();
     }
     if (rec.dirty) {
       // Surface the doc so the user can see what they're being
       // asked about, AND so save commands route to it.
       this.showRecord(rec);
-      this.shell.focusSlot(this);
-      await this.closeVisible();
-      return;
+      this.shell.surfaceSlot(this);
+      return await this.closeVisible();
     }
     // A CLEAN co-edited doc still needs the session-aware close (keep /
     // end / leave) — the raw teardown below would destroy the view out from
@@ -1613,9 +1732,8 @@ class Slot {
     // surface-first treatment as dirty (audit find, 2026-07-10).
     if (collabCopresenceFor(rec.uid) != null) {
       this.showRecord(rec);
-      this.shell.focusSlot(this);
-      await this.closeVisible();
-      return;
+      this.shell.surfaceSlot(this);
+      return await this.closeVisible();
     }
     if (isDocRecord(rec) && rec.heavyUpdateTimer !== null) {
       cancelIdle(rec.heavyUpdateTimer);
@@ -1648,6 +1766,12 @@ class Slot {
     this.stack.splice(idx, 1);
     if (idx < this.visibleIndex) this.visibleIndex--;
     this.refreshChip();
+    // The open set changed without a layout change, so refreshLayout won't
+    // run: publish the workspace snapshot here, or Reopen Last Workspace
+    // brings this closed doc back.
+    this.shell.reportWorkspace();
+    this.shell.scheduleTabsRefresh();
+    return true;
   }
 }
 
@@ -2115,14 +2239,16 @@ class MultiPaneShell {
     }, 0) as unknown as number;
   }
 
-  /** Tab clicked: show that record in its slot and focus the slot. */
+  /** Tab clicked: show that record in its slot and focus the slot. A tab
+   *  of a pane hidden behind Expand moves the expansion there (Chrome-
+   *  style), instead of silently swapping a pane nobody can see. */
   private selectTab(slotId: string, uid: string): void {
     const slot = this.slots[slotId as SlotId];
     if (!slot) return;
     const rec = slot.stack.find((r) => r.uid === uid);
     if (!rec) return;
     slot.showRecord(rec);
-    this.focusSlot(slot);
+    this.surfaceSlot(slot);
     focusPaneRecord(rec);
   }
 
@@ -2171,6 +2297,7 @@ class MultiPaneShell {
     }
     from.releaseRecord(rec); // may empty + hide the source pane (hooks fire)
     to.push(rec); // appends, makes visible, focuses `to`
+    this.surfaceSlot(to); // a pane hidden behind Expand: show it, don't strand the tab
     // Apply the drag's intended order within the destination segment.
     const byUid = new Map(to.stack.map((r) => [r.uid, r]));
     const ordered = orderedUids.map((u) => byUid.get(u)).filter((r): r is PaneRecord => !!r);
@@ -2247,7 +2374,9 @@ class MultiPaneShell {
     if (!slot) return;
     for (const rec of records) {
       if (!slot.stack.includes(rec)) continue; // already gone
-      await slot.closeRecord(rec);
+      // Cancelled (or a save failed): leave the rest open rather than
+      // prompting for each remaining doc in turn.
+      if (!(await slot.closeRecord(rec))) break;
     }
     this.refreshTabsNow();
   }
@@ -2264,9 +2393,16 @@ class MultiPaneShell {
     return { ids, panes };
   }
 
+  /** Non-empty slots whose pane is on screen, left→right — the list
+   *  `resolvePaneDropTarget`'s indexes refer to. Narrower than
+   *  `currentPaneLayout` while Hide Slot or Expand hides a pane. */
+  private shownPaneIds(): SlotId[] {
+    return SLOT_IDS.filter((id) => this.slots[id].stack.length > 0 && !this.slots[id].paneEl.hidden);
+  }
+
   /** The visible panes' rects (non-empty slots, left→right). */
   private activePaneRects(): { ids: SlotId[]; rects: DOMRect[] } {
-    const ids = SLOT_IDS.filter((id) => this.slots[id].stack.length > 0 && !this.slots[id].paneEl.hidden);
+    const ids = this.shownPaneIds();
     return { ids, rects: ids.map((id) => this.slots[id].paneEl.getBoundingClientRect()) };
   }
 
@@ -2318,18 +2454,28 @@ class MultiPaneShell {
     uid: string,
     target: NonNullable<ReturnType<MultiPaneShell['resolvePaneDropTarget']>>,
   ): PaneLayout[] | null {
-    const { panes } = this.currentPaneLayout();
+    const { ids, panes } = this.currentPaneLayout();
+    // The target indexes the SHOWN panes; `panes` also holds panes hidden by
+    // Hide Slot / Expand. Translate, or a drop on the leftmost visible pane
+    // lands in a hidden one.
+    const shown = this.shownPaneIds();
+    const full = (i: number): number => (i >= 0 && i < shown.length ? ids.indexOf(shown[i]!) : -1);
     let desired: PaneLayout[] | null;
     if (target.kind === 'into') {
       // Dropping a tab into the pane it already lives in does nothing the user
       // asked for (it's already there) — reject it so its own pane never lights
       // up as a merge target.
-      if (panes[target.paneIndex]?.uids.includes(uid)) return null;
-      desired = computeSplitLayout(panes, uid, target.paneIndex, 'into', SLOT_IDS.length);
-    } else if (target.boundary < panes.length) {
-      desired = computeSplitLayout(panes, uid, target.boundary, 'left', SLOT_IDS.length);
+      const ref = full(target.paneIndex);
+      if (ref < 0 || panes[ref]!.uids.includes(uid)) return null;
+      desired = computeSplitLayout(panes, uid, ref, 'into', SLOT_IDS.length);
+    } else if (target.boundary < shown.length) {
+      const ref = full(target.boundary);
+      if (ref < 0) return null;
+      desired = computeSplitLayout(panes, uid, ref, 'left', SLOT_IDS.length);
     } else {
-      desired = computeSplitLayout(panes, uid, panes.length - 1, 'right', SLOT_IDS.length);
+      const ref = full(shown.length - 1);
+      if (ref < 0) return null;
+      desired = computeSplitLayout(panes, uid, ref, 'right', SLOT_IDS.length);
     }
     if (!desired || paneLayoutsEqual(panes, desired)) return null;
     return desired;
@@ -2414,8 +2560,21 @@ class MultiPaneShell {
   private applyPaneLayout(desired: PaneLayout[], focusUid: string): void {
     const byUid = new Map<string, PaneRecord>();
     for (const id of SLOT_IDS) for (const r of this.slots[id].stack) byUid.set(r.uid, r);
+    // Records are re-packed into slot1..N, so Hide Slot / Expand state tied
+    // to a SLOT means nothing afterwards — and an `expandedSlot` left
+    // pointing at a slot the layout empties hides every pane. Carry that
+    // state over by RECORD instead, starting from a clean slate.
+    const hiddenUids = new Set<string>();
+    for (const id of SLOT_IDS) {
+      if (this.slots[id].paneHidden) for (const r of this.slots[id].stack) hiddenUids.add(r.uid);
+    }
+    const expandedUid = this.expandedSlot?.visible?.uid ?? null;
+    this.expandedSlot = null;
     // Release all slots first (no hooks fire) so records can move freely.
-    for (const id of SLOT_IDS) this.slots[id].releaseAll();
+    for (const id of SLOT_IDS) {
+      this.slots[id].paneHidden = false;
+      this.slots[id].releaseAll();
+    }
     desired.slice(0, SLOT_IDS.length).forEach((pane, i) => {
       const slot = this.slots[SLOT_IDS[i]!];
       for (const u of pane.uids) {
@@ -2426,15 +2585,27 @@ class MultiPaneShell {
       if (vis && slot.stack.includes(vis)) slot.showRecord(vis);
     });
     const focusRec = byUid.get(focusUid);
-    const focusSlot = focusRec
-      ? SLOT_IDS.map((id) => this.slots[id]).find((s) => s.stack.includes(focusRec))
-      : null;
+    const slots = SLOT_IDS.map((id) => this.slots[id]);
+    const focusSlot = focusRec ? slots.find((s) => s.stack.includes(focusRec)) : null;
+    // A pane holding only docs that were hidden stays hidden — never the one
+    // the dragged tab landed in. Expand survives another tab merged into the
+    // expanded pane; anything else — including splitting out the expanded doc
+    // itself — ends expand mode so the new arrangement shows.
+    for (const s of slots) {
+      s.paneHidden = s !== focusSlot && s.stack.length > 0 && s.stack.every((r) => hiddenUids.has(r.uid));
+    }
+    if (!slots.some((s) => s.stack.length > 0 && !s.paneHidden)) {
+      for (const s of slots) s.paneHidden = false;
+    }
+    if (expandedUid && expandedUid !== focusUid && focusSlot?.stack.some((r) => r.uid === expandedUid)) {
+      this.expandedSlot = focusSlot;
+    }
+    // Pane visibility, data-expanded, nav rail and the layout count.
+    this.applyExpandedState();
     if (focusSlot) {
       this.focusSlot(focusSlot);
       focusPaneRecord(focusSlot.visible);
     }
-    this.reconcileNavRail();
-    this.refreshLayout();
     this.refreshTabsNow();
   }
 
@@ -3117,13 +3288,25 @@ class MultiPaneShell {
   focusSlotByIndex(idx: 0 | 1 | 2): void {
     const slot = this.slots[SLOT_IDS[idx]!];
     if (slot.stack.length === 0) return;
-    // A hidden slot comes back on focus (see focusSlot).
-    if (this.expandedSlot && this.expandedSlot !== slot) {
-      this.setExpandedSlot(slot);
+    this.surfaceSlot(slot);
+    focusPaneRecord(slot.visible);
+  }
+
+  /** Make `slot` visible and focus it: an expansion on another slot moves
+   *  onto it, and a hidden slot comes back (see focusSlot). `focusSlot`
+   *  alone refuses a pane hidden behind an expanded one, so every
+   *  surface-before-prompt and tab-click path uses this — the save prompt
+   *  and Save then route to the doc actually being asked about. */
+  surfaceSlot(slot: Slot): void {
+    if (this.expandedSlot && this.expandedSlot !== slot && slot.stack.length > 0) {
+      this.setExpandedSlot(slot); // applyExpandedState() focuses it
     } else {
       this.focusSlot(slot);
     }
-    focusPaneRecord(slot.visible);
+  }
+
+  isFocusedSlot(slot: Slot): boolean {
+    return this.focusedSlot === slot;
   }
 
   /** Cycle the focused slot's visible doc to the next (+1) or previous (-1) doc
@@ -3223,6 +3406,12 @@ class MultiPaneShell {
     return true;
   }
 
+  /** Open docs across every pane and stack — drives the window-close
+   *  confirm, which asks before closing a window with more than one. */
+  openTabCount(): number {
+    return SLOT_IDS.reduce((n, id) => n + this.slots[id].stack.length, 0);
+  }
+
   /** Mark `slot` as focused. The shared ribbon / chrome will route
    *  through its visible doc's EditorView. In wide-scroll layout
    *  with three active panes, also scroll the focused pane into
@@ -3243,7 +3432,8 @@ class MultiPaneShell {
     // show-in-context — and a save prompt for a doc you can't see, with
     // Save routed to the doc you CAN see, is what hiding must never
     // cause. Under expand mode the guard below still holds: only the
-    // expanded pane is visible, exactly as before.
+    // expanded pane is visible, exactly as before — so those paths call
+    // `surfaceSlot`, which moves the expansion onto the slot first.
     if (slot.paneHidden && slot.stack.length > 0) {
       slot.paneHidden = false;
       this.applyExpandedState();
@@ -3316,6 +3506,9 @@ class MultiPaneShell {
         });
       }
     }
+    // Focused pane changed -> the strip's focused-segment highlight may have
+    // moved (Ctrl+1/2/3 and clicks on a pane's chrome move no caret).
+    this.scheduleTabsRefresh();
   }
 
   /** Re-point the focused-pane scroll listener at `slot`. The
@@ -3439,6 +3632,7 @@ class MultiPaneShell {
       editGen: () => rec.editGen,
       markClean: () => {
         rec.dirty = false;
+        this.scheduleTabsRefresh(); // the tab's unsaved dot
       },
       clearJournal: () => {
         if (isDocRecord(rec)) void clearJournalForRecord(rec);
@@ -3583,6 +3777,7 @@ class MultiPaneShell {
     // so a fresh Save As to .cmir starts autosaving like an opened one.
     if (isDocRecord(rec)) rec.autosaveEnabled = isAutosaveOnForPath(file.handle, file.format === 'cmir');
     slot.refreshChipFilename();
+    this.scheduleTabsRefresh();
     pushPaneDocInfo(rec.uid, rec.filename);
     // Save As moved the doc (or gave a never-saved doc its first
     // path) — the snapshot's paths are now out of date.
@@ -3894,8 +4089,9 @@ class MultiPaneShell {
 
   /** Called from the ribbon's Open button via `enableMultiDocMode`'s
    *  `onFileOpen` callback. The shell shows the inline slot picker
-   *  before loading, since the user didn't pre-choose a destination. */
-  async onFileOpen(opened: OpenedFile): Promise<void> {
+   *  before loading, since the user didn't pre-choose a destination.
+   *  `direct` (a spawned window's own payload) skips the picker. */
+  async onFileOpen(opened: OpenedFile, opts?: { direct?: boolean }): Promise<void> {
     // A Flow (Home Flows recent, OS open) gets the Flow route picker —
     // it runs its own duplicate guards.
     if (isMultiPaneFlowRouteFile(opened.name)) {
@@ -3903,8 +4099,19 @@ class MultiPaneShell {
       return;
     }
     if (await this.surfaceDuplicateIfOpen(opened)) return;
-    const choice = await this.promptForSlot(opened.name);
+    // Tabbed workspace: opening a file adds a tab to the current pane, no
+    // "which pane?" prompt (Chrome behaviour). Splitting into a second pane
+    // is a deliberate drag gesture, not a per-open question.
+    if (opts?.direct || this.tabbedActive()) {
+      await this.loadOpenedIntoSlot(opened, this.defaultTabSlot());
+      return;
+    }
+    const choice = await this.promptForOpenRoute(opened.name);
     if (!choice) return;
+    if (choice === 'separate') {
+      await this.spawnOpenedDocSeparateOrFallback(opened);
+      return;
+    }
     await this.loadOpenedIntoSlot(opened, choice);
   }
 
@@ -3916,7 +4123,7 @@ class MultiPaneShell {
       await this.onFileOpen(files[0]!);
       return;
     }
-    const choice = await this.promptForSlot(`${files.length} files`);
+    const choice = this.tabbedActive() ? this.defaultTabSlot() : await this.promptForSlot(`${files.length} files`);
     if (!choice) return;
     await this.loadBatchIntoSlot(files, choice);
   }
@@ -3960,7 +4167,7 @@ class MultiPaneShell {
     const existing = await this.findOpenRecordByHandle(req.path);
     if (existing) {
       existing.slot.showRecord(existing.record);
-      this.focusSlot(existing.slot);
+      this.surfaceSlot(existing.slot);
       const record = existing.record;
       requestAnimationFrame(() => scrollRecordToDescriptor(record, req.descriptor, req.name));
       return;
@@ -4050,7 +4257,7 @@ class MultiPaneShell {
     const existing = await this.findOpenPaneByHandle(opened.handle ?? null);
     if (!existing) return false;
     existing.slot.showRecord(existing.record);
-    this.focusSlot(existing.slot);
+    this.surfaceSlot(existing.slot);
     showToast(`"${opened.name}" is already open.`);
     return true;
   }
@@ -4067,6 +4274,20 @@ class MultiPaneShell {
       allowSeparate: false,
       ariaLabel: `Open ${filename} into workspace`,
     }) as Promise<SlotId | null>;
+  }
+
+  /** The Open picker for one document: the 1/2/3 slots plus Open separate
+   *  (its own window) where this host can spawn one. A batch, New and the
+   *  session / speech docs stay on the slot-only `promptForSlot`. */
+  private promptForOpenRoute(filename: string): Promise<PaneRouteChoice<SlotId> | null> {
+    return showPaneRouteOverlay({
+      filename,
+      slots: this.routeSlots(),
+      activeSlotId: this.focusedSlot?.id ?? null,
+      allowSeparate: getHost().canSpawnWindow,
+      separateLabel: 'Open separate',
+      ariaLabel: `Open ${filename} into workspace`,
+    });
   }
 
   /** Parse + import + mount the host-provided OpenedFile into the
@@ -4204,7 +4425,7 @@ class MultiPaneShell {
   /** Create an empty doc; prompt for slot. Used by the ribbon's
    *  "New doc" button. */
   async createNewDoc(): Promise<void> {
-    const target = await this.promptForSlot('Untitled');
+    const target = this.tabbedActive() ? this.defaultTabSlot() : await this.promptForSlot('Untitled');
     if (!target) return;
     const doc = makeBlankDoc();
     const slot = this.slots[target];
@@ -4265,6 +4486,7 @@ class MultiPaneShell {
         // Repaints from the slot's VISIBLE record — correct whether or
         // not that is the renamed one.
         slot.refreshChipFilename();
+        this.scheduleTabsRefresh();
         pushPaneDocInfo(rec.uid, rec.filename);
         return;
       }
@@ -5082,6 +5304,7 @@ function buildDocRecord(
     dragSurface,
     owner: slot, // re-pointed by Slot.push on every move
     savedScrollTop: 0,
+    savedAnchor: null,
 
     heavyUpdateTimer: null,
     journalTimer: null,
@@ -5158,7 +5381,7 @@ export function mountMultiPaneShell(): void {
   shell = new MultiPaneShell();
   setMultiDocReloadFromDisk((handle) => shell!.reloadFromDisk(handle));
   enableMultiDocMode({
-    onFileOpen: (file) => shell!.onFileOpen(file),
+    onFileOpen: (file, o) => shell!.onFileOpen(file, o),
     onFilesOpen: (files) => shell!.onFilesOpen(files),
     showInContext: (req) => shell!.showInContext(req),
     onNewDoc: () => shell!.createNewDoc(),
@@ -5198,6 +5421,7 @@ export function mountMultiPaneShell(): void {
     sharedDocForUid: (uid) => shell!.sharedDocForUid(uid),
     detachSharedDocForUid: (uid) => shell!.detachSharedDocForUid(uid),
     promptSaveAllForQuit: () => shell!.promptSaveAllForQuit(),
+    openTabCount: () => shell!.openTabCount(),
     onRecoveredDoc: (entry) => shell!.onRecoveredDoc(entry),
     journalAll: () => shell!.journalAll(),
     reduceToFocusedForModeSwitch: () => shell!.reduceToFocusedForModeSwitch(),
