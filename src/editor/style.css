@@ -17824,16 +17824,19 @@ body.pmd-flow-active:not(.pmd-multi-doc) #editor {
   zoom: 1;
 }
 
-/* ---------------------------------------------- Flow toolbar
+/* ---------------------------------------------- Flow bar
    A window showing a Flow on its own swaps the document ribbon for one
-   slim row (flow/flow-toolbar.ts). The ribbon element stays — it is the
-   fixed band every offset reads from, and it hosts the timer panel — but
-   everything document-only inside it is hidden. */
+   32px strip (flow/flow-toolbar.ts): file + save dot on the left, the
+   round clock in the middle, Find and the More menu on the right. The
+   ribbon element stays — it is the fixed band every offset reads from,
+   and it hosts the full timer panel — but everything document-only in it
+   is hidden. */
 body.pmd-flow-active:not(.pmd-multi-doc) {
-  --ribbon-height: 2.5rem;
+  --ribbon-height: 2rem;
 }
 
-/* The timer's two-row panel needs the full ribbon height. */
+/* The full timer panel (More > Full timer panel) needs the old height;
+   the strip's own round clock steps aside while it shows. */
 body.pmd-flow-active:not(.pmd-multi-doc):has(#timer-panel:not([hidden])) {
   --ribbon-height: 4rem;
 }
@@ -17842,8 +17845,8 @@ body.pmd-flow-active:not(.pmd-multi-doc) #ribbon > :not(#timer-panel):not(#flow-
   display: none !important;
 }
 
-/* The toolbar carries zoom and row spacing, so the sheet bar keeps only
-   the sheet tabs. */
+/* Zoom and row spacing live in the More menu, so the sheet bar keeps
+   only the sheet tabs. */
 body.pmd-flow-active:not(.pmd-multi-doc) .cm-flow-tools {
   display: none;
 }
@@ -17853,15 +17856,20 @@ body.pmd-flow-active:not(.pmd-multi-doc) .cm-flow-tools {
 }
 
 body.pmd-flow-active:not(.pmd-multi-doc) #flow-toolbar {
-  display: flex;
+  display: grid;
 }
 
 #flow-toolbar.pmd-flow-toolbar {
+  --flowbar-h: 26px;
+  --flowbar-well: color-mix(in srgb, var(--pmd-c-ribbon-text) 6%, transparent);
+  --flowbar-well-line: color-mix(in srgb, var(--pmd-c-ribbon-text) 10%, transparent);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--pmd-space-5);
   flex: 1 1 auto;
   min-width: 0;
   height: 100%;
-  align-items: center;
-  gap: var(--pmd-space-1);
+  padding: 0 var(--pmd-space-3) 0 var(--pmd-space-5);
   font-family: var(--pmd-ui-font);
   font-size: var(--pmd-fs-sm);
   color: var(--pmd-c-ribbon-text);
@@ -17872,33 +17880,13 @@ body.pmd-flow-active:not(.pmd-multi-doc) #flow-toolbar {
   display: none !important;
 }
 
-#flow-toolbar .pmd-flow-toolbar-group,
-#flow-toolbar .pmd-flow-toolbar-zoomgroup {
-  display: flex;
-  align-items: center;
-  gap: var(--pmd-space-1);
-  flex: 0 0 auto;
-}
-
-#flow-toolbar .pmd-flow-toolbar-sep {
-  flex: 0 0 auto;
-  width: 1px;
-  height: 18px;
-  margin: 0 var(--pmd-space-3);
-  background: var(--pmd-c-ribbon-border);
-}
-
-#flow-toolbar .pmd-flow-toolbar-spacer {
-  flex: 1 1 auto;
-  min-width: var(--pmd-space-4);
-}
-
 #flow-toolbar .pmd-flow-toolbar-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--pmd-space-3);
   width: auto;
-  height: 28px;
+  height: var(--flowbar-h);
   padding: 0 var(--pmd-space-4);
   border: 1px solid transparent;
   border-radius: var(--pmd-radius-sm);
@@ -17910,7 +17898,7 @@ body.pmd-flow-active:not(.pmd-multi-doc) #flow-toolbar {
 }
 
 #flow-toolbar .pmd-flow-toolbar-btn.is-icon {
-  width: 28px;
+  width: var(--flowbar-h);
   padding: 0;
 }
 
@@ -17918,114 +17906,489 @@ body.pmd-flow-active:not(.pmd-multi-doc) #flow-toolbar {
   background: var(--pmd-c-ribbon-hover);
 }
 
-#flow-toolbar .pmd-flow-toolbar-btn:active:not(:disabled),
-#flow-toolbar .pmd-flow-toolbar-btn[aria-pressed='true'],
 #flow-toolbar .pmd-flow-toolbar-btn[aria-expanded='true'] {
   background: var(--pmd-c-button-active);
   border-color: var(--pmd-c-button-press-soft-border);
 }
 
 #flow-toolbar .pmd-flow-toolbar-btn:disabled {
-  color: var(--pmd-c-text-faint);
   cursor: default;
 }
 
 #flow-toolbar .pmd-flow-toolbar-btn:focus-visible,
-#flow-toolbar .pmd-flow-toolbar-menu-item:focus-visible {
+#flow-toolbar .pmd-flow-toolbar-menu button:focus-visible {
   outline: 2px solid var(--pmd-c-focus);
   outline-offset: -2px;
 }
 
-/* + Aff / + Neg wear their side's color as a short underline, the same
-   colors the sheet tabs and column headers use. */
-#flow-toolbar .pmd-flow-toolbar-side {
-  font-weight: 600;
-}
-
-#flow-toolbar .pmd-flow-toolbar-side.is-aff {
-  color: color-mix(in srgb, var(--pmd-c-aff) 72%, var(--pmd-c-ribbon-text));
-  box-shadow: inset 0 -2px 0 var(--pmd-c-aff);
-}
-
-#flow-toolbar .pmd-flow-toolbar-side.is-neg {
-  color: color-mix(in srgb, var(--pmd-c-neg) 72%, var(--pmd-c-ribbon-text));
-  box-shadow: inset 0 -2px 0 var(--pmd-c-neg);
-}
-
+/* ── file: name and a quiet save dot ───────────────────────────────── */
 #flow-toolbar .pmd-flow-toolbar-file {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--pmd-space-4);
   min-width: 0;
+  justify-self: start;
+  cursor: default;
+}
+
+#flow-toolbar .pmd-flow-toolbar-dot {
   flex: 0 0 auto;
-  padding: 0 var(--pmd-space-3);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pmd-c-ribbon-text) 28%, transparent);
+}
+
+#flow-toolbar .pmd-flow-toolbar-file.is-dirty .pmd-flow-toolbar-dot {
+  background: var(--pmd-c-warning);
+}
+
+#flow-toolbar .pmd-flow-toolbar-file.is-saving .pmd-flow-toolbar-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pmd-c-ribbon-text) 45%, transparent);
+}
+
+#flow-toolbar .pmd-flow-toolbar-file.is-failed .pmd-flow-toolbar-dot {
+  background: var(--pmd-c-danger);
 }
 
 #flow-toolbar .pmd-flow-toolbar-name {
   min-width: 0;
-  max-width: 24ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--pmd-fs-md);
   font-weight: 600;
 }
 
+/* The words ("Saved", "Unsaved changes") stay for screen readers and show
+   on hover; a failed autosave always shows them. */
 #flow-toolbar .pmd-flow-toolbar-state {
   flex: 0 0 auto;
   white-space: nowrap;
   color: var(--pmd-c-ribbon-text-secondary);
+  opacity: 0;
+  transition: opacity 120ms ease;
 }
 
-#flow-toolbar .pmd-flow-toolbar-state.is-dirty {
-  color: var(--pmd-c-warning);
+#flow-toolbar .pmd-flow-toolbar-file:hover .pmd-flow-toolbar-state,
+#flow-toolbar .pmd-flow-toolbar-file.is-failed .pmd-flow-toolbar-state {
+  opacity: 1;
 }
 
-#flow-toolbar .pmd-flow-toolbar-zoom {
-  min-width: 3.2em;
-  text-align: center;
+#flow-toolbar .pmd-flow-toolbar-file.is-failed .pmd-flow-toolbar-state {
+  color: var(--pmd-c-danger);
+}
+
+/* ── round clock: speech · clock · prep, in one recessed well ──────── */
+#flow-toolbar .pmd-flow-toolbar-round {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px;
+  border-radius: calc(var(--pmd-radius-sm) + 1px);
+  background: var(--flowbar-well);
+  box-shadow: inset 0 0 0 1px var(--flowbar-well-line);
+}
+
+body:has(#timer-panel:not([hidden])) #flow-toolbar .pmd-flow-toolbar-round > :not(.pmd-flow-toolbar-speech) {
+  display: none;
+}
+
+#flow-toolbar .pmd-flow-toolbar-round .pmd-flow-toolbar-btn {
+  height: calc(var(--flowbar-h) - 2px);
+  padding: 0 var(--pmd-space-4);
+}
+
+#flow-toolbar .pmd-flow-toolbar-time {
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Speech the cursor is in: name, the side giving it, its length. A short
+   bar in the side's color, like the sheet tabs' dots. */
+#flow-toolbar .pmd-flow-toolbar-speech {
+  --flowbar-side: var(--pmd-c-aff);
+  gap: var(--pmd-space-3);
+  padding-left: var(--pmd-space-4);
+  box-shadow: inset 3px 0 0 -0.5px var(--flowbar-side);
+}
+
+#flow-toolbar .pmd-flow-toolbar-speech[data-side='neg'] {
+  --flowbar-side: var(--pmd-c-neg);
+}
+
+#flow-toolbar .pmd-flow-toolbar-speech:disabled {
+  color: inherit;
+}
+
+#flow-toolbar .pmd-flow-toolbar-speech-name {
+  font-weight: 700;
+  min-width: 2.6em;
+  text-align: left;
+}
+
+#flow-toolbar .pmd-flow-toolbar-speech-side {
+  color: color-mix(in srgb, var(--flowbar-side) 78%, var(--pmd-c-ribbon-text));
+  font-weight: 600;
+}
+
+#flow-toolbar .pmd-flow-toolbar-speech[aria-disabled='true'] {
+  cursor: default;
+}
+
+#flow-toolbar .pmd-flow-toolbar-speech[aria-disabled='true']:hover {
+  background: transparent;
+}
+
+/* The speech clock: the strip's one prominent number. */
+#flow-toolbar .pmd-flow-toolbar-clock {
+  min-width: 5.6rem;
+  justify-content: flex-start;
+  background: var(--pmd-c-ribbon);
+  box-shadow: 0 0 0 1px var(--flowbar-well-line);
+}
+
+#flow-toolbar .pmd-flow-toolbar-clock .pmd-flow-toolbar-time {
+  font-size: var(--pmd-fs-md);
+  font-weight: 700;
+}
+
+/* Idle: the time shown is what Start loads (the cursor's speech). */
+#flow-toolbar .pmd-flow-toolbar-clock.is-preview .pmd-flow-toolbar-time {
+  color: var(--pmd-c-ribbon-text-secondary);
+  font-weight: 600;
+}
+
+#flow-toolbar .pmd-flow-toolbar-clock:hover:not(:disabled) {
+  background: var(--pmd-c-ribbon-hover);
+}
+
+#flow-toolbar .pmd-flow-toolbar-clock.is-running {
+  background: var(--pmd-c-accent-soft);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pmd-c-accent) 45%, transparent);
+  color: var(--pmd-c-accent);
+}
+
+#flow-toolbar .pmd-flow-toolbar-clock.is-expired {
+  color: var(--pmd-c-danger);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pmd-c-danger) 55%, transparent);
+}
+
+/* Play / pause drawn, not typed, so they sit on the text's center. */
+#flow-toolbar .pmd-flow-toolbar-clock-glyph {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 10px;
+  background: currentColor;
+}
+
+#flow-toolbar .pmd-flow-toolbar-clock-glyph.is-play {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+#flow-toolbar .pmd-flow-toolbar-clock-glyph.is-pause {
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+}
+
+#flow-toolbar .pmd-flow-toolbar-clock.is-up .pmd-flow-toolbar-time::before {
+  content: '+';
+  margin-right: 1px;
+  font-weight: 600;
+}
+
+#flow-toolbar .pmd-flow-toolbar-prep-group {
+  display: flex;
+  gap: 1px;
+}
+
+#flow-toolbar .pmd-flow-toolbar-prep {
+  --flowbar-side: var(--pmd-c-aff);
+  gap: var(--pmd-space-3);
   color: var(--pmd-c-ribbon-text-secondary);
 }
 
-#flow-toolbar .pmd-flow-toolbar-density {
-  min-width: 7.5em;
+#flow-toolbar .pmd-flow-toolbar-prep.is-neg {
+  --flowbar-side: var(--pmd-c-neg);
+}
+
+#flow-toolbar .pmd-flow-toolbar-prep-side::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--pmd-space-3);
+  border-radius: 50%;
+  background: var(--flowbar-side);
+  vertical-align: 1px;
+}
+
+#flow-toolbar .pmd-flow-toolbar-prep .pmd-flow-toolbar-time {
+  color: var(--pmd-c-ribbon-text);
+}
+
+#flow-toolbar .pmd-flow-toolbar-prep.is-running {
+  background: color-mix(in srgb, var(--flowbar-side) 14%, var(--pmd-c-ribbon));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--flowbar-side) 50%, transparent);
+  color: color-mix(in srgb, var(--flowbar-side) 80%, var(--pmd-c-ribbon-text));
+}
+
+#flow-toolbar .pmd-flow-toolbar-prep.is-running .pmd-flow-toolbar-time {
+  color: inherit;
+  font-weight: 700;
+}
+
+#flow-toolbar .pmd-flow-toolbar-prep.is-spent .pmd-flow-toolbar-time {
+  color: var(--pmd-c-danger);
+}
+
+/* ── right: Find and More ─────────────────────────────────────────── */
+#flow-toolbar .pmd-flow-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--pmd-space-1);
+  justify-self: end;
 }
 
 #flow-toolbar .pmd-flow-toolbar-more {
+  width: var(--flowbar-h);
+  padding: 0;
   font-size: var(--pmd-fs-lg);
-  letter-spacing: 0.05em;
+  line-height: 1;
 }
 
 #flow-toolbar .pmd-flow-toolbar-morewrap {
   position: relative;
-  flex: 0 0 auto;
 }
 
 #flow-toolbar .pmd-flow-toolbar-menu {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 5px);
   right: 0;
   z-index: 260;
-  display: flex;
-  flex-direction: column;
-  min-width: 13rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(14rem, auto));
+  max-height: calc(100vh - 3rem);
+  overflow: auto;
   padding: var(--pmd-space-2);
   border: 1px solid var(--pmd-c-dialog-border);
   border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-dialog-bg);
   color: var(--pmd-c-dialog-text);
   box-shadow: var(--pmd-shadow-pop);
+  font-size: var(--pmd-fs-sm);
 }
 
 #flow-toolbar .pmd-flow-toolbar-menu[hidden] {
   display: none;
 }
 
-#flow-toolbar .pmd-flow-toolbar-menu-item {
-  display: block;
+/* Unfolds from the More button. */
+#flow-toolbar .pmd-flow-toolbar-menu:not([hidden]) {
+  transform-origin: calc(100% - 13px) 0;
+  animation: flowbar-unfold 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes flowbar-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu:focus {
+  outline: none;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-col + .pmd-flow-toolbar-menu-col {
+  border-left: 1px solid var(--pmd-c-divider-faint, var(--pmd-c-divider));
+  margin-left: var(--pmd-space-2);
+  padding-left: var(--pmd-space-2);
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-group + .pmd-flow-toolbar-menu-group {
+  margin-top: var(--pmd-space-3);
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-head {
+  padding: var(--pmd-space-3) var(--pmd-space-4) var(--pmd-space-2);
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-xs);
+  font-weight: 600;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-item,
+#flow-toolbar .pmd-flow-toolbar-menu-zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--pmd-space-5);
   width: 100%;
-  padding: var(--pmd-space-3) var(--pmd-space-5);
+  min-height: 26px;
+  padding: 0 var(--pmd-space-4);
+  border: none;
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-item {
+  cursor: pointer;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-item:hover:not(:disabled),
+#flow-toolbar .pmd-flow-toolbar-menu-item:focus:not(:disabled) {
+  background: var(--pmd-c-dialog-hover);
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-item:disabled {
+  color: var(--pmd-c-text-faint);
+  cursor: default;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-label {
+  flex: 1 1 auto;
+}
+
+/* Check rows: a tick at the row's end when on. */
+#flow-toolbar .pmd-flow-toolbar-menu-item[aria-checked='true']::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 9px;
+  height: 5px;
+  margin-right: 2px;
+  border-left: 2px solid var(--pmd-c-accent);
+  border-bottom: 2px solid var(--pmd-c-accent);
+  transform: translateY(-2px) rotate(-45deg);
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-key {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: var(--pmd-fs-xs);
+  color: var(--pmd-c-dialog-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-key.is-gesture {
+  font-style: normal;
+  opacity: 0.85;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-zoom {
+  gap: var(--pmd-space-2);
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-zoom .pmd-flow-toolbar-menu-label {
+  flex: 1 1 auto;
+}
+
+#flow-toolbar .pmd-flow-toolbar-zoom-step,
+#flow-toolbar .pmd-flow-toolbar-zoom {
+  height: 22px;
+  min-width: 22px;
+  padding: 0 var(--pmd-space-3);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+#flow-toolbar .pmd-flow-toolbar-zoom {
+  min-width: 3.6em;
+  border-color: transparent;
+}
+
+#flow-toolbar .pmd-flow-toolbar-zoom-step:hover,
+#flow-toolbar .pmd-flow-toolbar-zoom:hover,
+#flow-toolbar .pmd-flow-toolbar-zoom-step:focus,
+#flow-toolbar .pmd-flow-toolbar-zoom:focus {
+  background: var(--pmd-c-dialog-hover);
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-zoom .pmd-flow-toolbar-menu-key {
+  margin-left: var(--pmd-space-4);
+}
+
+/* ── narrow windows ───────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  #flow-toolbar .pmd-flow-toolbar-prep-side {
+    font-size: 0;
+  }
+
+  #flow-toolbar .pmd-flow-toolbar-prep-side::before {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 820px) {
+  #flow-toolbar.pmd-flow-toolbar {
+    column-gap: var(--pmd-space-4);
+    padding-left: var(--pmd-space-4);
+  }
+
+  #flow-toolbar .pmd-flow-toolbar-state {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  #flow-toolbar .pmd-flow-toolbar-speech-side {
+    display: none;
+  }
+
+  #flow-toolbar .pmd-flow-toolbar-clock {
+    min-width: 0;
+  }
+
+  #flow-toolbar .pmd-flow-toolbar-menu {
+    grid-template-columns: minmax(14rem, auto);
+  }
+
+  #flow-toolbar .pmd-flow-toolbar-menu-col + .pmd-flow-toolbar-menu-col {
+    border-left: none;
+    margin: var(--pmd-space-3) 0 0;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #flow-toolbar .pmd-flow-toolbar-state {
+    transition: none;
+  }
+
+  #flow-toolbar .pmd-flow-toolbar-menu:not([hidden]) {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------- Flow sheet tab menu */
+.cm-flow-menu {
+  position: fixed;
+  z-index: 270;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: var(--pmd-space-2);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-md);
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
+  box-shadow: var(--pmd-shadow-pop);
+  font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-sm);
+}
+
+.cm-flow-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--pmd-space-6);
+  min-height: 26px;
+  padding: 0 var(--pmd-space-4);
   border: none;
   border-radius: var(--pmd-radius-sm);
   background: transparent;
@@ -18036,53 +18399,60 @@ body.pmd-flow-active:not(.pmd-multi-doc) #flow-toolbar {
   cursor: pointer;
 }
 
-#flow-toolbar .pmd-flow-toolbar-menu-item:hover,
-#flow-toolbar .pmd-flow-toolbar-menu-item:focus {
+.cm-flow-menu-item:hover:not(:disabled),
+.cm-flow-menu-item:focus:not(:disabled) {
   background: var(--pmd-c-dialog-hover);
+  outline: none;
 }
 
-#flow-toolbar .pmd-flow-toolbar-menu-sep {
+.cm-flow-menu-item:focus-visible {
+  outline: 2px solid var(--pmd-c-focus);
+  outline-offset: -2px;
+}
+
+.cm-flow-menu-item:disabled {
+  color: var(--pmd-c-text-faint);
+  cursor: default;
+}
+
+.cm-flow-menu-item[data-action='delete']:not(:disabled) {
+  color: var(--pmd-c-danger);
+}
+
+.cm-flow-menu-label {
+  flex: 1 1 auto;
+}
+
+.cm-flow-menu-hint {
+  font: inherit;
+  font-size: var(--pmd-fs-xs);
+  color: var(--pmd-c-dialog-muted);
+}
+
+.cm-flow-menu-sep {
   height: 1px;
   margin: var(--pmd-space-2) var(--pmd-space-3);
   background: var(--pmd-c-divider);
 }
 
-#flow-toolbar .pmd-flow-toolbar-menu-item.is-narrow-only {
-  display: none;
+/* A sheet's tab while its menu is open, and its name box. */
+.cm-flow-tab.has-menu {
+  box-shadow: inset 0 0 0 1px var(--pmd-c-accent);
 }
 
-/* The timer panel takes ~200px of the row: move the wide buttons into
-   More sooner while it is shown. */
-@media (max-width: 1400px) {
-  body:has(#timer-panel:not([hidden])) #flow-toolbar .is-wide {
-    display: none;
-  }
-
-  body:has(#timer-panel:not([hidden])) #flow-toolbar .pmd-flow-toolbar-menu-item.is-narrow-only {
-    display: block;
-  }
-}
-
-/* Narrow windows: the speech-doc and export buttons move into More. */
-@media (max-width: 1080px) {
-  #flow-toolbar .is-wide {
-    display: none;
-  }
-
-  #flow-toolbar .pmd-flow-toolbar-menu-item.is-narrow-only {
-    display: block;
-  }
-}
-
-@media (max-width: 640px) {
-  #flow-toolbar .pmd-flow-toolbar-density,
-  #flow-toolbar .pmd-flow-toolbar-zoomgroup {
-    display: none;
-  }
-
-  #flow-toolbar .pmd-flow-toolbar-name {
-    max-width: 16ch;
-  }
+.cm-flow-tab-rename {
+  width: 14ch;
+  min-width: 6ch;
+  height: 20px;
+  padding: 0 var(--pmd-space-2);
+  border: 1px solid var(--pmd-c-accent);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
+  font: inherit;
+  font-weight: 600;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pmd-c-focus-glow, transparent);
 }
 
 #collab-chip {

@@ -43,7 +43,11 @@
   --cm-flow-neg: color-mix(in srgb, var(--pmd-c-neg) 78%, var(--pmd-c-text));
   --cm-flow-ring: var(--pmd-c-accent);
   --cm-flow-active-wash: color-mix(in srgb, var(--pmd-c-accent) 8%, transparent);
+  --cm-flow-col-wash: color-mix(in srgb, var(--pmd-c-accent) 3.2%, transparent);
   --cm-flow-open-end: var(--pmd-c-warning);
+  /* Motion: short, ease-out, transform / opacity only. */
+  --cm-flow-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --cm-flow-glide: 140ms;
 
   position: relative;
   display: grid;
@@ -62,6 +66,7 @@
   --cm-flow-band: color-mix(in srgb, var(--pmd-c-text) 3.5%, var(--pmd-c-bg));
   --cm-flow-guide: color-mix(in srgb, var(--pmd-c-border-soft) 70%, transparent);
   --cm-flow-active-wash: color-mix(in srgb, var(--pmd-c-accent) 16%, transparent);
+  --cm-flow-col-wash: color-mix(in srgb, var(--pmd-c-accent) 6%, transparent);
 }
 
 .cm-flow[data-density='comfortable'] {
@@ -143,7 +148,49 @@
 
 .cm-flow-head-cell.is-current {
   background: var(--cm-flow-paper);
-  box-shadow: inset 0 -2px 0 var(--cm-flow-ring);
+}
+
+.cm-flow-head-cell:not(.is-current) {
+  color: color-mix(in srgb, var(--pmd-c-text) 78%, var(--cm-flow-chrome));
+}
+
+/* The current speech: an ink line under its header and a faint wash down
+   its column. One element each, slid with transform as the cursor moves
+   between speeches (flow-view.ts placeColumn). */
+.cm-flow-head-ink {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--cm-flow-ring);
+  pointer-events: none;
+  transition: transform 180ms var(--cm-flow-ease);
+  will-change: transform;
+}
+
+.cm-flow-colwash {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--cm-flow-col-wash);
+  pointer-events: none;
+  transition: transform 180ms var(--cm-flow-ease);
+  will-change: transform;
+}
+
+.cm-flow-head-ink[hidden],
+.cm-flow-colwash[hidden],
+.cm-flow-ring[hidden] {
+  display: none;
+}
+
+.cm-flow-head-ink.is-instant,
+.cm-flow-colwash.is-instant,
+.cm-flow-ring.is-instant {
+  transition: none;
 }
 
 .cm-flow-body {
@@ -172,7 +219,7 @@
   position: relative;
   min-height: var(--cm-flow-row-min);
   border-right: 1px solid var(--cm-flow-rule);
-  border-bottom: 1px solid var(--cm-flow-guide);
+  border-bottom: 1px solid color-mix(in srgb, var(--cm-flow-guide) 70%, transparent);
   cursor: cell;
 }
 
@@ -211,9 +258,17 @@
   content: '';
   position: absolute;
   left: -1px;
-  width: calc(6px * var(--cm-flow-scale));
-  border: 0 solid color-mix(in srgb, currentColor 45%, transparent);
+  width: calc(7px * var(--cm-flow-scale));
+  border: 0 solid color-mix(in srgb, currentColor 50%, transparent);
   pointer-events: none;
+  /* Drawn in from the column rule (a new answer), see flow-view.ts. */
+  transform-origin: left center;
+}
+
+.cm-flow-cell[data-link='first'] .cm-flow-text::before,
+.cm-flow-cell[data-link='mid'] .cm-flow-text::before,
+.cm-flow-cell[data-link='last'] .cm-flow-text::before {
+  transform-origin: center top;
 }
 
 .cm-flow-cell[data-link='only'] .cm-flow-text::before {
@@ -226,6 +281,7 @@
   bottom: -1px;
   border-top-width: 1.5px;
   border-right-width: 1.5px;
+  border-top-right-radius: calc(4px * var(--cm-flow-scale));
 }
 
 .cm-flow-cell[data-link='mid'] .cm-flow-text::before {
@@ -239,6 +295,7 @@
   height: var(--cm-flow-mid);
   border-right-width: 1.5px;
   border-bottom-width: 1.5px;
+  border-bottom-right-radius: calc(4px * var(--cm-flow-scale));
 }
 
 .cm-flow-cell.is-bold .cm-flow-text,
@@ -327,27 +384,42 @@
   background: color-mix(in srgb, var(--pmd-c-highlight-default, #ff0) 45%, transparent);
 }
 
-/* Active cell: soft accent wash, one clear ring. Gray when the sheet does
-   not have the keyboard. */
+/* Active cell: one ring with a soft accent wash, drawn by a single
+   element that glides between cells (transform only; size changes snap).
+   Gray when the sheet does not have the keyboard. */
+.cm-flow-ring {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  border-radius: 3px;
+  background: var(--cm-flow-active-wash);
+  box-shadow:
+    inset 0 0 0 2px var(--cm-flow-ring),
+    0 0 0 3px color-mix(in srgb, var(--cm-flow-ring) 14%, transparent);
+  pointer-events: none;
+  transition: transform var(--cm-flow-glide) var(--cm-flow-ease);
+  will-change: transform;
+}
+
+.cm-flow:not(:focus-within) .cm-flow-ring {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--pmd-c-border);
+}
+
 .cm-flow-cell.is-active {
   z-index: 1;
-  background-color: var(--cm-flow-active-wash);
-  outline: 2px solid var(--cm-flow-ring);
-  outline-offset: -2px;
-  border-radius: 2px;
 }
 
-.cm-flow:not(:focus-within) .cm-flow-cell.is-active {
-  outline-color: var(--pmd-c-border);
-  background-color: transparent;
-}
-
+/* Editing: the cell lifts into a card (the ring steps aside). */
 .cm-flow-cell.is-editing {
-  z-index: 2;
+  z-index: 3;
   background: var(--cm-flow-paper);
-  outline: 2px solid var(--cm-flow-ring);
-  outline-offset: -2px;
-  box-shadow: 0 2px 10px var(--pmd-c-shadow-faint);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 2px var(--cm-flow-ring),
+    0 4px 14px color-mix(in srgb, var(--pmd-c-text) 14%, transparent),
+    0 1px 2px color-mix(in srgb, var(--pmd-c-text) 10%, transparent);
   cursor: text;
 }
 
@@ -507,6 +579,10 @@
   height: 8px;
   border-radius: 50%;
   background: var(--cm-flow-side);
+}
+
+.cm-flow-tab {
+  transition: background-color 120ms var(--cm-flow-ease, ease-out);
 }
 
 .cm-flow-tab:hover {
@@ -692,9 +768,13 @@
 }
 
 @media (forced-colors: active) {
-  .cm-flow-cell.is-active,
   .cm-flow-cell.is-editing {
-    outline-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .cm-flow-ring {
+    border: 2px solid Highlight;
   }
 
   .cm-flow-head-cell.is-current {
@@ -716,4 +796,31 @@
   resize: none;
   overflow: hidden;
   pointer-events: none;
+}
+
+/* ── motion ─────────────────────────────────────────────────────────── */
+
+/* The sheet tab menu unfolds from the tab (origin set by flow-view.ts). */
+.cm-flow-menu {
+  animation: cm-flow-unfold 140ms var(--cm-flow-ease, ease-out);
+}
+
+@keyframes cm-flow-unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-flow-ring,
+  .cm-flow-colwash,
+  .cm-flow-head-ink,
+  .cm-flow-tab {
+    transition: none;
+  }
+
+  .cm-flow-menu {
+    animation: none;
+  }
 }

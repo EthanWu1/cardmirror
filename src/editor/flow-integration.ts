@@ -9,7 +9,19 @@ import type { EditorView } from 'prosemirror-view';
 import type { Node as PMNode } from 'prosemirror-model';
 import { settings } from './settings.js';
 import { getSpeechDocResolver } from './speech-doc-registry.js';
-import { getTimerState, getVisibleRemainingMs, loadSpeechPreset } from './timer-state.js';
+import {
+  getPrepRemainingMs,
+  getTimerState,
+  getVisibleRemainingMs,
+  isStopwatch,
+  loadSpeechPreset,
+  pauseTimer,
+  resetTimer,
+  selectMode,
+  startTimer,
+  subscribeTimer,
+} from './timer-state.js';
+import type { FlowClockDeps, FlowSpeechRef } from './flow/flow-toolbar.js';
 import { showToast } from './toast.js';
 import { getHost } from './host/index.js';
 import { toDocx } from '../export/index.js';
@@ -107,6 +119,87 @@ export function followFlowSpeech(focus: { format: FlowFormat; label: string }): 
   loadSpeechPreset(minutes);
   lastLoadedMs = minutes * 60_000;
   return true;
+}
+
+/** The shared speech / prep timer as the Flow bar's round clock uses it. */
+export function flowClock(): FlowClockDeps {
+  const fullLengths = (format: FlowFormat, profile: string): number[] => [
+    ...settings.get('timerSpeechPresets').map((m) => m * 60_000),
+    ...speechLengthsMs(format, profile),
+  ];
+  /** Minutes Start would load first: an idle speech clock (zero, or a full
+   *  speech) takes this speech's length; one paused part-way just resumes. */
+  const startLoads = (speech: FlowSpeechRef | null): number | null => {
+    if (!speech) return null;
+    const s = getTimerState();
+    if (s.running && s.mode === 'speech') return null;
+    const profile = settings.get('timerProfile');
+    const minutes = speechMinutesFor(speech.format, speech.label, profile);
+    if (!minutes) return null;
+    const snapshot = { mode: 'speech', running: false, stopwatch: s.stopwatch, speechRemainingMs: s.speechBaseRemainingMs };
+    return mayLoadSpeech(snapshot, minutes, fullLengths(speech.format, profile), lastLoadedMs) ? minutes : null;
+  };
+  return {
+    read() {
+      const s = getTimerState();
+      const now = Date.now();
+      const up = isStopwatch(s);
+      const speechMs =
+        s.mode === 'speech' ? getVisibleRemainingMs(s, now) : up ? s.speechStopwatchBaseMs : s.speechBaseRemainingMs;
+      return {
+        mode: s.mode,
+        running: s.running,
+        speechMs,
+        speechCountingUp: s.stopwatch,
+        affPrepMs: getPrepRemainingMs(s, 'aff', now),
+        negPrepMs: getPrepRemainingMs(s, 'neg', now),
+        expiredMode: s.expiredMode,
+      };
+    },
+    subscribe(listener) {
+      return subscribeTimer(() => listener());
+    },
+    toggleSpeech(speech) {
+      const s = getTimerState();
+      if (s.running && s.mode === 'speech') {
+        pauseTimer();
+        return;
+      }
+      const minutes = startLoads(speech);
+      if (s.mode !== 'speech') selectMode('speech');
+      if (minutes) {
+        loadSpeechPreset(minutes);
+        lastLoadedMs = minutes * 60_000;
+      }
+      startTimer();
+    },
+    startLoads,
+    togglePrep(side) {
+      const mode = side === 'aff' ? 'affPrep' : 'negPrep';
+      const s = getTimerState();
+      if (s.running && s.mode === mode) {
+        pauseTimer();
+        return;
+      }
+      selectMode(mode);
+      startTimer();
+    },
+    loadSpeech(speech) {
+      const minutes = speechMinutesFor(speech.format, speech.label, settings.get('timerProfile'));
+      if (!minutes) return;
+      const s = getTimerState();
+      if (s.running && s.mode === 'speech') return;
+      loadSpeechPreset(minutes);
+      lastLoadedMs = minutes * 60_000;
+    },
+    minutesFor(speech) {
+      return speechMinutesFor(speech.format, speech.label, settings.get('timerProfile'));
+    },
+    reset() {
+      resetTimer(settings.get('timerPrepMinutes') * 60_000);
+      lastLoadedMs = null;
+    },
+  };
 }
 
 /** Once at boot. `getActiveView` is the editor's focused document. */
