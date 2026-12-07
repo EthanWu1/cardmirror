@@ -48,9 +48,12 @@ async function parse(job: ParseJob): Promise<EvidenceSearchRow[]> {
   try {
     return await pool.parse(job);
   } catch (err) {
-    // Workers that cannot even start (a packaging problem) would otherwise
-    // fail every file: after a few spawn-level failures, parse here.
-    if (err instanceof Error && /exited|spawn|Cannot find module|ENOENT/i.test(err.message)) {
+    // Workers that cannot even START (a packaging problem) would otherwise
+    // fail every file: after a few such failures, parse here. A worker
+    // that died mid-file (out of memory on a pathological document) is
+    // NOT retried here — that file would take this process down with it;
+    // its job just fails and the file is indexed with no rows.
+    if (err instanceof Error && /Cannot find module|ENOENT|EACCES/i.test(err.message)) {
       if (++poolFailures >= 3) {
         void pool.close();
         pool = null;

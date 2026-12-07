@@ -574,6 +574,7 @@ export function rowKindName(seg: Segment, row: number): EvidenceRowKind {
 
 /** Read one row's original text / label / anchor from disk. */
 export function readRecord(seg: Segment, row: number): RowRecord {
+  if (seg.fd === RETIRED) throw new Error(`segment ${seg.id}: retired`);
   if (seg.fd === null) seg.fd = fs.openSync(segRecPath(seg.dir, seg.id), 'r');
   const start = seg.recOff[row]!;
   const len = seg.recOff[row + 1]! - start;
@@ -599,15 +600,18 @@ export function readAllRecords(seg: Segment): (row: number) => RowRecord {
   };
 }
 
+/** fd sentinel: the segment is retired; its records are never reopened. */
+const RETIRED = -1;
+
 export function closeSegment(seg: Segment): void {
-  if (seg.fd !== null) {
+  if (seg.fd !== null && seg.fd !== RETIRED) {
     try {
       fs.closeSync(seg.fd);
     } catch {
       /* already closed */
     }
-    seg.fd = null;
   }
+  seg.fd = RETIRED;
 }
 
 /** Mark a file's rows dead in this segment. */

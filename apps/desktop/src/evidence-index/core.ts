@@ -261,7 +261,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
   // ── status / notifications ───────────────────────────────────────────
 
   function pendingCount(): number {
-    return queuePrio.size + inFlight.size;
+    return queuePrio.size + inFlight.size + deferred.size;
   }
 
   function status(): EvidenceIndexStatus {
@@ -306,23 +306,34 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     queues[prio]!.push(p);
   }
 
+  /** Paths queued while a job for them was already running: re-queued
+   *  (at their priority) when that job finishes, never run concurrently. */
+  const deferred = new Map<string, number>();
+
   function takeNext(): string | null {
     for (let prio = PRIO_SAVED; prio >= PRIO_LOW; prio--) {
       const q = queues[prio]!;
       while (q.length) {
         const p = q.shift()!;
-        if (queuePrio.get(p) === prio) {
-          queuePrio.delete(p);
-          return p;
+        if (queuePrio.get(p) !== prio) continue;
+        queuePrio.delete(p);
+        if (inFlight.has(p)) {
+          deferred.set(p, Math.max(prio, deferred.get(p) ?? prio));
+          continue;
         }
+        return p;
       }
     }
     return null;
   }
 
+  /** A FULL parse of this version waits in the batch (or is flushing). */
   function batchHas(p: string, mtimeMs: number): boolean {
-    return batch.some((b) => b.meta.path === p && b.meta.mtimeMs === mtimeMs);
+    const hit = (b: BatchEntry): boolean => b.meta.path === p && b.meta.mtimeMs === mtimeMs && !b.meta.partial;
+    return batch.some(hit) || flushing.some(hit);
   }
+  /** Entries taken out of `batch` by the flush in progress. */
+  let flushing: BatchEntry[] = [];
 
   /** Is this exact version already indexed (fully) or on its way? */
   function upToDate(f: EvidenceCorpusFile): boolean {
@@ -407,7 +418,12 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     finishJob(p);
   }
 
-  function finishJob(_p: string): void {
+  function finishJob(p: string): void {
+    const again = deferred.get(p);
+    if (again !== undefined) {
+      deferred.delete(p);
+      enqueue(p, again);
+    }
     emitStatusSoon();
     pump();
   }
@@ -415,6 +431,11 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
   // ── batching / flushing ──────────────────────────────────────────────
 
   function addToBatch(entry: BatchEntry): void {
+    const listed = corpus?.get(entry.meta.path)?.mtimeMs;
+    const prev = batch.find((b) => b.meta.path === entry.meta.path);
+    if (prev && listed !== entry.meta.mtimeMs && (prev.meta.mtimeMs === listed || prev.meta.mtimeMs > entry.meta.mtimeMs)) {
+      return; // a newer (or the current) version is already waiting
+    }
     batch = batch.filter((b) => b.meta.path !== entry.meta.path);
     batch.push(entry);
     batchRows += entry.rows.length;
@@ -449,6 +470,25 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     const entries = batch;
     batch = [];
     batchRows = 0;
+    flushing = entries;
+    try {
+      await flushEntries(entries);
+    } catch {
+      // Not installed (e.g. a transient rename failure): put the entries
+      // back, unless a newer copy arrived meanwhile, and retry later.
+      for (const e of entries) {
+        if (!batch.some((b) => b.meta.path === e.meta.path)) {
+          batch.push(e);
+          batchRows += e.rows.length;
+        }
+      }
+      if (!closed) scheduleFlush(5000);
+    } finally {
+      flushing = [];
+    }
+  }
+
+  async function flushEntries(entries: BatchEntry[]): Promise<void> {
     const builder = new SegmentBuilder();
     let slice = performance.now();
     for (const e of entries) {
@@ -471,8 +511,18 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
       const prev = live.get(f.path);
       if (prev) {
         const pm = prev.seg.files[prev.fileIdx]!;
-        if (pm.mtimeMs > f.mtimeMs && !pm.partial) {
-          tombstoneFile(seg, i); // a newer version landed meanwhile
+        // The copy matching the listing's CURRENT version wins (an mtime
+        // can go backwards: an older file copied over a newer one). With
+        // no listing yet, the newer mtime wins. A partial (imported) copy
+        // never displaces a full one of the same version.
+        const want = corpus?.get(f.path)?.mtimeMs;
+        const loses =
+          (f.partial && !pm.partial && pm.mtimeMs === f.mtimeMs) ||
+          (want !== undefined
+            ? f.mtimeMs !== want && pm.mtimeMs === want
+            : pm.mtimeMs > f.mtimeMs && !pm.partial);
+        if (loses) {
+          tombstoneFile(seg, i);
           return;
         }
         tombstoneFile(prev.seg, prev.fileIdx);
@@ -588,6 +638,12 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
       (a, b) => a.id - b.id,
     );
     await writeManifest();
+    for (const sess of sessions.values()) {
+      if (sess.result?.segments.some((x) => oldSet.has(x))) {
+        sess.result = null;
+        sess.resultQid = 0;
+      }
+    }
     for (const s of old) await retire(s);
     emitChanged();
   }
@@ -697,7 +753,14 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
       if (!e || typeof e.path !== 'string' || !Array.isArray(e.rows) || !(e.mtimeMs > 0)) continue;
       const listed = corpus?.get(e.path);
       if (corpus && (!listed || listed.mtimeMs !== e.mtimeMs)) continue; // stale or gone
-      if (live.has(e.path) || inFlight.has(e.path) || batch.some((b) => b.meta.path === e.path)) continue;
+      if (
+        live.has(e.path) ||
+        inFlight.has(e.path) ||
+        batch.some((b) => b.meta.path === e.path) ||
+        flushing.some((b) => b.meta.path === e.path)
+      ) {
+        continue;
+      }
       const first = e.rows[0];
       const relPath = listed?.relPath ?? first?.relPath ?? path.basename(e.path);
       const meta = fileMeta({ path: e.path, relPath, mtimeMs: e.mtimeMs, size: listed?.size ?? 0 }, true, first?.fileName);
@@ -714,8 +777,15 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
   async function importDone(): Promise<void> {
     await ready;
     manifest.importedIdb = true;
+    // Install the imported rows now (so the sync that follows sees them as
+    // partial live files), then persist the flag. Not awaited: the work
+    // chain may be busy compacting.
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    enqueueWork(flush);
     enqueueWork(writeManifest);
-    await work;
   }
 
   // ── queries ──────────────────────────────────────────────────────────

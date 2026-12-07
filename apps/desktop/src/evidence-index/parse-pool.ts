@@ -41,7 +41,13 @@ export function createParsePool(
   let nextId = 1;
   let closed = false;
 
-  const spawn = (): Worker => new Worker(workerPath, opts.eval ? { eval: true } : {});
+  // A heap cap per worker: a pathological document kills its worker (the
+  // job fails), not the service.
+  const spawn = (): Worker =>
+    new Worker(workerPath, {
+      ...(opts.eval ? { eval: true } : {}),
+      resourceLimits: { maxOldGenerationSizeMb: 1536 },
+    });
 
   function run(slot: Slot, item: Pending): void {
     slot.busy = true;

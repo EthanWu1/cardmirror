@@ -400,6 +400,76 @@ describe('incremental updates', () => {
   });
 });
 
+describe('ingestion edge cases (review findings)', () => {
+  it('takes an older file copied over a newer one, and stops re-parsing it', async () => {
+    const files = makeCorpus(root, 2, 5);
+    load(files);
+    const core = makeCore();
+    await core.sync(files.map((f) => f.entry));
+    await core.idle();
+    const f = files[0]!;
+    rowsByPath.set(f.entry.path, f.rows.map((r, i) => ({ ...r, text: i === 0 ? 'quokka older copy' : r.text })));
+    const older = new Date(f.entry.mtimeMs - 3_600_000);
+    fs.utimesSync(f.entry.path, older, older);
+    f.entry.mtimeMs = fs.statSync(f.entry.path).mtimeMs;
+    await core.sync(files.map((x) => x.entry));
+    await core.idle();
+    expect((await allHits(core, 'quokka')).total).toBe(1);
+    parseLog = [];
+    await core.sync(files.map((x) => x.entry));
+    await core.idle();
+    expect(parseLog).toEqual([]);
+  });
+
+  it('never parses one path twice at once, and the newest save wins', async () => {
+    const files = makeCorpus(root, 1, 5);
+    load(files);
+    const f = files[0]!;
+    let running = 0;
+    let maxRunning = 0;
+    let release!: () => void;
+    let gate: Promise<void> | null = new Promise<void>((r) => (release = r));
+    const core = makeCore({
+      concurrency: 3,
+      parse: async (job) => {
+        running++;
+        maxRunning = Math.max(maxRunning, running);
+        const g = gate;
+        gate = null;
+        if (g) await g;
+        running--;
+        const marker = `ver${Math.round(job.entry.mtimeMs)}`;
+        return f.rows.map((r, i) => ({ ...r, text: i === 0 ? marker : r.text }));
+      },
+    });
+    await core.sync([f.entry]);
+    await new Promise((r) => setTimeout(r, 20)); // first parse is now blocked
+    for (const delta of [10_000, 20_000]) {
+      const t = new Date(f.entry.mtimeMs + delta);
+      fs.utimesSync(f.entry.path, t, t);
+      await core.notifySaved([f.entry.path]);
+    }
+    release();
+    await core.idle();
+    expect(maxRunning).toBe(1);
+    const newest = Math.round(fs.statSync(f.entry.path).mtimeMs);
+    expect((await allHits(core, `ver${newest}`)).total).toBe(1);
+  });
+
+  it('re-parses imported files even when the sync follows the import at once', async () => {
+    const files = makeCorpus(root, 3, 12);
+    load(files);
+    const core = makeCore({ flushDelayMs: 1000 });
+    await core.ready;
+    await core.importEntries(files.map((f) => ({ path: f.entry.path, mtimeMs: f.entry.mtimeMs, rows: f.rows.slice(0, 2) })));
+    await core.importDone();
+    await core.sync(files.map((f) => f.entry));
+    await core.idle();
+    expect(new Set(parseLog)).toEqual(new Set(files.map((f) => f.entry.path)));
+    expect((await allHits(core, 'the')).total).toBe(expectedTiers(files.flatMap((f) => f.rows), 'the').size);
+  });
+});
+
 describe('IndexedDB import', () => {
   it('serves imported rows at once, then re-parses them for full coverage', async () => {
     const files = makeCorpus(root, 4, 20);
