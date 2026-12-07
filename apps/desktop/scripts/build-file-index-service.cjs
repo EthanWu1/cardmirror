@@ -80,3 +80,31 @@ buildSync({
   outfile: path.join(__dirname, '..', 'dist', 'voice', 'worker.cjs'),
   logLevel: 'warning',
 });
+
+// Meaning search (evidence index service): the embed worker (onnxruntime-
+// web, bundled) and the top-k search worker, plus the runtime's WASM and
+// its threaded .mjs glue, all in dist/semantic/ — listed in asarUnpack,
+// because worker threads cannot load from inside app.asar. Only the
+// SIMD+threads build is shipped (~15 MB); the package's other variants
+// (WebGPU / JSEP / JSPI / asyncify) stay out of the app.
+const fs = require('fs');
+const semanticOut = path.join(__dirname, '..', 'dist', 'semantic');
+fs.mkdirSync(semanticOut, { recursive: true });
+for (const name of ['embed-worker', 'search-worker']) {
+  buildSync({
+    entryPoints: [path.join(__dirname, '..', 'src', 'evidence-index', 'semantic', `${name}.ts`)],
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    outfile: path.join(semanticOut, `${name}.cjs`),
+    // onnxruntime-web's node build is ESM and reads import.meta.url (to
+    // find its own files); a CJS bundle has none, so supply this file's.
+    banner: { js: "const __cmImportMetaUrl = require('url').pathToFileURL(__filename).href;" },
+    define: { 'import.meta.url': '__cmImportMetaUrl' },
+    logLevel: 'warning',
+  });
+}
+const ortDist = path.dirname(require.resolve('onnxruntime-web/ort-wasm-simd-threaded.wasm'));
+for (const file of ['ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs']) {
+  fs.copyFileSync(path.join(ortDist, file), path.join(semanticOut, file));
+}
