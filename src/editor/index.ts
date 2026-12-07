@@ -10566,6 +10566,10 @@ async function closeAutosaveBackedActiveDoc(): Promise<'close' | 'prompt' | 'can
   // A copy detached from its shared document never writes that file: the
   // usual prompt (whose Save goes to Save As) decides what happens to it.
   if (activeSharedDocDetached()) return 'prompt';
+  // Another window still shows this document: the callers' sibling-window
+  // path closes only this VIEW and hands the file work (and the speech pin)
+  // to the window that stays. Closing here would skip that handover.
+  if (await hasSiblingWindowsNow()) return 'prompt';
   const file = activeFile();
   const backed = isAutosaveBackedRoute({
     dirty: singleDocHost.dirty,
