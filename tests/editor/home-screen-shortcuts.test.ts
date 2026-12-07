@@ -79,14 +79,21 @@ describe('home-screen number shortcuts', () => {
     expect(document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')?.placeholder).toBe('Search everything');
     expect(document.querySelector('.pmd-home-file-search-icon')).not.toBeNull();
     expect(document.querySelector('.pmd-home-search-status')?.textContent).toBe('');
+    // Readable sentence-case labels, each with the number key that runs it.
+    // No bulkConvert here (the web edition), so no dead Convert row.
     expect(Array.from(document.querySelectorAll('.pmd-home-action-title')).map((el) => el.textContent)).toEqual([
-      'OPEN',
-      'NEW',
-      'CARDS',
-      'FLOW',
-      'CONVERT',
+      'Open',
+      'New document',
+      'Quick cards',
+      'New flow',
     ]);
-    expect(document.querySelectorAll('.pmd-home-action .pmd-icon').length).toBe(5);
+    expect(Array.from(document.querySelectorAll('.pmd-home-action-key')).map((el) => el.textContent)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
+    expect(document.querySelectorAll('.pmd-home-action .pmd-icon').length).toBe(4);
     expect(document.querySelector('.pmd-home-qc-section')).toBeNull();
     expect(document.querySelector('.pmd-home-learn')).toBeNull();
     expect(document.body.textContent).not.toContain('New speech document');
@@ -112,14 +119,14 @@ describe('home-screen number shortcuts', () => {
     expect(ruleBody('.pmd-home-screen')).toContain('background: var(--pmd-c-surface);');
     expect(ruleBody('.pmd-home-main')).toContain('background: var(--pmd-c-surface);');
     expect(ruleBody('.pmd-home-search-section')).toContain('width: min(720px, 100%);');
-    expect(ruleBody('.pmd-home-search-section')).toContain('margin: min(8vh, 72px) auto 1.4rem;');
+    expect(ruleBody('.pmd-home-search-section')).toContain('margin: min(5vh, 40px) auto 1.25rem;');
     expect(ruleBody('.pmd-home-file-search-label')).toContain('width: 100%;');
     expect(ruleBody('.pmd-home-search-results')).toContain('width: 100%;');
     expect(ruleBody('.pmd-home-recents-header')).toContain('max-width: 720px;');
     expect(ruleBody('.pmd-home-recents')).toContain('max-width: 720px;');
     // Last workspace sits in the same centered column as Recent.
     expect(ruleBody('.pmd-home-workspace-section')).toContain('width: min(720px, 100%);');
-    expect(ruleBody('.pmd-home-workspace-section')).toContain('margin: 0 auto 1.1rem;');
+    expect(ruleBody('.pmd-home-workspace-section')).toContain('margin: 0 auto 1.5rem;');
   });
 
   it('searches configured docx/cmir files and opens the selected result', async () => {
@@ -346,7 +353,7 @@ describe('Settings sidebar action', () => {
     homeScreen.show();
     try {
       const titles = Array.from(document.querySelectorAll('.pmd-home-action-title')).map((el) => el.textContent);
-      expect(titles).toEqual(['OPEN', 'NEW', 'CARDS', 'FLOW', 'CONVERT', 'SETTINGS']);
+      expect(titles).toEqual(['Open', 'New document', 'Quick cards', 'New flow', 'Convert files', 'Settings']);
       const tile = Array.from(document.querySelectorAll<HTMLButtonElement>('button.pmd-home-action')).at(-1)!;
       tile.click();
       expect(openSettings).toHaveBeenCalledTimes(1);
@@ -366,7 +373,7 @@ describe('Settings sidebar action', () => {
     homeScreen.show();
     try {
       const titles = Array.from(document.querySelectorAll('.pmd-home-action-title')).map((el) => el.textContent);
-      expect(titles).not.toContain('SETTINGS');
+      expect(titles).not.toContain('Settings');
       press('6');
     } finally {
       homeScreen.hide();

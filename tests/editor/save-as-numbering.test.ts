@@ -53,13 +53,18 @@ describe('Save As: card numbers', () => {
     expect((await pending)?.numbering).toBe('keep');
   });
 
-  it('the Send Doc preset carries the Send Doc setting; As-Is keeps', async () => {
+  it('the Send Doc preset carries the Send Doc setting; the primary (As-Is) Save keeps', async () => {
     settings.set('sendDocNumbering', 'remove');
     let pending = openSaveAs({ initialFilename: 'doc', defaultFormat: 'cmir' });
     presetButton('Send Doc').click();
     expect((await pending)?.numbering).toBe('remove');
     pending = openSaveAs({ initialFilename: 'doc', defaultFormat: 'cmir' });
-    presetButton('As-Is').click();
-    expect((await pending)?.numbering).toBe('keep');
+    const save = document.querySelector<HTMLButtonElement>('button.pmd-save-as-save')!;
+    expect(save.textContent).toBe('Save');
+    save.click();
+    const result = await pending;
+    expect(result?.numbering).toBe('keep');
+    expect(result?.presetCopy).toBeNull();
+    expect(result?.includeComments && result.includeAnalytics && result.includeUndertags).toBe(true);
   });
 });

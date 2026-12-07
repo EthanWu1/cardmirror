@@ -12,6 +12,8 @@ import {
   recordRecent,
   removeRecent,
   clearRecents,
+  clearUnpinnedRecents,
+  setRecentPinned,
   subscribeRecents,
   type RecentFile,
 } from '../../src/editor/recents-store.js';
@@ -90,5 +92,46 @@ describe('recents store', () => {
     expect(listRecents()).toEqual([]);
     expect(last).toEqual([]);
     unsubscribe();
+  });
+});
+
+describe('recents store — pins', () => {
+  it('pinned entries survive the cap and re-recording keeps the pin', () => {
+    record('/r/keep.cmir');
+    setRecentPinned('/r/keep.cmir', true);
+    for (let i = 1; i <= 12; i++) record(`/r/file-${i}.cmir`);
+    const items = listRecents();
+    // 10 unpinned + the pinned one.
+    expect(items).toHaveLength(11);
+    expect(items.find((r) => r.handle === '/r/keep.cmir')?.pinned).toBe(true);
+    record('/r/keep.cmir');
+    expect(listRecents()[0]).toMatchObject({ handle: '/r/keep.cmir', pinned: true });
+  });
+
+  it('unpinning drops the flag; null handles never pin', () => {
+    record('/r/a.cmir');
+    setRecentPinned('/r/a.cmir', true);
+    setRecentPinned('/r/a.cmir', false);
+    expect(listRecents()[0]!.pinned).toBeUndefined();
+    setRecentPinned(null, true);
+    expect(listRecents().some((r) => r.pinned)).toBe(false);
+  });
+
+  it('clearUnpinnedRecents keeps only pinned entries', () => {
+    record('/r/a.cmir');
+    record('/r/b.cmir');
+    setRecentPinned('/r/a.cmir', true);
+    clearUnpinnedRecents();
+    expect(listRecents().map((r) => r.handle)).toEqual(['/r/a.cmir']);
+  });
+});
+
+describe('recents store — unpin never deletes', () => {
+  it('an unpinned entry past the cap stays until the next record', () => {
+    record('/r/old.cmir');
+    setRecentPinned('/r/old.cmir', true);
+    for (let i = 1; i <= 10; i++) record(`/r/n-${i}.cmir`);
+    setRecentPinned('/r/old.cmir', false);
+    expect(listRecents().some((r) => r.handle === '/r/old.cmir')).toBe(true);
   });
 });

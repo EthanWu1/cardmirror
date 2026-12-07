@@ -97,7 +97,7 @@ describe('three-pane shared .cmir (whole app, fake disk)', () => {
     app.disk.nextSaveAsPath = FORK;
     const done = app.mod.runSaveAsFlow();
     await app.settle();
-    app.clickDialog('As-Is');
+    app.clickDialog('Save'); // the dialog's primary (As-Is) save
     expect(await done).toBe(true);
     await app.settle();
     expect(app.textOnDisk(FORK)).toBe('TagBody text local');

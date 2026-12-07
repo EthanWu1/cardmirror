@@ -21,7 +21,8 @@ import { appVersion } from './install-info.js';
 import {
   listRecents,
   subscribeRecents,
-  clearRecents,
+  clearUnpinnedRecents,
+  setRecentPinned,
   type RecentFile,
 } from './recents-store.js';
 import {
@@ -115,6 +116,7 @@ export interface HomeScreenCallbacks {
 class HomeScreen {
   private root!: HTMLDivElement;
   private recentsEl!: HTMLDivElement;
+  private recentsClearBtn!: HTMLButtonElement;
   private flowsSection!: HTMLElement;
   private flowsEl!: HTMLDivElement;
   private workspaceSection!: HTMLElement;
@@ -135,6 +137,8 @@ class HomeScreen {
   /** Bumped per query (and on reset) so a late reply never overwrites a
    *  newer one. */
   private searchToken = 0;
+  /** The query the search rows on screen answer (null: none shown). */
+  private renderedQuery: string | null = null;
   /** Whether the current showing was opened over a live document
    *  (Home button) vs. over a blank starter (launch / close-doc).
    *  Drives the "Back to document" affordance + Esc dismissal. */
@@ -218,13 +222,24 @@ class HomeScreen {
     const actions = document.createElement('nav');
     actions.className = 'pmd-home-actions';
     actions.setAttribute('aria-label', 'Home actions');
-    actions.appendChild(this.actionCard('OPEN', '', this.actionRunners[0]!, { icon: 'pmd-icon-open' }));
-    actions.appendChild(this.actionCard('NEW', '', this.actionRunners[1]!, { icon: 'pmd-icon-new' }));
-    actions.appendChild(this.actionCard('CARDS', '', this.actionRunners[2]!, { icon: 'pmd-icon-bookmark' }));
-    actions.appendChild(this.actionCard('FLOW', '', this.actionRunners[3]!, { icon: 'pmd-icon-grid' }));
-    actions.appendChild(this.actionCard('CONVERT', '', this.actionRunners[4]!, { icon: 'pmd-icon-reset' }));
+    // Each row shows the number key that runs it. Convert needs recursive
+    // folder I/O (desktop only): a host without it gets no dead row, but
+    // Settings keeps key 6 so the shortcuts never shift between editions.
+    actions.appendChild(this.actionCard('Open', '', this.actionRunners[0]!, { icon: 'pmd-icon-open', key: '1' }));
+    actions.appendChild(this.actionCard('New document', '', this.actionRunners[1]!, { icon: 'pmd-icon-new', key: '2' }));
+    actions.appendChild(this.actionCard('Quick cards', '', this.actionRunners[2]!, { icon: 'pmd-icon-bookmark', key: '3' }));
+    actions.appendChild(this.actionCard('New flow', '', this.actionRunners[3]!, { icon: 'pmd-icon-grid', key: '4' }));
+    if (callbacks.bulkConvert || callbacks.openSettings) {
+      const sep = document.createElement('div');
+      sep.className = 'pmd-home-actions-sep';
+      sep.setAttribute('role', 'separator');
+      actions.appendChild(sep);
+    }
+    if (callbacks.bulkConvert) {
+      actions.appendChild(this.actionCard('Convert files', '', this.actionRunners[4]!, { icon: 'pmd-icon-reset', key: '5' }));
+    }
     if (callbacks.openSettings) {
-      actions.appendChild(this.actionCard('SETTINGS', '', this.actionRunners[5]!, { icon: 'pmd-icon-settings' }));
+      actions.appendChild(this.actionCard('Settings', '', this.actionRunners[5]!, { icon: 'pmd-icon-settings', key: '6' }));
     }
     sidebar.appendChild(actions);
     // Update button — the status-bar chip is under the overlay, so an
@@ -271,9 +286,55 @@ class HomeScreen {
     searchSection.appendChild(this.searchResultsEl);
     this.searchInput.addEventListener('focus', () => this.runSearch());
     this.searchInput.addEventListener('input', () => this.runSearch());
+    // Enter opens the best match, Down steps into the list, Esc clears.
+    this.searchInput.addEventListener('keydown', (e) => {
+      const rows = (): HTMLButtonElement[] =>
+        Array.from(this.searchResultsEl.querySelectorAll<HTMLButtonElement>('.pmd-home-search-result'));
+      if (e.key === 'Enter') {
+        // Only the rows of the query on screen: the reply for a just-typed
+        // query may not have landed, and the old top hit is the wrong file.
+        if (e.isComposing || this.renderedQuery !== this.searchInput.value.trim()) return;
+        const first = rows()[0];
+        if (first) {
+          e.preventDefault();
+          first.click();
+        }
+      } else if (e.key === 'ArrowDown') {
+        const first = rows()[0];
+        if (first) {
+          e.preventDefault();
+          first.focus();
+        }
+      } else if (e.key === 'Escape' && this.searchInput.value !== '') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.resetSearch();
+      }
+    });
+    this.searchResultsEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const rows = Array.from(this.searchResultsEl.querySelectorAll<HTMLButtonElement>('.pmd-home-search-result'));
+      const i = rows.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0) return;
+      e.preventDefault();
+      const next = e.key === 'ArrowDown' ? rows[i + 1] : i === 0 ? this.searchInput : rows[i - 1];
+      next?.focus();
+    });
     // A host that can't search files (the web edition) gets no dead box.
     searchSection.hidden = !callbacks.searchFiles || !callbacks.openFilePath;
     main.appendChild(searchSection);
+
+    // Start row, Word's "New" strip: a blank page, a blank flow, and Open.
+    // The same runners as sidebar keys 2, 4 and 1.
+    const start = document.createElement('section');
+    start.className = 'pmd-home-start';
+    start.setAttribute('aria-label', 'Start');
+    start.append(
+      this.startTile('Blank document', 'doc', this.actionRunners[1]!),
+      this.startTile('Blank flow', 'flow', this.actionRunners[3]!),
+      this.startTile('Open a file…', 'open', this.actionRunners[0]!),
+    );
+    main.appendChild(start);
 
     // Last workspace — "pick up where you left off", above Recent
     // because it restores a whole working set in one click where
@@ -313,9 +374,20 @@ class HomeScreen {
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.className = 'pmd-home-recents-clear';
-    clearBtn.textContent = 'Clear';
-    clearBtn.title = 'Clear the recent-files list';
-    clearBtn.addEventListener('click', () => clearRecents());
+    clearBtn.textContent = 'Clear unpinned';
+    clearBtn.title = 'Remove every file that is not pinned from this list';
+    clearBtn.addEventListener('click', () => {
+      clearUnpinnedRecents();
+      // The button may hide itself (nothing left to clear): put focus on
+      // the first row left, else on the list heading.
+      const next = this.recentsEl.querySelector<HTMLElement>('.pmd-home-recent:not(:disabled)');
+      if (next) next.focus();
+      else {
+        recentsTitle.tabIndex = -1;
+        recentsTitle.focus();
+      }
+    });
+    this.recentsClearBtn = clearBtn;
     recentsHeader.appendChild(clearBtn);
     recentsSection.appendChild(recentsHeader);
 
@@ -456,7 +528,7 @@ class HomeScreen {
     title: string,
     sub: string,
     onClick: () => void,
-    opts?: { disabled?: boolean; icon?: string },
+    opts?: { disabled?: boolean; icon?: string; key?: string },
   ): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -480,6 +552,14 @@ class HomeScreen {
       text.appendChild(s);
     }
     btn.appendChild(text);
+    if (opts?.key) {
+      const kbd = document.createElement('kbd');
+      kbd.className = 'pmd-home-action-key';
+      kbd.textContent = opts.key;
+      btn.appendChild(kbd);
+      btn.setAttribute('aria-keyshortcuts', opts.key);
+      btn.title = `${title} (${opts.key})`;
+    }
     if (opts?.disabled) {
       btn.classList.add('pmd-home-action-disabled');
       btn.disabled = true;
@@ -526,11 +606,13 @@ class HomeScreen {
     if (!this.searchResultsEl || !this.searchStatusEl) return;
     this.searchResultsEl.innerHTML = '';
     this.searchStatusEl.textContent = '';
+    this.renderedQuery = null;
   }
 
   /** `files` null = no search folders configured. */
   private showSearchResults(files: FileEntry[] | null, query: string): void {
     this.searchResultsEl.innerHTML = '';
+    this.renderedQuery = query;
     if (files === null) {
       this.searchStatusEl.textContent = 'Add a search folder in Settings to search your files.';
       return;
@@ -572,13 +654,64 @@ class HomeScreen {
     return row;
   }
 
+  /** One tile of the Start row: a miniature of what you get, then its
+   *  label. The miniature is drawn in CSS (see .pmd-home-start-thumb). */
+  private startTile(label: string, kind: 'doc' | 'flow' | 'open', run: () => void): HTMLButtonElement {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `pmd-home-start-tile pmd-home-start-${kind}`;
+    const thumb = document.createElement('span');
+    thumb.className = 'pmd-home-start-thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+    if (kind === 'doc') {
+      // A card in miniature: tag, cite, then body text with one highlight.
+      for (const part of ['tag', 'cite', 'body', 'body hl', 'body', 'body short']) {
+        const line = document.createElement('span');
+        line.className = part
+          .split(' ')
+          .map((p) => `pmd-home-thumb-${p}`)
+          .join(' ');
+        thumb.appendChild(line);
+      }
+    } else if (kind === 'flow') {
+      for (let i = 0; i < 4; i++) {
+        const col = document.createElement('span');
+        col.className = 'pmd-home-thumb-col';
+        for (let j = 0; j < 3 - (i % 2); j++) {
+          const cell = document.createElement('span');
+          cell.className = 'pmd-home-thumb-cell';
+          col.appendChild(cell);
+        }
+        thumb.appendChild(col);
+      }
+    } else {
+      const icon = document.createElement('span');
+      icon.className = 'pmd-icon pmd-icon-open pmd-home-thumb-icon';
+      thumb.appendChild(icon);
+    }
+    btn.appendChild(thumb);
+    const text = document.createElement('span');
+    text.className = 'pmd-home-start-label';
+    text.textContent = label;
+    btn.appendChild(text);
+    btn.addEventListener('click', run);
+    return btn;
+  }
+
+  /** Pinned first, then by last opened (the store's order). */
+  private sortedRecents(flows: boolean): RecentFile[] {
+    const list = listRecents().filter((r) => (r.format === 'cmflow') === flows);
+    return [...list.filter((r) => r.pinned), ...list.filter((r) => !r.pinned)];
+  }
+
   private renderRecents(): void {
-    const recents = listRecents().filter((r) => r.format !== 'cmflow');
+    const recents = this.sortedRecents(false);
     this.recentsEl.innerHTML = '';
+    this.recentsClearBtn.hidden = !recents.some((r) => !r.pinned);
     if (recents.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'pmd-home-recents-empty';
-      empty.textContent = 'No recent files yet.';
+      empty.textContent = 'Documents you open or save will be listed here.';
       this.recentsEl.appendChild(empty);
       return;
     }
@@ -589,7 +722,7 @@ class HomeScreen {
 
   private renderFlowRecents(): void {
     if (!this.flowsSection || !this.flowsEl) return;
-    const recents = listRecents().filter((r) => r.format === 'cmflow');
+    const recents = this.sortedRecents(true);
     this.flowsSection.hidden = recents.length === 0;
     this.flowsEl.innerHTML = '';
     for (const r of recents) {
@@ -841,7 +974,13 @@ class HomeScreen {
     this.workspaceEl.append(row, list);
   }
 
-  private recentRow(recent: RecentFile): HTMLButtonElement {
+  /** A recent-file row: the open button (format, name, folder, when)
+   *  and, for files with a path, a pin toggle beside it. */
+  private recentRow(recent: RecentFile): HTMLDivElement {
+    const wrap = document.createElement('div');
+    wrap.className = 'pmd-home-recent-row';
+    if (recent.pinned) wrap.classList.add('pmd-home-recent-pinned');
+
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'pmd-home-recent';
@@ -851,7 +990,7 @@ class HomeScreen {
     if (!reopenable) {
       row.classList.add('pmd-home-recent-unavailable');
       row.disabled = true;
-      row.title = 'This file was opened in the browser edition and can\'t be reopened from here.';
+      row.title = 'Opened in the browser. Use Open to pick it again.';
     } else {
       row.title = recent.handle ?? recent.filename;
     }
@@ -871,23 +1010,66 @@ class HomeScreen {
 
     const path = document.createElement('span');
     path.className = 'pmd-home-recent-path';
-    path.textContent = recent.handle ?? '';
+    // The folder, not the full path: the name is already beside it.
+    // LRM guards keep a left-truncated (rtl) path reading left to right.
+    const folder = recent.handle ? folderOf(recent.handle) : '';
+    path.textContent = folder ? `\u{200e}${folder}\u{200e}` : '';
     row.appendChild(path);
+
+    const when = document.createElement('span');
+    when.className = 'pmd-home-recent-when';
+    when.textContent = relativeTime(recent.lastOpenedAt);
+    when.title = new Date(recent.lastOpenedAt).toLocaleString();
+    row.appendChild(when);
 
     if (reopenable) {
       row.addEventListener('click', () => this.callbacks?.openRecent(recent));
     }
-    return row;
+    wrap.appendChild(row);
+
+    if (reopenable) {
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = 'pmd-home-recent-pin';
+      pin.dataset.handle = recent.handle ?? '';
+      pin.title = recent.pinned ? 'Unpin' : 'Pin to the top of the list';
+      // Constant name; aria-pressed carries the state.
+      pin.setAttribute('aria-label', `Pin ${recent.filename}`);
+      pin.setAttribute('aria-pressed', recent.pinned ? 'true' : 'false');
+      const icon = document.createElement('span');
+      icon.className = 'pmd-icon pmd-icon-pin';
+      icon.setAttribute('aria-hidden', 'true');
+      pin.appendChild(icon);
+      pin.addEventListener('click', () => {
+        const list = wrap.parentElement;
+        setRecentPinned(recent.handle, !recent.pinned);
+        // The store change rebuilt the list: keep focus on this file's pin.
+        const again = Array.from(list?.querySelectorAll<HTMLButtonElement>('.pmd-home-recent-pin') ?? []).find(
+          (b) => b.dataset.handle === recent.handle,
+        );
+        again?.focus();
+      });
+      wrap.appendChild(pin);
+    }
+    return wrap;
   }
 }
 
-/** Compact "3m ago" / "2h ago" / "5d ago" for session rows. */
+/** Compact "3m ago" / "2h ago" / "5d ago"; a date past a month. */
 function relativeTime(ts: number): string {
   const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
   if (s < 60) return 'just now';
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
+  if (s < 2 * 86400) return 'yesterday';
+  if (s < 30 * 86400) return `${Math.floor(s / 86400)}d ago`;
+  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+/** The folder part of an absolute path (either separator). */
+function folderOf(p: string): string {
+  const i = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'));
+  return i > 0 ? p.slice(0, i) : '';
 }
 
 function toFileEntries(list: readonly HomeSearchListing[]): FileEntry[] {

@@ -33,6 +33,9 @@ export interface RecentFile {
   filename: string;
   format: RecentFileFormat | null;
   lastOpenedAt: number;
+  /** Pinned on the home screen: listed first, kept across "Clear", and
+   *  never rotated out by the MAX_RECENTS cap. Only path entries pin. */
+  pinned?: boolean;
 }
 
 type Listener = (items: RecentFile[]) => void;
@@ -92,11 +95,40 @@ export function recordRecent(file: {
     a.handle != null && b.handle != null
       ? a.handle === b.handle
       : a.handle == null && b.handle == null && a.filename === b.filename;
-  const next = [entry, ...read().filter((e) => !sameKey(e, entry))].slice(
-    0,
-    MAX_RECENTS,
-  );
-  write(next);
+  const prev = read();
+  // Re-opening a pinned file keeps its pin.
+  if (prev.some((e) => e.pinned && sameKey(e, entry))) entry.pinned = true;
+  write(capRecents([entry, ...prev.filter((e) => !sameKey(e, entry))]));
+}
+
+/** Keep every pinned entry plus the newest MAX_RECENTS unpinned ones,
+ *  in their existing (newest-first) order. */
+function capRecents(items: RecentFile[]): RecentFile[] {
+  let unpinned = 0;
+  return items.filter((e) => e.pinned || ++unpinned <= MAX_RECENTS);
+}
+
+/** Pin or unpin a path entry. No-op for web entries (null handle). */
+export function setRecentPinned(handle: string | null, pinned: boolean): void {
+  if (handle == null) return;
+  const items = read();
+  let changed = false;
+  const next = items.map((e) => {
+    if (e.handle !== handle || !!e.pinned === pinned) return e;
+    changed = true;
+    const copy: RecentFile = { ...e };
+    if (pinned) copy.pinned = true;
+    else delete copy.pinned;
+    return copy;
+  });
+  // No cap here: an unpin must not drop the entry on the spot; the next
+  // recordRecent trims as usual.
+  if (changed) write(next);
+}
+
+/** Drop every entry that isn't pinned (the home screen's Clear). */
+export function clearUnpinnedRecents(): void {
+  write(read().filter((e) => e.pinned));
 }
 
 /** Drop a recent entry by handle (used to prune a stale entry the

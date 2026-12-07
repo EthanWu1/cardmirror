@@ -2961,7 +2961,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'prefixPresetSaveFilenames',
     label: 'Prefix preset saves',
     description:
-      'When on (default), the Save As dialog\'s Send Doc / Read Doc / Marked Doc presets (and their commands) prepend the prefixes below to the file name (e.g. SEND_1AC.docx). The As-Is preset and the Save Custom button are never prefixed. Turn off to save presets under the exact name shown in the box.',
+      'When on (default), the Save As dialog\'s Send Doc / Read Doc / Marked Doc presets (and their commands) prepend the prefixes below to the file name (e.g. SEND_1AC.docx). The plain Save (As-Is) and Save Custom are never prefixed. Turn off to save presets under the exact name shown in the box.',
     kind: 'toggle',
     category: 'files',
     section: 'Send / Read / Marked docs',

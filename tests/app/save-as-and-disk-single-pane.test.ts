@@ -49,7 +49,7 @@ describe('single-pane Save As and disk flows (whole app, fake disk)', () => {
     app.disk.nextSaveAsPath = null;
     const done = app.mod.runSaveAsFlow();
     await app.settle();
-    app.clickDialog('As-Is');
+    app.clickDialog('Save'); // the dialog's primary (As-Is) save
     expect(await done).toBe(false);
     expect(app.disk.writes.size).toBe(0);
     expect(document.title).toContain('File');
@@ -59,7 +59,7 @@ describe('single-pane Save As and disk flows (whole app, fake disk)', () => {
     app.disk.nextSaveAsPath = RENAMED;
     const done = app.mod.runSaveAsFlow();
     await app.settle();
-    app.clickDialog('As-Is');
+    app.clickDialog('Save'); // the dialog's primary (As-Is) save
     expect(await done).toBe(true);
     await app.settle();
     expect(app.textOnDisk(RENAMED)).toBe('TagBody text one');
@@ -99,7 +99,7 @@ describe('single-pane Save As and disk flows (whole app, fake disk)', () => {
     await app.until(() => app.dialog() !== null, 'the "location not found" dialog');
     app.clickDialog('Save As');
     await app.until(() => app.dialog()?.className.includes('save-as') ?? false, 'the Save As dialog');
-    app.clickDialog('As-Is');
+    app.clickDialog('Save'); // the dialog's primary (As-Is) save
     expect(await done).toBe(true);
     await app.settle();
     expect(app.textOnDisk(RESCUED)).toBe('TagBody text one two three');
