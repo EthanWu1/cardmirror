@@ -31,7 +31,7 @@ import type { SharedDocMetadata } from '../native/index.js';
 import { showPaneRouteOverlay, type PaneRouteSlot, type PaneRouteChoice } from './pane-route-overlay.js';
 import { createRound } from './flow/flow-model.js';
 import type { FlowFormat, FlowRound, FlowSide } from './flow/flow-model.js';
-import { parseFlowFile, parseFlowlineJson, serializeFlowFile } from './flow/flow-file.js';
+import { parseAnyFlowFile, serializeFlowFile } from './flow/flow-file.js';
 import { createFlowWorkspace, defaultFlowName, type FlowWorkspace } from './flow/flow-workspace.js';
 import {
   canOpenFlowSeparate,
@@ -42,8 +42,6 @@ import {
   type FlowRouteChoiceId,
 } from './flow/flow-routing.js';
 import {
-  flowDirtyEquals,
-  flowBaselineForRound,
   suggestedFlowSaveName,
   type OpenedFlowFormat,
 } from './flow/flow-single-pane.js';
@@ -872,8 +870,10 @@ interface FlowRecord {
   editorEl: HTMLElement;
   navEl: HTMLElement;
   owner: Slot;
-  dirty: boolean;
-  baselineJson: string | null;
+  /** Unsaved edits: the workspace version differs from the saved one. */
+  readonly dirty: boolean;
+  /** Workspace version at the last save / open; null = never saved. */
+  savedVersion: number | null;
   createdAt: string | null;
   editGen: number;
   zoomPct: number;
@@ -3030,85 +3030,69 @@ class MultiPaneShell {
       filename: defaultFlowName(format),
       handle: null,
       format: 'cmflow',
-      baselineJson: flowBaselineForRound(round),
+      clean: true,
       createdAt: round.createdAt,
     });
   }
 
   async routeOpenedFlowFile(opened: OpenedFile): Promise<boolean> {
+    if (!isMultiPaneFlowRouteFile(opened.name)) return false;
+    const parsed = this.parseOpenedFlow(opened);
+    if (!parsed) return false;
     try {
-      if (opened.name.toLowerCase().endsWith('.cmflow')) {
-        if (opened.handle != null && (await isFileOpenInAnotherWindow(opened.handle))) {
+      if (parsed.format === 'cmflow' && opened.handle != null) {
+        if (await isFileOpenInAnotherWindow(opened.handle)) {
           showToast(`"${opened.name}" is already open in another window.`);
           return false;
         }
         if (await this.surfaceDuplicateIfOpen(opened)) return true;
-        const parsed = parseFlowFile(opened.bytes);
-        return this.routeFlowRound({
-          round: parsed.round,
-          filename: opened.name,
-          handle: opened.handle ?? null,
-          format: 'cmflow',
-          baselineJson: flowBaselineForRound(parsed.round),
-          createdAt: parsed.createdAt,
-        });
       }
-      if (opened.name.toLowerCase().endsWith('.flowline.json') || opened.name.toLowerCase().endsWith('.json')) {
-        const round = parseFlowlineJson(opened.bytes);
-        return this.routeFlowRound({
-          round,
-          filename: suggestedFlowSaveName(opened.name),
-          handle: null,
-          format: 'flowline-json',
-          baselineJson: flowBaselineForRound(round),
-          createdAt: round.createdAt,
-        });
-      }
-      return false;
+      return await this.routeFlowRound(parsed);
     } catch (err) {
-      console.error('Failed to load Flow:', err);
-      void alertDialog(`Failed to load Flow: ${err instanceof Error ? err.message : err}`);
+      reportFlowOpenFailure(opened.name, err);
       return false;
     }
   }
 
   private async loadOpenedFlowIntoSlot(opened: OpenedFile, target: SlotId): Promise<boolean> {
+    const parsed = this.parseOpenedFlow(opened);
+    if (!parsed) return false;
     try {
-      if (opened.name.toLowerCase().endsWith('.cmflow')) {
-        const parsed = parseFlowFile(opened.bytes);
-        this.mountFlowIntoSlot(
-          {
-            round: parsed.round,
-            filename: opened.name,
-            handle: opened.handle ?? null,
-            format: 'cmflow',
-            baselineJson: flowBaselineForRound(parsed.round),
-            createdAt: parsed.createdAt,
-          },
-          target,
-        );
-        return true;
-      }
-      if (opened.name.toLowerCase().endsWith('.flowline.json')) {
-        const round = parseFlowlineJson(opened.bytes);
-        this.mountFlowIntoSlot(
-          {
-            round,
-            filename: suggestedFlowSaveName(opened.name),
-            handle: null,
-            format: 'flowline-json',
-            baselineJson: flowBaselineForRound(round),
-            createdAt: round.createdAt,
-          },
-          target,
-        );
-        return true;
-      }
-      return false;
+      this.mountFlowIntoSlot(parsed, target);
+      return true;
     } catch (err) {
-      console.error('Failed to load Flow:', err);
-      void alertDialog(`Failed to load Flow: ${err instanceof Error ? err.message : err}`);
+      reportFlowOpenFailure(opened.name, err);
       return false;
+    }
+  }
+
+  /** Parse any Flow file by content (wrapper of any version, Flowline
+   *  round or export, .cmflow / .flowline.json / .json). Toasts and
+   *  returns null when it is not a Flow. */
+  private parseOpenedFlow(opened: OpenedFile): {
+    round: FlowRound;
+    filename: string;
+    handle: unknown | null;
+    format: OpenedFlowFormat;
+    clean: boolean;
+    createdAt: string;
+  } | null {
+    try {
+      const parsed = parseAnyFlowFile(opened.bytes);
+      // Only a wrapper named .cmflow keeps its file; anything else saves
+      // as a new .cmflow.
+      const ownsFile = parsed.format === 'cmflow' && /\.cmflow$/i.test(opened.name);
+      return {
+        round: parsed.round,
+        filename: ownsFile ? opened.name : suggestedFlowSaveName(opened.name),
+        handle: ownsFile ? (opened.handle ?? null) : null,
+        format: ownsFile ? 'cmflow' : 'flowline-json',
+        clean: true,
+        createdAt: parsed.createdAt,
+      };
+    } catch (err) {
+      reportFlowOpenFailure(opened.name, err);
+      return null;
     }
   }
 
@@ -3142,7 +3126,7 @@ class MultiPaneShell {
     filename: string;
     handle: unknown | null;
     format: OpenedFlowFormat | null;
-    baselineJson: string | null;
+    clean: boolean;
     createdAt?: string | null;
   }): Promise<boolean> {
     const choice = await this.promptForFlowRoute(opts.filename);
@@ -3161,7 +3145,7 @@ class MultiPaneShell {
       filename: string;
       handle: unknown | null;
       format: OpenedFlowFormat | null;
-      baselineJson: string | null;
+      clean: boolean;
       createdAt?: string | null;
     },
     target: SlotId,
@@ -3170,7 +3154,7 @@ class MultiPaneShell {
     const record = buildFlowRecord(opts.filename, opts.round, slot, {
       handle: opts.handle,
       format: opts.format,
-      baselineJson: opts.baselineJson,
+      clean: opts.clean,
       createdAt: opts.createdAt,
     });
     slot.push(record);
@@ -3189,7 +3173,7 @@ class MultiPaneShell {
     filename: string;
     handle: unknown | null;
     format: OpenedFlowFormat | null;
-    baselineJson: string | null;
+    clean: boolean;
     createdAt?: string | null;
   }): Promise<boolean> {
     const host = getHost();
@@ -5431,6 +5415,12 @@ const CMFLOW_SAVE_FILTERS = [
   { name: 'CardMirror Flow (.cmflow)', extensions: ['cmflow'] },
 ];
 
+/** Every Flow open failure ends in a visible toast (and the console). */
+function reportFlowOpenFailure(name: string, err: unknown): void {
+  console.error(`Failed to open Flow "${name}":`, err);
+  showToast(`Couldn't open "${name}": ${err instanceof Error ? err.message : String(err)}`);
+}
+
 function buildFlowRecord(
   filename: string,
   round: FlowRound,
@@ -5438,7 +5428,7 @@ function buildFlowRecord(
   opts: {
     handle: unknown | null;
     format: OpenedFlowFormat | null;
-    baselineJson: string | null;
+    clean: boolean;
     createdAt?: string | null;
   },
 ): FlowRecord {
@@ -5455,10 +5445,9 @@ function buildFlowRecord(
   const workspace = createFlowWorkspace({
     mount: editorEl,
     round,
-    onChange: (nextRound) => {
+    onChange: (change) => {
       record.editGen++;
-      record.dirty = flowDirtyEquals(nextRound, record.baselineJson);
-      record.zoomPct = nextRound.settings.zoomPercent;
+      record.zoomPct = change.zoomPercent;
       scheduleFlowAutosave();
       record.owner.refreshWordCount();
       refreshWindowTitle();
@@ -5503,7 +5492,7 @@ function buildFlowRecord(
     if (!host.supportsInPlaceSave) return;
     try {
       if (!(await host.ensureWritable(record.handle))) return;
-      const beforeGen = record.editGen;
+      const beforeGen = workspace.getVersion();
       const bytes = serializeFlowFile({
         round: workspace.getRound(),
         createdAt: record.createdAt ?? undefined,
@@ -5529,7 +5518,7 @@ function buildFlowRecord(
     try {
       if (record.handle && record.format === 'cmflow' && host.supportsInPlaceSave) {
         if (!(await host.ensureWritable(record.handle))) return saveAs();
-        const beforeGen = record.editGen;
+        const beforeGen = workspace.getVersion();
         const bytes = serializeFlowFile({
           round: workspace.getRound(),
           createdAt: record.createdAt ?? undefined,
@@ -5557,7 +5546,7 @@ function buildFlowRecord(
   }
 
   async function saveAs(): Promise<boolean> {
-    const beforeGen = record.editGen;
+    const beforeGen = workspace.getVersion();
     const bytes = serializeFlowFile({
       round: workspace.getRound(),
       createdAt: record.createdAt ?? undefined,
@@ -5601,15 +5590,14 @@ function buildFlowRecord(
   }
 
   function markClean(savedGen: number): boolean {
-    const result = flowSaveCleanCommit({ savedGen, currentGen: record.editGen });
+    // savedGen is the workspace version that was written.
+    record.savedVersion = savedGen;
+    const result = flowSaveCleanCommit({ savedGen, currentGen: workspace.getVersion() });
     if (!result.clean) {
-      record.dirty = result.dirty;
       record.owner.refreshWordCount();
       refreshWindowTitle();
       return false;
     }
-    record.baselineJson = flowBaselineForRound(workspace.getRound());
-    record.dirty = false;
     return true;
   }
 
@@ -5641,8 +5629,10 @@ function buildFlowRecord(
     editorEl,
     navEl,
     owner: slot,
-    dirty: flowDirtyEquals(workspace.getRound(), opts.baselineJson),
-    baselineJson: opts.baselineJson,
+    get dirty() {
+      return workspace.getVersion() !== record.savedVersion;
+    },
+    savedVersion: opts.clean ? workspace.getVersion() : null,
     createdAt: opts.createdAt ?? round.createdAt ?? null,
     editGen: 0,
     zoomPct: workspace.getRound().settings.zoomPercent,

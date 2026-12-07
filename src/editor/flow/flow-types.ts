@@ -1,3 +1,5 @@
+import type { FlowArgumentModel } from './flow-schema.js';
+
 export type FlowFormat = 'ld' | 'pf' | 'policy';
 
 export type FlowSide = 'aff' | 'neg';
@@ -52,6 +54,8 @@ export interface FlowRound {
   flows: FlowSheet[];
   createdAt: string;
   updatedAt: string;
+  /** Argument tree per sheet (v2), written alongside the v1 grid. */
+  argumentModel?: FlowArgumentModel;
 }
 
 export interface FlowRange {

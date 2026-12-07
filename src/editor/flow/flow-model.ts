@@ -29,7 +29,8 @@ export function flowlineVersion(): number {
 }
 
 const DEFAULT_ROW_COUNT = 40;
-const MAX_ROW_COUNT = 1000;
+// High enough that a long flow is never truncated on save.
+const MAX_ROW_COUNT = 10000;
 const MAX_RANGE_CELLS = 10000;
 const DEFAULT_ZOOM_PERCENT = 100;
 const MIN_ZOOM_PERCENT = 70;
@@ -79,6 +80,16 @@ export function createRound(options: { format?: FlowFormat; title?: string } = {
   };
 }
 
+/** A fresh sheet for `format` / `side` (used by the Flow store). */
+export function createSheet(format: FlowFormat, side: FlowSide, title: string): FlowSheet {
+  return createFlowSheet({ format: normalizeFormat(format), side, title, rowCount: DEFAULT_ROW_COUNT, now: iso() });
+}
+
+/** Clamp a zoom percent the way saved rounds are normalized. */
+export function clampZoomPercent(value: unknown): number {
+  return clampZoom(value);
+}
+
 export function normalizeRound(raw: unknown): FlowRound {
   const source = asRecord(raw);
   const rawSettings = asRecord(source?.settings);
@@ -98,6 +109,7 @@ export function normalizeRound(raw: unknown): FlowRound {
     flows: flows.length > 0 ? flows : defaultFlows(format, settings.rowCount, now),
     createdAt: readString(source?.createdAt) ?? now,
     updatedAt: readString(source?.updatedAt) ?? now,
+    ...(isRecord(source?.argumentModel) ? { argumentModel: source.argumentModel as unknown as FlowRound['argumentModel'] } : {}),
   };
 }
 

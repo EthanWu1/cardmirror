@@ -1189,18 +1189,6 @@ button {
   background: var(--pmd-c-doc-paper);
 }
 
-/* The flow sheet is always paper (its cells are hard-coded white and its
-   containers keep --pmd-c-doc-paper), so with the dark theme applied to
-   the document give it the same light tokens the rule above gives the
-   editor — otherwise its row numbers and labels go light-on-white. */
-:root[data-theme="dark"][data-theme-doc="dark"] .cm-flow-workspace {
-  --pmd-c-surface: #f3f3f3;
-  --pmd-c-text: #222;
-  --pmd-c-text-secondary: #555;
-  --pmd-c-border-soft: #d0d0d0;
-  --pmd-c-table-border: #888;
-}
-
 /* Scroll-padding on the root scroll container so the browser's
    built-in caret-scroll-into-view (triggered on Enter / arrow keys
    / new heading insertion / etc.) doesn't park the caret behind

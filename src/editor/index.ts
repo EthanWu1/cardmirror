@@ -9,17 +9,14 @@
 
 import { createRound, type FlowRound, type FlowSide } from './flow/flow-model.js';
 import {
-  parseFlowFile,
-  parseFlowlineJson,
+  parseAnyFlowFile,
   serializeFlowFile,
   exportFlowlineJson as serializeFlowlineJson,
 } from './flow/flow-file.js';
 import { createFlowWorkspace, defaultFlowName, type FlowWorkspace } from './flow/flow-workspace.js';
 import {
   flowFormatForFilename,
-  flowBaselineForRound,
   suggestedFlowSaveName,
-  flowDirtyEquals,
   shouldClearFlowStateBeforeBlankDocMount,
   type OpenedFlowFormat,
 } from './flow/flow-single-pane.js';
@@ -12932,7 +12929,8 @@ let activeFlowWorkspace: FlowWorkspace | null = null;
 let activeFlowHandle: unknown | null = null;
 let activeFlowFilename: string | null = null;
 let activeFlowFormat: OpenedFlowFormat | null = null;
-let activeFlowBaselineJson: string | null = null;
+/** Workspace version at the last save / open; null = never saved (dirty). */
+let activeFlowSavedVersion: number | null = null;
 let activeFlowCreatedAt: string | null = null;
 let activeFlowEditGen = 0;
 
@@ -12962,7 +12960,7 @@ function destroyActiveFlowWorkspace(clearState = true): void {
   setActiveFlowHandle(null);
   activeFlowFilename = null;
   activeFlowFormat = null;
-  activeFlowBaselineJson = null;
+  activeFlowSavedVersion = null;
   activeFlowCreatedAt = null;
   activeFlowEditGen++;
 }
@@ -12974,8 +12972,9 @@ function activeFlowRound(): FlowRound | null {
 
 
 function activeFlowIsDirty(): boolean {
-  const round = activeFlowRound();
-  return round ? flowDirtyEquals(round, activeFlowBaselineJson) : false;
+  // By version, never by serializing the round (that ran per keystroke).
+  if (!activeFlowWorkspace) return false;
+  return activeFlowWorkspace.getVersion() !== activeFlowSavedVersion;
 }
 
 
@@ -12998,11 +12997,12 @@ function addFlowToActiveWorkspace(side: FlowSide): void {
 function captureActiveFlowCleanToken(): () => boolean {
   const workspace = activeFlowWorkspace;
   const gen = activeFlowEditGen;
+  // The version being written: edits made during the write keep it dirty.
+  const version = workspace?.getVersion() ?? null;
   return () => {
     if (!workspace || workspace !== activeFlowWorkspace) return false;
-    if (gen !== activeFlowEditGen) return false;
-    activeFlowBaselineJson = flowBaselineForRound(workspace.getRound());
-    return true;
+    activeFlowSavedVersion = version;
+    return gen === activeFlowEditGen;
   };
 }
 
@@ -13144,7 +13144,8 @@ function mountActiveFlowWorkspace(opts: {
   filename: string | null;
   handle: unknown | null;
   format: OpenedFlowFormat | null;
-  baselineJson: string | null;
+  /** Opened clean (matches its file); false marks it unsaved. */
+  clean: boolean;
   createdAt?: string | null;
   recordRecent?: boolean;
 }): void {
@@ -13170,7 +13171,6 @@ function mountActiveFlowWorkspace(opts: {
 
   activeFlowFilename = opts.filename;
   activeFlowFormat = opts.format;
-  activeFlowBaselineJson = opts.baselineJson;
   activeFlowCreatedAt = opts.createdAt ?? opts.round.createdAt ?? new Date().toISOString();
   setActiveFlowHandle(opts.handle);
   activeFlowEditGen++;
@@ -13194,9 +13194,7 @@ function mountActiveFlowWorkspace(opts: {
     },
   });
   document.body.classList.add('pmd-flow-active');
-  if (activeFlowBaselineJson === null && opts.baselineJson !== null) {
-    activeFlowBaselineJson = JSON.stringify(activeFlowWorkspace.getRound());
-  }
+  activeFlowSavedVersion = opts.clean ? activeFlowWorkspace.getVersion() : null;
   settings.set(
     'autosaveEnabled',
     opts.handle ? isAutosaveOnForPath(opts.handle) : settings.get('autosaveEnabled'),
@@ -13263,41 +13261,41 @@ async function confirmFlowInPlaceReplacement(): Promise<boolean> {
 
 
 async function mountOpenedFlowInPlace(opened: OpenedFile): Promise<boolean> {
-  const format = flowFormatForFilename(opened.name);
-  if (!format) return false;
+  if (!flowFormatForFilename(opened.name)) return false;
+  let parsed: ReturnType<typeof parseAnyFlowFile>;
   try {
-    if (format === 'cmflow') {
-      const file = parseFlowFile(opened.bytes);
-      if (!(await confirmFlowInPlaceReplacement())) return false;
-      mountActiveFlowWorkspace({
-        round: file.round,
-        filename: opened.name,
-        handle: opened.handle ?? null,
-        format,
-        baselineJson: flowBaselineForRound(file.round),
-        createdAt: file.createdAt,
-        // A new Flow spawned into this window has no file yet — nothing
-        // the home screen could reopen.
-        recordRecent: opened.handle != null,
-      });
-      return true;
-    }
-    const round = parseFlowlineJson(opened.bytes);
+    parsed = parseAnyFlowFile(opened.bytes);
+  } catch (err) {
+    reportFlowOpenFailure(opened.name, err);
+    return false;
+  }
+  try {
     if (!(await confirmFlowInPlaceReplacement())) return false;
+    // Only a CardMirror wrapper named .cmflow keeps its file: anything else
+    // (Flowline JSON, a wrapper saved as .json) saves as a new .cmflow.
+    const ownsFile = parsed.format === 'cmflow' && /\.cmflow$/i.test(opened.name);
     mountActiveFlowWorkspace({
-      round,
-      filename: suggestedFlowSaveName(opened.name),
-      handle: null,
-      format,
-      baselineJson: flowBaselineForRound(round),
-      createdAt: round.createdAt,
+      round: parsed.round,
+      filename: ownsFile ? opened.name : suggestedFlowSaveName(opened.name),
+      handle: ownsFile ? (opened.handle ?? null) : null,
+      format: ownsFile ? 'cmflow' : 'flowline-json',
+      clean: true,
+      createdAt: parsed.createdAt,
+      // A new Flow spawned into this window has no file yet — nothing
+      // the home screen could reopen.
+      recordRecent: ownsFile && opened.handle != null,
     });
     return true;
   } catch (err) {
-    console.error('Failed to load Flow:', err);
-    void alertDialog(`Failed to load Flow: ${err instanceof Error ? err.message : err}`);
+    reportFlowOpenFailure(opened.name, err);
     return false;
   }
+}
+
+/** Every Flow open failure ends in a visible toast (and the console). */
+function reportFlowOpenFailure(name: string, err: unknown): void {
+  console.error(`Failed to open Flow "${name}":`, err);
+  showToast(`Couldn't open "${name}": ${err instanceof Error ? err.message : String(err)}`);
 }
 
 
@@ -13328,21 +13326,25 @@ async function routeOpenedFlowFile(opened: OpenedFile, opts: { forceInPlace?: bo
         format: 'cmflow',
         uid: null,
       });
+      // Never a silent new window: say where the Flow went.
+      showToast(`Opened "${opened.name}" in a new window.`);
       return true;
     } catch (err) {
       console.error('Spawn Flow window failed:', err);
-      void alertDialog(`Failed to open Flow in a new window: ${err instanceof Error ? err.message : err}`);
-      return false;
+      // Fall back to this window rather than failing the open.
+      showToast(`Couldn't open a new window for "${opened.name}"; opening it here.`);
     }
   }
   return mountOpenedFlowInPlace(opened);
 }
 
 
+// Dialog filters match the last extension only, so Flowline files are
+// picked as `json` (plain `.json` Flowline exports included).
 const FLOW_OPEN_FILTERS = [
-  { name: 'CardMirror Flow or Flowline JSON', extensions: ['cmflow', 'flowline.json'] },
+  { name: 'CardMirror Flow or Flowline JSON', extensions: ['cmflow', 'json'] },
   { name: 'CardMirror Flow (.cmflow)', extensions: ['cmflow'] },
-  { name: 'Flowline JSON (.flowline.json)', extensions: ['flowline.json'] },
+  { name: 'Flowline JSON (.json)', extensions: ['json'] },
 ];
 
 const CMFLOW_SAVE_FILTERS = [
@@ -13358,11 +13360,14 @@ async function runOpenNativeFlow(): Promise<boolean> {
   try {
     opened = await getHost().openFile({ filters: FLOW_OPEN_FILTERS });
   } catch (err) {
-    console.error('Open Flow failed:', err);
-    void alertDialog(`Failed to open Flow: ${err instanceof Error ? err.message : err}`);
+    reportFlowOpenFailure('Flow', err);
     return false;
   }
   if (!opened) return false;
+  if (!flowFormatForFilename(opened.name)) {
+    showToast(`"${opened.name}" is not a Flow file (.cmflow or Flowline .json).`);
+    return false;
+  }
   return routeOpenedFlowFile(opened);
 }
 
@@ -13370,34 +13375,19 @@ async function runImportFlowlineJson(): Promise<boolean> {
   let opened: OpenedFile | null;
   try {
     opened = await getHost().openFile({
-      filters: [{ name: 'Flowline JSON (.flowline.json)', extensions: ['flowline.json', 'json'] }],
+      filters: [{ name: 'Flowline JSON (.json)', extensions: ['json'] }],
     });
   } catch (err) {
-    console.error('Import Flowline JSON failed:', err);
-    void alertDialog(`Failed to import Flowline JSON: ${err instanceof Error ? err.message : err}`);
+    reportFlowOpenFailure('Flowline JSON', err);
     return false;
   }
   if (!opened) return false;
   if (multiDocActive) {
     return (await multiDocOnFlowOpen?.(opened)) ?? false;
   }
-  try {
-    const round = parseFlowlineJson(opened.bytes);
-    if (!(await confirmFlowInPlaceReplacement())) return false;
-    mountActiveFlowWorkspace({
-      round,
-      filename: suggestedFlowSaveName(opened.name),
-      handle: null,
-      format: 'flowline-json',
-      baselineJson: flowBaselineForRound(round),
-      createdAt: round.createdAt,
-    });
-    return true;
-  } catch (err) {
-    console.error('Import Flowline JSON failed:', err);
-    void alertDialog(`Failed to import Flowline JSON: ${err instanceof Error ? err.message : err}`);
-    return false;
-  }
+  // Whatever the name, the content decides (mountOpenedFlowInPlace sniffs).
+  const asJson = flowFormatForFilename(opened.name) ? opened : { ...opened, name: `${opened.name}.json` };
+  return mountOpenedFlowInPlace({ ...asJson, handle: null });
 }
 
 /** The Flow the Flow commands act on: the focused three-pane Flow pane,
@@ -13471,6 +13461,7 @@ async function runCreateNativeFlow(): Promise<boolean> {
         format: 'cmflow',
         uid: null,
       });
+      showToast('New Flow opened in a new window.');
       return true;
     } catch (err) {
       console.error('Spawn Flow window failed:', err);
@@ -13484,7 +13475,7 @@ async function runCreateNativeFlow(): Promise<boolean> {
     filename: defaultFlowName(format),
     handle: null,
     format: 'cmflow',
-    baselineJson: flowBaselineForRound(round),
+    clean: true,
     createdAt: round.createdAt,
   });
   return true;

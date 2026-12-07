@@ -1,0 +1,49 @@
+{
+  "kind": "cardmirror-flow",
+  "version": 1,
+  "flowlineVersion": 34,
+  "createdAt": "2026-10-01T15:00:00.000Z",
+  "updatedAt": "2026-10-01T16:00:00.000Z",
+  "round": {
+    "id": "round-fixture",
+    "flowlineVersion": 34,
+    "title": "Quarters",
+    "format": "ld",
+    "settings": {
+      "defaultFormat": "ld",
+      "rowCount": 40,
+      "zoomPercent": 110,
+      "layout": { "flowWidthPercent": 70, "collapsed": false },
+      "colors": { "aff": "#1f4e79", "neg": "#db3434", "selection": "#60666f" }
+    },
+    "flows": [
+      {
+        "id": "flow-aff",
+        "title": "AFF 1",
+        "side": "aff",
+        "createdAt": "2026-10-01T15:00:00.000Z",
+        "updatedAt": "2026-10-01T16:00:00.000Z",
+        "rows": [
+          [{ "id": "c1", "text": "Framework: util", "bold": true }, { "id": "c2", "text": "Util ignores rights" }, { "id": "c3", "text": "Rights are util-derived" }, { "id": "c4", "text": "" }, { "id": "c5", "text": "" }],
+          [{ "id": "c6", "text": "" }, { "id": "c7", "text": "Aggregation fails" }, { "id": "c8", "text": "" }, { "id": "c9", "text": "Extend aggregation" }, { "id": "c10", "text": "" }],
+          [{ "id": "c11", "text": "" }, { "id": "c12", "text": "" }, { "id": "c13", "text": "" }, { "id": "c14", "text": "" }, { "id": "c15", "text": "" }],
+          [{ "id": "c16", "text": "Contention: lives saved\nline two" }, { "id": "c17", "text": "" }, { "id": "c18", "text": "" }, { "id": "c19", "text": "" }, { "id": "c20", "text": "" }],
+          [{ "id": "c21", "text": "" }, { "id": "c22", "text": "" }, { "id": "c23", "text": "New 1AR offense" }, { "id": "c24", "text": "" }, { "id": "c25", "text": "Dropped - extend" }]
+        ]
+      },
+      {
+        "id": "flow-neg",
+        "title": "NEG 1",
+        "side": "neg",
+        "createdAt": "2026-10-01T15:00:00.000Z",
+        "updatedAt": "2026-10-01T16:00:00.000Z",
+        "rows": [
+          [{ "id": "n1", "text": "K: cap" }, { "id": "n2", "text": "Perm" }, { "id": "n3", "text": "Perm fails" }, { "id": "n4", "text": "" }],
+          [{ "id": "n5", "text": "" }, { "id": "n6", "text": "No link" }, { "id": "n7", "text": "" }, { "id": "n8", "text": "" }]
+        ]
+      }
+    ],
+    "createdAt": "2026-10-01T15:00:00.000Z",
+    "updatedAt": "2026-10-01T16:00:00.000Z"
+  }
+}
