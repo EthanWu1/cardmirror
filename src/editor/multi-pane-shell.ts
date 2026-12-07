@@ -189,6 +189,14 @@ import {
 import { renderPresenceAvatars } from './collab/presence-avatars.js';
 import { icon, setIcon } from './icons';
 import { formatSpeechFilename } from './speech-filename.js';
+import {
+  capturePanePosition,
+  domPaneGeometry,
+  domRestoreScheduler,
+  restorePanePosition,
+  type PanePosition,
+  type RestoreHandle,
+} from './pane-position.js';
 import { pushOverlay, popOverlay, isTopOverlay } from './overlay-stack.js';
 
 type SlotId = 'slot1' | 'slot2' | 'slot3';
@@ -600,14 +608,6 @@ function scheduleAutosaveForRecord(record: DocRecord): void {
   record.host.autosave.schedule();
 }
 
-/** See `DocRecord.savedAnchor`. `doc` pins the snapshot the position belongs
- *  to: a background edit (a co-editor typing) shifts positions, and a stale
- *  one would scroll to the wrong place — the raw scrollTop stands then. */
-interface ScrollAnchor {
-  pos: number;
-  topBefore: number;
-  doc: PMNode;
-}
 
 /**
  * One loaded document inside a slot's stack. Owns a live EditorView
@@ -659,11 +659,13 @@ interface DocRecord {
    *  pane top. `savedScrollTop` alone lands slightly off: cards virtualize
    *  (`content-visibility: auto`), so heights above the target are
    *  estimates until they materialize. The mount re-measures this position
-   *  and nudges until it sits where it was. Never the caret — measuring an
+   *  and keeps correcting until the layout settles (pane-position.ts). It
+   *  is held as a heading id + offset, so edits made while the tab was in
+   *  the background re-resolve it. Never the caret — measuring an
    *  off-screen position returns an estimate too. (The outline's scroll
    *  offset, same story, lives in `navScrollMemory` — Flow panes have one
    *  too.) */
-  savedAnchor: ScrollAnchor | null;
+  savedAnchor: PanePosition | null;
   navPanel: NavigationPanel;
   /** The slot this record currently lives in — maintained by
    *  `Slot.push`. The record's dispatchTransaction refreshes THIS
@@ -1604,58 +1606,26 @@ class Slot {
 
   /** A doc position currently visible near the top of this pane, plus its
    *  offset from the pane's top edge — the reference the scroll restore
-   *  refines against (see `DocRecord.savedAnchor`). Probes a few depths
-   *  because the first hit-test can land in a card's gutter (no text there)
-   *  and return null. */
-  private captureVisibleAnchor(rec: DocRecord): ScrollAnchor | null {
-    const dom = rec.view.dom as HTMLElement;
-    if (!dom.isConnected) return null;
-    const paneTop = this.bodyEl.getBoundingClientRect().top;
-    const domRect = dom.getBoundingClientRect();
-    if (domRect.width <= 0) return null;
-    const left = domRect.left + domRect.width / 2;
-    for (const dy of [4, 24, 64, 140, 260]) {
-      let hit: { pos: number } | null = null;
-      try {
-        hit = rec.view.posAtCoords({ left, top: paneTop + dy });
-      } catch {
-        hit = null;
-      }
-      if (!hit) continue;
-      try {
-        const topBefore = rec.view.coordsAtPos(hit.pos).top - paneTop;
-        return { pos: hit.pos, topBefore, doc: rec.view.state.doc };
-      } catch {
-        return null;
-      }
-    }
-    return null;
+   *  settles against (see `DocRecord.savedAnchor`, pane-position.ts). */
+  private captureVisibleAnchor(rec: DocRecord): PanePosition | null {
+    return capturePanePosition(rec.view.state.doc, domPaneGeometry(rec.view, this.bodyEl));
   }
 
-  /** Nudge the pane scroll until `anchor.pos` sits where it was at detach.
-   *  coordsAtPos forces a synchronous layout, so the first pass is valid
-   *  immediately; later passes settle as off-screen cards materialize their
-   *  true heights. setTimeout, not rAF — rAF is throttled to a halt in a
-   *  backgrounded window. */
-  private refineScrollToAnchor(rec: DocRecord, anchor: ScrollAnchor): void {
+  /** The restore still settling in this pane, if any. A new mount (or a
+   *  detach) retires it: only one document owns the scroller at a time. */
+  private paneRestore: RestoreHandle | null = null;
+
+  /** Put `rec`'s saved spot back exactly: raw scrollTop first, then keep
+   *  correcting before each paint until card materialization stops moving
+   *  the layout (pane-position.ts explains why one pass drifted). Ends at
+   *  the user's first scroll gesture. */
+  private restoreVisibleAnchor(rec: DocRecord, anchor: PanePosition): void {
+    this.paneRestore?.cancel();
     const view = rec.view;
-    const refine = (tries: number): void => {
-      // A later switch (or close) owns the scroller now; an edit since the
-      // capture made the position stale.
-      if (!(view.dom as HTMLElement).isConnected || this.visible !== rec) return;
-      if (view.state.doc !== anchor.doc) return;
-      let y: number;
-      try {
-        y = view.coordsAtPos(anchor.pos).top - this.bodyEl.getBoundingClientRect().top;
-      } catch {
-        return;
-      }
-      const delta = y - anchor.topBefore;
-      if (Math.abs(delta) < 1) return;
-      this.bodyEl.scrollTop += delta;
-      if (tries > 0) setTimeout(() => refine(tries - 1), 16);
-    };
-    refine(6);
+    this.paneRestore = restorePanePosition(anchor, view.state.doc, domPaneGeometry(view, this.bodyEl), {
+      isCurrent: () => (view.dom as HTMLElement).isConnected && this.visible === rec && !view.isDestroyed,
+      scheduler: domRestoreScheduler(view.dom as HTMLElement, this.bodyEl),
+    });
   }
 
   /** Detach the currently-mounted record's DOM (without destroying
@@ -1663,6 +1633,9 @@ class Slot {
   private detachVisible(): void {
     const rec = this.visible;
     if (!rec) return;
+    // A restore still settling belongs to the doc that is leaving.
+    this.paneRestore?.cancel();
+    this.paneRestore = null;
     if (rec.editorEl.parentElement === this.bodyEl) {
       // Capture BEFORE removeChild — detaching collapses the
       // scroller's content and the browser clamps scrollTop to 0.
@@ -1699,8 +1672,8 @@ class Slot {
     // browser clamps against. Synchronous, before paint: the pane never
     // flashes at the top and then jumps.
     if (isDocRecord(rec)) {
-      this.bodyEl.scrollTop = rec.savedScrollTop;
-      if (rec.savedAnchor) this.refineScrollToAnchor(rec, rec.savedAnchor);
+      if (rec.savedAnchor) this.restoreVisibleAnchor(rec, rec.savedAnchor);
+      else this.bodyEl.scrollTop = rec.savedScrollTop;
     }
     this.navBodyEl.appendChild(rec.navEl);
     this.restoreNavScroll();
