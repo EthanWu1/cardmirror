@@ -70,6 +70,15 @@ const BAND_ALT = 1;
 const BAND_START = 2;
 /** How long focus() keeps retrying while the Flow is not yet on screen. */
 const FOCUS_RETRY_FRAMES = 30;
+/** Motion: ease-out, short. Big changes (an import, a paste) skip it. */
+const EASE_OUT = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const MAX_MOTION = 160;
+
+interface RowSnapshot {
+  ys: Map<string, number>;
+  rowOf: ReadonlyMap<string, number>;
+  quiet: boolean;
+}
 
 /** Where an answer sits among its parent's answers in the same speech;
  *  CSS draws the bracket that ties them to what they answer. */
@@ -138,6 +147,19 @@ export class FlowView {
   private lastSpeechKey = '';
   private renaming: { flowId: string; input: HTMLInputElement } | null = null;
   private sheetMenu: { element: HTMLElement; dispose(): void } | null = null;
+  /** The active-cell ring: one element that glides between cells. */
+  private readonly ring: HTMLElement;
+  /** The current speech: a faint wash down its column and an ink line
+   *  under its header, both sliding when the speech changes. */
+  private readonly colWash: HTMLElement;
+  private readonly headInk: HTMLElement;
+  private ringKey = '';
+  private colKey = '';
+  /** False until the ring / column marks have a place: the next move jumps. */
+  private ringPlaced = false;
+  private colPlaced = false;
+  /** Entries made by typing into a blank cell: no grow-in. */
+  private quietStructure = false;
 
   constructor(opts: FlowViewOptions) {
     this.opts = opts;
@@ -162,6 +184,14 @@ export class FlowView {
     this.emptyEl.hidden = true;
     this.grid.append(this.head, this.body);
     this.body.appendChild(this.emptyEl);
+    this.colWash = el('div', 'cm-flow-colwash');
+    this.colWash.setAttribute('aria-hidden', 'true');
+    this.ring = el('div', 'cm-flow-ring');
+    this.ring.setAttribute('aria-hidden', 'true');
+    this.ring.hidden = true;
+    this.body.append(this.colWash, this.ring);
+    this.headInk = el('div', 'cm-flow-head-ink');
+    this.headInk.setAttribute('aria-hidden', 'true');
     this.scroller.append(this.grid);
 
     const bar = el('div', 'cm-flow-bar');
@@ -216,6 +246,9 @@ export class FlowView {
             const height = this.scroller.clientHeight;
             if (this.destroyed || Math.abs(height - this.paneHeight) < 1) return;
             this.paneHeight = height;
+            this.ringPlaced = false;
+            this.colPlaced = false;
+            this.colKey = '';
             this.relayout();
             this.renderWindow();
           })
@@ -239,9 +272,17 @@ export class FlowView {
 
   setActiveSheet(flowId: string): void {
     if (!this.store.sheet(flowId) || flowId === this.activeFlowId) return;
+    const sheets = this.store.sheets();
+    const from = sheets.findIndex((s) => s.id === this.activeFlowId);
+    const to = sheets.findIndex((s) => s.id === flowId);
     this.stopEdit();
     this.activeFlowId = flowId;
     this.resetSheetView();
+    // A short crossfade with a small rise (vertical, so the scroller never
+    // grows a horizontal scrollbar mid-animation).
+    if (from >= 0 && to >= 0) {
+      this.play(this.grid, [{ opacity: 0.3, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 180);
+    }
   }
 
   /** Take the keyboard. A Flow opened into a pane that is not laid out
@@ -418,21 +459,29 @@ export class FlowView {
         this.maybeUpdateLabel(event.flowId, event.entryId);
         return;
       }
-      case 'entry':
+      case 'entry': {
         if (event.flowId !== this.activeFlowId) return;
+        const before = this.cellByEntry.get(event.entryId)?.dataset.status;
         this.relayout();
         this.repatchVisible();
+        const cell = this.cellByEntry.get(event.entryId);
+        if (cell?.dataset.status && cell.dataset.status !== before) this.popMark(cell);
         return;
+      }
       case 'structure':
         this.labelEntry.delete(event.flowId);
         if (event.flowId !== this.activeFlowId) {
           this.renderTabs();
           return;
         }
-        this.relayout();
-        this.reconcileCursor();
-        this.renderWindow();
-        this.updateTabLabel(event.flowId);
+        {
+          const moves = this.motionOK() ? this.snapshotRows() : null;
+          this.relayout();
+          this.reconcileCursor();
+          this.renderWindow();
+          this.updateTabLabel(event.flowId);
+          if (moves) this.playMoves(moves);
+        }
         return;
       case 'sheets':
         if (!this.store.sheet(this.activeFlowId)) {
@@ -461,6 +510,8 @@ export class FlowView {
   }
 
   private resetSheetView(): void {
+    this.ringPlaced = false;
+    this.colPlaced = false;
     for (const row of this.rendered.values()) this.recycleRow(row);
     this.rendered.clear();
     this.cellByEntry.clear();
@@ -660,6 +711,7 @@ export class FlowView {
     // without its box changing size, so the ResizeObserver stays silent:
     // measure re-patched rows here, all reads after all writes.
     if (patched.length > 0) this.measureRows(patched);
+    this.placeRing();
   }
 
   private measureRows(rows: readonly HTMLElement[]): void {
@@ -677,6 +729,7 @@ export class FlowView {
     this.offsetsDirty = true;
     this.ensureOffsets();
     for (const [row, rowEl] of this.rendered) rowEl.style.top = `${this.offsets[row] ?? 0}px`;
+    this.placeRing();
   }
 
   private takeRow(): HTMLElement {
@@ -798,9 +851,12 @@ export class FlowView {
         return cell;
       }),
     );
+    this.head.appendChild(this.headInk);
     this.grid.setAttribute('aria-label', `${sheet ? this.sheetLabel(sheet.id) : 'Flow'} sheet`);
     this.grid.setAttribute('aria-colcount', String(cols.length));
     this.currentHeadCol = -1;
+    this.colPlaced = false;
+    this.colKey = '';
     this.paintHead();
   }
 
@@ -811,6 +867,7 @@ export class FlowView {
     (this.head.children[this.currentHeadCol] as HTMLElement | undefined)?.classList.remove('is-current');
     (this.head.children[col] as HTMLElement | undefined)?.classList.add('is-current');
     this.currentHeadCol = col;
+    this.placeColumn();
     // Hosts (the Flow toolbar) show which speech the cursor is in.
     this.element.dispatchEvent(new CustomEvent(FLOW_SPEECH_EVENT, { bubbles: true }));
   }
@@ -994,9 +1051,12 @@ export class FlowView {
     const vh = window.innerHeight || 768;
     const x = Math.max(4, Math.min(anchor.x, vw - width - 4));
     // Tabs sit at the bottom, so the menu opens upward when it would not fit.
-    const y = anchor.y + height + 4 > vh ? Math.max(4, anchor.y - height - (at ? 0 : 4)) : anchor.y;
+    const up = anchor.y + height + 4 > vh;
+    const y = up ? Math.max(4, anchor.y - height - (at ? 0 : 4)) : anchor.y;
     menu.style.left = `${x}px`;
     menu.style.top = `${y}px`;
+    // It unfolds from the point it was opened at.
+    menu.style.transformOrigin = `${Math.round(anchor.x - x)}px ${up ? '100%' : '0'}`;
     tab?.classList.add('has-menu');
     const onOutside = (event: Event): void => {
       if (!menu.contains(event.target as Node)) this.closeSheetMenu(false);
@@ -1105,6 +1165,9 @@ export class FlowView {
   // ── scale ────────────────────────────────────────────────────────────
 
   private applyScale(): void {
+    this.ringPlaced = false;
+    this.colPlaced = false;
+    this.colKey = '';
     const zoom = this.store.zoomPercent;
     const scale = zoom / 100;
     this.rowMin = Math.round(ROW_MIN_PX[this.density] * scale);
@@ -1115,6 +1178,153 @@ export class FlowView {
     this.densityBtn.textContent = this.density === 'compact' ? 'Compact' : 'Comfortable';
     this.densityBtn.title = `Row spacing: ${this.densityBtn.textContent} (click to switch)`;
     this.offsetsDirty = true;
+  }
+
+  // ── motion ───────────────────────────────────────────────────────────
+  // Motion only answers the user (a move, an insert, a mark), uses
+  // transform / opacity, and never runs per keystroke. Off with reduced
+  // motion, and where the Web Animations API is missing (jsdom).
+
+  private motionOK(): boolean {
+    if (typeof this.element.animate !== 'function') return false;
+    return !(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  }
+
+  private play(target: Element, frames: Keyframe[], duration: number, options: KeyframeAnimationOptions = {}): void {
+    if (!this.motionOK() || !target.isConnected) return;
+    try {
+      target.animate(frames, { duration, easing: EASE_OUT, ...options });
+    } catch {
+      // A pseudo-element animation the engine cannot run: skip it.
+    }
+  }
+
+  /** Run a store change made by typing into a blank cell: it gets no grow-in. */
+  private quietly<T>(fn: () => T): T {
+    this.quietStructure = true;
+    try {
+      return fn();
+    } finally {
+      this.quietStructure = false;
+    }
+  }
+
+  /** Where each on-screen entry sits before a structure change, from the
+   *  layout and row offsets (no DOM reads). */
+  private snapshotRows(): RowSnapshot | null {
+    const layout = this.layout;
+    if (!layout || this.cellByEntry.size === 0 || this.cellByEntry.size > MAX_MOTION * 4) return null;
+    this.ensureOffsets();
+    const ys = new Map<string, number>();
+    for (const id of this.cellByEntry.keys()) {
+      const row = layout.rowOf.get(id);
+      if (row !== undefined) ys.set(id, this.offsets[row] ?? 0);
+    }
+    return { ys, rowOf: layout.rowOf, quiet: this.quietStructure };
+  }
+
+  /** After a structure change: entries that moved slide from where they
+   *  were (FLIP), new ones grow in and draw their answer bracket. */
+  private playMoves(before: RowSnapshot): void {
+    const layout = this.layout;
+    if (!layout) return;
+    this.ensureOffsets();
+    const moved: [HTMLElement, number][] = [];
+    const grown: HTMLElement[] = [];
+    for (const [id, cell] of this.cellByEntry) {
+      const row = layout.rowOf.get(id);
+      if (row === undefined) continue;
+      const y = this.offsets[row] ?? 0;
+      const old = before.ys.get(id);
+      if (old !== undefined) {
+        if (Math.abs(old - y) > 0.5) moved.push([cell, old - y]);
+      } else if (!before.rowOf.has(id) && !before.quiet) {
+        grown.push(cell);
+      }
+    }
+    if (moved.length > MAX_MOTION || grown.length > MAX_MOTION / 4) return;
+    for (const [cell, dy] of moved) {
+      this.play(cell, [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], 200);
+    }
+    for (const cell of grown) {
+      this.play(cell, [{ opacity: 0, transform: 'translateY(-6px) scale(0.98)' }, { opacity: 1, transform: 'none' }], 180);
+      const link = cell.dataset.link;
+      const text = cell.firstElementChild;
+      if (link && text) {
+        this.play(text, [{ transform: link === 'only' ? 'scaleX(0)' : 'scaleY(0)' }, { transform: 'none' }], 220, {
+          pseudoElement: '::before',
+        });
+      }
+    }
+  }
+
+  /** A mark (D C E T) pops into its corner. */
+  private popMark(cell: HTMLElement): void {
+    this.play(
+      cell,
+      [
+        { opacity: 0, transform: 'scale(0.4)' },
+        { opacity: 1, transform: 'scale(1.12)', offset: 0.6 },
+        { opacity: 1, transform: 'none' },
+      ],
+      220,
+      { pseudoElement: '::after' },
+    );
+  }
+
+  /** Put the ring on the active cell. It glides (transform) from the last
+   *  cell; it jumps after a sheet switch, a zoom or a resize, and steps
+   *  aside while the cell is being edited (the editing card has its own). */
+  private placeRing(): void {
+    const ring = this.ring;
+    const cell = this.activeCellEl;
+    const editing = Boolean(this.edit && this.edit.flowId === this.activeFlowId);
+    if (!cell || !cell.isConnected || editing) {
+      if (!ring.hidden) ring.hidden = true;
+      this.ringKey = '';
+      return;
+    }
+    const row = Number(cell.dataset.row);
+    const y = this.offsets[row] ?? 0;
+    const h = this.rowHeight(row);
+    const x = cell.offsetLeft;
+    const w = cell.offsetWidth;
+    const key = `${x}|${y}|${w}|${h}`;
+    if (key === this.ringKey && !ring.hidden) return;
+    this.ringKey = key;
+    const glide = this.ringPlaced && !ring.hidden && this.motionOK();
+    ring.classList.toggle('is-instant', !glide);
+    ring.style.transform = `translate(${x}px, ${y}px)`;
+    ring.style.width = `${w}px`;
+    ring.style.height = `${h}px`;
+    ring.hidden = false;
+    this.ringPlaced = true;
+    if (!glide) requestFrame(() => ring.classList.remove('is-instant'));
+  }
+
+  /** Slide the current-speech wash and header ink to the cursor's column. */
+  private placeColumn(): void {
+    const head = this.head.children[this.currentHeadCol] as HTMLElement | undefined;
+    const marks = [this.colWash, this.headInk];
+    if (!head || !head.classList.contains('cm-flow-head-cell')) {
+      for (const node of marks) node.hidden = true;
+      this.colKey = '';
+      return;
+    }
+    const x = head.offsetLeft;
+    const w = head.offsetWidth;
+    const key = `${x}|${w}`;
+    if (key === this.colKey) return;
+    this.colKey = key;
+    const glide = this.colPlaced && this.motionOK();
+    for (const node of marks) {
+      node.classList.toggle('is-instant', !glide);
+      node.style.transform = `translateX(${x}px)`;
+      node.style.width = `${w}px`;
+      node.hidden = false;
+    }
+    this.colPlaced = true;
+    if (!glide) requestFrame(() => marks.forEach((node) => node.classList.remove('is-instant')));
   }
 
   // ── cursor ───────────────────────────────────────────────────────────
@@ -1222,7 +1432,7 @@ export class FlowView {
     this.store.sealTyping();
     if (initialText !== undefined) {
       if (entryId) this.store.setText(this.activeFlowId, entryId, initialText);
-      else entryId = this.store.createAt(this.activeFlowId, cursor.row, cursor.col, initialText);
+      else entryId = this.quietly(() => this.store.createAt(this.activeFlowId, cursor.row, cursor.col, initialText));
     }
     const entry = entryId ? this.store.entry(this.activeFlowId, entryId) : undefined;
     this.edit = { flowId: this.activeFlowId, entryId: entry ? entry.id : null, row: cursor.row, col: cursor.col };
@@ -1235,6 +1445,7 @@ export class FlowView {
     const end = this.editor.value.length;
     this.editor.setSelectionRange(end, end);
     this.element.classList.add('is-editing');
+    this.placeRing();
     this.vocab = null;
     this.lastExpansion = null;
     this.updateGhost();
@@ -1370,7 +1581,7 @@ export class FlowView {
       return;
     }
     if (!value) return;
-    const id = this.store.createAt(edit.flowId, edit.row, edit.col, value);
+    const id = this.quietly(() => this.store.createAt(edit.flowId, edit.row, edit.col, value));
     if (id) {
       edit.entryId = id;
       this.selectEntry(id);
@@ -1395,6 +1606,7 @@ export class FlowView {
     if (edit.entryId) this.store.discardEmpty(edit.flowId, edit.entryId);
     else if (cell) setCellText(cell, '');
     this.updateEmpty();
+    this.placeRing();
     if (refocus && hadFocus) this.focusSink();
   }
 

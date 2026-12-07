@@ -18256,6 +18256,19 @@ body:has(#timer-panel:not([hidden])) #flow-toolbar .pmd-flow-toolbar-round > :no
   display: none;
 }
 
+/* Unfolds from the More button. */
+#flow-toolbar .pmd-flow-toolbar-menu:not([hidden]) {
+  transform-origin: calc(100% - 13px) 0;
+  animation: flowbar-unfold 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes flowbar-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
 #flow-toolbar .pmd-flow-toolbar-menu:focus {
   outline: none;
 }
@@ -18420,6 +18433,10 @@ body:has(#timer-panel:not([hidden])) #flow-toolbar .pmd-flow-toolbar-round > :no
 @media (prefers-reduced-motion: reduce) {
   #flow-toolbar .pmd-flow-toolbar-state {
     transition: none;
+  }
+
+  #flow-toolbar .pmd-flow-toolbar-menu:not([hidden]) {
+    animation: none;
   }
 }
 
