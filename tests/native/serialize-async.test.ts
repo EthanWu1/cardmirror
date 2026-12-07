@@ -73,4 +73,19 @@ describe('serializeNativeAsync — reuse for the journal + autosave pair', () =>
     expect(d).not.toBe(c);
     expect(parseNative(await d).docId).toBe('other');
   });
+
+  it('re-serializes when the shared-doc room pointer differs', async () => {
+    // The journal and autosave serialize the same doc a few seconds apart;
+    // bytes built without the pointer must never be served to the write that
+    // carries it, or a shared .cmir loses its room on the next save.
+    const doc = schema.nodes['doc']!.createChecked(null, [para('shared')]);
+    const pointer = { docId: 'r1', roomId: 'r1', shareCode: 'code', createdAt: '2026-10-01T00:00:00.000Z' };
+    const bare = serializeNativeAsync(doc, { docId: 'd' });
+    const withPointer = serializeNativeAsync(doc, { docId: 'd', sharedDoc: pointer });
+    expect(withPointer).not.toBe(bare);
+    expect(parseNative(await withPointer).sharedDoc).toEqual(pointer);
+    // An equal pointer (fresh object) still reuses the previous bytes.
+    expect(serializeNativeAsync(doc, { docId: 'd', sharedDoc: { ...pointer } })).toBe(withPointer);
+    expect(serializeNativeAsync(doc, { docId: 'd', sharedDoc: { ...pointer, roomId: 'r2' } })).not.toBe(withPointer);
+  });
 });

@@ -229,10 +229,13 @@ export function runCompressSingleFileWeb(): Promise<void> {
     accept: /\.cmir$/i,
     acceptMsg: 'Compress works on .cmir files — please choose a .cmir file.',
     run: async (bytes, name) => {
-      const { doc, threads, docId } = parseNative(bytes);
+      const { doc, threads, docId, sharedDoc } = parseNative(bytes);
       const out = serializeNative(doc, {
         ...(threads.length ? { threads } : {}),
         ...(docId ? { docId } : {}),
+        // A shared .cmir keeps its room pointer, or the compressed copy
+        // would stop auto-joining its co-editing room.
+        ...(sharedDoc ? { sharedDoc } : {}),
       });
       const before = bytes.length;
       const after = out.length;

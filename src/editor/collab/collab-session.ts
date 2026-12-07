@@ -126,8 +126,10 @@ export function configTextStyle(doc: LoroDoc): void {
 }
 
 export interface CollabSessionCallbacks {
-  /** Connection or queue state changed (drives the sync-status UI). */
-  onStatus?: (status: { connected: boolean; queuedUpdates: number }) => void;
+  /** Connection or queue state changed (drives the sync-status UI).
+   *  `relayReachable`: the live stream is down but REST calls to the relay
+   *  are succeeding, so edits still sync by polling — not offline. */
+  onStatus?: (status: { connected: boolean; queuedUpdates: number; relayReachable: boolean }) => void;
   /** The relay rejected our credentials (401/403) MID-SESSION — fired once
    *  per session so the UI can say so (otherwise the retry loop is
    *  indistinguishable from being offline). Retrying continues at the
@@ -298,6 +300,9 @@ export class CollabSession {
   private auditKickoff: ReturnType<typeof setTimeout> | null = null;
   private sendRetryTimer: ReturnType<typeof setTimeout> | null = null;
   private connected = false;
+  /** The relay answered our last REST call (post / catch-up) or stream
+   *  hello — with the stream down, edits still flow by polling. */
+  private relayReachable = false;
   private ended = false;
   private postedCount = 0;
   private catchUpRunning = false;
@@ -731,6 +736,7 @@ export class CollabSession {
           this.connected = true;
           this.authDead = false;
           this.catchUpFailures = 0;
+          this.relayReachable = true;
           // Close the blind window; the hello catch-up (below) consumes
           // its duration for the backlog-notice decision.
           if (this.blindSince !== null) {
@@ -770,6 +776,9 @@ export class CollabSession {
         onDown: () => {
           this.connected = false;
           this.catchUpFailures = 0;
+          // Unknown until the next REST call answers (degraded polling
+          // runs within seconds) — never claim "syncing" on a dead network.
+          this.relayReachable = false;
           if (this.blindSince === null) this.blindSince = Date.now();
           this.awaitingEcho = null;
           this.emitStatus();
@@ -1165,6 +1174,7 @@ export class CollabSession {
           // — claiming it would skip their updates forever, and new
           // edits depending on them would park in the causal-deps
           // queue. Catch-up re-fetching our own blobs is a no-op.
+          this.relayReachable = true;
           this.emitStatus();
           // A successful send proves the relay is reachable; skip any
           // pending backoff wait. (A nudge, never a restart: aborting
@@ -1189,6 +1199,7 @@ export class CollabSession {
               // A durable document is not over just because the relay says
               // "no such room" — reconnect and keep the queue.
               this.connected = false;
+              this.relayReachable = false;
               this.awaitingEcho = null;
               this.emitStatus();
               this.stream?.restart();
@@ -1232,6 +1243,7 @@ export class CollabSession {
             );
           }
           this.connected = false;
+          this.relayReachable = false;
           this.emitStatus();
           this.scheduleSendRetry();
           return;
@@ -1625,6 +1637,7 @@ export class CollabSession {
       // successful catch-up over plain HTTP must not paint the chip
       // synced while push delivery is still down.
       this.connected = this.stream ? this.stream.connected : true;
+      this.relayReachable = true;
       this.lastCatchUpAt = Date.now();
       this.catchUpFailures = 0;
       this.emitStatus();
@@ -1634,6 +1647,7 @@ export class CollabSession {
           // Same reasoning as the send path: a durable document survives a
           // missing room. A STRICT initial sync still fails loudly.
           this.connected = false;
+          this.relayReachable = false;
           this.awaitingEcho = null;
           this.emitStatus();
           // Reconnect at once the first time only; after that the stream's
@@ -1669,6 +1683,7 @@ export class CollabSession {
         console.warn(`[collab] catch-up failed (${this.catchUpFailures} in a row):`, this.lastCatchUpError);
       }
       this.connected = false;
+      this.relayReachable = false;
       this.emitStatus();
       if (rethrow) throw err;
     } finally {
@@ -1823,13 +1838,14 @@ export class CollabSession {
     if (this.ended) return;
     // Without OUR stream a post still reaches every other peer's stream
     // (the relay fans it out) and the relay's recent-presence tail that
-    // stream-less peers poll, so a peer syncing over the degraded REST poll
-    // must keep announcing itself — upstream's blanket "skip while
-    // disconnected" made it vanish from its partners mid-edit. Skip only
-    // when posting really is wasted: a relay-confirmed dead credential (the
-    // all-night 401 churn, field observation 2026-08-28) or a REST path
-    // that is failing too.
-    if (!this.stream?.connected && (this.authDead || !this.restRecentlyOk())) return;
+    // stream-less peers poll, so a peer syncing over REST must keep
+    // announcing itself; without it partners read it as gone (solo
+    // auto-end, the shared-file writer election). Skip only when posting
+    // really is wasted: no stream at all, a relay-confirmed dead credential
+    // (the all-night 401 churn, field observation 2026-08-28), or a REST
+    // path that is failing too.
+    if (!this.stream) return;
+    if (!this.stream.connected && (this.authDead || (!this.relayReachable && !this.restRecentlyOk()))) return;
     try {
       await this.client.postPresence(this.roomId, await encryptBlob(this.key, blob), this.streamSid, opts);
     } catch {
@@ -1993,7 +2009,11 @@ export class CollabSession {
   }
 
   private emitStatus(): void {
-    this.callbacks.onStatus?.({ connected: this.connected, queuedUpdates: this.outQueue.length });
+    this.callbacks.onStatus?.({
+      connected: this.connected,
+      queuedUpdates: this.outQueue.length,
+      relayReachable: this.relayReachable,
+    });
   }
 
   private handleEnded(): void {

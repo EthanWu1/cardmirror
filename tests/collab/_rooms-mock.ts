@@ -160,6 +160,16 @@ export function startRoomsMock(): Promise<RoomsMock> {
         persistentDocs.add(id);
         return json(res, 201, { docId: id, roomId: id });
       }
+      if (req.method === 'GET' && docId) {
+        if (!persistentDocs.has(docId)) return json(res, 404, { error: 'no such document' });
+        const room = rooms.get(docId);
+        return json(res, 200, {
+          docId,
+          roomId: docId,
+          archived: false,
+          ended: !room || room.tombstoned,
+        });
+      }
       if (req.method === 'DELETE' && docId) {
         if (!persistentDocs.has(docId)) return json(res, 404, { error: 'no such document' });
         const room = rooms.get(docId);

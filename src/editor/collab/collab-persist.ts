@@ -100,6 +100,9 @@ export function attachSessionPersistence(
       // Sticky like docId: the pass arrives once (host-create or a
       // link join) and must survive every rewrite of the record.
       const guestPass = session.guestPass ?? record?.guestPass ?? null;
+      // A shared .cmir's room: resume keeps its durable semantics (it
+      // outlives participants, so a missing room retries instead of ending).
+      const durable = session.durableRoom ? { durableRoom: true } : {};
       if (record && title && title !== record.docTitle) {
         try {
           session.loroDoc.getMap('meta').set('title', title);
@@ -120,7 +123,8 @@ export function attachSessionPersistence(
           record.lastSeq === meta.lastSeq &&
           bytesEqual(record.sentVersion, meta.sentVersion) &&
           record.docTitle === getDocTitle() &&
-          (record.docId ?? null) === docId
+          (record.docId ?? null) === docId &&
+          (record.durableRoom === true) === session.durableRoom
         ) {
           return;
         }
@@ -131,6 +135,7 @@ export function attachSessionPersistence(
           docTitle: getDocTitle(),
           docId,
           guestPass,
+          ...durable,
           updatedAt: Date.now(),
         };
         await saveSessionRecord(record);
@@ -147,6 +152,7 @@ export function attachSessionPersistence(
           docTitle: getDocTitle(),
           docId,
           guestPass,
+          ...durable,
           updatedAt: Date.now(),
         };
       } else {
@@ -163,6 +169,7 @@ export function attachSessionPersistence(
           docTitle: getDocTitle(),
           docId,
           guestPass,
+          ...durable,
           updatedAt: Date.now(),
         };
       }

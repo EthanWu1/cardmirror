@@ -14,6 +14,7 @@ import { CollabSession } from '../../src/editor/collab/collab-session.js';
 import { RoomsClient } from '../../src/editor/collab/room-client.js';
 import { decodeShareCode } from '../../src/editor/collab/collab-crypto.js';
 import { installCursorPresence, peerColor } from '../../src/editor/collab/collab-cursors.js';
+import { settings } from '../../src/editor/settings.js';
 import { claimRegion, leasedRanges } from '../../src/editor/ai/edit-coordinator.js';
 import { editCoordinatorPlugin } from '../../src/editor/ai/edit-coordinator.js';
 import { startRoomsMock, type RoomsMock } from './_rooms-mock.js';
@@ -390,6 +391,97 @@ describe('explicit departure vs going quiet (solo auto-end input)', () => {
       aCursors.dispose();
       await a.stop();
       aView.destroy();
+    }
+  }, 20_000);
+});
+
+describe('room membership does not depend on carets', () => {
+  // The shared-file writer election and the presence dots both count the
+  // room's members from this store: a peer missing from it makes every
+  // partner who can't see it elect itself the shared .cmir's writer.
+  async function pair() {
+    const aPresence: Uint8Array[] = [];
+    const { session: a, shareCode } = await CollabSession.host({
+      pmDoc: simpleDoc('membership doc'),
+      client,
+      flushMs: 40,
+      minBackoffMs: 30,
+      maxBackoffMs: 60,
+      callbacks: { onPresence: (bytes) => aPresence.push(bytes) },
+    });
+    const bPresence: Uint8Array[] = [];
+    const b = await CollabSession.join({
+      ...decodeShareCode(shareCode)!,
+      client,
+      flushMs: 40,
+      minBackoffMs: 30,
+      maxBackoffMs: 60,
+      callbacks: { onPresence: (bytes) => bPresence.push(bytes) },
+    });
+    const aCursors = installCursorPresence(a, () => aView);
+    const bCursors = installCursorPresence(b, () => bView);
+    const aView = mkView([...a.plugins(), ...aCursors.plugins()]);
+    const bView = mkView([...b.plugins(), ...bCursors.plugins()]);
+    await settle();
+    a.start();
+    b.start();
+    await sleep(300);
+    /** Deliver what each side received, past the receive drain. */
+    const pump = async (): Promise<void> => {
+      for (const f of bPresence.splice(0)) bCursors.applyRemote(f);
+      for (const f of aPresence.splice(0)) aCursors.applyRemote(f);
+      await sleep(250);
+    };
+    const done = async (): Promise<void> => {
+      aCursors.dispose();
+      bCursors.dispose();
+      await a.stop();
+      await b.stop();
+      aView.destroy();
+      bView.destroy();
+    };
+    return { a, b, aCursors, bCursors, aView, pump, done };
+  }
+
+  it('a peer with partner cursors off is still in the room for everyone', async () => {
+    settings.set('collabShowCursors', false);
+    const p = await pair();
+    try {
+      // The stream's first hello re-announces (collab-ui's onStatus).
+      p.aCursors.rebroadcast();
+      await sleep(400);
+      await p.pump();
+      expect(p.bCursors.visiblePeers()).toContain(p.a.loroDoc.peerIdStr);
+      expect(p.bCursors.presence().some((x) => x.peer === p.a.loroDoc.peerIdStr)).toBe(true);
+      // …and B, hearing a new member, answered at once — no 15s keepalive.
+      await sleep(400);
+      await p.pump();
+      expect(p.aCursors.visiblePeers()).toContain(p.b.loroDoc.peerIdStr);
+    } finally {
+      settings.set('collabShowCursors', true);
+      await p.done();
+    }
+  }, 20_000);
+
+  it('blurring the editor drops the caret, not the peer', async () => {
+    const p = await pair();
+    try {
+      let focused = true;
+      (p.aView as unknown as { hasFocus: () => boolean }).hasFocus = () => focused;
+      p.aView.dispatch(p.aView.state.tr.setSelection(TextSelection.create(p.aView.state.doc, 2, 6)));
+      await sleep(400);
+      await p.pump();
+      expect(p.bCursors.visiblePeers()).toContain(p.a.loroDoc.peerIdStr);
+
+      // Focus leaves the editor (a dialog, another app): the cursor plugin
+      // clears the local state — which used to delete A from the room.
+      focused = false;
+      p.aView.dispatch(p.aView.state.tr);
+      await sleep(400);
+      await p.pump();
+      expect(p.bCursors.visiblePeers(), 'still a member').toContain(p.a.loroDoc.peerIdStr);
+    } finally {
+      await p.done();
     }
   }, 20_000);
 });

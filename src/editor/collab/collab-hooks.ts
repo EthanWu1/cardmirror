@@ -185,6 +185,14 @@ export interface CollabCopresence {
    *  wording (a host ends for everyone; a participant leaves). */
   role: 'host' | 'participant';
   connected: boolean;
+  /** No live stream, but the relay still answers REST: edits keep syncing
+   *  by polling every few seconds, so this is NOT offline. */
+  polling?: boolean;
+  /** Whether THIS window is the one peer that writes a shared `.cmir` to disk
+   *  while it is co-edited — two machines writing the same synced file would
+   *  race it into a conflicted copy. Cut off from the room, only a peer that
+   *  was writing alone keeps writing. Absent counts as a writer. */
+  diskWriter?: boolean;
   queued: number;
   peers: { name: string; color: string; self: boolean }[];
 }
@@ -201,6 +209,42 @@ export function setCollabCopresenceProvider(
  *  isn't loaded). */
 export function collabCopresenceFor(uid: string | null | undefined): CollabCopresence | null {
   return uid != null && copresenceProvider ? copresenceProvider(uid) : null;
+}
+
+/** A save of `uid`'s shared `.cmir`, made while cut off from its room, found
+ *  the file rewritten since this window last wrote or read it: another
+ *  co-editor's CardMirror writes it now. Drops this window's writer role until
+ *  it is back in contact (`diskWriter` turns false). Provided by collab-ui. */
+let diskWriterYield: ((uid: string) => void) | null = null;
+
+export function setCollabDiskWriterYield(fn: ((uid: string) => void) | null): void {
+  diskWriterYield = fn;
+}
+
+export function collabYieldDiskWriter(uid: string): void {
+  diskWriterYield?.(uid);
+}
+
+/** Open docs carrying a shared-doc room pointer that will NOT reach their room
+ *  in this window: the connect gave up (a conflicting edit, an unreadable or
+ *  too-new link, the room already open in another window, no relay), the
+ *  room's session ended under it, or it was reopened from a recovery journal.
+ *  Such a doc is a local copy that has diverged from the shared document, so it
+ *  must never write the file that carries the pointer — that file is the
+ *  partners' to write, and their next save would silently replace this copy's
+ *  edits. It saves through Save As, and closing it asks. Keyed by doc uid; a
+ *  doc whose pointer is cleared (Save As, a conflicted copy) is an ordinary
+ *  doc again, whatever this says, and one bound to a live session (an explicit
+ *  rejoin) is back in its room. */
+const detachedSharedDocs = new Set<string>();
+
+export function markSharedDocDetached(uid: string, detached = true): void {
+  if (detached) detachedSharedDocs.add(uid);
+  else detachedSharedDocs.delete(uid);
+}
+
+export function sharedDocDetached(uid: string | null | undefined): boolean {
+  return uid != null && detachedSharedDocs.has(uid);
 }
 
 const copresenceListeners = new Set<() => void>();

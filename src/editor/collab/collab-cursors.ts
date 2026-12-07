@@ -117,6 +117,12 @@ class CoalescingCursorStore extends CursorEphemeralStore {
    *  decodes per rebuild, on every remote doc transaction (2026-09-01
    *  review, PH-A3). One decode pass per store mutation instead. */
   private allMemo: ReturnType<CursorEphemeralStore['getAll']> | null = null;
+  /** This peer's name/colour, kept in the store even with no caret: the
+   *  cursor plugin clears the local state when the editor loses focus (and
+   *  isn't installed at all with partner cursors off), and that made the
+   *  peer vanish from the room for everyone — the presence dots and the
+   *  shared-file writer election both count members from this store. */
+  presenceUser: { name: string; color: string } | null = null;
 
   private invalidate(): void {
     this.allMemo = null;
@@ -129,6 +135,12 @@ class CoalescingCursorStore extends CursorEphemeralStore {
 
   override setLocal(...args: Parameters<CursorEphemeralStore['setLocal']>): ReturnType<CursorEphemeralStore['setLocal']> {
     this.invalidate();
+    const [state] = args;
+    // A clear (blur / plugin teardown) drops only the caret; the farewell
+    // is the one way out of the room (it deletes the entry directly).
+    if (this.presenceUser && !state.anchor && !state.focus && !state.user) {
+      return super.setLocal({ user: this.presenceUser });
+    }
     return super.setLocal(...args);
   }
 
@@ -216,15 +228,15 @@ export interface CursorsHandle {
   /** Feed an incoming (decrypted) presence frame. */
   applyRemote(bytes: Uint8Array): void;
   /** Peer ids currently visible in the presence store (self excluded).
-   *  Best-effort: with cursors disabled nothing broadcasts, so this
-   *  goes empty — callers must degrade safely (the repair leader gate
-   *  falls back to everyone-repairs, which idempotence makes safe). */
+   *  Every peer announces itself whether or not it shows partner cursors
+   *  (or has its editor focused), so this is the room's membership as of
+   *  the last keepalive — still best-effort: a peer that just joined may
+   *  not have been heard from yet. */
   visiblePeers(): string[];
   /** Everyone in the room right now — self first, then visible remotes —
    *  each with a display name + dot color, for the "who's here" presence
-   *  dots. Remotes only appear once they've broadcast presence, so the
-   *  remote list is populated only while cursors are enabled
-   *  (`collabShowCursors`); self is always included. */
+   *  dots. Remotes appear once they've broadcast presence (on join, and on
+   *  every keepalive); self is always included. */
   presence(): { peer: string; name: string; color: string; self: boolean }[];
   dispose(): void;
 }
@@ -257,7 +269,10 @@ export function installCursorPresence(
     return true;
   };
   const unsubLocal = store.subscribeLocalUpdates((bytes: Uint8Array) => {
-    if (disposed || !cursorsEnabled()) return;
+    if (disposed) return;
+    // Partner cursors off: our caret stays private, but our presence (name
+    // and colour) still goes out — the keepalive below re-sends it caret-free.
+    if (!cursorsEnabled() && store.getLocal()?.anchor) return;
     pendingBytes = bytes;
     sendTimer ??= setTimeout(() => {
       sendTimer = null;
@@ -274,17 +289,29 @@ export function installCursorPresence(
   // and clears the dedupe baseline so the (byte-identical) refresh
   // frame actually reaches peers before their expiry timer fires.
   const keepalive = setInterval(() => {
-    if (disposed || !cursorsEnabled()) return;
+    if (disposed) return;
     const local = store.getLocal();
     if (local) {
       lastSentBytes = null;
-      store.setLocal(local);
+      store.setLocal(cursorsEnabled() ? local : { user });
     }
   }, KEEPALIVE_MS);
 
   const user = {
     name: settings.get('pairingDisplayName').trim() || defaultPresenceName(),
     color: peerColor(peerId),
+  };
+  // In the room from the start, caret or not (see presenceUser).
+  store.presenceUser = user;
+  store.setLocal({ user });
+
+  /** Re-send our presence now (a partner just appeared, or the stream came
+   *  back) rather than at the next keepalive. Nothing after a farewell. */
+  const reannounce = (): void => {
+    const local = store.getLocal();
+    if (!local) return;
+    lastSentBytes = null;
+    store.setLocal(local);
   };
 
   // --- inbound cursor coalescing buffer (see CURSOR_RECEIVE_COALESCE_MS) ---
@@ -442,7 +469,12 @@ export function installCursorPresence(
           if (disposed) return;
           const batch = cursorBuf;
           cursorBuf = [];
+          const known = new Set(Object.keys(store.getAllStates()));
           store.applyBatch(batch);
+          // Someone new in the room: tell them we're here now, not at our
+          // next keepalive — until they hear from us they count themselves
+          // alone (and, for a shared file, its one writer).
+          if (Object.keys(store.getAllStates()).some((p) => p !== peerId && !known.has(p))) reannounce();
         }, CURSOR_RECEIVE_COALESCE_MS);
       } else if (type === FRAME_LEASE) {
         try {
@@ -501,7 +533,7 @@ export function installCursorPresence(
       // presence dot lingered on every partner for up to 45s — during
       // exactly the "did they leave?" moment (2026-09-01 review, PH-A10).
       // An ephemeral delete is a payload shape old clients already apply.
-      if (disposed || !cursorsEnabled()) return;
+      if (disposed) return;
       try {
         partingLocal = store.getLocal() ?? partingLocal;
         let bytes: Uint8Array | null = null;
@@ -521,12 +553,12 @@ export function installCursorPresence(
     rebroadcast(): void {
       // After a stream reconnect nothing re-announced presence until the
       // 15s keepalive; partners saw us absent for up to that long.
-      if (disposed || !cursorsEnabled()) return;
+      if (disposed) return;
       const local = store.getLocal() ?? partingLocal;
       partingLocal = undefined;
       if (local) {
         lastSentBytes = null;
-        store.setLocal(local);
+        store.setLocal(cursorsEnabled() ? local : { user });
       }
     },
     dispose(): void {
