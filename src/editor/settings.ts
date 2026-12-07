@@ -961,6 +961,20 @@ export interface Settings {
    *  single nearest preceding cite paragraph. Off = every cite under
    *  the source card / run (the Verbatim-style behavior). */
   copyPreviousCiteNearestOnly: boolean;
+  /** Smart Cite Help (cite-check.ts / cite-fix.ts): how the short cite's
+   *  year reads — 'yy' "Smith 20", 'yyyy' "Smith 2020", 'apos' "Smith '20".
+   *  Years a two-digit form would misread keep four digits. */
+  citeShortFormat: 'yy' | 'yyyy' | 'apos';
+  /** Smart Cite Help: how dates the fixes write (the access date, a cite
+   *  built from a URL) read — 'mdy-dash' 12-7-2026, 'mdy-slash' 12/7/2026,
+   *  'iso' 2026-12-07, 'long' December 7, 2026. */
+  citeDateFormat: 'mdy-dash' | 'mdy-slash' | 'iso' | 'long';
+  /** Smart Cite Help: a cite with no URL is flagged. On by default. */
+  citeRequireUrl: boolean;
+  /** Smart Cite Help: keep cite markers in the left margin as you work
+   *  (re-checked in the background). Off by default — Check Cites shows
+   *  them on demand. */
+  citeLiveMarkers: boolean;
   /** Insert at cursor (receive pill, dropzone shelf, send-to-speech,
    *  quick cards): a card or heading lands at the first valid outline
    *  slot AT OR AFTER the cursor — a hat after the end of the hat section
@@ -1918,6 +1932,10 @@ const DEFAULTS: Settings = {
   navShowPinnedCards: true,
   dragInteractions: true,
   copyPreviousCiteNearestOnly: true,
+  citeShortFormat: 'yy',
+  citeDateFormat: 'mdy-dash',
+  citeRequireUrl: true,
+  citeLiveMarkers: false,
   insertHeadingsAfterSection: false,
   showOnboardingStarter: true,
   hasSeenUiTour: false,
@@ -2358,6 +2376,8 @@ export interface SettingMeta {
     | 'numberingExport'
     | 'formattingGapClass'
     | 'pasteCursor'
+    | 'citeShortFormat'
+    | 'citeDateFormat'
     | 'versionHistory'
     | 'sendDocDestination'
     | 'readDocDestination'
@@ -3969,6 +3989,46 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['copy last cite', 'previous cite', 'nearest cite', 'single cite'],
   },
   {
+    key: 'citeLiveMarkers',
+    label: 'Cite check: live markers',
+    description:
+      'Keep small markers in the left margin next to cards whose cite needs attention (missing author, date, source or URL; a tag with no cite), re-checked in the background as you type. Off by default: Check Cites shows the markers and a list on demand.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['cite checker', 'check cites', 'cite markers', 'cite lint', 'cite errors', 'smart cite help'],
+  },
+  {
+    key: 'citeRequireUrl',
+    label: 'Cite check: require a URL',
+    description:
+      'Flag cites without a URL. Turn this off if you cite many books or print sources.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['cite url', 'missing url', 'link in cite', 'smart cite help'],
+  },
+  {
+    key: 'citeShortFormat',
+    label: 'Short cite format',
+    description:
+      'How Fix Cite writes the short cite before the full cite. Years a two-digit form would misread (a century back) keep four digits.',
+    kind: 'citeShortFormat',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['short cite', 'lastname yy', 'cite year', 'author date', 'smart cite help'],
+  },
+  {
+    key: 'citeDateFormat',
+    label: 'Cite date format',
+    description:
+      'How Fix Cite writes dates: the access date it fills in, and the date of a cite it builds from a URL.',
+    kind: 'citeDateFormat',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['access date', 'accessed', 'date accessed', 'cite date', 'smart cite help'],
+  },
+  {
     key: 'enterAfterPocket',
     label: 'Enter at the end of a structural style creates',
     description:
@@ -5298,6 +5358,10 @@ function sanitize(s: Settings): Settings {
     flashcardDueDot: s.flashcardDueDot === false ? false : true,
     editorSpellcheck: !!s.editorSpellcheck,
     copyPreviousCiteNearestOnly: s.copyPreviousCiteNearestOnly === false ? false : true,
+    citeShortFormat: s.citeShortFormat === 'yyyy' || s.citeShortFormat === 'apos' ? s.citeShortFormat : 'yy',
+    citeDateFormat: s.citeDateFormat === 'mdy-slash' || s.citeDateFormat === 'iso' || s.citeDateFormat === 'long' ? s.citeDateFormat : 'mdy-dash',
+    citeRequireUrl: s.citeRequireUrl !== false,
+    citeLiveMarkers: s.citeLiveMarkers === true,
     insertHeadingsAfterSection: !!s.insertHeadingsAfterSection,
     smartQuotes: !!s.smartQuotes,
     smartQuoteDatesAsApostrophes:

@@ -5795,6 +5795,186 @@ body.pmd-nav-resize-active {
 .pmd-nav-pin-remove:focus-visible {
   opacity: 1;
 }
+/* Smart Cite Help — the "Cites" list (cite-check-ui.ts), under the pins in
+   the nav header. Same rhythm as the Pinned list; each row's bar glyph is
+   the margin marker it matches (solid = error, dashed = warning). */
+.pmd-nav-cites {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pmd-nav-cites[hidden] {
+  display: none;
+}
+.pmd-nav-cites-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.pmd-nav-cites-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pmd-c-chrome-text);
+}
+.pmd-nav-cites-count {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--pmd-c-chrome-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmd-nav-cites-action {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.3rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--pmd-c-accent);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pmd-nav-cites-action:hover {
+  background: var(--pmd-c-chrome-hover);
+}
+.pmd-nav-cites-action:focus-visible,
+.pmd-nav-cite-jump:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -2px;
+}
+.pmd-nav-cites-tips[aria-pressed='true'] {
+  color: var(--pmd-c-chrome-text-secondary);
+}
+.pmd-nav-cites-close {
+  opacity: 1;
+}
+.pmd-nav-cites-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.pmd-nav-cites-empty {
+  padding: 0.15rem 0.3rem;
+  font-size: 0.8rem;
+  color: var(--pmd-c-chrome-text-secondary);
+}
+.pmd-nav-cite {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 3px;
+}
+.pmd-nav-cite:hover {
+  background: var(--pmd-c-chrome-hover);
+}
+.pmd-nav-cite-jump {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+  padding: 0.2rem 0.3rem;
+  font: inherit;
+  text-align: left;
+  color: var(--pmd-c-chrome-text);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.pmd-nav-cite-glyph {
+  flex: 0 0 3px;
+  border-radius: 1px;
+  background: var(--pmd-c-chrome-text-secondary);
+}
+.pmd-nav-cite-error .pmd-nav-cite-glyph {
+  background: var(--pmd-c-error);
+}
+.pmd-nav-cite-warn .pmd-nav-cite-glyph {
+  background: repeating-linear-gradient(to bottom, var(--pmd-c-warning) 0 3px, transparent 3px 5px);
+}
+.pmd-nav-cite-info .pmd-nav-cite-glyph {
+  align-self: center;
+  height: 0.5rem;
+}
+.pmd-nav-cite-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pmd-nav-cite-tag,
+.pmd-nav-cite-issue {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmd-nav-cite-tag {
+  font-size: 0.8rem;
+}
+.pmd-nav-cite-issue {
+  font-size: 0.72rem;
+  color: var(--pmd-c-chrome-text-secondary);
+}
+.pmd-nav-cite-fix {
+  opacity: 0;
+}
+.pmd-nav-cite:hover .pmd-nav-cite-fix,
+.pmd-nav-cite-fix:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pmd-nav-cite-fix {
+    opacity: 1;
+  }
+}
+/* Margin markers (cite-check-plugin.ts): a change bar left of the flagged
+   cite line (or tag, when the card has no cite), like Word's revision bar.
+   Solid = error, dashed = warning. Drawn with ::before, so no DOM enters
+   the text and the caret never meets it. */
+.pmd-cite-flag {
+  position: relative;
+}
+/* `content-visibility: auto` on cards clips paint to the card box; the bar
+   sits left of it. Only flagged cards opt out. */
+:is(#editor, .pmd-pane-editor) .pmd-card.pmd-cite-flagged-card {
+  content-visibility: visible;
+}
+.pmd-cite-flag::before {
+  content: '';
+  position: absolute;
+  left: -0.85rem;
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 3px;
+  border-radius: 1px;
+  pointer-events: none;
+}
+.pmd-cite-flag-error::before {
+  background: var(--pmd-c-error);
+}
+.pmd-cite-flag-warn::before {
+  background: repeating-linear-gradient(to bottom, var(--pmd-c-warning) 0 4px, transparent 4px 7px);
+}
+@media (forced-colors: active) {
+  .pmd-cite-flag::before,
+  .pmd-nav-cite-glyph {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+@media print {
+  .pmd-cite-flag::before {
+    display: none;
+  }
+}
 .pmd-nav-search-match {
   background: var(--pmd-c-find-match-strong);
   /* Dark text on the yellow: the nav rows' light chrome text is

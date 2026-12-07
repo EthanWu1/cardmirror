@@ -249,6 +249,7 @@ import {
   readModeAwareRedo,
 } from './read-mode-plugin.js';
 import { markUnreadPlugin, MARK_UNREAD_TOGGLE } from './mark-unread-plugin.js';
+import { citeCheckPlugin } from './cite-check-plugin.js';
 import { makeSelfRefPlugin } from './self-transclusion-plugin.js';
 import {
   enterBelowSelfRef,
@@ -2226,6 +2227,10 @@ const ribbonContext: RibbonContext = {
     })();
   },
   roundNav: (action) => runRoundNav(action),
+  showNavPane: () => {
+    if (multiDocActive && multiDocShowAllNav) multiDocShowAllNav();
+    else if (!settings.get('navPaneVisible')) settings.set('navPaneVisible', true);
+  },
   placeWindow: (req) => {
     // Always the OS window, three-pane included — slots have Mod-1/2/3.
     // A Move that has nowhere to go (Left from the left half) resolves
@@ -6265,6 +6270,9 @@ export function buildEditorPlugins(
     // (Send to Speech's backtick) keeps working while reading.
     readModePlugin,
     markUnreadPlugin,
+    // Smart Cite Help: background cite check + margin markers. Inert until
+    // Check Cites runs or live markers are on (cite-check-plugin.ts).
+    citeCheckPlugin(),
     commentsPlugin,
     // Copied comments carry their threads through the clipboard
     // (comment-clipboard.ts) — restore on paste, both shells.
