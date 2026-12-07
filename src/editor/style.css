@@ -596,76 +596,122 @@ button {
   --pmd-ui-font: -apple-system, BlinkMacSystemFont, 'Segoe UI',
     Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  
+  /* ---- Design tokens (one system for every surface) ----
+     Spacing, radii, type sizes, control heights and shadows. Colors
+     follow below (--pmd-c-*); the dark block re-points only colors.
+     New and touched rules read these instead of literal values. */
+  --pmd-space-1: 2px;
+  --pmd-space-2: 4px;
+  --pmd-space-3: 6px;
+  --pmd-space-4: 8px;
+  --pmd-space-5: 12px;
+  --pmd-space-6: 16px;
+  --pmd-space-7: 24px;
+  --pmd-radius-xs: 2px;
+  --pmd-radius-sm: 4px;
+  --pmd-radius-md: 6px;
+  --pmd-radius-lg: 8px;
+  --pmd-radius-pill: 999px;
+  --pmd-fs-xs: 0.72rem;
+  --pmd-fs-sm: 0.8rem;
+  --pmd-fs-md: 0.85rem;
+  --pmd-fs-lg: 0.95rem;
+  --pmd-fs-xl: 1.05rem;
+  --pmd-control-h: 1.85rem;
+  --pmd-shadow-pop: 0 4px 14px var(--pmd-c-shadow-soft);
+  --pmd-shadow-dialog: 0 12px 32px var(--pmd-c-shadow-strong), 0 0 0 1px var(--pmd-c-shadow-hairline);
+  /* Dialog layout guard: every dialog keeps this much window around it. */
+  --pmd-dialog-margin: 12px;
+  --pmd-dialog-pad-y: 1rem;
+  --pmd-dialog-pad-x: 1.15rem;
+  --pmd-dialog-gap: 0.75rem;
 
-  
-  --pmd-c-bg: #fff;                    
-  --pmd-c-bg-soft: #f1f2f4;            
-  --pmd-c-surface-soft: #e9eaec;       
-  --pmd-c-surface: #dfe1e4;            
-  --pmd-c-surface-alt: #d5d7da;        
-  --pmd-c-ribbon: #adadb0;             
-  --pmd-c-ribbon-border: #76787c;      
+  /* ---- Surfaces (light: Word-style light chrome around a white page) ---- */
+  --pmd-c-bg: #fff;
+  --pmd-c-bg-soft: #f7f7f8;
+  --pmd-c-surface-soft: #f3f3f4;
+  --pmd-c-surface: #eeeef0;
+  --pmd-c-surface-alt: #e4e5e8;
+  --pmd-c-ribbon: #f3f3f3;
+  --pmd-c-ribbon-border: #d4d6da;
   --pmd-c-ribbon-text: #1f1f1f;
-  --pmd-c-ribbon-text-secondary: #454545;
-  --pmd-c-ribbon-hover: rgba(0, 0, 0, 0.12);
-  --pmd-c-status: #adadb0;
-  --pmd-c-status-border: #76787c;
-  --pmd-c-nav-bg: #464646;             
-  --pmd-c-nav-header-bg: #4d4d4d;      
-  --pmd-c-nav-selected: #0a64ad;
-  --pmd-c-nav-selected-hover: #095897;
-  --pmd-c-nav-find-marker: #5aa3ff;
-  --pmd-c-overlay: rgba(0, 0, 0, 0.34); 
-  --pmd-c-dialog-bg: #3a3a3a;
-  --pmd-c-dialog-bg-strong: #323232;
-  --pmd-c-dialog-border: #545454;
-  --pmd-c-dialog-text: #f5f5f5;
-  --pmd-c-dialog-muted: #d0d0d0;
-  --pmd-c-dialog-control: #f1f1f1;
-  --pmd-c-dialog-control-hover: #fff;
-  
-  --pmd-c-dialog-button: #d4d6d9;
-  --pmd-c-dialog-button-border: #9a9ca0;
-  --pmd-c-dialog-button-text: #1f1f1f;
+  --pmd-c-ribbon-text-secondary: #555a62;
+  --pmd-c-ribbon-hover: rgba(0, 0, 0, 0.06);
+  --pmd-c-status: #f3f3f3;
+  --pmd-c-status-border: #d4d6da;
+  /* Side chrome: nav pane, home sidebar, multi-pane rail, tab strip. */
+  --pmd-c-nav-bg: #f7f7f8;
+  --pmd-c-nav-header-bg: #efeff1;
+  --pmd-c-nav-selected: #d6e4f5;
+  --pmd-c-nav-selected-hover: #c8dbf2;
+  --pmd-c-nav-selected-text: #0d2c52;
+  --pmd-c-nav-find-marker: #1b5ea8;
+  --pmd-c-overlay: rgba(0, 0, 0, 0.28);
+  /* Dialogs: one surface for every modal. Light in light, dark in dark. */
+  --pmd-c-dialog-bg: #fff;
+  --pmd-c-dialog-bg-strong: #f5f5f6;
+  --pmd-c-dialog-border: #d4d6da;
+  --pmd-c-dialog-text: #1f2329;
+  --pmd-c-dialog-muted: #555a62;
+  --pmd-c-dialog-hover: rgba(0, 0, 0, 0.05);
+  --pmd-c-dialog-control: #fff;
+  --pmd-c-dialog-control-hover: #f2f5f9;
+  --pmd-c-dialog-control-text: #1f2329;
+  --pmd-c-dialog-button: #fff;
+  --pmd-c-dialog-button-hover: #f0f1f3;
+  --pmd-c-dialog-button-border: #b9bec6;
+  --pmd-c-dialog-button-text: #1f2329;
+  /* Destructive buttons (Delete, Discard …). */
+  --pmd-c-danger-bg: #c42b1c;
+  --pmd-c-danger-bg-hover: #a8251a;
+  --pmd-c-danger-border: #a8251a;
+  --pmd-c-danger-text: #fff;
+  /* Cloud pill states: the file changed on disk / a copy was kept. */
+  --pmd-c-disk-changed-fg: #8a5a00;
+  --pmd-c-disk-changed-border: #e0b24a;
+  --pmd-c-disk-changed-bg: #fff6dc;
+  --pmd-c-disk-kept-fg: #5a4a8a;
+  --pmd-c-disk-kept-border: #b8a6e6;
+  --pmd-c-disk-kept-bg: #f1ecfb;
+  --pmd-c-warn: #b26a00;
 
-  
-  --pmd-c-border: #c2c7d0;             
-  --pmd-c-border-soft: #d3d7df;        
-  --pmd-c-divider: #dce0e7;            
-  --pmd-c-divider-faint: #e9ecf1;      
+  /* ---- Lines ---- */
+  --pmd-c-border: #c4c8cf;
+  --pmd-c-border-soft: #d6d9de;
+  --pmd-c-divider: #e0e2e6;
+  --pmd-c-divider-faint: #ececef;
 
-  
-  --pmd-c-text: #1f2329;               
-  --pmd-c-text-strong: #000;           
-  --pmd-c-text-secondary: #4b5563;     
-  --pmd-c-text-muted: #667085;         
-  --pmd-c-text-faint: #8b95a1;         
-  --pmd-c-text-on-accent: #fff;        
-  
+  /* ---- Text ---- */
+  --pmd-c-text: #1f2329;
+  --pmd-c-text-strong: #000;
+  --pmd-c-text-secondary: #4b5260;
+  --pmd-c-text-muted: #5f6775;
+  --pmd-c-text-faint: #808894;
+  --pmd-c-text-on-accent: #fff;
+
   --pmd-c-card-number: var(--pmd-c-text-muted);
 
-  
-  --pmd-c-hover: #d7d9dc;              
-  --pmd-c-hover-strong: #c9ccd0;       
+  /* ---- Interaction ---- */
+  --pmd-c-hover: #e8e9ec;
+  --pmd-c-hover-strong: #dcdee2;
   --pmd-c-button-hover: rgba(18, 38, 64, 0.06);
   --pmd-c-button-press: rgba(18, 38, 64, 0.15);
   --pmd-c-button-press-border: rgba(18, 38, 64, 0.3);
-  --pmd-c-button-active: rgba(18, 38, 64, 0.12); 
+  --pmd-c-button-active: rgba(18, 38, 64, 0.12);
   --pmd-c-button-press-soft: rgba(18, 38, 64, 0.1);
   --pmd-c-button-press-soft-border: rgba(18, 38, 64, 0.2);
-  --pmd-c-chrome-text: #f2f2f2;
-  --pmd-c-chrome-text-secondary: #c9c9c9;
-  --pmd-c-chrome-hover: rgba(255, 255, 255, 0.11);
-  --pmd-c-chrome-active: rgba(255, 255, 255, 0.17);
-  --pmd-c-scrollbar-chrome-hover: rgba(255, 255, 255, 0.38);
+  --pmd-c-chrome-text: #1f2329;
+  --pmd-c-chrome-text-secondary: #555a62;
+  --pmd-c-chrome-hover: rgba(0, 0, 0, 0.055);
+  --pmd-c-chrome-active: rgba(0, 0, 0, 0.09);
+  --pmd-c-scrollbar-chrome-hover: rgba(0, 0, 0, 0.3);
   --pmd-c-scrollbar-doc-hover: rgba(0, 0, 0, 0.28);
 
-  
+  /* ---- CardMirror blue ---- */
   --pmd-c-accent: #1b5ea8;
   --pmd-c-accent-hover: #164d8c;
-  --pmd-c-accent-soft: rgba(27, 94, 168, 0.13);
-  --pmd-c-focus: #0a84ff;              
+  --pmd-c-accent-soft: rgba(27, 94, 168, 0.12);
+  --pmd-c-focus: #1b5ea8;
 
   
   --pmd-c-link: #0563C1;
@@ -830,22 +876,37 @@ button {
   --pmd-c-ribbon-hover: rgba(255, 255, 255, 0.1);
   --pmd-c-status: #2b2d30;
   --pmd-c-status-border: #1c1e20;
-  --pmd-c-nav-bg: #2f2f2f;
-  --pmd-c-nav-header-bg: #383838;
+  --pmd-c-nav-bg: #252526;
+  --pmd-c-nav-header-bg: #2d2d2f;
   --pmd-c-nav-selected: #0a64ad;
   --pmd-c-nav-selected-hover: #095897;
+  --pmd-c-nav-selected-text: #fff;
   --pmd-c-nav-find-marker: #5aa3ff;
   --pmd-c-overlay: rgba(0, 0, 0, 0.5);
-  --pmd-c-dialog-bg: #333;
-  --pmd-c-dialog-bg-strong: #2c2c2c;
-  --pmd-c-dialog-border: #555;
-  --pmd-c-dialog-text: #f5f5f5;
-  --pmd-c-dialog-muted: #d0d0d0;
-  --pmd-c-dialog-control: #e9e9e9;
-  --pmd-c-dialog-control-hover: #fff;
-  --pmd-c-dialog-button: #d4d6d9;
-  --pmd-c-dialog-button-border: #9a9ca0;
-  --pmd-c-dialog-button-text: #1f1f1f;
+  --pmd-c-dialog-bg: #2b2b2d;
+  --pmd-c-dialog-bg-strong: #252527;
+  --pmd-c-dialog-border: #48484c;
+  --pmd-c-dialog-text: #ececee;
+  --pmd-c-dialog-muted: #b4b6bb;
+  --pmd-c-dialog-hover: rgba(255, 255, 255, 0.07);
+  --pmd-c-dialog-control: #1f1f21;
+  --pmd-c-dialog-control-hover: #333337;
+  --pmd-c-dialog-control-text: #ececee;
+  --pmd-c-dialog-button: #3a3a3e;
+  --pmd-c-dialog-button-hover: #46464b;
+  --pmd-c-dialog-button-border: #5a5a60;
+  --pmd-c-dialog-button-text: #ececee;
+  --pmd-c-danger-bg: #b3261e;
+  --pmd-c-danger-bg-hover: #c9372c;
+  --pmd-c-danger-border: #d0473c;
+  --pmd-c-danger-text: #fff;
+  --pmd-c-disk-changed-fg: #f0c66a;
+  --pmd-c-disk-changed-border: #8a6a1a;
+  --pmd-c-disk-changed-bg: #3a2e0e;
+  --pmd-c-disk-kept-fg: #c9b8f5;
+  --pmd-c-disk-kept-border: #5f4c9a;
+  --pmd-c-disk-kept-bg: #2a2340;
+  --pmd-c-warn: #f0a640;
 
   
   --pmd-c-border: #4a4a4a;
@@ -1254,7 +1315,7 @@ html:has(body.pmd-speech-banner-visible) {
   font-family: inherit;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1463,7 +1524,7 @@ body:not(.pmd-multi-doc):not(.pmd-multi-window) #speech-stack { display: none; }
   max-width: 22rem;
   padding: 0.25rem 0.7rem;
   border: 1px solid var(--pmd-c-ribbon-border);
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-ribbon-text-secondary);
   font-size: 0.8rem;
@@ -1515,24 +1576,20 @@ body.pmd-multi-doc .pmd-pill-tray-right {
   cursor: pointer;
 }
 .pmd-disk-badge[data-state='changed'] .pmd-pill-bar {
-  color: #8a5a00;
-  border-color: #e0b24a;
-  background: #fff6dc;
+  color: var(--pmd-c-disk-changed-fg);
+  border-color: var(--pmd-c-disk-changed-border);
+  background: var(--pmd-c-disk-changed-bg);
 }
-.pmd-disk-badge[data-state='changed'] .pmd-pill-icon { color: #8a5a00; }
+.pmd-disk-badge[data-state='changed'] .pmd-pill-icon { color: var(--pmd-c-disk-changed-fg); }
 .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-bar {
-  color: #5a4a8a;
-  border-color: #b8a6e6;
-  background: #f1ecfb;
+  color: var(--pmd-c-disk-kept-fg);
+  border-color: var(--pmd-c-disk-kept-border);
+  background: var(--pmd-c-disk-kept-bg);
 }
-.pmd-disk-badge[data-state='kept-copy'] .pmd-pill-icon { color: #5a4a8a; }
+.pmd-disk-badge[data-state='kept-copy'] .pmd-pill-icon { color: var(--pmd-c-disk-kept-fg); }
 /* Dark palette keyed to the APP theme (data-theme), like every other dark
    rule — not the OS's prefers-color-scheme, which disagrees with an
    explicit Light/Dark choice. */
-:root[data-theme="dark"] .pmd-disk-badge[data-state='changed'] .pmd-pill-bar { color: #f0c66a; border-color: #8a6a1a; background: #3a2e0e; }
-:root[data-theme="dark"] .pmd-disk-badge[data-state='changed'] .pmd-pill-icon { color: #f0c66a; }
-:root[data-theme="dark"] .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-bar { color: #c9b8f5; border-color: #5f4c9a; background: #2a2340; }
-:root[data-theme="dark"] .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-icon { color: #c9b8f5; }
 /* The pill overlaps the editor's bottom-right corner: give the last
    lines the same runway the left tray gets, so scrolling to the end
    still shows the bottom-most text. Single-doc pads #editor; three-pane
@@ -1680,7 +1737,7 @@ body:not(.pmd-inplace-save) #autosave-btn { display: none; }
   height: 1.45rem;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   box-sizing: border-box;
   transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
 }
@@ -1784,12 +1841,6 @@ body:not(.pmd-inplace-save) #autosave-btn { display: none; }
   border-left: 1px solid var(--pmd-c-ribbon-border);
 }
 .ribbon-doc-ops-panel.hidden { display: none; }
-/* 2×2 variant (comments group: toggle / add on top, flashcard / AI
-   below) — a second column, same two fixed rows so the panel keeps the
-   ribbon's height. */
-.ribbon-doc-ops-panel-2col {
-  grid-template-columns: auto auto;
-}
 /* 3-column variant (comments group with the note button): keeps the
    original 2×2 (toggle / add-comment on top, flashcard / AI below) in
    columns 1–2 and adds the note button as a third column, top row —
@@ -1920,7 +1971,7 @@ html.pmd-numbering-hidden #numbering-panel {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
   box-shadow: 0 2px 8px var(--pmd-c-shadow);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 2px;
   user-select: none;
   max-height: 18rem;
@@ -2006,7 +2057,7 @@ html.pmd-numbering-hidden #numbering-panel {
   border: 1px solid var(--pmd-c-border);
   box-shadow: 0 2px 8px var(--pmd-c-shadow);
   padding: 4px;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   user-select: none;
 }
 .pmd-color-picker-grid {
@@ -2229,7 +2280,7 @@ body:not(.pmd-multi-doc) #app {
   color: var(--pmd-c-text-on-accent);
   background: var(--pmd-c-accent);
   border: 1px solid var(--pmd-c-accent);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0 0.6rem;
   line-height: 1.4;
 }
@@ -2251,7 +2302,7 @@ body:not(.pmd-multi-doc) #app {
   font: inherit;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0 0.4rem;
   line-height: 1.4;
   cursor: pointer;
@@ -2287,7 +2338,7 @@ body:not(.pmd-multi-doc) #app {
   font-family: inherit;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   width: 1.15rem;
   height: 1.15rem;
@@ -2352,7 +2403,7 @@ body:not(.pmd-multi-doc) #app {
   background-size: 80%;
   background-repeat: no-repeat;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: grab;
 }
 #file-drag-mark:hover {
@@ -2372,7 +2423,7 @@ body:not(.pmd-multi-doc) #app {
   font-family: inherit;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   width: 1.15rem;
   height: 1.15rem;
@@ -2411,7 +2462,7 @@ body:not(.pmd-multi-doc) #app {
 code {
   background: var(--pmd-c-surface-alt);
   padding: 0.1rem 0.3rem;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   font-family: 'JetBrains Mono', 'Menlo', monospace;
 }
 
@@ -2551,14 +2602,14 @@ code {
    (empty sections, the cursor's own section); zone innards never render. */
 .pmd-selfref-picker {
   min-width: 340px;
-  max-width: min(520px, 92vw);
-  max-height: 72vh;
+  --pmd-dialog-max-w: 520px;
+  --pmd-dialog-max-h: 72vh;
 }
 .pmd-selfref-picker-filter {
   font: inherit;
   padding: 0.35rem 0.6rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
@@ -2585,7 +2636,7 @@ code {
   padding-top: 4px;
   padding-bottom: 4px;
   padding-right: 12px;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 /* display:flex above beats the UA's [hidden]{display:none} — restate it, or
    collapse/filter (which hide rows via the hidden attribute) do nothing. */
@@ -2639,7 +2690,7 @@ code {
   flex: none;
   width: 1.5em;
   text-align: center;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   font-size: 0.95em;
   line-height: 1.2;
   opacity: 0.4;
@@ -2800,7 +2851,7 @@ code {
   height: 1.4rem;
   padding: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: none;
   cursor: pointer;
 }
@@ -3005,7 +3056,7 @@ code {
   color: var(--pmd-c-transclusion);
   cursor: pointer;
   padding: 0;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   opacity: 0;
   transition: opacity 90ms ease;
   z-index: 3;
@@ -3030,7 +3081,7 @@ code {
    without any at-rest chrome (full detail lives in the menu). */
 .pmd-transclusion.pmd-transclusion-edited > .pmd-transclusion-glyph-btn,
 .pmd-transclusion[data-status='unreachable'] > .pmd-transclusion-glyph-btn {
-  color: var(--pmd-c-warn, #b26a00);
+  color: var(--pmd-c-warn);
 }
 /* Diverged (the SOURCE moved on since last pull) — an ADDITIVE badge, orthogonal
    to the edited tint. Unlike the hover-only edited state, this surfaces the glyph
@@ -3062,12 +3113,12 @@ code {
 /* A blocked structural op inside a zone (e.g. a heading that would outrank the
    transcluded section) flashes the rail warn-colored for a beat. */
 .pmd-transclusion-flash::before {
-  background: var(--pmd-c-warn, #b26a00);
+  background: var(--pmd-c-warn);
   animation: pmd-transclusion-rail-flash 0.6s ease;
 }
 @keyframes pmd-transclusion-rail-flash {
   0% { background: var(--pmd-c-transclusion); }
-  30% { background: var(--pmd-c-warn, #b26a00); }
+  30% { background: var(--pmd-c-warn); }
   100% { background: var(--pmd-c-transclusion); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3151,7 +3202,7 @@ code {
   padding: 0.2em 0;
 }
 .pmd-self-ref-missing::before {
-  background: var(--pmd-c-warn, #b26a00);
+  background: var(--pmd-c-warn);
 }
 @media (prefers-reduced-motion: reduce) {
   .pmd-self-ref::before,
@@ -3174,8 +3225,8 @@ code {
   -webkit-user-select: none;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  border-radius: var(--pmd-radius-md);
+  box-shadow: var(--pmd-shadow-pop);
   padding: 4px;
   min-width: 208px;
   max-width: 320px;
@@ -3219,11 +3270,11 @@ code {
   align-items: center;
   gap: 0.4rem;
   font-size: 11px;
-  color: var(--pmd-c-text-muted, #888);
+  color: var(--pmd-c-text-muted);
   padding-left: calc(0.4rem + 1em);
 }
 .pmd-transclusion-menu-edited {
-  color: var(--pmd-c-warn, #b26a00);
+  color: var(--pmd-c-warn);
   font-weight: 600;
 }
 .pmd-transclusion-menu-sep {
@@ -3240,7 +3291,7 @@ code {
   color: var(--pmd-c-text);
   cursor: pointer;
   padding: 6px 9px;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   font-size: 12px;
   text-align: left;
 }
@@ -3249,80 +3300,11 @@ code {
 }
 
 /* In-editor confirm dialog (confirm-dialog.ts) — replaces window.confirm so
-   transclusion prompts read as part of the app, not an OS alert. */
-.pmd-confirm-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: var(--pmd-c-overlay, rgba(0, 0, 0, 0.4));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
+   transclusion prompts read as part of the app, not an OS alert. Surface,
+   title, message and buttons come from the Dialog system section. */
 .pmd-confirm {
-  background: var(--pmd-c-dialog-bg);
-  color: var(--pmd-c-dialog-text);
-  border: 1px solid var(--pmd-c-dialog-border);
-  border-radius: 8px;
-  box-shadow: 0 16px 38px var(--pmd-c-shadow-deep);
+  --pmd-dialog-max-w: 30rem;
   width: 100%;
-  max-width: 30rem;
-  padding: 1rem 1.15rem 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-.pmd-confirm-title {
-  color: var(--pmd-c-dialog-text);
-  font-weight: 650;
-  font-size: 1rem;
-  line-height: 1.2;
-}
-.pmd-confirm-message {
-  color: var(--pmd-c-dialog-text);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.45;
-  white-space: pre-wrap;
-}
-.pmd-confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 0.3rem;
-}
-.pmd-confirm-btn {
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.9rem;
-  border-radius: 4px;
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  cursor: pointer;
-  background: var(--pmd-c-dialog-button);
-  color: var(--pmd-c-dialog-button-text);
-}
-.pmd-confirm-cancel:hover {
-  background: color-mix(in srgb, var(--pmd-c-ribbon) 82%, #fff);
-  border-color: var(--pmd-c-accent);
-}
-.pmd-confirm-ok {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: #fff;
-  font-weight: 600;
-}
-.pmd-confirm-ok:hover {
-  background: var(--pmd-c-accent-hover);
-}
-.pmd-confirm-danger {
-  background: color-mix(in srgb, var(--pmd-c-error) 68%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 52%, #fff);
-  color: #fff;
-}
-.pmd-confirm-btn:focus-visible {
-  outline: 2px solid var(--pmd-c-accent);
-  outline-offset: 2px;
 }
 
 /* Heading containers (pocket / hat / block) — same containment as
@@ -3651,13 +3633,13 @@ img[data-pmd-image].ProseMirror-selectednode,
 .pmd-image-handle-s {
   width: 16px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-image-handle-e,
 .pmd-image-handle-w {
   width: 6px;
   height: 16px;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-image-handle-nw { top: -6px; left: -6px; cursor: nwse-resize; }
 .pmd-image-handle-n  { top: -3px; left: calc(50% - 8px); cursor: ns-resize; }
@@ -3706,7 +3688,7 @@ body.pmd-override-shading [data-shading] {
   display: inline-flex;
   gap: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   overflow: hidden;
 }
 .pmd-theme-editor-btn {
@@ -3748,7 +3730,7 @@ body.pmd-override-shading [data-shading] {
   padding: 0.25rem 0.4rem;
   background: var(--pmd-c-bg-soft);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-color-slot-rank {
   flex: 0 0 5.5em;
@@ -3762,7 +3744,7 @@ body.pmd-override-shading [data-shading] {
   height: 1.3rem;
   padding: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   background: var(--pmd-c-bg);
 }
@@ -3778,7 +3760,7 @@ body.pmd-override-shading [data-shading] {
   height: 1.4rem;
   padding: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   cursor: pointer;
   font-size: 0.75rem;
@@ -3799,7 +3781,7 @@ body.pmd-override-shading [data-shading] {
   padding: 0.2rem 0.55rem;
   font-size: 0.78rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   cursor: pointer;
@@ -3831,7 +3813,7 @@ body.pmd-override-shading [data-shading] {
   padding: 0.25rem 0.4rem;
   background: var(--pmd-c-bg-soft);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-color-override-label {
   flex: 1 1 auto;
@@ -3848,7 +3830,7 @@ body.pmd-override-shading [data-shading] {
   width: 1rem;
   height: 1rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   display: inline-block;
 }
 .pmd-color-override-hex {
@@ -3863,7 +3845,7 @@ body.pmd-override-shading [data-shading] {
   height: 1.2rem;
   padding: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   background: var(--pmd-c-bg);
 }
@@ -3878,7 +3860,7 @@ body.pmd-override-shading [data-shading] {
   height: 1.4rem;
   padding: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   cursor: pointer;
   font-size: 0.85rem;
@@ -3902,7 +3884,7 @@ body.pmd-override-shading [data-shading] {
   padding: 0.2rem 0.55rem;
   font-size: 0.78rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   cursor: pointer;
@@ -3937,7 +3919,7 @@ body.pmd-override-shading [data-shading] {
   height: 1.4rem;
   padding: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   background: var(--pmd-c-bg);
 }
@@ -3957,7 +3939,7 @@ body.pmd-override-shading [data-shading] {
   height: 1.1rem;
   padding: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   cursor: pointer;
 }
 .pmd-color-editor-swatch:hover {
@@ -4316,9 +4298,6 @@ html.pmd-home-active #speech-doc-banner {
   height: 100%;
   box-sizing: border-box;
 }
-.pmd-home-header {
-  margin-bottom: 2rem;
-}
 .pmd-home-back {
   appearance: none;
   font: inherit;
@@ -4329,7 +4308,7 @@ html.pmd-home-active #speech-doc-banner {
   cursor: pointer;
   padding: 0.25rem 0.5rem;
   margin: 0;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   text-align: left;
   display: inline-flex;
   align-items: center;
@@ -4340,12 +4319,6 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-chrome-text);
 }
 .pmd-home-back[hidden] { display: none; }
-.pmd-home-title {
-  margin: 0;
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
 /* The version beside the name: small, grey, on the name's baseline. */
 .pmd-home-version {
   margin-left: 0.6rem;
@@ -4354,17 +4327,12 @@ html.pmd-home-active #speech-doc-banner {
   letter-spacing: 0;
   color: var(--pmd-c-text-muted);
 }
-.pmd-home-tagline {
-  margin: 0.35rem 0 0;
-  color: var(--pmd-c-text-muted);
-  font-size: 0.95rem;
-}
 /* Home screen's copy of the update chip (styled with #update-chip), at
    the foot of the sidebar's actions (the sidebar's gap spaces it). */
 .pmd-home-update {
   font-size: 0.85rem;
   padding: 0.2rem 0.75rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-home-actions {
   display: flex;
@@ -4379,7 +4347,7 @@ html.pmd-home-active #speech-doc-banner {
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.5rem 0.6rem;
   display: flex;
   align-items: center;
@@ -4405,49 +4373,6 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-chrome-text-secondary);
   line-height: 1.35;
 }
-/* Quick Cards section — its single Manage button matches one primary
-   action card's dimensions. `auto-fill` (vs the actions row's
-   `auto-fit`) keeps the empty tracks so the lone button stays one
-   column wide instead of stretching across the row. */
-.pmd-home-qc-section,
-.pmd-home-learn-section {
-  margin-top: 1.5rem;
-}
-/* Match the Recent heading's gap to its first row (its header's
-   margin-bottom). */
-.pmd-home-qc-section .pmd-home-section-title,
-.pmd-home-learn-section .pmd-home-section-title {
-  margin-bottom: 0.85rem;
-}
-.pmd-home-qc-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0.75rem;
-  align-items: start;
-}
-/* Each labeled group = a heading stacked above its action card. */
-.pmd-home-labeled {
-  display: flex;
-  flex-direction: column;
-}
-/* The standalone Manage / Review cards have no tall sibling to stretch
-   against (the primary actions row stretches all three to the
-   3-line "New speech" card). Reserve 3 sub-lines here so these cards
-   are at least as tall as the New document button. */
-.pmd-home-qc-actions .pmd-home-action-sub {
-  min-height: 4.05em;
-}
-/* Learn — a two-column-spanning group to the right of Quick Cards. Its
-   two cards (Review all / Manage flashcards) sit side by side, each the
-   same size as a single utility card, under one "Learn" heading. */
-.pmd-home-labeled-learn {
-  grid-column: span 2;
-}
-.pmd-home-learn-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
 /* Disabled action card (e.g. "Review all" before any flashcards
    exist) — looks like an action card but muted and non-interactive.
    Its live siblings (e.g. Manage) stay fully interactive. */
@@ -4457,49 +4382,6 @@ html.pmd-home-active #speech-doc-banner {
   opacity: 0.6;
   background: var(--pmd-c-surface-soft);
   border-color: var(--pmd-c-border-soft);
-}
-/* Per-file / per-deck review rows under the Learn cards (full width of
-   the Learn group, below its two cards). */
-.pmd-home-learn-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 0.75rem;
-}
-.pmd-home-learn-row {
-  appearance: none;
-  font: inherit;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 0.4rem 0.55rem;
-  cursor: pointer;
-  color: var(--pmd-c-text);
-}
-.pmd-home-learn-row:hover {
-  background: var(--pmd-c-hover);
-  border-color: var(--pmd-c-border-soft);
-}
-.pmd-home-learn-badge {
-  flex: 0 0 auto;
-  min-width: 1.6rem;
-  text-align: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-  border-radius: 10px;
-  padding: 0.05rem 0.4rem;
-}
-.pmd-home-learn-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.88rem;
 }
 .pmd-home-recents-header {
   display: flex;
@@ -4526,7 +4408,7 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-text-muted);
   cursor: pointer;
   padding: 0.1rem 0.3rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 
 .pmd-home-recents {
@@ -4563,7 +4445,7 @@ html.pmd-home-active #speech-doc-banner {
   cursor: pointer;
   background: transparent;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.5rem 0.6rem;
   display: flex;
   align-items: center;
@@ -4588,7 +4470,7 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-text-muted);
   cursor: pointer;
   padding: 0.35rem 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   flex: 0 0 auto;
 }
 .pmd-home-workspace-select:hover:not(:disabled) {
@@ -4611,7 +4493,7 @@ html.pmd-home-active #speech-doc-banner {
   align-items: center;
   gap: 0.6rem;
   padding: 0.35rem 0.6rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   cursor: pointer;
   color: var(--pmd-c-text);
 }
@@ -4649,7 +4531,7 @@ html.pmd-home-active #speech-doc-banner {
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.5rem 0.6rem;
   display: flex;
   align-items: center;
@@ -4663,7 +4545,7 @@ html.pmd-home-active #speech-doc-banner {
 }
 .pmd-home-session-role {
   background: var(--pmd-c-accent);
-  color: #fff;
+  color: var(--pmd-c-text-on-accent);
 }
 .pmd-home-session-forget {
   appearance: none;
@@ -4671,7 +4553,7 @@ html.pmd-home-active #speech-doc-banner {
   cursor: pointer;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   color: var(--pmd-c-text-muted);
   padding: 0.4rem 0.55rem;
   flex: 0 0 auto;
@@ -4692,7 +4574,7 @@ html.pmd-home-active #speech-doc-banner {
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.5rem 0.6rem;
   display: flex;
   align-items: center;
@@ -4718,7 +4600,7 @@ html.pmd-home-active #speech-doc-banner {
   font-weight: 700;
   letter-spacing: 0.04em;
   padding: 0.1rem 0.35rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-bg-soft);
   color: var(--pmd-c-text-muted);
 }
@@ -4951,7 +4833,7 @@ body.pmd-multi-doc .pmd-pill-tray {
   align-items: flex-start;
   gap: 0.4rem;
   padding: 0.4rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   cursor: grab;
   user-select: none;
   font-size: 0.82rem;
@@ -4980,7 +4862,7 @@ body.pmd-multi-doc .pmd-pill-tray {
   font-size: 1rem;
   line-height: 1;
   padding: 0 0.25rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   flex: 0 0 auto;
   margin-top: 1px;
 }
@@ -4992,7 +4874,7 @@ body.pmd-multi-doc .pmd-pill-tray {
   flex: 0 0 auto;
   min-width: 3.2em;
   padding: 0.05rem 0.35rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -5038,7 +4920,7 @@ body.pmd-multi-doc .pmd-pill-tray {
   color: var(--pmd-c-text-muted);
   background: var(--pmd-c-surface-soft);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 2px 6px var(--pmd-c-shadow-fade);
   user-select: none;
   /* See `.pmd-dropzone-root` — state morphs are instant. */
@@ -5137,14 +5019,6 @@ body.pmd-nav-resize-active {
   gap: 0.5rem;
 }
 
-.pmd-nav-title {
-  font-weight: 600;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--pmd-c-chrome-text-secondary);
-}
-
 .pmd-nav-level-group {
   display: flex;
   gap: 3px;
@@ -5161,7 +5035,7 @@ body.pmd-nav-resize-active {
   background: transparent;
   color: var(--pmd-c-chrome-text-secondary);
   cursor: pointer;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   line-height: 1;
 }
 
@@ -5179,8 +5053,7 @@ body.pmd-nav-resize-active {
 .pmd-clod-btn-primary,
 .pmd-recovery-sidebar-row-btn-open,
 .pmd-save-as-btn-primary,
-.pmd-qc-add-btn-primary,
-.pmd-qc-manage-primary {
+.pmd-qc-add-btn-primary {
   background: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
   border-color: var(--pmd-c-accent);
@@ -5200,11 +5073,11 @@ body.pmd-nav-resize-active {
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   font-size: 1.1rem;
   line-height: 1;
-  color: #fff;
+  color: var(--pmd-c-chrome-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5257,7 +5130,7 @@ body.pmd-nav-resize-active {
   color: var(--pmd-c-text);
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   user-select: text;
 }
 .pmd-nav-search-input:focus {
@@ -5279,7 +5152,7 @@ body.pmd-nav-resize-active {
   color: var(--pmd-c-text);
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.05rem 0.2rem;
 }
 .pmd-nav-search-option {
@@ -5324,7 +5197,7 @@ body.pmd-nav-resize-active {
   display: flex;
   align-items: center;
   gap: 2px;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-nav-pin:hover {
   background: var(--pmd-c-chrome-hover);
@@ -5339,7 +5212,7 @@ body.pmd-nav-resize-active {
   color: var(--pmd-c-chrome-text);
   background: transparent;
   border: none;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -5368,7 +5241,7 @@ body.pmd-nav-resize-active {
   color: var(--pmd-c-chrome-text-secondary);
   background: transparent;
   border: none;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   opacity: 0;
 }
@@ -5381,7 +5254,7 @@ body.pmd-nav-resize-active {
   /* Dark text on the yellow: the nav rows' light chrome text is
      unreadable on it. */
   color: var(--pmd-c-band-fg-light);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
 }
 /* Matched only in the text under the heading: a small marker dot at the
    row's right edge (inset past the find-bar's own dot slot). */
@@ -5462,12 +5335,12 @@ body.pmd-nav-resize-active {
 .pmd-nav-item.pmd-nav-item-selected {
   background: var(--pmd-c-nav-selected);
   border-left-color: var(--pmd-c-nav-find-marker);
-  color: var(--pmd-c-text-on-accent);
+  color: var(--pmd-c-nav-selected-text);
 }
 
 .pmd-nav-item.pmd-nav-item-selected:hover {
   background: var(--pmd-c-nav-selected-hover);
-  color: var(--pmd-c-text-on-accent);
+  color: var(--pmd-c-nav-selected-text);
 }
 
 /* Find-hit nav decoration. Yellow band on the right edge of the
@@ -5620,7 +5493,7 @@ body.pmd-nav-resize-active {
   outline: 2px dashed var(--pmd-c-drop);
   outline-offset: -2px;
   background: var(--pmd-c-drop-tint);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   pointer-events: none;
   z-index: 90;
 }
@@ -5659,7 +5532,7 @@ body.pmd-nav-resize-active {
   font-size: 0.85rem;
   font-weight: 600;
   padding: 0.25rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   box-shadow: 0 4px 12px var(--pmd-c-shadow-strong);
   pointer-events: none;
   /* No `overflow: hidden` here — the copy-mode `+` badge attaches
@@ -6082,7 +5955,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   position: fixed;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   box-shadow: 0 4px 16px var(--pmd-c-shadow);
   padding: 0.25rem 0;
   min-width: 200px;
@@ -6146,26 +6019,282 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   margin: 0.25rem 0;
 }
 
-/* ---------------------------------------------- Settings modal */
+/* ---------------------------------------------- Dialog system
+   One look and one layout contract for every modal dialog. A family's own
+   section below only adds what is specific to it (its width, its rows);
+   the surface, title, buttons and the layout guard live here.
+   tests/editor/dialog-layout-guard.test.ts pins the contract. */
 
-/* Shared scaffolding (modal overlay).
-   Diverge by pulling a selector out, not by re-copying. */
+/* Scrim. Above the ribbon / status bar (z=200) so the modal covers the
+   chrome. The padding is the gap every dialog keeps to the window edge. */
 .pmd-settings-overlay,
 .pmd-prompt-overlay,
 .pmd-clod-overlay,
 .pmd-save-as-overlay,
 .pmd-qc-add-overlay,
 .pmd-reference-overlay,
-.pmd-route-overlay {
+.pmd-route-overlay,
+.pmd-confirm-backdrop,
+.pmd-bulk-overlay,
+.pmd-select-speech-overlay,
+.pmd-list-pick-overlay,
+.pmd-bench-overlay {
   position: fixed;
   inset: 0;
+  box-sizing: border-box;
+  padding: var(--pmd-dialog-margin);
   background: var(--pmd-c-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Above the ribbon / status bar (z=200) so the modal covers the chrome. */
   z-index: 1000;
 }
+
+/* Surface: light in light theme, dark in dark theme, same everywhere. */
+.pmd-route-dialog,
+.pmd-confirm,
+.pmd-settings-dialog,
+.pmd-prompt-dialog,
+.pmd-clod-dialog,
+.pmd-save-as-dialog,
+.pmd-qc-add-dialog,
+.pmd-bulk-dialog,
+.pmd-reference-dialog,
+.pmd-select-speech-dialog,
+.pmd-list-pick-dialog,
+.pmd-bench-dialog {
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-lg);
+  box-shadow: var(--pmd-shadow-dialog);
+  font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-md);
+}
+
+/* Layout guard: a dialog never leaves the window. Width and height are
+   capped to the window minus the scrim padding; a family that wants a
+   smaller cap sets --pmd-dialog-max-w / --pmd-dialog-max-h instead of
+   max-width / max-height (the test rejects a raw max-width on a dialog).
+   Whatever does not fit scrolls inside the dialog — vertically only. */
+.pmd-route-dialog,
+.pmd-confirm,
+.pmd-settings-dialog,
+.pmd-prompt-dialog,
+.pmd-clod-dialog,
+.pmd-save-as-dialog,
+.pmd-qc-add-dialog,
+.pmd-bulk-dialog,
+.pmd-reference-dialog,
+.pmd-select-speech-dialog,
+.pmd-list-pick-dialog,
+.pmd-bench-dialog {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: min(var(--pmd-dialog-max-w, 100vw), calc(100vw - 2 * var(--pmd-dialog-margin)));
+  max-height: min(var(--pmd-dialog-max-h, 100vh), calc(100vh - 2 * var(--pmd-dialog-margin)));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+}
+
+/* Flat dialogs (no body wrapper): the dialog itself is the scroller, so
+   its button row sticks to the bottom edge and stays reachable. The
+   offset shadow paints over the bottom padding so scrolled text never
+   shows under the buttons. */
+.pmd-route-dialog > :is(.pmd-route-buttons, .pmd-text-prompt-buttons, .pmd-rejoin-footer,
+  .pmd-pane-route-actions, .pmd-voice-calibrate-actions, .pmd-file-tool-buttons),
+.pmd-confirm > .pmd-confirm-actions,
+.pmd-prompt-dialog > .pmd-prompt-footer,
+.pmd-bulk-body > .pmd-bulk-actions,
+.pmd-save-as-body > .pmd-save-as-footer,
+.pmd-qc-add-body > .pmd-qc-add-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--pmd-c-dialog-bg);
+  box-shadow: 0 1.5rem 0 1.5rem var(--pmd-c-dialog-bg);
+}
+
+/* Sectioned dialogs: header and footer keep their size, the body between
+   them scrolls. */
+:is(.pmd-clod-dialog, .pmd-save-as-dialog, .pmd-qc-add-dialog, .pmd-bulk-dialog,
+  .pmd-reference-dialog, .pmd-select-speech-dialog, .pmd-list-pick-dialog, .pmd-bench-dialog,
+  .pmd-prompt-dialog) {
+  display: flex;
+  flex-direction: column;
+}
+:is(.pmd-clod-header, .pmd-clod-footer, .pmd-save-as-header, .pmd-save-as-footer,
+  .pmd-qc-add-header, .pmd-qc-add-footer, .pmd-bulk-header, .pmd-reference-header,
+  .pmd-select-speech-header, .pmd-select-speech-footer, .pmd-list-pick-header,
+  .pmd-bench-header, .pmd-bench-footer, .pmd-prompt-header) {
+  flex: 0 0 auto;
+}
+:is(.pmd-clod-body, .pmd-save-as-body, .pmd-qc-add-body, .pmd-bulk-body, .pmd-reference-body,
+  .pmd-select-speech-list, .pmd-list-pick-list, .pmd-bench-list) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Flat dialog spacing: one padding, one gap. */
+.pmd-route-dialog,
+.pmd-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pmd-dialog-gap);
+  padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x);
+}
+
+/* Title and description: the same type everywhere. */
+.pmd-route-header,
+.pmd-confirm-title,
+.pmd-prompt-header h2,
+.pmd-clod-header h2,
+.pmd-save-as-header h2,
+.pmd-qc-add-header h2,
+.pmd-bulk-header h2,
+.pmd-reference-header h2,
+.pmd-select-speech-header h2,
+.pmd-list-pick-header h2,
+.pmd-bench-header h2,
+.pmd-settings-header h2 {
+  margin: 0;
+  color: var(--pmd-c-dialog-text);
+  font-size: var(--pmd-fs-xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.pmd-confirm-message,
+.pmd-text-prompt-detail,
+.pmd-bulk-blurb {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-md);
+  line-height: 1.45;
+}
+.pmd-confirm-message {
+  color: var(--pmd-c-dialog-text);
+  white-space: pre-wrap;
+}
+
+/* Button rows: right-aligned, wrap rather than spill. */
+.pmd-route-buttons,
+.pmd-text-prompt-buttons,
+.pmd-confirm-actions,
+.pmd-prompt-footer,
+.pmd-clod-footer,
+.pmd-save-as-footer,
+.pmd-qc-add-footer,
+.pmd-select-speech-footer,
+.pmd-bench-footer,
+.pmd-file-tool-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--pmd-space-4);
+}
+
+/* Buttons. Secondary is the default; primary is CardMirror blue;
+   danger is red. All share one size. */
+.pmd-route-btn,
+.pmd-route-cancel,
+.pmd-text-prompt-ok,
+.pmd-confirm-btn,
+.pmd-prompt-btn,
+.pmd-clod-btn,
+.pmd-save-as-btn,
+.pmd-qc-add-btn,
+.pmd-bulk-btn,
+.pmd-bench-btn,
+.pmd-file-tool-btn {
+  box-sizing: border-box;
+  min-height: var(--pmd-control-h);
+  min-width: 5rem;
+  padding: 0.25rem 0.9rem;
+  border: 1px solid var(--pmd-c-dialog-button-border);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-button);
+  color: var(--pmd-c-dialog-button-text);
+  font: inherit;
+  font-size: var(--pmd-fs-md);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+:is(.pmd-route-btn, .pmd-route-cancel, .pmd-confirm-btn, .pmd-prompt-btn, .pmd-clod-btn,
+  .pmd-save-as-btn, .pmd-qc-add-btn, .pmd-bulk-btn, .pmd-bench-btn, .pmd-file-tool-btn):hover:not(:disabled) {
+  background: var(--pmd-c-dialog-button-hover);
+  color: var(--pmd-c-dialog-button-text);
+}
+.pmd-text-prompt-ok,
+.pmd-confirm-ok,
+.pmd-route-btn-primary,
+.pmd-prompt-btn-primary,
+.pmd-clod-btn-primary,
+.pmd-save-as-btn-primary,
+.pmd-qc-add-btn-primary,
+.pmd-bulk-btn-primary,
+.pmd-bench-btn-primary,
+.pmd-file-tool-btn-primary {
+  background: var(--pmd-c-accent);
+  border-color: var(--pmd-c-accent);
+  color: var(--pmd-c-text-on-accent);
+}
+:is(.pmd-text-prompt-ok, .pmd-confirm-ok, .pmd-route-btn-primary, .pmd-prompt-btn-primary,
+  .pmd-clod-btn-primary, .pmd-save-as-btn-primary, .pmd-qc-add-btn-primary, .pmd-bulk-btn-primary,
+  .pmd-bench-btn-primary, .pmd-file-tool-btn-primary):hover:not(:disabled) {
+  background: var(--pmd-c-accent-hover);
+  border-color: var(--pmd-c-accent-hover);
+  color: var(--pmd-c-text-on-accent);
+}
+.pmd-confirm-ok.pmd-confirm-danger,
+.pmd-route-btn-danger {
+  background: var(--pmd-c-danger-bg);
+  border-color: var(--pmd-c-danger-border);
+  color: var(--pmd-c-danger-text);
+}
+:is(.pmd-confirm-ok.pmd-confirm-danger, .pmd-route-btn-danger):hover:not(:disabled) {
+  background: var(--pmd-c-danger-bg-hover);
+  border-color: var(--pmd-c-danger-border);
+  color: var(--pmd-c-danger-text);
+}
+:is(.pmd-route-btn, .pmd-route-cancel, .pmd-text-prompt-ok, .pmd-confirm-btn, .pmd-prompt-btn,
+  .pmd-clod-btn, .pmd-save-as-btn, .pmd-qc-add-btn, .pmd-bulk-btn, .pmd-bench-btn,
+  .pmd-file-tool-btn):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+/* Keyboard focus inside a dialog stays visible (the app-wide focus ring is
+   off): the focused button gets the accent ring. */
+:is(.pmd-route-btn, .pmd-route-cancel, .pmd-text-prompt-ok, .pmd-confirm-btn, .pmd-prompt-btn,
+  .pmd-clod-btn, .pmd-save-as-btn, .pmd-qc-add-btn, .pmd-bulk-btn, .pmd-bench-btn,
+  .pmd-file-tool-btn):focus-visible {
+  box-shadow: 0 0 0 2px var(--pmd-c-dialog-bg), 0 0 0 4px var(--pmd-c-accent);
+}
+
+/* Text fields inside dialogs. */
+.pmd-text-prompt-input,
+.pmd-prompt-name,
+.pmd-prompt-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+  font: inherit;
+  font-size: var(--pmd-fs-lg);
+}
+:is(.pmd-text-prompt-input, .pmd-prompt-name, .pmd-prompt-textarea):focus {
+  border-color: var(--pmd-c-accent);
+  box-shadow: 0 0 0 1px var(--pmd-c-accent);
+}
+
+/* ---------------------------------------------- Settings modal */
 /* Route dialogs specifically (promptFor*, alertDialog, confirmDialog) beat
    every surface they can spawn FROM — not just the chrome, but the
    full-screen managers too: Quick Cards (1200), Learn create/manage
@@ -6189,20 +6318,14 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 }
 
 .pmd-settings-dialog {
-  background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-ribbon-border);
-  border-radius: 8px;
-  box-shadow: 0 10px 34px var(--pmd-c-shadow-deep);
   width: min(920px, calc(100vw - 40px));
-  
-  max-width: 920px;
-  max-height: 82vh;
   min-height: min(640px, calc(100vh - 56px));
   display: grid;
   grid-template-columns: 12.25rem minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 920px;
+  --pmd-dialog-max-h: 86vh;
 }
 
 .pmd-settings-header {
@@ -6210,10 +6333,10 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.8rem 1rem 0.8rem 1.15rem;
-  border-bottom: 1px solid var(--pmd-c-ribbon-border);
-  background: var(--pmd-c-ribbon);
-  color: var(--pmd-c-ribbon-text);
+  padding: 0.7rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
   flex: 0 0 auto;
 }
 
@@ -6232,7 +6355,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font-family: inherit;
   font-size: 0.9rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
@@ -6256,7 +6379,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--pmd-c-ribbon);
+  background: var(--pmd-c-dialog-bg);
 }
 .pmd-settings-searching .pmd-settings-tabs-bar {
   display: none;
@@ -6286,17 +6409,17 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 .pmd-settings-close {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
-  color: var(--pmd-c-ribbon-text-secondary);
+  color: var(--pmd-c-dialog-muted);
   padding: 0 0.35rem;
 }
 
 .pmd-settings-close:hover {
-  color: var(--pmd-c-ribbon-text);
-  background: var(--pmd-c-ribbon-hover);
+  color: var(--pmd-c-dialog-text);
+  background: var(--pmd-c-dialog-hover);
 }
 
 /* Tab bar below the header. The bar wraps the tab nav and a
@@ -6312,9 +6435,9 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   flex-direction: column;
   align-items: stretch;
   padding: 0.75rem 0.55rem;
-  border-right: 1px solid var(--pmd-c-ribbon-border);
+  border-right: 1px solid var(--pmd-c-dialog-border);
   border-bottom: 0;
-  background: var(--pmd-c-surface-soft);
+  background: var(--pmd-c-dialog-bg-strong);
   min-height: 0;
 }
 
@@ -6365,7 +6488,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   appearance: none;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   color: var(--pmd-c-text-secondary);
   cursor: pointer;
   font: inherit;
@@ -6397,7 +6520,8 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   min-height: 0;
   overflow-y: auto;
   padding: 1rem 1.35rem 1.25rem;
-  background: var(--pmd-c-bg);
+  background: var(--pmd-c-dialog-bg);
+  overflow-x: hidden;
 }
 
 .pmd-settings-panel[hidden] {
@@ -6467,7 +6591,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font: inherit;
   font-size: 0.85rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   cursor: pointer;
@@ -6552,7 +6676,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 .pmd-install-info-btn {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.35rem 0.75rem;
   font-size: 0.85rem;
   color: var(--pmd-c-text);
@@ -6815,7 +6939,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
  * shortcuts — draws the eye to the row scrolled into view. */
 .pmd-settings-row-flash {
   animation: pmd-settings-row-flash 1.4s ease-out;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
 }
 @keyframes pmd-settings-row-flash {
   0%,
@@ -6888,7 +7012,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font-family: inherit;
   font-size: 0.9rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
@@ -7002,7 +7126,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   align-items: center;
   justify-content: center;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: transparent;
   cursor: pointer;
   font-size: 0.9rem;
@@ -7038,7 +7162,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font-family: inherit;
   font-size: 0.85rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.2rem 0.4rem;
   text-align: right;
 }
@@ -7078,7 +7202,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   height: 1.4rem;
   padding: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   background: var(--pmd-c-bg);
 }
@@ -7091,7 +7215,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   height: 1.4rem;
   padding: 0;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   cursor: pointer;
   font-size: 0.85rem;
@@ -7140,7 +7264,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   height: 1.2rem;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: transparent;
   color: var(--pmd-c-text-muted);
   font-size: 1rem;
@@ -7164,7 +7288,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font-family: var(--pmd-ui-font);
@@ -7190,7 +7314,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font-family: inherit;
   font-size: 0.85rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.2rem 0.4rem;
   background: var(--pmd-c-bg);
   /* Explicit text color so the displayed value reads against the
@@ -7241,7 +7365,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font-family: inherit;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   width: 1.4rem;
   height: 1.4rem;
@@ -7293,7 +7417,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font-family: inherit;
   font-size: 0.85rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.2rem 0.4rem;
   text-align: right;
 }
@@ -7360,7 +7484,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font-family: inherit;
   font-size: 0.85rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.2rem 0.4rem;
   min-width: 0;
 }
@@ -7370,7 +7494,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font-family: inherit;
   font-size: 0.85rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.2rem 0.4rem;
 }
 
@@ -7380,7 +7504,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   flex: 0 0 auto;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
@@ -7400,7 +7524,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 .pmd-readers-add {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.2rem 0.6rem;
   font-family: inherit;
   font-size: 0.8rem;
@@ -7452,7 +7576,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   background: var(--pmd-c-shadow-opaque);
   color: var(--pmd-c-text-on-accent);
   padding: 0.3rem 0.6rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   font-size: 0.78rem;
   pointer-events: none;
   user-select: none;
@@ -7479,7 +7603,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   z-index: 100001;
   max-width: 22rem;
   padding: 0.3rem 0.6rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-shadow-opaque);
   color: var(--pmd-c-text-on-accent);
   font-size: 0.78rem;
@@ -7628,7 +7752,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
   box-shadow: 0 2px 8px var(--pmd-c-shadow);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 4px 0;
   min-width: 12rem;
   user-select: none;
@@ -7753,7 +7877,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
 }
 .pmd-repair-flash {
   background-color: transparent;
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   animation: pmd-repair-flash 1400ms ease-out both;
 }
 /* Reduced motion — no walk-down; show a static highlight (cleared when the
@@ -7867,7 +7991,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   max-width: 100%;
   padding: 0.25rem 0.45rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   box-sizing: border-box;
 }
@@ -7962,9 +8086,9 @@ body.pmd-steady-cursor .pmd-italic-caret,
   justify-content: center;
   width: 0.95rem;
   height: 0.95rem;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: var(--pmd-c-success);
-  color: #fff;
+  color: var(--pmd-c-text-on-accent);
   font-size: 0.6rem;
   font-weight: 700;
   line-height: 1;
@@ -8017,7 +8141,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   font-size: 0.8rem;
   padding: 0.15rem 0.4rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
 }
 
@@ -8045,7 +8169,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   justify-content: center;
   border: 1px solid var(--pmd-c-border);
   background: var(--pmd-c-bg);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   font-size: 0.9rem;
   line-height: 1;
@@ -8062,7 +8186,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   padding: 0.25rem 0.55rem;
   font-size: 0.78rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   cursor: pointer;
 }
@@ -8119,7 +8243,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   align-items: center;
   justify-content: center;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font-size: 0.85rem;
@@ -8166,7 +8290,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   font-size: 0.85rem;
   padding: 0.35rem 0.55rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
@@ -8180,7 +8304,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   overflow-y: auto;
   padding: 0.25rem 0.25rem 0.25rem 0;
   border: 1px solid var(--pmd-c-divider);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-surface-soft);
 }
 
@@ -8238,7 +8362,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   padding: 0.05rem 0.35rem;
   background: var(--pmd-c-info-bg-alt);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.78rem;
 }
@@ -8267,7 +8391,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   justify-content: center;
   border: 1px solid var(--pmd-c-border);
   background: var(--pmd-c-bg);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   font-size: 0.85rem;
   line-height: 1;
@@ -8285,7 +8409,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   padding: 0.05rem 0.5rem;
   background: var(--pmd-c-warning-bg);
   border: 1px solid var(--pmd-c-warning-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   font-size: 0.78rem;
   color: var(--pmd-c-similar-deep-text);
 }
@@ -8316,7 +8440,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   padding: 0.3rem 0.6rem;
   font-size: 0.78rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   cursor: pointer;
 }
@@ -8347,7 +8471,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   font-family: inherit;
   font-size: 0.85rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
@@ -8366,7 +8490,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   padding: 0.3rem 0.6rem;
   font-size: 0.78rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   cursor: pointer;
 }
@@ -8413,7 +8537,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   padding: 0.25rem 0.4rem;
   background: var(--pmd-c-bg-soft);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-find-category-order-rank {
   flex: 0 0 1.4em;
@@ -8431,7 +8555,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   padding: 0;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   font-size: 0.9rem;
   line-height: 1;
@@ -8456,7 +8580,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   z-index: 200;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 4px 12px var(--pmd-c-shadow-soft);
   padding: 0.4rem 0.5rem;
   display: flex;
@@ -8484,7 +8608,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   min-width: 120px;
   padding: 0.25rem 0.4rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   font-family: inherit;
   font-size: 0.85rem;
   background: var(--pmd-c-bg);
@@ -8497,7 +8621,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   gap: 0.15rem;
   padding: 0.15rem 0.35rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   user-select: none;
   background: var(--pmd-c-bg);
@@ -8518,7 +8642,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   flex: 0 0 auto;
   padding: 0.1rem 0.4rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 10px;
+  border-radius: var(--pmd-radius-lg);
   background: var(--pmd-c-bg-soft);
   color: var(--pmd-c-text-muted);
   font-size: 0.75rem;
@@ -8529,7 +8653,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
 .pmd-find-action {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.2rem 0.5rem;
   cursor: pointer;
   font-family: inherit;
@@ -8560,7 +8684,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   z-index: 200;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 4px 12px var(--pmd-c-shadow-soft);
   max-height: 280px;
   overflow-y: auto;
@@ -8605,7 +8729,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   flex: 0 0 auto;
   min-width: 3.5em;
   padding: 0 0.4rem;
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -8640,7 +8764,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
 }
 .pmd-find-result-snippet-match {
   background-color: var(--pmd-c-find-match-strong);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   padding: 0 1px;
 }
 .pmd-find-result-row[data-active="true"] .pmd-find-result-snippet-match {
@@ -8653,7 +8777,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
    touch. */
 .pmd-find-match {
   background-color: var(--pmd-c-find-match);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
 }
 .pmd-find-match-current {
   background-color: var(--pmd-c-find-match-current);
@@ -8679,7 +8803,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   outline: 2px solid var(--pmd-c-repair-accent);
   outline-offset: -2px;
   background: color-mix(in srgb, var(--pmd-c-repair-accent) 8%, transparent);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 
 /* A paragraph designated (Ctrl-Enter) to be indented when the workflow exits.
@@ -8696,7 +8820,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   bottom: 0;
   left: -8px;
   width: 3px;
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   background: var(--pmd-c-repair-accent);
   pointer-events: none;
 }
@@ -8706,7 +8830,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
    an outline, the "green selection" the workflow targets. */
 .pmd-repair-match {
   background-color: var(--pmd-c-repair-match);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
 }
 .pmd-repair-match-single {
   background-color: var(--pmd-c-repair-match-strong);
@@ -8724,7 +8848,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   z-index: 200;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   padding: 0.6rem 0.7rem;
   display: flex;
@@ -8748,7 +8872,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   flex: 1;
   padding: 0.4rem 1.9rem 0.4rem 0.55rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font-size: 0.95rem;
@@ -8963,7 +9087,7 @@ body.pmd-comments-resize-active {
 .pmd-comment-thread {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.4rem 0.6rem;
   cursor: pointer;
   box-sizing: border-box;
@@ -9005,7 +9129,7 @@ body.pmd-comments-resize-active {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 0.05rem 0.35rem;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-card-type-chip.is-comment {
   background: color-mix(in srgb, var(--pmd-c-comment-cite-border) 18%, transparent);
@@ -9032,7 +9156,7 @@ body.pmd-comments-resize-active {
   padding: 0.3rem 0.7rem;
   font-family: inherit;
   font-size: 0.8rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   border: 1px solid var(--pmd-c-accent);
   background: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
@@ -9078,7 +9202,7 @@ body.pmd-comments-resize-active {
 .pmd-comments-unanchored {
   background: var(--pmd-c-surface);
   border: 1px dashed var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.35rem 0.5rem;
   box-sizing: border-box;
   margin-top: 0.5rem;
@@ -9131,7 +9255,7 @@ body.pmd-comments-resize-active {
   font-size: 0.72rem;
   background: transparent;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.15rem 0.45rem;
   cursor: pointer;
   color: var(--pmd-c-text-muted);
@@ -9180,7 +9304,7 @@ body.pmd-comments-resize-active {
   background: var(--pmd-c-border-soft);
   color: var(--pmd-c-text-muted);
   padding: 0.05rem 0.4rem;
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
 }
 
 .pmd-comment-thread:hover {
@@ -9200,7 +9324,7 @@ body.pmd-comments-resize-active {
 .pmd-clod-name-input {
   padding: 0.3rem 0.45rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font-family: inherit;
@@ -9238,7 +9362,7 @@ body.pmd-comments-resize-active {
 .pmd-clod-pronoun-custom-field input {
   padding: 0.25rem 0.4rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font-family: inherit;
@@ -9249,9 +9373,6 @@ body.pmd-comments-resize-active {
 .pmd-comment-reply {
   padding-left: 0.65rem;
   border-left: 2px solid var(--pmd-c-border-soft);
-}
-.pmd-comment-pending {
-  color: var(--pmd-c-text-muted);
 }
 
 .pmd-comment-header {
@@ -9345,7 +9466,7 @@ body.pmd-comments-resize-active {
   font-size: 0.72rem;
   background: transparent;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.15rem 0.55rem;
   cursor: pointer;
   color: var(--pmd-c-text-muted);
@@ -9406,7 +9527,7 @@ body.pmd-comments-resize-active {
   font-size: 0.85rem;
   line-height: 1.35;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   min-height: 1.9rem;
@@ -9421,7 +9542,7 @@ body.pmd-comments-resize-active {
   align-items: center;
   justify-content: center;
   padding: 0;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   border: 1px solid var(--pmd-c-accent);
   background: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
@@ -9452,7 +9573,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 }
 :is(#editor, .pmd-pane-editor) .pmd-flashcard-range {
   background-color: color-mix(in srgb, var(--pmd-c-accent) 18%, transparent);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   cursor: pointer;
 }
 /* AI thread highlight — purple tint (matches the AI comment accent),
@@ -9460,7 +9581,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
    mechanism; never serialized. */
 :is(#editor, .pmd-pane-editor) .pmd-ai-range {
   background-color: color-mix(in srgb, var(--pmd-c-comment-thread) 19%, transparent);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   cursor: pointer;
 }
 /* Private-note highlight — green tint (matches the note accent), distinct
@@ -9468,7 +9589,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
    serialized unless the user opts into export. */
 :is(#editor, .pmd-pane-editor) .pmd-note-range {
   background-color: color-mix(in srgb, var(--pmd-c-note) 19%, transparent);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   cursor: pointer;
 }
 /* Accessibility: "Distinguish annotations by underline shape"
@@ -9501,7 +9622,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   cursor: pointer;
   color: var(--pmd-c-link);
   padding: 0 1px;
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
 }
 .pmd-footnote-ref:hover {
   background: var(--pmd-c-hover);
@@ -9528,7 +9649,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   padding: 0.5rem 0.65rem;
   background: var(--pmd-c-surface);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 4px 14px var(--pmd-c-shadow-fade);
   font-size: 0.85rem;
   color: var(--pmd-c-text);
@@ -9564,7 +9685,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   color: var(--pmd-c-text);
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.3rem;
   box-sizing: border-box;
 }
@@ -9583,7 +9704,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   padding: 0.15rem 0.6rem;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   color: var(--pmd-c-text);
   cursor: pointer;
 }
@@ -9605,7 +9726,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   color: color-mix(in srgb, currentColor 50%, transparent);
   outline: 2px dashed var(--pmd-c-comment-thread);
   outline-offset: -2px;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: color-mix(in srgb, var(--pmd-c-comment-thread) 6%, transparent);
 }
 :is(#editor, .pmd-pane-editor) .pmd-cut-pending::after {
@@ -9621,7 +9742,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   outline: 2px solid var(--pmd-c-comment-thread);
   outline-offset: -2px;
   background: color-mix(in srgb, var(--pmd-c-comment-thread) 10%, transparent);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 /* Fallback when the range has no enclosing card container. */
 /* Selection-scope box — ONE outline box around the bounding rectangle of
@@ -9635,7 +9756,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   z-index: 40;
   outline: 2px solid var(--pmd-c-comment-thread);
   background: color-mix(in srgb, var(--pmd-c-comment-thread) 7%, transparent);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 /* Target variant: what an OPEN panel will act on, as opposed to what the
    AI is working on right now. Same purple so they read as one idea;
@@ -9648,7 +9769,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 /* Rare fallback (container scope with no enclosing card): a subtle tint. */
 :is(#editor, .pmd-pane-editor) .pmd-ai-working-inline {
   background: color-mix(in srgb, var(--pmd-c-comment-thread) 12%, transparent);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 /* Locked-region flash: pulses the AI-leased region when the user tries to
    edit inside it (the edit is rejected). Same purple accent as the working
@@ -9658,7 +9779,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   100% { background: color-mix(in srgb, var(--pmd-c-comment-thread) 0%, transparent); }
 }
 :is(#editor, .pmd-pane-editor) .pmd-ai-locked-flash {
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   animation: pmd-ai-locked-flash 450ms ease-out both;
 }
 :root[data-motion="reduce"] :is(#editor, .pmd-pane-editor) .pmd-ai-locked-flash {
@@ -9671,7 +9792,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 :is(#editor, .pmd-pane-editor) .pmd-cc-preview {
   box-shadow: inset 0 0 0 1.5px var(--pmd-c-comment-thread);
   background: color-mix(in srgb, var(--pmd-c-comment-thread) 12%, transparent);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 
 /* Active annotation — the comment/flashcard whose card is selected in
@@ -9680,7 +9801,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 :is(#editor, .pmd-pane-editor) .pmd-annotation-active {
   background-color: color-mix(in srgb, var(--pmd-c-accent) 22%, transparent);
   box-shadow: inset 0 0 0 1px var(--pmd-c-accent);
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
 }
 
 /* The comments panel uses the standard 2-row ops-panel rhythm
@@ -9783,7 +9904,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   padding: 0.35rem 0.7rem;
   background: var(--pmd-c-comment-thread-toast);
   color: var(--pmd-c-text-on-accent);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   font-family: var(--pmd-ui-font);
   font-size: 0.85rem;
   font-style: italic;
@@ -9795,17 +9916,11 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 
 
 .pmd-prompt-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 92%;
-  max-width: 720px;
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
   padding: 1rem 1.25rem;
   gap: 0.6rem;
+  --pmd-dialog-max-w: 720px;
+  --pmd-dialog-max-h: 85vh;
 }
 .pmd-prompt-header {
   display: flex;
@@ -9842,14 +9957,9 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 .pmd-prompt-textarea {
   flex: 1 1 auto;
   min-height: 14rem;
-  padding: 0.5rem 0.6rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
   font-size: 0.85rem;
   line-height: 1.4;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
   resize: vertical;
 }
 
@@ -9863,13 +9973,6 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 }
 .pmd-prompt-name {
   flex: 1 1 auto;
-  padding: 0.35rem 0.5rem;
-  font: inherit;
-  font-size: 0.9rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
 }
 /* Settings row: the prompt-preset picker and its buttons. */
 .pmd-cite-preset-editor {
@@ -9885,39 +9988,20 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   font: inherit;
   font-size: 0.9rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
 .pmd-settings-btn-danger {
-  border-color: var(--pmd-c-danger, #c0392b);
-  color: var(--pmd-c-danger, #c0392b);
+  border-color: var(--pmd-c-danger);
+  color: var(--pmd-c-danger);
 }
-
-/* Shared scaffolding (modal button).
-   Diverge by pulling a selector out, not by re-copying. */
-.pmd-prompt-btn,
-.pmd-clod-btn,
-.pmd-save-as-btn,
-.pmd-qc-add-btn {
-  padding: 0.4rem 0.9rem;
-  font-size: 0.9rem;
-  border-radius: 4px;
-  border: 1px solid var(--pmd-c-border);
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  cursor: pointer;
-  font-family: inherit;
-}
-.pmd-prompt-btn:hover { background: var(--pmd-c-button-hover); }
-
-.pmd-prompt-btn-primary:hover { background: var(--pmd-c-accent-hover); }
 
 .pmd-settings-btn {
   flex: 0 0 auto;
   padding: 0.35rem 0.8rem;
   font-size: 0.85rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   border: 1px solid var(--pmd-c-border);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
@@ -9988,7 +10072,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   min-width: 0;
   padding: 0.25rem 0.5rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font-size: 0.85rem;
@@ -10013,15 +10097,9 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 
 
 .pmd-clod-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 640px;
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 640px;
+  --pmd-dialog-max-h: 85vh;
 }
 /* Shared scaffolding (modal header).
    Diverge by pulling a selector out, not by re-copying. */
@@ -10031,8 +10109,8 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1.25rem;
-  border-bottom: 1px solid var(--pmd-c-divider);
+  padding: 0.75rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 
 
@@ -10059,7 +10137,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   color: var(--pmd-c-text);
   border-bottom-color: var(--pmd-c-accent);
 }
-.pmd-clod-body { padding: 1rem 1.25rem; overflow-y: auto; }
+.pmd-clod-body { padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x); }
 .pmd-clod-panel { display: flex; flex-direction: column; gap: 0.6rem; }
 .pmd-clod-panel[hidden] { display: none; }
 .pmd-clod-note {
@@ -10073,7 +10151,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   font-size: 0.85rem;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   box-sizing: border-box;
@@ -10087,7 +10165,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   font-family: inherit;
 }
 .pmd-clod-reset:hover { background: var(--pmd-c-button-hover); }
@@ -10102,22 +10180,15 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   width: 4rem;
   padding: 0.3rem 0.4rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font-family: inherit;
 }
 .pmd-clod-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  border-top: 1px solid var(--pmd-c-divider);
+  padding: 0.7rem var(--pmd-dialog-pad-x);
+  border-top: 1px solid var(--pmd-c-dialog-border);
 }
-
-.pmd-clod-btn:hover { background: var(--pmd-c-button-hover); }
-
-.pmd-clod-btn-primary:hover { background: var(--pmd-c-accent-hover); }
 
 /* AI thinking placeholder — faded purple background to match the
    AI badge color, italic text. */
@@ -10210,7 +10281,7 @@ body.pmd-recovery-active:not(.pmd-multi-doc) #app {
 .pmd-recovery-sidebar-row {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-divider-faint);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.55rem 0.7rem;
   display: flex;
   flex-direction: column;
@@ -10255,7 +10326,7 @@ body.pmd-recovery-active:not(.pmd-multi-doc) #app {
   flex: 1 1 0;
   background: transparent;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.3rem 0.5rem;
   font-size: 0.78rem;
   cursor: pointer;
@@ -10287,16 +10358,11 @@ body.pmd-recovery-active:not(.pmd-multi-doc) #app {
 .pmd-recovery-sidebar-done {
   background: transparent;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.35rem 0.85rem;
   font-size: 0.82rem;
   cursor: pointer;
   color: var(--pmd-c-text);
-}
-.pmd-route-btn:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  color: var(--pmd-c-dialog-button-text);
-  border-color: var(--pmd-c-accent);
 }
 
 /* Multi-doc layout has its own `body.pmd-multi-doc #app` rule
@@ -10308,19 +10374,12 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 
 .pmd-save-as-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 420px;
   /* Cap to the overlay (= the visible viewport), less a 0.5rem margin
      top and bottom: on a short window the header stays put and the
      body scrolls, so every option stays reachable. A percentage, not
      vh, so a mobile browser's collapsing toolbar is accounted for. */
-  max-height: calc(100% - 1rem);
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 400px;
 }
 
 
@@ -10334,12 +10393,11 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 
 .pmd-save-as-body {
-  padding: 1rem 1.25rem;
+  padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.6rem;
   /* Scroll region for the capped dialog. */
-  overflow-y: auto;
   overscroll-behavior: contain;
 }
 
@@ -10354,16 +10412,11 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   border-bottom: 1px solid var(--pmd-c-divider-faint);
 }
 
-.pmd-save-as-field-label {
-  font-size: 0.85rem;
-  color: var(--pmd-c-text-secondary);
-}
-
 .pmd-save-as-input {
   padding: 0.4rem 0.55rem;
   font-size: 0.95rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   font-family: inherit;
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
@@ -10474,43 +10527,22 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 
 .pmd-save-as-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--pmd-c-divider-faint);
-}
-
-
-
-.pmd-save-as-btn:hover {
-  background: var(--pmd-c-button-hover);
-}
-
-
-
-.pmd-save-as-btn-primary:hover {
-  background: var(--pmd-c-accent-hover);
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--pmd-c-dialog-border);
 }
 
 
 .pmd-qc-add-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 440px;
 }
 .pmd-qc-add-header {
-  padding: 0.85rem 1.25rem;
-  border-bottom: 1px solid var(--pmd-c-divider);
+  padding: 0.75rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 
 .pmd-qc-add-body {
-  padding: 1rem 1.25rem;
+  padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -10524,7 +10556,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   padding: 0.4rem 0.55rem;
   font-size: 0.95rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   font-family: inherit;
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
@@ -10541,7 +10573,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   gap: 0.25rem;
   padding: 0.1rem 0.2rem 0.1rem 0.5rem;
   font-size: 0.8rem;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: var(--pmd-c-surface-soft);
   border: 1px solid var(--pmd-c-border-soft);
   color: var(--pmd-c-text);
@@ -10574,7 +10606,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font: inherit;
   font-size: 0.78rem;
   padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   border: 1px dashed var(--pmd-c-border);
   background: transparent;
   color: var(--pmd-c-text-muted);
@@ -10597,18 +10629,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   cursor: pointer;
 }
 .pmd-qc-add-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
   padding-top: 0.25rem;
-}
-
-.pmd-qc-add-btn:hover {
-  background: var(--pmd-c-button-hover);
-}
-
-.pmd-qc-add-btn-primary:hover {
-  background: var(--pmd-c-accent-hover);
 }
 
 /* ─── Quick Cards — Manage overlay ────────────────────────────────── */
@@ -10636,7 +10657,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   padding: 1rem 1.25rem 1.25rem;
   min-height: 0;
   background: var(--pmd-c-bg);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
 }
 .pmd-qc-manage-header {
@@ -10694,7 +10715,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font: inherit;
   font-size: 0.85rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
@@ -10703,7 +10724,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font-size: 0.82rem;
   padding: 0.3rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
@@ -10731,7 +10752,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   align-items: flex-start;
   gap: 0.5rem;
   padding: 0.4rem 0.5rem;
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   cursor: pointer;
 }
 .pmd-qc-manage-row:hover { background: var(--pmd-c-hover); }
@@ -10752,8 +10773,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font-size: 0.75rem;
   color: var(--pmd-c-text-muted);
 }
-
-.pmd-qc-manage-row-src { flex: 0 0 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pmd-qc-manage-detail {
   flex: 1 1 auto;
   min-width: 0;
@@ -10766,13 +10785,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
      window is short. */
   overflow: hidden;
 }
-/* Content field absorbs the leftover vertical space and lets its
-   editor shrink (down to the editor's min-height) before the footer is
-   ever pushed off-screen. */
-.pmd-qc-manage-field-content {
-  flex: 1 1 0;
-  min-height: 0;
-}
 
 .pmd-qc-manage-field-label {
   font-size: 0.78rem;
@@ -10780,15 +10792,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--pmd-c-text-muted);
-}
-.pmd-qc-manage-input {
-  padding: 0.4rem 0.55rem;
-  font: inherit;
-  font-size: 0.95rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
 }
 /* The card's content: the Inbox's document pane (`.pmd-recover-preview-*`
    supplies the frame, the scrolling and the page padding), editable,
@@ -10803,34 +10806,17 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 .pmd-qc-manage-editor .ProseMirror {
   outline: none;
 }
-.pmd-qc-manage-detail-footer {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding-top: 0.5rem;
-}
 .pmd-qc-manage-btn {
   padding: 0.35rem 0.8rem;
   font: inherit;
   font-size: 0.85rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   border: 1px solid var(--pmd-c-border);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   cursor: pointer;
 }
 .pmd-qc-manage-btn:hover { background: var(--pmd-c-button-hover); }
-
-.pmd-qc-manage-primary:hover { background: var(--pmd-c-accent-hover); }
-.pmd-qc-manage-danger { color: var(--pmd-c-danger); }
-/* Armed state of the two-click delete (confirmButton): solid danger fill,
-   mirroring the learn manager's armed Delete. */
-.pmd-qc-manage-danger.is-armed {
-  color: var(--pmd-c-text-on-accent);
-  background: var(--pmd-c-danger);
-  border-color: var(--pmd-c-danger);
-}
 .pmd-qc-manage-empty {
   color: var(--pmd-c-text-muted);
   font-size: 0.85rem;
@@ -10847,7 +10833,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   z-index: 1300;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 10px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   display: flex;
   flex-direction: column;
@@ -10905,7 +10891,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   margin: 0.45rem 0.6rem 0;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   color: var(--pmd-c-text-muted);
   background: var(--pmd-c-surface-soft);
   font-size: 0.78rem;
@@ -10913,7 +10899,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 .pmd-qcs-row {
   padding: 0.4rem 0.5rem;
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   cursor: pointer;
 }
 .pmd-qcs-row-active {
@@ -10930,7 +10916,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 0.05rem 0.3rem;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   color: var(--pmd-c-text-muted);
   background: var(--pmd-c-surface-soft);
   border: 1px solid var(--pmd-c-border-soft);
@@ -11080,7 +11066,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   width: 240px;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 8px 24px var(--pmd-c-shadow-deep);
   padding: 0.5rem;
   font-family: var(--pmd-ui-font);
@@ -11092,7 +11078,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font: inherit;
   font-size: 0.85rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   margin-bottom: 0.4rem;
@@ -11110,7 +11096,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   padding: 0.2rem 0.3rem;
   font-size: 0.85rem;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-qctags-row:hover {
   background: var(--pmd-c-hover);
@@ -11140,23 +11126,11 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 
 /* ─── Bulk convert modal ──────────────────────────────────────────── */
 .pmd-bulk-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--pmd-c-overlay);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 1300;
 }
 .pmd-bulk-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 440px;
 }
 /* While converting, block stray interaction without dimming the
    dialog (the opacity read like the window losing focus). */
@@ -11177,7 +11151,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 .pmd-bulk-close:hover { color: var(--pmd-c-text); }
 .pmd-bulk-body {
-  padding: 1rem 1.25rem;
+  padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x);
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -11213,28 +11187,9 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 .pmd-bulk-actions {
   padding-top: 0.25rem;
 }
-.pmd-bulk-btn {
-  padding: 0.4rem 0.85rem;
-  font: inherit;
-  font-size: 0.9rem;
-  border-radius: 4px;
-  border: 1px solid var(--pmd-c-border);
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  cursor: pointer;
-}
-.pmd-bulk-btn:hover { background: var(--pmd-c-button-hover); }
-.pmd-bulk-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 .pmd-bulk-btn-primary {
   width: 100%;
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
 }
-.pmd-bulk-btn-primary:hover { background: var(--pmd-c-accent-hover); }
 .pmd-bulk-btn-primary:disabled { background: var(--pmd-c-accent); }
 .pmd-bulk-status {
   font-size: 0.82rem;
@@ -11251,7 +11206,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 .pmd-bulk-progress {
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: color-mix(in srgb, currentColor 12%, transparent);
   overflow: hidden;
 }
@@ -11288,7 +11243,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font-size: 0.85rem;
   padding: 0.2rem 0.4rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-surface);
   color: var(--pmd-c-text);
 }
@@ -11362,31 +11317,24 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   max-height: 320px;
   overflow-y: auto;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.4rem;
 }
 
 
 
 .pmd-reference-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 520px;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 520px;
+  --pmd-dialog-max-h: 80vh;
 }
 
 .pmd-reference-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--pmd-c-divider);
-  flex: 0 0 auto;
+  padding: 0.75rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 
 .pmd-reference-header h2 {
@@ -11412,14 +11360,13 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font-size: 0.85rem;
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
 
 
 .pmd-reference-body {
-  overflow-y: auto;
   padding: 0.5rem 1.25rem 1.25rem;
 }
 
@@ -11458,7 +11405,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   font-size: 0.78rem;
   background: var(--pmd-c-surface);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.1rem 0.4rem;
   color: var(--pmd-c-text);
   justify-self: start;
@@ -11767,7 +11714,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   max-height: 70vh;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 10px 30px var(--pmd-c-shadow-deep);
   padding: 0.5rem 0;
   overflow-y: auto;
@@ -11809,38 +11756,19 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
    Cross-window doc picker for the speech-doc designation. Gold
    accents on the header + current-speech-doc row stay consistent
    with the `--pmd-c-speech-*` tokens used by the speech banner. */
-.pmd-select-speech-overlay,
-.pmd-list-pick-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--pmd-c-shadow-fade);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
 .pmd-select-speech-dialog,
 .pmd-list-pick-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 560px;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 560px;
+  --pmd-dialog-max-h: 80vh;
 }
 .pmd-select-speech-header,
 .pmd-list-pick-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--pmd-c-speech-border);
-  background: var(--pmd-c-speech-bg);
-  color: var(--pmd-c-speech-text);
-  flex: 0 0 auto;
+  padding: 0.75rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 .pmd-select-speech-header h2,
 .pmd-list-pick-header h2 {
@@ -11870,8 +11798,6 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 }
 .pmd-select-speech-list,
 .pmd-list-pick-list {
-  flex: 1 1 auto;
-  overflow-y: auto;
   padding: 0.25rem 0.5rem 0.75rem;
   display: flex;
   flex-direction: column;
@@ -11888,7 +11814,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   appearance: none;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.5rem 0.65rem;
   display: flex;
   align-items: center;
@@ -11911,7 +11837,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   color: var(--pmd-c-text);
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
 }
 .pmd-list-pick-row:focus-visible {
   outline: 2px solid var(--pmd-c-accent);
@@ -11925,11 +11851,6 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 .pmd-goto-card-overlay {
   align-items: flex-start;
   padding-top: 12vh;
-}
-.pmd-goto-card-dialog .pmd-list-pick-header {
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  border-bottom-color: var(--pmd-c-border);
 }
 .pmd-goto-card-dialog .pmd-list-pick-filter {
   margin-top: 0.75rem;
@@ -11998,17 +11919,14 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   opacity: 0.8;
 }
 .pmd-select-speech-footer {
-  padding: 0.5rem 1rem 0.85rem;
-  display: flex;
-  justify-content: flex-end;
-  flex: 0 0 auto;
-  border-top: 1px solid var(--pmd-c-divider);
+  padding: 0.7rem var(--pmd-dialog-pad-x);
+  border-top: 1px solid var(--pmd-c-dialog-border);
 }
 .pmd-select-speech-clear {
   appearance: none;
   background: transparent;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.4rem 0.8rem;
   cursor: pointer;
   font: inherit;
@@ -12137,7 +12055,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
    * pressed state instead. */
   color: var(--pmd-c-text-on-accent);
   background: var(--pmd-c-on-accent-overlay);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 /* Hover on the FOCUSED chip's stack button: the shared light-gray
  * hover would swallow the white count/chevron on the accent-filled
@@ -12244,7 +12162,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   height: 18px;
   background: transparent;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0 0.3rem;
   font-size: 0.7rem;
   line-height: 1;
@@ -12315,7 +12233,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 .pmd-pane-chip-expand[aria-pressed="true"],
 .pmd-pane-chip-nav[aria-pressed="true"] {
   background: var(--pmd-c-hover-strong);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 /* On an unfocused speech-doc pane the chip is beige (--pmd-c-speech-bg), so the
    generic grey pressed-box above clashes with the banner tint. Use the beige
@@ -12358,7 +12276,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 .pmd-pane-chip-dropdown {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   box-shadow: 0 4px 12px var(--pmd-c-shadow);
   min-width: 180px;
   z-index: 600;
@@ -12447,7 +12365,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   font-family: inherit;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   width: 1.05rem;
   height: 1.05rem;
@@ -12471,7 +12389,7 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   flex: 0 0 auto;
   background: transparent;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.05rem 0.4rem;
   font-size: 0.72rem;
   color: var(--pmd-c-text);
@@ -12537,53 +12455,11 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   overflow-wrap: anywhere;
 }
 .pmd-file-tool-buttons {
-  display: flex;
-  gap: 0.5rem;
   justify-content: center;
   margin-top: 0.25rem;
 }
-.pmd-file-tool-btn {
-  padding: 0.4rem 0.9rem;
-  border-radius: 6px;
-  border: 1px solid var(--pmd-c-border);
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-.pmd-file-tool-btn:hover {
-  background: var(--pmd-c-hover);
-  color: var(--pmd-c-text);
-}
-.pmd-file-tool-btn-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-.pmd-file-tool-btn-primary:hover {
-  filter: brightness(1.05);
-  background: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-.pmd-route-buttons {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
 .pmd-route-btn {
   flex: 0 0 auto;
-  min-width: 5.8rem;
-  background: var(--pmd-c-dialog-button);
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  border-radius: 4px;
-  padding: 0.34rem 0.78rem;
-  cursor: pointer;
-  text-align: center;
-  font-size: 0.84rem;
-  line-height: 1.2;
-  color: var(--pmd-c-dialog-button-text);
 }
 .pmd-route-btn strong {
   font-size: inherit;
@@ -12592,21 +12468,8 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 .pmd-route-btn span {
   display: none;
 }
-
 .pmd-route-cancel {
   align-self: flex-end;
-  background: var(--pmd-c-dialog-button);
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  border-radius: 4px;
-  padding: 0.25rem 0.6rem;
-  font-size: 0.8rem;
-  cursor: pointer;
-  color: var(--pmd-c-dialog-button-text);
-}
-.pmd-route-cancel:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  color: var(--pmd-c-dialog-button-text);
-  border-color: var(--pmd-c-accent);
 }
 
 /* Join session's picker (collab/rejoin-picker.ts): the route dialog with a
@@ -12681,45 +12544,18 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   color: var(--pmd-c-dialog-text);
 }
 
-/* In the create-flashcard dialog, size the Cancel button to match the manage
-   screen's New card / Import / Export buttons (.pmd-learn-manage-new), so it
-   reads the same size as the accent Create button it sits beside. */
-.pmd-learn-create-dialog .pmd-route-cancel {
-  padding: 0.35rem 0.9rem;
-  font-size: 0.82rem;
-  font-weight: 500;
-  font-family: inherit;
-  border-radius: 6px;
-  border-color: var(--pmd-c-border);
-  color: var(--pmd-c-text);
-}
-
 /* Text-prompt dialog — wider than the route dialog (needs room for
    a single-line input), with the input flush above an OK / Cancel
    row. Re-uses `pmd-route-overlay` + `pmd-route-dialog` for the
    chrome so it sits in the same modal vocabulary as the New-doc
    overwrite dialog. */
 .pmd-text-prompt-dialog {
-  min-width: 420px;
+  min-width: min(420px, 100%);
 }
 /* Optional second line under the prompt message — context or an error
    (e.g. the password-prompt's "Incorrect password — try again"). */
 .pmd-text-prompt-detail {
   margin: 0.15rem 0 0.5rem;
-  font-size: 0.85rem;
-  color: var(--pmd-c-dialog-muted);
-  line-height: 1.4;
-}
-.pmd-text-prompt-input {
-  width: 100%;
-  padding: 0.45rem 0.6rem;
-  font-size: 0.95rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  font-family: inherit;
-  box-sizing: border-box;
 }
 
 /* Multiline (`<textarea>`) variant — fixed minimum height so the user
@@ -12734,7 +12570,7 @@ textarea.pmd-text-prompt-input {
 .pmd-choice-prompt-detail {
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-surface);
   color: var(--pmd-c-text);
   font-size: 0.9rem;
@@ -12755,39 +12591,6 @@ textarea.pmd-text-prompt-input {
 .pmd-choice-prompt-prose {
   max-width: 30rem;
 }
-.pmd-text-prompt-buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-.pmd-text-prompt-ok {
-  background: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-  border: 1px solid var(--pmd-c-accent);
-  border-radius: 4px;
-  padding: 0.3rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  font-family: inherit;
-}
-.pmd-text-prompt-ok:hover { background: var(--pmd-c-accent-hover); }
-/* In a button row, Cancel matches the accent button's size exactly — the
-   default .pmd-route-cancel is the compact trailing link-style used under
-   the big route-choice cards, which looked mismatched beside an OK button
-   (field feedback, 2026-07-11). Same padding/size/radius; quiet coloring
-   stays. */
-.pmd-text-prompt-buttons .pmd-route-cancel {
-  align-self: auto;
-  background: var(--pmd-c-dialog-button);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-  padding: 0.3rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  border-radius: 4px;
-  font-family: inherit;
-}
 
 /* ---- Create-flashcard dialog (learn-create-ui) ----
  * Re-uses the route-dialog chrome; adds the anchored-quote note, a
@@ -12796,8 +12599,8 @@ textarea.pmd-text-prompt-input {
    from the manage list stacks on top of it. */
 .pmd-learn-create-overlay { z-index: 1200; }
 .pmd-learn-create-dialog {
-  min-width: 440px;
-  max-width: 520px;
+  min-width: min(440px, 100%);
+  --pmd-dialog-max-w: 520px;
 }
 .pmd-learn-create-anchor {
   font-size: 0.8rem;
@@ -12833,7 +12636,7 @@ textarea.pmd-text-prompt-input {
   font-size: 0.9rem;
   line-height: 1.4;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font-family: inherit;
@@ -12860,7 +12663,7 @@ textarea.pmd-text-prompt-input {
 }
 .pmd-learn-session {
   background: var(--pmd-c-bg);
-  border-radius: 10px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 12px 40px var(--pmd-c-shadow-deep);
   width: min(640px, 92vw);
   max-height: 86vh;
@@ -12930,7 +12733,7 @@ textarea.pmd-text-prompt-input {
 }
 .pmd-learn-cloze-reveal {
   background: var(--pmd-c-warning-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0 0.15em;
   font-weight: 600;
 }
@@ -12946,7 +12749,7 @@ textarea.pmd-text-prompt-input {
   background: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
   border: 1px solid var(--pmd-c-accent);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.5rem 1.4rem;
   font-size: 0.9rem;
   font-weight: 500;
@@ -12957,7 +12760,7 @@ textarea.pmd-text-prompt-input {
 
 .pmd-learn-session-grade {
   flex: 0 1 11rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.55rem 1rem;
   font-size: 0.9rem;
   font-weight: 500;
@@ -12972,7 +12775,7 @@ textarea.pmd-text-prompt-input {
   opacity: 0.7;
   margin-left: 0.4em;
   border: 1px solid currentColor;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0 0.3em;
 }
 
@@ -13013,7 +12816,7 @@ textarea.pmd-text-prompt-input {
 }
 .pmd-learn-manage {
   background: var(--pmd-c-bg);
-  border-radius: 10px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 12px 40px var(--pmd-c-shadow-deep);
   width: min(760px, 94vw);
   max-height: 88vh;
@@ -13040,7 +12843,7 @@ textarea.pmd-text-prompt-input {
   background: transparent;
   color: var(--pmd-c-text);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.35rem 0.9rem;
   font-size: 0.82rem;
   font-weight: 500;
@@ -13052,7 +12855,7 @@ textarea.pmd-text-prompt-input {
   background: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
   border: 1px solid var(--pmd-c-accent);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.35rem 0.9rem;
   font-size: 0.82rem;
   font-weight: 500;
@@ -13083,7 +12886,7 @@ textarea.pmd-text-prompt-input {
   font: inherit;
   font-size: 0.88rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
@@ -13132,7 +12935,7 @@ textarea.pmd-text-prompt-input {
 .pmd-learn-manage-group-review {
   background: transparent;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.15rem 0.5rem;
   font-size: 0.75rem;
   cursor: pointer;
@@ -13144,7 +12947,7 @@ textarea.pmd-text-prompt-input {
   align-items: center;
   gap: 0.6rem;
   padding: 0.5rem 0.55rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
 }
 .pmd-learn-manage-card:hover { background: var(--pmd-c-hover); }
 .pmd-learn-manage-type {
@@ -13153,7 +12956,7 @@ textarea.pmd-text-prompt-input {
   font-weight: 700;
   letter-spacing: 0.03em;
   padding: 0.1rem 0.35rem;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-surface);
   border: 1px solid var(--pmd-c-border-soft);
   color: var(--pmd-c-text-muted);
@@ -13178,7 +12981,7 @@ textarea.pmd-text-prompt-input {
   font-size: 0.68rem;
   color: var(--pmd-c-text-muted);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   padding: 0 0.4rem;
 }
 .pmd-learn-manage-state {
@@ -13197,7 +13000,7 @@ textarea.pmd-text-prompt-input {
 .pmd-learn-manage-action {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.2rem 0.45rem;
   font-size: 0.75rem;
   cursor: pointer;
@@ -13352,7 +13155,7 @@ html.pmd-timer-right #timer-panel {
 :is(#ribbon, body.pmd-timer-popout-page) .pmd-timer-panel button {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   font-family: inherit;
   font-weight: 600;
@@ -13403,7 +13206,7 @@ html.pmd-timer-right #timer-panel {
   min-width: 3.2rem;
   padding: 0 0.35rem;
   border: 1px solid var(--pmd-c-ribbon-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   /* Themed, so the digits stay readable in dark theme (paper-white
      behind the light ribbon text was unreadable there). */
   background: var(--pmd-c-bg);
@@ -13559,7 +13362,7 @@ html.pmd-timer-right #timer-panel {
   width: 3rem;
   padding: 0.2rem 0.3rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font: inherit;
@@ -13643,7 +13446,7 @@ html.pmd-timer-right #timer-panel {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   background: var(--pmd-c-neg);
   animation: pmd-timer-flash-pulse 600ms ease-in-out infinite;
   will-change: opacity;
@@ -13921,7 +13724,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
   color: var(--pmd-c-text-muted);
   background: var(--pmd-c-surface-soft);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 2px 8px var(--pmd-c-shadow-fade);
   user-select: none;
   transition: none; /* instant state morphs, matching the dropzone bar */
@@ -13956,7 +13759,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
   font-size: 0.95rem;
   line-height: 1;
   padding: 0 0.3rem;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
 }
 .pmd-voice-card-menu-btn:hover {
@@ -13995,7 +13798,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
   font-weight: 600;
   color: var(--pmd-c-text-muted);
   background: var(--pmd-c-divider-faint);
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   padding: 0 0.4rem;
 }
 .pmd-voice-pill.pmd-voice-mode-command .pmd-voice-mode-badge {
@@ -14025,7 +13828,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
   display: block;
   margin: 0 0.55rem;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   flex: 0 0 auto;
   background: var(--pmd-c-divider);
   overflow: hidden;
@@ -14052,7 +13855,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
   font-weight: 600;
   background: var(--pmd-c-accent-soft);
   color: var(--pmd-c-accent);
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   padding: 0 0.4rem;
 }
 
@@ -14060,10 +13863,10 @@ body.pmd-timer-popout-page .pmd-timer-display {
 .pmd-voice-pill.pmd-voice-speech .pmd-voice-meter > div { background: var(--pmd-c-accent); }
 .pmd-voice-menu-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .pmd-voice-holdkey-editor { display: flex; align-items: center; gap: 0.5rem; }
-.pmd-voice-holdkey-current { padding: 0.15rem 0.45rem; border: 1px solid var(--pmd-c-border-soft); border-radius: 4px; background: var(--pmd-c-hover); }
+.pmd-voice-holdkey-current { padding: 0.15rem 0.45rem; border: 1px solid var(--pmd-c-border-soft); border-radius: var(--pmd-radius-sm); background: var(--pmd-c-hover); }
 .pmd-voice-calibrate-editor { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
 /* Calibration dialog (voice/calibrate.ts). */
-.pmd-voice-calibrate { min-width: 420px; max-width: min(560px, 92vw); }
+.pmd-voice-calibrate { min-width: min(420px, 100%); --pmd-dialog-max-w: 560px; }
 .pmd-voice-calibrate-intro { margin: 0; font-size: 0.85rem; color: var(--pmd-c-text-muted); line-height: 1.4; }
 .pmd-voice-calibrate-option { font-size: 0.85rem; display: flex; align-items: center; gap: 0.3rem; }
 .pmd-voice-calibrate-prompt { text-align: center; padding: 0.75rem 0; min-height: 7rem; display: flex; flex-direction: column; gap: 0.3rem; align-items: center; }
@@ -14083,7 +13886,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
   padding: 0.4rem;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 6px 18px var(--pmd-c-shadow-fade);
   font-size: 0.8rem;
   color: var(--pmd-c-text);
@@ -14101,7 +13904,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
   align-items: center;
   gap: 0.45rem;
   padding: 0.3rem 0.35rem;
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   cursor: pointer;
   overflow: hidden;
   white-space: nowrap;
@@ -14119,7 +13922,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
   color: var(--pmd-c-error);
   background: transparent;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   cursor: pointer;
 }
 .pmd-voice-menu-stop:hover {
@@ -14152,7 +13955,7 @@ body.pmd-voice-m-asleep #editor { box-shadow: none; }
   font-size: 0.8rem;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   cursor: pointer;
 }
 .pmd-voice-model-download:hover {
@@ -14166,7 +13969,7 @@ body.pmd-voice-m-asleep #editor { box-shadow: none; }
   font-size: 0.8rem;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   color: var(--pmd-c-danger);
   cursor: pointer;
 }
@@ -14233,7 +14036,7 @@ body.pmd-mobile:not(.pmd-multi-doc) #app {
   color: var(--pmd-c-text);
   font-size: 1.15rem;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
 }
 .pmd-mappbar-btn:active {
   background: var(--pmd-c-hover);
@@ -14269,7 +14072,7 @@ body.pmd-mobile:not(.pmd-multi-doc) #app {
   min-height: 2.1rem;
   padding: 0 1rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: none;
   color: var(--pmd-c-text);
   font-size: 0.9rem;
@@ -14393,7 +14196,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   left: auto;
   right: 0.5rem;
   width: 340px;
-  border-radius: 12px;
+  border-radius: var(--pmd-radius-lg);
 }
 .pmd-msheet-row {
   display: flex;
@@ -14413,7 +14216,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   flex: 1 1 0;
   min-height: 2.1rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: none;
   color: var(--pmd-c-text);
   cursor: pointer;
@@ -14429,7 +14232,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   color: var(--pmd-c-text);
   font-size: 0.95rem;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
 }
 .pmd-msheet-item:active {
   background: var(--pmd-c-hover);
@@ -14443,7 +14246,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   transform: translateX(-50%);
   background: var(--pmd-c-surface);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   padding: 0.2rem 0.8rem;
   z-index: 340;
   font-family: var(--pmd-ui-font);
@@ -14460,7 +14263,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   transform: translateX(-50%) translateY(-4px);
   z-index: 340;
   padding: 0.35rem 0.95rem;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: var(--pmd-c-surface);
   border: 1px solid var(--pmd-c-border-soft);
   color: var(--pmd-c-text);
@@ -14468,7 +14271,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   font-size: 1.15rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--pmd-shadow-pop);
   pointer-events: none;
   opacity: 0;
   transition: opacity 120ms ease, transform 120ms ease;
@@ -14579,14 +14382,14 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   width: 100%;
   min-height: 2.2rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   padding: 0 0.5rem;
 }
 .pmd-msettings-reveal {
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: none;
   cursor: pointer;
   min-width: 2.2rem;
@@ -14607,7 +14410,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   min-width: 2.2rem;
   min-height: 2.2rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: none;
   color: var(--pmd-c-text);
   cursor: pointer;
@@ -14623,7 +14426,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
 .pmd-msettings-reader-row input {
   min-height: 2.2rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   padding: 0 0.4rem;
@@ -14633,7 +14436,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   min-height: 2.2rem;
   padding: 0 0.75rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: none;
   color: var(--pmd-c-accent);
   cursor: pointer;
@@ -14676,17 +14479,9 @@ body.pmd-mobile .pmd-nav-list {
   overscroll-behavior: contain;
 }
 
-/* Home screen on mobile: documents only — no Quick Cards, no
-   flashcards (both are desktop workflows). */
-body.pmd-mobile .pmd-home-qc-section,
-body.pmd-mobile .pmd-home-learn-section {
-  display: none;
-}
-
 /* No dropzone pill on mobile (no editor-surface drags at all). The
    mount is skipped in code; this covers anything that re-shows it. */
-body.pmd-mobile .pmd-dropzone-root,
-body.pmd-mobile .pmd-dropzone-runway-spacer {
+body.pmd-mobile .pmd-dropzone-root {
   display: none;
 }
 
@@ -14700,7 +14495,7 @@ body.pmd-mobile .pmd-dropzone-runway-spacer {
   min-height: 1.9rem;
   padding: 0 0.7rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: none;
   color: var(--pmd-c-accent);
   cursor: pointer;
@@ -14714,7 +14509,7 @@ body.pmd-mobile .pmd-dropzone-runway-spacer {
 body.pmd-mobile .pmd-mobile-unit-selected {
   outline: 2px dashed var(--pmd-c-accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 
 /* Long-press armed row in the outline: lifted, ready to drag. */
@@ -14770,7 +14565,7 @@ body.pmd-mobile-tablet .pmd-mobile-movesheet {
   min-height: 2.4rem;
   padding: 0 0.7rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   background: none;
   color: var(--pmd-c-text);
   font-size: 0.9rem;
@@ -14811,7 +14606,7 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   padding: 0.5rem;
   background: var(--pmd-c-surface);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 10px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 4px 16px var(--pmd-c-shadow-strong);
   font-family: var(--pmd-ui-font);
   max-width: 70vw;
@@ -14829,7 +14624,7 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   min-height: 2.4rem;
   padding: 0 0.9rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   background: none;
   color: var(--pmd-c-text);
   font-size: 0.9rem;
@@ -14847,10 +14642,6 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
 }
 
 /* ── Card-cutter launch sheet (experimental, console-gated) ── */
-.pmd-cardcutter-dialog {
-  min-width: 22rem;
-  max-width: 30rem;
-}
 .pmd-cardcutter-section {
   margin: 0.75rem 0;
 }
@@ -14867,7 +14658,7 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
 .pmd-cardcutter-chip {
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: none;
   color: var(--pmd-c-text);
   cursor: pointer;
@@ -14877,19 +14668,6 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   background: var(--pmd-c-accent);
   color: var(--pmd-c-bg);
   border-color: var(--pmd-c-accent);
-}
-.pmd-cardcutter-radio,
-.pmd-cardcutter-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.3rem 0;
-  color: var(--pmd-c-text);
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-.pmd-cardcutter-check {
-  margin-top: 0.5rem;
 }
 /* Non-modal cut panel — the doc stays interactive underneath so the
    user can select chunks and annotate them (U/D) while it's open.
@@ -14906,8 +14684,8 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   padding: 0.9rem 1rem;
   background: var(--pmd-c-surface);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 10px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+  border-radius: var(--pmd-radius-lg);
+  box-shadow: var(--pmd-shadow-dialog);
 }
 /* Bulk-cut progress chip — a status strip, not a form panel: one row
    (title + counter left, Stop right), sized to its content instead of
@@ -14981,7 +14759,7 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   font-size: 0.75rem;
   padding: 0 0.3rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
 }
 /* In-doc annotation tints (decorations, never serialized).
@@ -15034,7 +14812,7 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   resize: vertical;
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font: inherit;
@@ -15076,13 +14854,6 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
 .pmd-cardcutter-flag-remove:hover {
   color: var(--pmd-c-text);
 }
-.pmd-cardcutter-proposal span {
-  display: block;
-}
-.pmd-cardcutter-proposal-detail {
-  font-size: 0.8rem;
-  color: var(--pmd-c-text-secondary);
-}
 
 /* Apply-then-refine trim checklist — a floating, non-blocking panel
    over the just-applied cut. Unchecking a row removes that section's
@@ -15102,7 +14873,7 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   flex-direction: column;
   background: var(--pmd-c-surface);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 10px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 8px 28px var(--pmd-c-shadow-strong);
   font-family: var(--pmd-ui-font);
 }
@@ -15125,7 +14896,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   color: var(--pmd-c-text);
   background: var(--pmd-c-surface-soft);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
 }
 .pmd-cardcutter-trim-head {
   display: flex;
@@ -15169,7 +14940,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   align-items: flex-start;
   gap: 0.55rem;
   padding: 0.4rem 0.35rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   cursor: pointer;
   font-size: 0.88rem;
   color: var(--pmd-c-text);
@@ -15231,7 +15002,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
      buttons. */
   background: var(--pmd-c-surface-soft);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 2px 6px var(--pmd-c-shadow-fade);
   color: var(--pmd-c-text-muted);
   font-size: 0.8rem;
@@ -15261,7 +15032,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-pill-badge {
   min-width: 1.1em;
   padding: 0 0.45em;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: var(--pmd-c-hover);
   color: var(--pmd-c-text-muted);
   font-size: 0.72rem;
@@ -15300,7 +15071,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   padding: 0.25rem;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 10px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 6px 18px var(--pmd-c-shadow-fade);
   z-index: 2;
 }
@@ -15397,7 +15168,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   gap: 6px;
   padding: 5px 6px;
   border: 1px dashed var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: transparent;
   color: var(--pmd-c-text-secondary);
   font-size: 0.78rem;
@@ -15520,7 +15291,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   padding: 0.25rem;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 10px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 6px 18px var(--pmd-c-shadow-fade);
   /* Above the Send popup (`.pmd-pill-popup`, z-index 2): in a narrow
      window the flyout has to overlap it, and it is the thing being
@@ -15536,7 +15307,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.45rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   font-size: 0.82rem;
   cursor: pointer;
 }
@@ -15545,7 +15316,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   flex: 0 0 auto;
   min-width: 1.1em;
   padding: 0 0.35em;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: var(--pmd-c-hover);
   color: var(--pmd-c-text-muted);
   font-size: 0.7rem;
@@ -15598,7 +15369,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   align-items: flex-start;
   gap: 0.4rem;
   padding: 0.4rem 0.45rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   cursor: grab;
 }
 .pmd-receive-row:hover {
@@ -15614,7 +15385,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   font-variant-numeric: tabular-nums;
   color: var(--pmd-c-text-muted);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   padding: 0 5px;
   margin-left: 4px;
   flex-shrink: 0;
@@ -15705,7 +15476,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   outline: 2px solid var(--pmd-c-accent);
   outline-offset: -2px;
   background: color-mix(in srgb, var(--pmd-c-accent) 10%, transparent);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-collab-lease-ad-tag {
   font-size: 0.6rem;
@@ -15770,7 +15541,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   height: 24px;
   padding: 0;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-accent);
   cursor: pointer;
@@ -15798,7 +15569,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-row-preview {
   flex: 0 0 auto;
   border: 1px solid var(--pmd-c-accent);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: transparent;
   color: var(--pmd-c-accent);
   font-size: 0.72rem;
@@ -15809,7 +15580,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-receive-row-join:hover,
 .pmd-row-preview:hover {
   background: var(--pmd-c-accent);
-  color: var(--pmd-c-bg, #fff);
+  color: var(--pmd-c-bg);
 }
 
 .pmd-card-preview-pane {
@@ -15820,7 +15591,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 
 .pmd-pairing-owncode-value {
   padding: 0.2rem 0.45rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-hover);
   font-family: var(--pmd-font-mono, monospace);
   font-size: 0.82rem;
@@ -15865,7 +15636,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   width: 22px;
   height: 22px;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text-muted);
   cursor: pointer;
@@ -15881,7 +15652,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   width: 22px;
   height: 22px;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text-muted);
   cursor: pointer;
@@ -15959,13 +15730,6 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-pairing-row-hidden .pmd-pairing-code {
   opacity: 0.55;
 }
-
-.pmd-pairing-recent-heading {
-  color: var(--pmd-c-text-muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
 .pmd-pairing-recent .pmd-pairing-blocked-name {
   flex: 1 1 auto;
 }
@@ -15975,7 +15739,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   gap: 0.35rem;
   padding: 0.5rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
 }
 
 .pmd-pairing-group-header .pmd-pairing-name {
@@ -16046,7 +15810,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   align-items: center;
   gap: 0.5rem;
   padding: 0.45rem 0.8rem;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: var(--pmd-c-bench-chip-bg);
   color: var(--pmd-c-bench-chip-text);
   font-size: 0.85rem;
@@ -16068,25 +15832,12 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 
 /* Results overlay. */
 .pmd-bench-overlay {
-  position: fixed;
-  inset: 0;
   z-index: 100000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--pmd-c-overlay);
 }
 .pmd-bench-dialog {
   width: min(640px, 92vw);
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--pmd-c-surface);
-  color: var(--pmd-c-text);
-  border: 1px solid var(--pmd-c-divider);
-  border-radius: 12px;
   padding: 1.25rem 1.5rem 1.5rem;
-  box-shadow: 0 12px 48px var(--pmd-c-shadow-deep);
+  --pmd-dialog-max-h: 85vh;
 }
 .pmd-bench-header h2 {
   margin: 0 0 0.5rem;
@@ -16188,7 +15939,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-bench-graph canvas {
   width: 100%;
   height: auto;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   display: block;
 }
 .pmd-bench-msg {
@@ -16196,30 +15947,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   margin: 0.5rem 0 1rem;
 }
 .pmd-bench-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
   margin-top: 1.1rem;
-}
-.pmd-bench-btn {
-  padding: 0.45rem 1rem;
-  border-radius: 7px;
-  border: 1px solid var(--pmd-c-divider);
-  background: var(--pmd-c-surface);
-  color: var(--pmd-c-text);
-  font: inherit;
-  cursor: pointer;
-}
-.pmd-bench-btn:hover {
-  background: var(--pmd-c-surface-soft);
-}
-.pmd-bench-btn-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-.pmd-bench-btn-primary:hover {
-  filter: brightness(1.05);
 }
 
 /* Sensel Morph mode (prototype). The armed chip speaks the voice pill's
@@ -16248,10 +15976,9 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-morph-chip-gear:hover { color: var(--pmd-c-text); }
 
 .pmd-morph-dialog {
-  max-width: 1150px;
   width: 94vw;
-  max-height: 90vh;
-  overflow: auto;
+  --pmd-dialog-max-w: 1150px;
+  --pmd-dialog-max-h: 90vh;
 }
 .pmd-morph-intro {
   font-size: 0.8rem;
@@ -16281,7 +16008,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-morph-pad {
   flex: 1;
   min-width: 0;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.3rem 0.4rem;
   font-size: 0.72rem;
 }
@@ -16312,7 +16039,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   margin: 0.2rem 0;
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0.15rem 0.9rem 0.15rem 0.3rem;
   font-size: 0.68rem;
   line-height: 1.3;
@@ -16350,7 +16077,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   flex-direction: column;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 6px 24px var(--pmd-c-shadow-deep);
   font-family: var(--pmd-ui-font);
 }
@@ -16359,7 +16086,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   padding: 4px 6px;
   font-size: 0.78rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
 }
@@ -16401,7 +16128,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 
 /* ─── Recover Previous Version (collab-recover-ui.ts) ─────────────── */
 .pmd-recover-dialog {
-  max-width: 34rem;
+  --pmd-dialog-max-w: 34rem;
 }
 .pmd-recover-body {
   max-height: 60vh;
@@ -16414,7 +16141,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 }
 .pmd-recover-group {
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.35rem 0.5rem;
 }
 .pmd-recover-group-head {
@@ -16494,11 +16221,11 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
    the right (a real ProseMirror mount wearing .pmd-pane-editor so the
    document stylesheet applies). */
 .pmd-recover-dialog-wide {
-  max-width: min(1100px, 94vw);
   width: min(1100px, 94vw);
   display: flex;
   flex-direction: column;
   height: min(760px, 90vh);
+  --pmd-dialog-max-w: 1100px;
 }
 .pmd-recover-body-wide {
   max-height: none;
@@ -16525,7 +16252,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 }
 .pmd-recover-version-row {
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   padding: 0.45rem 0.55rem;
   cursor: pointer;
   display: flex;
@@ -16585,7 +16312,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-bg);
 }
 .pmd-recover-preview-wrap {
@@ -16652,8 +16379,8 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 
 .pmd-card-preview-dialog {
   width: min(1200px, 94vw);
-  max-width: min(1200px, 94vw);
   height: min(900px, 92vh);
+  --pmd-dialog-max-w: 1200px;
 }
 .pmd-card-preview-dialog:focus {
   outline: none; /* armed focus (armDialogFocus), no ring */
@@ -16691,7 +16418,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-recover-group-head-clickable,
 .pmd-recover-row-clickable {
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-recover-group-head-clickable:hover,
 .pmd-recover-row-clickable:hover {
@@ -16716,7 +16443,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-session-prep-card {
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   padding: 1rem 1.5rem;
   font-family: var(--pmd-ui-font);
@@ -16759,7 +16486,7 @@ body.pmd-multi-doc #collab-chip {
 
 .pmd-tour-shade {
   position: absolute;
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.55);
   transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease;
 }
@@ -16767,7 +16494,7 @@ body.pmd-multi-doc #collab-chip {
 .pmd-tour-ring {
   position: absolute;
   border: 2px solid var(--pmd-c-accent);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease;
 }
 
@@ -16777,8 +16504,8 @@ body.pmd-multi-doc #collab-chip {
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  border-radius: var(--pmd-radius-lg);
+  box-shadow: var(--pmd-shadow-dialog);
   padding: 0.85rem 1rem;
   pointer-events: auto;
   transition: left 0.25s ease, top 0.25s ease;
@@ -16804,7 +16531,7 @@ body.pmd-multi-doc #collab-chip {
 .pmd-tour-dot {
   width: 0.4rem;
   height: 0.4rem;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
   background: var(--pmd-c-border-soft);
 }
 
@@ -16892,8 +16619,8 @@ body.pmd-multi-doc #collab-chip {
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  border-radius: var(--pmd-radius-lg);
+  box-shadow: var(--pmd-shadow-dialog);
   z-index: 1200;
 }
 
@@ -17025,7 +16752,7 @@ body.pmd-tabbed .pmd-multi-nav {
   min-width: 1rem;
   height: 1rem;
   margin: 0 0.12rem;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   font-size: 0.66rem;
   font-weight: 600;
   line-height: 1rem;
@@ -17068,15 +16795,15 @@ body.pmd-tabbed .pmd-multi-nav {
   background: color-mix(in srgb, var(--pmd-c-ribbon-text) 10%, transparent);
 }
 .pmd-tab-active {
-  background: color-mix(in srgb, var(--pmd-c-ribbon-text) 15%, transparent);
+  background: var(--pmd-c-bg);
   border-color: var(--pmd-c-ribbon-border);
-  border-top-color: var(--pmd-c-accent, #2563eb);
+  border-top-color: var(--pmd-c-accent);
   color: var(--pmd-c-ribbon-text);
   font-weight: 600;
 }
 
 .pmd-tab-active:hover {
-  background: color-mix(in srgb, var(--pmd-c-ribbon-text) 21%, transparent);
+  background: var(--pmd-c-bg);
 }
 
 .pmd-tab-name {
@@ -17091,7 +16818,7 @@ body.pmd-tabbed .pmd-multi-nav {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--pmd-c-accent, #2563eb);
+  background: var(--pmd-c-accent);
 }
 
 .pmd-tab-dirty[hidden] {
@@ -17107,7 +16834,7 @@ body.pmd-tabbed .pmd-multi-nav {
   height: 1.15rem;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: transparent;
   color: inherit;
   font-size: 1rem;
@@ -17142,14 +16869,14 @@ body.pmd-tabbed .pmd-multi-nav {
   gap: 0.3rem;
   max-width: 13rem;
   padding: 0.28rem 0.55rem;
-  border-radius: 7px;
+  border-radius: var(--pmd-radius-lg);
   font-size: 0.78rem;
   line-height: 1;
   white-space: nowrap;
   color: var(--pmd-c-ribbon-text);
   background: var(--pmd-c-ribbon);
   border: 1px solid var(--pmd-c-ribbon-border);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--pmd-shadow-pop);
   transform: rotate(-2.5deg) scale(1.03);
   
   transition: transform 0.09s ease, opacity 0.12s ease;
@@ -17160,7 +16887,7 @@ body.pmd-tabbed .pmd-multi-nav {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--pmd-c-accent, #2563eb);
+  background: var(--pmd-c-accent);
 }
 
 .pmd-tab-drag-proxy-name {
@@ -17171,10 +16898,10 @@ body.pmd-tabbed .pmd-multi-nav {
   position: fixed;
   z-index: 60;
   width: 2px;
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   pointer-events: none;
-  background: var(--pmd-c-accent, #2563eb);
-  box-shadow: 0 0 4px color-mix(in srgb, var(--pmd-c-accent, #2563eb) 60%, transparent);
+  background: var(--pmd-c-accent);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--pmd-c-accent) 60%, transparent);
   transition: left 0.05s ease, height 0.05s ease, top 0.05s ease;
 }
 
@@ -17189,16 +16916,16 @@ body.pmd-tabbed .pmd-multi-nav {
 }
 
 .pmd-tab-drop-zone[data-mode='into'] {
-  border: 2px solid var(--pmd-c-accent, #2563eb);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--pmd-c-accent, #2563eb) 16%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pmd-c-accent, #2563eb) 40%, transparent) inset;
+  border: 2px solid var(--pmd-c-accent);
+  border-radius: var(--pmd-radius-lg);
+  background: color-mix(in srgb, var(--pmd-c-accent) 16%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pmd-c-accent) 40%, transparent) inset;
 }
 
 .pmd-tab-drop-zone[data-mode='split'] {
-  border-radius: 4px;
-  background: var(--pmd-c-accent, #2563eb);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--pmd-c-accent, #2563eb) 70%, transparent);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pmd-c-accent) 70%, transparent);
 }
 
 .pmd-tab-drop-zone[hidden] {
@@ -17209,11 +16936,11 @@ body.pmd-tabbed .pmd-multi-nav {
   z-index: 100;
   min-width: 12rem;
   padding: 0.25rem;
-  background: var(--pmd-c-surface, #f3f3f3);
-  color: var(--pmd-c-text, #1f2329);
-  border: 1px solid var(--pmd-c-border, #c8c8c8);
-  border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-md);
+  box-shadow: var(--pmd-shadow-pop);
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -17225,7 +16952,7 @@ body.pmd-tabbed .pmd-multi-nav {
   text-align: left;
   padding: 0.35rem 0.6rem;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   background: transparent;
   color: inherit;
   font-size: 0.85rem;
@@ -17233,7 +16960,7 @@ body.pmd-tabbed .pmd-multi-nav {
 }
 
 .pmd-tab-menu-item:hover:not(:disabled) {
-  background: var(--pmd-c-accent-soft, #e6efff);
+  background: var(--pmd-c-hover);
 }
 
 .pmd-tab-menu-item:disabled {
@@ -17263,32 +16990,6 @@ body.pmd-tabbed .pmd-multi-nav {
 #ribbon button:focus-visible {
   outline: 2px solid var(--pmd-c-focus);
   outline-offset: -2px;
-}
-
-#ribbon .ribbon-window-btn {
-  display: none;
-}
-
-body.pmd-host-electron #ribbon .ribbon-window-btn {
-  display: inline-flex;
-}
-
-body.pmd-mac #ribbon .ribbon-window-btn {
-  display: none;
-}
-
-body.pmd-mac #ribbon {
-  padding-left: 78px;
-}
-
-#ribbon .ribbon-window-close-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--pmd-c-danger) 86%, transparent);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.ribbon-file-command-stack {
-  grid-template-columns: repeat(3, auto);
-  grid-template-rows: repeat(2, auto);
 }
 
 .ribbon-color-control:hover {
@@ -17339,7 +17040,7 @@ body:not(.pmd-multi-doc) #app::-webkit-scrollbar-thumb,
   background-color: transparent;
   background-clip: content-box;
   border: 3px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--pmd-radius-pill);
 }
 
 body:not(.pmd-multi-doc) #app:hover::-webkit-scrollbar-thumb,
@@ -17414,71 +17115,6 @@ body.pmd-multi-doc #collab-chip {
   font-weight: 600;
 }
 
-.pmd-status-pairing-controls {
-  display: none;
-  align-items: center;
-  gap: 0.25rem;
-  padding-left: 0.65rem;
-  border-left: 1px solid var(--pmd-c-ribbon-border);
-  min-width: 0;
-  overflow: visible;
-}
-
-.pmd-status-pairing-controls:has(.pmd-pill:not([hidden])) {
-  display: flex;
-}
-
-.pmd-status-pairing-controls .pmd-pill {
-  flex-direction: row;
-  align-items: center;
-}
-
-.pmd-status-pairing-controls .pmd-pill-bar {
-  height: 1.35rem;
-  padding: 0 0.38rem;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  box-shadow: none;
-  color: var(--pmd-c-ribbon-text);
-  font-size: 0.78rem;
-}
-
-.pmd-status-pairing-controls .pmd-pill-bar:hover {
-  background: var(--pmd-c-ribbon-hover);
-}
-
-.pmd-status-pairing-controls .pmd-pill-icon {
-  color: var(--pmd-c-ribbon-text);
-}
-
-.pmd-status-pairing-controls .pmd-pill-count,
-.pmd-status-pairing-controls .pmd-receive-badge {
-  background: rgba(0, 0, 0, 0.1);
-  color: var(--pmd-c-ribbon-text);
-}
-
-.pmd-status-pairing-controls .pmd-receive-badge-unread {
-  background: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.pmd-confirm-row {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: 0.8rem;
-  align-items: start;
-}
-
-.pmd-confirm-row-no-icon {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.pmd-confirm-danger:hover {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 62%, #fff);
-}
-
 .pmd-home-shell {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
@@ -17509,7 +17145,7 @@ body.pmd-multi-doc #collab-chip {
 .pmd-home-main {
   overflow: auto;
   min-width: 0;
-  padding: 0 34px 42px;
+  padding: 28px 34px 42px;
   box-sizing: border-box;
   background: var(--pmd-c-surface);
   color: var(--pmd-c-text);
@@ -17580,7 +17216,7 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text);
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   padding: 0 0.8rem 0 2.15rem;
 }
 
@@ -17623,7 +17259,7 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
 }
 
@@ -17669,11 +17305,6 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-cat-heading-fg);
 }
 
-.pmd-editor-pickup-selected {
-  outline-style: solid;
-  background: color-mix(in srgb, var(--pmd-c-drop-tint) 72%, transparent);
-}
-
 .pmd-pane-route-overlay {
   z-index: 1450;
   font-family: var(--pmd-ui-font);
@@ -17698,7 +17329,7 @@ body.pmd-multi-doc #collab-chip {
   gap: 0;
   overflow: hidden;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-dialog-control);
 }
 
@@ -17715,7 +17346,7 @@ body.pmd-multi-doc #collab-chip {
   border-right: 1px solid var(--pmd-c-border);
   border-radius: 0;
   background: var(--pmd-c-dialog-control);
-  color: #242424;
+  color: var(--pmd-c-dialog-control-text);
   font: inherit;
   cursor: pointer;
   padding: 0.72rem 0.55rem;
@@ -17743,7 +17374,7 @@ body.pmd-multi-doc #collab-chip {
   display: block;
   border: 0;
   background: transparent;
-  color: #242424;
+  color: var(--pmd-c-dialog-control-text);
   font-size: 2.25rem;
   font-weight: 700;
   line-height: 0.95;
@@ -17753,7 +17384,7 @@ body.pmd-multi-doc #collab-chip {
   max-width: 100%;
   min-height: 1.1rem;
   overflow: hidden;
-  color: #333;
+  color: var(--pmd-c-dialog-muted);
   font-size: 0.86rem;
   font-weight: 400;
   line-height: 1.2;
@@ -17774,8 +17405,7 @@ body.pmd-multi-doc #collab-chip {
 
 .pmd-pane-route-separate:hover,
 .pmd-pane-route-separate:focus-visible {
-  background: color-mix(in srgb, var(--pmd-c-ribbon) 82%, #fff);
-  border-color: var(--pmd-c-accent);
+  background: var(--pmd-c-dialog-button-hover);
   outline: none;
 }
 
@@ -17800,7 +17430,7 @@ body.pmd-multi-doc #collab-chip {
   display: inline-flex;
   align-self: flex-start;
   border: 1px solid var(--pmd-c-dialog-border);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   overflow: hidden;
   background: var(--pmd-c-dialog-bg-strong);
 }
@@ -17828,29 +17458,9 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text-on-accent);
 }
 
-/* Save As is on the dark dialog system in BOTH themes: the rules below
-   style its text for the dark body, so the container must be dark too
-   (the shared rule above paints it --pmd-c-bg, white in light theme). */
-.pmd-save-as-dialog {
-  background: var(--pmd-c-dialog-bg);
-  border: 1px solid var(--pmd-c-dialog-border);
-  color: var(--pmd-c-dialog-text);
-  max-width: 400px;
-}
-
-.pmd-save-as-header {
-  padding: 0.7rem 1rem;
-  border-bottom: 1px solid var(--pmd-c-dialog-border);
-}
-
 .pmd-save-as-header h2 {
   color: var(--pmd-c-dialog-text);
   font-size: 0.98rem;
-}
-
-.pmd-save-as-body {
-  padding: 0.8rem 1rem 0.9rem;
-  gap: 0.6rem;
 }
 
 .pmd-save-as-dialog .pmd-save-as-field,
@@ -17860,7 +17470,6 @@ body.pmd-multi-doc #collab-chip {
   border-bottom: 1px solid color-mix(in srgb, var(--pmd-c-dialog-border) 60%, transparent);
 }
 
-.pmd-save-as-field-label,
 .pmd-save-as-dialog .pmd-save-as-options-heading,
 .pmd-save-as-format-row-blurb,
 .pmd-save-as-preset-sub {
@@ -17891,35 +17500,6 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-dialog-control-hover);
 }
 
-.pmd-save-as-footer {
-  padding-top: 0.6rem;
-  border-top: 1px solid color-mix(in srgb, var(--pmd-c-dialog-border) 60%, transparent);
-}
-
-.pmd-save-as-dialog .pmd-save-as-btn {
-  background: var(--pmd-c-dialog-button);
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-  padding: 0.34rem 0.78rem;
-  font-size: 0.86rem;
-}
-
-.pmd-save-as-dialog .pmd-save-as-btn:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  color: var(--pmd-c-dialog-button-text);
-}
-
-.pmd-save-as-dialog .pmd-save-as-btn-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.pmd-save-as-dialog .pmd-save-as-btn-primary:hover {
-  background: var(--pmd-c-accent-hover);
-  color: var(--pmd-c-text-on-accent);
-}
-
 .pmd-qcs-badge-settings,
 .pmd-qcs-badge-file,
 .pmd-qcs-badge-evidence,
@@ -17934,32 +17514,14 @@ body.pmd-multi-doc #collab-chip {
 .pmd-qcs-match {
   background: var(--pmd-c-accent-soft);
   color: inherit;
-  border-radius: 2px;
+  border-radius: var(--pmd-radius-xs);
   padding: 0 1px;
   font-weight: 600;
 }
 
-body.pmd-pane-route-preview-left .pmd-multi-row {
-  transform: translateX(clamp(72px, 9vw, 132px));
-  filter: brightness(1.04);
-}
-
-body.pmd-pane-route-preview-right .pmd-multi-row {
-  transform: translateX(clamp(-132px, -9vw, -72px));
-  filter: brightness(1.04);
-}
-
 .pmd-route-dialog {
-  background: var(--pmd-c-dialog-bg);
-  border: 1px solid var(--pmd-c-dialog-border);
-  border-radius: 8px;
-  box-shadow: 0 16px 38px var(--pmd-c-shadow-deep);
-  color: var(--pmd-c-dialog-text);
-  padding: 1.05rem 1.2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  min-width: 360px;
+  --pmd-dialog-max-w: 36rem;
+  min-width: min(360px, 100%);
 }
 /* Upstream's dialog contents (plugin browse/settings, voice calibration)
    were written for a white dialog: on the dark dialog surface their
@@ -17973,12 +17535,6 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
 .pmd-route-dialog :is(.pmd-plugin-browse-row, .pmd-plugin-settings-row) {
   border-bottom-color: var(--pmd-c-dialog-border);
 }
-.pmd-route-header {
-  color: var(--pmd-c-dialog-text);
-  font-weight: 500;
-  font-size: 0.95rem;
-}
-
 .pmd-pane.pmd-pane-flow .pmd-pane-footer {
   display: none;
 }
@@ -17987,418 +17543,10 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   background: var(--pmd-c-doc-paper);
 }
 
-.pmd-unsaved-close-dialog {
-  width: min(520px, calc(100vw - 32px));
-  min-width: 0;
-  padding: 1.05rem 1.2rem 0;
-  gap: 0.95rem;
-  border: 1px solid var(--pmd-c-dialog-border);
-  background: var(--pmd-c-dialog-bg);
-  color: var(--pmd-c-dialog-text);
-  box-shadow: 0 12px 34px var(--pmd-c-shadow-deep);
-}
-
-.pmd-unsaved-close-title {
-  color: color-mix(in srgb, var(--pmd-c-accent) 78%, #fff);
-  font-size: 1.18rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.pmd-unsaved-location {
-  display: grid;
-  gap: 0.42rem;
-}
-
-.pmd-unsaved-location-label {
-  color: var(--pmd-c-dialog-text);
-  font-size: 0.86rem;
-  font-weight: 600;
-}
-
-.pmd-unsaved-location-button {
-  width: 100%;
-  min-height: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.54rem 0.78rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-dialog-control);
-  color: #242424;
-  font: inherit;
-  font-size: 0.96rem;
-  cursor: pointer;
-}
-
-.pmd-unsaved-location-main {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.pmd-unsaved-location-icon {
-  position: relative;
-  flex: 0 0 auto;
-  width: 1.55rem;
-  height: 1.05rem;
-  margin-top: 0.15rem;
-  border: 2px solid #242424;
-  border-radius: 2px;
-}
-
-.pmd-unsaved-location-icon::before {
-  content: '';
-  position: absolute;
-  left: 0.12rem;
-  top: -0.42rem;
-  width: 0.72rem;
-  height: 0.36rem;
-  border: 2px solid #242424;
-  border-bottom: 0;
-  border-radius: 2px 2px 0 0;
-  background: var(--pmd-c-dialog-control);
-}
-
-.pmd-unsaved-location-button:hover {
-  background: var(--pmd-c-dialog-control-hover);
-  color: #242424;
-}
-
-.pmd-unsaved-location-button:hover .pmd-unsaved-location-icon::before {
-  background: var(--pmd-c-dialog-control-hover);
-}
-
-.pmd-unsaved-location-button:disabled {
-  cursor: wait;
-  opacity: 0.78;
-}
-
-.pmd-unsaved-location-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pmd-unsaved-location-chevron {
-  flex: 0 0 auto;
-  color: #242424;
-  font-size: 0.72rem;
-}
-
-.pmd-unsaved-close-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.55rem;
-  margin: 0 -1.2rem;
-  padding: 0.72rem 1.2rem 0.78rem;
-  border-top: 1px solid var(--pmd-c-dialog-border);
-  background: var(--pmd-c-dialog-bg-strong);
-}
-
-.pmd-unsaved-close-btn {
-  min-width: 5rem;
-  padding: 0.32rem 0.7rem;
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  border-radius: 4px;
-  background: var(--pmd-c-dialog-button);
-  color: var(--pmd-c-dialog-button-text);
-  font: inherit;
-  font-size: 0.82rem;
-  line-height: 1.2;
-  cursor: pointer;
-}
-
-.pmd-unsaved-close-btn:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 84%, #000);
-  color: var(--pmd-c-dialog-button-text);
-}
-
-.pmd-unsaved-close-btn:focus-visible {
-  outline: 2px solid #9bdfff;
-  outline-offset: 2px;
-}
-
-.pmd-unsaved-close-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 26%, transparent);
-}
-
-.pmd-unsaved-close-primary:hover {
-  background: var(--pmd-c-accent-hover);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.pmd-route-btn-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.pmd-route-btn-primary:hover {
-  background: var(--pmd-c-accent-hover);
-  border-color: var(--pmd-c-accent-hover);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.pmd-route-btn-danger {
-  background: color-mix(in srgb, var(--pmd-c-error) 68%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 52%, #fff);
-  color: #fff;
-}
-
-.pmd-route-btn-danger:hover {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 62%, #fff);
-  color: #fff;
-}
-
-.pmd-slot-picker-dialog {
-  width: min(520px, calc(100vw - 32px));
-  min-width: 0;
-  padding: 0.95rem 1rem 0.85rem;
-}
-
-.pmd-slot-picker-dialog .pmd-route-header {
-  color: var(--pmd-c-dialog-text);
-  font-weight: 600;
-}
-
-.pmd-slot-picker-screen {
-  width: 100%;
-  min-height: 132px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  overflow: hidden;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 7px;
-  background: var(--pmd-c-dialog-control);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, #fff 68%, transparent),
-    0 10px 20px var(--pmd-c-shadow-soft);
-}
-
-.pmd-slot-picker-section {
-  min-width: 0;
-  appearance: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.24rem;
-  background: transparent;
-  border: 0;
-  border-right: 1px solid var(--pmd-c-border);
-  padding: 0.8rem 0.55rem;
-  color: #252525;
-  text-align: center;
-  cursor: pointer;
-}
-
-.pmd-slot-picker-section:last-child {
-  border-right: 0;
-}
-
-.pmd-slot-picker-number {
-  display: block;
-  border: 0;
-  background: transparent;
-  color: #252525;
-  font-size: 2.25rem;
-  font-weight: 650;
-  line-height: 1;
-}
-
-.pmd-slot-picker-title {
-  width: 100%;
-  max-width: 9rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.86rem;
-  font-weight: 400;
-}
-
-.pmd-slot-picker-section:hover {
-  background: color-mix(in srgb, var(--pmd-c-accent) 14%, var(--pmd-c-dialog-control-hover));
-  color: #111;
-}
-
-.pmd-slot-picker-section:hover .pmd-slot-picker-number {
-  color: #111;
-}
-
-.pmd-slot-picker-section:focus-visible {
-  outline: 2px solid var(--pmd-c-accent);
-  outline-offset: -4px;
-}
-
-.pmd-alert-dialog {
-  width: min(520px, calc(100vw - 32px));
-  min-width: min(340px, calc(100vw - 32px));
-  padding: 1rem 1.15rem 0.85rem;
-  gap: 0.85rem;
-}
-
-.pmd-alert-title {
-  color: var(--pmd-c-dialog-text);
-  font-size: 1.08rem;
-  font-weight: 650;
-  line-height: 1.2;
-}
-
-.pmd-alert-row {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: 0.8rem;
-  align-items: start;
-}
-
-.pmd-alert-row-no-icon {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.pmd-alert-icon {
-  width: 2.4rem;
-  height: 2.1rem;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 0.14rem;
-  background: #f2a12b;
-  color: #3d2600;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  font-size: 1.05rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.pmd-alert-icon-info,
-.pmd-alert-icon-question,
-.pmd-alert-icon-danger {
-  width: 2.1rem;
-  height: 2.1rem;
-  margin: 0 0.15rem;
-  align-items: center;
-  padding-bottom: 0;
-  clip-path: none;
-  border-radius: 50%;
-  font-size: 1.2rem;
-  color: #fff;
-}
-
-.pmd-alert-icon-info,
-.pmd-alert-icon-question {
-  background: var(--pmd-c-accent);
-}
-
-.pmd-alert-icon-info {
-  font-style: italic;
-  font-family: Georgia, 'Times New Roman', serif;
-}
-
-.pmd-alert-icon-danger {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-}
-
-.pmd-alert-message {
-  color: var(--pmd-c-dialog-text);
-  font-size: 0.88rem;
-  font-weight: 500;
-  line-height: 1.38;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.pmd-confirm-checkbox {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--pmd-c-dialog-text);
-  font-size: 0.82rem;
-  font-weight: 500;
-  user-select: none;
-}
-
-.pmd-confirm-checkbox input {
-  width: 0.95rem;
-  height: 0.95rem;
-  margin: 0;
-  accent-color: var(--pmd-c-accent);
-}
-
-.pmd-text-prompt-secondary {
-  background: var(--pmd-c-dialog-button);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-  box-shadow: none;
-}
-
-.pmd-text-prompt-secondary:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-}
-
-.pmd-text-prompt-danger,
-.pmd-text-prompt-danger.pmd-text-prompt-secondary {
-  background: color-mix(in srgb, var(--pmd-c-error) 68%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 52%, #fff);
-  color: #fff;
-}
-
-.pmd-text-prompt-danger:hover,
-.pmd-text-prompt-danger.pmd-text-prompt-secondary:hover {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 62%, #fff);
-  color: #fff;
-}
-
-.pmd-alert-dialog .pmd-text-prompt-ok {
-  background: var(--pmd-c-dialog-button);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-  padding: 0.3rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  border-radius: 4px;
-  box-shadow: none;
-}
-
-.pmd-alert-dialog .pmd-text-prompt-ok:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-}
-
-.pmd-alert-dialog .pmd-text-prompt-danger {
-  background: color-mix(in srgb, var(--pmd-c-error) 68%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 52%, #fff);
-  color: #fff;
-}
-
-.pmd-alert-dialog .pmd-text-prompt-danger:hover {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 62%, #fff);
-  color: #fff;
-}
-
-.pmd-text-prompt-buttons .pmd-route-cancel:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-}
-
 #ribbon .pmd-timer-panel button {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   font-family: inherit;
   font-weight: 600;
@@ -18650,9 +17798,6 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
      host — promoting a pages-wide strip to a compositor layer blew
      the budget on big docs. */
 }
-.pmd-reader-view .ProseMirror.pmd-reader-no-anim,
-/* Exact column math needs everything rendered; and a tag/cite never
- * strands at a column bottom away from its first body line. */
 .pmd-reader-view .ProseMirror .pmd-card,
 .pmd-reader-view .ProseMirror .pmd-hat,
 .pmd-reader-view .ProseMirror .pmd-block {
@@ -18761,7 +17906,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   max-height: min(50vh, 22rem);
   overflow-y: auto;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-surface);
   padding: 0.25rem 0;
 }
@@ -18773,7 +17918,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   cursor: pointer;
 }
 .pmd-checklist-row:hover {
-  background: var(--pmd-c-hover, rgba(127, 127, 127, 0.12));
+  background: var(--pmd-c-hover);
 }
 .pmd-checklist-label {
   flex: 1;
@@ -18796,7 +17941,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   padding: 5px;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 4px 12px var(--pmd-c-shadow);
   z-index: 600;
 }
@@ -18808,7 +17953,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   align-items: center;
   justify-content: center;
   border: 1.5px solid var(--pmd-c-border);
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-surface);
   color: var(--pmd-c-text);
   font: inherit;
@@ -18864,7 +18009,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   pointer-events: none;
   max-width: 16rem;
   padding: 0.15rem 0.5rem;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
   font-size: 0.78rem;
@@ -18918,7 +18063,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   margin: 0;
   padding: 0.25rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 10px;
+  border-radius: var(--pmd-radius-lg);
   background: var(--pmd-c-bg);
   max-height: 9rem;
   overflow-y: auto;
@@ -18941,7 +18086,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   margin-top: -0.25rem;
   margin-bottom: -0.25rem;
   margin-right: -0.2rem;
-  border-radius: 5px;
+  border-radius: var(--pmd-radius-md);
   border: 1px dashed var(--pmd-c-border-soft);
   color: var(--pmd-c-text-muted);
 }
@@ -18962,9 +18107,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
 /* Nearly the whole window: a thin gap all round, whatever its size. */
 .pmd-bulk-dialog.pmd-inbox-dialog {
   width: calc(100vw - 24px);
-  max-width: calc(100vw - 24px);
   height: calc(100vh - 24px);
-  max-height: calc(100vh - 24px);
 }
 .pmd-inbox-body {
   flex-direction: row;
@@ -19077,7 +18220,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   overflow: hidden;
   overflow-wrap: anywhere;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: transparent;
   color: var(--pmd-c-text);
   font: inherit;
@@ -19168,14 +18311,11 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   max-height: 12rem;
   padding: 0.35rem 0.5rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font: inherit;
   font-size: 0.85rem;
-}
-.pmd-inbox-actions-spacer {
-  flex: 1 1 auto;
 }
 .pmd-card-preview-actions > [hidden] {
   display: none;
@@ -19194,7 +18334,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   font-size: 15px;
 }
 .pmd-receive-row-trash:hover {
-  color: var(--pmd-c-danger, #c0392b);
+  color: var(--pmd-c-danger);
 }
 
 /* Inbox preview's outline uses the main editor's controls: the × on the
@@ -19282,7 +18422,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   gap: 0.35rem;
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font: inherit;
@@ -19300,7 +18440,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
 }
 .pmd-inbox-tool.pmd-inbox-bulk-delete:hover,
 .pmd-inbox-tool.pmd-inbox-remove:hover {
-  color: var(--pmd-c-danger, #c0392b);
+  color: var(--pmd-c-danger);
   border-color: currentColor;
 }
 /* The heading's own bottom line would double up with the toolbar's. */
@@ -19334,13 +18474,6 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
 /* Manage Quick Cards: the notes box under the content. */
 .pmd-qc-manage-field-notes {
   flex: 0 0 auto;
-}
-.pmd-qc-manage-field-hint {
-  margin-left: 0.5rem;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--pmd-c-text-muted);
 }
 .pmd-qc-manage-notes {
   display: block;
@@ -19383,7 +18516,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
 .pmd-inbox-tag-chip {
   padding: 0 6px;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 8px;
+  border-radius: var(--pmd-radius-lg);
   background: var(--pmd-c-surface);
   color: var(--pmd-c-text-secondary);
   font-size: 0.7rem;
@@ -19403,7 +18536,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   padding: 0.4rem;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 6px 18px var(--pmd-c-shadow);
 }
 .pmd-inbox-tag-input {
@@ -19412,7 +18545,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   box-sizing: border-box;
   padding: 0.3rem 0.45rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font: inherit;
@@ -19431,7 +18564,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   box-sizing: border-box;
   padding: 0.25rem 0.4rem;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: transparent;
   color: var(--pmd-c-text);
   font: inherit;
@@ -19467,7 +18600,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   min-width: 0;
   padding: 0.3rem 0.5rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font: inherit;
@@ -19529,7 +18662,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   padding: 0.4rem;
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   box-shadow: 0 6px 18px var(--pmd-c-shadow);
 }
 .pmd-inbox-filter-title {
@@ -19549,7 +18682,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   margin-top: 0.4rem;
   padding: 0.3rem;
   border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
+  border-radius: var(--pmd-radius-sm);
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font: inherit;
@@ -19685,7 +18818,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   align-items: flex-start;
   gap: 0.4rem;
   padding: 0.4rem 0.45rem;
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
 }
 .pmd-qc-manage-row.pmd-inbox-row.pmd-inbox-row-selected,
 .pmd-qc-manage-row.pmd-inbox-row.pmd-inbox-row-selected:hover {
@@ -19784,14 +18917,14 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   margin: 6px 6px 0;
   padding: 0.35rem 0.6rem;
   border: 1px solid var(--pmd-c-border-soft);
-  border-radius: 6px;
+  border-radius: var(--pmd-radius-md);
   background: var(--pmd-c-surface);
   color: var(--pmd-c-text-secondary);
   font-size: 0.8rem;
 }
 .pmd-qc-manage-link-notice-problem {
-  border-color: var(--pmd-c-danger, #c0392b);
-  color: var(--pmd-c-danger, #c0392b);
+  border-color: var(--pmd-c-danger);
+  color: var(--pmd-c-danger);
 }
 .pmd-qc-manage-row-linked {
   color: var(--pmd-c-accent);
@@ -19839,7 +18972,7 @@ body.pmd-pane-route-preview-right .pmd-multi-row {
   padding: 0;
   margin: 0;
   cursor: pointer;
-  border-radius: 3px;
+  border-radius: var(--pmd-radius-sm);
 }
 .pmd-inbox-sender:hover,
 .pmd-inbox-sender:focus-visible {
