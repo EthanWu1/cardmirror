@@ -10,6 +10,7 @@
 import { getHost } from './host/index.js';
 import { awaitWithSaveWatchdog, warnIfSlow } from './save-watchdog.js';
 import { noteSavedInPlace } from './disk-conflict.js';
+import { noteEvidenceFileSaved } from './evidence-search-client.js';
 import { maybeSnapshotVersion, type SnapshotTrigger } from './version-history.js';
 import { isFileChangedOnDiskError } from './error-surface.js';
 import { settings } from './settings.js';
@@ -65,7 +66,10 @@ export const documentIo: DocumentIo = {
     await awaitWithSaveWatchdog(getHost().saveExisting(handle, bytes), displayName, {
       escalate: false,
     });
-    if (typeof handle === 'string') noteSavedInPlace(handle);
+    if (typeof handle === 'string') {
+      noteSavedInPlace(handle);
+      noteEvidenceFileSaved(handle);
+    }
   },
   async writeInPlace(handle, bytes, filename, opts) {
     const result = await awaitWithSaveWatchdog(
@@ -73,11 +77,15 @@ export const documentIo: DocumentIo = {
       filename,
       { escalate: true },
     );
-    if (result === 'done' && typeof handle === 'string') noteSavedInPlace(handle);
+    if (result === 'done' && typeof handle === 'string') {
+      noteSavedInPlace(handle);
+      noteEvidenceFileSaved(handle);
+    }
     return result;
   },
   async saveAs(suggestedName, bytes, opts) {
     const result = await getHost().saveAs(suggestedName, bytes, opts);
+    if (result && typeof result.handle === 'string') noteEvidenceFileSaved(result.handle);
     return result ? { name: result.name, handle: result.handle ?? null } : null;
   },
   warnIfSlow: (work, filename) => warnIfSlow(work, filename),

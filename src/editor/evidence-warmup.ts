@@ -15,6 +15,9 @@
 import { getElectronHost } from './host/index.js';
 import { collectSearchFiles } from './evidence-corpus.js';
 import { indexEvidenceFiles } from './evidence-index.js';
+import { getEvidenceIndexClient } from './evidence-search-client.js';
+import { runEvidenceServiceSync } from './evidence-service-sync.js';
+import { settings } from './settings.js';
 
 let warmupStarted = false;
 
@@ -45,7 +48,12 @@ const WARMUP_MAX_FILES = 20_000;
  *  Deliberately gentle: a small worker pool (so it never saturates the
  *  machine), `cacheOnly` so it only parses files the persistent cache lacks
  *  and never loads the corpus into this window's memory, and skipped only
- *  for a pathologically huge tree. */
+ *  for a pathologically huge tree.
+ *
+ *  On a desktop shell with the evidence index service, none of that runs:
+ *  the service owns the index, and the lock holder instead keeps it synced
+ *  with the search folders (evidence-service-sync.ts). Every window still
+ *  connects to the service, so its saves reach the index first. */
 export function startEvidenceWarmup(delayMs = 8_000): void {
   if (warmupStarted) return;
   warmupStarted = true;
@@ -54,6 +62,8 @@ export function startEvidenceWarmup(delayMs = 8_000): void {
   /** Resolves true when there was a corpus to warm. */
   const run = async (): Promise<boolean> => {
     try {
+      const service = await getEvidenceIndexClient();
+      if (service) return await runEvidenceServiceSync(electron, service);
       const files = await collectSearchFiles(electron);
       if (files.length === 0 || files.length > WARMUP_MAX_FILES) return false;
       await indexEvidenceFiles({
@@ -73,6 +83,9 @@ export function startEvidenceWarmup(delayMs = 8_000): void {
     }
   };
   setTimeout(() => {
+    // Connect every window (the lock holder below does the syncing), so
+    // noteEvidenceFileSaved can tell the service about this window's saves.
+    if (settings.get('fileSearchRoots').length > 0) void getEvidenceIndexClient();
     const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
     if (typeof locks?.request !== 'function') {
       void run(); // no Web Locks: every window warms (correct, just redundant)
