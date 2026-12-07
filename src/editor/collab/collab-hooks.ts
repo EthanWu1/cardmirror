@@ -194,7 +194,7 @@ export interface CollabCopresence {
    *  was writing alone keeps writing. Absent counts as a writer. */
   diskWriter?: boolean;
   queued: number;
-  peers: { name: string; color: string; self: boolean }[];
+  peers: { peer: string; name: string; color: string; self: boolean }[];
 }
 
 let copresenceProvider: ((uid: string) => CollabCopresence | null) | null = null;
@@ -245,6 +245,19 @@ export function markSharedDocDetached(uid: string, detached = true): void {
 
 export function sharedDocDetached(uid: string | null | undefined): boolean {
   return uid != null && detachedSharedDocs.has(uid);
+}
+
+let jumpToPeerProvider: ((uid: string, peer: string) => boolean) | null = null;
+
+export function setCollabJumpToPeer(fn: ((uid: string, peer: string) => boolean) | null): void {
+  jumpToPeerProvider = fn;
+}
+
+/** Move the doc `uid`'s view to partner `peer`'s live cursor (a pane footer's
+ *  profile circle was clicked). False when there's no session or that partner
+ *  has no rendered cursor right now. */
+export function collabJumpToPeer(uid: string | null | undefined, peer: string): boolean {
+  return uid != null && jumpToPeerProvider ? jumpToPeerProvider(uid, peer) : false;
 }
 
 const copresenceListeners = new Set<() => void>();

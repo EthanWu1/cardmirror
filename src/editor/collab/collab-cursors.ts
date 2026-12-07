@@ -30,7 +30,7 @@
  * store's timeout while the user reads without moving the caret.
  */
 
-import { Plugin, PluginKey } from 'prosemirror-state';
+import { Plugin, PluginKey, Selection } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import type { EditorView } from 'prosemirror-view';
 import { CursorEphemeralStore, LoroEphemeralCursorPlugin } from 'loro-prosemirror';
@@ -38,6 +38,7 @@ import type { PeerID } from 'loro-crdt';
 import { settings } from '../settings.js';
 import type { CollabSession } from './collab-session.js';
 import { leasedRanges } from '../ai/edit-coordinator.js';
+import { preciseScrollIntoView } from '../precise-scroll.js';
 
 /** Fallback presence name when no display name is set. Desktop keeps
  *  the old 'Partner'; web guests get a STABLE per-browser 'Guest NNN'
@@ -238,6 +239,11 @@ export interface CursorsHandle {
    *  dots. Remotes appear once they've broadcast presence (on join, and on
    *  every keepalive); self is always included. */
   presence(): { peer: string; name: string; color: string; self: boolean }[];
+  /** Jump to partner `peer`'s live cursor: put the local caret there, focus
+   *  the editor and scroll it to the middle of the view (clicking their
+   *  profile circle). False when they have no rendered caret right now
+   *  (cursors off, expired, or not broadcast yet). */
+  jumpToPeer(peer: string): boolean;
   dispose(): void;
 }
 
@@ -454,6 +460,24 @@ export function installCursorPresence(
         /* store shape / timing — self-only is safe */
       }
       return out;
+    },
+    jumpToPeer(peer: string): boolean {
+      // The partner's caret widget is the memoized element above — it sits
+      // in the editor DOM exactly while the cursor plugin renders their
+      // caret, so its DOM position IS their cursor position.
+      const view = getView();
+      const el = cursorEls.get(peer)?.el;
+      if (disposed || !view || view.isDestroyed || !el || !view.dom.contains(el)) return false;
+      try {
+        const pos = Math.max(0, Math.min(view.posAtDOM(el, 0), view.state.doc.content.size));
+        view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(pos))));
+        view.focus();
+      } catch {
+        /* unresolvable position — still bring their caret on screen */
+      }
+      if (el.isConnected) preciseScrollIntoView(view, el, 'center');
+      else view.dispatch(view.state.tr.scrollIntoView());
+      return true;
     },
     applyRemote(bytes: Uint8Array): void {
       if (disposed || bytes.length < 2) return;

@@ -19,7 +19,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
   {
     title: 'File',
     commands: ['newDocument', 'openFile', 'save', 'saveAs', 'saveSendDoc', 'saveReadDoc', 'saveMarkedCards', 'toggleAutosave', 'openContainingFolder', 'saveWorkspace', 'reopenWorkspace', 'goHome',
-      'recoverPreviousVersion',
+      'recoverPreviousVersion', 'cleanStyles',
     ],
   },
   {

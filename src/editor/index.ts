@@ -2376,6 +2376,11 @@ const ribbonContext: RibbonContext = {
   manageQuickCards: () => {
     void quickCardsManageUI.open();
   },
+  // Clean: Electron gets the folder-recursive modal; web cleans one file at a time.
+  cleanStyles: () => {
+    if (getHost().kind === 'electron') openClean();
+    else void runCleanSingleFileWeb();
+  },
   openQuickCardSearch: () => openSearchPalette(),
   openEvidenceSearch: () => {
     // Same palette, opened straight into evidence mode: searches INSIDE the
@@ -4740,6 +4745,8 @@ const VIEWLESS_RIBBON_COMMANDS = new Set<AnyCommandId>([
   'insertInDocCopy',
   // Opens the Quick Cards manager overlay — no active doc required.
   'manageQuickCards',
+  // The .docx style cleaner works on files on disk, not the open doc.
+  'cleanStyles',
   // Multi-pane workspace commands — fire on the shell, not a
   // doc. View-less so they work even when no slot has a doc.
   'focusSlot1',
@@ -4805,6 +4812,7 @@ function runViewlessRibbon(id: AnyCommandId): void {
     case 'insertSelfLiveZone': ribbonContext.insertSelfLiveZone(); return;
     case 'insertInDocCopy': ribbonContext.insertInDocCopy(); return;
     case 'manageQuickCards': ribbonContext.manageQuickCards(); return;
+    case 'cleanStyles': ribbonContext.cleanStyles(); return;
     case 'toggleVoice': ribbonContext.toggleVoice(); return;
     case 'calibrateVoice': ribbonContext.calibrateVoice(); return;
     case 'createFlow': ribbonContext.createFlow(); return;
@@ -7700,11 +7708,8 @@ const homeCallbacks: HomeScreenCallbacks = {
     const chipHost = getElectronHost();
     if (chipHost) initUpdateChip(el, chipHost);
   },
-  // Clean: Electron gets the folder-recursive modal; web cleans one file at a time.
-  clean:
-    getHost().kind === 'electron'
-      ? () => openClean()
-      : () => void runCleanSingleFileWeb(),
+  // Clean: same entry as the 'cleanStyles' command (the fork's home shows no tile).
+  clean: () => ribbonContext.cleanStyles(),
   // Bulk convert: folder modal on Electron; single-file Convert on web.
   bulkConvert:
     getHost().kind === 'electron'
@@ -10687,8 +10692,15 @@ if (!BOOT_MOBILE) {
   // the hub's layout, not wherever the editor layer underneath anchored
   // the tray. Re-parenting moves the live node (listeners ride along);
   // the send pill + dropzone stay tray-only, covered by the overlay.
-  // The fork's home screen has no pill dock — the receive pill stays in the
-  // tray, where its own layout puts it.
+  if (receivePillEl) {
+    const placeReceivePill = (homeVisible: boolean): void => {
+      const dock = homeScreen.pillDock();
+      if (homeVisible && dock) dock.appendChild(receivePillEl);
+      else if (receivePillEl.parentElement !== pillTray) pillTray.appendChild(receivePillEl);
+    };
+    homeScreen.onVisibilityChange(placeReceivePill);
+    placeReceivePill(homeScreen.isVisible());
+  }
 }
 
 // Fast Debate Paste integration — subscribe to `external:insert-text`

@@ -4507,6 +4507,8 @@ export type RibbonCommandId =
   // the search palette opens on Mod-Shift-Space.
   | 'addQuickCard'
   | 'manageQuickCards'
+  // Verbatim .docx style cleaner (clean-ui.ts) — a file tool, no doc needed.
+  | 'cleanStyles'
   | 'openQuickCardSearch'
   | 'openEvidenceSearch'
   | 'collabStartSession'
@@ -4775,6 +4777,7 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   'copyCardsWithMatchingCite',
   'addQuickCard',
   'manageQuickCards',
+  'cleanStyles',
   'openQuickCardSearch',
   'openEvidenceSearch',
   'collabStartSession',
@@ -4998,6 +5001,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   copyCardsWithMatchingCite: 'Copy All Cards With Matching Cite',
   addQuickCard: 'Add Quick Card',
   manageQuickCards: 'Manage Quick Cards',
+  cleanStyles: 'Clean .docx Styles…',
   openQuickCardSearch: 'Search Everything',
   openEvidenceSearch: 'Search Evidence',
   collabStartSession: 'Start Collaboration Session',
@@ -5112,6 +5116,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   setNavDepth3: ['nav depth', 'navigation depth', 'outline level', 'level 3', 'blocks'],
   setNavDepth4: ['nav depth', 'navigation depth', 'outline level', 'level 4', 'tags'],
   convertCardsToReadMode: ['zap card', 'zap cards'],
+  cleanStyles: ['style cleaner', 'cleanup', 'verbatim styles', 'word styles'],
   toggleReadMode: ['show read mode', 'hide read mode', 'invisibility mode'],
   toggleReaderView: ['reading view', 'reader view', 'paginated view', 'read view', 'book view', 'columns'],
   openContainingFolder: ['reveal in finder', 'show in folder', 'show in explorer', 'reveal file', 'file location', 'containing folder'],
@@ -5425,6 +5430,7 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   copyCardsWithMatchingCite: '',
   addQuickCard: '',
   manageQuickCards: '',
+  cleanStyles: '',
   openQuickCardSearch: 'Mod-Shift-Space',
   openEvidenceSearch: 'Mod-Shift-E',
   collabStartSession: '',
@@ -5714,6 +5720,9 @@ export interface RibbonContext {
   addQuickCard: () => void;
   /** Open the Quick Cards manager (browse/edit the saved library). */
   manageQuickCards: () => void;
+  /** Open the .docx style cleaner (folder modal on desktop, a single-file
+   *  pick on the web). Works with no active doc. */
+  cleanStyles: () => void;
   /** Open the floating quick-card search palette. Works with no
    *  active doc (browse-only; insert no-ops). */
   openQuickCardSearch: () => void;
@@ -5900,6 +5909,7 @@ const DEFAULT_RIBBON_CONTEXT: RibbonContext = {
   resetDefaultColors: () => {},
   addQuickCard: () => {},
   manageQuickCards: () => {},
+  cleanStyles: () => {},
   openQuickCardSearch: () => {},
   openEvidenceSearch: () => {},
   collabStartSession: () => {},
@@ -6667,6 +6677,12 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
       return (_state, dispatch) => {
         if (!dispatch) return true;
         ctx.manageQuickCards();
+        return true;
+      };
+    case 'cleanStyles':
+      return (_state, dispatch) => {
+        if (!dispatch) return true;
+        ctx.cleanStyles();
         return true;
       };
     case 'openQuickCardSearch':
