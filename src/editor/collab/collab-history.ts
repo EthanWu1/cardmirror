@@ -34,7 +34,7 @@
  * neither trigger a write nor show up as rows in the version list.
  */
 
-import { LoroDoc, VersionVector, type JsonSchema } from 'loro-crdt';
+import { LoroDoc, VersionVector, type ContainerID, type JsonSchema } from 'loro-crdt';
 import { createNodeFromLoroObj } from 'loro-prosemirror';
 import type { Node as PMNode } from 'prosemirror-model';
 import { schema } from '../../schema/index.js';
@@ -63,31 +63,28 @@ function containersInSpan(doc: LoroDoc, from: PeerCounters, to: PeerCounters): S
   return out;
 }
 
-const CONTAINER_REF = /^\u{1F99C}:/u;
-
-/** Blank out chat content in a JSON update batch, in place. Ops on any
- *  container in `chatIds` keep their counters and lengths — an insert of
+/** Blank out chat content in a JSON update batch, in place. Ops on chat
+ *  containers (`isChat`) keep their counters and lengths — an insert of
  *  N values stays N nulls, a text insert keeps its length as filler — so
- *  the redacted history is causally identical to the real one. Stock
- *  clients push plain JSON values, but a modified one could insert a
- *  container into the chat list and write text into it: such child
- *  containers are added to `chatIds` (and kept as references, so their
- *  own ops still have a target) and blanked the same way. */
-function redactChat(json: JsonSchema, chatIds: Set<string>): void {
-  const collect = (v: unknown): void => {
-    if (typeof v === 'string') {
-      if (CONTAINER_REF.test(v)) chatIds.add(v.replace(CONTAINER_REF, ''));
-    } else if (Array.isArray(v)) v.forEach(collect);
-    else if (v && typeof v === 'object') Object.values(v).forEach(collect);
-  };
-  const blank = (v: unknown): unknown => (typeof v === 'string' && CONTAINER_REF.test(v) ? v : null);
+ *  the redacted history is causally identical to the real one.
+ *
+ *  The one value kept is a reference to the child container the op
+ *  itself creates (a modified client can put a container in the chat
+ *  list; its own ops need their target to exist). That is recognized by
+ *  the id Loro derives from the creating op — `cid:{counter}@{peer}:Type`
+ *  — never by the string's look alone, so a message whose text merely
+ *  resembles a container reference is blanked like any other value. */
+function redactChat(json: JsonSchema, isChat: (id: string) => boolean): void {
   for (const change of json.changes) {
+    const peer = change.id.slice(change.id.indexOf('@') + 1);
     for (const op of change.ops) {
-      if (!chatIds.has(op.container)) continue;
+      if (!isChat(op.container)) continue;
       const content = op.content as unknown as Record<string, unknown>;
+      const keepIfCreated = (v: unknown, counter: number): unknown =>
+        typeof v === 'string' && new RegExp(`^\u{1F99C}:cid:${counter}@${peer}:[A-Za-z]+$`, 'u').test(v) ? v : null;
       if ('value' in content) {
-        collect(content['value']);
-        content['value'] = Array.isArray(content['value']) ? content['value'].map(blank) : blank(content['value']);
+        const v = content['value'];
+        content['value'] = Array.isArray(v) ? v.map((x, i) => keepIfCreated(x, op.counter + i)) : keepIfCreated(v, op.counter);
       }
       if (typeof content['text'] === 'string') content['text'] = '_'.repeat([...content['text']].length);
     }
@@ -146,7 +143,27 @@ export function createChatFreeSnapshotter(
   let mirror: LoroDoc | null = null;
   /** While mirror is null: the prefix of src already checked chat-free. */
   let checked: PeerCounters = new Map();
-  const chatIds = new Set<string>([CHAT_CONTAINER_ID]);
+  /** Chat-ness per container, by ancestry: a container is chat when
+   *  its parent chain ends at the chat root. A container's parent is
+   *  fixed by the op that created it (deleted containers keep it), so
+   *  the answer is cached for good. */
+  const chatCache = new Map<string, boolean>([[CHAT_CONTAINER_ID, true]]);
+  const isChat = (id: string): boolean => {
+    const known = chatCache.get(id);
+    if (known !== undefined) return known;
+    let answer = false;
+    if (!id.startsWith('cid:root-')) {
+      let parentId: string | undefined;
+      try {
+        parentId = src.getContainerById(id as ContainerID)?.parent()?.id;
+      } catch {
+        parentId = undefined;
+      }
+      answer = parentId !== undefined && isChat(parentId);
+    }
+    chatCache.set(id, answer);
+    return answer;
+  };
 
   /** JSON of exactly one piece of src's oplog (every other peer's range
    *  empty). */
@@ -170,14 +187,14 @@ export function createChatFreeSnapshotter(
     const redacted: JsonSchema[] = [];
     for (const piece of changePieces(src, have, curMap)) {
       const touched = src.getChangedContainersIn({ peer: piece.peer, counter: piece.start }, piece.end - piece.start);
-      if (!touched.some((c) => chatIds.has(c))) {
+      if (!touched.some(isChat)) {
         const runs = plain.get(piece.peer) ?? [];
         runs.push({ start: piece.start, end: piece.end });
         plain.set(piece.peer, runs);
         continue;
       }
       const json = pieceJson(piece, curMap);
-      redactChat(json, chatIds);
+      redactChat(json, isChat);
       redacted.push(json);
     }
     const spans: { id: { peer: `${number}`; counter: number }; len: number }[] = [];
@@ -226,11 +243,7 @@ export function createChatFreeSnapshotter(
       for (const piece of changePieces(src, from, to)) {
         const touched = src.getChangedContainersIn({ peer: piece.peer, counter: piece.start }, piece.end - piece.start);
         if (touched.length === 0) continue;
-        if (!touched.some((c) => chatIds.has(c))) return false;
-        // Learn any containers this chat piece creates before judging the
-        // rest of it (redaction collects them; the copy is thrown away).
-        redactChat(pieceJson(piece, to), chatIds);
-        if (!touched.every((c) => chatIds.has(c))) return false;
+        if (!touched.every(isChat)) return false;
         any = true;
       }
       return any;

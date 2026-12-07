@@ -631,6 +631,68 @@ describe('partner chat never reaches the history file', () => {
     peers.forEach((p) => p.destroy());
   }, 60_000);
 
+  it('a chat value that only LOOKS like a container reference is blanked; document and comments stay intact', async () => {
+    // Loro's own encoders refuse such strings, but a crafted binary update
+    // could carry one as plain text, and its JSON export is then
+    // indistinguishable from a real reference. Simulate that decode: the
+    // chat insert's values become forged references to the document and
+    // comment roots (top level and nested). Redaction must not trust the
+    // look — only a reference to the container the op itself creates.
+    const peers = await createLoroPeers(seed(), 2);
+    const [a, b] = peers as [LoroPeer, LoroPeer];
+    a.ldoc.getMap('comments').set('t1', 'thread one');
+    a.ldoc.commit();
+    await syncAll(peers);
+    const { host, writes } = capture();
+    const handle = attachSessionHistory(sessionFor(a, 'room-chat-6'), () => 'T', host);
+    await handle.flush();
+    const rowsBefore = (() => {
+      const d = new LoroDoc();
+      d.import(writes[0]!.snapshot);
+      return deriveVersionRows(d, []).length;
+    })();
+
+    const chatB = installChat(b.ldoc, { self: self(b), readOnly: false });
+    chatB.send(`${SECRET} one`);
+    chatB.send(`${SECRET} two`);
+    await syncAll(peers);
+    const real = a.ldoc.exportJsonUpdates.bind(a.ldoc);
+    const forged: unknown[] = ['\u{1F99C}:cid:root-doc:Map', { text: '\u{1F99C}:cid:root-comments:Map' }];
+    (a.ldoc as unknown as { exportJsonUpdates: typeof real }).exportJsonUpdates = (...args) => {
+      const out = real(...args);
+      for (const c of out.changes) {
+        for (const op of c.ops) {
+          const content = op.content as { type?: string; value?: unknown };
+          if (op.container === 'cid:root-chat:List' && content.type === 'insert' && Array.isArray(content.value)) {
+            content.value = content.value.map((_, i) => forged[i % forged.length]);
+          }
+        }
+      }
+      return out;
+    };
+    const r = findText(a.view.state.doc, 'ANCHOR4');
+    a.view.dispatch(a.view.state.tr.insert(r.to, schema.text('-EDIT')));
+    await settle();
+    await handle.flush();
+    expect(writes.length, 'the write still succeeds').toBe(2);
+    const snap = writes[1]!.snapshot;
+    expectNoChatText(snap);
+    const src = new LoroDoc();
+    src.import(snap);
+    const strip = (j: Record<string, unknown>): Record<string, unknown> => {
+      const { chat: _chat, ...rest } = j;
+      return rest;
+    };
+    expect(strip(src.toJSON() as Record<string, unknown>)).toEqual(strip(a.ldoc.toJSON() as Record<string, unknown>));
+    expect(src.getList('chat').toJSON()).toEqual([null, null]);
+    const rows = deriveVersionRows(src, []);
+    expect(rows.length).toBeGreaterThan(rowsBefore);
+    expect(materializeVersion(snap, rows[rows.length - 1]!.frontier).eq(a.view.state.doc)).toBe(true);
+    chatB.dispose();
+    handle.dispose();
+    peers.forEach((p) => p.destroy());
+  }, 60_000);
+
   it('a session that never chats still writes the session snapshot as-is', async () => {
     const peers = await createLoroPeers(seed(), 1);
     const a = peers[0]!;
