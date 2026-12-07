@@ -57,6 +57,7 @@ import {
   setCollabInviteLinkGetter,
   setCollabViewCodeGetter,
   setCollabViewLinkGetter,
+  setCollabChatToggle,
   collabRoomClaimKey,
 } from './collab-hooks.js';
 import { RoomsError, type RoomsClient } from './room-client.js';
@@ -73,6 +74,8 @@ import {
   COMMENTS_COMMIT_ORIGIN,
   type CommentsSyncHandle,
 } from './collab-comments.js';
+import { installChat, CHAT_COMMIT_ORIGIN, type ChatHandle } from './collab-chat.js';
+import { createChatPanel, type ChatPanel, type ChatPanelSource } from './chat-panel.js';
 import { LoroDoc, UndoManager } from 'loro-crdt';
 import { schema } from '../../schema/index.js';
 import type { SharedDocMetadata } from '../../native/index.js';
@@ -163,6 +166,11 @@ interface ActiveSession {
   ownerUid: string;
   cursors: CursorsHandle;
   commentsSync: CommentsSyncHandle;
+  /** Partner chat (a `chat` list in the session doc — see collab-chat.ts). */
+  chat: ChatHandle;
+  chatUnsub: () => void;
+  /** This session's own doc view (multi-pane: its pane, not the focused one). */
+  ownerView: () => EditorView | null;
   persist: PersistHandle;
   /** Session-history writer ({roomId}.cmir-history). Disposed at
    *  teardown but its FILE is always retained — unlike the session
@@ -325,8 +333,12 @@ setCollabCopresenceProvider((uid) => {
     queued: sess.lastStatus?.queuedUpdates ?? 0,
     peers: sess.cursors.presence().map((p) => ({ peer: p.peer, name: p.name, color: p.color, self: p.self })),
     watchers: sess.watchers,
+    chatUnread: sess.chat.unreadCount(),
   };
 });
+// A pane footer's status label opens that doc's chat (focus follows the
+// footer's slot first, in the shell, so the panel shows the right session).
+setCollabChatToggle((uid) => toggleChatFlow(uid));
 // A pane footer's profile circle jumps to that partner's cursor in ITS doc.
 setCollabJumpToPeer((uid, peer) => sessionFor(uid)?.cursors.jumpToPeer(peer) ?? false);
 
@@ -363,7 +375,11 @@ setCollabSessionUidsProvider(() => [...sessions.keys()]);
 setCollabLiveRoomProbe((roomId) =>
   [...sessions.values()].some((s) => s.session.roomId === roomId),
 );
-setCollabFocusChangeHandler(() => refreshChipForFocus());
+setCollabFocusChangeHandler(() => {
+  refreshChipForFocus();
+  // Three-pane: the chat panel follows the focused doc's session.
+  chatPanel?.refresh();
+});
 
 // Cross-window live-session claims. Desktop rides the duplicate-open
 // path registry in main; web (Phase 3) rides the WEB LOCKS API — an
@@ -547,15 +563,90 @@ function updateChip(status: SessionStatus | null): void {
   let dots = chip.querySelector('.pmd-collab-chip-dots');
   if (!(label instanceof HTMLElement) || !(dots instanceof HTMLElement)) {
     chip.replaceChildren();
-    label = document.createElement('span');
-    label.className = 'pmd-collab-chip-label';
+    // The label is the chat button: status word + unread badge.
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pmd-collab-chip-label';
+    btn.addEventListener('click', () => toggleChatFlow());
+    const word = document.createElement('span');
+    word.className = 'pmd-collab-chip-text';
+    const badge = document.createElement('span');
+    badge.className = 'pmd-chat-unread';
+    badge.hidden = true;
+    btn.append(word, badge);
+    label = btn;
     chip.appendChild(label);
     dots = document.createElement('span');
     dots.className = 'pmd-collab-chip-dots';
     chip.appendChild(dots);
   }
-  label.textContent = text;
+  const word = label.querySelector('.pmd-collab-chip-text');
+  if (word) word.textContent = text;
+  renderChatBadge(label.querySelector('.pmd-chat-unread'), cs?.chat.unreadCount() ?? 0);
+  (label as HTMLElement).title = `${detail}\nClick to open the session chat.`;
   renderPresenceDots(dots as HTMLElement);
+}
+
+/** Unread-count badge (status-bar chip and pane footers share the look). */
+export function renderChatBadge(badge: Element | null, count: number): void {
+  if (!(badge instanceof HTMLElement)) return;
+  badge.hidden = count <= 0;
+  badge.textContent = count > 99 ? '99+' : String(count);
+  badge.setAttribute('aria-label', `${count} unread chat message${count === 1 ? '' : 's'}`);
+}
+
+// ---- Partner chat panel (one per window; shows the focused doc's session) ----
+
+let chatPanel: ChatPanel | null = null;
+
+function chatSourceFor(sess: ActiveSession): ChatPanelSource {
+  return {
+    key: sess.ownerUid,
+    chat: sess.chat,
+    loroDoc: sess.session.loroDoc,
+    title: () => sessionDocTitle(sess.ownerUid) || sharedDocTitle(sess.session) || 'Untitled',
+    selfPeer: () => sess.session.loroDoc.peerIdStr,
+    view: () => sess.ownerView(),
+  };
+}
+
+function ensureChatPanel(): ChatPanel {
+  chatPanel ??= createChatPanel({
+    current: () => {
+      const s = actionSession();
+      return s ? chatSourceFor(s) : null;
+    },
+    onUnreadChange: () => repaintChatBadges(),
+  });
+  return chatPanel;
+}
+
+function repaintChatBadges(): void {
+  const cs = chipSession();
+  renderChatBadge(chipEl()?.querySelector('.pmd-chat-unread') ?? null, cs?.chat.unreadCount() ?? 0);
+  notifyCollabCopresenceChange();
+}
+
+/** Command / chip / footer: open or close the session chat. */
+export function toggleChatFlow(uid: string | null = null): void {
+  const panel = ensureChatPanel();
+  if (!panel.isOpen() && !actionSession()) {
+    showToast('Chat is available while this document is in a co-editing session.');
+    return;
+  }
+  // A pane footer of a DIFFERENT session than the one shown: switch to it
+  // rather than closing.
+  if (panel.isOpen() && uid !== null && panel.showingKey() !== uid) {
+    panel.open({ focusInput: true });
+    return;
+  }
+  panel.toggle();
+}
+
+/** A session's chat changed (local send or partner message). */
+function onChatChange(sess: ActiveSession): void {
+  if (chatPanel?.isOpen() && actionSession() === sess) chatPanel.refresh();
+  repaintChatBadges();
 }
 
 /** One profile circle per person in the room (hover for the name); a
@@ -790,6 +881,15 @@ function installSeams(
   );
   const cursors = installCursorPresence(session, ownerView);
   const unloadCleanup = installUnloadHooks(session, cursors);
+  // Partner chat: same doc, same encryption, same offline queue. Our name and
+  // color are the presence ones (self is always first in presence()).
+  const chat = installChat(session.loroDoc, {
+    self: () => {
+      const me = cursors.presence()[0]!;
+      return { peer: session.loroDoc.peerIdStr, name: me.name, color: me.color };
+    },
+    readOnly: session.readOnly,
+  });
   // One shared timer refreshes the focused session's chip dots AND every slot
   // footer's copresence (peers join/leave/expire between status updates).
   if (presenceTimer === null)
@@ -819,6 +919,9 @@ function installSeams(
     ownerUid,
     cursors,
     commentsSync,
+    chat,
+    chatUnsub: () => {},
+    ownerView,
     persist,
     history,
     wakeCleanup,
@@ -839,6 +942,7 @@ function installSeams(
     undoGuardDispose: () => undoGuard.dispose(),
   };
   sessions.set(ownerUid, sess);
+  sess.chatUnsub = chat.subscribe(() => onChatChange(sess));
   // Bound to its room again (an explicit rejoin of a recovered copy).
   markSharedDocDetached(ownerUid, false);
   // Editors fetch the room's view pass once so "Copy view link" / spectate
@@ -857,7 +961,8 @@ function installSeams(
   // A session just appeared — repaint slot footers (this doc's may be visible).
   notifyCollabCopresenceChange();
   const undoManager = new UndoManager(session.loroDoc, {
-    excludeOriginPrefixes: [COMMENTS_COMMIT_ORIGIN, META_COMMIT_ORIGIN],
+    // Chat writes too: Ctrl+Z must never un-send a message.
+    excludeOriginPrefixes: [COMMENTS_COMMIT_ORIGIN, META_COMMIT_ORIGIN, CHAT_COMMIT_ORIGIN],
   });
   // Container-safe undo: an undo/redo that would delete a container a
   // partner edited since is reversed and explained (see undo-guard.ts).
@@ -938,6 +1043,12 @@ function teardownSession(
   sess.unloadCleanup();
   sess.metaUnsub();
   sess.commentsSync.dispose();
+  sess.chatUnsub();
+  sess.chat.dispose();
+  // The chat goes with the session: a panel showing it closes, and (unless
+  // another doc's session is focused) the panel never shows it again.
+  if (chatPanel?.isOpen() && chatPanel.showingKey() === sess.ownerUid) chatPanel.close();
+  else chatPanel?.refresh();
   sess.cursors.dispose();
   // History stops writing but its file is NEVER cleared here — the
   // whole point is surviving Leave/End/tombstone. Pruning is age-based,

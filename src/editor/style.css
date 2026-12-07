@@ -19343,3 +19343,381 @@ body.pmd-multi-doc #collab-chip {
   font-size: 0.8rem;
   color: var(--pmd-c-text-muted);
 }
+
+/* ---- Partner chat (collab/chat-panel.ts) ----
+   A docked side panel between the ribbon and the status bar, in the same
+   light-gray chrome as the navigation pane; the message list sits on the
+   paper color so messages read like the document, not like an app. No
+   bubbles: Word-comment rows — avatar, name, time, text. Jump links and
+   card references are the one accented element (CardMirror blue). */
+.pmd-chat-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(320px, 92vw);
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  background: var(--pmd-c-nav-bg);
+  border-left: 1px solid var(--pmd-c-ribbon-border);
+  box-shadow: -6px 0 18px -12px var(--pmd-c-shadow-soft);
+  font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-md);
+  color: var(--pmd-c-text);
+  transform: translateX(12px);
+  opacity: 0;
+  transition: transform 140ms ease-out, opacity 140ms ease-out;
+}
+.pmd-chat-panel[hidden] {
+  display: none;
+}
+.pmd-chat-panel.pmd-chat-panel-in {
+  transform: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pmd-chat-panel {
+    transition: none;
+  }
+}
+
+.pmd-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.4rem 0.45rem 0.75rem;
+  background: var(--pmd-c-nav-header-bg);
+  border-bottom: 1px solid var(--pmd-c-ribbon-border);
+}
+.pmd-chat-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.pmd-chat-title-main {
+  font-weight: 600;
+  color: var(--pmd-c-ribbon-text);
+}
+.pmd-chat-title-doc {
+  font-size: var(--pmd-fs-xs);
+  color: var(--pmd-c-ribbon-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmd-chat-title-doc:empty {
+  display: none;
+}
+.pmd-chat-icon-btn {
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: var(--pmd-c-ribbon-text-secondary);
+  cursor: pointer;
+}
+.pmd-chat-icon-btn:hover {
+  background: var(--pmd-c-chrome-hover);
+  color: var(--pmd-c-ribbon-text);
+}
+
+.pmd-chat-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.35rem 0 0.6rem;
+  background: var(--pmd-c-bg);
+}
+.pmd-chat-list:focus-visible,
+.pmd-chat-icon-btn:focus-visible,
+.pmd-chat-text-btn:focus-visible,
+.pmd-chat-send:focus-visible,
+.pmd-chat-link:focus-visible,
+.pmd-chat-attach-remove:focus-visible {
+  outline: 2px solid var(--pmd-c-focus);
+  outline-offset: -2px;
+}
+
+.pmd-chat-sep {
+  margin: 0.7rem 0.75rem 0.25rem;
+  font-size: var(--pmd-fs-xs);
+  color: var(--pmd-c-text-muted);
+  text-align: center;
+}
+
+.pmd-chat-msg {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  column-gap: 0.55rem;
+  padding: 0.35rem 0.75rem 0.1rem;
+}
+.pmd-chat-msg-cont {
+  padding-top: 0.05rem;
+}
+.pmd-chat-msg:hover {
+  background: var(--pmd-c-bg-soft);
+}
+.pmd-chat-gutter {
+  padding-top: 0.1rem;
+}
+.pmd-chat-avatar.pmd-collab-avatar {
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 0.62rem;
+  border-width: 0;
+  box-shadow: none;
+  margin: 0;
+}
+.pmd-chat-body {
+  min-width: 0;
+}
+.pmd-chat-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  line-height: 1.3;
+}
+.pmd-chat-name {
+  font-weight: 600;
+  color: var(--pmd-c-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmd-chat-time {
+  flex: 0 0 auto;
+  font-size: var(--pmd-fs-xs);
+  color: var(--pmd-c-text-muted);
+}
+.pmd-chat-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  user-select: text;
+}
+
+.pmd-chat-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.25rem 0 0.15rem;
+}
+.pmd-chat-link,
+.pmd-chat-attach {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--pmd-c-accent) 35%, transparent);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-accent-soft);
+  color: var(--pmd-c-accent);
+  font: inherit;
+  font-size: var(--pmd-fs-sm);
+  line-height: 1.3;
+}
+.pmd-chat-link {
+  cursor: pointer;
+}
+.pmd-chat-link:hover {
+  background: color-mix(in srgb, var(--pmd-c-accent) 20%, transparent);
+}
+.pmd-chat-link-label,
+.pmd-chat-attach-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pmd-chat-empty {
+  padding: 1.5rem 1rem;
+  color: var(--pmd-c-text-secondary);
+  line-height: 1.45;
+}
+.pmd-chat-empty p {
+  margin: 0 0 0.35rem;
+}
+.pmd-chat-empty-lead {
+  font-weight: 600;
+  color: var(--pmd-c-text);
+}
+.pmd-chat-empty-hint {
+  font-size: var(--pmd-fs-sm);
+}
+
+.pmd-chat-notice {
+  padding: 0.4rem 0.75rem;
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-text-secondary);
+  background: var(--pmd-c-surface-soft);
+  border-top: 1px solid var(--pmd-c-divider);
+}
+.pmd-chat-notice[hidden] {
+  display: none;
+}
+
+.pmd-chat-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.55rem 0.6rem 0.6rem;
+  border-top: 1px solid var(--pmd-c-ribbon-border);
+}
+.pmd-chat-composer[hidden],
+.pmd-chat-attachments[hidden],
+.pmd-chat-readonly[hidden] {
+  display: none;
+}
+.pmd-chat-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.pmd-chat-attach-remove {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  margin-left: 0.1rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.pmd-chat-attach-remove:hover {
+  opacity: 1;
+}
+.pmd-chat-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.1rem;
+  max-height: 132px;
+  resize: none;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+  font: inherit;
+  line-height: 1.35;
+}
+.pmd-chat-input:focus {
+  outline: none;
+  border-color: var(--pmd-c-accent);
+  box-shadow: 0 0 0 2px var(--pmd-c-focus-glow);
+}
+.pmd-chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.pmd-chat-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: var(--pmd-c-ribbon-text-secondary);
+  font: inherit;
+  font-size: var(--pmd-fs-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pmd-chat-text-btn:hover {
+  background: var(--pmd-c-chrome-hover);
+  color: var(--pmd-c-ribbon-text);
+}
+.pmd-chat-counter {
+  margin-left: auto;
+  font-size: var(--pmd-fs-xs);
+  color: var(--pmd-c-text-muted);
+}
+.pmd-chat-send {
+  margin-left: 0.3rem;
+  padding: 0.25rem 0.85rem;
+  border: 1px solid var(--pmd-c-accent);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-accent);
+  color: var(--pmd-c-text-on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pmd-chat-counter:empty + .pmd-chat-send {
+  margin-left: auto;
+}
+.pmd-chat-send:hover:not(:disabled) {
+  background: var(--pmd-c-accent-hover);
+}
+.pmd-chat-send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pmd-chat-readonly {
+  padding: 0.65rem 0.75rem;
+  border-top: 1px solid var(--pmd-c-ribbon-border);
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-text-secondary);
+}
+
+/* The session chip's status word and each pane footer's are the chat
+   buttons: same look as before, plus an unread count badge. */
+#collab-chip .pmd-collab-chip-label,
+.pmd-pane-copresence-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.25rem;
+  margin: 0 -0.25rem;
+  border: 0;
+  border-radius: var(--pmd-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#collab-chip .pmd-collab-chip-label {
+  font-weight: 600;
+}
+.pmd-pane-copresence-label {
+  font-weight: 500;
+}
+#collab-chip .pmd-collab-chip-label:hover,
+.pmd-pane-copresence-label:hover {
+  background: var(--pmd-c-chrome-hover);
+}
+#collab-chip .pmd-collab-chip-label:focus-visible,
+.pmd-pane-copresence-label:focus-visible {
+  outline: 2px solid var(--pmd-c-focus);
+  outline-offset: 1px;
+}
+.pmd-chat-unread {
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.3rem;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--pmd-radius-pill);
+  background: var(--pmd-c-accent);
+  color: var(--pmd-c-text-on-accent);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.pmd-chat-unread[hidden] {
+  display: none;
+}

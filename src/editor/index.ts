@@ -2006,6 +2006,9 @@ const ribbonContext: RibbonContext = {
   collabEndSession: () => {
     void loadCollabUi().then((m) => m.endSessionFlow(collabDeps));
   },
+  collabToggleChat: () => {
+    void loadCollabUi().then((m) => m.toggleChatFlow());
+  },
   clearFormattingOnNamedStyleToggleOff: () =>
     settings.get('clearFormattingOnNamedStyleToggleOff'),
   clearRemovesHighlighting: () => settings.get('clearRemovesHighlighting'),
@@ -5092,6 +5095,7 @@ const VIEWLESS_RIBBON_COMMANDS = new Set<AnyCommandId>([
   'collabCopyInviteLink',
   'collabInviteStarred',
   'collabEndSession',
+  'collabToggleChat',
   'openDevConsole',
 ]);
 
@@ -5143,6 +5147,7 @@ function runViewlessRibbon(id: AnyCommandId): void {
     case 'collabInviteStarred': ribbonContext.collabInviteStarred(); return;
     case 'openDevConsole': ribbonContext.openDevConsole(); return;
     case 'collabEndSession': ribbonContext.collabEndSession(); return;
+    case 'collabToggleChat': ribbonContext.collabToggleChat(); return;
     // Multi-pane workspace navigation. Each dispatches into the
     // shell via dynamic import — keeps single-doc bundles free
     // of the shell's deps. All no-op in single-doc mode (the

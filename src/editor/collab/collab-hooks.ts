@@ -223,6 +223,8 @@ export interface CollabCopresence {
   peers: { peer: string; name: string; color: string; self: boolean }[];
   /** Spectators in the room (they post no cursor, so they are a count). */
   watchers: number;
+  /** Partner chat messages this seat hasn't seen yet (unread badge). */
+  chatUnread?: number;
   /** The one status word a user sees (collab-ui's collabStatusLabel: Live /
    *  Syncing… / Offline — reconnecting / Watching), and its hover detail. */
   statusLabel?: string;
@@ -277,6 +279,21 @@ export function markSharedDocDetached(uid: string, detached = true): void {
 
 export function sharedDocDetached(uid: string | null | undefined): boolean {
   return uid != null && detachedSharedDocs.has(uid);
+}
+
+let chatToggleProvider: ((uid: string | null) => void) | null = null;
+
+export function setCollabChatToggle(fn: ((uid: string | null) => void) | null): void {
+  chatToggleProvider = fn;
+}
+
+/** Open or close the session chat panel for the doc `uid` (a pane footer's
+ *  status label was clicked; null = the focused doc). False when collab
+ *  isn't loaded yet. */
+export function collabToggleChat(uid: string | null): boolean {
+  if (!chatToggleProvider) return false;
+  chatToggleProvider(uid);
+  return true;
 }
 
 let jumpToPeerProvider: ((uid: string, peer: string) => boolean) | null = null;
