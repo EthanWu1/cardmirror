@@ -18530,6 +18530,12 @@ body.pmd-multi-doc #collab-chip {
 .pmd-caselist-signin-actions {
   display: flex;
   justify-content: flex-end;
+  gap: var(--pmd-space-4);
+  margin-top: 0.35rem;
+}
+.pmd-caselist-signin .pmd-caselist-status:empty,
+.pmd-text-prompt-buttons[hidden] {
+  display: none;
 }
 .pmd-caselist-settings .pmd-caselist-signin-actions {
   justify-content: flex-start;

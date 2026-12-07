@@ -121,15 +121,20 @@ const uid = (base: string): string => `${base}-${++idSeq}`;
 
 /** The sign-in form. Calls `onSignedIn` after a successful sign-in. The
  *  password field is cleared whatever happens. */
-export function buildSignInForm(onSignedIn: () => void, opts: { compact?: boolean } = {}): HTMLElement {
+export function buildSignInForm(
+  onSignedIn: () => void,
+  opts: { compact?: boolean; before?: HTMLElement[] } = {},
+): HTMLElement {
   const form = el('form', 'pmd-caselist-signin');
   form.noValidate = true;
   const note = el(
     'p',
     'pmd-caselist-note',
-    'Sign in with your Tabroom email and password. They go to openCaselist only; CardMirror keeps the session, not your password, and forgets it when this window closes.',
+    opts.compact
+      ? 'Sign in with your Tabroom account. Your password goes to openCaselist only and is not kept.'
+      : 'Sign in with your Tabroom email and password. They go to openCaselist only; CardMirror keeps the session, not your password, and forgets it when this window closes.',
   );
-  if (!opts.compact) form.appendChild(note);
+  form.appendChild(note);
   const emailId = uid('pmd-caselist-email');
   const passId = uid('pmd-caselist-password');
   const emailLabel = el('label', 'pmd-caselist-label', 'Tabroom email');
@@ -150,9 +155,8 @@ export function buildSignInForm(onSignedIn: () => void, opts: { compact?: boolea
   const submit = button('Sign in', true);
   submit.type = 'submit';
   const row = el('div', 'pmd-caselist-signin-actions');
-  row.appendChild(submit);
+  row.append(...(opts.before ?? []), submit);
   form.append(emailLabel, email, passLabel, pass, status, row);
-  if (opts.compact) form.appendChild(note);
 
   let busy = false;
   form.addEventListener('submit', (e) => {
@@ -252,12 +256,10 @@ export function promptCaselistSignIn(): Promise<boolean> {
       restoreFocus();
       resolve(ok);
     };
-    const form = buildSignInForm(() => finish(true));
-    const buttons = el('div', 'pmd-text-prompt-buttons');
     const cancel = button('Cancel');
     cancel.addEventListener('click', () => finish(false));
-    buttons.appendChild(cancel);
-    dialog.append(header, form, buttons);
+    const form = buildSignInForm(() => finish(true), { compact: true, before: [cancel] });
+    dialog.append(header, form);
     overlay.appendChild(dialog);
     overlay.addEventListener('click', (e) => {
       if (isBackdropClick(e, overlay)) finish(false);
@@ -420,7 +422,10 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
       const m = el('p', 'pmd-caselist-status pmd-caselist-status-error', message);
       signInHost.appendChild(m);
     }
-    const form = buildSignInForm(() => showMain(), { compact: true });
+    const formCancel = button('Cancel');
+    formCancel.addEventListener('click', close);
+    const form = buildSignInForm(() => showMain(), { compact: true, before: [formCancel] });
+    buttons.hidden = true;
     signInHost.appendChild(form);
     signInHost.hidden = false;
     focusForm(form);
@@ -429,6 +434,7 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
     signInHost.hidden = true;
     signInHost.replaceChildren();
     main.hidden = false;
+    buttons.hidden = false;
     primary.hidden = false;
     insert.hidden = false;
     blurb.hidden = false;
