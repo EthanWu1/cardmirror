@@ -24,7 +24,7 @@ import { dragController, type DragItem, type DragSurface } from './drag-controll
 import { isTransclusionNode } from './transclusion.js';
 import { isSelfRef } from './self-transclusion.js';
 import { settings } from './settings.js';
-import { scheduleIdle, cancelIdle, type IdleHandle } from './idle-scheduler.js';
+import { scheduleIdle, scheduleIdleAfterQuiet, cancelIdle, type IdleHandle } from './idle-scheduler.js';
 
 interface IndicatorRecord {
   el: HTMLElement;
@@ -444,14 +444,19 @@ export class EditorDragSurface implements DragSurface {
     this.visibleLastChild = false;
   }
 
-  /** PM mutations fire as a burst — debounce the re-observe via the
-   *  idle scheduler so we don't pay this cost on every keystroke. */
+  /** PM mutations fire as a burst — wait for a pause in typing before
+   *  re-observing, so we don't pay this cost on every keystroke. */
   private scheduleHeadingObsRefresh(): void {
-    if (this.refreshHeadingObsHandle !== null) return;
-    this.refreshHeadingObsHandle = scheduleIdle(() => {
-      this.refreshHeadingObsHandle = null;
-      this.refreshHeadingObservations();
-    }, 250);
+    const prev = this.refreshHeadingObsHandle;
+    if (prev !== null) cancelIdle(prev);
+    this.refreshHeadingObsHandle = scheduleIdleAfterQuiet(
+      () => {
+        this.refreshHeadingObsHandle = null;
+        this.refreshHeadingObservations();
+      },
+      250,
+      prev,
+    );
   }
 
   /** Sync IO observations with the current set of `[data-id]`

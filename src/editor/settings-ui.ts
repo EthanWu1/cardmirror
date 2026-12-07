@@ -50,13 +50,16 @@ import {
   type StyleAlignments,
   type StyleAlignment,
   applyNumberingSeparator,
+  MAX_CITE_PROMPT_PRESETS,
 } from './settings.js';
 import { CATEGORY_TABS, visibleCategoryTabs, type SettingsTarget } from './settings-categories.js';
 import { compileSettingsQuery } from './settings-search.js';
 import { generateGroupId, normalizePairingCode } from './pairing/pairing-ids.js';
+import { exportContacts, importContacts } from './pairing/contacts-ui.js';
 import { inboxStore, recentSenders } from './pairing/inbox-store.js';
 import { regenerateOwnCode } from './pairing/pairing-wiring.js';
 import { isFontAvailable } from './font-detect.js';
+import { attachCustomFontInput, buildOtherFontOption } from './custom-font-input.js';
 import { repointFolderRoot } from './folder-list-repoint.js';
 import {
   WORD_HIGHLIGHT_COLORS,
@@ -1015,7 +1018,7 @@ class SettingsModal {
       // Inline: the numeric input sits on the right of the label, like
       // toggles / text inputs. Falls through to `row.appendChild(label)`
       // so the description stays width-limited inside the flex row.
-      label.appendChild(buildNumberEditor(meta.key as keyof Settings, meta.min));
+      label.appendChild(buildNumberEditor(meta.key as keyof Settings, meta.min, meta.max, meta.step));
     } else if (meta.kind === 'defaultZoomPct') {
       row.appendChild(text);
       row.appendChild(buildDefaultZoomEditor());
@@ -1555,17 +1558,9 @@ class SettingsModal {
       });
       label.appendChild(input);
     } else if (meta.kind === 'aiCitePrompt') {
-      // A button only — the prompt editor opens in its own modal
-      // because the prompt is long enough that an inline textarea
-      // would shove the rest of the settings dialog off-screen.
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'pmd-settings-btn';
-      btn.textContent = 'Edit prompt';
-      btn.addEventListener('click', () => {
-        void import('./ai/edit-prompt-modal.js').then((m) => m.openCitePromptEditor());
-      });
-      label.appendChild(btn);
+      row.appendChild(text);
+      row.appendChild(buildCitePromptPresetEditor());
+      return row;
     } else if (meta.kind === 'pairingOwnCode') {
       row.appendChild(text);
       row.appendChild(buildPairingOwnCodeEditor());
@@ -1882,6 +1877,101 @@ function buildColorsEditor(): HTMLElement {
   return wrap;
 }
 
+/**
+ * The AI cite-creator prompt row: a picker over the built-in default
+ * and the saved presets, plus Edit / New / Delete. Editing happens in
+ * the prompt modal (the prompt is long enough that an inline textarea
+ * would shove the rest of the settings dialog off-screen); the picker
+ * switches the prompt in use, the same thing the "Use Prompt Preset N"
+ * commands do. Re-renders on any settings change so a switch made from
+ * a command shows up here.
+ */
+function buildCitePromptPresetEditor(): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'pmd-cite-preset-editor';
+
+  const select = document.createElement('select');
+  select.className = 'pmd-cite-preset-select';
+  select.setAttribute('aria-label', 'Cite-creator prompt in use');
+  wrap.appendChild(select);
+
+  const mkBtn = (label: string): HTMLButtonElement => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pmd-settings-btn';
+    b.textContent = label;
+    wrap.appendChild(b);
+    return b;
+  };
+  const editBtn = mkBtn('Edit');
+  const newBtn = mkBtn('New preset');
+  const delBtn = mkBtn('Delete');
+  let armedDelete: ReturnType<typeof setTimeout> | null = null;
+  const disarmDelete = (): void => {
+    if (armedDelete) clearTimeout(armedDelete);
+    armedDelete = null;
+    delBtn.textContent = 'Delete';
+    delBtn.classList.remove('pmd-settings-btn-danger');
+  };
+
+  const refresh = (): void => {
+    const presets = settings.get('aiCitePromptPresets');
+    const active = settings.get('aiCitePromptActive');
+    select.replaceChildren();
+    const builtIn = document.createElement('option');
+    builtIn.value = '-1';
+    builtIn.textContent = 'Built-in default';
+    select.appendChild(builtIn);
+    presets.forEach((p, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = `${i + 1}. ${p.name}`;
+      select.appendChild(opt);
+    });
+    select.value = String(active);
+    editBtn.disabled = active < 0;
+    delBtn.disabled = active < 0;
+    const full = presets.length >= MAX_CITE_PROMPT_PRESETS;
+    newBtn.disabled = full;
+    newBtn.title = full ? `Up to ${MAX_CITE_PROMPT_PRESETS} presets` : 'Save the current prompt as a new preset';
+    disarmDelete();
+  };
+
+  select.addEventListener('change', () => {
+    void import('./ai/cite-prompt-presets.js').then((m) => m.activateCitePromptPreset(Number(select.value)));
+  });
+  editBtn.addEventListener('click', () => {
+    const active = settings.get('aiCitePromptActive');
+    if (active < 0) return;
+    void import('./ai/edit-prompt-modal.js').then((m) => m.openCitePromptEditor({ preset: active }));
+  });
+  newBtn.addEventListener('click', () => {
+    void import('./ai/edit-prompt-modal.js').then((m) => m.openCitePromptEditor({ preset: null }));
+  });
+  // Two clicks to delete: the first arms the button for a few seconds,
+  // the second deletes — a long prompt shouldn't vanish on a slip.
+  delBtn.addEventListener('click', () => {
+    const active = settings.get('aiCitePromptActive');
+    if (active < 0) return;
+    if (!armedDelete) {
+      delBtn.textContent = 'Delete?';
+      delBtn.classList.add('pmd-settings-btn-danger');
+      armedDelete = setTimeout(disarmDelete, 4000);
+      return;
+    }
+    disarmDelete();
+    void import('./ai/cite-prompt-presets.js').then((m) => m.deleteCitePromptPreset(active));
+  });
+
+  refresh();
+  const unsubscribe = settings.subscribe(refresh);
+  registerRowCleanup(wrap, () => {
+    disarmDelete();
+    unsubscribe();
+  });
+  return wrap;
+}
+
 /** Read-only "About this install" diagnostic block. Lives at the
  *  bottom of Settings → General so a user filing a bug report can
  *  grab their version + platform + UA in one place. The actions
@@ -1997,6 +2087,8 @@ function buildInstallInfoSection(): HTMLElement {
     updatesBtn.type = 'button';
     updatesBtn.className = 'pmd-install-info-btn';
     updatesBtn.textContent = 'Check for updates';
+    // The search palette's "update" result scrolls here.
+    updatesBtn.dataset['anchor'] = 'check-for-updates';
     updatesBtn.addEventListener('click', () => {
       updatesBtn.disabled = true;
       updatesBtn.textContent = 'Checking…';
@@ -2146,6 +2238,8 @@ function buildDocLinksSection(): HTMLElement {
 function buildBenchmarkSection(closeDialog: () => void): HTMLElement {
   const section = document.createElement('section');
   section.className = 'pmd-settings-benchmark';
+  // The search palette's "benchmark" result scrolls here.
+  section.dataset['anchor'] = 'performance-benchmark';
 
   const title = document.createElement('h3');
   title.className = 'pmd-settings-section-title';
@@ -2202,14 +2296,6 @@ function buildBodyFontEditor(): HTMLElement {
       if (font === current) opt.selected = true;
       return opt;
     }
-    // If the user's current selection isn't in any group (e.g., a
-    // saved-but-unavailable bundled font, or a name the user typed
-    // by hand), show it as a stand-alone option above the groups so
-    // it's still visible and re-selectable.
-    const currentInGroups = FONT_GROUPS.some((g) => g.fonts.includes(current));
-    if (!currentInGroups) {
-      select.appendChild(buildOption(current));
-    }
     for (const group of FONT_GROUPS) {
       const available = group.fonts.filter(isFontAvailable);
       if (available.length === 0) continue;
@@ -2218,18 +2304,23 @@ function buildBodyFontEditor(): HTMLElement {
       for (const font of available) og.appendChild(buildOption(font));
       select.appendChild(og);
     }
+    // A font the list does not offer (a name typed by hand, or a saved
+    // font this machine lacks) lives under "Other font...": the picker
+    // sits on that entry and the text box beside it holds the name.
+    const other = buildOtherFontOption();
+    const listed = [...select.options].some((o) => o.value === current);
+    if (custom.otherActive() || !listed) other.selected = true;
+    select.appendChild(other);
   }
 
+  const custom = attachCustomFontInput(wrap, select, 'bodyFont');
   populate();
-
-  select.addEventListener('change', () => {
-    settings.set('bodyFont', select.value);
-  });
-
-  wrap.appendChild(select);
+  custom.sync();
 
   const unsubscribe = settings.subscribe(() => {
-    if (select.value !== settings.get('bodyFont')) populate();
+    if (custom.inSync()) return;
+    populate();
+    custom.sync();
   });
   registerRowCleanup(wrap, () => unsubscribe());
 
@@ -2271,10 +2362,6 @@ function buildUiFontEditor(): HTMLElement {
       if (font === current) opt.selected = true;
       return opt;
     }
-    const currentInGroups = FONT_GROUPS.some((g) => g.fonts.includes(current));
-    if (current !== '' && !currentInGroups) {
-      select.appendChild(buildOption(current));
-    }
     for (const group of FONT_GROUPS) {
       const available = group.fonts.filter(isFontAvailable);
       if (available.length === 0) continue;
@@ -2283,18 +2370,22 @@ function buildUiFontEditor(): HTMLElement {
       for (const font of available) og.appendChild(buildOption(font));
       select.appendChild(og);
     }
+    // As in the body-font picker: an unlisted font shows as "Other
+    // font..." with its name in the text box.
+    const other = buildOtherFontOption();
+    const listed = [...select.options].some((o) => o.value === current);
+    if (custom.otherActive() || !listed) other.selected = true;
+    select.appendChild(other);
   }
 
+  const custom = attachCustomFontInput(wrap, select, 'uiFont');
   populate();
-
-  select.addEventListener('change', () => {
-    settings.set('uiFont', select.value);
-  });
-
-  wrap.appendChild(select);
+  custom.sync();
 
   const unsubscribe = settings.subscribe(() => {
-    if (select.value !== settings.get('uiFont')) populate();
+    if (custom.inSync()) return;
+    populate();
+    custom.sync();
   });
   registerRowCleanup(wrap, () => unsubscribe());
 
@@ -3142,7 +3233,25 @@ function buildPairingPartnersEditor(): HTMLElement {
   addBtn.type = 'button';
   addBtn.className = 'pmd-readers-add';
   addBtn.textContent = '+ Add recipient';
-  wrap.appendChild(addBtn);
+
+  // Contacts on their own, without the rest of the settings: for handing
+  // your recipients to a teammate or moving them to another machine.
+  const exportBtn = document.createElement('button');
+  exportBtn.type = 'button';
+  exportBtn.className = 'pmd-readers-add';
+  exportBtn.textContent = 'Export contacts…';
+  exportBtn.title = 'Save some or all of your recipients to a file';
+  exportBtn.addEventListener('click', () => void exportContacts());
+  const importBtn = document.createElement('button');
+  importBtn.type = 'button';
+  importBtn.className = 'pmd-readers-add';
+  importBtn.textContent = 'Import contacts…';
+  importBtn.title = 'Add the recipients in a contacts file that you do not already have';
+  importBtn.addEventListener('click', () => void importContacts());
+  const actions = document.createElement('div');
+  actions.className = 'pmd-pairing-actions';
+  actions.append(addBtn, exportBtn, importBtn);
+  wrap.appendChild(actions);
 
   const commit = (partners: PairingPartner[]): void => {
     settings.set('pairingPartners', partners);
@@ -4336,15 +4445,16 @@ function buildDefaultZoomEditor(): HTMLElement {
   return input;
 }
 
-function buildNumberEditor(key: keyof Settings, min = 0): HTMLElement {
+function buildNumberEditor(key: keyof Settings, min = 0, max = Infinity, step = 1): HTMLElement {
   const input = document.createElement('input');
   input.type = 'number';
   input.className = 'pmd-line-height-input';
   input.min = String(min);
-  input.step = '1';
+  if (Number.isFinite(max)) input.max = String(max);
+  input.step = String(step);
   input.value = String(settings.get(key));
   input.addEventListener('change', () => {
-    const v = Math.max(min, Math.round(parseFloat(input.value)));
+    const v = Math.min(max, Math.max(min, Math.round(parseFloat(input.value))));
     if (!Number.isFinite(v)) {
       input.value = String(settings.get(key));
       return;
@@ -5701,7 +5811,8 @@ function buildColorOverridesEditor(): HTMLElement {
       const value = currentValue(tok.name);
       const { r, g, b, a } = parseToRgbaParts(value);
       swatch.style.background = value;
-      hex.textContent = value;
+      // A token style.css leaves unset (the underline-line overrides) has no value until picked.
+      hex.textContent = value || 'follows text';
       input.value = toHex(r, g, b);
       alpha.value = String(a);
       // Keep the button in the layout always so the row doesn't

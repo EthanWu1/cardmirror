@@ -76,6 +76,8 @@ interface PairingSendIpc {
   recipientCodes: string[];
   item: { label: string; type: string; sliceJson: unknown };
   via?: string;
+  minReceiverVersion?: string;
+  subject?: string;
 }
 interface PairingInboxItemIpc {
   id: string;
@@ -85,6 +87,10 @@ interface PairingInboxItemIpc {
   senderName: string;
   senderCode: string;
   via?: string;
+  subject?: string;
+  note?: string;
+  archived?: boolean;
+  tags?: string[];
   receivedAt: number;
   read: boolean;
 }
@@ -218,6 +224,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  scoped `readFileAtPath` keeps serving them. */
   syncLibraryRoots: (roots: string[]): Promise<void> =>
     ipcRenderer.invoke('host:sync-library-roots', roots),
+  /** Write-scope plumbing: the folders `writeFileAtPath` may write into
+   *  without a dialog (the speech-doc auto-save folder). */
+  syncWriteFolders: (folders: string[]): Promise<void> =>
+    ipcRenderer.invoke('host:sync-write-folders', folders),
   grantLegacyRecents: (paths: string[]): Promise<boolean> =>
     ipcRenderer.invoke('host:grant-legacy-recents', paths),
   readFileAtPath: (filePath: string) =>
@@ -325,6 +335,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  a transferable. */
   requestFileIndexPort: () => {
     ipcRenderer.send('host:file-index-port');
+  },
+  /** Ask main for a MessagePort to the document host (documents shown
+   *  in more than one window). Arrives as the
+   *  `cardmirror:doc-host-port` window message, with the view's name. */
+  requestDocHostPort: () => {
+    ipcRenderer.send('host:doc-host-port');
   },
   writeFileAtPath: (
     filePath: string,
@@ -455,6 +471,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   arrangeWindows: (opts: { side: 'left' | 'right'; speechPct: number }) =>
     ipcRenderer.invoke('host:arrange-windows', opts) as Promise<{ speechFound: boolean; arranged: number }>,
 
+  /** Move / Snap Window: place THIS window on its display. `place` names
+   *  a fixed target (or maximize / restore); `move` is the Win+Arrow-
+   *  style step whose effect depends on where the window sits now.
+   *  Resolves with whether anything happened. */
+  placeWindow: (req: unknown) =>
+    ipcRenderer.invoke('host:place-window', req) as Promise<{ done: boolean }>,
+
   /** Synchronous — asked from `pagehide`, where nothing can be
    *  awaited: is the app quitting, as opposed to this one window
    *  closing? The workspace store keeps a window's open set through
@@ -547,7 +570,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       name: string;
       handle: string;
     }>,
-  openPathRegister: (path: string, opts?: { journaledBase?: { mtimeMs: number; size: number; contentHash?: string } | null }) =>
+  openPathRegister: (path: string, opts?: { journaledBase?: { mtimeMs: number; size: number; contentHash?: string } | null; inherit?: boolean }) =>
     ipcRenderer.invoke('host:open-path-register', path, opts) as Promise<{
       claim: 'fresh' | 'journaled' | 'changed' | 'unknown';
       provider: 'dropbox' | 'onedrive' | 'gdrive' | 'icloud' | 'other' | null;
@@ -724,6 +747,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('host:pairing-inbox-remove', id),
   pairingInboxClear: () => ipcRenderer.invoke('host:pairing-inbox-clear'),
   pairingInboxMarkAllRead: () => ipcRenderer.invoke('host:pairing-inbox-mark-read'),
+  pairingInboxMarkRead: (id: string) => ipcRenderer.invoke('host:pairing-inbox-mark-read-one', id),
+  pairingInboxSetNote: (id: string, note: string) => ipcRenderer.invoke('host:pairing-inbox-set-note', id, note),
+  pairingInboxSetTags: (id: string, tags: string[]) => ipcRenderer.invoke('host:pairing-inbox-set-tags', id, tags),
+  pairingInboxSetArchived: (id: string, archived: boolean) =>
+    ipcRenderer.invoke('host:pairing-inbox-set-archived', id, archived),
+  pairingInboxSetSubject: (id: string, subject: string) =>
+    ipcRenderer.invoke('host:pairing-inbox-set-subject', id, subject),
   collabRelayDefaults: () =>
     ipcRenderer.invoke('host:collab-relay-defaults') as Promise<{
       url: string;
@@ -854,6 +884,21 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setMenuBindings: (bindings: Record<string, string | null>) =>
     ipcRenderer.invoke('host:set-menu-bindings', bindings),
 
+  /** Push the renderer's recent files + saved sessions so File → Open
+   *  Recent / Rejoin Recent Session mirror the home screen. Sent on boot
+   *  and whenever either store changes. */
+  setMenuRecents: (payload: {
+    files: { label: string; handle: string }[];
+    sessions: { label: string; roomId: string; role: string }[];
+  }) => ipcRenderer.invoke('host:set-menu-recents', payload),
+
+  /** Subscribe to picks from those two submenus. */
+  onMenuOpenRecent(handler: (pick: { kind: 'file' | 'session'; id: string }) => void): () => void {
+    const listener = (_evt: unknown, pick: { kind: 'file' | 'session'; id: string }): void => handler(pick);
+    ipcRenderer.on('menu-open-recent', listener);
+    return () => ipcRenderer.removeListener('menu-open-recent', listener);
+  },
+
   /** Subscribe to native-menu commands. Main process broadcasts
    *  `'menu-command'` events to the focused window's webContents
    *  whenever the user picks File → Open / Save / etc. The
@@ -898,6 +943,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ok: boolean;
     error?: string;
     docTitle?: string;
+    /** One provenance token per textblock the insert created, in
+     *  document order. Heading roles only: a body line lands as card
+     *  body text, which the write-back routes refuse, so there is
+     *  nothing to hand back for it. */
+    sources?: string[];
   }): void => {
     ipcRenderer.send('external:insert-result', result);
   },
@@ -992,6 +1042,61 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.send('external:jump-result', result);
   },
 
+  /** Edit push-back (`POST /replace`) - receive an `external:replace-text`
+   *  request from the main-process HTTP bridge and send the ack back via
+   *  `external:replace-result`. Same shape as the jump pair above; the
+   *  ack carries a freshly minted `source` token on success, because the
+   *  caller's stored token anchors on the text that was just replaced. */
+  onExternalReplaceRequest(handler: (req: {
+    requestId: string;
+    source: string;
+    text: string;
+  }) => void): () => void {
+    const listener = (
+      _evt: unknown,
+      req: { requestId: string; source: string; text: string },
+    ): void => handler(req);
+    ipcRenderer.on('external:replace-text', listener);
+    return () => ipcRenderer.removeListener('external:replace-text', listener);
+  },
+  sendExternalReplaceResult: (result: {
+    requestId: string;
+    ok: boolean;
+    error?: string;
+    docTitle?: string;
+    source?: string;
+  }): void => {
+    ipcRenderer.send('external:replace-result', result);
+  },
+
+  /** Anchored line add (`POST /insert-after`) - receive an
+   *  `external:insert-after` request from the main-process HTTP bridge
+   *  and send the ack back via `external:insert-after-result`. Same
+   *  shape as the replace pair above; here the ack's `source` names a
+   *  line that did not exist before the call, which is the only handle
+   *  the caller will ever get to it. */
+  onExternalInsertAfterRequest(handler: (req: {
+    requestId: string;
+    source: string;
+    text: string;
+  }) => void): () => void {
+    const listener = (
+      _evt: unknown,
+      req: { requestId: string; source: string; text: string },
+    ): void => handler(req);
+    ipcRenderer.on('external:insert-after', listener);
+    return () => ipcRenderer.removeListener('external:insert-after', listener);
+  },
+  sendExternalInsertAfterResult: (result: {
+    requestId: string;
+    ok: boolean;
+    error?: string;
+    docTitle?: string;
+    source?: string;
+  }): void => {
+    ipcRenderer.send('external:insert-after-result', result);
+  },
+
   /** Card-cutter local plugin (experimental). `pick` opens the native
    *  file dialog and returns the chosen path. `load` asks main for the
    *  engine bundle's source (from the given path, the CARDCUTTER_ENGINE
@@ -1076,6 +1181,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
 declare const window: {
   postMessage(message: unknown, targetOrigin: string, transfer?: unknown[]): void;
 };
+ipcRenderer.on('host:doc-host-port', (event, info: { view: string }) => {
+  window.postMessage({ type: 'cardmirror:doc-host-port', view: info.view }, '*', event.ports);
+});
 ipcRenderer.on('host:file-index-port', (event) => {
   window.postMessage({ type: 'cardmirror:file-index-port' }, '*', event.ports);
 });

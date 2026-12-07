@@ -5,6 +5,564 @@ changes in each release, written for users of the editor. For
 in-depth rationale and implementation context behind each entry,
 see `DETAILED_CHANGELOG.md`.
 
+## 1.18.2 — 2026-11-30
+
+### Added
+
+- **Unlink a quick card from its file.** A quick card made with Add
+  Quick Card from File has an **Unlink** button in Manage Quick Cards.
+  After a confirmation the card keeps the content the file has at that
+  moment as its own, stops following the file, and can be edited in
+  the window like any other quick card. The file is not changed.
+
+### Changed
+
+- **The search bar for picking a header lists only files.** Insert
+  Linked Copy from a File, a linked copy's Re-pick source, and Add
+  Quick Card from File open the bar for one job: finding a file and a
+  header in it. It now shows only files and folders there (no
+  commands, settings, quick cards or windows), and Enter on a file
+  goes inside it instead of opening it. The ordinary search bar is
+  unchanged.
+
+### Fixed
+
+- **Add Quick Card from File: dialogs hidden behind Manage Quick
+  Cards.** Started from the window's Add from file… button, the name
+  and tags box, and the question about bookmarking a Word file, came
+  up behind the window. They now appear on top.
+
+## 1.18.1 — 2026-11-30
+
+### Fixed
+
+- **Switching to the three-pane workspace with a document open in
+  several windows.** Each New Window of the document came back as its
+  own separate copy, and the copies did not stay in sync. The document
+  now comes back once, in one pane.
+
+## 1.18.0 — 2026-11-29
+
+### Added
+
+- **Subjects on card sends, and a Send Custom dialog.** A send can
+  carry a one-line subject, shown in bold at the top of its row in the
+  recipient's Receive pill. While dragging a card over the Send pill,
+  drop on the **pencil** at the end of a person's or group's row to add
+  a subject for that send, or drop on **Send custom** (formerly "Send
+  by code") to tick any of your contacts, paste a one-off pairing code,
+  and add a subject. Both dialogs show the row the recipient will see
+  and redraw it as you type. Recipients on older versions get the card
+  without the subject.
+- **Inbox** *(Receive pill → Inbox, or the Open Inbox command)*.
+  Everything you have been sent in one window: cards and session
+  invites in a list, and the selected card shown beside it on a page
+  with the document's own styling, with a collapsible outline and Read
+  mode. A row's **Preview** button and the Preview Received Card
+  command now open the Inbox on that item.
+  - **Name** any message by editing its subject, **tag** it, and keep a
+    private **note** on it.
+  - **Archive** messages you want to keep but not see: they leave the
+    inbox and the Receive pill and sit under the Archive tab (also the
+    Open Archive command). Clear now empties the inbox only.
+  - **Search** the inbox and the Archive together, with the same
+    matching as Find, and **filter** by sender, date or tag.
+  - Tick several messages to archive, restore or delete them at once.
+  - **Copy to clipboard**, **Send to speech** (while there is a speech
+    document) and **Send to dropzone** (while the shelf is on) put a
+    card where you need it without opening a document.
+  - **Make quick card** turns a message into a quick card, carrying its
+    name, tags, note and content.
+  - Click the sender's name to copy their pairing code.
+  - **Block sender** hides everything from a sender and adds them to
+    Blocked senders in Settings, where it can be undone.
+- **Quick cards from a file** *(Add Quick Card from File; desktop)*. A
+  quick card can now point at a header in a file instead of holding its
+  own copy. Using it inserts whatever is under that header at that
+  moment, so a block can be kept and edited in an ordinary document and
+  found by its quick-card name and tags. It is never out of date: the
+  file's last-edited time is checked on every use, and the file is read
+  again whenever it has changed. Word files get a small bookmark at the
+  header (with your OK) so the card follows the header even if it is
+  renamed.
+- **The version number on the home screen**, beside the CardMirror
+  name.
+- **"benchmark" and "update" in the search palette.** Typing
+  "benchmark" jumps to the performance benchmark in Settings, and
+  "update" shows the running version and jumps to Check for updates.
+- **Grab handle on each slot** *(three-pane workspace)*. A grid of
+  nine dots in a slot's title bar, after the slot number, moves that
+  slot's document to another slot. Click it for a small picker of the
+  three slots, or drag it onto the picker, onto any other pane that is
+  showing, or onto another slot's section of the outline; the slot you
+  are over lights up before you let go.
+- **Export and import contacts** *(Settings → Collaboration →
+  Recipients)*. **Export contacts…** saves your recipients to a file
+  after asking who to include, with everyone selected to start.
+  **Import contacts…** adds the recipients in a contacts file that you
+  don't already have, and leaves the ones you do untouched. Handy for
+  giving a team's contacts to a new member without sharing the rest of
+  your settings.
+- **New Window: a second view of the same document** *(no default
+  shortcut).* The **New Window** command opens another view of the
+  document you are in, so you can read one part of a file while writing
+  in another: in the three-pane workspace it opens in a pane you pick,
+  and in single-pane on desktop it opens a second window. Both views
+  are the same document: typing in one appears in the other, and they
+  share one undo history, one Save and one autosave setting. Views are
+  named `Name:1`, `Name:2` as in Word. Closing a view that isn't the
+  last one never asks to save. Not yet available for a document in a
+  co-editing session, or in single-pane on the web.
+- **Move Window and Snap Window commands** *(desktop; unbound, no ribbon
+  buttons by default)*. **Move Window Left / Right / Up / Down** place the
+  window you are in the way Win+Arrow does on Windows, depending on where
+  it already sits: halves, corners, maximize, minimize, and restore —
+  switching sides goes through the restored middle, so it takes two
+  taps. **Window: Left Half / Right Half / the four Corners / Left,
+  Middle, Right Third / Left, Right Two Thirds / six Sixths**, plus
+  **Maximize Window** and **Restore Window Size**, snap straight to a
+  fixed place. All act on the whole CardMirror window, in the three-pane
+  workspace too. Find them in the palette, bind keys under Settings →
+  Keyboard shortcuts, add custom ribbon buttons, or use voice. The
+  shortcuts reference gains a **Window** group (Minimize Window and
+  Switch Window moved there from View).
+- **Nav pane text size.** A new setting under Settings → Appearance →
+  Nav pane & indicators makes the text of navigation-pane entries larger
+  or smaller, from 50% to 200% of the default. Thanks to Shreeram
+  (@shreerammodi)!
+- **Underline color overrides.** Three new entries under Settings →
+  Accessibility → Color overrides → Document text give underlines their
+  own color without changing the words: **Analytic underline**
+  (underlined text in analytics), **Tag underline** (underlined text in
+  tags) and **Cite underline** (text carrying the cite style). All are
+  unset by default, so nothing changes until you pick a color, and over
+  highlighted text the line stays black or white so it remains readable.
+  Display-only. Thanks to Shreeram (@shreerammodi) for the analytic
+  override!
+- **Dragging selects whole words can be turned off.** A click-and-drag
+  that leaves the word it started in snaps to whole words, so dragging
+  to the middle of "technology" selects the whole word. New setting
+  **Dragging selects whole words** (Settings → General, on by default):
+  turn it off and a drag selects exactly the characters you drag over.
+  Double-click drags still extend word by word. Thanks to Shreeram
+  (@shreerammodi)!
+- **Any installed font in the font pickers.** The Body font and
+  Interface font settings gain **Other font...**: type the name of any
+  font on your computer, with suggestions as you type. If the font is
+  not found, CardMirror says so and shows a fallback. Thanks to Shreeram
+  (@shreerammodi)!
+- **Companion apps can send edits back** *(desktop)*. An app that took
+  lines from your document over the local bridge (ebb, for one) could
+  already jump you back to them. It can now also update the text of a
+  line it took, add a new line right after one, and keep track of the
+  heading lines it inserts so it can update those later. These changes
+  arrive quietly: no window is raised, nothing scrolls, your cursor does
+  not move, and Undo reverses them like your own edits. **The body of a
+  card is never touched**: only pockets, hats, blocks, tags, analytics,
+  undertags and cites can be changed this way, and formatting on the
+  part of a line that did not change is kept. The same per-app
+  permission under Settings → Plugins → External apps governs it, and
+  the permission prompt now says so; an app you already allowed can do
+  this without being asked again. Thanks to Shreeram (@shreerammodi)!
+
+### Changed
+
+- **Manage Quick Cards is rebuilt, in the Inbox's layout.** It opens
+  as a window over the app instead of replacing the screen.
+  - The list has a search box (through names, tags, content and notes,
+    with Find's matching), a tag filter, and tick-boxes for exporting
+    or deleting several cards at once.
+  - A card's content is edited on a page with the document's own
+    styling, so it looks as it will in a file, and can be viewed in
+    Read mode.
+  - Each card has a **Notes** box for your own notes about it; a note
+    travels in an export and is never inserted with the card.
+  - **Copy to clipboard**, **Send to speech** and **Send to dropzone**
+    work as in the Inbox.
+  - Save shows whether there is anything to save, and deleting asks
+    first.
+  - An **Active tags** button opens the search palette's tag picker,
+    which controls which quick cards appear in search results.
+- **Receive pill rows end with Archive and a bin** in place of the ×.
+  The bin deletes, as the × did; Archive keeps the item out of sight.
+- **The "unread" red is written only into Send Docs, Read Docs and Marked
+  Docs saved as Word files.** With "Turn text after a mark red" on, a
+  Save As to Word wrote the red into the file as real red text, while
+  an ordinary Save to the same file did not. Now Save, Save As and
+  Save Custom never write it; only the three copies made for someone
+  else do. Files already saved with the red in them keep it.
+
+### Fixed
+
+- **Receive and recent-senders pop-ups in a narrow window.** On the
+  home page the Receive pop-up now follows the window's width instead
+  of hanging off its right edge, and the Send pill's recent senders
+  list slides back over the menu to stay inside the window.
+- **Send pill while dragging a card.** "Send custom" and "Recent
+  senders" now fill the bottom row (there was a blank gap to their
+  left), and the recent senders list opens on top of the Send menu
+  instead of behind it. Where the two overlap, a drop goes to the
+  sender you can see.
+- **The outline's search box matches dashes the way Find does.** A
+  hyphen typed in "Search headings" now finds en and em dashes (and the
+  reverse), and `...` finds the ellipsis character, as in the Find bar.
+  Before, only quotes were matched loosely there.
+- **No more false "changed on disk" notice after saving to a synced
+  folder.** Sync clients such as Dropbox touch a file's timestamp after
+  it is written, and the cloud badge took that for an outside edit. It
+  now compares the file's contents first and stays quiet when they are
+  what CardMirror wrote.
+- **Reading view in the three-pane workspace no longer shows a stray
+  scroll bar.** The page-flip zones were slightly taller than the pane,
+  so the pane could scroll a few pixels. They now match the page.
+- **The reading view button follows the focused pane.** In the
+  three-pane workspace it stayed lit after you clicked into a pane that
+  wasn't in reading view.
+- **Select Speech Document wraps long document names** instead of
+  cutting them off.
+- **A window whose page crashes now reloads instead of taking the whole
+  app down.** CardMirror is built to recover from a crashed window by
+  reloading it and offering your unsaved work back. That reload was
+  itself crashing the app, closing every window. It now waits a moment
+  before reloading, and the window comes back.
+- **Undo no longer removes the wrong text in a document with a live
+  view.** After you undid an edit to a live view's source, the next
+  Undo could delete a different character further down the document, or
+  stop working. The same could happen with Redo. Undo and Redo now land
+  on the right text.
+- **Word counts no longer double-count a word whose formatting changes
+  partway through.** A word with an underline that ended mid-word, a
+  highlight that changed color mid-word, or half in the cite style
+  counted as two words, inflating word counts and read times. It now
+  counts as one. Partly highlighted words (the U and S of "United
+  States") still count each highlighted piece. Thanks to @Jaydewg!
+- **Jumping from a companion app to an undertag or a cite lands on that
+  line.** It used to land on the card's tag. If the line has since been
+  reworded and can no longer be found, the jump goes to its card instead
+  of failing.
+- **A paste that cannot go where the cursor is now says so.** In rare
+  cases copied content has no valid place to land at the cursor, and
+  the paste did nothing with no explanation. A notice now tells you
+  nothing was pasted and suggests pasting on a line of its own.
+- **Autosave stays on for a file when you turn it on with the ribbon
+  button.** The button turned autosave on for the session only, so it
+  was off again after reopening the file or switching between single
+  and three-pane layouts. It is now remembered for the file, as it was
+  when turned on by command.
+- **Three-pane autosave shows that it saved.** The save and autosave
+  buttons now flash when the focused document autosaves, as they do in
+  single-pane.
+
+
+## 1.17.2 — 2026-11-01
+
+### Fixed
+
+- **Co-editing windows no longer freeze when rejoining a session or catching up on a burst of partner edits.** Since 1.16.0 a window could lock up at 100% CPU (the rest of the app kept working) the moment it rejoined a room, resumed after a network change, or received several partner edits at once — most often when cards had been moved or inserted since the window last synced. The cause was a bug in the bundled CRDT library (loro-crdt 1.13.6), fixed upstream in 1.13.7; CardMirror now ships 1.13.9. A frozen window of this kind could not be recovered without force-quitting; its unsent edits were always safe in the journal.
+- **A window that stops responding now offers to restart itself.** When a window's editor hangs, CardMirror shows a dialog with Wait, Restart Window and Close Window. Restart reloads the document and restores unsaved work from the recovery journal; the rest of the app keeps running. Previously the only way out was force-quitting CardMirror.
+- **Co-editing could lock up while sending a single oversized change.** An edit that produced one indivisible update larger than the per-update cap (about 4.5 MB) made the send loop retry splitting it forever, freezing the window. Such updates are now sent whole (the relay accepts up to eight times the cap), and if the relay still refuses one, the session backs off and reports it instead of spinning.
+
+## 1.17.1 — 2026-10-31
+
+### Fixed
+
+- **Word opens exports whose image alt text contains quotation marks.**
+  A picture whose alt text had a double quote in it (for example a chart
+  described as showing an "America First" survey) produced a .docx that
+  Word refused to open, because the quote was written into the document
+  XML unescaped. The alt text is now escaped correctly and still reads
+  back verbatim when the file is reimported.
+
+## 1.17.0 — 2026-10-29
+
+### Added
+
+- **Refresh File Search Index** *(desktop; a command, unbound by default)*
+  re-walks every file search folder immediately and reports what it found
+  (files indexed, files changed, folders missing on disk). Use it when a
+  document saved from Word or Finder is not showing up in the palette yet.
+  Changing the file search folders in Settings now re-scans right away too,
+  instead of waiting for the next palette open.
+
+- **Read mode shows hand-bolded cites.** A cite that was bolded instead
+  of styled as a cite used to vanish in read mode. Now, in the paragraph
+  right after a tag or undertag, if nothing is underlined or emphasized
+  and some text is bold, the bold reads as the cite (in a body paragraph
+  the bold has to include a number, like a date). Convert Cards to Read
+  Mode, read-mode copy and read-mode export follow the same rule. New
+  setting **Read mode: treat bold as a cite** (Settings → General, on by
+  default) turns it off.
+
+### Changed
+
+- **Highlight underlined text only:** removing a highlight is never blocked
+  by the filter. When nothing in the selection is underlined or emphasized,
+  F11 (and Mod-F11 for background color) now removes whatever highlight the
+  selection carries, in any color, instead of doing nothing — so a highlight
+  sitting on plain text, from an import or a paint made with the setting
+  off, comes off with the same key. Painting is unchanged.
+- **Highlight underlined text only:** a "word" is now the same unit a
+  double-click selects (letters, digits, apostrophes). Dashes, hyphens and
+  punctuation split words instead of joining them, so in `nuclear—armed`
+  with only `nuclear` emphasized, `armed` keeps its underline paint instead
+  of being dropped as part of one emphasized word. A dash that joins two
+  painted words is painted with them; punctuation beside a space is left to
+  the gap bridging.
+
+### Fixed
+
+- **The update chip shows the download in progress.** The home screen's
+  update button and the status-bar chip used to stay blank from the moment
+  an update was found until it had finished downloading, then jump straight
+  to "restart to install". They now read "Downloading update 1.17.0… 42%"
+  while it stages (closes #104).
+
+- **Insert Received Card (At Cursor / At End)** now mark the inserted card
+  as read. Inserting with Mod-P or Mod-Alt-P used to leave the card
+  counted as new, so the Receive badge kept showing it and the arrival
+  flash kept going until you opened the pill. The card stays in the list.
+
+- **Self-hosted relay:** the server starts again on a fresh install.
+  SQLAlchemy 2.1 switched its default Postgres driver to psycopg 3,
+  which the relay image did not install, so new builds crashed on
+  startup. The relay now installs psycopg 3 and names the driver in the
+  connection URL itself, so the same `DATABASE_URL` works under either
+  SQLAlchemy. Thanks to Cora (@coralynnkc)!
+
+## 1.16.0 — 2026-10-24
+
+### Added
+
+- **Spectators: view-only collaboration sessions.** Every session now has
+  a **view code** and a **view link** alongside its edit code and invite
+  link. Whoever joins with one watches the document live — every edit
+  as it happens, with their own caret, selection, copy and Save As — but
+  cannot change anything: typing, pasting, dragging, comments and reading
+  markers are refused in their window, and the relay refuses their
+  credential for every write as a second lock. Editors see spectators as
+  a count ("· 2 watching" on the session chip and pane footers), not as
+  cursors. Spectators have their own cap of 100 per session, separate
+  from the editing seats, and anyone in the session can hand out view
+  codes and links. The Send pill's bottom row is now a two-by-two set —
+  **Copy edit code**, **Copy edit link**, **Copy view code**, **Copy view
+  link** — with the settings gear and an icon-only **Add contact** beside
+  it, and every contact row has **Invite to spectate** next to **Invite
+  to collaborate**. The Receive pill shows a spectate invite with a
+  **Watch** button, and a view link opened in a browser offers to watch.
+  When a session is full, the "session is full" message offers to
+  **watch instead**. Leaving is **Stop Watching**; the copy stays and
+  becomes an ordinary editable document, as it does when the host ends.
+  Spectating needs 1.16 on the spectator's side: older builds don't
+  recognise view codes at all, so a view invite can never turn into an
+  editing seat by accident. Two new commands, **Copy Session View Code
+  (Spectators)** and **Copy Session View Link (Spectators)**, are
+  unbound by default.
+
+- **Collaboration sessions seat up to 30 editors**, up from 10.
+
+- **Extract Card (Alt-Shift-F8).** Select some body text inside a card
+  and the command copies it into a new card directly below, under a copy
+  of the card's tag and cite — for the passage you spot mid-read that
+  deserves a card of its own. The source card and your selection stay
+  exactly as they were and nothing scrolls; a toast confirms. Works in
+  analytic units too. It does nothing with no selection or in read mode.
+
+- **AI cite-creator prompt presets.** Settings → Comments & AI → *AI
+  cite-creator prompt* now holds up to ten named prompts, with a picker,
+  **Edit**, **New preset** (seeded from the prompt in use) and
+  **Delete**. The commands **AI Cite Creator: Use Prompt Preset 1…10**
+  and **Use Built-in Prompt** switch presets from a key or the command
+  bar. A prompt you had customised before becomes a preset named "My
+  prompt".
+
+- **Navigation Pane: Alphabetize Selected Headings.** Right-click a
+  multi-selection in the nav pane and choose **Alphabetize N headings**
+  (or bind the command). Each heading moves with its whole section,
+  sorted by heading text, into the slots the selection occupied —
+  headings you didn't select stay where they were.
+
+- **File → Open Recent and File → Rejoin Recent Session** on macOS, both
+  mirroring the home screen's Recent and Sessions lists. Open Recent ends
+  in Clear Menu; Rejoin Recent Session ends in Join or Rejoin Session….
+
+- **Insert at cursor: headings go after the current section** (Settings →
+  Editing → Insert surfaces, off by default). Cards and headings inserted
+  at the cursor from the Receive pill, the dropzone shelf, send to speech
+  or quick cards land at the first valid slot at or after the cursor — an
+  F5 hat after the end of the F5 section you're in — instead of the
+  nearest slot, which could put it above the heading you're under.
+
+- **Navigation pane follows scrolling** (Settings → Navigation pane, off
+  by default): once the cursor is out of view, the pane highlights the
+  section at the top of the window. Thanks to Shreeram (@shreerammodi)!
+
+- **Smart quotes: '24 becomes ’24.** A digit typed after an opening
+  single quote flips it to an apostrophe, so cite dates like '24 and
+  '10-13 come out right; Backspace right after the digit restores the
+  opening quote. Its own toggle, on by default. Thanks to Shreeram
+  (@shreerammodi)!
+
+- **Read mode: comments** can now be added and deleted without leaving
+  read mode.
+
+- **Read mode: copy only what is shown** (on by default). Copying from
+  read mode copies the text you see, not the hidden unread text, and a
+  partial-card copy follows the "preserve paragraph integrity" setting
+  the display uses.
+
+### Changed
+
+- **Ctrl/Cmd-click an already-selected word deselects it** (and its
+  whole selected stretch), mirroring Word's discontinuous selection.
+  Thanks to Joey Tarnowski (@joeytarnowski)!
+
+- **Large documents type smoothly.** The nav pane, word counts and
+  comment work that ran after every keystroke now wait for a real pause,
+  so a very large file no longer stalls on each key. Thanks to Shreeram
+  (@shreerammodi)!
+
+- **Three-pane: the nav pane keeps each document's outline scroll** when
+  you switch documents in a slot. Thanks to Cora (@coralynnkc)!
+
+- **Reading markers.** A marker is now recognised by what it is rather
+  than by being red, so recolouring a marker no longer loses it and red
+  text is no longer mistaken for one; each card holds one marker, and
+  tapping again where one already is clears it. Read-mode export keeps
+  the markers.
+
+- **Highlight underlined text only** now paints headings, tags, cite
+  lines and analytics whole — the setting restricts body text only.
+
+- **Folder browsing (`/`):** typing a search now lists matching folders
+  at any depth below the folder you're in, each showing where it sits,
+  not only the immediate subfolders — and at the top level, before you
+  step into a folder, the search runs across all of your file-search
+  folders at once, each result led by the folder it came from.
+
+- **Shrink skips cite lines by content** as well as by paragraph type,
+  so a cite whose paragraph type hadn't caught up can no longer be
+  shrunk; and an AI cite whose reply named no author or date to style
+  now says so instead of silently leaving the line unstyled.
+
+- **Read mode: bare-key shortcuts you've bound to commands keep working**
+  (such as Send to Speech at Cursor on the backtick).
+
+- **Subscript no longer defaults to Mod-=**, which Zoom In already owned;
+  rebind it in Settings → Keybindings if you used it.
+
+- **Replace All says so when it stopped at the 10,000-match cap.**
+
+### Fixed
+
+- **Co-editing: a burst of your partner's edits no longer wipes your
+  undo history.** Deleting text a partner had just typed, then pressing
+  Ctrl/Cmd-Z, used to do nothing whenever two or more of their edits had
+  arrived together. Thanks to Riley Reichel (@RileyReichel)!
+
+- **Web edition saving.** The browser build now asks before closing with
+  unsaved edits and flushes its recovery journals on close; three-pane
+  autosave actually writes; Quick Cards changes from two tabs no longer
+  overwrite each other; a save refuses to overwrite a file that changed
+  on disk since you opened it; and a document opened into a second
+  window keeps its file handle for in-place save and autosave.
+
+- **Saving on the desktop.** Autosave and the crash journal now fire after
+  30 seconds of continuous editing instead of being pushed back forever
+  by a busy stretch; a save re-checks the file's freshness before each
+  retry; Save As and keep-both commit to the document they saved even if
+  you clicked into another pane mid-save; switching layout mode aborts
+  cleanly if a recovery journal can't be written; the recovery sidebar
+  and Bulk Convert export .docx through the ordinary pipeline, so live
+  views and read-mode colouring come out right; Bulk Convert never
+  overwrites a same-named file and reports what it skipped; and version
+  history previews the .docx snapshots of a .docx working file.
+
+- **Import** keeps text inside smart tags, inline content controls,
+  custom XML and simple fields, honours manual line breaks and symbol
+  characters, and finds images inside alternate-content and VML
+  wrappers.
+
+- **Highlight-frequency colouring is per pane**, so panes stop recolouring
+  each other.
+
+- **AI requests time out on a stalled reply**, not only on a slow
+  connection.
+
+- **Document previews** (received cards, Recover, version history) read as
+  paper in dark-chrome/light-document mode.
+
+- **Security.** Clipboard HTML is parsed in an inert document, so markup
+  on the clipboard can't run anything (and prosemirror-view moves to
+  1.42.6); every window refuses to open new windows or navigate
+  off-origin, routing web and mail links to the system browser; the
+  desktop's write-file channel only writes documents inside folders you
+  have put in play; and a filename can no longer carry markup into a
+  dialog.
+
+- **Self-hosted relay:** gzip inflation is bounded to the payload cap
+  while decompressing, and compaction and catch-up reads take row locks
+  so a reader never sees a gap.
+
+## 1.15.0 — 2026-10-07
+
+### Added
+
+- **Highlight underlined text only.** A new Settings → Editing toggle
+  (off by default) makes every highlight and background-color paint —
+  F11, Mod-F11, the paintbrush and the color pickers — land only on text
+  that is underlined or emphasized. Sweep across a paragraph that mixes
+  underlined and plain text and just the underlined parts light up. In a
+  word that mixes emphasis and plain underline, only the emphasized part
+  is painted. The spaces between two painted words fill in when gap
+  bridging is on. Toggling a highlight off and the "no color" pen still
+  clear the whole selection.
+
+- **The Window menu lists your open windows** on macOS, with a check on
+  the front window and a diamond on minimized ones, below Minimize and
+  Bring All to Front.
+
+- **⌘, (Ctrl+, on Windows and Linux) opens Settings.** Rebindable like
+  every other shortcut; a key you had already assigned is kept. On
+  macOS, Settings… now lives in the CardMirror application menu under
+  About, rather than under Help.
+
+### Changed
+
+- **Keyboard paragraph selection stops at the paragraph's end.**
+  Ctrl/Alt-Shift-Down now extends the selection to the end of the
+  current paragraph, then the end of the next, a paragraph per press,
+  the way a triple-click selects. It no longer takes the paragraph break
+  with it, so a Tag, indent or other paragraph command applies only to
+  the paragraphs you can see selected instead of also catching the one
+  after. To grab the break, press Shift-Right from the paragraph's end;
+  the blue ¶ shows it is inside the selection, as before.
+
+- **Deleting a whole-paragraph selection removes the paragraph.** When
+  the selection covers whole paragraphs — from a triple-click or the
+  keyboard — Backspace, Delete and Cut now take the paragraphs out,
+  break included, instead of leaving an empty paragraph behind. Typing
+  over the selection still replaces in place. A paragraph that has to
+  stay, such as a card's tag or the only paragraph in the document, is
+  emptied as before.
+
+### Fixed
+
+- **Highlighting a selection that starts with punctuation now covers the
+  space after it.** Selecting ": the plan fails" and pressing F11 used to
+  highlight the colon and the words but skip the space between them, and
+  because of that gap a second F11 repainted instead of toggling the
+  highlight off. The whole selection is now highlighted, and F11 twice
+  clears it. The same applies to a leading comma, period, semicolon,
+  question mark, exclamation point or close paren.
+
+- **A punctuation mark you highlighted on purpose is no longer
+  un-highlighted by formatting the word after it.** Gap bridging now
+  treats punctuation as part of the word it touches: a period after an
+  unhighlighted word keeps its highlight when you highlight the next
+  word, and un-highlighting the word before it clears the period with
+  it. This applies to underline, emphasis, background color and font size
+  as well.
+
 ## 1.14.0 — 2026-10-03
 
 ### Added

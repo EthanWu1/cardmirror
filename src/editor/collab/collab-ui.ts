@@ -35,7 +35,7 @@ import { surfaceError } from '../error-surface.js';
 import { warmCausalMarkIndex } from './causal-mark-heal.js';
 import { RELAY_FIX_PATH } from '../relay-decline.js';
 import { clearNotice, postNotice } from '../status-notices.js';
-import { promptForText, promptForRouteChoice, confirmDialog } from '../text-prompt.js';
+import { promptForText, promptForRouteChoice, confirmDialog, alertDialog } from '../text-prompt.js';
 import { markSyncOrigin } from '../sync-origin.js';
 import { readModePlugin } from '../read-mode-plugin.js';
 import {
@@ -54,11 +54,13 @@ import {
   setCollabFocusChangeHandler,
   setCollabShareCodeGetter,
   setCollabInviteLinkGetter,
+  setCollabViewCodeGetter,
+  setCollabViewLinkGetter,
   collabRoomClaimKey,
 } from './collab-hooks.js';
 import { RoomsError, type RoomsClient } from './room-client.js';
 import { getElectronHost } from '../host/index.js';
-import { ensureBakedRelay, relayClient, relayClientWithGuestPass, endRoomOnRelay } from './collab-relay.js';
+import { ensureBakedRelay, relayClient, relayClientWithGuestPass, relayClientWithViewPass, endRoomOnRelay } from './collab-relay.js';
 import { buildJoinLink, parseJoinLinkHash } from './join-link.js';
 import { relayClient as pairingRelayClient } from '../pairing/relay-client.js';
 import { resolveStarredTarget } from '../pairing/send-to-starred.js';
@@ -87,7 +89,7 @@ import {
   deleteRecentRoom,
 } from './collab-store.js';
 import { loadRejoinCandidates, pickSessionToJoin } from './rejoin-picker.js';
-import { importRoomKey, decryptBlob } from './collab-crypto.js';
+import { importRoomKey, decryptBlob, viewCodeFromShareCode } from './collab-crypto.js';
 import { resetSessionCommentIds } from '../comments-plugin.js';
 import { collabEnabled } from './collab-gate.js';
 import { decodeShareCode } from './collab-crypto.js';
@@ -99,6 +101,12 @@ import { appVersion } from '../install-info.js';
 export interface CollabUiDeps {
   getView(): EditorView | null;
   refreshPlugins(): void;
+  /** Why a session cannot be started on the focused document right
+   *  now, or null when it can. Checked by `startSessionFlow`, the one
+   *  entry every route passes through (the command, the session
+   *  starter, and the Send pill's invite, which starts a session
+   *  first). */
+  startBlocked?(): string | null;
   /** The `DocRecord.uid` of the document this session is being started/joined
    *  for — captured at install so the binding plugins only ever attach to that
    *  one doc's view (multi-pane fusion guard). */
@@ -168,6 +176,8 @@ interface ActiveSession {
   unloadCleanup: () => void;
   /** Unsubscribe the meta-map (title) watcher installed by installSeams. */
   metaUnsub: () => void;
+  /** Spectators in the room, per the relay's last `w` frame / hello. */
+  watchers: number;
   /** Latest connection status for THIS session. The shared status-bar chip only
    *  ever reflects the focused doc's session; storing status per session lets
    *  each multi-pane slot footer render its own visible doc's state. */
@@ -261,6 +271,7 @@ setCollabCopresenceProvider((uid) => {
     diskWriter: diskWriterFor(sess),
     queued: sess.lastStatus?.queuedUpdates ?? 0,
     peers: sess.cursors.presence().map((p) => ({ peer: p.peer, name: p.name, color: p.color, self: p.self })),
+    watchers: sess.watchers,
   };
 });
 // A pane footer's profile circle jumps to that partner's cursor in ITS doc.
@@ -394,6 +405,20 @@ setCollabInviteLinkGetter(() => {
   if (!s) return null;
   return buildJoinLink({ shareCode: s.shareCode, guestPass: s.session.guestPass });
 });
+// Spectator invites: the view code is the share code's twin (any
+// participant may hand it out); the view LINK also needs the room's view
+// pass, which hosts hold from create and joiners fetch at install — null
+// until then (the Send pill hides "Copy view link" meanwhile).
+setCollabViewCodeGetter(() => {
+  const s = actionSession();
+  return s ? viewCodeFromShareCode(s.shareCode) : null;
+});
+setCollabViewLinkGetter(() => {
+  const s = actionSession();
+  if (!s || !s.session.viewPass) return null;
+  const viewCode = viewCodeFromShareCode(s.shareCode);
+  return viewCode ? buildJoinLink({ shareCode: viewCode, guestPass: s.session.viewPass }) : null;
+});
 
 function chipEl(): HTMLElement | null {
   return document.getElementById('collab-chip');
@@ -408,19 +433,25 @@ function updateChip(status: SessionStatus | null): void {
     return;
   }
   chip.hidden = false;
+  const cs = chipSession();
+  const watching = cs?.session.role === 'spectator';
+  const head = watching ? 'Watching' : 'Session';
   // Stream down but the relay still answers: the doc IS syncing, by polling.
   // Calling that "offline" sent users to restart a working session.
-  const text = status.connected
+  let text = status.connected
     ? status.queuedUpdates > 0
-      ? `Session: sending ${status.queuedUpdates}…`
-      : 'Session: synced'
+      ? `${head}: sending ${status.queuedUpdates}…`
+      : `${head}: synced`
     : status.relayReachable
       ? status.queuedUpdates > 0
-        ? `Session: syncing ${status.queuedUpdates} (no live connection)`
-        : 'Session: syncing (no live connection)'
+        ? `${head}: syncing ${status.queuedUpdates} (no live connection)`
+        : `${head}: syncing (no live connection)`
       : status.queuedUpdates > 0
-        ? `Session: offline — ${status.queuedUpdates} queued`
-        : 'Session: offline';
+        ? `${head}: offline — ${status.queuedUpdates} queued`
+        : `${head}: offline`;
+  // Spectators post no cursor, so they appear as a count, not a dot.
+  const n = cs?.watchers ?? 0;
+  if (n > 0) text += ` · ${n} watching`;
   // Chip = a text label + a presence-dots strip (kept as stable children so
   // the dots can refresh on their own timer without rebuilding the label).
   let label = chip.querySelector('.pmd-collab-chip-label');
@@ -705,6 +736,7 @@ function installSeams(
     metaUnsub,
     soloWatch: createSoloSessionWatch(),
     autoEndingSolo: false,
+    watchers: 0,
     lastStatus: null,
     offlineSince: null,
     offlineTimer: null,
@@ -715,6 +747,13 @@ function installSeams(
   sessions.set(ownerUid, sess);
   // Bound to its room again (an explicit rejoin of a recovered copy).
   markSharedDocDetached(ownerUid, false);
+  // Editors fetch the room's view pass once so "Copy view link" / spectate
+  // invites work from any seat, not just the host's. Fire-and-forget: the
+  // getters read session.viewPass lazily; a relay without spectators
+  // yields null and the view-link affordances stay hidden.
+  if (session.role !== 'spectator' && !session.viewPass) {
+    void session.ensureViewPass().catch(() => {});
+  }
   // Cross-window live-session claim: while this session is live, other
   // windows' Sessions rows (and join-by-code) refuse the same room and focus
   // this window instead — same registry as the duplicate-file-open guard.
@@ -945,6 +984,13 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
       notifyCollabCopresenceChange();
     },
     onPresence: (bytes: Uint8Array) => getSess()?.cursors.applyRemote(bytes),
+    onWatchers: (n: number) => {
+      const sess = getSess();
+      if (!sess || sess.watchers === n) return;
+      sess.watchers = n;
+      if (isChipSession(sess.ownerUid) && sess.lastStatus) updateChip(sess.lastStatus);
+      notifyCollabCopresenceChange();
+    },
     onGuestAuthExpired: () => {
       // Terminal-cause notice for a guest whose (immutable, 7-day) pass
       // the relay refused: onEnded fires right after this and its toast
@@ -1035,10 +1081,12 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
       showToast(
         wasHost
           ? 'Collaboration session ended'
-          : 'Session ended — this copy is now yours alone',
+          : sess.session.role === 'spectator'
+            ? 'Session ended — this copy is now yours to edit'
+            : 'Session ended — this copy is now yours alone',
       );
     },
-    onFull: () => {
+    onFull: (viewPass: string | null) => {
       const sess = getSess();
       if (!sess || !sessions.has(sess.ownerUid)) {
         showToast('That session is full');
@@ -1049,14 +1097,39 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
       // offline chip forever (audit find, 2026-07-10). Tear down but KEEP
       // the record so the user can rejoin from the Sessions list when
       // someone leaves.
+      const shareCode = sess.shareCode;
+      const ownerUid = sess.ownerUid;
       void teardownSession(sess, /* keepRecord */ true).catch((e) => surfaceError('collab teardown', e));
       refreshChipForFocus(); // repaint from live truth (a stale snapshot left ghost chips — field find, 2026-08-12)
-      if (deps.refreshPluginsForUid) deps.refreshPluginsForUid(sess.ownerUid);
+      if (deps.refreshPluginsForUid) deps.refreshPluginsForUid(ownerUid);
       else deps.refreshPlugins();
-      showToast(
-        'The session is full — your copy is saved; rejoin from the ' +
-          'Sessions list when someone leaves.',
-      );
+      // "Watch instead": the relay handed the refused editor a spectator
+      // pass (2026-10-24+). Offer it — a full room is exactly the moment a
+      // view-only seat is worth having. The kept editor record is deleted
+      // on yes (the spectator session writes its own, and a later edit
+      // join must not resume into a view-only record or vice versa).
+      const viewCode = viewPass ? viewCodeFromShareCode(shareCode) : null;
+      if (!viewCode || !viewPass) {
+        showToast(
+          'The session is full — your copy is saved; rejoin from the ' +
+            'Sessions list when someone leaves.',
+        );
+        return;
+      }
+      void (async () => {
+        const watch = await confirmDialog(
+          'Every editing seat is taken. You can watch the document live instead — ' +
+            'you will see every edit as it happens but cannot make changes. ' +
+            'Your copy is saved either way; rejoin from the Sessions list when a seat opens.',
+          { title: 'Session is full — watch instead?', okLabel: 'Watch' },
+        );
+        if (!watch) {
+          showToast('Your copy is saved — rejoin from the Sessions list when someone leaves.');
+          return;
+        }
+        await deleteSessionRecord(decodeShareCode(shareCode)?.roomId ?? '').catch(() => {});
+        await joinSessionWithCode(deps, viewCode, { guestPass: viewPass });
+      })();
     },
   };
 }
@@ -1126,6 +1199,11 @@ export async function startSessionFlow(
   opts?: { persistent?: boolean },
 ): Promise<void> {
   if (!collabEnabled()) return; // desktop-only; inert on the web edition
+  const blocked = deps.startBlocked?.() ?? null;
+  if (blocked) {
+    await alertDialog(blocked, { title: 'Co-editing' });
+    return;
+  }
   const view = guardReady(deps);
   if (!view) return;
   const ownerUid = deps.getOwnerUid?.() ?? '';
@@ -1363,19 +1441,38 @@ async function joinSessionWithCodeInner(
     return false;
   }
   await ensureBakedRelay();
-  // Own credentials (baked token / linked account / self-host settings)
-  // outrank a guest pass — they're strictly more capable. The pass is
-  // the fallback that lets an account-less browser join at all.
-  const client =
-    relayClient() ?? (opts?.guestPass ? relayClientWithGuestPass(opts.guestPass) : null);
-  if (!client) {
-    showToast(`No relay connection — ${RELAY_FIX_PATH}`);
-    return false;
-  }
   const decoded = decodeShareCode(code);
   if (!decoded) {
     showToast('That does not look like a share code');
     return false;
+  }
+  let client: RoomsClient | null;
+  if (decoded.view) {
+    // SPECTATOR join: authenticate with the room's view pass and NOTHING
+    // else — own credentials would be an editor seat, and the relay
+    // enforces view-only per credential. A view link carries the pass;
+    // a pasted view code gets one minted with whatever credentials this
+    // install has (the relay mints view passes for any room credential).
+    let pass = opts?.guestPass ?? null;
+    if (!pass) pass = (await relayClient()?.fetchViewPass(decoded.roomId)) ?? null;
+    client = pass ? relayClientWithViewPass(pass) : null;
+    if (!client) {
+      showToast(
+        relayClient()
+          ? 'Could not get a viewer pass for this session — ask for a fresh view link'
+          : `No relay connection — ${RELAY_FIX_PATH}`,
+      );
+      return false;
+    }
+  } else {
+    // Own credentials (baked token / linked account / self-host settings)
+    // outrank a guest pass — they're strictly more capable. The pass is
+    // the fallback that lets an account-less browser join at all.
+    client = relayClient() ?? (opts?.guestPass ? relayClientWithGuestPass(opts.guestPass) : null);
+    if (!client) {
+      showToast(`No relay connection — ${RELAY_FIX_PATH}`);
+      return false;
+    }
   }
   // v2 codes carry the room's compatibility floor. (Old builds never
   // get this far — the v2 format fails their parser above — this check
@@ -1391,7 +1488,13 @@ async function joinSessionWithCodeInner(
   // the room. A fresh join minted a second copy from the relay state, and a
   // later Leave deleted the old record, making those edits unrecoverable
   // (audit find, 2026-07-10).
-  if (await loadSessionRecord(decoded.roomId)) {
+  // …but only a record of the SAME kind: an edit code never resumes into
+  // a view-only record (that would silently keep the user a spectator), and
+  // a view code never resumes an editor record (whose seat may be the one
+  // that is full). The mismatched record is superseded by the new
+  // session's own persistence.
+  const prior = await loadSessionRecord(decoded.roomId);
+  if (prior && (prior.role === 'spectator') === decoded.view) {
     return resumeSessionFlow(deps, decoded.roomId);
   }
   // Resolved after newSessionDoc/installSeams; callbacks read it lazily.
@@ -1401,11 +1504,17 @@ async function joinSessionWithCodeInner(
     let joinedOffline = false;
     try {
       session = await CollabSession.join({
-        ...decoded,
+        roomId: decoded.roomId,
+        keyBytes: decoded.keyBytes,
+        role: decoded.view ? 'spectator' : 'participant',
         client,
         callbacks: sessionCallbacks(deps, () => sessRef),
       });
-      session.guestPass = opts?.guestPass ?? null;
+      // A spectator's bearer IS the view pass: persisted as the session's
+      // credential (resume authenticates the same way) and as its view
+      // pass (so it can hand out view links too).
+      session.guestPass = decoded.view ? client.opts.token() : opts?.guestPass ?? null;
+      if (decoded.view) session.viewPass = client.opts.token();
     } catch (err) {
       // An ENDED (410) or expired/GC'd (404) room is not an offline
       // condition — the seed would resume a session that no longer exists.
@@ -1422,7 +1531,7 @@ async function joinSessionWithCodeInner(
       session = await CollabSession.resume({
         roomId: decoded.roomId,
         keyBytes: decoded.keyBytes,
-        role: 'participant',
+        role: decoded.view ? 'spectator' : 'participant',
         snapshot: blobs[0]!,
         increments: blobs.slice(1),
         lastSeq: pre.lastSeq,
@@ -1471,9 +1580,13 @@ async function joinSessionWithCodeInner(
     // path the seed's content lives on in the session + its persist record).
     void deletePrefetch(decoded.roomId).catch((e) => surfaceError('collab seed cleanup', e));
     showToast(
-      joinedOffline
-        ? 'Joined from the prefetched copy — will sync when you reconnect'
-        : 'Joined the session',
+      decoded.view
+        ? joinedOffline
+          ? 'Watching from the prefetched copy — will catch up when you reconnect'
+          : 'Watching the session — you see every edit live; editing here is off'
+        : joinedOffline
+          ? 'Joined from the prefetched copy — will sync when you reconnect'
+          : 'Joined the session',
     );
     deps.getView()?.focus();
     return true;
@@ -1562,11 +1675,20 @@ async function resumeSessionFlowInner(
     return false;
   }
   await ensureBakedRelay();
+  // A spectator record resumes with its view pass ONLY (see the join flow);
+  // everyone else prefers their own credentials.
   const client =
-    relayClient() ??
-    (record.guestPass ? relayClientWithGuestPass(record.guestPass) : null);
+    record.role === 'spectator'
+      ? record.guestPass
+        ? relayClientWithViewPass(record.guestPass)
+        : null
+      : relayClient() ?? (record.guestPass ? relayClientWithGuestPass(record.guestPass) : null);
   if (!client) {
-    showToast(`No relay connection — ${RELAY_FIX_PATH}`);
+    showToast(
+      record.role === 'spectator'
+        ? 'This watched session has no viewer pass saved — ask for a fresh view link'
+        : `No relay connection — ${RELAY_FIX_PATH}`,
+    );
     return false;
   }
   const decoded = decodeShareCode(record.shareCode);
@@ -1589,6 +1711,7 @@ async function resumeSessionFlowInner(
       callbacks: sessionCallbacks(deps, () => sessRef),
     });
     session.guestPass = record.guestPass ?? null;
+    if (record.role === 'spectator') session.viewPass = record.guestPass ?? null;
     // Host resume without a stored pass: re-mint so fresh invite links
     // stay possible (no-op 404 while the relay flip is off, and guests
     // never pass the send-auth gate on this endpoint).
@@ -1624,7 +1747,7 @@ async function resumeSessionFlowInner(
     sessRef.lastStatus = { connected: false, queuedUpdates: session.queuedUpdates };
     if (isChipSession(ownerUid)) updateChip(sessRef.lastStatus);
     if (!opts?.quiet) {
-      showToast('Session resumed — syncing');
+      showToast(record.role === 'spectator' ? 'Watching again — catching up' : 'Session resumed — syncing');
       deps.getView()?.focus();
     }
     return true;
@@ -2065,6 +2188,42 @@ export async function copyInviteLinkFlow(): Promise<void> {
   showToast(ok ? 'Invite link copied' : 'Could not copy the invite link');
 }
 
+/** Copy the focused session's VIEW code (spectator twin of the share code). */
+export async function copyViewCodeFlow(): Promise<void> {
+  const sess = actionSession();
+  const code = sess ? viewCodeFromShareCode(sess.shareCode) : null;
+  if (!sess || !code) {
+    showToast('This document has no active session');
+    return;
+  }
+  const ok = await navigator.clipboard?.writeText(code).then(
+    () => true,
+    () => false,
+  );
+  showToast(ok ? 'View code copied — whoever joins with it watches, without editing' : 'Could not copy the view code');
+}
+
+/** Copy the focused session's VIEW link (view code + view pass). */
+export async function copyViewLinkFlow(): Promise<void> {
+  const sess = actionSession();
+  if (!sess) {
+    showToast('This document has no active session');
+    return;
+  }
+  const pass = await sess.session.ensureViewPass().catch(() => null);
+  const code = viewCodeFromShareCode(sess.shareCode);
+  if (!pass || !code) {
+    showToast('View links are not available for this session — share the view code instead');
+    return;
+  }
+  const link = buildJoinLink({ shareCode: code, guestPass: pass });
+  const ok = await navigator.clipboard?.writeText(link).then(
+    () => true,
+    () => false,
+  );
+  showToast(ok ? 'View link copied — whoever opens it watches, without editing' : 'Could not copy the view link');
+}
+
 export async function copyShareCodeFlow(): Promise<void> {
   const sess = actionSession();
   if (!sess) {
@@ -2130,6 +2289,7 @@ async function sendInviteTo(
   target: { codes: string[]; label: string; via?: string },
   shareCode: string,
   ownerUid: string | null | undefined,
+  mode: 'edit' | 'view' = 'edit',
 ): Promise<void> {
   const item = buildRoomInviteItem({
     shareCode,
@@ -2141,11 +2301,12 @@ async function sendInviteTo(
   const format = actionSession()?.session.childrenFormat() ?? 'list';
   const res = await pairingRelayClient.send(target.codes, item, {
     via: target.via,
-    minReceiverVersion: roomInviteFloor(format),
+    minReceiverVersion: roomInviteFloor(format, mode),
   });
-  if (res.fail === 0) showToast(`Invited ${target.label} ✓`);
+  const verb = mode === 'view' ? 'Invited to watch' : 'Invited';
+  if (res.fail === 0) showToast(`${verb} ${target.label} ✓`);
   else if (res.ok === 0) showToast(`Couldn't reach ${target.label}`);
-  else showToast(`Invited ${target.label} (${res.fail} failed)`);
+  else showToast(`${verb} ${target.label} (${res.fail} failed)`);
 }
 
 /** Send a session invite to the starred partner/group. */
@@ -2181,7 +2342,7 @@ export async function inviteStarredFlow(): Promise<void> {
  *  picked partner/group; with one active, just invite. */
 export async function inviteTargetFlow(
   deps: CollabUiDeps,
-  target: { codes: string[]; label: string; via?: string },
+  target: { codes: string[]; label: string; via?: string; mode?: 'edit' | 'view' },
 ): Promise<void> {
   if (!collabEnabled()) return;
   if (!settings.get('pairingEnabled')) {
@@ -2197,6 +2358,12 @@ export async function inviteTargetFlow(
     await startSessionFlow(deps);
     sess = sessionFor(deps.getOwnerUid?.());
     if (!sess) return; // start failed/cancelled — its toast explains
+  }
+  if (target.mode === 'view') {
+    const viewCode = viewCodeFromShareCode(sess.shareCode);
+    if (!viewCode) return;
+    await sendInviteTo(target, viewCode, sess.ownerUid, 'view');
+    return;
   }
   await sendInviteTo(target, sess.shareCode, sess.ownerUid);
 }
@@ -2285,14 +2452,19 @@ export async function endSessionFlow(deps: CollabUiDeps): Promise<void> {
     return;
   }
   const isHost = sess.session.role === 'host';
+  const isSpectator = sess.session.role === 'spectator';
   // In-app overlay, NOT window.confirm: Electron's native confirm on
   // Windows/Linux never hands keyboard focus back to the renderer —
   // the editor was untypeable until a reload (field bug, 2026-07-03).
   const choice = await confirmDialog(
-    isHost ? 'Participants keep their current copy.' : 'Your copy stays as it is now.',
+    isHost
+      ? 'Participants keep their current copy.'
+      : isSpectator
+        ? 'This copy stays as it is now and becomes editable.'
+        : 'Your copy stays as it is now.',
     {
-      title: isHost ? 'End the session for everyone?' : 'Leave the session?',
-      okLabel: isHost ? 'End Session' : 'Leave Session',
+      title: isHost ? 'End the session for everyone?' : isSpectator ? 'Stop watching?' : 'Leave the session?',
+      okLabel: isHost ? 'End Session' : isSpectator ? 'Stop Watching' : 'Leave Session',
     },
   );
   if (!choice) return;
@@ -2301,7 +2473,7 @@ export async function endSessionFlow(deps: CollabUiDeps): Promise<void> {
   if (!(await endOrLeaveSession(sess))) return;
   if (deps.refreshPluginsForUid) deps.refreshPluginsForUid(sess.ownerUid);
   else deps.refreshPlugins();
-  showToast(isHost ? 'Session ended' : 'Left the session');
+  showToast(isHost ? 'Session ended' : isSpectator ? 'Stopped watching' : 'Left the session');
   deps.getView()?.focus();
 }
 

@@ -350,11 +350,20 @@ export interface Host {
  *  renderer to mount the doc without re-prompting via the file
  *  picker. */
 export interface SpawnWindowPayload {
+  /** New Window: the spawned window shows a document held by the
+   *  background document host (remote-window.ts) instead of mounting
+   *  `bytes`. The value names the document there. */
+  linkDoc?: string;
+  /** With `linkDoc`: the document's persistent docId. */
+  linkDocId?: string | null;
   /** Journal-carried baseline of a recovered doc being respawned. */
   diskBase?: DiskBase;
   filename: string;
   bytes: Uint8Array;
-  handle: string | null;
+  /** Electron: the path string. Web (PWA): the FileSystemFileHandle —
+   *  it crosses to the new window via IndexedDB (structured clone), so
+   *  the spawned doc keeps in-place save and autosave (audit 17). */
+  handle: string | FileSystemFileHandle | null;
   /** `.cmflow` spawns a Flow window rather than a document window. */
   format: 'cmir' | 'docx' | 'cmflow' | null;
   /** True when the file was genuinely 0 bytes on disk — set by main's

@@ -5,6 +5,1648 @@ behavior, rationale, and (where useful) the implementation context
 behind a change. For a shorter, jargon-free summary of what's new
 in each release, see `CHANGELOG.md`.
 
+## 1.18.2 — 2026-11-30
+
+### Added: Unlink for file-linked quick cards
+
+- `quick-cards-manage-ui.ts` `unlinkCard`: resolves the card first
+  (`currentQuickCardContent`, so the copy kept is the file's current
+  section, or the stored copy with the reason when the file or header is
+  missing), confirms, then upserts the card without `link`. Valid
+  unsaved name / tags / note drafts are carried. A `.docx` bookmark
+  written at link time is left in the file.
+
+### Changed: pick-a-file mode in the search palette
+
+- `pickFileOnly` (= `transcludeMode || pickHeader`) in
+  `quick-card-search-ui.ts`. `prefixOf` replaces `parsePrefix` at the
+  three call sites and returns the `f` source for the whole input, so
+  only the file source (and `/`, `/c` browsing) runs. Enter or click on
+  a file calls `enterInFile`; Tab does not open the tag filter; the
+  placeholder and hint strip are specific to the mode. Add Quick Card
+  from File no longer seeds `f `.
+
+### Fixed: dialogs under the Manage Quick Cards window
+
+- `.pmd-qc-add-overlay` raised to z-index 1350 (manager 1200, palette
+  1300, route dialogs 1400). The `.docx` bookmark consent uses
+  `confirmDialog` (route overlay, overlay stack) in place of
+  `showConfirm` (backdrop at 1000).
+
+## 1.18.1 — 2026-11-30
+
+### Fixed: layout switch journaled a multi-window document once per window
+
+- In single-pane, every window of a document opened with New Window
+  ran `journalAllForModeSwitch` and wrote a journal under its own uid,
+  so the post-reload recovery reopened one unlinked copy per window.
+  Now only the window doing the document's file work journals it:
+  `journalAllForModeSwitch` returns nothing when `fileWorkIsElsewhere()`.
+- A switch started in a secondary window records that fact before the
+  other windows close (`modeSwitchDocJournaledElsewhere`), because once
+  the primary has closed the toggling window inherits the file work and
+  would otherwise journal the same document again.
+- Three-pane to single-pane was already once per document
+  (`representsDocument`). Views collapse to one across a switch.
+
+## 1.18.0 — 2026-11-29
+
+### Added: subjects on card sends; Send Custom; subject pencils
+
+- **Wire.** `subject` is an optional field of the sealed `InnerPayload`
+  (inside the ciphertext; the relay is unchanged and never sees it).
+  Old clients ignore the field and deliver the card as before. One
+  subject per send; co-editing invites carry none. Cleaned and capped
+  in `send-subject.ts`.
+- **Send pill.** While a card is dragged over the pill each person and
+  group row shows a pencil drop target: dropping there asks for a
+  subject only. "Send by code" is renamed **Send custom** and opens a
+  dialog with a contact list, a one-off pairing code box and a subject
+  box. Both dialogs draw the recipient's Receive-pill row live.
+- **Receive pill.** A subject is the bold first line of a row and
+  wraps. Rows end with Archive and a bin in place of the ×.
+
+### Added: Inbox window
+
+- `pairing/inbox-modal.ts`, opened from the Receive pill, the row
+  Preview button, Preview Received Card, and the `openInbox` /
+  `openArchive` commands. List on the left (Inbox / Archive tabs,
+  search, Filter by sender / date / tag, tick-boxes with a bulk bar);
+  the selected item on the right on a read-only page built with the
+  document's plugins, with a collapsible, resizable outline whose
+  open state is remembered per message, and Read mode.
+- `InboxItem` gains `subject` (editable; a local name that replaces
+  the sender's), `note`, `archived`, `tags`; persisted through
+  `host:pairing-inbox-set-note / -set-subject / -set-archived /
+  -set-tags`. Archived items leave the Receive pill; Clear empties the
+  inbox only.
+- Search (`inbox-search.ts`) folds text with Find's `normalizeForMatch`
+  and ranks subject, then sender, then content (heading, cite, body),
+  then the user's own tags and note; inbox results precede archive
+  results.
+- Toolbar: Archive, Delete, Make quick card
+  (`inbox-to-quick-card.ts`: subject or first heading as the name,
+  tags, note, content), Copy to clipboard, Send to speech, Send to
+  dropzone (`card-send-buttons.ts`; each live only while its
+  destination exists), Block sender (adds the code to
+  `pairingBlockedCodes`; items are hidden, not deleted), Read mode.
+  The sender's name copies their pairing code.
+- The search palette joins the overlay stack while open, so a modal
+  window under it neither swallows its keys nor takes its Esc.
+
+### Changed: Manage Quick Cards rebuilt as a window
+
+- `quick-cards-manage-ui.ts` is an overlay window in the Inbox's
+  layout instead of a full-screen replacement. Search covers name,
+  tags, content and notes (same folding and ranking helpers as the
+  Inbox); Filter is by tag; sort by updated or name; rows have
+  tick-boxes, with bulk Export / Delete.
+- Content is edited in a real editor with the app's document plugins.
+  Name, tags, content and note are a draft committed by Save; leaving
+  dirty asks first. `QuickCard.note` is new, exported with the card and
+  never inserted.
+- Header: Add from file…, Active tags (opens the palette's tag picker;
+  edits `quickCardActiveTags`), Import…, Export all.
+
+### Added: quick cards linked to a header in a file (desktop)
+
+- `QuickCard.link { path, fileName, headingId, headingText,
+  headingType, fileStamp? }`. `quick-card-link.ts` (pure) finds the
+  header by id, then text and kind, then text, and slices its section.
+- **Freshness.** `resolveQuickCard` stats the file on every use. The
+  stored copy is used only when mtime and size equal the stamp AND the
+  copy was read at least `RACY_WINDOW_MS` (2 s) after that mtime;
+  otherwise the file is read and parsed, the copy and stamp refreshed,
+  and the fresh section inserted. A missing file or header falls back
+  to the stored copy with a message. Reads the saved file, not an open
+  document's unsaved state.
+- **Word files.** `ensureDocxHeaderBookmark` writes a `pmd-heading`
+  bookmark at the header (with consent; `ensureHeadingAnchor` +
+  the guarded `writeSourceAnchor` path used by linked copies), so the
+  id is stable. Declined or unwritable: no id is stored and the header
+  is found by text.
+- Palette: a pick-a-header mode (`pickHeader`) behind the
+  `addQuickCardFromFile` command; linked cards are resolved before
+  insert. The manager shows such a card read-only with Open file.
+
+### Added: slot grab handle (three-pane)
+
+- A nine-dot handle after the slot number. Click opens a picker of the
+  three slots directly beneath it; dragging it shows the same picker
+  and also accepts a drop on any visible pane or on a slot's section of
+  the outline. Targets highlight under the pointer.
+
+### Added: export / import contacts
+
+- Settings → Collaboration → Recipients. Export asks who to include
+  (all ticked); Import adds recipients whose code is not already
+  present and leaves existing ones untouched (`contacts-file.ts`).
+
+### Added: version on the home screen; palette "benchmark" / "update"
+
+- The home screen title carries `v<appVersion>`.
+- `searchSettingsSource` offers "Performance benchmark"
+  (`data-anchor="performance-benchmark"`) and, for "update", a result
+  named with the running version that targets the Check for updates
+  button (`data-anchor="check-for-updates"`), or the About section
+  where that button does not exist (web, Lite).
+
+### Fixed: outline search folding; Send pill and narrow-window layout
+
+- The outline's "Search headings" box uses `normalizeForMatch`, so
+  hyphen / en dash / em dash and `...` / ellipsis match as in Find.
+- Send pill while dragging: the bottom row's two buttons fill the row,
+  and the recent-senders list stacks above the menu.
+- Home-page Receive pop-up follows the window width; the recent-senders
+  pop-up shifts to stay inside a narrow window.
+
+### Added: New Window — several views of one document
+
+- **Engine.** `src/editor/doc-views.ts`: `LinkedViews` holds a document
+  that has more than one view. The host is an `EditorState` with the
+  full plugin set and the undo history; each view is an editor with the
+  same plugins minus history, behind `viewGuardPlugin` (refuses every
+  document change not sent by the host) and a link plugin (how commands
+  reach the document's history: `docUndo`, `docRedo`, `docUndoDepth`,
+  `docRedoDepth`). A view's document-concerning transactions (content,
+  comment-thread and edit-lock metas) are checked against the view's
+  own filters, then forwarded; the host applies them and sends every
+  view what resulted, tagged sync-origin, with all metas. Nested
+  requests are deferred so views see changes in order; more than 300
+  commits in a second is cut off and logged.
+- **One view = today's code.** A document is only moved into a
+  `LinkedViews` when a second view is opened
+  (`state.reconfigure`, which carries history, threads and locks) and
+  is folded back into a single editor when one view is left.
+- **Shell** (`multi-pane-shell.ts`): `ViewGroup`; records of one
+  document share `DocumentHost` and an `anchor`; `openNewView`
+  (which-pane prompt); `Name:n` labels on chips, title, stack list,
+  switcher and the pane prompt; closing a non-last view skips prompts,
+  journal clear and path release; quit prompt, mode-switch journaling
+  and the remembered workspace count a document once; reload from disk
+  rebuilds the shared document under the open views; the pin and
+  Select Speech Document work per view (`makeSpeechView`,
+  `setSpeechDocViewsResolver`).
+- **Co-editing gate.** `CollabUiDeps.startBlocked`, checked in
+  `startSessionFlow` (every start route, including the Send pill's
+  invite); `openNewView` refuses a document in a session.
+- **Plugin changes.** The live-view filter admits sync-origin
+  transactions; the edit coordinator keeps a lease when a sync-origin
+  transaction carries the bypass tag; `coordinatorKey` is exported;
+  `buildEditorPlugins(uid, { history: false })`; read mode, blank-doc,
+  repair-paragraph, voice and the ribbon's undo fallback go through
+  `docUndo` / `docUndoDepth`.
+- **Design evidence.** `tests/editor/doc-view-split-prototype.test.ts`
+  and `tests/collab/headless-host-prototype.test.ts`.
+- **Tests.** `tests/editor/doc-views.test.ts`,
+  `tests/app/new-window-three-pane.test.ts`, a refusal case in
+  `tests/collab/collab-ui-flows.test.ts`.
+- **Separate windows (single-pane, desktop).** The document moves to a
+  background process when its second window opens and stays there until
+  its last window closes.
+  - `document-plugins.ts`: `buildDocumentPlugins()`, the document's own
+    plugins (history, comment threads and guard, edit locks, every
+    plugin whose `appendTransaction` can change the document), loadable
+    with no DOM. `tests/app/document-plugins-agree.test.ts` fences it
+    against `buildEditorPlugins`.
+  - `remote-doc.ts`: `RemoteDocHost` (authority; accepts a transaction
+    made against the current version, applies, broadcasts steps, lock
+    state and undo depths) and `RemoteDocView` (optimistic apply, one
+    transaction in flight, rebase with `setMirror`, roll back on
+    refusal). JSON messages, no transport.
+  - `history-plugin.ts`: `serializeHistory` / `restoreHistory` carry the
+    undo history across the handoff (prosemirror-history internals,
+    shape-checked; null rather than a guess).
+  - `doc-host-service.ts` (`DocHostService`: handoff, attach, detach,
+    ordered view list, notes between windows, fresh count) and
+    `apps/desktop/src/doc-host-main.ts` (utilityProcess entry, bundled
+    to `dist/doc-host.cjs`); main hands out one named MessagePort per
+    view (`host:doc-host-port`).
+  - `remote-window.ts` (`RemoteWindow.handOff` / `join`) and the
+    single-pane hooks in `index.ts`: the first window in the list does
+    the file work (path claim, journal, autosave, in-place save); the
+    others delegate Save (`please-save`) and follow `saved` notes; Save
+    As runs where it was asked and the file-work window takes the new
+    path; on takeover the on-disk baseline is inherited
+    (`transferBaseline`, `openPathRegister({ inherit })`); close asks the
+    service for a fresh count before skipping the unsaved prompt; the
+    speech pin passes to the lowest-numbered remaining window; an extra
+    window is not reported to the remembered workspace.
+  - Tests: `tests/editor/document-plugins.test.ts`,
+    `history-transfer.test.ts`, `doc-host-service.test.ts`,
+    `tests/app/new-window-single-pane.test.ts`; the prototype rig's
+    separate-windows fuzz drives `RemoteDocHost` / `RemoteDocView`.
+- **Not built.** Co-editing with several views; single-pane New Window
+  on the web.
+
+### Added: Move Window / Snap Window (per-window placement commands)
+
+**What.** Twenty-three ribbon commands that place the invoking OS window on
+its display. Two sets:
+
+- **Move Window Left / Right / Up / Down** — stateful, modeled on Win+Arrow.
+  The window's current position is classified (free, maximized, left half,
+  right half, or one of the four corners) and the step is looked up in a
+  table. Agreed semantics: pressing further into the edge you are already on
+  does nothing; pressing toward the other side from a half *restores*, so a
+  side switch takes two taps through the middle; Up/Down from a half go to
+  the corner on that side; corners cross directly; Up from a top corner
+  maximizes, Down from a bottom corner minimizes; from maximized, Down
+  restores and Up is a no-op. The full table is `MOVE_TABLE` in
+  `apps/desktop/src/window-placement.ts` and is asserted cell for cell in
+  `tests/desktop/window-placement.test.ts`.
+- **Window: …** — stateless snaps to a fixed target: left/right halves, four
+  corners, left/middle/right thirds, left/right two-thirds, six sixths
+  (thirds split top/bottom), plus Maximize Window and Restore Window Size.
+  Thirds, two-thirds and sixths are reachable only here; the move classifier
+  treats a window in one as "free".
+
+**Why two sets.** The move table is for muscle memory; the snaps are for
+"put it there" from any state — and for voice, where every command is a
+spoken phrase. Thirds/sixths were requested for the direct set only, so the
+move table was kept small enough to learn.
+
+**Geometry.** Every target is read off one 6-column × 2-row grid over the
+display's work area, with each grid line rounded once, so neighbouring
+placements share edges exactly and a row of thirds (or sixths) sums to the
+full width — the same invariant Arrange Windows keeps for its two rects.
+Coordinates are the work area's own, so second monitors and docks work.
+
+**Classification is inferred, not remembered.** `matchPlacement` compares
+the window's normal-state bounds with every target within an 8 px
+tolerance. A window the user dragged into a half by hand therefore counts
+as being there, and nothing can go stale. The only state kept is **restore
+memory**: a `Map<windowId, Rect>` in main, written when a command takes a
+window out of an unclassified ("free") position (by either set), read by
+Restore, pruned of closed windows on each call, not persisted. If the saved
+rect no longer has a usable overlap with any display, Restore centres the
+window at 60% × 80% of the work area.
+
+**Plumbing.** Renderer: `src/editor/window-placement-commands.ts` holds the
+ids, labels, aliases and the request each sends (`{kind:'move',direction}`
+or `{kind:'place',action}`); `ribbon-commands.ts` spreads those into the
+registry and routes all 23 through one `RibbonContext.placeWindow(req)`
+hook; `index.ts` forwards to `ElectronHost.placeWindow`; availability is
+desktop-only. Main: `host:place-window` validates the payload
+(`isWindowPlaceRequest`), classifies, applies — reusing the
+un-fullscreen/unminimize/unmaximize step (now `leaveSpecialWindowStates`,
+shared with Arrange Windows, including its 700 ms macOS full-screen-exit
+wait). A move with no transition resolves `done:false` and is silent in the
+renderer by design. The renderer cannot import from `apps/desktop`, so the
+placement names are duplicated as a string union there; a test asserts the
+two lists agree.
+
+**Surfacing.** No ribbon buttons, no default keys (the OS usually owns
+Win+Arrow / Ctrl+Fn+Arrow). Palette, keybindings editor, custom ribbon
+buttons and voice reach them. New `Window` group in `RIBBON_GROUPS` (the
+shortcuts reference and keybindings editor taxonomy) — Minimize Window and
+Switch Window moved into it from View. Always the OS window, three-pane
+included; slots keep Mod-1/2/3.
+
+### Added: macOS one-time offer to bind Move Window to ⌘ + arrows
+
+**What.** On the macOS desktop, the first launch of a build with the Move
+Window commands shows one dialog: bind Move Window Left / Right / Up / Down
+to `Mod-ArrowLeft/Right/Up/Down`, leave them unbound, or be asked next
+time. The dialog says the choice can be changed under Settings → Keyboard
+shortcuts.
+
+**Why ask instead of shipping the default.** ⌘ + arrows are the obvious
+keys on a Mac, which has no Win+Arrow of its own — but they are also the
+caret's line-start / line-end / document-start / document-end keys, and
+taking them silently on upgrade would break muscle memory. Windows and
+Linux are not asked at all: the OS already owns window movement there.
+
+**When.** A fresh profile that is about to get the UI tour is asked when
+the tour ends (Done, Skip or Esc) — `maybeAutoStartUiTour` now returns
+whether a tour is coming and `onNextUiTourEnd` is the hook. Everyone else
+is asked at the first calm moment after launch: editor chrome or home
+screen up, this window focused, no other modal open (`isAnyOverlayOpen`).
+If two minutes pass without one, the flag stays unset and the next launch
+tries again.
+
+**When not.** If any of the four commands already has an override entry
+(bound or explicitly unbound), or any of the four keys already resolves to
+another command, the offer is moot: it is recorded as seen and never shown.
+
+**State.** One new setting, `hasSeenWindowKeysOffer` (no settings row; added
+to `hasCustomizedSettings`' ignore list so it does not make a fresh profile
+look established and suppress the tour). It is set *before* the dialog
+opens so a second window starting at the same moment stays quiet, and put
+back to false only for "Ask me next time". Accepting writes four entries
+into `ribbonKeyOverrides`; the existing subscriber rebuilds the keymap, so
+the keys work immediately.
+
+**Related fix in the same change.** The global keydown fallback now runs
+window-placement commands without a live view, so a bound key works on the
+home screen and in an empty three-pane workspace. Native text fields are
+still excluded first, so ⌘←/→ in the find bar or a dialog input keep
+moving that field's cursor.
+
+**Code.** `src/editor/window-keys-offer.ts` (policy `windowKeysOfferDecision`,
+`runWindowKeysOffer`, `scheduleWindowKeysOffer`), `isMacHost()` in
+`host/index.ts`, wiring next to the tour auto-start in `index.ts`. Tests:
+`tests/editor/window-keys-offer.test.ts`, three added to `ui-tour.test.ts`.
+
+**Dialog.** A small ordinary prompt (`promptForChoice`), not the two-line
+numbered route dialog: three normal buttons and the explanation as inline
+prose. `promptForChoice` gains `detailInline` for that — unboxed, uncapped,
+never scrolls — leaving the boxed, scroll-capped detail for quoted content.
+
+**Dev aid.** Start the dev server with `VITE_CM_FORCE_WINDOW_KEYS_OFFER=1`
+to show the dialog on every launch regardless of the flag or existing
+bindings. Gated on `import.meta.env.DEV`; absent from production builds.
+`VITE_CM_FORCE_UI_TOUR=1` does the same for the UI tour (it runs on every
+launch, whatever the profile); with both set the forced question waits for
+the tour to end, reproducing a new user's first run on an established
+profile.
+
+### Added: nav pane text size setting (PR #117)
+
+**What.** `navFontScalePct` (Appearance → Nav pane & indicators, 50–200,
+default 100) scales the text of nav-pane entries and the cite preview.
+Contributed by Shreeram (@shreerammodi).
+
+**How.** `applyNavFontScale` sets `--pmd-nav-font-scale` on the document
+root; the entry font sizes in `style.css` became `calc(<size> *
+var(--pmd-nav-font-scale, 1))`. The nav list now states its own 0.85rem
+(it used to inherit the same value from the panel), so level-3 rows —
+which set no size of their own — scale with the rest and look unchanged at
+100%. One root variable means single-doc, three-pane and mobile nav panes
+all follow it. Indentation, the pane header, the search status line and
+the pickup pill deliberately do not scale. Rows are measured, not assumed,
+so scroll-follow and drag indicators are unaffected.
+
+**Number settings gain `max` and `step`.** `SettingMeta` accepts both;
+`buildNumberEditor` sets the input's `max` only when one is given and
+clamps typed values on both sides. `step` is the spinner increment only —
+typed values need not be multiples. Existing number settings are unchanged
+(no ceiling, step 1). The value is also rounded and clamped at the
+load/import boundary in `sanitize`.
+
+**Tests.** `tests/editor/nav-font-scale-setting.test.ts` (added on merge):
+the import clamp, the row's min/max/step, clamping at both ends, a junk
+entry restoring the stored value, and unbounded settings staying
+unbounded.
+
+### Added: underline color overrides — analytic (PR #118), tag, cite
+
+**What.** Three plain color-override tokens under Accessibility → Color
+overrides → Document text: `pmd-c-analytic-underline`, `pmd-c-tag-underline`,
+`pmd-c-cite-underline`. Each recolors the underline *line* inside its
+context and never the text. Shreeram (@shreerammodi) contributed the
+analytic one; tag and cite were added on merge.
+
+**Contexts.** Analytic = an analytic paragraph or an analytic-styled run.
+Tag = a tag paragraph. Cite = text bearing the cite *mark* (`.pmd-cite`),
+deliberately not the unmarked remainder of a cite paragraph.
+
+**How.** `style.css` leaves all three tokens undefined. Each context
+re-publishes its token as an inherited variable (`--pmd-analytic-underline`,
+`--pmd-tag-underline`, `--pmd-cite-underline`); an undefined token makes
+that variable invalid, which is what lets the fallbacks work. Every rule
+that draws a line (`u`, `.pmd-underline`, `.pmd-emphasis`, and the
+underlined-cite rules for single-doc and three-pane) reads
+`var(--pmd-cite-underline, var(--pmd-analytic-underline,
+var(--pmd-tag-underline, currentColor)))`. Separate variables, rather than
+one shared one, are what let an unset inner context fall through to an
+outer one; the order is innermost-first for the only nestings the schema
+allows (a cite mark or an analytic run inside a tag). An analytic run in
+body text sits *inside* its underline span, so it redraws the line on
+itself — transparent when unset.
+
+**Highlight wins.** PR #118 as submitted let the override replace the
+band colour over highlighted text; that was reverted on merge. The band
+rules paint the line black/white over a highlight or shading regardless,
+and now also cover `u` and the three-pane underlined cite (both were
+missing before — a small contrast fix in its own right). A second pair of
+rules handles the reverse nesting (a line-drawing span inside a band),
+which used to get the band colour for free through `currentColor`.
+
+**Settings UI.** A token with no stylesheet value shows "follows text"
+where other rows show a colour value.
+
+**Tests.** `tests/editor/underline-color-overrides.test.ts` pins the
+stylesheet structure (jsdom cannot resolve `var()`): tokens offered and
+left undefined, each context's publication, the single fallback chain in
+all five line rules, and band rules that never consult an override.
+
+### Added: `dragSelectsWholeWords` setting (single-click drag word snap is optional; PR #119)
+
+A single-click drag upgrades from character to word granularity once the
+pointer leaves the word the drag started in (Word's "automatically select
+entire word"), so a drag could not end mid-word without backing up toward
+the anchor. The new toggle (Settings → General → Editor behavior, on by
+default) gates that upgrade in `extendActiveEndTo`: when off, the dynamic
+(single-click) branch dispatches exactly `anchor.point..activePos`.
+Shift+click after a single click goes through the same branch, so it is
+exact too. Fixed-granularity anchors (double-click word drag, triple-click
+paragraph drag) and Ctrl/Cmd discontinuous selection are unchanged.
+
+Contributed by Shreeram (@shreerammodi). On merge the off path was made to
+reset the anchor's granularity, unit and head run the way the inside-the-
+first-word path does, so no word-mode state can outlive the gesture, and
+two tests were added: Shift+click exactness with the setting off, and a
+double-click drag still extending by word.
+
+### Added: "Other font..." in the body and UI font pickers (PR #121)
+
+**What.** Both pickers end with an **Other font...** option that reveals
+a text field for any family name. Contributed by Shreeram
+(@shreerammodi).
+
+**How.** `src/editor/custom-font-input.ts` owns the select's change
+handler for both pickers. Picking the sentinel option shows the field and,
+calls `window.queryLocalFonts()` (Local Font Access API: Chromium and
+Electron) for the installed families. Unsupported or denied resolves to
+no suggestions; the field still works.
+
+**Suggestions are our own list (changed on merge).** The PR filled a
+native `<datalist>`. In Electron that popup could not be scrolled, drew in
+a system font unrelated to the UI, and re-filtered several hundred options
+on every keystroke, so typing lagged. It is replaced by a `role="listbox"`
+rendered in the row under the field: scrollable, in the UI font, in normal
+flow so the settings dialog's scroll area cannot clip it. Matching is
+`matchFontFamilies` — names that start with the typed text, then names
+that contain it — and every match is listed (a few hundred plain text
+rows are cheap; the lag was the native popup, not the count). The field
+opens holding the current font's name; until the user types, that text is
+not treated as a search, so the whole list shows at once. Arrow keys
+move, Enter takes
+the highlighted font (or exactly what was typed when none is), Esc closes
+the list only, and mousedown on a row keeps focus in the field. The
+enumeration is warmed when the user first reaches for the picker
+(pointerdown / focus), so it is usually ready before "Other font..." is
+chosen.
+The typed name has quotes and commas stripped (as `sanitizeBodyFont` /
+`sanitizeUiFont` already do on load) and is checked with `isFontAvailable`
+to show a "not found; a fallback font will be shown" note.
+
+**Why it needed so little.** The setting already accepted any family name,
+and the pickers already render an off-list current value as a stand-alone
+option; only a way to *enter* one was missing. This supersedes the parked
+"hybrid picker with a searchable all-installed-fonts section" idea.
+
+**Desktop permission.** The desktop app sets no permission request
+handler, so Electron's default grants `local-fonts` without a prompt. The
+web build prompts once in Chromium.
+
+**Unlisted fonts live under "Other font..." (changed on merge).** The
+pickers used to show a saved font that is not in the curated list as a
+stand-alone option at the top. Now the picker sits on "Other font..." and
+the text box beside it holds the name — on load as well as right after
+typing, so the name appears once. "Unlisted" means not offered as an
+option, which also covers a curated font this machine lacks. The module
+returns a small controller (`otherActive`, `sync`, `inSync`) that the two
+`populate` functions in `settings-ui.ts` use; the box is never rewritten
+while the cursor is in it. A not-installed saved font gets the not-found
+note on load too.
+
+**Clear button.** A × inside the right edge of the box, shown while there
+is text, empties the box, returns the cursor to it and shows the whole
+list again. It clears what is typed, not the saved font.
+
+### Fixed: a word split by a formatting change counted twice (PR #122)
+
+**Symptom.** Read-aloud words are counted per text run, and ProseMirror
+starts a new run wherever the mark set changes. A word whose underline
+ended mid-word, whose highlight color changed mid-word, or that was half
+cite-styled is two runs, so it counted as two words — inflating the word
+count and every read-time estimate. Contributed by @Jaydewg.
+
+**Fix.** `countRange` (`src/editor/word-count.ts`) remembers whether the
+previous run was counted and whether it ended without whitespace. A run
+that starts without whitespace right after such a run continues that word,
+so its first word is not counted again. Any non-text node (a new block, a
+hard break) and any run that is not read aloud reset the state, so words
+never join across paragraphs, and partial-word highlighting (`*U*nited
+*S*tates`) still counts each highlighted fragment.
+
+**Consequences.** A mid-word highlight color change counts as one word. A
+differently formatted punctuation mark attached to a word ("foo" + ".")
+no longer counts as its own word. A word split across the two reading
+speeds is counted in the first piece's bucket. Counts on existing files
+drop slightly wherever these splits occur.
+
+**Why the cache is unaffected.** Counts are cached per top-level child
+(`childCounts`), and a join can never cross a block, so cached and fresh
+counts agree. Every caller — the word-count readout, live read time,
+version history, the status segments — goes through `countRange`.
+
+**Not changed.** A selection that starts or ends mid-word still counts the
+partial piece as a word.
+
+**Tests.** Seven added by the PR in `tests/editor/word-count.test.ts`.
+### Bridge write-back (PR #120): what changed on merge
+
+The five entries below are Shreeram's (@shreerammodi), as submitted. Four
+things were changed when the PR was merged; where an entry below disagrees
+with this section, this section is current.
+
+**`/replace` changes only what differs.** As submitted it swapped the whole
+line for one text node carrying the first run's marks. On a cite line that
+turned the entire line into cite text ("**Smith 24** — Professor…" with
+"p. 5" changed to "p. 6" came back wholly cite-styled, which also changes
+what counts as read-aloud text); on a tag it dropped a highlighted phrase,
+a link or a comment the edit never touched. `buildExternalReplaceTransaction`
+now maps the line's text to document positions, finds the shared start and
+shared end with the new text (never overlapping, never splitting a
+surrogate pair), and replaces only the span between. Inserted text takes
+the marks typing there would, minus non-inclusive ones. Identical text is
+an empty transaction that still answers `ok` and re-mints. Inline non-text
+nodes are stepped over. The re-mint anchors over the line as it landed
+(read back, not `from + text.length`) and names a heading by the id the
+landed node actually carries, so a heading found by text resolves by id
+next time. Tests: `tests/editor/external-replace-minimal.test.ts`.
+
+**`/jump` falls back to the card.** The shared resolver made a jump to a
+reworded undertag or cite answer `not-found`; before the PR it landed on
+the card's tag (for the wrong reason, but usefully). `resolveJumpInView`
+now tries `resolveSourceFallbackHeading` - the token's `scopeId`, or a
+legacy token's `headingId` - when the line itself can't be found. Jump
+only: the write routes still answer `not-found`, and a test pins that a
+write is never redirected to the tag.
+
+**Writes go to one window.** `/replace` and `/insert-after` asked every
+window at once, like `/jump`. That is harmless today, because one document
+is open in one window, and wrong the day two windows can mirror the same
+document: both would apply the write. `askWindowsInTurn` asks windows one
+at a time and stops at the first that holds the document, whatever it
+answers. `/jump` still asks all at once. The multi-window bridge tests
+were rewritten for this.
+
+**The consent prompt says what it now covers.** "…wants to insert content
+into your documents and update lines it has taken from them", and Always
+Allow reads "insert content, update or add to lines it took, and jump to
+sources". Existing Always Allow grants carry over without a new prompt -
+a deliberate choice, not an oversight.
+
+**User-facing changelog.** The PR's four `CHANGELOG.md` entries were
+replaced by one Added and one Fixed entry. Its "Fixed: an edit no longer
+overwrites the card's tag" described a write that never shipped; the
+shipped symptom was the jump landing on the tag.
+
+### Added: `POST /replace` - edit push-back from a flowing app
+
+The bridge could hand an item out and steer the user back to it
+(`/jump`), but nothing could change it: a flowing app whose user
+edited a card they had received held the only corrected copy, and the
+document stayed wrong. New route in
+`apps/desktop/src/fast-paste-bridge.ts` (body `{ source, text }`),
+renderer side in new `src/editor/external-replace.ts`,
+`src/editor/external-replace-host.ts`, and
+`src/editor/plugin-source-range.ts`, carried over the preload pair
+(`apps/desktop/src/preload.ts`) as `external:replace-text` /
+`external:replace-result`; installed from `src/editor/index.ts`, and
+`src/editor/plugin-jump.ts` is a refactor-only edit. Tests:
+`tests/desktop/fast-paste-bridge.test.ts` (route, caps, consent),
+plus new `tests/editor/plugin-source-range.test.ts`,
+`tests/editor/external-replace.test.ts`, and
+`tests/editor/external-replace-host.test.ts`.
+
+Main broadcasts to every doc window; the window holding the token's
+`docId` answers, the rest answer `not-mine`, and `not-mine` never
+reaches the wire - an all-`not-mine` outcome IS `doc-not-open`, which
+is the answer the caller can act on. The route is additive, so
+`/ping`'s `schema` stays 2 (an older build answers 404 on the path,
+which is a serviceable probe) and the frozen §5 contract is extended
+rather than changed. Consent is the existing per-app decision: no new
+consent code, no second prompt, and a denied app can no more replace
+than it can insert.
+
+**The reply re-mints the token, and that is load-bearing.** The stored
+descriptor QUOTES the text it anchors on (`learn-anchor.ts`), so a
+successful replace invalidates the very token that named the target -
+`resolveDescriptor` then looks for an occurrence of a quote that no
+longer exists, and the context gate rejects any coincidental hit. Had
+the success body been a bare `{ ok: true }`, every integration would
+have landed exactly one edit per item and seen `not-found` for the
+rest of the session: a failure that appears on the SECOND edit, i.e.
+after shipping, and reads to the user as "the connection broke".
+`buildDescriptor` runs against the post-write document and the fresh
+token goes back in the 200 with a spec obligation on the caller to
+store it in place of the one it sent.
+
+**Resolution is shared with `/jump`, not duplicated.**
+`resolveSourceRange` and `inMirroredContent` now live in
+`plugin-source-range.ts` and both routes import them, so the
+heading-then-anchor ladder, the context gate, and the
+self-transclusion exclusion (a hit inside read-only mirrored text is a
+coincidence, not the source) cannot drift apart between "show me this
+passage" and "rewrite this passage". Two copies agreeing on the day
+they are written diverge the first time either is tuned, and
+divergence here does not mean a missed scroll - it means rewriting a
+sentence the caller did not name.
+
+**No CRDT-aware code, deliberately.** The write is one
+`view.dispatch` of one transaction. `LoroSyncPlugin` is an ordinary
+entry in the view's plugin list (`collab/collab-session.ts`
+`plugins()`), so it observes an externally originated transaction
+exactly as it observes a keystroke and mirrors it into the CRDT as one
+step batch. Nothing in the route knows whether a co-editing session
+exists, and one transaction per call also means one Cmd-Z undoes the
+whole write.
+
+**The route refuses to focus, raise, or scroll.** It is built to be
+called on every settled edit in the companion app, so `/jump`'s
+behavior - raise the window, scroll to the range, select it - would
+hand a keystroke in one app control of another app's viewport, which
+is the difference between push-back being useful and being unusable.
+The transaction carries no `scrollIntoView`, no selection change, and
+no stored marks; main never calls `show`, `focus`, or `restore` on the
+route's path; and a test pins that silence so a later convenience
+cannot quietly add it back.
+
+**Card bodies are refused (`body-text`).** The accepted set is a
+whitelist in `external-replace.ts` of exactly what `/extract` emits -
+`pocket`, `hat`, `block`, `tag`, `analytic`, `undertag`,
+`cite_paragraph` - checked on the parent of the resolved range's
+`from`, ahead of building the transaction. `card_body` and doc-level
+`paragraph` are absent, and a schema addition is refused until someone
+decides it may travel. The symmetry with `/extract` is the argument:
+card bodies never leave the document (`plugin-extract.ts`, "spec rule,
+no override"), so no honest caller can hold a token naming one. A
+token that resolves to body text got there by anchor drift, and
+applying it would rewrite quoted evidence - the one class of text in
+the document whose value is that it is verbatim. That is a corrupted
+card rather than a stale one, and it would be invisible: no window is
+raised and nothing scrolls, so the user would not see it happen.
+`/jump` is untouched and still steers into card bodies; the shared
+`resolveSourceRange` stays kind-agnostic, because the restriction is
+about what may be WRITTEN, not about which textblock a token names.
+`broadcastReplace` ranks `body-text` above `not-found`: a window that
+holds the doc and refuses the target has answered, while another
+window's `not-found` is the absence of an answer. 200 with
+`ok: false`, and `docTitle` rides along as it does for `not-found`.
+
+### Added: `POST /insert-after` - anchored line adds from a flowing app
+
+`/extract` hands an item out, `/replace` rewrites one, `/jump` steers
+to one - and none of them can put text in the document that was never
+there. A flowing app whose user writes a NEW line between two items
+they received held that line alone: `/replace` only overwrites text
+that already exists, and `/insert` writes at the caret of a focused
+document, which is neither anchored nor silent. New route in
+`apps/desktop/src/fast-paste-bridge.ts` (body `{ source, text }`,
+`dispatchInsertAfterTo` / `broadcastInsertAfter` / the
+`pendingInsertAfterAcks` map beside the replace trio), renderer side in
+new `src/editor/external-insert-after.ts` and
+`src/editor/external-insert-after-host.ts`, carried over a new preload
+pair (`apps/desktop/src/preload.ts`) as `external:insert-after` /
+`external:insert-after-result` and installed from
+`src/editor/index.ts`, and `plugin-source-range.ts`'s header now names
+all three routes it serves. Tests: new
+`tests/editor/external-insert-after.test.ts` and
+`tests/editor/external-insert-after-host.test.ts`, plus route,
+precedence and consent cases in
+`tests/desktop/fast-paste-bridge.test.ts`. Additive like `/replace`, so
+`/ping`'s `schema` stays 2 and the frozen §5 contract is extended
+rather than changed; consent is the existing per-app decision, with no
+new consent code and no second prompt.
+
+**The reply token is the ONLY handle to the new line.** `/replace`
+re-mints a token for text the caller already had one for; here the
+token names text that did not exist when the request was sent, so a
+bare `{ ok: true }` would leave the caller having written a line into
+the user's document that it can never edit, jump to, or insert after -
+findable only by hand. `insertAfterTokenInView` therefore mints against
+the LANDED document rather than the arithmetic: slice fitting is free
+to move or wrap an inserted node, and a token minted over the wrong
+range would name a line the caller never wrote. If the computed content
+start does not hold exactly the text that was sent, the answer is
+`internal`, and `broadcastInsertAfter` turns an `ok` ack without a
+token into `internal` too. There is deliberately no fallback: unlike a
+failed re-mint, there is no older token to keep.
+
+**`internal` leads the error precedence, and that is a duplicate-write
+argument, not a tidiness one.** Every other code (`bad-request`,
+`doc-readonly`, `body-text`, `not-found`, `doc-not-open`) is a definite
+refusal that changed nothing and is safe for a caller to retry.
+`internal` is the one outcome where a line may be in the document with
+no token naming it, so a caller told anything retryable would send the
+request again and add the line twice - and the user, not the caller,
+finds the duplicate. `broadcastInsertAfter` therefore ranks `internal`
+ahead of every definite complaint before falling through to
+`doc-not-open`, and the reference docs tell callers to bar that line at
+that anchor for the session.
+
+**The same argument moves the ack timeout.** `dispatchInsertAfterTo`
+resolves a renderer that misses `RENDERER_ACK_TIMEOUT_MS` as
+`internal`, where the replace and jump dispatchers resolve `not-mine`.
+A wedged window may be the one holding the doc, may have inserted the
+line, and simply never answered; `not-mine` from every window is
+`doc-not-open`, which is definite, which is retried, which writes the
+line into the user's evidence file twice. So the slow-window case is
+priced deliberately: a merely slow renderer costs that line staying in
+the flowing app, and the alternative costs a duplicate in the document.
+`/replace` and `/jump` keep `not-mine` and are right to - a retried
+replace still leaves one node, and a retried jump moves a viewport.
+Draining `pendingInsertAfterAcks` at shutdown answers `internal` for
+the same reason. `doc-not-open` on this route now means every window
+actually answered and none held the doc.
+
+Status codes follow `/replace` exactly rather than being made
+stricter: two write-back routes disagreeing about the same error code
+is worse than either choice, and ebb reads the JSON body.
+
+**The new block's kind is READ, not sent.** An outside app names a
+line, never a structure, so the sibling takes the anchor's own type.
+`tag` is only ever a `card`'s first child and `analytic` only ever an
+`analytic_unit`'s (`schema/nodes.ts`), so those two arrive wrapped in a
+fresh single-heading container placed after the anchor's container,
+while every other accepted kind goes in beside the anchor node itself,
+which the `card` / `analytic_unit` content expressions allow. The
+wrapping rule is `HEADING_CONTAINER`, now exported from
+`external-insert.ts` instead of copied, so `/insert`'s roles and this
+route cannot come to disagree about where a tag is legal. Heading kinds
+get a fresh `newHeadingId()` - one built without an id is invisible to
+the nav pane - and the reply token carries that id, so it resolves by
+UUID rather than by quote; an undertag or cite reply resolves through
+its descriptor and carries the anchor's governing heading id.
+
+**Text arrives plain, and one line only.** `/replace` inherits the
+marks of the run it overwrites, which is the right guess when replacing
+that exact run. Here there is no run to inherit from: this is text
+nobody styled, and dressing it in a neighbour's marks would be a guess
+about intent rather than a carry-over. A `\r` or `\n` is `bad-request`
+rather than a node split, for the same reason as `/replace`: the caller
+described one line, and splitting it would build a structure it never
+asked for. Structure still goes through `/insert`'s roles.
+
+**The accepted anchor kinds are `/replace`'s whitelist, shared not
+copied.** `REPLACEABLE_TYPES` became the exported
+`EXTERNAL_WRITABLE_TYPES` in `external-replace.ts`, so the two
+write-back routes cannot drift apart about which text in the document
+an outside app may author. A `card_body` anchor is refused `body-text`:
+`/extract` never emits card bodies, so such a token can only come from
+anchor drift, and a `card_body` sibling would mean an outside app
+authoring evidence rather than commentary beside it.
+
+**Silent, and pinned as silent.** One `view.dispatch` of one
+transaction with no `scrollIntoView`, no selection change and no stored
+marks; main never calls `show`, `focus` or `restore` on this path. The
+editor test asserts one transaction and an unmoved selection, and the
+route test asserts a minimized window stays minimized - the flowing app
+calls this while its user types, so a window coming forward per line
+would fight the reader for their own screen. One transaction also means
+one Cmd-Z removes the whole insert and `LoroSyncPlugin` mirrors it into
+a co-editing session as one step batch.
+
+**A queued insert lands unaddressed, and the docs say so.** Consent
+`ask` enqueues the broadcast and answers `{ ok: true, pending:
+"consent" }` exactly as `/replace` does, so an Allow applies the held
+insert and the user's click is the redo. The token the renderer mints
+for it then has nobody to go to: the HTTP response is long since sent.
+That is the honest cost of queueing rather than dropping the request,
+and the reference docs state the consequence - `pending` is not a
+success, and re-sending after an allow adds the line twice.
+
+### Added: `POST /insert` reports where its text landed (`sources`)
+
+`/extract` hands an item out with a token, `/replace` re-mints one,
+`/insert-after` mints one for the line it adds - and `/insert`, the
+oldest write route, answered `{ ok, inserted, docTitle }` and named
+nothing. So a flowing app that pushed a tag or an analytic into a
+document had written text it could not address: no `/replace` on it, no
+`/insert-after` under it, no `/jump` to it, and no way to show its user
+that the line is linked. The one route that CREATES outline structure
+was the one route whose result was unaddressable. The success reply now
+carries `sources`: one `cmsrc1` token per inserted textblock, in
+document order, as many entries as `text` had lines.
+
+Purely additive: no field changes meaning, no error changes code,
+`/ping`'s `schema` stays 2, and a caller that ignores `sources` behaves
+exactly as before. `buildExternalInsertTransaction`
+(`src/editor/external-insert.ts`) now returns an `ExternalInsertPlan`
+(`{ tr, headings }`) rather than a bare `Transaction` - one way to build
+the transaction, not two - minting happens in
+`src/editor/external-insert-host.ts`, and the field rides the existing
+`external:insert-result` ack (`apps/desktop/src/preload.ts`,
+`apps/desktop/src/fast-paste-bridge.ts`). Tests:
+`tests/editor/external-insert.test.ts`,
+`tests/editor/external-insert-host.test.ts`,
+`tests/desktop/fast-paste-bridge.test.ts`.
+
+**Heading roles only, and the reason is what the other routes refuse.**
+`body` / `card` / `cite`, and inline mode (`newParagraph: false` outside
+a heading role, which outranks the flag), land as `card_body` or a
+doc-level `paragraph`, and both `/replace` and `/insert-after`
+refuse those as `body-text` (`EXTERNAL_WRITABLE_TYPES`) - quoted source
+text is the one thing in the document an outside app must never rewrite.
+A token there would be a handle to a line the caller can never use: it
+would resolve, look valid, and fail on first use. So the plan reports no
+headings for those paths and the field is ABSENT rather than empty - "we
+don't link this kind" and "this CardMirror doesn't mint tokens" read the
+same to a caller that tests for the field, which is the only test that
+works across versions.
+
+**Minted against the landed document, never the arithmetic.** The plan
+reports each heading's computed content start, and the host re-resolves
+every one against the doc the dispatch produced: the parent must be that
+heading type, `parentOffset` must be 0, and `textContent` must equal the
+line that was sent - the same verification `insertAfterTokenInView`
+does. One node per line is predictable arithmetic today, so this rail
+will not fire; it exists because the day `nearestValidInsertPos` or the
+slice fitting changes, a token minted over the wrong range would name a
+neighbour's line, and the caller's next `/replace` would rewrite text
+the user wrote. The failure has to land as lost provenance here, not as
+silent corruption three routes later.
+
+**All-or-nothing, and never fatal.** A single heading that doesn't
+verify drops the whole field, because a caller has no way to tell which
+entry of a short list belongs to which line. What it never does is fail
+the insert: the text is in the document, so the reply stays
+`ok: true, inserted: true` and simply carries no handle - a missing
+`sources` is a caller losing provenance, never a write that didn't
+happen. Main applies the same rule to the ack it relays (every entry
+must be a `cmsrc1` token, or the list is dropped), so the two halves
+cannot disagree about a partial list.
+
+**Identity comes from the host, because only the host knows which
+document took the insert.** A token names a `docId`, and the primitive
+is doc-blind, so `ExternalInsertHostOpts.getDocIdentity(uid?)` answers
+for the focused doc or for an addressed pane. The focused path mints a
+docId for a never-saved document the way `/extract` does on its first
+emit - without it the everyday "fresh file" case would silently lose
+provenance - and it is called only once a heading actually landed, so an
+insert with nothing to name never stamps an identity. A targeted
+background pane's id is READ, not minted: stamping an identity (and
+rekeying that doc's Learn annotations) onto a document the user is not
+looking at belongs to that document's own first save, so an unsaved
+addressed pane answers no `sources`. The heading id in each token is the
+`newHeadingId()` the primitive stamped, so tokens resolve by UUID and
+survive the line being retyped; the text anchor is the fallback, and is
+omitted for a blank line, where an empty quote would match anywhere.
+
+**A queued insert carries none.** Consent `ask` answers
+`{ ok: true, inserted: false, pending: "consent" }` before anything has
+happened, and the tokens the renderer mints when the user's Allow
+replays the insert have no reply left to travel on - the same honest
+cost `/insert-after` documents for its queued adds.
+
+### Fixed: a token names its own line, not the heading above it
+
+`/extract` mints every item's token with the GOVERNING heading in
+`headingId` (`plugin-extract.ts`, and the field's own doc comment said
+"governing"), while `resolveSourceRange` treated a resolvable `headingId`
+as naming the target and returned final on it - deliberately, so a renamed
+heading could not retarget a stale quote. The two never agreed about what
+the field meant, and for every item that is not itself a heading the
+editor resolved the wrong line:
+
+- `/replace` on an undertag or a cite **overwrote the card's tag** -
+  silently, since the route raises no window and scrolls nothing. A
+  qualifier edited in the flow destroyed the tag the debater wrote.
+- `/insert-after` on one added its line after the tag instead of after the
+  line it was anchored to.
+- `/jump` to one selected the tag.
+- The API doc's promise that undertags and cites "resolve by text anchor"
+  was false: the anchor was minted and then never consulted while the
+  governing heading still existed.
+
+The payload now separates the two meanings. `headingId` is the TARGET and
+is set only for heading kinds; `scopeId` is the governing heading and is
+scope only - it says where the anchor may resolve, never what it names.
+`resolveSourceRange` reads them in that order: a target heading wins
+outright, otherwise the anchor decides inside the scope's section.
+
+Scope earns its keep beyond the fix: a living scope is AUTHORITATIVE, so an
+undertag worded identically in two cards resolves inside its own, and when
+the named line is gone the answer is `not-found` rather than a look-alike
+in another card - the same "a coincidental match is not the source"
+reasoning that already excludes mirrored `self_ref` content. Only a scope
+whose heading is itself gone falls back to a whole-document search.
+
+**Tokens already stored in companion apps keep working.** They carry a
+governing `headingId` and no `scopeId`, and that absence is what marks
+them: for such a token the resolver tries the anchor inside that heading's
+section first, and when it lands on a different line inside the section,
+that line is what the token named. A heading's own token quotes its own
+text, so the shim cannot retarget one. `/replace` re-mints in the
+corrected shape (a non-heading target comes back with `headingId: null`
+and the governing heading as `scopeId`), so a caller that stores what the
+route returns leaves the legacy shape behind after one edit.
+
+`tests/editor/source-token-targets.test.ts` is the regression, and it
+failed on eight assertions before the fix, every one resolving to the tag:
+the undertag and cite targets, the payload shape, scope authority when the
+named line is deleted, the legacy shim, `/replace` leaving the tag alone,
+and `/insert-after` both placing its line and naming it correctly. Four
+assertions in `plugin-extract.test.ts` moved from `headingId` to `scopeId`
+- they encoded the conflation.
+
+### Changed: only `/jump` may raise a background pane
+
+`Shell.findViewForDocId` (`src/editor/multi-pane-shell.ts`) resolved a
+doc by scanning every slot's full stack and called `slot.showRecord(rec)`
+before returning it. That was written for `/jump`, where raising a
+stacked-but-hidden record is the request: its view stays memory-resident
+while hidden but its `editorEl` is detached, so landing a caret in it
+would show the user nothing. `/replace` and `/insert-after` share that
+resolver and document the opposite promise - "no focus, no scrolling, no
+caret movement" - which a raising resolver would break: `showRecord`
+runs `detachVisible()` + `mountVisible()` + `focusSlot()`, so a consented
+app editing a line in a stacked, non-visible document would pull that
+document to the front, and if it shared a slot with the document the
+user was typing in, that document's `editorEl` would leave the DOM
+mid-keystroke.
+
+The resolver now takes `findViewForDocId(docId, opts?: { raise?: boolean })`
+and defaults to quiet; only `installPluginJumpHost` and the plugin API's
+`jumpToSource` pass `{ raise: true }`. All three routes keep the same
+resolver, so they cannot disagree about which pane owns a document -
+only the raising differs. The two silent hosts take a ONE-PARAMETER
+resolver type, so asking to raise is a type error there rather than a
+convention someone has to remember. The two raising install sites hand
+over the module function by reference instead of through a wrapper: a
+wrapper that drops `opts` typechecks, and would silently un-raise
+`/jump`. `tests/editor/pane-raise-contract.test.ts` pins who asks. The
+shell's own branch is not reachable from a test (`Shell` and `Slot` are
+module-private and `mountMultiPaneShell()` is the only export), which is
+what the one-parameter types are standing in for.
+
+### Fixed: dropped pastes are announced; one more delete fallback cannot throw
+
+- **Dropped paste notice.** `handlePaste` (`paste-plugin.ts`) has two
+  last-resort exits where a paste is swallowed: the selection cannot be
+  collapsed for replacing (`prepareSelectionForReplace` returns false),
+  and neither the slice nor its closed, healed form fits at the cursor.
+  The second logged a console warning only; the first was silent. Both
+  now call `noticePasteNoFit()`, which posts a keyed `warning` notice
+  (`paste:no-fit`, with toast) titled "Nothing was pasted". The key
+  makes repeated attempts count up on one chip entry. The console
+  warning with the underlying error stays.
+- **Guarded fallback.** `keepCursorInLeadingBlockOnBlockedMerge` in the
+  Backspace and Delete chains (`index.ts`) is now wrapped in
+  `neverThrow`, like the commands after it. Its final plain
+  `deleteSelection()` could throw "Cannot join …" on a selection the
+  earlier cross-container handler declined. No user-reachable selection
+  is known to do this (found with a text selection ending between
+  blocks, which only a fuzzer produces); the wrap is insurance.
+- **Fuzzer.** `dev/heading-id-fuzz-core.ts` skips text selections whose
+  ends are not in inline content, uses the guarded fallback, and treats
+  an unfittable paste as the no-op the app makes it.
+- Test: `tests/editor/paste-slice-heal.test.ts` pins the notice (doc
+  unchanged, one entry after two attempts).
+
+### Fixed: autosave choice forgotten; no save flash in three-pane
+
+- **Button vs command.** The ribbon autosave button's click handler
+  flipped `autosaveEnabled` directly and never called
+  `setAutosaveForPath`; only the `toggleAutosave` ribbon command did.
+  Both now call `toggleAutosaveForActive()` (`index.ts`), which also
+  requests write permission when turning on.
+- **Reopen paths.** Two single-pane mount paths adopted a file without
+  restoring its per-path choice: the spawn payload (a document arriving
+  from another window or a layout switch) and journal recovery. Both
+  now set `autosaveEnabled` from `isAutosaveOnForPath`, as ordinary
+  open does. A recovered draft still cannot autosave before its first
+  manual save (`autosaveBlockedForRecoveredDraft`).
+- **Flash.** `runAutosaveForRecord` (`multi-pane-shell.ts`) calls
+  `flashSaveSuccess()` when the saved record is the focused pane's
+  visible document (`Slot.isActive`). Background panes do not flash the
+  shared buttons.
+
+### Internal: DocumentHost (groundwork for multiple views of a document)
+
+No behavior change intended. `src/editor/document-host.ts` is now the
+single owner of document-lifecycle state that single-pane kept in
+module globals and three-pane kept on each `DocRecord`:
+
+- `PendingWrite`: debounce with a max wait and an ordered, never
+  rejecting run chain (`schedule`, `cancel`, `flush`, `settled`).
+- `DocumentHost`: identity (`uid`, `filename`, `handle`, `format`,
+  `docId`, `displayName`), the dirty flag and edit generation
+  (`noteEdit`, `resetClean`, `setDirty`, `captureCleanToken`), the
+  journal (`journal`, `writeJournalNow`, `clearJournal`) and the
+  autosave debounce (`autosave`; the write is still the shell's).
+- Single-pane has one long-lived `singleDocHost`, re-pointed at each
+  document; the `currentDoc*` globals are gone. Three-pane has
+  `DocRecord.host`; the record's identity, dirty and timer fields are
+  gone.
+- One difference: an unexpected throw from a three-pane journal write
+  fired during page hide is now logged instead of swallowed.
+- Autosave's write is `DocumentHost.autosaveNow()`; the shells supply
+  only whether it is on, how to adopt a conflicted copy, and what to
+  flash. File operations with UI side effects sit behind
+  `documentIo` (`document-io.ts`) so the host stays DOM-free. One
+  difference: three-pane autosave now drops orphaned comment threads
+  before writing, as every other save already did.
+- Save in place is split: `DocumentHost.saveInPlace({ docId, force })`
+  does the file work and returns a `SaveOutcome` (`saved`,
+  `wants-save-as`, `copy-failed`, `failed`); `runSaveFlowInner` and the
+  pill's "Keep my changes" act on it and own every dialog.
+  `working-copy.ts` (`serializeWorkingCopy`) is the one serializer for
+  Save and autosave. One difference: taking the slow-save warning's
+  Save As during a forced overwrite now opens Save As; it used to be
+  ignored and the document marked saved.
+- Save As is split the same way: a full save goes through
+  `DocumentHost.saveAsNewFile()` (`SaveAsOutcome`), which shows the
+  platform Save dialog, writes, moves the document to the new file
+  (`deps.adoptFile`) and marks it clean; the window then does the Learn
+  store's id bookkeeping. A derived export (anything that drops
+  content) stays in the window: the document does not move. The pill's
+  "Keep both" is `DocumentHost.saveAsConflictedCopy()`. Reload from
+  disk is left for the stage where the host holds the document.
+- Whole-app tests: `tests/app/_harness.ts` boots `src/editor/index.ts`
+  against `index.html` in jsdom on a fake desktop bridge with an
+  in-memory disk; `tests/app/*.test.ts` cover save, journal, close
+  prompt, autosave, conflicted copy, Save As, a vanished file, reload
+  from disk and crash recovery in both layouts.
+- Tests: `tests/editor/document-host.test.ts`.
+
+### Changed: unread red is baked only into Word Send / Read / Marked Docs
+
+- `bakesUnreadRedOnSave(format, presetCopy, setting)` now returns
+  `setting && format === 'docx' && presetCopy`. Its second argument
+  used to be `workingCopy` (negative): everything not flagged as a
+  working copy baked, which included a full Save As (As-Is) and Save
+  Custom to Word. A full Save As makes the new file the document's own,
+  so it disagreed with an in-place Save of the same file.
+- `SaveAsResult.presetCopy` (`'sendDoc' | 'readDoc' | 'markedDoc' |
+  null`) carries which preset button was pressed; `serializeForSave`
+  takes `presetCopy`. The three silent preset flows pass it as true.
+  Recovery and Bulk Convert (`nativeBytesToDocx`) still never bake.
+- The rule's comment no longer claims baked red is deleted with the
+  marker; that stopped being true when markers became a role
+  (`ac1778a4`).
+- The setting's description says where the red is written.
+- Tests: `tests/export/transform-for-export.test.ts` (the rule),
+  `tests/app/unread-red-on-save.test.ts` (every Save As button to both
+  formats, and a Save after a full Save As).
+
+### Fixed: undo acted on stale positions after a plugin appended to an undo
+
+- **Cause.** prosemirror-history files a transaction appended to an
+  undo into the redo branch but does not add its position maps to the
+  undo branch (and the reverse for redo). Any normalizer that changes
+  document size right after an undo therefore left every older undo
+  step pointing at pre-change positions. The live-view re-derive
+  (`self-transclusion-plugin.ts`) does this on every undo that touches
+  a view's source. Symptoms: the next undo deleted a neighbouring
+  character below the view, or threw `Position N out of range` inside
+  the library, after which Undo did nothing.
+- **Fix.** `src/editor/history-plugin.ts` exports `editorHistory()`,
+  which wraps `history()` and, for a doc-changing transaction whose
+  root (`appendedTransaction`) is an undo or redo, adds the
+  transaction's maps to the other branch with the library's own
+  `addMaps`. `buildEditorPlugins` uses it in place of `history()`.
+  It relies on the history state's internal shape; a guard test fails
+  if an upgrade changes that, and the wrapper falls back to plain
+  library behavior when the shape is not what it expects.
+- **Found by** the document/view prototype rig's extended sweep (5 of
+  300 seeds threw in a plain editor); reduced to "type in the source,
+  undo, undo".
+- Tests: `tests/editor/history-plugin.test.ts` (the field shape, a
+  check that the plain library still has the bug, every mix of edits /
+  undo / redo up to length 5, the internals guard),
+  `tests/app/undo-live-view.test.ts` (the real Undo command).
+
+### Fixed: renderer-crash recovery killed the browser process
+
+- **Cause.** The `render-process-gone` handler called
+  `win.webContents.reload()` synchronously. With Chromium still tearing
+  the dead process down, the browser process trapped on a CHECK in
+  `extensions::RendererStartupHelper::OnRenderProcessLaunched`
+  (symbolicated from Crashpad minidumps with Electron 42.2.0's breakpad
+  symbols; same signature in a packaged-build dump from 2026-11-01).
+  Every renderer death therefore closed the whole app.
+- **Fix.** Reload on a later tick (`RENDERER_RELOAD_DELAY_MS`, 100 ms).
+  Verified by `kill -9` of the dev build's page process: before, the
+  app died every time; after, with 0 / 100 / 400 ms, it survived
+  repeated kills and restarted the page. The 3-in-30-seconds loop guard
+  is unchanged.
+
+### Diagnostics: accessibility state at a renderer crash
+
+The Electron 42 accessibility CHECK
+(`blink::AXBlockFlowData::ComputeNeighborOnLine`) got past the
+suppression twice in a dev build on 2026-11-28, with the suppressor
+installed and no `accessibility-support-changed` event. To learn what
+enables the tree, `apps/desktop/src/ax-diagnostics.ts` builds an
+`ax-state …` line (Chromium's support flag, the last change event, the
+suppressor, and which accessibility-using programs were running, from
+`ps` command names) that `main.ts` appends to
+`userData/renderer-crashes.log` at every non-kill renderer crash and on
+every `accessibility-support-changed`. Local only.
+Test: `tests/desktop/ax-diagnostics.test.ts`.
+
+## 1.17.2 — 2026-11-01
+
+### Fixed: co-editing window freezes on rejoin / catch-up (loro-crdt 1.13.6 diff hang)
+
+**Symptom.** From 1.16.0 on, a co-editing window could spin at 100% CPU on
+its renderer main thread, forever, while every other window stayed
+responsive. Triggers: Rejoin Recent Session, a resume after the machine
+changed networks, a catch-up that delivered a relay snapshot plus queued
+updates, or a streamed burst of two or more partner frames — whenever the
+partner had moved or inserted cards since the window last synced. DevTools
+could not pause it and `Runtime.terminateExecution` had no effect, because
+the spin was inside Loro's wasm (Liftoff-compiled code with no interrupt
+checks on that path), reached from a promise continuation in the collab
+session.
+
+**Root cause.** Commit bf21d14f (2026-10-24, "Binding: an import burst
+renders once, from its net diff", shipped in 1.16.0) made the binding's
+import hold call `LoroDoc.diff(frontiersBefore, frontiersAfter)` when the
+hold closes, so a burst of imports renders as one transaction. That was the
+first time shipped code called a Loro history API on a document loaded from
+a snapshot. loro-crdt 1.13.6 has a bug in `ChangeStore::get_change_by_lamport_lte`:
+change-store blocks decoded from a snapshot record a wrong end lamport, and
+when a change is split across blocks the binary search never converges. The
+movable-list diff calculator hits that lookup while resolving historical
+positions — i.e. exactly when the diff range contains list moves/inserts.
+Fixed upstream in loro-crdt 1.13.7 (c37e76a: capped binary search with a
+scan fallback). Verified against the real room data from the field report:
+1.13.6 hangs for any range (even an empty one) once the snapshot plus the
+partner's later changes are loaded; 1.13.7, 1.13.9 and 1.17.1 return in
+~80 ms.
+
+**Fix.** loro-crdt pinned 1.13.6 → 1.13.9 (same minor; the only behavioural
+changes in 1.13.7–1.13.9 are hang/panic fixes). The 1.14–1.17 line changes
+checkout/diff/undo winner selection, movable-list cursor anchoring and
+panic-vs-error semantics that the binding and undo guard depend on, so that
+upgrade is deliberately a separate, rig-tested change.
+
+### Added: hung-renderer recovery dialog (main process)
+
+`main.ts` had a `render-process-gone` handler (log + reload + journal
+recovery) but nothing for `unresponsive`, so a renderer stuck in a
+synchronous loop — which never crashes — left a window at 100% CPU whose
+close box was ignored, recoverable only by force-quitting the whole app
+(and that is how every co-editing freeze above was being "resolved" in the
+field). Chromium's hang monitor emits `unresponsive` on the BrowserWindow
+after the renderer ignores input for a while; the new handler logs an
+`unresponsive` line to `renderer-crashes.log` (with `responsive-again` when
+it recovers) and shows a native dialog: **Wait** (default, so a long but
+legitimate operation survives a stray click), **Restart Window**
+(`webContents.forcefullyCrashRenderer()` — the existing gone-handler then
+reloads, reason `killed`, and the startup flow offers the crash journal) and
+**Close Window** (`win.destroy()`, since `close()` needs the hung renderer to
+answer `beforeunload`). One dialog per window at a time.
+
+### Fixed: send loop spun forever on an indivisible oversized update
+
+`drainQueueInner` split an over-cap queue head with `chunkQueueHead()` and
+`continue`d. `exportChunks` halves op spans until each blob fits — but a
+single op (one counter) cannot be halved, and it was emitted as-is
+("single-op blobs ship as-is; the server cap is 8x our limit"). Back in the
+loop the head was still over the cap, so it was re-chunked into the same
+blob, forever, synchronously — the same 100% CPU wedge as the diff hang,
+reachable by any edit that writes one value over ~4.5 MB (an image stored
+in node attrs, say). Chunk entries now carry `chunked: true` and are posted
+rather than re-split; the 413 path only re-chunks an entry once, after which
+a still-refused update goes through the normal failure/backoff route and
+`onSendStuck` instead of a hot retry. A hard cap on chunking attempts per
+drain backstops both. Regression test: a 2 KB single `set` op against a
+400-byte cap posts exactly once.
+
+**Forensics recipe (for the next report of a frozen window).** `ps -M <renderer pid>`
+shows the main thread at 100%; `sample <pid> 5` gives native frames;
+symbolicate them against Electron's breakpad symbols
+(`electron-v<ver>-darwin-arm64-symbols.zip`) and resolve JIT frames with
+V8's perf map (`--js-flags=--perf-basic-prof --no-sandbox` at launch writes
+`/tmp/perf-<pid>.map`). The wasm function index maps to a name through the
+module's export table. `kill -USR1` on the main process opens a Node
+inspector on :9229 for driving `webContents.debugger` from a script.
+
+## 1.17.1 — 2026-10-31
+
+### Fixed: image alt text with `"` produced a malformed .docx
+
+`buildDrawingXml` in `src/export/exporter.ts` escaped the picture alt text
+with `escText` — the element-content escaper, which handles `&`, `<`, `>`
+but not `"` — and then interpolated it into the `descr="…"` attribute of
+`<wp:docPr>` and `<pic:cNvPr>`. A raw quote ended the attribute early, the
+rest of the alt became stray attribute tokens, `word/document.xml` stopped
+being well-formed XML, and Word rejected the whole package (the zip and
+every other part were fine, which is why the file looked intact). Both
+attributes, and the `name` attribute beside them, now use `escAttr`. The
+importer's fast-xml-parser instance already decodes `&quot;`, so the alt
+round-trips unchanged. Regression test in `tests/export/exporter.test.ts`
+asserts the escaped form, validates `document.xml` with `XMLValidator`,
+and reimports the alt. Found on a real 2AC export at Harvard 2026.
+
+## 1.17.0 — 2026-10-29
+
+### Added: Refresh File Search Index (command) + re-scan on settings change
+
+The palette's file index (the out-of-process file-index service) only
+re-walked its roots on two triggers: app boot and every palette open, the
+latter after a 3-second delay so a typing burst finishes first. Nothing
+else — not saving a document, not editing the folder list, not external
+changes — touched it, so a file saved from Word or Finder could be missing
+from the palette for the first several seconds after opening it, with no
+way to force the issue short of a restart.
+
+Two additions. (1) `refreshFileSearchIndex`, a desktop command with no
+default binding (Search group), calls a new `refresh` op on the service:
+a forced, immediate walk of every configured root, cached or not, that
+cancels a pending delayed revalidation, waits out any walk already in
+flight for that root rather than racing it, publishes and notifies per
+root whose listing changed, and answers with `{roots, files, changedFiles,
+missingRoots}` once every walk is done. A root that is not a directory at
+that moment (unmounted drive, cloud folder mid-sync) is reported in
+`missingRoots` and NOT walked, so a good cached listing is never replaced
+by an empty one. The renderer helper (`file-index-refresh.ts`) toasts a
+start notice, the result summary, the no-folders and no-desktop early
+outs, and a failure notice; a second invocation during a walk joins it.
+The refresh request uses a 10-minute timeout instead of the ordinary
+30-second one, because that ordinary timeout doubles as the service's
+crash detector and tears down the port on expiry. (2) The settings
+subscriber that already mirrors `fileSearchRoots` to main for read-scope
+now also sends `configure` to the index service, so a folder added in
+Settings is scanned before the palette is next opened. Covered by new
+core tests (cached/cold/missing/pruned roots) and a flow test with an
+injected client.
+
+### Added: read mode treats hand-bolded cites as cites (`readModeBoldCites`)
+
+Read mode's keep rule was purely style-driven: a cite paragraph showed
+its `cite_mark` and `highlight` runs, a body showed its highlights. A
+cite typed as bold plain text (a common import shape when the Cite
+character style was never applied) therefore showed nothing, and people
+read it as a bug. New rule, in a new pure module
+`src/editor/read-mode-rules.ts` shared by every surface: a paragraph is
+a *bold cite* when it immediately follows a tag or undertag, is a
+`cite_paragraph` or `card_body`, carries no underline / underline_direct
+/ emphasis anywhere, has some `bold` text, and — for a `card_body` only —
+some bold text contains a digit (a cite paragraph already says "cite" by
+its style; the digit test keeps a bolded statistic in a body from
+masquerading). In such a paragraph `bold` joins the paragraph's kept
+marks, so bold runs are read aloud exactly like cite-marked ones; "keep
+entire cite" treats a bold run as the run that unlocks the whole cite.
+Gated by `readModeBoldCites` (General → Editor behavior, default on);
+both shells rebuild decorations on flip like the other read-mode
+toggles. Plumbing: the per-paragraph decision needs the paragraph's
+previous sibling, so `isReadModeKeptText` gained a `prev` parameter and
+the display plugin, `AudibleInlineBuilder` (Convert Cards to Read Mode),
+read-mode copy and the read-mode DOCX export all pass it; the export's
+own mark filter now takes its list from the shared `readKeptMarks`,
+which as a side effect aligns it with the plugin on highlights inside
+cites (the plugin has kept those since 1.0; export had not). A cut copy
+judges a paragraph by the previous sibling inside the slice, so a cite
+copied without its tag is not a bold cite — matching what that cut shows.
+
+### Changed: "Highlight underlined text only" words follow the double-click spec
+
+`restrictToUnderlinedText` segmented words as maximal runs of
+non-whitespace, independently of `word-break.ts`, the Word-compatible
+spec every selection gesture uses. The two disagreed on punctuation:
+`nuclear—armed`, `weapons,`, `U.S.` and `1,234` were one word to the
+filter and several units to a double-click. Because the emphasis rule
+is decided per whole word, an em-dash-joined pair with emphasis in one
+half dropped the plain underline in the other half, and an underlined
+comma attached to an emphasized word was dropped with it. The filter now
+uses `isWordChar` from the spec: a word is a maximal run of letters,
+digits and apostrophes; punctuation, dashes, spaces, tabs and inline
+leaves are non-word and are gap content. Gap content is not kept on its
+own — the gap bridger fills spaces and the punctuation beside them
+between two painted words — with one exception the bridger forces: it
+deliberately never bridges dashes (`formatting-gaps.ts` treats a dash as
+a seam the user chose), so an underlined punctuation run with no
+whitespace that joins two kept words (`nuclear—armed`, `well-known`) is
+kept with them, or the paint would have a hole nothing fills. The join
+rule looks at the whole textblock, so a neighbor outside the selection
+still counts. Tests cover the em dash under emphasis, the hyphen, the
+attached comma, apostrophes staying inside a word, an underlined spaced
+dash (left to the bridger), and the command level with bridging on and
+off.
+
+### Changed: "Highlight underlined text only" never blocks removal
+
+With the setting on, `applyHighlight` / `applyShading` narrowed the
+operating ranges through `restrictToUnderlinedText` and returned false
+when nothing survived, BEFORE reaching the toggle-off / null-pen branch.
+So a highlight on text with no underline or emphasis under it (imported
+documents, paints made before the setting was turned on) could not be
+removed with F11, Mod-F11 or even the "No highlight" pen while the setting
+was on; the user had to turn the setting off first. Now a press whose
+filter leaves nothing to paint is a remove-only press: if the selection
+carries the mark anywhere (any color), the whole selection is stripped,
+filter ignored; if it carries none, it stays a no-op. The paint path and
+the existing same-color toggle over the narrowed pieces are unchanged, so
+repainting a swath still toggles it off and a different pen still
+repaints only the underlined parts. When the selection mixes a highlighted
+plain word with an unhighlighted underlined word, paint still wins (there
+is something to paint); select just the highlighted text to remove it.
+Tests cover the plain-word strip, over-selection, a different pen color,
+the null pen, shading, and the paint-wins mix.
+
+### Fixed: update chip reports the download (issue #104)
+
+The main process's single chip state had two values, `available` and
+`ready`, and nothing was set between electron-updater's `update-available`
+(where Windows/Linux auto-download and the mac swap path call
+`downloadUpdate()`) and `update-downloaded`, so both chip surfaces
+(status bar and the home-screen button, one renderer module) were blank
+for the length of the download. A third state `downloading` with a
+`percent` is now set when the download starts, advanced from the
+updater's `download-progress` event (forwarded only on whole-percent
+changes, since each push is an IPC to every window), cleared on a
+download error so a dead download never leaves a stuck chip, and
+superseded by `ready` as before. Clicking a downloading chip does
+nothing. The host interface imports the chip state type from
+`update-chip.ts` instead of spelling it out inline in three places. Dev
+aid: `CM_FAKE_UPDATE=downloading[:version]` animates 0→100% over ~30 s, shows `ready` for 10 s,
+and repeats in an unpackaged build.
+
+### Fixed: inserting a received card marks it read
+
+`read` on an inbox item meant "the user has opened the Receive pill since
+this arrived" and was only ever set wholesale by `markAllRead` on pill
+open. The keyboard insert commands (`insertReceivedAtCursor` Mod-P,
+`insertReceivedAtEnd` Mod-Alt-P) bypass the pill, so a card inserted that
+way stayed unread: the badge kept saying "N new" and the keep-flashing
+reminder continued until the pill was opened. The shared insert path
+(`inbox-insert.ts` → `insertReceivedItem`) now calls a new
+`inboxStore.markRead(id)` after a successful dispatch, so every insert
+surface (keyboard commands, pill rows) marks the card read while leaving
+it in the inbox. Per-item persistence is a new IPC
+(`host:pairing-inbox-mark-read-one`, preload `pairingInboxMarkRead`,
+host `pairingInboxMarkRead`) mirroring the mark-all handler: no change →
+no broadcast, no write; on the web backend it writes localStorage. On an
+older preload without the IPC the in-window state still updates and the
+next backend snapshot wins. Covered by a jsdom test that inserts the
+newest of two unread items and checks the store, the unread count, the
+doc, the persisted state, and that an undecodable item is neither
+inserted nor marked read.
+
+### Fixed: Self-hosted relay starts under SQLAlchemy 2.1
+
+`relay/requirements.txt` pinned `sqlalchemy>=2.0` with no upper bound
+and installed only `psycopg2-binary`. SQLAlchemy 2.1 (released
+2026-09-25) changed the default DBAPI for plain `postgresql://` URLs
+from psycopg2 to psycopg 3, so every fresh image build since then
+failed at `create_engine` with `ModuleNotFoundError: No module named
+'psycopg'`. PR #114 (Cora) swaps the driver to `psycopg[binary]`. On
+top of that, `server.py` now rewrites `postgresql://` and `postgres://`
+URLs to `postgresql+psycopg://` before building the engine: with
+psycopg2 gone, a host that resolves SQLAlchemy 2.0 (Python 3.10 cannot
+install 2.1) would otherwise fail the opposite way, and the explicit
+scheme makes the pair consistent regardless of which SQLAlchemy pip
+picks. Verified locally against Postgres 16: the mailbox and room
+endpoints return byte-identical responses on psycopg 3 and on the old
+psycopg2 build. The hosted relay inside the scouting backend pins
+SQLAlchemy 2.0 and was never affected.
+
+## 1.16.0 — 2026-10-24
+
+### Added: Spectators (view-only sessions)
+
+Role union `SessionRole = 'host' | 'participant' | 'spectator'`
+(`collab/session-role.ts`). A view code is the share code's twin with a
+new prefix — `cmview1.<room>.<key>[.<floor>]` (`encodeViewCode`,
+`viewCodeFromShareCode`, `decodeShareCode` returns `view`) — so builds
+before 1.16 reject it as "not a share code"; spectate invites carry a
+`SPECTATOR_MIN_VERSION = '1.16.0'` envelope floor so older Receive pills
+show the update toast rather than a Join. Relay side (official relay
+a2cff09): a guest pass minted with `role='view'` is accepted on the
+stream and catch-up reads and refused (403) on updates / snapshot /
+presence (`require_room_write_auth`); room create and the host re-mint
+return `viewPass`; `GET /rooms/{id}/view-pass` mints one for any room
+credential; viewer streams count against `MAX_VIEW_STREAMS_PER_ROOM = 100`
+separately from the 30 editor seats; the hello frame carries `watchers`
+and a `w` frame is broadcast on every change; a refused editor's 409 body
+carries a `viewPass`. Client side: a spectator session authenticates with
+the view pass ONLY (`relayClientWithViewPass`; a desktop client fetches
+one with its own credentials and then drops them), and
+`CollabSession.plugins()` adds `spectatorLockPlugin` — a
+`filterTransaction` that rejects every document-changing transaction
+except the binding's own (sync-origin or the Loro plugin metas) — so no
+local change ever reaches the CRDT; `flush`, `flushForUnload`,
+`sendPresence` and the history-audit repost are no-ops for the role.
+`RoomStream` parses `watchers` / `w` frames (`onWatchers`) and reads the
+409 body (`onFull(viewPass)`); collab-ui offers "watch instead" via
+`confirmDialog`, deleting the kept editor record first. Records persist
+the spectator role with the pass; a join by code resumes a record only
+of the same kind (edit ↔ edit, view ↔ view). UI: Send pill 2×2 action
+grid + side column (gear over icon-only Add contact; drag mode reflows
+to the old two-zone row), per-contact Invite to spectate
+(`CollabInviteTarget.mode`), Receive pill Watch rows, chip/footer
+"· N watching", Stop Watching wording in the end flow and close dialog,
+home-screen Sessions chip WATCHING, commands `collabCopyViewCode` /
+`collabCopyViewLink`. Contract suite section 16 (17 checks). Tests:
+collab-crypto, join-link, room-invite-view, room-client (watchers + 409
+pass), collab-spectator, two collab-ui-flows cases, send-pill-actions.
+
+### Added: 30 editor seats
+
+Relay `MAX_STREAMS_PER_ROOM` 10 → 30 (d1b14a5); the session-full toasts
+no longer state a number; the contract suite reads one
+`ROOM_CAP_DEFAULT`. Note for operators: the relay's deploy is gated on
+the contract suite, so a cap change must land in CardMirror main first.
+
+### Added: Extract Card
+
+`src/editor/extract-card.ts`: `buildExtractCardTransaction(state)` copies
+the selected `card_body` spans (clipped, multi-paragraph preserved) into a
+new container of the source's type — heading copy with a fresh id, every
+`cite_paragraph` of the source, then the bodies — inserted at
+`$from.after(1)`; the selection is re-set to itself so nothing scrolls.
+Refuses an empty selection, a selection touching the tag / a cite / an
+undertag / a table or spanning two containers, and read mode. Numbering
+role kept, restart dropped. Ribbon `extractCard`, default Alt-Shift-F8,
+Citations group. Tests: `tests/editor/extract-card.test.ts`.
+
+### Added: AI cite-creator prompt presets
+
+`aiCitePromptPresets: CitePromptPreset[]` (max `MAX_CITE_PROMPT_PRESETS`
+= 10) + `aiCitePromptActive` (-1 = built-in). `aiCitePrompt` stays a
+MIRROR of the active preset so the cite creator, Reformat Every Cite,
+settings backups and older builds read exactly what they did; every
+write goes through `ai/cite-prompt-presets.ts` and the sanitizer
+re-derives the mirror on load (a legacy custom prompt migrates to one
+active preset "My prompt"). Settings row = picker + Edit / New preset /
+Delete (two-click); the modal gains a name field. Commands
+`aiCitePromptDefault`, `aiCitePromptPreset1..10`.
+
+### Added: Alphabetize Selected Headings
+
+`alphabetize-headings.ts`: `alphabetizeSlots(tr, slots)` sorts the
+selected sections (Intl.Collator numeric/base, stable) and writes them
+back into the slots they occupied, back to front; slots are positional
+across parents. `NavigationPanel.alphabetizeSelection()`, context-menu
+item, ribbon `alphabetizeSelectedHeadings` (unbound).
+
+### Added: File → Open Recent / Rejoin Recent Session (macOS)
+
+`menu-recents.ts` builds a compact payload from the recents store and
+the saved session records; the renderer pushes it on boot and on every
+change of either store (`host:set-menu-recents`), main rebuilds the two
+submenus, and a pick comes back as `menu-open-recent`. File picks run
+`openRecentInPlace`; session picks run the home screen's resume path,
+now the named `resumeSessionFromHome`. Clear Menu clears the shared
+store. Main-process change: a running dev build needs a restart.
+
+### Added: forward-only insert snapping
+
+`insertHeadingsAfterSection` → `nearestValidInsertPos(..., { forward })`
+picks the first valid outline slot at or after the caret;
+`insertAtCursorPos` reads the setting and serves the receive pill, the
+shelf, send-to-speech and external inserts. Cut in Place keeps the
+nearest rule.
+
+### Added: navFollowScroll (#109), smart-quote digit flip (#108)
+
+`navFollowScroll` highlights the top-of-window section once the caret is
+out of view; pane scrolling stays `navFollowCursor`'s call.
+`smartQuotesDigitApostrophe` (on) flips `'` before a digit to `’`;
+Backspace right after restores it.
+
+### Added: comments in read mode; read-mode copy
+
+`isCommentMarkOnly(tr)` (Add/RemoveMarkStep of `comment_range` only) is
+admitted by read mode's `filterTransaction`. `read-mode-copy.ts`:
+`readModeVisibleSlice` + a `transformCopied` plugin; setting
+`readModeCopyVisible` (on); partial-card copies follow
+`readModeParagraphIntegrity`.
+
+### Changed
+
+- **Reading markers** (`schema/reading-marker.ts`): the `font_color` mark
+  gains `role: 'marker' | null`; a marker is the role, not FF0000.
+  `normalizeReadingMarkers` runs on native load and .docx import (red
+  `Marked h:mm` runs get the role; mangled role runs lose it);
+  `buildInsertReadingMarkerTransaction` removes other markers in the
+  card so a second tap clears. A dormant `reading_marker` inline atom is
+  in the schema for a later release.
+- **Highlight underlined text only** exempts pocket / hat / block / tag /
+  cite_paragraph / analytic (`UNDERLINE_FILTER_EXEMPT`).
+- **Folder browse search** lists folders at any depth (`deriveBrowse`,
+  shallowest first; folder rows carry `subPath`). The ROOTS level searches
+  every root: `FileBrowseParams.location: null` → `deriveBrowseAcrossRoots`
+  (folders from all roots, then files, rows tagged with `root`); the
+  palette prepends matching root names and leads each row's meta with its
+  root.
+- **Shrink** scopes by `isShrinkBodyBlock` = body type AND no cite-marked
+  text (`hasCiteMark`, exported from the classifier); `citeLeftUnstyled`
+  toasts on a zero-token reply too.
+- **Read mode bare keys**: the swallow moved from a DOM keydown to a
+  `handleKeyDown` prop after the keymaps.
+- Discontinuous deselect (#110): `selectedRangeIndexForUnit` +
+  `setManualShadowSelection`.
+- Large-doc typing (#107): deferred nav / word-count / comments work
+  waits for a real quiet period, then an idle slot.
+- Nav scroll per doc in a slot (#106).
+- Subscript default key removed (Zoom In owned Mod-=); a test asserts
+  default keys are unique.
+
+### Fixed: co-editing undo (#112, Riley Reichel)
+
+`importBatch` reattaches through a checkout whose event empties Loro's
+`UndoManager` (reproduced on loro-crdt 1.13.6; a canary test pins it).
+`importLive` imports relay frames one at a time; a multi-frame burst
+runs under a render hold (`__CM_HOLD_IMPORTS__`, loro-prosemirror patch):
+each import event only invalidates its containers' cached nodes, and
+closing the hold takes `doc.diff(start, end)` — the burst's net diff in
+the shape the batch event carried — and renders it once through the
+normal `updateNodeOnLoroEvent` path (exact steps, bounded-replace
+fallback, selection restore). `diff` emits no checkout, so the undo
+stack is untouched. Side effect: the undo guard's partner-touched
+bookkeeping, keyed off the last event's `by`, now sees bursts as
+imports rather than checkouts.
+
+### Fixed: saving, web, import, security
+
+Web: beforeunload prompt + journal flush on hide/unload; three-pane
+autosave accepts a FileSystemFileHandle; Quick Cards writes are
+read-apply-write under a Web Lock and migrate from localStorage once;
+EMODIFIED-style refusal when the file changed on disk; a spawned window
+keeps its file handle. Desktop: autosave / journal debounces fire after
+30 s pending; the save re-checks freshness before each rename retry and
+the in-place fallback; Save As / keep-both capture the session uid
+before the first await; mode switch throws when a journal write fails;
+recovery sidebar and Bulk Convert share `nativeBytesToDocx`
+(transformForExport → flattenSelfRefs → toDocx); Bulk Convert never
+overwrites; version history previews .docx snapshots; the single-doc
+journal captures identity before the serialize await. Import keeps text
+in smart tags / content controls / custom XML / simple fields, `w:cr`,
+`w:sym`, images in `mc:AlternateContent` and VML. Highlight-frequency
+overrides are per view. AI requests time out on a stalled body. Previews
+(`.pmd-recover-preview-scroll`) use the doc-paper colour. Security:
+clipboard HTML parsed via `createHTMLDocument` + prosemirror-view 1.42.6
+(GHSA-c8x8-7fp4-3x9w); window-open / navigation guard on every window
+with safe link schemes; `host:write-file-at-path` scoped to documents
+inside library roots, session-picked directories or the speech folder;
+route dialog labels built from text nodes. Self-hosted relay: bounded
+gzip inflation; compaction row lock + reader share lock.
+
+## 1.15.0 — 2026-10-07
+
+### Added: Highlight underlined text only
+
+`highlightUnderlinedOnly` (Settings → Editing → Highlighting, off).
+`restrictToUnderlinedText(doc, ranges)` in ribbon-commands.ts narrows the
+operating ranges of `applyHighlight`, `applyShading`, `setHighlightColor`
+and `setShadingColor` to characters carrying `underline_mark`,
+`underline_direct` or `emphasis_mark` (cite is bold-only and doesn't
+count). Per whitespace-delimited word: any emphasis in the word → only
+its emphasized characters; else its underlined ones. The whole word
+decides, including the part outside the selection. Whitespace is never
+kept by the filter; the painted pieces are reported to `withGapFix` via
+the `pmd-painted-ranges` transaction meta, where each piece is its own
+operating range, so the gaps between painted neighbors are edge gaps and
+bridge normally (and stay clean with bridging off). The toggle-off test
+runs over the narrowed ranges; a strip (toggle off, null pen) still
+clears the full operating ranges, so painting the same swath twice leaves
+it clean. Nothing underlined in the selection → the command is a no-op.
+Tests: `tests/editor/highlight-underlined-only.test.ts`.
+
+### Added: macOS Window list; Settings… in the app menu; Mod-, default
+
+`role: 'window'` on the Window menu item (#103): macOS appends the open
+windows itself (check = front, diamond = minimized) below our Minimize /
+Bring All to Front; window titles already carry the document name.
+`openSettings` defaults to `Mod-,`; the Settings… item moved from Help
+to the application menu under About (only macOS has a native bar, so no
+second placement elsewhere).
+
+### Changed: paragraph selection and whole-paragraph deletion
+
+`destParaEndExtend` in word-selection-keymap.ts: Ctrl/Alt-Shift-Down now
+extends to the head's paragraph END (or the next paragraph's end when
+already there) instead of the next paragraph's START. The selection
+always ends on text, so the next paragraph is never overlapped and block
+commands (setBlockType / indent / tag) leave it alone; the deliberate
+break-grab shape (Shift-Right from the end) keeps the `¶` cue, the
+type-over trim and the merge-on-delete. The plain move (`destNextParaStart`)
+and Shift-Up are unchanged; `verticalCommandPair` takes an optional
+separate extend destination.
+
+New `whole-paragraph-delete.ts`: `coversWholeParagraphs` (TextSelection
+from a textblock's offset 0 to another's content end);
+`deleteWholeParagraphSelection` runs after `crossContainerDeleteSelection`
+in the Backspace/Delete chains, does `deleteSelection` then
+`dropEmptiedParagraph` (removes the now-empty textblock when its parent
+has more than one child and `canReplace` allows; caret via
+`Selection.near(before, 1)`); defers when the paragraph can't go so the
+rest of the chain applies. `wholeParagraphCutPlugin` appends the same
+drop to ProseMirror's `uiEvent: 'cut'` transaction (one undo step).
+Tests: `tests/editor/whole-paragraph-delete.test.ts`, additions in
+`word-selection-keymap.test.ts`.
+
+### Fixed: gap bridging — leading punctuation, punctuation ownership
+
+`gapModRange`: when the selection starts with punctuation inside a gap
+and runs on through the gap to the next word (": the plan"), the
+selected whitespace after that punctuation is protected too, not just
+the punctuation. Before, the strip left a styled colon beside a bare
+space, and since the colon was the toggle scan's edge, F11 could never
+reach "everything already highlighted → toggle off". The trailing side is
+deliberately asymmetric (the one trailing space a double-click absorbs is
+still normalized away). Only the "both" gap class was affected.
+
+`gapStripRange` + a `strip` range on `applyFullGapTarget`: families with
+no bridge now strip only within a range that excludes punctuation
+attached (no whitespace between) to the bookend OUTSIDE the operating
+range. Removes that complete a bridge still cover the whole writable
+range. So a period highlighted on its own survives highlighting the word
+after it; un-highlighting "word2" in "word1. word2" leaves "word1."
+highlighted; un-highlighting "word1" still clears the dangling period.
+The manual Fix Formatting Gaps command is unchanged. Tests in
+`formatting-gaps.test.ts`.
+
 ## 1.14.0 — 2026-10-03
 
 ### Added: nav pane search, as a results view

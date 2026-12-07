@@ -9,6 +9,7 @@
  */
 
 import { RIBBON_COMMAND_IDS, type RibbonCommandId } from './ribbon-commands.js';
+import { WINDOW_PLACE_COMMAND_IDS } from './window-placement-commands.js';
 
 export interface RibbonGroup {
   title: string;
@@ -18,7 +19,7 @@ export interface RibbonGroup {
 export const RIBBON_GROUPS: RibbonGroup[] = [
   {
     title: 'File',
-    commands: ['newDocument', 'openFile', 'save', 'saveAs', 'saveSendDoc', 'saveReadDoc', 'saveMarkedCards', 'toggleAutosave', 'openContainingFolder', 'saveWorkspace', 'reopenWorkspace', 'goHome',
+    commands: ['newDocument', 'newWindow', 'openFile', 'save', 'saveAs', 'saveSendDoc', 'saveReadDoc', 'saveMarkedCards', 'toggleAutosave', 'openContainingFolder', 'saveWorkspace', 'reopenWorkspace', 'goHome',
       'recoverPreviousVersion', 'cleanStyles',
     ],
   },
@@ -39,7 +40,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'sendToStarred',
       'sendToRecipient',
       'insertReceivedAtCursor',
-      'insertReceivedAtEnd', 'previewReceived',
+      'insertReceivedAtEnd', 'previewReceived', 'openInbox', 'openArchive',
     ],
   },
   {
@@ -48,14 +49,16 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'collabStartSession',
       'collabJoinSession',
       'collabCopyShareCode',
+      'collabCopyInviteLink',
+      'collabCopyViewCode',
+      'collabCopyViewLink',
       'collabInviteStarred',
       'collabEndSession',
-      'collabCopyInviteLink',
     ],
   },
   {
     title: 'Quick Cards',
-    commands: ['addQuickCard', 'manageQuickCards'],
+    commands: ['addQuickCard', 'addQuickCardFromFile', 'manageQuickCards'],
   },
   {
     title: 'Structural styles',
@@ -118,6 +121,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'smartShrink',
       'regrow',
       'copyPreviousCite',
+      'extractCard',
       'convertCardsToReadMode',
       'createReference',
       'extractUndertag',
@@ -175,7 +179,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
     // commands, settings, and files — so it lives in its own group
     // rather than under Quick Cards.
     title: 'Search',
-    commands: ['openQuickCardSearch', 'openEvidenceSearch'],
+    commands: ['openQuickCardSearch', 'openEvidenceSearch', 'refreshFileSearchIndex'],
   },
   {
     title: 'View',
@@ -187,15 +191,32 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'setNavDepth2',
       'setNavDepth3',
       'setNavDepth4',
+      'alphabetizeSelectedHeadings',
+      'aiCitePromptDefault',
+      'aiCitePromptPreset1',
+      'aiCitePromptPreset2',
+      'aiCitePromptPreset3',
+      'aiCitePromptPreset4',
+      'aiCitePromptPreset5',
+      'aiCitePromptPreset6',
+      'aiCitePromptPreset7',
+      'aiCitePromptPreset8',
+      'aiCitePromptPreset9',
+      'aiCitePromptPreset10',
+      'toggleMorphMode',
       'wordCountSelection',
       'openSettings',
       'cycleTheme',
-      'switchWindow',
       'openShortcutsReference',
-      'toggleMorphMode',
-      'minimizeWindow',
       'startUiTour',
     ],
+  },
+  {
+    // The OS window itself: minimize, switch, and the Move / Snap set
+    // (no ribbon buttons, no default keys — palette, keybindings
+    // editor, custom buttons and voice reach them).
+    title: 'Window',
+    commands: ['minimizeWindow', 'switchWindow', ...WINDOW_PLACE_COMMAND_IDS],
   },
   {
     title: 'Timer',

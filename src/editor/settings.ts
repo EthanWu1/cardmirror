@@ -304,6 +304,14 @@ export const DISPLAY_COLOR_KEYS: (keyof DisplayColors)[] = [
 
 /** A user-defined keyboard macro: pressing `key` types `text` at the
  *  cursor. `id` is a stable local handle for the editor UI. */
+/** One saved AI cite-creator prompt (ai/cite-prompt-presets.ts). */
+export interface CitePromptPreset {
+  name: string;
+  prompt: string;
+}
+/** How many cite-prompt presets a user can keep. */
+export const MAX_CITE_PROMPT_PRESETS = 10;
+
 export interface KeyboardMacro {
   id: string;
   /** ProseMirror-keymap key string, e.g. `Mod-Shift-q` (same format as
@@ -464,6 +472,13 @@ export interface Settings {
    *  Scroll only: the cursor, the nav selection, and the collapsed set are
    *  untouched. On by default. */
   navFollowCursor: boolean;
+  /** When true, scrolling the editor moves the nav-pane highlight to the
+   *  section at the top of the viewport (and brings that row into view),
+   *  instead of the highlight staying on the section the cursor is in.
+   *  While the cursor itself is on screen its section keeps the highlight,
+   *  so typing or arrowing that scrolls the editor doesn't steal it.
+   *  Off by default. */
+  navFollowScroll: boolean;
   /** Master switch for drag-to-rearrange: nav-pane row drags and the
    *  editor's pickup-modifier drag. OFF turns those gestures inert
    *  (clicks still navigate; nothing moves) — for touch devices where
@@ -482,6 +497,11 @@ export interface Settings {
   /** First cut-in-place notice (shared documents) shown. Auto-set; no
    *  settings row. See cut-in-place.ts. */
   hasSeenCutInPlaceNotice: boolean;
+  /** macOS desktop: the one-time offer to bind Move Window Left /
+   *  Right / Up / Down to ⌘ + arrows was shown (or was moot because
+   *  those commands or keys were already bound). Auto-set; no settings
+   *  row. See window-keys-offer.ts. */
+  hasSeenWindowKeysOffer: boolean;
   /** Desktop-only. When set, "New Speech Document" saves into this
    *  directory by default (instead of leaving the doc unsaved until
    *  the user picks a location). Empty string means no default — the
@@ -747,6 +767,11 @@ export interface Settings {
    *  hierarchy. Display-only; doesn't touch the underlying doc.
    *  Symmetric in single-doc and multi-pane layouts. */
   formatNavPaneByType: boolean;
+  /** Text size of nav pane entries, as a percentage of the built-in
+   *  size (50-200). Scales the entry text only; indentation and the
+   *  pane header are unchanged. Applied as the `--pmd-nav-font-scale`
+   *  CSS variable (see `applyNavFontScale`). */
+  navFontScalePct: number;
   /** Built-in countdown timer settings. (Panel visibility lives
    *  in `timer-state.ts`, not here — shared via BroadcastChannel
    *  so toggling the timer on in one window opens it in every
@@ -896,6 +921,10 @@ export interface Settings {
   /** Word-style smart quotes: as you type a straight ' or ", curl it to the
    *  right direction based on the preceding character. Off by default. */
   smartQuotes: boolean;
+  /** With Smart quotes on: a digit typed right after an opening ‘ flips it
+   *  to an apostrophe (’24, ’10-13). Diverges from Word, which curls '90s
+   *  open; a single-quoted number loses its opening quote. On by default. */
+  smartQuoteDatesAsApostrophes: boolean;
   /** Link a web address the moment a space or Enter follows it (autolink.ts).
    *  Off by default; the Link URLs command covers what is already written. */
   autoLinkUrls: boolean;
@@ -919,6 +948,12 @@ export interface Settings {
    *  single nearest preceding cite paragraph. Off = every cite under
    *  the source card / run (the Verbatim-style behavior). */
   copyPreviousCiteNearestOnly: boolean;
+  /** Insert at cursor (receive pill, dropzone shelf, send-to-speech,
+   *  quick cards): a card or heading lands at the first valid outline
+   *  slot AT OR AFTER the cursor — a hat after the end of the hat section
+   *  the cursor is in — instead of the nearest slot in either direction,
+   *  which can be above the current section's heading. Off by default. */
+  insertHeadingsAfterSection: boolean;
   /** "New paragraph on Enter": what pressing Enter at the END of each
    *  structural textblock creates. 'normal' keeps the default
    *  behavior (a plain paragraph — or, for tag/analytic, the
@@ -998,6 +1033,13 @@ export interface Settings {
    *  Convert Cards to Read Mode follows it. Off by default: the marked
    *  runs are what most people read at the podium. */
   readModeKeepEntireCite: boolean;
+  /** When true (default), read mode treats hand-bolded text in the cite
+   *  slot as a cite: a cite paragraph or card body right after a tag /
+   *  undertag with no underline or emphasis anywhere, some bold, and (for a
+   *  body) a digit in the bold, shows its bold runs. Catches imports whose
+   *  cites are bold plain text instead of the Cite style. Display-only;
+   *  Convert Cards to Read Mode, read-mode copy and export follow it. */
+  readModeBoldCites: boolean;
   /** When true, read mode shows undertag paragraphs — every run of them,
    *  in cards, analytic units and at document level — instead of hiding
    *  them. Display-only, like keep-entire-cite; Convert Cards to Read
@@ -1013,12 +1055,22 @@ export interface Settings {
    *  follows it. Off by default. Never counted toward word counts /
    *  read time: the counter excludes shaded text by design. */
   readModeShowBackground: boolean;
+  /** When true (default), copying from a view in read mode copies what
+   *  read mode shows — highlighted body, cite text, headings — not the
+   *  whole card underneath (read-mode-copy.ts; same rules as Convert
+   *  Cards to Read Mode). Off, a read-mode copy is a normal copy. */
+  readModeCopyVisible: boolean;
   /** Word-style Repeat: when true, Mod-Y with nothing left to redo
    *  re-runs the last editing action at the current selection (the
    *  last burst of typing, a formatting command, Backspace/Delete, a
    *  paste). Applies to every key bound to Redo. Off by default: Redo is
    *  plain Redo. */
   repeatWithModY: boolean;
+  /** Single-click drag (and shift+click after a single click) snaps to
+   *  whole words once it leaves the word it started in
+   *  (word-selection-plugin.ts). Off = character-precise throughout;
+   *  double- and triple-click drags are unaffected. On by default. */
+  dragSelectsWholeWords: boolean;
   /** When true, tint every run of card body text that falls AFTER a
    *  reading-position marker red, a visual record of what you didn't reach
    *  in a round. Bounded per-card; display-only (a decoration, never a doc
@@ -1394,6 +1446,15 @@ export interface Settings {
    */
   standardizeHighlightException: string;
   /**
+   * When on, Toggle Highlight / Toggle Background Color (and the
+   * paintbrush and swatch picks) only paint text that is underlined or
+   * emphasized — plain text inside the selection is left alone. Within a
+   * word that mixes emphasis and plain underline, only the emphasized
+   * part is painted. Toggling off / "No highlight" still strips the whole
+   * selection. Off by default.
+   */
+  highlightUnderlinedOnly: boolean;
+  /**
    * The background color the "Standardize Background Color (with
    * Exception)" command leaves untouched. 6-char hex, no leading `#`
    * (matching the shading mark's stored attr); compared
@@ -1583,11 +1644,19 @@ export interface Settings {
     possessive: string;
     reflexive: string;
   };
-  /** System prompt for the AI cite creator. Editable via the
-   *  Settings dialog's "Edit prompt" modal — long enough that a
-   *  full textarea makes more sense than an inline input. Empty
-   *  string falls back to `DEFAULT_AI_CITE_PROMPT`. */
+  /** System prompt for the AI cite creator — the one IN USE. Since
+   *  presets arrived this is a mirror of `aiCitePromptPresets[
+   *  aiCitePromptActive].prompt` ('' when the built-in default is in
+   *  use); the consumers, backups and older builds read it as they
+   *  always did. Written only through ai/cite-prompt-presets.ts, and
+   *  re-derived by the sanitizer. Empty string falls back to
+   *  `DEFAULT_AI_CITE_PROMPT`. */
   aiCitePrompt: string;
+  /** Named cite-creator prompts, up to MAX_CITE_PROMPT_PRESETS. */
+  aiCitePromptPresets: CitePromptPreset[];
+  /** Index into `aiCitePromptPresets` of the prompt in use; -1 = the
+   *  built-in default. */
+  aiCitePromptActive: number;
   /** Translator backend. `'auto'` uses the AI provider when AI features
    *  are ready, otherwise MyMemory. `'mymemory'` (no key, works with AI
    *  off), `'anthropic'` (the AI-provider backend — follows the Comments
@@ -1815,11 +1884,14 @@ const DEFAULTS: Settings = {
   navSearchHideNonMatches: true,
   navSearchContent: false,
   navFollowCursor: true,
+  navFollowScroll: false,
   dragInteractions: true,
   copyPreviousCiteNearestOnly: true,
+  insertHeadingsAfterSection: false,
   showOnboardingStarter: true,
   hasSeenUiTour: false,
   hasSeenCutInPlaceNotice: false,
+  hasSeenWindowKeysOffer: false,
   defaultSpeechDocFolder: '',
   defaultSpeechDocFormat: 'docx',
   speechDocFilenameTemplate: DEFAULT_SPEECH_FILENAME_TEMPLATE,
@@ -1867,6 +1939,7 @@ const DEFAULTS: Settings = {
   customColorOverrides: {},
   navPaneVisible: true,
   formatNavPaneByType: true,
+  navFontScalePct: 100,
   timerProfile: 'college',
   timerProfiles: {
     highSchool: { speechPresets: [3, 5, 8, 10], prepMinutes: 8 },
@@ -1902,6 +1975,7 @@ const DEFAULTS: Settings = {
   flashcardDueDot: true,
   editorSpellcheck: false,
   smartQuotes: false,
+  smartQuoteDatesAsApostrophes: true,
   autoLinkUrls: false,
   autoCapitalizeSentences: false,
   customAutocorrectEnabled: false,
@@ -1933,9 +2007,12 @@ const DEFAULTS: Settings = {
   hideEmphasisBordersInReadMode: false,
   readModeParagraphIntegrity: false,
   readModeKeepEntireCite: false,
+  readModeBoldCites: true,
   readModeShowUndertags: false,
   readModeShowBackground: false,
+  readModeCopyVisible: true,
   repeatWithModY: false,
+  dragSelectsWholeWords: true,
   markUnreadAfterMarker: false,
   defaultZoomPct: 100,
   chromeScalePct: 100,
@@ -2005,6 +2082,7 @@ const DEFAULTS: Settings = {
   clearFormattingOnNamedStyleToggleOff: true,
   clearRemovesHighlighting: false,
   standardizeHighlightException: 'yellow',
+  highlightUnderlinedOnly: false,
   standardizeShadingException: 'FFFF00',
   defaultHighlightColor: 'yellow',
   defaultShadingColor: 'C0C0C0',
@@ -2056,6 +2134,8 @@ const DEFAULTS: Settings = {
     reflexive: 'themself',
   },
   aiCitePrompt: '',
+  aiCitePromptPresets: [],
+  aiCitePromptActive: -1,
   translationProvider: 'auto',
   translationTargetLang: 'en',
   translationSourceLang: 'auto',
@@ -2103,7 +2183,11 @@ export const SETTINGS_DEFAULTS: Readonly<Settings> = DEFAULTS;
  *  presence-based — boot code persisting an all-defaults store must
  *  not disqualify a genuinely fresh profile. */
 export function hasCustomizedSettings(
-  ignore: readonly (keyof Settings)[] = ['hasSeenUiTour', 'hasSeenCutInPlaceNotice'],
+  ignore: readonly (keyof Settings)[] = [
+    'hasSeenUiTour',
+    'hasSeenCutInPlaceNotice',
+    'hasSeenWindowKeysOffer',
+  ],
 ): boolean {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Record<
@@ -2307,6 +2391,11 @@ export interface SettingMeta {
   /** Floor for `kind: 'number'` editors — the input's `min` and the
    *  clamp applied on change. Defaults to 0 when unset. */
   min?: number;
+  /** Ceiling for `kind: 'number'` editors. Unbounded when unset. */
+  max?: number;
+  /** Spinner / arrow-key increment for `kind: 'number'` editors
+   *  (typed values need not be multiples). Defaults to 1. */
+  step?: number;
   /** Extra search terms for the command palette. The label often
    *  uses one name for a thing the user might search by another
    *  ("Theme" vs "dark mode", "Line spacing" vs "line height"); these
@@ -2472,6 +2561,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     ],
   },
   {
+    key: 'navFollowScroll',
+    label: 'Navigation pane follows scrolling',
+    description:
+      'Once the cursor scrolls out of sight, the navigation pane highlights the section at the top of the window instead of the section the cursor is in',
+    kind: 'toggle',
+    category: 'general',
+    section: 'Workspace',
+    aliases: ['scroll spy', 'scrollspy', 'sync scroll', 'nav follows scroll', 'outline follows scroll'],
+  },
+  {
     key: 'mobileLayout',
     label: 'Layout on this device',
     description:
@@ -2532,6 +2631,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['whole cite', 'full cite', 'entire cite', 'read mode cite', 'quals'],
   },
   {
+    key: 'readModeBoldCites',
+    label: 'Read mode: treat bold as a cite',
+    description:
+      'When on, read mode shows hand-bolded text in the cite slot as if it were cite-marked: in the paragraph right after a tag or undertag, if nothing is underlined or emphasized and some text is bold, the bold runs are read aloud (in a body paragraph the bold must include a number, like a date). Catches imported files whose cites are bold plain text instead of the Cite style, which read mode otherwise hides. On by default. Display-only, like the rest of read mode; Convert Cards to Read Mode, read-mode copy and read-mode export follow it.',
+    kind: 'toggle',
+    category: 'general',
+    section: 'Editor behavior',
+    aliases: ['bold cite', 'bolded cite', 'read mode bold', 'missing cite in read mode', 'cite not showing'],
+  },
+  {
     key: 'readModeShowUndertags',
     label: 'Read mode: show undertags',
     description:
@@ -2552,6 +2661,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['background read mode', 'shading read mode', 'show background', 'show shading', 'read mode background', 'rehighlight read mode'],
   },
   {
+    key: 'readModeCopyVisible',
+    label: 'Read mode: copy only what is shown',
+    description:
+      'When on, copying from a document in read mode copies the text read mode shows — highlighted body, cite text, headings — instead of the whole card underneath. Follows the other read-mode settings (keep entire cite, show undertags, show background color). Off, a copy in read mode is a normal copy. On by default.',
+    kind: 'toggle',
+    category: 'general',
+    section: 'Editor behavior',
+    aliases: ['read mode copy', 'copy visible', 'copy highlighted only', 'copy read mode', 'clipboard read mode'],
+  },
+  {
     key: 'repeatWithModY',
     label: 'Redo repeats the last action',
     description:
@@ -2560,6 +2679,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'general',
     section: 'Editor behavior',
     aliases: ['repeat', 'repeat last action', 'mod-y', 'ctrl y', 'cmd y', 'word repeat', 'f4'],
+  },
+  {
+    key: 'dragSelectsWholeWords',
+    label: 'Dragging selects whole words',
+    description:
+      'Word-style drag selection. When on, a click-and-drag that leaves the word it started in snaps to whole words as you move away from the starting point (dragging back toward it is always exact). Turn it off to select exactly the characters you drag over, so a drag can start or stop in the middle of a word. Double-click drags still go word by word and triple-click drags paragraph by paragraph either way. On by default.',
+    kind: 'toggle',
+    category: 'general',
+    section: 'Editor behavior',
+    aliases: ['word selection', 'snap to word', 'select whole word', 'automatically select entire word', 'drag selection', 'mouse selection', 'character selection'],
   },
   // ─── General ────────────────────────────────────────────────────
   {
@@ -3388,7 +3517,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'markUnreadAfterMarker',
     label: 'Turn text after a mark red',
     description:
-      "When on, all card body text after a mark turns red, which visually denotes portions you didn't read. This is bounded per card, and is preserved in exported versions of the document. Its color follows the reading-marker Style color.",
+      "When on, all card body text after a mark turns red, which visually denotes portions you didn't read. This is bounded per card. The red is written into Send Docs, Read Docs and Marked Docs saved as Word files; your own document and other saves do not carry it. Its color follows the reading-marker Style color.",
     kind: 'toggle',
     category: 'appearance',
     section: 'Document typography',
@@ -3439,6 +3568,19 @@ export const SETTING_METADATA: SettingMeta[] = [
     kind: 'toggle',
     category: 'appearance',
     section: 'Nav pane & indicators',
+  },
+  {
+    key: 'navFontScalePct',
+    label: 'Nav pane text size (%)',
+    description:
+      'Make the text of nav pane entries larger or smaller, as a percentage of the default size (50-200).',
+    kind: 'number',
+    category: 'appearance',
+    section: 'Nav pane & indicators',
+    min: 50,
+    max: 200,
+    step: 10,
+    aliases: ['sidebar font size', 'outline font size', 'nav font size'],
   },
   {
     key: 'showCitePreview',
@@ -3629,6 +3771,17 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'editing',
     section: 'Typing',
     aliases: ['curly quotes', 'smart quotes', 'autocorrect quotes', 'typographic quotes'],
+  },
+  {
+    key: 'smartQuoteDatesAsApostrophes',
+    label: "Curl '24 as an apostrophe",
+    description:
+      "With Smart quotes on, a digit typed right after an opening ‘ flips it to an apostrophe, so cite dates like '24 and '10-13 come out ’24 and ’10-13. Unlike Word, which curls them open. A single-quoted number (‘24 hours’) loses its opening quote; Backspace right after the digit restores it. On by default.",
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Typing',
+    dependsOn: 'smartQuotes',
+    aliases: ['apostrophe digit', 'cite year apostrophe', 'elision'],
   },
   {
     key: 'autoLinkUrls',
@@ -3961,6 +4114,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['create reference gray', 'create reference grey', 'reference gray text'],
   },
   {
+    key: 'highlightUnderlinedOnly',
+    label: 'Highlight underlined text only',
+    description:
+      'When on, Toggle Highlight and Toggle Background Color (F11 / Ctrl+F11, the paintbrush, and the color pickers) only paint body text that is underlined or emphasized, so painting over a mix of underlined and plain text highlights just the underlined parts. In a word that mixes emphasis and plain underline, only the emphasized part is painted; a word here is what a double-click selects (letters, digits, apostrophes), so a dash or comma splits words instead of joining them; a dash that joins two painted words with no space is painted with them, and punctuation beside a space is left to the gap bridging. Tags, cites, analytics and the pocket / hat / block headings are always painted whole. Toggling off and "No highlight" still clear the whole selection, and when nothing in the selection is underlined the key removes whatever highlight is there, so removal is never blocked by the filter. Composes with the automatic gap bridging above.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Highlighting',
+    aliases: ['highlight only underlined', 'highlight emphasis only', 'paint underlined only'],
+  },
+  {
     key: 'standardizeHighlightException',
     label: 'Highlighting exception',
     description:
@@ -4018,6 +4181,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     kind: 'toggle',
     category: 'editing',
     section: 'Insert surfaces',
+  },
+  {
+    key: 'insertHeadingsAfterSection',
+    label: 'Insert at cursor: headings go after the current section',
+    description:
+      'Cards and headings inserted at the cursor — from the Receive pill, the dropzone shelf, send to speech, or quick cards — land at the first valid slot at or after the cursor: a card after the card you\'re in, an F5 hat after the end of the F5 section you\'re in. Normally they snap to the nearest slot in either direction, which puts an F5 above the F5 heading you\'re under when the cursor is near its top — disorienting when compiling several documents into one. Text and card contents are unaffected. Off by default.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Insert surfaces',
+    aliases: ['insert at cursor', 'insert below', 'insert after section', 'receive pill placement', 'dropzone placement', 'hat above', 'nearest slot'],
   },
   {
     key: 'showQuickCardButtons',
@@ -4822,6 +4995,7 @@ function sanitize(s: Settings): Settings {
     navSearchHideNonMatches: s.navSearchHideNonMatches !== false,
     navSearchContent: s.navSearchContent === true,
     navFollowCursor: s.navFollowCursor !== false,
+    navFollowScroll: s.navFollowScroll === true,
     dragInteractions: s.dragInteractions !== false,
     readerReduceMotion: s.readerReduceMotion === true,
     // Default-on: preserve `false` only when explicitly set so the
@@ -4830,6 +5004,7 @@ function sanitize(s: Settings): Settings {
     showOnboardingStarter: s.showOnboardingStarter === false ? false : true,
     hasSeenUiTour: s.hasSeenUiTour === true,
     hasSeenCutInPlaceNotice: s.hasSeenCutInPlaceNotice === true,
+    hasSeenWindowKeysOffer: s.hasSeenWindowKeysOffer === true,
     defaultSpeechDocFolder:
       typeof s.defaultSpeechDocFolder === 'string'
         ? s.defaultSpeechDocFolder
@@ -4920,6 +5095,8 @@ function sanitize(s: Settings): Settings {
     navPaneVisible: s.navPaneVisible === false ? false : true,
     // Default-on: only an explicit `false` disables it.
     formatNavPaneByType: s.formatNavPaneByType === false ? false : true,
+    navFontScalePct:
+      typeof s.navFontScalePct === 'number' ? clamp(Math.round(s.navFontScalePct), 50, 200) : 100,
     timerProfile:
       s.timerProfile === 'highSchool' || s.timerProfile === 'pomodoro'
         ? s.timerProfile
@@ -4982,7 +5159,12 @@ function sanitize(s: Settings): Settings {
     flashcardDueDot: s.flashcardDueDot === false ? false : true,
     editorSpellcheck: !!s.editorSpellcheck,
     copyPreviousCiteNearestOnly: s.copyPreviousCiteNearestOnly === false ? false : true,
+    insertHeadingsAfterSection: !!s.insertHeadingsAfterSection,
     smartQuotes: !!s.smartQuotes,
+    smartQuoteDatesAsApostrophes:
+      s.smartQuoteDatesAsApostrophes === undefined
+        ? DEFAULTS.smartQuoteDatesAsApostrophes
+        : !!s.smartQuoteDatesAsApostrophes,
     autoLinkUrls: !!s.autoLinkUrls,
     autoCapitalizeSentences: !!s.autoCapitalizeSentences,
     customAutocorrectEnabled: !!s.customAutocorrectEnabled,
@@ -5023,9 +5205,12 @@ function sanitize(s: Settings): Settings {
     hideEmphasisBordersInReadMode: !!s.hideEmphasisBordersInReadMode,
     readModeParagraphIntegrity: !!s.readModeParagraphIntegrity,
     readModeKeepEntireCite: !!s.readModeKeepEntireCite,
+    readModeBoldCites: s.readModeBoldCites !== false,
     readModeShowUndertags: !!s.readModeShowUndertags,
     readModeShowBackground: !!s.readModeShowBackground,
+    readModeCopyVisible: s.readModeCopyVisible !== false,
     repeatWithModY: !!s.repeatWithModY,
+    dragSelectsWholeWords: s.dragSelectsWholeWords === false ? false : true,
     markUnreadAfterMarker: !!s.markUnreadAfterMarker,
     // A legacy persisted `zoomPct` is deliberately ignored — live body
     // zoom is transient; documents open at this default.
@@ -5167,6 +5352,10 @@ function sanitize(s: Settings): Settings {
       s.autoBridgeFormattingGaps === undefined
         ? DEFAULTS.autoBridgeFormattingGaps
         : !!s.autoBridgeFormattingGaps,
+    highlightUnderlinedOnly:
+      s.highlightUnderlinedOnly === undefined
+        ? DEFAULTS.highlightUnderlinedOnly
+        : !!s.highlightUnderlinedOnly,
     clearFormattingOnNamedStyleToggleOff:
       s.clearFormattingOnNamedStyleToggleOff === undefined
         ? DEFAULTS.clearFormattingOnNamedStyleToggleOff
@@ -5295,8 +5484,7 @@ function sanitize(s: Settings): Settings {
       ? (s.aiPersonaPronouns as Settings['aiPersonaPronouns'])
       : DEFAULTS.aiPersonaPronouns,
     aiPersonaCustomPronouns: sanitizeCustomPronouns(s.aiPersonaCustomPronouns),
-    aiCitePrompt:
-      typeof s.aiCitePrompt === 'string' ? s.aiCitePrompt : DEFAULTS.aiCitePrompt,
+    ...sanitizeCitePromptState(s),
     translationProvider: (['auto', 'mymemory', 'anthropic', 'google'] as const).includes(
       s.translationProvider as Settings['translationProvider'],
     )
@@ -5561,6 +5749,15 @@ export const CUSTOMIZABLE_COLOR_TOKENS: readonly CustomizableColorToken[] = [
   { group: 'Document text', name: 'pmd-color-analytic', label: 'Analytic text' },
   { group: 'Document text', name: 'pmd-color-undertag', label: 'Undertag text' },
   { group: 'Document text', name: 'pmd-color-reading-marker', label: 'Reading marker & unread text' },
+  // Underline LINE colors, never the text. Plain overrides (not
+  // displayColors-backed) that style.css leaves unset, so with no pick
+  // the line keeps following the text color. Each applies only inside
+  // its context: analytics; tag paragraphs; text bearing the cite MARK
+  // (not the unmarked text of a cite paragraph). Highlight and shading
+  // still force the line to the band's black/white for contrast.
+  { group: 'Document text', name: 'pmd-c-analytic-underline', label: 'Analytic underline' },
+  { group: 'Document text', name: 'pmd-c-tag-underline', label: 'Tag underline' },
+  { group: 'Document text', name: 'pmd-c-cite-underline', label: 'Cite underline' },
 
   // Live-zone chrome — also backed by displayColors (linked to the Appearance
   // Style-colors picker), grouped apart from document text.
@@ -5866,6 +6063,40 @@ function sanitizeExternalAppConsents(raw: unknown): ExternalAppConsent[] {
 }
 
 /** Keep only well-formed `{ id, key, text }` macro entries. */
+/** Presets + active index + the `aiCitePrompt` mirror, made consistent:
+ *  a pre-preset settings file whose `aiCitePrompt` is a custom prompt
+ *  becomes one preset ("My prompt", active); the list is capped and
+ *  each entry's name/prompt typed; an out-of-range active index falls
+ *  back to the built-in default; the mirror is re-derived from the
+ *  active preset. */
+function sanitizeCitePromptState(
+  s: Settings,
+): Pick<Settings, 'aiCitePrompt' | 'aiCitePromptPresets' | 'aiCitePromptActive'> {
+  const legacy = typeof s.aiCitePrompt === 'string' ? s.aiCitePrompt : '';
+  let presets: CitePromptPreset[] = [];
+  if (Array.isArray(s.aiCitePromptPresets)) {
+    for (const r of s.aiCitePromptPresets) {
+      if (!r || typeof r !== 'object') continue;
+      const p = r as Partial<CitePromptPreset>;
+      if (typeof p.prompt !== 'string') continue;
+      const name = typeof p.name === 'string' ? p.name.trim() : '';
+      presets.push({ name: name || `Preset ${presets.length + 1}`, prompt: p.prompt });
+      if (presets.length >= MAX_CITE_PROMPT_PRESETS) break;
+    }
+  }
+  let active = Number.isInteger(s.aiCitePromptActive) ? (s.aiCitePromptActive as number) : -1;
+  if (presets.length === 0 && legacy.trim() !== '') {
+    presets = [{ name: 'My prompt', prompt: legacy }];
+    active = 0;
+  }
+  if (active < -1 || active >= presets.length) active = -1;
+  return {
+    aiCitePrompt: active >= 0 ? presets[active]!.prompt : '',
+    aiCitePromptPresets: presets,
+    aiCitePromptActive: active,
+  };
+}
+
 function sanitizeKeyboardMacros(raw: unknown): KeyboardMacro[] {
   if (!Array.isArray(raw)) return [];
   const out: KeyboardMacro[] = [];

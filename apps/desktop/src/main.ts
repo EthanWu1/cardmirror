@@ -17,6 +17,17 @@
 
 import { arrangementRects, type ArrangeOptions } from './arrange-windows.js';
 import {
+  fallbackRestoreRect,
+  isWindowPlaceRequest,
+  matchPlacement,
+  moveStateFor,
+  nextMove,
+  placementRect,
+  rectVisibleIn,
+  type MoveOutcome,
+  type Rect as PlacementRect,
+} from './window-placement.js';
+import {
   app,
   BrowserWindow,
   Menu,
@@ -33,6 +44,7 @@ import {
   nativeImage,
   nativeTheme,
 } from 'electron';
+import { decideNavigation, decideWindowOpen } from './navigation-guard.js';
 import { existsSync } from 'node:fs';
 import { autoUpdater } from 'electron-updater';
 import { bundlePathFromExe, launchSwapHelper, macBundleSelfUpdatable } from './mac-swap-update.js';
@@ -45,6 +57,7 @@ import {
   writeAccessibilityTreeEnabled,
 } from './accessibility-pref.js';
 import { installMacAccessibilitySuppression } from './ax-suppress-mac.js';
+import { assistiveProcessesIn, describeAxState } from './ax-diagnostics.js';
 import { resolveCmirCandidates, isWithin } from './transclusion-path.js';
 import {
   storeHistorySnapshot,
@@ -61,6 +74,8 @@ import {
   recordDiskStateFromDisk,
   refreshOwnedBaseline,
   claimBaseline,
+  transferBaseline,
+  contentStillMatchesBaseline,
   releaseBaseline,
   releaseBaselinesForWindow,
   baselineFor,
@@ -89,6 +104,8 @@ import {
   grantReadPath,
   grantReadDir,
   setLibraryRoots,
+  setWriteFolders,
+  isWriteAllowed,
   grantLegacyRecents,
   isReadAllowed,
 } from './read-scope.js';
@@ -100,6 +117,7 @@ import {
   type HistoryHeader,
 } from './session-history-file.js';
 import * as path from 'node:path';
+import { execFile } from 'node:child_process';
 import { gzip as zlibGzip, gunzip as zlibGunzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import {
@@ -124,6 +142,30 @@ import { hardenStdio } from './stdio-harden.js';
 hardenStdio();
 
 const DEV_SERVER_URL = 'http://localhost:5173';
+
+/** Where the app's own pages come from: the Vite dev server in development,
+ *  the packaged renderer files otherwise. Used by the navigation guard. */
+function ownOrigins(): string[] {
+  return app.isPackaged ? ['file:'] : [new URL(DEV_SERVER_URL).origin];
+}
+
+/** Apply the window-open / navigation policy (navigation-guard.ts) to a
+ *  window: no renderer-spawned BrowserWindows, no leaving the app's own
+ *  origin; http(s)/mailto targets go to the OS browser instead. Every
+ *  BrowserWindow that loads renderer code must pass through here. */
+function hardenWindow(win: BrowserWindow): void {
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    const d = decideWindowOpen(url, ownOrigins());
+    if (d.kind === 'external') void shell.openExternal(d.url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (event, url) => {
+    const d = decideNavigation(url, ownOrigins());
+    if (d.kind === 'allow') return;
+    event.preventDefault();
+    if (d.kind === 'external') void shell.openExternal(d.url);
+  });
+}
 
 // macOS scroll-perf tuning. Belt-and-suspenders: none of these
 // switches was the root fix for the historical scroll stalls (the
@@ -195,6 +237,41 @@ if (!rendererAccessibilityEnabled) {
   app.commandLine.appendSwitch('disable-renderer-accessibility');
 }
 
+/** Accessibility bookkeeping for the crash diagnostics (ax-diagnostics.ts). */
+let axLastChange: { enabled: boolean; at: number } | null = null;
+let axSuppressorInstalled = false;
+
+/** Names of running programs (command names only), or null when the
+ *  listing is unavailable. macOS / Linux `ps`; nothing on Windows. */
+function listProcessNames(): Promise<string | null> {
+  if (process.platform === 'win32') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    execFile('ps', ['-axco', 'comm'], { timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout) => {
+      resolve(err ? null : stdout);
+    });
+  });
+}
+
+/** Append one line about accessibility state to `renderer-crashes.log`
+ *  (and the console). Best-effort; never throws. */
+async function recordAxState(tag: string): Promise<void> {
+  try {
+    const now = Date.now();
+    const snapshot = {
+      supportActive: app.isAccessibilitySupportEnabled(),
+      lastChange: axLastChange,
+      treeDisabled: !rendererAccessibilityEnabled,
+      suppressorInstalled: axSuppressorInstalled,
+    };
+    const ps = await listProcessNames();
+    const line = `${new Date(now).toISOString()} ${tag} ${describeAxState(snapshot, now, ps === null ? null : assistiveProcessesIn(ps))}`;
+    console.error(`[main:ax] ${line}`);
+    await fs.appendFile(path.join(app.getPath('userData'), 'renderer-crashes.log'), line + '\n');
+  } catch {
+    /* diagnostics only */
+  }
+}
+
 interface FileFilter {
   name: string;
   extensions: string[];
@@ -207,6 +284,10 @@ let mainWindow: BrowserWindow | null = null;
  *  spawning renderer pre-load a file into the new window without
  *  going through the file dialog again. Keyed by `BrowserWindow.id`. */
 interface InitialDocPayload {
+  /** New Window: the spawned window joins a document held by the
+   *  document host. Passed through opaquely. */
+  linkDoc?: string;
+  linkDocId?: string | null;
   filename: string;
   bytes: unknown; // arrives from renderer as Uint8Array / Buffer / ArrayBuffer
   handle: string | null;
@@ -471,6 +552,8 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
     },
   });
 
+  hardenWindow(win);
+
   // Mirror tagged renderer console lines to the main-process stdout —
   // renderer console output is otherwise only visible in DevTools,
   // which makes diagnostics like the repair-skip log unreadable from
@@ -503,6 +586,8 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
   // white screen into a blink-and-recover: the reloaded renderer's startup
   // flow restores unsaved work from the crash journal.
   const recentReloads: number[] = [];
+  /** How long after a page process dies before its window is reloaded. */
+  const RENDERER_RELOAD_DELAY_MS = 100;
   win.webContents.on('render-process-gone', (_event, details) => {
     if (details.reason === 'clean-exit') return;
     const stamp =
@@ -512,6 +597,9 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
     void fs
       .appendFile(path.join(app.getPath('userData'), 'renderer-crashes.log'), stamp + '\n')
       .catch(() => {});
+    // A native crash (not a kill): record what accessibility looked like,
+    // for the AX-tree crash that slips past the suppression (ax-diagnostics.ts).
+    if (details.reason !== 'killed') void recordAxState('at-renderer-crash');
     if (win.isDestroyed()) return;
     // Loop guard: if the doc deterministically re-crashes on load, don't
     // spin — preserve the journal and tell the user to restart.
@@ -526,7 +614,77 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
       );
       return;
     }
-    win.webContents.reload();
+    // NOT from inside this event. Reloading here, while Chromium is still
+    // tearing the dead process down, restarts the page on a process host
+    // that has not finished being cleaned up, and the browser process
+    // itself then dies on a CHECK in
+    // extensions::RendererStartupHelper::OnRenderProcessLaunched — the
+    // "recovery" took the whole app down every time (symbolicated from
+    // crash dumps, 2026-11-28; in the field since at least 2026-11-01).
+    // Reloading on a later tick is enough: verified by killing the page
+    // process repeatedly, with a 0 ms and a 400 ms delay.
+    setTimeout(() => {
+      if (!win.isDestroyed()) win.webContents.reload();
+    }, RENDERER_RELOAD_DELAY_MS);
+  });
+
+  // Hung-renderer recovery. A renderer whose main thread is stuck in a
+  // synchronous loop (a wasm or native call that never reaches a V8
+  // interrupt check — the loro-crdt 1.13.6 diff hang shipped in 1.16.0
+  // was one) never crashes, so the handler above never fires: the window
+  // just sits at 100% CPU with the close box ignored, and the only way
+  // out used to be force-quitting the whole app. Chromium's hang monitor
+  // raises `unresponsive` after the renderer has ignored input for a
+  // while; we log it beside the crash records and offer the same
+  // recovery as a crash: force-kill the renderer so the handler above
+  // reloads it and the crash journal restores unsaved work. "Wait" is the
+  // default so a legitimately long operation (a huge import) survives a
+  // stray click.
+  let hangDialogOpen = false;
+  win.on('responsive', () => {
+    if (win.isDestroyed()) return;
+    const stamp = `${new Date().toISOString()} responsive-again title=${JSON.stringify(win.getTitle())}`;
+    void fs
+      .appendFile(path.join(app.getPath('userData'), 'renderer-crashes.log'), stamp + '\n')
+      .catch(() => {});
+  });
+  win.on('unresponsive', () => {
+    if (win.isDestroyed() || hangDialogOpen) return;
+    const stamp = `${new Date().toISOString()} unresponsive title=${JSON.stringify(win.getTitle())}`;
+    console.error(`[main:renderer-hang] ${stamp}`);
+    void fs
+      .appendFile(path.join(app.getPath('userData'), 'renderer-crashes.log'), stamp + '\n')
+      .catch(() => {});
+    hangDialogOpen = true;
+    void dialog
+      .showMessageBox(win, {
+        type: 'warning',
+        message: 'This window has stopped responding.',
+        detail:
+          'CardMirror can keep waiting, or restart this window. Restarting reloads the ' +
+          'document and restores unsaved work from the recovery journal. Your other ' +
+          'windows are not affected.',
+        buttons: ['Wait', 'Restart Window', 'Close Window'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      .then(({ response }) => {
+        hangDialogOpen = false;
+        if (win.isDestroyed()) return;
+        if (response === 1) {
+          // Kills the hung renderer; `render-process-gone` above reloads
+          // it (reason 'killed'), and the reloaded renderer's startup
+          // flow offers the crash journal.
+          win.webContents.forcefullyCrashRenderer();
+        } else if (response === 2) {
+          // close() needs the renderer to answer beforeunload — it can't.
+          win.destroy();
+        }
+      })
+      .catch(() => {
+        hangDialogOpen = false;
+      });
   });
 
   // Stash the initial doc (if any) BEFORE loading the renderer so
@@ -981,6 +1139,12 @@ ipcMain.handle('host:plugin-pick-file', async (event) => {
 ipcMain.handle('host:sync-library-roots', async (_event, roots: unknown) => {
   setLibraryRoots(Array.isArray(roots) ? roots.map(String) : []);
 });
+// The speech-doc auto-save folder (a settings string) is the one place
+// write-file-at-path writes without a dialog in the same session; the
+// renderer mirrors it here (boot + on change) so the write scope knows it.
+ipcMain.handle('host:sync-write-folders', async (_event, folders: unknown) => {
+  setWriteFolders(Array.isArray(folders) ? folders.map(String) : []);
+});
 // Fired by the preload's getPathForFile — a real dropped file resolved
 // by webUtils. Not on the exposed electronAPI surface.
 ipcMain.on('host:grant-dropped-path', (_event, p: unknown) => {
@@ -1402,6 +1566,34 @@ ipcMain.on('host:file-index-port', (event) => {
   event.sender.postMessage('host:file-index-port', null, [port2]);
 });
 
+// ── Document host (documents shown in more than one window) ─────────
+// Same shape as the file-index service: main forks the process and
+// hands out one MessagePort per request, then stays out of the loop.
+// Each port is a VIEW of a document; main names it so the service can
+// tell views apart. Lazy; if the process dies its documents are gone
+// (each window still holds the full document and its own journal).
+let docHostService: Electron.UtilityProcess | null = null;
+let docHostViewCounter = 0;
+
+function ensureDocHostService(): Electron.UtilityProcess {
+  if (docHostService) return docHostService;
+  const svc = utilityProcess.fork(path.join(__dirname, 'doc-host.cjs'), [], {
+    serviceName: 'cardmirror-doc-host',
+  });
+  svc.on('exit', () => {
+    if (docHostService === svc) docHostService = null;
+  });
+  docHostService = svc;
+  return svc;
+}
+
+ipcMain.on('host:doc-host-port', (event) => {
+  const { port1, port2 } = new MessageChannelMain();
+  const view = `w${event.sender.id}-${++docHostViewCounter}`;
+  ensureDocHostService().postMessage({ type: 'port', view }, [port1]);
+  event.sender.postMessage('host:doc-host-port', { view }, [port2]);
+});
+
 ipcMain.handle(
   'host:write-file-at-path',
   async (
@@ -1412,6 +1604,11 @@ ipcMain.handle(
   ) => {
     if (typeof filePath !== 'string' || !filePath) {
       throw new Error('write-file-at-path: no path');
+    }
+    // Scoped like read-file-at-path: documents / zips only, inside a
+    // folder the user put in play (read-scope.ts isWriteAllowed).
+    if (!(await isWriteAllowed(filePath))) {
+      throw new Error('write-file-at-path: path not permitted');
     }
     // mkdir: bulk convert writes into a destination folder, preserving
     // the input's subfolder structure. failIfExists is opt-in — only
@@ -2010,6 +2207,12 @@ ipcMain.handle('host:spawn-window', async (_event, payload: InitialDocPayload | 
   // (Stale-owner override handles the rare case where the path
   // was previously owned by a window that died without
   // releasing.)
+  // A New Window view of a document another window already owns: that
+  // window keeps the path claim (it does the file work).
+  if (payload && typeof payload.linkDoc === 'string' && payload.linkDoc) {
+    if (typeof payload.handle === 'string' && payload.handle) grantReadPath(payload.handle);
+    return;
+  }
   if (payload && typeof payload.handle === 'string' && payload.handle) {
     grantReadPath(payload.handle); // doc handed to a new window stays readable there
     const norm = canonicalOpenPath(payload.handle);
@@ -2430,6 +2633,8 @@ interface QuickCardIpc {
   name: string;
   tags: string[];
   contentJson: unknown;
+  /** The user's own note about the card. Stored as given. */
+  note?: string;
   nameLower: string;
   tagsLower: string[];
   textLower: string;
@@ -2592,9 +2797,15 @@ const diskWatch = createDiskWatch({
       .filter((b) => !!cloudProviders.get(b.path))
       .map((b) => ({ path: b.path, owner: b.owner, state: { mtimeMs: b.state.mtimeMs, size: b.state.size } })),
   onChanged: (change) => {
-    const win = BrowserWindow.fromId(change.owner);
-    if (!win || win.isDestroyed()) return;
-    win.webContents.send('host:disk-changed', { path: change.path, mtimeMs: change.mtimeMs, size: change.size });
+    // Stat-only up to here. A sync client touching the timestamp of a
+    // file whose content is still what CardMirror wrote is not a change
+    // worth a notice: compare content before telling the window.
+    void contentStillMatchesBaseline(change.path, change.owner).then((unchanged) => {
+      if (unchanged) return;
+      const win = BrowserWindow.fromId(change.owner);
+      if (!win || win.isDestroyed()) return;
+      win.webContents.send('host:disk-changed', { path: change.path, mtimeMs: change.mtimeMs, size: change.size });
+    });
   },
 });
 
@@ -2613,7 +2824,7 @@ ipcMain.handle(
   async (
     event,
     p: string,
-    opts?: { journaledBase?: DiskState | null },
+    opts?: { journaledBase?: DiskState | null; inherit?: boolean },
   ): Promise<{ claim: ClaimResult; provider: CloudProvider | null } | null> => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win || typeof p !== 'string' || !p) return null;
@@ -2631,7 +2842,17 @@ ipcMain.handle(
       }
       set.add(norm);
     }
-    const claim = await claimBaseline(norm, win.id, opts?.journaledBase ?? null);
+    // `inherit`: this window takes over the file work of a document
+    // another window was writing (New Window views): keep that
+    // window's baseline rather than claim a new one.
+    const inherited =
+      opts?.inherit === true &&
+      prevOwner !== undefined &&
+      prevOwner !== win.id &&
+      transferBaseline(norm, prevOwner, win.id);
+    const claim: ClaimResult = inherited
+      ? 'fresh'
+      : await claimBaseline(norm, win.id, opts?.journaledBase ?? null);
     const provider = await cloudProviderFor(norm);
     if (provider) diskWatch.start();
     return { claim, provider };
@@ -2788,6 +3009,83 @@ function dispatchMenuCommand(command: string): void {
   win.webContents.send('menu-command', command);
 }
 
+/** A pick from File → Open Recent / Rejoin Recent Session. The renderer
+ *  resolves the id against its own stores (a path handle, a room id). */
+function dispatchMenuOpenRecent(kind: 'file' | 'session', id: string): void {
+  const win = BrowserWindow.getFocusedWindow() ?? mainWindow;
+  if (!win) return;
+  win.webContents.send('menu-open-recent', { kind, id });
+}
+
+/** Renderer-pushed mirror of the home screen's Recent and Sessions lists
+ *  (`host:set-menu-recents`, see src/editor/menu-recents.ts). Main keeps
+ *  only strings it was handed and rebuilds the two submenus from them. */
+interface MenuRecents {
+  files: { label: string; handle: string }[];
+  sessions: { label: string; roomId: string; role: string }[];
+}
+let menuRecents: MenuRecents = { files: [], sessions: [] };
+
+function sanitizeMenuRecents(raw: unknown): MenuRecents {
+  const out: MenuRecents = { files: [], sessions: [] };
+  if (!raw || typeof raw !== 'object') return out;
+  const r = raw as { files?: unknown; sessions?: unknown };
+  if (Array.isArray(r.files)) {
+    for (const f of r.files.slice(0, 10)) {
+      if (f && typeof f === 'object' && typeof (f as { label?: unknown }).label === 'string' && typeof (f as { handle?: unknown }).handle === 'string') {
+        out.files.push({ label: (f as { label: string }).label.slice(0, 120), handle: (f as { handle: string }).handle });
+      }
+    }
+  }
+  if (Array.isArray(r.sessions)) {
+    for (const s of r.sessions.slice(0, 10)) {
+      if (s && typeof s === 'object' && typeof (s as { label?: unknown }).label === 'string' && typeof (s as { roomId?: unknown }).roomId === 'string') {
+        out.sessions.push({
+          label: (s as { label: string }).label.slice(0, 120),
+          roomId: (s as { roomId: string }).roomId,
+          role: String((s as { role?: unknown }).role ?? ''),
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/** File → Open Recent: the home screen's Recent list, newest first, with
+ *  a Clear Menu at the bottom (macOS convention). */
+function openRecentSubmenu(): MenuItemConstructorOptions[] {
+  const items: MenuItemConstructorOptions[] = menuRecents.files.map((f) => ({
+    label: f.label,
+    toolTip: f.handle,
+    click: () => dispatchMenuOpenRecent('file', f.handle),
+  }));
+  if (items.length === 0) items.push({ label: 'No Recent Files', enabled: false });
+  items.push({ type: 'separator' });
+  items.push({
+    label: 'Clear Menu',
+    enabled: menuRecents.files.length > 0,
+    click: () => dispatchMenuCommand('clearRecents'),
+  });
+  return items;
+}
+
+/** File → Rejoin Recent Session: the home screen's Sessions list (saved
+ *  session records), plus the code / link prompt for anything else. */
+function rejoinSessionSubmenu(): MenuItemConstructorOptions[] {
+  const items: MenuItemConstructorOptions[] = menuRecents.sessions.map((s) => ({
+    label: s.label,
+    click: () => dispatchMenuOpenRecent('session', s.roomId),
+  }));
+  if (items.length === 0) items.push({ label: 'No Saved Sessions', enabled: false });
+  items.push({ type: 'separator' });
+  items.push({
+    label: 'Join or Rejoin Session…',
+    accelerator: menuAccelerator('collabJoinSession'),
+    click: () => dispatchMenuCommand('collabJoinSession'),
+  });
+  return items;
+}
+
 /** Current renderer-reported keybinding for each menu-bound ribbon
  *  command, in PM keymap form (`Mod-o`, `CmdOrCtrl+Alt+N`, etc.).
  *  Renderer pushes this map via `host:set-menu-bindings` whenever
@@ -2836,6 +3134,8 @@ function buildMenu(): Menu {
         accelerator: menuAccelerator('openFile'),
         click: () => dispatchMenuCommand('openFile'),
       },
+      { label: 'Open Recent', submenu: openRecentSubmenu() },
+      { label: 'Rejoin Recent Session', submenu: rejoinSessionSubmenu() },
       {
         label: 'New Document',
         accelerator: menuAccelerator('newDocument'),
@@ -2942,14 +3242,18 @@ function buildMenu(): Menu {
     ],
   };
 
+  // Settings… sits in the application menu (the macOS home of ⌘,), not
+  // under Help. Only macOS gets a native menu bar, so no other platform
+  // needs a second placement.
+  const settingsItem: MenuItemConstructorOptions = {
+    label: 'Settings…',
+    accelerator: menuAccelerator('openSettings'),
+    click: () => dispatchMenuCommand('openSettings'),
+  };
+
   const helpMenu: MenuItemConstructorOptions = {
     label: 'Help',
     submenu: [
-      {
-        label: 'Settings…',
-        accelerator: menuAccelerator('openSettings'),
-        click: () => dispatchMenuCommand('openSettings'),
-      },
       {
         label: 'Keyboard Shortcuts…',
         accelerator: menuAccelerator('openShortcutsReference'),
@@ -3001,6 +3305,8 @@ function buildMenu(): Menu {
             submenu: [
               { role: 'about' as const },
               { type: 'separator' as const },
+              settingsItem,
+              { type: 'separator' as const },
               { role: 'services' as const },
               { type: 'separator' as const },
               { role: 'hide' as const },
@@ -3041,11 +3347,14 @@ function buildMenu(): Menu {
     // Zoom is deliberately absent — the OS meaning (toggle window
     // frame size) collides with the app's own text-zoom commands and
     // would read as a broken duplicate. Bring All to Front is the
-    // native role: standard, no accelerator.
+    // native role: standard, no accelerator. `role: 'window'` marks this
+    // as the app's Windows menu, so macOS itself appends the list of open
+    // windows (check = front, diamond = minimized) below our items (#103).
     ...(isMac
       ? [
           {
             label: 'Window',
+            role: 'window' as const,
             submenu: [
               {
                 label: 'Minimize',
@@ -3079,6 +3388,12 @@ function buildMenu(): Menu {
  *  keybindings (after rebinds via Settings → Keybindings) show
  *  next to each menu item. Idempotent — safe to call on every
  *  settings change. */
+ipcMain.handle('host:set-menu-recents', async (_event, payload: unknown) => {
+  menuRecents = sanitizeMenuRecents(payload);
+  // macOS only — see the note on the bindings handler below.
+  Menu.setApplicationMenu(process.platform === 'darwin' ? buildMenu() : null);
+});
+
 ipcMain.handle(
   'host:set-menu-bindings',
   async (_event, bindings: Record<string, string | null>) => {
@@ -3338,8 +3653,24 @@ ipcMain.handle('host:arrange-windows', async (event, opts: ArrangeOptions) => {
   }
   const area = screen.getDisplayMatching(sender.getBounds()).workArea;
   const rects = arrangementRects(area, opts);
+  await leaveSpecialWindowStates(windows);
+  for (const w of windows) {
+    if (w.isDestroyed()) continue;
+    w.setBounds(w.id === speechWindowId ? rects.speech : rects.docs, false);
+  }
+  if (!sender.isDestroyed()) sender.focus();
+  return { speechFound: speechWindowId !== null, arranged: windows.length };
+});
+
+/** Take windows out of full-screen / minimized / maximized so a
+ *  following `setBounds` sticks (Linux window managers and macOS both
+ *  ignore it on a window that is not in the normal state). macOS
+ *  animates the exit from full-screen and drops bounds set during the
+ *  animation, so wait a beat when any window needed it. */
+async function leaveSpecialWindowStates(windows: BrowserWindow[]): Promise<void> {
   let leftFullScreen = false;
   for (const w of windows) {
+    if (w.isDestroyed()) continue;
     if (w.isFullScreen()) {
       w.setFullScreen(false);
       leftFullScreen = true;
@@ -3347,15 +3678,68 @@ ipcMain.handle('host:arrange-windows', async (event, opts: ArrangeOptions) => {
     if (w.isMinimized()) w.restore();
     if (w.isMaximized()) w.unmaximize();
   }
-  // macOS animates the exit from full-screen; bounds set during the
-  // animation are dropped. Give it a beat when any window needed it.
   if (leftFullScreen) await new Promise((r) => setTimeout(r, 700));
-  for (const w of windows) {
-    if (w.isDestroyed()) continue;
-    w.setBounds(w.id === speechWindowId ? rects.speech : rects.docs, false);
+}
+
+/** Move / Snap Window: the bounds a window had the last time one of
+ *  these commands took it out of a free (unsnapped) position, so Restore
+ *  can bring it back. Keyed by BrowserWindow id; pruned of closed
+ *  windows on each call. Deliberately not persisted — a fresh launch
+ *  starts with no history, and Restore then centres the window. */
+const freeBoundsByWindow = new Map<number, PlacementRect>();
+
+/** Move / Snap Window (one handler for both sets). `place` applies a
+ *  fixed target; `move` classifies where the window sits now and looks
+ *  the step up in the Win+Arrow-style table (window-placement.ts). A
+ *  move with no transition resolves `done: false` and touches nothing.
+ *  Acts on the invoking window only, on its own display's work area. */
+ipcMain.handle('host:place-window', async (event, req: unknown) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win || win.isDestroyed() || isTimerWindow(win)) return { done: false };
+  if (!isWindowPlaceRequest(req)) return { done: false };
+  for (const id of freeBoundsByWindow.keys()) {
+    if (!BrowserWindow.fromId(id)) freeBoundsByWindow.delete(id);
   }
-  if (!sender.isDestroyed()) sender.focus();
-  return { speechFound: speechWindowId !== null, arranged: windows.length };
+  const area = screen.getDisplayMatching(win.getBounds()).workArea;
+  const maximized = win.isMaximized() || win.isFullScreen();
+  // Classify on the normal-state bounds so a maximized window still
+  // remembers (and restores to) the rectangle underneath.
+  const current = matchPlacement(win.getNormalBounds(), area);
+  let outcome: MoveOutcome;
+  if (req.kind === 'move') {
+    outcome = nextMove(moveStateFor(current, maximized), req.direction);
+    if (outcome === null) return { done: false };
+  } else {
+    outcome = req.action;
+  }
+  if (outcome === 'minimize') {
+    win.minimize();
+    return { done: true };
+  }
+  // Leaving a free position for a snapped one: remember where we were.
+  if (current === null && !maximized && outcome !== 'restore') {
+    freeBoundsByWindow.set(win.id, win.getNormalBounds());
+  }
+  await leaveSpecialWindowStates([win]);
+  if (win.isDestroyed()) return { done: false };
+  if (outcome === 'maximize') {
+    win.maximize();
+  } else if (outcome === 'restore') {
+    const saved = freeBoundsByWindow.get(win.id);
+    const usable =
+      saved && screen.getAllDisplays().some((d) => rectVisibleIn(saved, d.workArea));
+    if (usable && saved) {
+      win.setBounds(saved, false);
+    } else if (!maximized) {
+      // Snapped by hand or in an earlier session, nothing to go back to.
+      win.setBounds(fallbackRestoreRect(area), false);
+    }
+    // Maximized with nothing saved: unmaximize (above) already returned
+    // the window to the bounds underneath — leave those alone.
+  } else {
+    win.setBounds(placementRect(area, outcome), false);
+  }
+  return { done: true };
 });
 
 /** Close the pop-out when the last DOCUMENT window goes away — a
@@ -3426,6 +3810,7 @@ function openTimerWindow(popoutOpts?: TimerPopoutOpts): void {
     opts.y = Math.min(Math.max(timerWindowPos.y, area.y), area.y + area.height - height);
   }
   const win = new BrowserWindow(opts);
+  hardenWindow(win);
   timerWindowZoom = zoom;
   // 'floating' sits above normal windows without fighting system
   // panels. (Fullscreen spaces are explicitly out of scope — the
@@ -3505,28 +3890,53 @@ ipcMain.handle('host:timer-popout-exists', () =>
 // surface, and nothing installs until the user clicks it (install-on-quit
 // stays as the fallback for users who never do). macOS (until the swap
 // updater lands) shows an "available" chip that opens the release page.
-type UpdateChipState = { state: 'available' | 'ready'; version: string } | null;
+// While the download runs the chip says so with a percentage
+// (issue #104: the home screen used to show nothing until "ready").
+type UpdateChipState =
+  | { state: 'available' | 'ready'; version: string }
+  | { state: 'downloading'; version: string; percent: number }
+  | null;
 let updateChip: UpdateChipState = null;
 /** The verified update zip electron-updater staged (mac swap path). */
 let macStagedUpdateZip: string | null = null;
 
-function setUpdateChip(next: Exclude<UpdateChipState, null>): void {
+function setUpdateChip(next: UpdateChipState): void {
   updateChip = next;
   for (const w of BrowserWindow.getAllWindows()) {
     if (!w.isDestroyed()) w.webContents.send('update:chip', updateChip);
   }
 }
 
-/** Dev aid: `CM_FAKE_UPDATE=ready` (or `available`, optionally with a
- *  version: `ready:9.9.9`) shows the update chip in an UNPACKAGED build so
- *  its surfaces (status bar, home screen) can be looked at without a real
- *  release. Clicking the fake chip does nothing. Ignored when packaged. */
+/** Dev aid: `CM_FAKE_UPDATE=ready` (or `available` / `downloading`,
+ *  optionally with a version: `ready:9.9.9`) shows the update chip in an
+ *  UNPACKAGED build so its surfaces (status bar, home screen) can be
+ *  looked at without a real release. `downloading` animates 0→100% over
+ *  ~30 s, shows `ready` for 10 s, and repeats, so both can be watched.
+ *  Clicking the fake chip does nothing. Ignored when packaged. */
 const fakeUpdateChip: UpdateChipState = (() => {
   if (app.isPackaged) return null;
-  const m = /^(ready|available)(?::(.+))?$/.exec(process.env['CM_FAKE_UPDATE'] ?? '');
-  return m ? { state: m[1] as 'ready' | 'available', version: m[2] ?? '9.9.9' } : null;
+  const m = /^(ready|available|downloading)(?::(.+))?$/.exec(process.env['CM_FAKE_UPDATE'] ?? '');
+  if (!m) return null;
+  const version = m[2] ?? '9.9.9';
+  return m[1] === 'downloading'
+    ? { state: 'downloading', version, percent: 0 }
+    : { state: m[1] as 'ready' | 'available', version };
 })();
-if (fakeUpdateChip) updateChip = fakeUpdateChip;
+if (fakeUpdateChip) {
+  updateChip = fakeUpdateChip;
+  if (fakeUpdateChip.state === 'downloading') {
+    // Loop forever: ~30 s of download, 10 s of "ready", repeat — so the
+    // chip can be looked at whenever, not only in the first seconds.
+    const { version } = fakeUpdateChip;
+    let percent = 0;
+    setInterval(() => {
+      percent += 1;
+      if (percent < 100) setUpdateChip({ state: 'downloading', version, percent });
+      else if (percent === 100) setUpdateChip({ state: 'ready', version });
+      else if (percent >= 133) percent = 0;
+    }, 300);
+  }
+}
 
 /** Late-opened windows pull the current chip state at boot. */
 ipcMain.handle('host:update-chip-state', () => updateChip);
@@ -3539,6 +3949,8 @@ ipcMain.handle('host:update-chip-action', () => {
     console.log('Update chip clicked (CM_FAKE_UPDATE): no action in a dev build.');
     return;
   }
+  // Mid-download there is nothing to do yet; the chip is information.
+  if (updateChip.state === 'downloading') return;
   if (updateChip.state === 'ready') {
     if (process.platform === 'darwin') {
       // Bundle swap (Squirrel can't install into unsigned builds): hand
@@ -3583,11 +3995,19 @@ function startAutoUpdate(): void {
   autoUpdater.autoInstallOnAppQuit = !isMac;
   autoUpdater.on('error', (err) => {
     console.warn('Auto-update error:', err);
+    // A download that dies mid-way must not leave a "downloading" chip
+    // up forever; the next check starts the sequence over.
+    if (updateChip?.state === 'downloading') setUpdateChip(null);
   });
   autoUpdater.on('update-available', (info) => {
     console.log(`Auto-update: ${info.version} available, downloading…`);
-    if (!isMac) return; // autoDownload handles Windows/Linux staging
+    if (!isMac) {
+      // autoDownload handles Windows/Linux staging; say so meanwhile.
+      setUpdateChip({ state: 'downloading', version: info.version, percent: 0 });
+      return;
+    }
     if (macBundleSelfUpdatable(app.getPath('exe'))) {
+      setUpdateChip({ state: 'downloading', version: info.version, percent: 0 });
       autoUpdater.downloadUpdate().catch((err: unknown) => {
         // Staging failed (offline blip, or a pre-universal release with
         // no zip artifact) — fall back to an 'available' chip that opens
@@ -3599,7 +4019,19 @@ function startAutoUpdate(): void {
       setUpdateChip({ state: 'available', version: info.version });
     }
   });
+  // Progress arrives many times a second; the chip only needs whole
+  // percents, so forward a change of at least one point (each push is an
+  // IPC to every window).
+  let lastPercent = -1;
+  autoUpdater.on('download-progress', (p: { percent: number }) => {
+    if (updateChip?.state !== 'downloading') return;
+    const percent = Math.max(0, Math.min(100, Math.floor(p.percent)));
+    if (percent === lastPercent) return;
+    lastPercent = percent;
+    setUpdateChip({ state: 'downloading', version: updateChip.version, percent });
+  });
   autoUpdater.on('update-downloaded', (info) => {
+    lastPercent = -1;
     if (isMac) {
       const file = (info as { downloadedFile?: string }).downloadedFile;
       if (file && file.endsWith('.zip')) {
@@ -3685,12 +4117,15 @@ void app.whenReady().then(() => {
   // NSApplication to exist; before createWindow so no webContents is exposed
   // to the crash path first. No-op off macOS.
   if (!rendererAccessibilityEnabled) {
-    installMacAccessibilitySuppression();
+    axSuppressorInstalled = installMacAccessibilitySuppression();
   }
   // An assistive-tech client connecting mid-session — another
   // confirmation signal for the AX crash trigger.
   app.on('accessibility-support-changed', (_event, enabled) => {
     console.log(`[cardmirror] ax-support-changed enabled=${enabled}`);
+    axLastChange = { enabled, at: Date.now() };
+    // Persisted too: the console is gone by the time anyone asks.
+    void recordAxState(`support-changed-${enabled ? 'on' : 'off'}`);
   });
   // macOS only — see the note at the other setApplicationMenu call. Windows/Linux
   // get no native menu bar so it can't swallow Alt-key editor shortcuts.

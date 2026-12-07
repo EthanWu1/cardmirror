@@ -54,12 +54,12 @@ import {
   type PaneLayout,
   type DropSide,
 } from './workspace-tabs.js';
-import { EditorState, Selection, TextSelection } from 'prosemirror-state';
+import { EditorState, Selection, TextSelection, type Transaction } from 'prosemirror-state';
 import { isFileChangedOnDiskError } from './error-surface.js';
 import {
-  noteSavedInPlace,
   noteKeptCopy,
   noteReloaded,
+  noteSavedInPlace,
   conflictedCopyUserName,
 } from './disk-conflict.js';
 import { EditorView } from 'prosemirror-view';
@@ -74,7 +74,11 @@ import { PMD_READ_MODE_TOGGLE } from './read-mode-plugin.js';
 import { NUMBERING_REFRESH, numberingDisplaySig } from './numbering-plugin.js';
 import { getHost, getElectronHost, isSameOpenHandle, type OpenedFile } from './host/index.js';
 import { isFileOpenInAnotherWindow } from './window-coordination.js';
-import { getCommentsState, loadThreads, type Thread } from './comments-plugin.js';
+import { commentsKey, getCommentsState, loadThreads, type Thread } from './comments-plugin.js';
+import { LinkedViews, isFromHost, type ViewPort } from './doc-views.js';
+import { AUTOSAVE_DELAY_MS, DocumentHost, type DocIdentity, type DocumentHostDeps } from './document-host.js';
+import { awaitWithSaveWatchdog } from './save-watchdog.js';
+import { documentIo } from './document-io.js';
 import { learnStore, type ShowInContextRequest } from './learn-store-host.js';
 import { resolveDescriptor, type AnchorDescriptor } from './learn-anchor.js';
 import { preciseScrollIntoView } from './precise-scroll.js';
@@ -115,7 +119,6 @@ import {
 import { isUntouchedBlank, makeBlankDoc } from './blank-doc.js';
 import { opensAsBlank, blankDocumentBytes } from './empty-open.js';
 import { homeScreen } from './home-screen.js';
-import { captureCleanToken } from './save-clean-token.js';
 import { scheduleIdleAfterQuiet, cancelIdle, type IdleHandle } from './idle-scheduler.js';
 import { getSpeechDocResolver } from './speech-doc-registry.js';
 import { sendToSpeech as runSendToSpeech } from './speech-doc-send.js';
@@ -160,6 +163,9 @@ import {
   setMultiDocReloadFromDisk,
   reportAutosaveFailure,
   reportAutosaveSuccess,
+  flashSaveSuccess,
+  keepBothForActiveFile,
+  commitSaveResultFor,
   refreshWindowTitle,
   commentsColumn,
   getCommentsColumnEl,
@@ -171,7 +177,7 @@ import { sendViewToStarred } from './pairing/send-to-starred.js';
 import { sendViewToRecipient } from './pairing/send-to-recipient.js';
 import { isSyncOrigin } from './sync-origin.js';
 import { editorNodeViews } from './image-resize-nodeview.js';
-import { coordinatorBlocks, flashLockedLeases } from './ai/edit-coordinator.js';
+import { coordinatorBlocks, coordinatorKey, flashLockedLeases } from './ai/edit-coordinator.js';
 import {
   tagCollabTransaction,
   collabCopresenceFor,
@@ -186,8 +192,6 @@ import { renderPresenceAvatars } from './collab/presence-avatars.js';
 import { icon, setIcon } from './icons';
 import { formatSpeechFilename } from './speech-filename.js';
 import { pushOverlay, popOverlay, isTopOverlay } from './overlay-stack.js';
-import { maybeSnapshotVersion } from './version-history.js';
-import { awaitWithSaveWatchdog } from './save-watchdog.js';
 
 type SlotId = 'slot1' | 'slot2' | 'slot3';
 const SLOT_IDS: SlotId[] = ['slot1', 'slot2', 'slot3'];
@@ -219,14 +223,14 @@ function adoptFileForRecord(
   record: DocRecord,
   file: { filename: string; handle: unknown | null; format: DocFormat | null },
 ): void {
-  record.filename = file.filename;
-  syncDocPathClaim(record.handle, file.handle);
-  record.handle = file.handle;
+  record.host.filename = file.filename;
+  syncDocPathClaim(record.host.handle, file.handle);
+  record.host.handle = file.handle;
   setViewDocPath(record.view, typeof file.handle === 'string' ? file.handle : null);
-  record.format = file.format;
+  record.host.format = file.format;
   record.owner.refreshChipFilename();
   record.owner.shell.scheduleTabsRefresh();
-  pushPaneDocInfo(record.uid, record.filename);
+  pushPaneDocInfo(record.host.uid, record.host.displayName);
   refreshWindowTitle();
 }
 
@@ -238,94 +242,185 @@ function pushPaneDocInfo(uid: string, filename: string | null): void {
   void electron.docInfoUpdate(uid, filename);
 }
 
-/** Debounce window for per-DocRecord journal writes. */
-const RECORD_JOURNAL_DELAY_MS = 3000;
+/** The document a record shows, as the save and journal code needs it:
+ *  the shared document when it has several views, else the record's own
+ *  editor. */
+function documentOf(record: DocRecord): { state: EditorState; dispatch: (tr: Transaction) => void } {
+  const group = record.group;
+  return group ? { state: group.links.state, dispatch: (tr) => group.links.dispatchHost(tr) } : record.view;
+}
 
-// Per-record write chains: with the gzip step async, two debounce
-// rounds for the SAME record could otherwise overlap in flight and
-// land out of order (older bytes clobbering newer). Rounds for
-// different records are independent (distinct uids / files).
-const recordJournalChains = new WeakMap<DocRecord, Promise<void>>();
-const recordAutosaveChains = new WeakMap<DocRecord, Promise<void>>();
+/** What the co-editing open path (`connectOpenedDocToSession`) needs to
+ *  know about a freshly opened record. */
+function sessionInfoOf(record: DocRecord): {
+  docId: string | null;
+  sharedDoc: SharedDocMetadata | null;
+  format: DocFormat | null;
+  handle: unknown;
+} {
+  const { docId, format, handle } = record.host;
+  return { docId, sharedDoc: record.sharedDoc, format, handle };
+}
+
+/** Whether `record` is the one that stands for its document when
+ *  something must happen once per DOCUMENT (journal for a layout
+ *  switch, the workspace to reopen, the quit prompt): the record itself
+ *  for an ordinary document, the first view for one with several. */
+function representsDocument(record: PaneRecord): boolean {
+  return !record.group || record.group.records[0] === record;
+}
+
+/** 1-based view number, or 0 for a document with a single view. */
+function viewNumber(record: PaneRecord): number {
+  return record.group ? record.group.records.indexOf(record) + 1 : 0;
+}
+
+/** What a pane calls the record: the file's name, plus `:n` when the
+ *  document is open in more than one view (Word's convention). */
+function recordLabel(record: PaneRecord): string {
+  const n = viewNumber(record);
+  return n > 0 ? `${record.host.displayName}:${n}` : record.host.displayName;
+}
+
+/** Repaint the name wherever any view of `record`'s document shows it. */
+function refreshViewLabels(record: DocRecord): void {
+  for (const r of record.group?.records ?? [record]) r.owner.refreshChipFilename();
+  refreshWindowTitle();
+}
+
+/** Give `rec`'s document a second-view capability: move its content and
+ *  undo history into a LinkedViews and turn `rec`'s editor into the
+ *  first view of it. */
+function startViewGroup(rec: DocRecord): ViewGroup {
+  const uid = rec.host.uid;
+  const group = { records: [rec], speechView: rec } as ViewGroup;
+  group.links = linkedViewsFor(rec, rec.view.state);
+  rec.view.updateState(
+    group.links.viewState(buildEditorPlugins(uid, { history: false }), () => rec.port, rec.view.state),
+  );
+  rec.group = group;
+  group.links.attach(rec.port);
+  return group;
+}
+
+/** The shared document for `rec`'s views, taking over `live` (an
+ *  editor state with the document, its history, threads and locks). */
+function linkedViewsFor(rec: DocRecord, live: EditorState): LinkedViews {
+  const uid = rec.host.uid;
+  return new LinkedViews(live, {
+    hostPlugins: () => buildEditorPlugins(uid),
+    documentMetas: [commentsKey, coordinatorKey],
+    onHostChange: (docChanged) => {
+      // What a single editor's dispatch does on a content change, once
+      // per document rather than once per view.
+      if (!docChanged || isBenchmarkActive()) return;
+      rec.host.noteEdit();
+      scheduleAutosaveForRecord(rec.anchor.record);
+      scheduleJournalForRecord(rec.anchor.record);
+    },
+  });
+}
+
+/** Make `rec` the view of its document that speech sends land in. */
+function makeSpeechView(rec: DocRecord): void {
+  if (rec.group) rec.group.speechView = rec;
+  getSpeechDocResolver().registerView(rec.host.uid, rec.view, {
+    onSliceLanded: () => rec.navPanel.applyMaxLevelToNewHeadings(),
+  });
+}
+
+/** `rec` is being closed while other views of its document stay open:
+ *  take it out of the group. Nothing about the DOCUMENT changes — no
+ *  save prompt, no journal clear, no path release. When one view is
+ *  left the document goes back to being an ordinary single editor. */
+function leaveViewGroup(rec: DocRecord): void {
+  const group = rec.group;
+  if (!group) return;
+  group.links.detach(rec.port);
+  group.records.splice(group.records.indexOf(rec), 1);
+  rec.group = null;
+  const first = group.records[0]!;
+  if (rec.anchor.record === rec) rec.anchor.record = first;
+  // The speech-doc target passes to the lowest-numbered view left.
+  if (group.speechView === rec) makeSpeechView(first);
+  if (group.records.length === 1) {
+    first.view.updateState(
+      group.links.release(buildEditorPlugins(first.host.uid), first.view.state.selection),
+    );
+    first.group = null;
+  }
+  refreshViewLabels(first);
+}
 
 /** Re-arm the journal-write timer for `record` after a doc edit.
  *  No-op when the host doesn't support journaling. */
 function scheduleJournalForRecord(record: DocRecord): void {
-  const host = getHost();
-  if (!host.journalsSupported) return;
-  if (record.journalTimer !== null) window.clearTimeout(record.journalTimer);
-  record.journalTimer = window.setTimeout(() => {
-    record.journalTimer = null;
-    const prev = recordJournalChains.get(record) ?? Promise.resolve();
-    recordJournalChains.set(
-      record,
-      prev
-        .then(() => runJournalForRecord(record))
-        .catch((err) => console.warn('Journal (record) write crashed:', err)),
-    );
-  }, RECORD_JOURNAL_DELAY_MS);
+  if (!getHost().journalsSupported) return;
+  record.host.journal.schedule();
 }
 
-/** Actually serialize + write `record`'s current doc as a journal
- *  entry under its uid. Best-effort — logs failures, doesn't
- *  surface them to the user. */
-async function runJournalForRecord(record: DocRecord): Promise<void> {
+/** Serialize + write `record`'s current doc as a journal entry under
+ *  its uid. False when the write failed (see
+ *  DocumentHost.writeJournalNow). */
+function runJournalForRecord(record: DocRecord): Promise<boolean> {
+  return record.host.writeJournalNow();
+}
+
+/** The journal write for a shared `.cmir`: the stock DocumentHost write
+ *  plus the room pointer, so a recovered draft still knows its room.
+ *  Same contract as `DocumentHost.writeJournalNow` (false = failed). */
+async function writeSharedDocJournal(record: DocRecord, sharedDoc: SharedDocMetadata): Promise<boolean> {
   const host = getHost();
-  if (!host.journalsSupported) return;
+  if (!host.journalsSupported) return true;
+  // Identity and content captured together, before the await (see
+  // DocumentHost.writeJournalNow).
+  const { uid, handle, format, docId, displayName } = record.host;
+  const state = documentOf(record).state;
   try {
-    const state = record.view.state;
     const bytes = await serializeNativeAsync(state.doc, {
       threads: Array.from(getCommentsState(state).threads.values()),
-      ...(record.docId ? { docId: record.docId } : {}),
-      ...(record.sharedDoc ? { sharedDoc: record.sharedDoc } : {}),
+      ...(docId ? { docId } : {}),
+      sharedDoc,
     });
     // A recovered-but-not-yet-saved draft carries its ORIGINAL journal
     // savedAt forward, so the stale-overwrite guard survives relaunches and
     // mode switches even though this write stamps savedAt = now.
-    const recoveredFrom = recoveredDraftJournalSavedAt(record.uid);
+    const recoveredFrom = recoveredDraftJournalSavedAt(uid);
     await host.writeJournal({
-      uid: record.uid,
-      filename: record.filename,
+      uid,
+      filename: displayName,
       // Electron path string OR the browser's FileSystemFileHandle (both
       // survive the journal round-trip).
-      handle: record.handle,
-      format: record.format,
+      handle,
+      format,
       savedAt: new Date().toISOString(),
       ...(recoveredFrom ? { recoveredFromSavedAt: recoveredFrom } : {}),
       bytes,
     });
+    return true;
   } catch (err) {
     console.warn('Journal write failed:', err);
+    return false;
   }
 }
 
 /** Delete the journal entry for `record`. Called on successful
  *  save and on explicit close. */
-async function clearJournalForRecord(record: DocRecord): Promise<void> {
-  const host = getHost();
-  if (!host.journalsSupported) return;
-  try {
-    await host.deleteJournal(record.uid);
-  } catch (err) {
-    console.warn('Journal delete failed:', err);
-  }
+function clearJournalForRecord(record: DocRecord): Promise<void> {
+  return record.host.clearJournal();
 }
-
-/** Debounce delay before an autosave attempt fires after the user
- *  pauses editing. Matches the single-doc constant in editor/index.ts. */
-const AUTOSAVE_DELAY_MS = 5000;
 
 /** A shared `.cmir` (one carrying a room pointer) autosaves even when the
  *  user turned autosave off for it: the file is how partners find the room,
  *  and the co-edited content has to reach it. Not one detached from its room. */
 function sharedDocAutosaveForced(record: DocRecord): boolean {
-  return record.format === 'cmir' && record.sharedDoc != null && !recordSharedDocDetached(record);
+  return record.host.format === 'cmir' && record.sharedDoc != null && !recordSharedDocDetached(record);
 }
 
 /** `record` carries a room pointer but won't reach that room in this window
  *  (see markSharedDocDetached): it must never write the shared file. */
 function recordSharedDocDetached(record: DocRecord): boolean {
-  return record.sharedDoc != null && sharedDocDetached(record.uid);
+  return record.sharedDoc != null && sharedDocDetached(record.host.uid);
 }
 
 /** Whether THIS window may write `record`'s shared `.cmir` to disk. While the
@@ -333,21 +428,21 @@ function recordSharedDocDetached(record: DocRecord): boolean {
  *  so two machines never race the same synced file into a conflicted copy;
  *  the others' edits reach the file through that peer. */
 function sharedDocDiskWriter(record: DocRecord): boolean {
-  if (record.format !== 'cmir' || record.sharedDoc == null) return true;
-  const cp = collabCopresenceFor(record.uid);
+  if (record.host.format !== 'cmir' || record.sharedDoc == null) return true;
+  const cp = collabCopresenceFor(record.host.uid);
   return cp == null || cp.diskWriter !== false;
 }
 
 /** Saved `.cmir` whose autosave keeps the file current — closing it needs no
  *  save prompt once the pending write lands. */
-function recordAutosaveBacked(record: PaneRecord): boolean {
+function recordAutosaveBacked(record: PaneRecord): record is DocRecord {
   return (
     isDocRecord(record) &&
     !recordSharedDocDetached(record) &&
     isAutosaveBackedRoute({
-      dirty: record.dirty,
-      format: record.format,
-      handle: record.handle,
+      dirty: record.host.dirty,
+      format: record.host.format,
+      handle: record.host.handle,
       supportsInPlaceSave: getHost().supportsInPlaceSave,
       autosaveEnabled: record.autosaveEnabled,
       forcedAutosave: sharedDocAutosaveForced(record),
@@ -357,108 +452,133 @@ function recordAutosaveBacked(record: PaneRecord): boolean {
 
 /** Land `record`'s pending (debounced or in-flight) autosave now. True when
  *  nothing is left unwritten — or, for a shared doc another peer writes, when
- *  the live session holds the edits. Queued on the record's write chain so it
- *  never overlaps an in-flight write. */
+ *  the live session holds the edits. Runs behind any write already in
+ *  flight, so it never overlaps one. */
 async function flushAutosaveBackedRecord(record: DocRecord): Promise<boolean> {
-  if (record.autosaveTimer !== null) {
-    window.clearTimeout(record.autosaveTimer);
-    record.autosaveTimer = null;
-  }
-  if (record.dirty && sharedDocDiskWriter(record)) {
-    const prev = recordAutosaveChains.get(record) ?? Promise.resolve();
-    recordAutosaveChains.set(
-      record,
-      prev
-        .then(() => runAutosaveForRecord(record))
-        .catch((err) => reportAutosaveFailure(record.filename, err)),
-    );
-  }
-  await (recordAutosaveChains.get(record) ?? Promise.resolve());
-  return !record.dirty || !sharedDocDiskWriter(record);
+  const host = record.host;
+  host.autosave.flush();
+  await host.autosave.settled();
+  // Still dirty with nothing queued (an earlier attempt failed, or the
+  // debounce had already fired): one more attempt before the caller
+  // falls back to the save prompt.
+  if (host.dirty && sharedDocDiskWriter(record)) await host.autosaveNow();
+  return !host.dirty || !sharedDocDiskWriter(record);
 }
 
-/** Per-DocRecord autosave attempt. Like the single-doc
- *  `runAutosaveAttempt`, but bound to `record` instead of the
- *  module-level focused view — so edits in pane A flush to A's
- *  file even when focus has since moved to B. Same gates: opt-in
- *  per-record, .cmir + saved-once only, supportsInPlaceSave host. */
-async function runAutosaveForRecord(record: DocRecord): Promise<void> {
+/** The file changed on disk under `record`'s autosave: keep both — a
+ *  conflicted copy beside the original, this record now editing the
+ *  copy, the pill saying so. Never a pause or a dialog. False when
+ *  there is no desktop host to write the copy; a failed copy write
+ *  throws, and the autosave reports THAT error. */
+async function keepBothForRecord(
+  record: DocRecord,
+  original: string,
+  bytes: Uint8Array,
+): Promise<boolean> {
+  const electron = getElectronHost();
+  if (!electron) return false;
+  const copy = await electron.saveConflictedCopy(original, bytes, conflictedCopyUserName());
+  noteKeptCopy(copy.handle, original);
+  adoptFileForRecord(record, { filename: copy.name, handle: copy.handle, format: 'cmir' });
+  // No chip or toast: the pill's "Conflicted copy" state is the announcement.
+  return true;
+}
+
+/** One autosave attempt for a shared `.cmir` (one carrying a room pointer).
+ *  The stock DocumentHost autosave would write the file WITHOUT the pointer
+ *  (partners could no longer find the room) and would fork a conflicted copy
+ *  where a shared doc must not. Reports its own failures. */
+async function autosaveSharedRecord(record: DocRecord, sharedDoc: SharedDocMetadata): Promise<void> {
+  const host = record.host;
   if (!record.autosaveEnabled && !sharedDocAutosaveForced(record)) return;
   if (!sharedDocDiskWriter(record) || recordSharedDocDetached(record)) return;
-  if (record.format !== 'cmir') return;
-  if (typeof record.handle !== 'string' || !record.handle) return;
-  const host = getHost();
-  if (!host.supportsInPlaceSave) return;
+  if (host.format !== 'cmir') return;
+  const handle = host.handle;
+  if (typeof handle !== 'string' || !handle) return;
+  if (!documentIo.supportsInPlaceSave()) return;
   // A recovered draft may only be written by a MANUAL save until its first
   // one lands — the stale-overwrite confirmation lives on the manual path,
-  // and `buildDocRecord` re-arms autosave from the per-path preference, so
-  // without this gate a stale draft opened for inspection would silently
+  // so without this gate a stale draft opened for inspection would silently
   // overwrite the newer file on the first keystroke.
-  if (autosaveBlockedForRecoveredDraft(record.uid)) return;
+  if (autosaveBlockedForRecoveredDraft(host.uid)) return;
+  const uid = host.uid;
+  const name = host.displayName;
   try {
     // Capture before serializing — keystrokes during the write are not
     // in the saved bytes and must keep the record dirty + journaled.
-    const commitClean = captureCleanToken({
-      editGen: () => record.editGen,
-      markClean: () => {
-        record.dirty = false;
-        record.owner.shell.scheduleTabsRefresh(); // the tab's unsaved dot
-      },
-      // Successful save → drop the journal. Mirrors the single-doc
-      // post-save journal cleanup so a re-crash doesn't surface a
-      // recovery offer for a doc that's already on disk.
-      clearJournal: () => {
-        void clearJournalForRecord(record);
-      },
-    });
-    const state = record.view.state;
+    const commitClean = host.captureCleanToken();
+    const state = documentOf(record).state;
     const threads = Array.from(getCommentsState(state).threads.values());
     const bytes = await serializeNativeAsync(state.doc, {
       ...(threads.length ? { threads } : {}),
-      ...(record.docId ? { docId: record.docId } : {}),
-      ...(record.sharedDoc ? { sharedDoc: record.sharedDoc } : {}),
+      ...(host.docId ? { docId: host.docId } : {}),
+      sharedDoc,
     });
-    // Same as the single-doc autosave: the pre-write version snapshot, and
-    // the watchdog without its dialog (the 10s chip still turns a hung write
-    // on a stalled sync folder into feedback instead of silence).
-    maybeSnapshotVersion(record.docId, bytes, 'auto');
+    documentIo.snapshotVersion(host.docId, bytes, 'auto');
     // A shared doc in a live session overwrites whatever a partner's earlier
     // turn as disk writer left there: the room already holds that content,
     // so a "changed on disk" here is never a conflict to keep both of. Cut
     // off from the room the write is not forced (see the catch below).
-    const cp = collabCopresenceFor(record.uid);
-    const liveShared = record.sharedDoc != null && cp != null && (cp.connected || cp.polling === true);
+    const cp = collabCopresenceFor(uid);
+    const liveShared = cp != null && (cp.connected || cp.polling === true);
     try {
+      // The watchdog without its dialog: the 10s chip still turns a hung
+      // write on a stalled sync folder into feedback instead of silence.
       await awaitWithSaveWatchdog(
-        host.saveExisting(record.handle, bytes, liveShared ? { force: true } : undefined),
-        record.filename,
+        getHost().saveExisting(handle, bytes, liveShared ? { force: true } : undefined),
+        name,
         { escalate: false },
       );
-      if (typeof record.handle === 'string') noteSavedInPlace(record.handle);
+      noteSavedInPlace(handle);
     } catch (err) {
-      // Changed on disk under us (or no baseline for this window): keep
-      // both — a conflicted copy beside the original, this record now
-      // editing the copy, the chip saying so. Never a pause or a dialog.
-      const electron = getElectronHost();
-      if (!isFileChangedOnDiskError(err) || !electron || typeof record.handle !== 'string') throw err;
+      if (!isFileChangedOnDiskError(err)) throw err;
       // A shared doc never forks: cut off from its room, the change is a
       // co-editor's CardMirror writing the file now — stop writing, the
       // session carries these edits; not yet connected, the connect replays
       // them onto the room. Stays dirty either way.
-      if (sharedDocAutosaveForced(record)) {
-        if (cp) collabYieldDiskWriter(record.uid);
-        return;
-      }
-      const original = record.handle;
-      const copy = await electron.saveConflictedCopy(original, bytes, conflictedCopyUserName());
-      noteKeptCopy(copy.handle, original);
-      adoptFileForRecord(record, { filename: copy.name, handle: copy.handle, format: 'cmir' });
-      // No chip or toast: the pill's "Conflicted copy" state is the announcement.
+      if (cp) collabYieldDiskWriter(uid);
+      return;
     }
     commitClean();
+    record.owner.shell.scheduleTabsRefresh(); // the tab's unsaved dot
+    const views = record.group?.records ?? [record];
+    if (views.some((r) => r.owner.isActive(r))) flashSaveSuccess();
     reportAutosaveSuccess();
   } catch (err) {
-    reportAutosaveFailure(record.filename, err);
+    reportAutosaveFailure(name, err);
+  }
+}
+
+/** A three-pane record's DocumentHost: the stock one, plus the fork's
+ *  shared-document rules — a shared `.cmir` journals and autosaves WITH its
+ *  room pointer, under the single-disk-writer rule, and never forks a
+ *  conflicted copy. Every other document runs the stock host unchanged. */
+class PaneDocumentHost extends DocumentHost {
+  constructor(
+    identity: DocIdentity,
+    deps: DocumentHostDeps,
+    /** The record the document works through (its anchor). */
+    private readonly recordOf: () => DocRecord,
+  ) {
+    super(identity, deps);
+  }
+
+  override writeJournalNow(): Promise<boolean> {
+    const record = this.recordOf();
+    const sharedDoc = record?.sharedDoc;
+    return sharedDoc ? writeSharedDocJournal(record, sharedDoc) : super.writeJournalNow();
+  }
+
+  override async autosaveNow(): Promise<void> {
+    const record = this.recordOf();
+    const sharedDoc = record?.sharedDoc;
+    if (sharedDoc) {
+      await autosaveSharedRecord(record, sharedDoc);
+      return;
+    }
+    await super.autosaveNow();
+    // The tab's unsaved dot follows a landed autosave.
+    record?.owner.shell.scheduleTabsRefresh();
   }
 }
 
@@ -467,19 +587,7 @@ async function runAutosaveForRecord(record: DocRecord): Promise<void> {
  *  inner check short-circuits before scheduling. */
 function scheduleAutosaveForRecord(record: DocRecord): void {
   if (!record.autosaveEnabled && !sharedDocAutosaveForced(record)) return;
-  if (record.autosaveTimer !== null) window.clearTimeout(record.autosaveTimer);
-  record.autosaveTimer = window.setTimeout(() => {
-    record.autosaveTimer = null;
-    const prev = recordAutosaveChains.get(record) ?? Promise.resolve();
-    // .catch keeps the chain fulfilled — one guard-line throw must not kill
-    // this record's autosave for the session (same fix as the single-doc chain).
-    recordAutosaveChains.set(
-      record,
-      prev
-        .then(() => runAutosaveForRecord(record))
-        .catch((err) => reportAutosaveFailure(record.filename, err)),
-    );
-  }, AUTOSAVE_DELAY_MS);
+  record.host.autosave.schedule();
 }
 
 /** See `DocRecord.savedAnchor`. `doc` pins the snapshot the position belongs
@@ -500,24 +608,34 @@ interface ScrollAnchor {
  * is the slot's shared `.pmd-pane-body`, which clamps to 0 the
  * moment the editor detaches — so the viewport is carried per-doc
  * via `savedScrollTop` across detach / mount instead, refined against
- * `savedAnchor` for the card virtualization. The outline's scroll
- * (the slot's shared nav body) rides `navScrollMemory`.
+ * `savedAnchor` for the card virtualization. The outline is the same
+ * story one column over (shared `.pmd-multi-nav-body`, carried via
+ * `navScrollMemory`).
  */
+/** A document shown in more than one pane (New Window). Its content
+ *  and undo history live in `links` (doc-views.ts); each record in
+ *  `records` is one view of it, in view-number order (`Name:1`,
+ *  `Name:2`, …). Dissolved when one view is left. */
+interface ViewGroup {
+  links: LinkedViews;
+  records: DocRecord[];
+  /** The view the speech-doc resolver sends to. */
+  speechView: DocRecord;
+}
+
 interface DocRecord {
   kind: 'doc';
-  uid: string;
-  filename: string;
-  /** Opaque host handle (Electron: absolute path; browser: a
-   *  FileSystemFileHandle when one is available). `null` when the
-   *  doc has never been saved or was opened in a context that
-   *  doesn't expose handles. The Save command uses this to write
-   *  silently in place; Save-As updates it. */
-  handle: unknown | null;
-  /** Which on-disk format this doc lives in. Driven by the
-   *  filename extension on open / save. `null` for brand-new docs
-   *  that haven't been saved yet (Save will fall through to Save-
-   *  As, which prompts for a format). */
-  format: 'cmir' | 'docx' | null;
+  /** Identity (uid, filename, handle, format, docId) lives on `host`. */
+  /** Set while this document has more than one view; null for an
+   *  ordinary document (the usual case — it then runs exactly as a
+   *  single editor). Views of one document share `host` and `anchor`. */
+  group: ViewGroup | null;
+  /** Which of the document's records its host works through (journal,
+   *  autosave, save). The record itself unless that view was closed
+   *  while others remained. */
+  anchor: { record: DocRecord };
+  /** How a view group reaches this record's editor. */
+  port: ViewPort;
   view: EditorView;
   /** Root element holding `view.dom`. Mounted into / detached from
    *  the slot's body when this record becomes / stops being visible. */
@@ -532,7 +650,9 @@ interface DocRecord {
    *  (`content-visibility: auto`), so heights above the target are
    *  estimates until they materialize. The mount re-measures this position
    *  and nudges until it sits where it was. Never the caret — measuring an
-   *  off-screen position returns an estimate too. */
+   *  off-screen position returns an estimate too. (The outline's scroll
+   *  offset, same story, lives in `navScrollMemory` — Flow panes have one
+   *  too.) */
   savedAnchor: ScrollAnchor | null;
   navPanel: NavigationPanel;
   /** The slot this record currently lives in — maintained by
@@ -556,10 +676,11 @@ interface DocRecord {
    *  dblclick in progress unless the rebuild waits for a typing
    *  pause. */
   heavyUpdateTimer: IdleHandle | null;
-  /** Debounce timer for the crash-recovery journal write. Re-armed
-   *  by every doc-changing transaction; fires `~3s` later with a
-   *  cmir snapshot of this record's current doc. */
-  journalTimer: number | null;
+  /** This document's host (document-host.ts): the unsaved-changes flag
+   *  (`host.dirty` — drives the per-pane close prompt), the
+   *  crash-recovery journal and the autosave debounce, re-armed by
+   *  every doc-changing transaction. */
+  host: DocumentHost;
   /** Per-doc read-mode state. Multi-doc treats read mode as a
    *  property of an individual open doc — the ribbon toggle flips
    *  this for the focused pane only, leaving other panes untouched. */
@@ -576,28 +697,11 @@ interface DocRecord {
    *  AND the record is saved-as-.cmir, edits debounce into a
    *  per-record `saveExisting` call after `AUTOSAVE_DELAY_MS`. */
   autosaveEnabled: boolean;
-  /** Debounce timer for the per-record autosave write. */
-  autosaveTimer: number | null;
-  /** Stable per-document id for the Learn annotation layer (SPEC §3.1).
-   *  Read from the file on open; minted on first save (`ensureActiveDocId`
-   *  in index.ts, via `setFocusedDocId`); null for a never-saved doc (its
-   *  annotations key to `uid` until that mint rekeys them). Persisted into
-   *  the file by every save / autosave / journal write. */
-  docId: string | null;
   /** Persistent co-editing pointer of a shared `.cmir` — the room the file
    *  auto-joins on open. Read from the file, written back by every save /
-   *  autosave / journal write; null for an ordinary document. */
+   *  autosave / journal write (see PaneDocumentHost); null for an ordinary
+   *  document. Views of one document keep it in step (setSharedDocForUid). */
   sharedDoc: SharedDocMetadata | null;
-  /** True when this record has unsaved changes — set on any
-   *  doc-changing transaction, cleared on a successful save
-   *  (manual or autosave). Drives the per-pane close-confirm
-   *  prompt: a clean pane closes without prompting. */
-  dirty: boolean;
-  /** Edit generation — bumped on every doc-changing transaction. Saves
-   *  capture it right before serializing so a save that completes after
-   *  further edits can't wrongly mark those edits clean (see
-   *  save-clean-token.ts). */
-  editGen: number;
 }
 
 /**
@@ -714,9 +818,9 @@ class DocSwitcherOverlay {
       if (i === this.index) item.classList.add('pmd-doc-switcher-item-active');
       const name = document.createElement('span');
       name.className = 'pmd-doc-switcher-item-name';
-      name.textContent = rec.filename || '(untitled)';
+      name.textContent = recordLabel(rec) || '(untitled)';
       item.appendChild(name);
-      if (rec.dirty) {
+      if (rec.host.dirty) {
         const mark = document.createElement('span');
         mark.className = 'pmd-doc-switcher-item-dirty';
         mark.textContent = '●';
@@ -743,8 +847,23 @@ function paneLayoutsEqual(a: readonly PaneLayout[], b: readonly PaneLayout[]): b
   return true;
 }
 
+/** What a Flow pane shows of itself through `host` — the same names a
+ *  document's DocumentHost answers to, so code walking a slot's stack
+ *  reads either kind of record one way. Live views of the FlowRecord's
+ *  own fields. */
+interface FlowHostView {
+  readonly uid: string;
+  readonly filename: string;
+  readonly displayName: string;
+  readonly handle: unknown | null;
+  readonly dirty: boolean;
+}
+
 interface FlowRecord {
   kind: 'flow';
+  host: FlowHostView;
+  /** A Flow is never open in more than one view. */
+  group: null;
   uid: string;
   filename: string;
   handle: unknown | null;
@@ -799,6 +918,20 @@ function focusPaneRecord(record: PaneRecord | null | undefined): void {
  *  navEl leaves it — so a tab switch put the outline back at the top. */
 const navScrollMemory = new WeakMap<PaneRecord, number>();
 
+/** Each record's key in the tab strip and the drag-to-split layouts. Not
+ *  the document uid: the views of a document opened in New Window share
+ *  that, and each is a tab of its own. */
+const paneKeys = new WeakMap<PaneRecord, string>();
+let nextPaneKey = 1;
+function paneKey(rec: PaneRecord): string {
+  let key = paneKeys.get(rec);
+  if (!key) {
+    key = `pane-${nextPaneKey++}`;
+    paneKeys.set(rec, key);
+  }
+  return key;
+}
+
 
 const cloudFolderWarned = new Set<string>();
 
@@ -828,6 +961,7 @@ class Slot {
   /** Title chip expand / restore toggle — fills this pane to the
    *  full editor + nav-rail surface while the others stay loaded
    *  but hidden, and back. */
+  private chipGrabBtn: HTMLButtonElement;
   private chipExpandBtn: HTMLButtonElement;
   /** Chip hide button — hides this slot's pane (the docs stay open).
    *  Only shown when the "Show a Hide button on each slot" setting is on;
@@ -921,6 +1055,29 @@ class Slot {
     slotBadge.textContent = id.replace('slot', '');
     slotBadge.title = `Slot ${id.replace('slot', '')}`;
     chip.appendChild(slotBadge);
+    // Grab handle — a 3×3 grid of dots between the slot number and the
+    // expand button: moves this slot's visible document to another
+    // slot. Click opens a small picker of the three slots; dragging
+    // opens the same picker and also lets the document be dropped on
+    // any other pane that is showing (see `beginGrab`).
+    this.chipGrabBtn = document.createElement('button');
+    this.chipGrabBtn.type = 'button';
+    this.chipGrabBtn.className = 'pmd-pane-chip-grab';
+    this.chipGrabBtn.title = 'Move this document to another slot (click, or drag onto a slot)';
+    this.chipGrabBtn.setAttribute('aria-label', 'Move this document to another slot');
+    this.chipGrabBtn.setAttribute('aria-haspopup', 'true');
+    setIcon(this.chipGrabBtn, 'grip');
+    // Like the strip's other buttons: pressing it must not take the
+    // editor's focus or selection.
+    this.chipGrabBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    this.chipGrabBtn.addEventListener('pointerdown', (e) => this.beginGrab(e));
+    // Keyboard activation (Enter / Space) arrives as a click with no
+    // pointer behind it; pointer clicks are handled by `beginGrab`.
+    this.chipGrabBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (e.detail === 0) this.toggleSlotPicker();
+    });
+    chip.appendChild(this.chipGrabBtn);
     this.chipExpandBtn = document.createElement('button');
     this.chipExpandBtn.type = 'button';
     this.chipExpandBtn.className = 'pmd-pane-chip-expand';
@@ -1137,6 +1294,12 @@ class Slot {
   }
 
   /** The currently-visible doc record (or null when stack is empty). */
+  /** Whether `rec` is what the shared ribbon currently speaks for:
+   *  the visible document of the focused pane. */
+  isActive(rec: PaneRecord): boolean {
+    return this.visible === rec && this.shell.isFocusedSlot(this);
+  }
+
   get visible(): PaneRecord | null {
     if (this.visibleIndex < 0 || this.visibleIndex >= this.stack.length) return null;
     return this.stack[this.visibleIndex]!;
@@ -1270,13 +1433,16 @@ class Slot {
     // toggle is a full reload that persists every session (resumable, and the
     // kept doc auto-resumes), so prompting per co-edited pane would be noise —
     // but a DIRTY non-focused doc still gets its normal save prompt below.
-    const coedited = !opts?.modeSwitch && collabCopresenceFor(closing.uid) != null;
+    // One of several views of its document: closing it closes a view,
+    // not the document. No prompts; the document stays open elsewhere.
+    const extraView = closing.group !== null && closing.group.records.length > 1;
+    const coedited = !extraView && !opts?.modeSwitch && collabCopresenceFor(closing.host.uid) != null;
     // Focus this pane so the confirm dialogs + save commands (which route via
     // `activeFile()`) target THIS doc, not whichever pane happened to be focused
     // when the user clicked ×. Surfaced, not just focused: a pane hidden
     // behind an expanded one refuses focus, and Save would then write the
     // expanded doc while this one is destroyed.
-    if (coedited || closing.dirty) this.shell.surfaceSlot(this);
+    if (coedited || (closing.host.dirty && !extraView)) this.shell.surfaceSlot(this);
     // Unsaved-file prompt (save / save-as / discard / cancel). Returns false to
     // abort the close.
     const runDirtyPrompt = async (): Promise<boolean> => {
@@ -1290,12 +1456,14 @@ class Slot {
       if (choice === 'saveAs') return isFlowRecord(closing) ? closing.saveAs() : runSaveAsFlow();
       return true; // discard: fall through; existing journal-clear path runs.
     };
-    if (recordAutosaveBacked(closing) && (await flushAutosaveBackedRecord(closing as DocRecord))) {
+    if (extraView) {
+      // Another view of the document stays open: nothing to save or end.
+    } else if (recordAutosaveBacked(closing) && (await flushAutosaveBackedRecord(closing))) {
       // Autosave holds the file (or, for a shared doc another peer writes,
       // the live session holds the edits): close without the save prompt,
       // and keep a co-edited doc's session resumable instead of asking
       // keep-or-end — it reconnects the next time the file opens.
-      if (coedited && !(await collabCloseKeepResumable(closing.uid))) {
+      if (coedited && !(await collabCloseKeepResumable(closing.host.uid))) {
         showToast(
           "Couldn't save the session for resuming — the document stays open. " +
             'Check disk space and try again.',
@@ -1304,13 +1472,13 @@ class Slot {
       }
     } else if (coedited) {
       // Session-aware close: keep it resumable, or end/leave. Naming the doc.
-      const co = await resolveCoEditedClose(closing.uid, closing.filename);
+      const co = await resolveCoEditedClose(closing.host.uid, closing.host.displayName);
       if (co === 'cancel') return false;
       // 'keep' → the session record holds the content; close without a file
       // prompt. 'run-normal' → the session was ended/left; still offer to save
       // the local file if it's dirty.
-      if (co === 'run-normal' && closing.dirty && !(await runDirtyPrompt())) return false;
-    } else if (closing.dirty && !(await runDirtyPrompt())) {
+      if (co === 'run-normal' && closing.host.dirty && !(await runDirtyPrompt())) return false;
+    } else if (!extraView && closing.host.dirty && !(await runDirtyPrompt())) {
       return false;
     }
     this.detachVisible();
@@ -1318,32 +1486,30 @@ class Slot {
       cancelIdle(closing.heavyUpdateTimer);
       closing.heavyUpdateTimer = null;
     }
-    if (isDocRecord(closing) && closing.journalTimer !== null) {
-      window.clearTimeout(closing.journalTimer);
-      closing.journalTimer = null;
-    }
-    if (isDocRecord(closing) && closing.autosaveTimer !== null) {
-      window.clearTimeout(closing.autosaveTimer);
-      closing.autosaveTimer = null;
-    }
-    // Explicit close → drop the journal. Recovery is for crashes,
-    // not "I changed my mind." If the user wanted to keep this
-    // doc, they should have saved.
-    if (isDocRecord(closing)) void clearJournalForRecord(closing);
-    // Clear speech-doc designation if the closing doc was it —
-    // matches Verbatim's `AutoClose` which clears
-    // `Globals.ActiveSpeechDoc` when the speech doc is closed.
-    if (isDocRecord(closing)) {
-      const speechResolver = getSpeechDocResolver();
-      if (speechResolver.isSpeechByUid(closing.uid)) {
-        speechResolver.setSpeechByUid(null);
+    if (isDocRecord(closing) && extraView) {
+      leaveViewGroup(closing);
+    } else {
+      if (isDocRecord(closing)) {
+        closing.host.journal.cancel();
+        closing.host.autosave.cancel();
+        // Explicit close → drop the journal. Recovery is for crashes,
+        // not "I changed my mind." If the user wanted to keep this
+        // doc, they should have saved.
+        void clearJournalForRecord(closing);
+        // Clear speech-doc designation if the closing doc was it —
+        // matches Verbatim's `AutoClose` which clears
+        // `Globals.ActiveSpeechDoc` when the speech doc is closed.
+        const speechResolver = getSpeechDocResolver();
+        if (speechResolver.isSpeechByUid(closing.host.uid)) {
+          speechResolver.setSpeechByUid(null);
+        }
+        speechResolver.unregisterView(closing.host.uid);
       }
-      speechResolver.unregisterView(closing.uid);
+      // Release the cross-window path claim (docs and Flows both hold one)
+      // before destroying the record — re-opening this file in any window
+      // should succeed.
+      syncDocPathClaim(closing.host.handle, null);
     }
-    // Release the cross-window path claim (docs and Flows both hold one)
-    // before destroying the record — re-opening this file in any window
-    // should succeed.
-    syncDocPathClaim(closing.handle, null);
     destroyPaneRecord(closing);
     this.stack.splice(idx, 1);
     if (this.stack.length === 0) {
@@ -1394,12 +1560,14 @@ class Slot {
    *  `only` narrows the prompt (the mode switch asks about Flows alone). */
   async promptSaveDirtyForQuit(only?: (rec: PaneRecord) => boolean): Promise<boolean> {
     for (const rec of [...this.stack]) {
-      if (!rec.dirty) continue;
+      if (!rec.host.dirty) continue;
       if (only && !only(rec)) continue;
+      // Asked once per document: its first view speaks for it.
+      if (!representsDocument(rec)) continue;
       // An autosaving .cmir just lands its pending write — no prompt. (Live
       // sessions persist on quit; a shared doc another peer writes is held
       // by its session.) A write that fails falls through to the prompt.
-      if (recordAutosaveBacked(rec) && (await flushAutosaveBackedRecord(rec as DocRecord))) continue;
+      if (recordAutosaveBacked(rec) && (await flushAutosaveBackedRecord(rec))) continue;
       this.showRecord(rec); // surface it so the prompt has context
       this.shell.surfaceSlot(this); // save commands route via the focused doc
       const choice = await confirmCloseUnsaved();
@@ -1495,7 +1663,8 @@ class Slot {
       this.bodyEl.removeChild(rec.editorEl);
     }
     if (rec.navEl.parentElement === this.navBodyEl) {
-      navScrollMemory.set(rec, this.navBodyEl.scrollTop);
+      // Same capture-before-detach as the editor scroller above.
+      this.captureNavScroll();
       this.navBodyEl.removeChild(rec.navEl);
     }
     // Closing the last doc in a slot needs to drop that filename
@@ -1522,18 +1691,8 @@ class Slot {
       if (rec.savedAnchor) this.refineScrollToAnchor(rec, rec.savedAnchor);
     }
     this.navBodyEl.appendChild(rec.navEl);
-    // The outline list can still be short of its full height on the first
-    // pass; retry until the offset sticks.
-    const navTarget = navScrollMemory.get(rec) ?? 0;
-    const restoreNav = (tries: number): void => {
-      if (this.visible !== rec) return; // a later switch owns the scroller now
-      this.navBodyEl.scrollTop = navTarget;
-      if (tries > 0 && Math.abs(this.navBodyEl.scrollTop - navTarget) > 1) {
-        setTimeout(() => restoreNav(tries - 1), 16);
-      }
-    };
-    restoreNav(4);
-    this.chipNameEl.textContent = rec.filename;
+    this.restoreNavScroll();
+    this.chipNameEl.textContent = recordLabel(rec);
     this.refreshChip();
     this.refreshWordCount();
     this.refreshCopresence();
@@ -1545,6 +1704,34 @@ class Slot {
     // multi-pane mode — refresh it on every mount so opening a new
     // doc in a non-focused slot still updates the title bar.
     refreshWindowTitle();
+  }
+
+  /** Record the visible doc's outline scroll offset. A hidden section
+   *  reads 0 whatever its real offset was, so it keeps the last value
+   *  captured while it showed. */
+  captureNavScroll(): void {
+    const rec = this.visible;
+    if (!rec || this.navSectionEl.hidden) return;
+    navScrollMemory.set(rec, this.navBodyEl.scrollTop);
+  }
+
+  /** Put the visible doc's outline back where `captureNavScroll` left
+   *  it. A no-op while the section is hidden — `reconcileNavRail`
+   *  calls this again once it shows. */
+  restoreNavScroll(): void {
+    const rec = this.visible;
+    if (!rec) return;
+    // The outline list can still be short of its full height on the first
+    // pass; retry until the offset sticks.
+    const navTarget = navScrollMemory.get(rec) ?? 0;
+    const restoreNav = (tries: number): void => {
+      if (this.visible !== rec) return; // a later switch owns the scroller now
+      this.navBodyEl.scrollTop = navTarget;
+      if (tries > 0 && Math.abs(this.navBodyEl.scrollTop - navTarget) > 1) {
+        setTimeout(() => restoreNav(tries - 1), 16);
+      }
+    };
+    restoreNav(4);
   }
 
   /** Update the chip's stack-dropdown trigger visibility based on
@@ -1565,7 +1752,7 @@ class Slot {
   refreshChipFilename(): void {
     const rec = this.visible;
     if (!rec) return;
-    this.chipNameEl.textContent = rec.filename;
+    this.chipNameEl.textContent = recordLabel(rec);
   }
 
   /** Paint this slot footer's co-editing indicator from its VISIBLE record's
@@ -1574,7 +1761,7 @@ class Slot {
    *  doc's state, so swapping the stack's visible tab to a non-session doc hides
    *  it while another doc's session (in the same slot's stack) keeps syncing. */
   refreshCopresence(): void {
-    const uid = this.visible?.uid ?? null;
+    const uid = this.visible?.host.uid ?? null;
     const cp = uid ? collabCopresenceFor(uid) : null;
     if (!cp) {
       this.copresenceEl.hidden = true;
@@ -1584,7 +1771,7 @@ class Slot {
     this.copresenceEl.hidden = false;
     // Polling = no live stream, but the relay still answers: edits keep
     // syncing every few seconds, so this is not "Offline".
-    const text = cp.connected
+    let text = cp.connected
       ? cp.queued > 0
         ? `Sending ${cp.queued}…`
         : 'Synced'
@@ -1595,6 +1782,8 @@ class Slot {
         : cp.queued > 0
           ? `Offline · ${cp.queued}`
           : 'Offline';
+    if (cp.role === 'spectator') text = `Watching · ${text.toLowerCase()}`;
+    if (cp.watchers > 0) text += ` · ${cp.watchers} watching`;
     // Label + avatar strip are kept as stable children so an unchanged roster
     // doesn't swap the profile circles out from under a click.
     let labelEl = this.copresenceEl.querySelector('.pmd-pane-copresence-label');
@@ -1615,7 +1804,7 @@ class Slot {
     // slot's editor — commands must follow it.
     renderPresenceAvatars(dots as HTMLElement, cp.peers, (peer) => {
       this.shell.focusSlot(this);
-      if (!collabJumpToPeer(this.visible?.uid, peer)) showToast('No active cursor for that person yet');
+      if (!collabJumpToPeer(this.visible?.host.uid, peer)) showToast('No active cursor for that person yet');
     });
   }
 
@@ -1685,7 +1874,7 @@ class Slot {
       if (rec === this.visible) row.classList.add('pmd-active');
       const name = document.createElement('span');
       name.className = 'pmd-pane-chip-dropdown-name';
-      name.textContent = rec.filename;
+      name.textContent = recordLabel(rec);
       name.addEventListener('click', () => {
         closeOpenStackDropdown();
         this.showRecord(rec);
@@ -1720,6 +1909,196 @@ class Slot {
     setTimeout(() => document.addEventListener('pointerdown', onDoc), 0);
   }
 
+  // ── Grab handle: move this slot's visible document ────────────────
+
+  /** Open the slot picker under the handle, or close it if it is this
+   *  slot's picker that is open. */
+  private toggleSlotPicker(): void {
+    if (openSlotPicker?.source === this) closeSlotPicker();
+    else this.openSlotPicker();
+  }
+
+  /** The picker: the three slots side by side. Clicking one moves this
+   *  slot's visible document there. The slot the document is already in
+   *  is shown but is not a destination. */
+  private openSlotPicker(): SlotPicker | null {
+    closeSlotPicker();
+    closeOpenStackDropdown();
+    if (!this.visible) return null;
+    const el = document.createElement('div');
+    el.className = 'pmd-slot-picker';
+    el.setAttribute('role', 'menu');
+    el.setAttribute('aria-label', 'Move this document to a slot');
+    const cells = new Map<SlotId, HTMLButtonElement>();
+    for (const id of SLOT_IDS) {
+      const target = this.shell.slotById(id);
+      const n = id.replace('slot', '');
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'pmd-slot-picker-cell';
+      cell.dataset['slot'] = id;
+      cell.setAttribute('role', 'menuitem');
+      const num = document.createElement('span');
+      num.className = 'pmd-slot-picker-num';
+      num.textContent = n;
+      cell.appendChild(num);
+      const count = target.stack.length;
+      if (target === this) {
+        cell.classList.add('pmd-slot-picker-here');
+        cell.disabled = true;
+        cell.title = `Slot ${n} — this document is here`;
+      } else {
+        if (count === 0) cell.classList.add('pmd-slot-picker-empty');
+        cell.title =
+          count === 0 ? `Move to slot ${n} (empty)` : `Move to slot ${n} (${count} document${count === 1 ? '' : 's'} there)`;
+        cell.addEventListener('mousedown', (e) => e.preventDefault());
+        cell.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeSlotPicker();
+          this.shell.moveVisibleToSlot(this, target);
+        });
+      }
+      cells.set(id, cell);
+      el.appendChild(cell);
+    }
+    // Out of the page's flow BEFORE measuring: as an ordinary block the
+    // picker is as wide as the window, which pushed it to the far left.
+    el.style.position = 'absolute';
+    el.style.top = '0';
+    el.style.left = '0';
+    document.body.appendChild(el);
+    // Right under the handle, centred on it, kept inside the window.
+    const rect = this.chipGrabBtn.getBoundingClientRect();
+    const width = el.getBoundingClientRect().width;
+    const left = Math.max(4, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 4));
+    el.style.top = `${rect.bottom + window.scrollY + 2}px`;
+    el.style.left = `${left + window.scrollX}px`;
+    this.chipGrabBtn.setAttribute('aria-expanded', 'true');
+    const onDocDown = (e: PointerEvent): void => {
+      const t = e.target as Node | null;
+      if (t && (el.contains(t) || this.chipGrabBtn.contains(t))) return;
+      closeSlotPicker();
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      closeSlotPicker();
+    };
+    document.addEventListener('pointerdown', onDocDown, true);
+    document.addEventListener('keydown', onKey, true);
+    const picker: SlotPicker = {
+      source: this,
+      el,
+      cells,
+      dispose: () => {
+        document.removeEventListener('pointerdown', onDocDown, true);
+        document.removeEventListener('keydown', onKey, true);
+        this.chipGrabBtn.removeAttribute('aria-expanded');
+        el.remove();
+      },
+    };
+    openSlotPicker = picker;
+    return picker;
+  }
+
+  /** Pointer pressed on the handle. Released without moving: a click,
+   *  which toggles the picker. Moved first: a drag — the picker opens
+   *  and the document can be dropped on one of its cells or on any
+   *  other pane that is showing. Whatever the pointer is over lights
+   *  up, so it is plain where the document will land. */
+  private beginGrab(down: PointerEvent): void {
+    if (down.button !== 0 || !this.visible) return;
+    down.preventDefault();
+    const startX = down.clientX;
+    const startY = down.clientY;
+    const wasOpen = openSlotPicker?.source === this;
+    let dragging = false;
+    let target: Slot | null = null;
+    let ghost: HTMLElement | null = null;
+
+    const setTarget = (next: Slot | null): void => {
+      if (next === target) return;
+      if (target) {
+        target.paneEl.classList.remove('pmd-pane-drop-target');
+        target.navSectionEl.classList.remove('pmd-pane-drop-target');
+        openSlotPicker?.cells.get(target.id)?.classList.remove('pmd-slot-picker-over');
+      }
+      target = next;
+      if (target) {
+        // The slot's pane, its outline section and its picker cell all
+        // light up together, whichever of them the pointer is over.
+        target.paneEl.classList.add('pmd-pane-drop-target');
+        target.navSectionEl.classList.add('pmd-pane-drop-target');
+        openSlotPicker?.cells.get(target.id)?.classList.add('pmd-slot-picker-over');
+      }
+    };
+    /** The slot the pointer is over: a picker cell, a showing pane, or
+     *  a slot's section of the outline. */
+    const slotUnder = (e: PointerEvent): Slot | null => {
+      const at = e.target instanceof Element ? e.target : null;
+      if (!at) return null;
+      const cell = at.closest<HTMLElement>('.pmd-slot-picker-cell');
+      const pane = cell ? null : at.closest<HTMLElement>('.pmd-pane, .pmd-multi-nav-section');
+      const id = (cell?.dataset['slot'] ?? pane?.dataset['slot']) as SlotId | undefined;
+      if (!id) return null;
+      const slot = this.shell.slotById(id);
+      return slot === this ? null : slot;
+    };
+    const end = (): void => {
+      document.removeEventListener('pointermove', onMove, true);
+      document.removeEventListener('pointerup', onUp, true);
+      document.removeEventListener('pointercancel', onCancel, true);
+      document.removeEventListener('keydown', onKey, true);
+      setTarget(null);
+      ghost?.remove();
+      document.documentElement.classList.remove('pmd-pane-grabbing');
+    };
+    const onMove = (e: PointerEvent): void => {
+      if (!dragging) {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) < GRAB_DRAG_THRESHOLD_PX) return;
+        dragging = true;
+        if (!wasOpen) this.openSlotPicker();
+        document.documentElement.classList.add('pmd-pane-grabbing');
+        ghost = document.createElement('div');
+        ghost.className = 'pmd-pane-grab-ghost';
+        ghost.textContent = this.visible ? recordLabel(this.visible) : '';
+        document.body.appendChild(ghost);
+      }
+      if (ghost) {
+        ghost.style.left = `${e.clientX + 12}px`;
+        ghost.style.top = `${e.clientY + 14}px`;
+      }
+      setTarget(slotUnder(e));
+    };
+    const onUp = (e: PointerEvent): void => {
+      const dropOn = dragging ? (slotUnder(e) ?? target) : null;
+      end();
+      if (!dragging) {
+        // A click: toggle the picker.
+        if (wasOpen) closeSlotPicker();
+        else this.openSlotPicker();
+        return;
+      }
+      closeSlotPicker();
+      if (dropOn) this.shell.moveVisibleToSlot(this, dropOn);
+    };
+    const onCancel = (): void => {
+      end();
+      if (dragging) closeSlotPicker();
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' || !dragging) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onCancel();
+    };
+    document.addEventListener('pointermove', onMove, true);
+    document.addEventListener('pointerup', onUp, true);
+    document.addEventListener('pointercancel', onCancel, true);
+    document.addEventListener('keydown', onKey, true);
+  }
+
   /** Close a specific record (not necessarily the visible one).
    *  Prompts if the record has unsaved changes. Resolves false when it
    *  stayed open (the user cancelled a prompt, or its save failed). */
@@ -1729,7 +2108,9 @@ class Slot {
     if (idx === this.visibleIndex) {
       return await this.closeVisible();
     }
-    if (rec.dirty) {
+    // One of several views of its document: close the view only.
+    const extraView = rec.group !== null && rec.group.records.length > 1;
+    if (!extraView && rec.host.dirty) {
       // Surface the doc so the user can see what they're being
       // asked about, AND so save commands route to it.
       this.showRecord(rec);
@@ -1740,7 +2121,7 @@ class Slot {
     // end / leave) — the raw teardown below would destroy the view out from
     // under a live session with no dialog and nothing persisted. Same
     // surface-first treatment as dirty (audit find, 2026-07-10).
-    if (collabCopresenceFor(rec.uid) != null) {
+    if (!extraView && collabCopresenceFor(rec.host.uid) != null) {
       this.showRecord(rec);
       this.shell.surfaceSlot(this);
       return await this.closeVisible();
@@ -1749,29 +2130,27 @@ class Slot {
       cancelIdle(rec.heavyUpdateTimer);
       rec.heavyUpdateTimer = null;
     }
-    if (isDocRecord(rec) && rec.journalTimer !== null) {
-      window.clearTimeout(rec.journalTimer);
-      rec.journalTimer = null;
+    if (isDocRecord(rec) && extraView) {
+      leaveViewGroup(rec);
+    } else {
+      if (isDocRecord(rec)) {
+        rec.host.journal.cancel();
+        rec.host.autosave.cancel();
+        // And delete the journal it already has. Cancelling the timer covers
+        // only a write still pending; the usual order is edit, journal written,
+        // save, close — and that journal stayed on disk, so the closed document
+        // came back as a crash-recovery draft at the next launch. After any
+        // write still in flight, so it cannot land behind the delete.
+        void rec.host.journal.settled().then(() => clearJournalForRecord(rec));
+        // Clear speech-doc designation if the closing record was it.
+        const speechResolver = getSpeechDocResolver();
+        if (speechResolver.isSpeechByUid(rec.host.uid)) {
+          speechResolver.setSpeechByUid(null);
+        }
+        speechResolver.unregisterView(rec.host.uid);
+      }
+      syncDocPathClaim(rec.host.handle, null);
     }
-    if (isDocRecord(rec) && rec.autosaveTimer !== null) {
-      window.clearTimeout(rec.autosaveTimer);
-      rec.autosaveTimer = null;
-    }
-    // And delete the journal it already has. Cancelling the timer covers
-    // only a write still pending; the usual order is edit, journal written,
-    // save, close — and that journal stayed on disk, so the closed document
-    // came back as a crash-recovery draft at the next launch. After any
-    // write still in flight, so it cannot land behind the delete.
-    if (isDocRecord(rec)) {
-      void (recordJournalChains.get(rec) ?? Promise.resolve()).then(() => clearJournalForRecord(rec));
-    }
-    // Clear speech-doc designation if the closing record was it.
-    const speechResolver = getSpeechDocResolver();
-    if (speechResolver.isSpeechByUid(rec.uid)) {
-      speechResolver.setSpeechByUid(null);
-    }
-    speechResolver.unregisterView(rec.uid);
-    syncDocPathClaim(rec.handle, null);
     destroyPaneRecord(rec);
     this.stack.splice(idx, 1);
     if (idx < this.visibleIndex) this.visibleIndex--;
@@ -1790,9 +2169,9 @@ class Slot {
  *  made with no undo history, and not the speech doc or a co-edited
  *  doc (both carry meaning beyond their content). */
 function isReplaceableUntitled(rec: DocRecord): boolean {
-  if (rec.handle != null || rec.format != null || rec.dirty) return false;
-  if (getSpeechDocResolver().isSpeechByUid(rec.uid)) return false;
-  if (collabCopresenceFor(rec.uid) != null) return false;
+  if (rec.host.handle != null || rec.host.format != null || rec.host.dirty) return false;
+  if (getSpeechDocResolver().isSpeechByUid(rec.host.uid)) return false;
+  if (collabCopresenceFor(rec.host.uid) != null) return false;
   return isUntouchedBlank(rec.view.state);
 }
 
@@ -1815,6 +2194,25 @@ function flushHeavyUpdateNow(record: DocRecord): void {
   record.owner.refreshWordCount();
 }
 
+/** How far the pointer travels from the grab handle before a press
+ *  becomes a drag (below it, releasing is a click). */
+const GRAB_DRAG_THRESHOLD_PX = 5;
+
+/** The slot picker under a grab handle, when one is open. */
+interface SlotPicker {
+  source: Slot;
+  el: HTMLElement;
+  cells: Map<SlotId, HTMLButtonElement>;
+  dispose(): void;
+}
+let openSlotPicker: SlotPicker | null = null;
+function closeSlotPicker(): void {
+  const picker = openSlotPicker;
+  if (!picker) return;
+  openSlotPicker = null;
+  picker.dispose();
+}
+
 let openStackDropdownEl: HTMLElement | null = null;
 function closeOpenStackDropdown(): void {
   if (!openStackDropdownEl) return;
@@ -1826,6 +2224,7 @@ function closeOpenStackDropdown(): void {
  *  shell only rebuilds pane decorations when it actually flips. */
 let shellLastMarkUnread = settings.get('markUnreadAfterMarker');
 let shellLastKeepEntireCite = settings.get('readModeKeepEntireCite');
+let shellLastBoldCites = settings.get('readModeBoldCites');
 let shellLastShowUndertags = settings.get('readModeShowUndertags');
 let shellLastShowBackground = settings.get('readModeShowBackground');
 let shellLastNumberingSig = numberingDisplaySig();
@@ -1841,6 +2240,9 @@ class MultiPaneShell {
   private navRailEl: HTMLElement;
   private rowEl: HTMLElement;
   private focusedSlot: Slot | null = null;
+  isFocusedSlot(slot: Slot): boolean {
+    return this.focusedSlot === slot;
+  }
   /** Active scroll listener for the comments-column relayout —
    *  bound to the focused pane's `.pmd-pane-body`. Single
    *  outstanding listener; focus changes tear down the old one
@@ -2004,10 +2406,12 @@ class MultiPaneShell {
       // like the mark-unread nudge: the rebuild is O(doc).
       if (
         s.readModeKeepEntireCite !== shellLastKeepEntireCite ||
+        s.readModeBoldCites !== shellLastBoldCites ||
         s.readModeShowUndertags !== shellLastShowUndertags ||
         s.readModeShowBackground !== shellLastShowBackground
       ) {
         shellLastKeepEntireCite = s.readModeKeepEntireCite;
+        shellLastBoldCites = s.readModeBoldCites;
         shellLastShowUndertags = s.readModeShowUndertags;
         shellLastShowBackground = s.readModeShowBackground;
         for (const id of SLOT_IDS) {
@@ -2219,9 +2623,9 @@ class MultiPaneShell {
         slotId: id,
         focused: this.focusedSlot === slot,
         tabs: slot.stack.map((rec, i) => ({
-          uid: rec.uid,
-          filename: rec.filename || '(untitled)',
-          dirty: rec.dirty,
+          uid: paneKey(rec),
+          filename: recordLabel(rec) || '(untitled)',
+          dirty: rec.host.dirty,
           active: i === slot.visibleIndex,
           kind: rec.kind,
         })),
@@ -2255,7 +2659,7 @@ class MultiPaneShell {
   private selectTab(slotId: string, uid: string): void {
     const slot = this.slots[slotId as SlotId];
     if (!slot) return;
-    const rec = slot.stack.find((r) => r.uid === uid);
+    const rec = slot.stack.find((r) => paneKey(r) === uid);
     if (!rec) return;
     slot.showRecord(rec);
     this.surfaceSlot(slot);
@@ -2266,7 +2670,7 @@ class MultiPaneShell {
   private async closeTab(slotId: string, uid: string): Promise<void> {
     const slot = this.slots[slotId as SlotId];
     if (!slot) return;
-    const rec = slot.stack.find((r) => r.uid === uid);
+    const rec = slot.stack.find((r) => paneKey(r) === uid);
     if (!rec) return;
     await slot.closeRecord(rec);
     this.refreshTabsNow();
@@ -2278,7 +2682,7 @@ class MultiPaneShell {
     const slot = this.slots[slotId as SlotId];
     if (!slot) return;
     const visibleRec = slot.visible;
-    const byUid = new Map(slot.stack.map((r) => [r.uid, r]));
+    const byUid = new Map(slot.stack.map((r) => [paneKey(r), r]));
     const next = orderedUids.map((u) => byUid.get(u)).filter((r): r is PaneRecord => !!r);
     // Guard: only apply a true permutation of the existing stack.
     if (next.length !== slot.stack.length) {
@@ -2300,7 +2704,7 @@ class MultiPaneShell {
       this.refreshTabsNow();
       return;
     }
-    const rec = from.stack.find((r) => r.uid === uid);
+    const rec = from.stack.find((r) => paneKey(r) === uid);
     if (!rec) {
       this.refreshTabsNow();
       return;
@@ -2309,7 +2713,7 @@ class MultiPaneShell {
     to.push(rec); // appends, makes visible, focuses `to`
     this.surfaceSlot(to); // a pane hidden behind Expand: show it, don't strand the tab
     // Apply the drag's intended order within the destination segment.
-    const byUid = new Map(to.stack.map((r) => [r.uid, r]));
+    const byUid = new Map(to.stack.map((r) => [paneKey(r), r]));
     const ordered = orderedUids.map((u) => byUid.get(u)).filter((r): r is PaneRecord => !!r);
     if (ordered.length === to.stack.length) {
       to.stack = ordered;
@@ -2327,7 +2731,7 @@ class MultiPaneShell {
   private openTabContextMenu(slotId: string, uid: string, x: number, y: number): void {
     const slot = this.slots[slotId as SlotId];
     if (!slot) return;
-    const idx = slot.stack.findIndex((r) => r.uid === uid);
+    const idx = slot.stack.findIndex((r) => paneKey(r) === uid);
     if (idx < 0) return;
 
     const menu = document.createElement('div');
@@ -2355,7 +2759,7 @@ class MultiPaneShell {
       });
       menu.appendChild(btn);
     };
-    const others = slot.stack.filter((r) => r.uid !== uid);
+    const others = slot.stack.filter((r) => paneKey(r) !== uid);
     const toRight = slot.stack.slice(idx + 1);
     item('Close', true, () => void this.closeTab(slotId, uid));
     item('Close others', others.length > 0, () => void this.closeRecords(slotId, others.slice()));
@@ -2398,7 +2802,7 @@ class MultiPaneShell {
     const ids = SLOT_IDS.filter((id) => this.slots[id].stack.length > 0);
     const panes = ids.map((id) => {
       const slot = this.slots[id];
-      return { uids: slot.stack.map((r) => r.uid), visibleUid: slot.visible?.uid ?? '' };
+      return { uids: slot.stack.map((r) => paneKey(r)), visibleUid: (slot.visible ? paneKey(slot.visible) : '') };
     });
     return { ids, panes };
   }
@@ -2569,16 +2973,16 @@ class MultiPaneShell {
    *  rebuilt. Focuses the pane holding `focusUid` at the end. */
   private applyPaneLayout(desired: PaneLayout[], focusUid: string): void {
     const byUid = new Map<string, PaneRecord>();
-    for (const id of SLOT_IDS) for (const r of this.slots[id].stack) byUid.set(r.uid, r);
+    for (const id of SLOT_IDS) for (const r of this.slots[id].stack) byUid.set(paneKey(r), r);
     // Records are re-packed into slot1..N, so Hide Slot / Expand state tied
     // to a SLOT means nothing afterwards — and an `expandedSlot` left
     // pointing at a slot the layout empties hides every pane. Carry that
     // state over by RECORD instead, starting from a clean slate.
     const hiddenUids = new Set<string>();
     for (const id of SLOT_IDS) {
-      if (this.slots[id].paneHidden) for (const r of this.slots[id].stack) hiddenUids.add(r.uid);
+      if (this.slots[id].paneHidden) for (const r of this.slots[id].stack) hiddenUids.add(paneKey(r));
     }
-    const expandedUid = this.expandedSlot?.visible?.uid ?? null;
+    const expandedUid = (this.expandedSlot?.visible ? paneKey(this.expandedSlot.visible) : null);
     this.expandedSlot = null;
     // Release all slots first (no hooks fire) so records can move freely.
     for (const id of SLOT_IDS) {
@@ -2602,12 +3006,12 @@ class MultiPaneShell {
     // expanded pane; anything else — including splitting out the expanded doc
     // itself — ends expand mode so the new arrangement shows.
     for (const s of slots) {
-      s.paneHidden = s !== focusSlot && s.stack.length > 0 && s.stack.every((r) => hiddenUids.has(r.uid));
+      s.paneHidden = s !== focusSlot && s.stack.length > 0 && s.stack.every((r) => hiddenUids.has(paneKey(r)));
     }
     if (!slots.some((s) => s.stack.length > 0 && !s.paneHidden)) {
       for (const s of slots) s.paneHidden = false;
     }
-    if (expandedUid && expandedUid !== focusUid && focusSlot?.stack.some((r) => r.uid === expandedUid)) {
+    if (expandedUid && expandedUid !== focusUid && focusSlot?.stack.some((r) => paneKey(r) === expandedUid)) {
       this.expandedSlot = focusSlot;
     }
     // Pane visibility, data-expanded, nav rail and the layout count.
@@ -2883,7 +3287,7 @@ class MultiPaneShell {
     for (const id of SLOT_IDS) {
       const slot = this.slots[id];
       for (const record of slot.stack) {
-        if (await isSameOpenHandle(record.handle, handle)) return { slot, record };
+        if (await isSameOpenHandle(record.host.handle, handle)) return { slot, record };
       }
     }
     return null;
@@ -2897,7 +3301,7 @@ class MultiPaneShell {
         id,
         label: String(index + 1),
         filename: slot.visible
-          ? `${slot.visible.filename}${hiddenCount > 0 ? ` (+${hiddenCount})` : ''}`
+          ? `${recordLabel(slot.visible)}${hiddenCount > 0 ? ` (+${hiddenCount})` : ''}`
           : '',
         stackCount: slot.stack.length,
       };
@@ -2972,7 +3376,10 @@ class MultiPaneShell {
       for (const rec of this.slots[id].stack) {
         // Flows reopen through their own path; the workspace restore mounts documents.
         if (!isDocRecord(rec)) continue;
-        docs.push({ path: rec.handle, filename: rec.filename, format: rec.format, slot: id });
+        // Extra views are not remembered: the workspace reopens each
+        // document once, where its first view was.
+        if (!representsDocument(rec)) continue;
+        docs.push({ path: rec.host.handle, filename: rec.host.displayName, format: rec.host.format, slot: id });
       }
     }
     reportWindowWorkspace('panes', docs);
@@ -3092,9 +3499,15 @@ class MultiPaneShell {
    *  individually closed (`navHidden`). */
   reconcileNavRail(): void {
     const visible: Slot[] = [];
+    const reshown: Slot[] = [];
     for (const id of SLOT_IDS) {
       const slot = this.slots[id];
       const show = this.slotShown(slot) && !slot.navHidden;
+      // Hiding a section zeroes its scroller, so carry the outline's
+      // place across a hide / show (outline toggle, expand mode, a doc
+      // sent to an empty slot) the same way a doc switch does.
+      if (show && slot.navSectionEl.hidden) reshown.push(slot);
+      if (!show) slot.captureNavScroll();
       slot.navSectionEl.hidden = !show;
       if (show) visible.push(slot);
     }
@@ -3129,6 +3542,9 @@ class MultiPaneShell {
     if (anyDocOpen && settings.get('navPaneVisible') === railEmpty) {
       settings.set('navPaneVisible', !railEmpty);
     }
+    // After the rail, the flex weights and the `pmd-nav-hidden` class are
+    // settled, so the offset clamps against the section's real height.
+    for (const slot of reshown) slot.restoreNavScroll();
     this.scheduleSyncAllCardIntrinsicWidths();
   }
 
@@ -3315,10 +3731,6 @@ class MultiPaneShell {
     }
   }
 
-  isFocusedSlot(slot: Slot): boolean {
-    return this.focusedSlot === slot;
-  }
-
   /** Cycle the focused slot's visible doc to the next (+1) or previous (-1) doc
    *  in its stack, instantly — no Alt+Tab overlay. No-op outside a focused slot
    *  holding 2+ docs. Bound to the rebindable `cycleDocNext` / `cycleDocPrev`
@@ -3345,6 +3757,24 @@ class MultiPaneShell {
     if (!record) return;
     targetSlot.push(record);
     focusPaneRecord(targetSlot.visible);
+  }
+
+  slotById(id: SlotId): Slot {
+    return this.slots[id];
+  }
+
+  /** Move `source`'s visible document to `target` (the grab handle).
+   *  The document ends up showing and focused in its new slot: expand
+   *  mode ends first, and a hidden target slot is revealed, so the
+   *  document never moves somewhere out of sight. */
+  moveVisibleToSlot(source: Slot, target: Slot): void {
+    if (source === target || !source.visible) return;
+    if (this.expandedSlot) this.setExpandedSlot(null);
+    const record = source.releaseVisible();
+    if (!record) return;
+    target.push(record);
+    this.focusSlot(target);
+    focusPaneRecord(target.visible);
   }
 
   /** Toggle expand-mode on the focused slot. Used by the
@@ -3616,45 +4046,111 @@ class MultiPaneShell {
    *  Per-pane just like read mode — toggling on one pane leaves
    *  other open docs untouched. Routes through `setActiveView` so
    *  the ribbon's autosave button re-reads the resolver. */
+  /** New Window: open another view of the focused pane's document in a
+   *  pane the user picks. Both views show the same document — an edit
+   *  in one appears in the other, and they share one undo history. */
+  async openNewView(): Promise<void> {
+    const rec = this.focusedSlot?.visible;
+    // A Flow pane has no second view.
+    if (!isDocRecord(rec)) return;
+    if (collabCopresenceFor(rec.host.uid) != null) {
+      void alertDialog(
+        'New Window is not available for a document in a co-editing session yet. ' +
+          'End or leave the session to open a second view.',
+        { title: 'New Window' },
+      );
+      return;
+    }
+    const target = await this.promptForSlot(`a new view of ${rec.host.displayName}`);
+    if (!target) return;
+    // The record may have been closed while the prompt was up.
+    if (!rec.owner.stack.includes(rec)) return;
+    const group = rec.group ?? startViewGroup(rec);
+    const slot = this.slots[target];
+    const record = buildDocRecord(rec.host.displayName, group.links.state.doc, slot, {
+      handle: rec.host.handle,
+      format: rec.host.format,
+      share: { group, from: rec },
+    });
+    slot.push(record);
+    refreshViewLabels(rec);
+    // Start the new view where the original was looking.
+    try {
+      record.view.dispatch(
+        record.view.state.tr.setSelection(
+          Selection.fromJSON(record.view.state.doc, rec.view.state.selection.toJSON()),
+        ),
+      );
+    } catch {
+      /* selection not representable: the view opens at the top */
+    }
+    if (!slot.paneEl.hidden) record.view.focus();
+  }
+
+  /** The views of the document with `uid`, for Select Speech Doc (one
+   *  row per view). Null for a document with a single view. */
+  speechViewsFor(uid: string): Array<{ label: string; isSpeechView: boolean; select: () => void }> | null {
+    const hit = this.findRecordByUid(uid);
+    const group = hit?.rec.group;
+    if (!group) return null;
+    return group.records.map((r) => ({
+      label: recordLabel(r),
+      isSpeechView: group.speechView === r,
+      select: () => {
+        makeSpeechView(r);
+        this.refreshSpeechChips();
+      },
+    }));
+  }
+
+  /** Whether the focused pane's document is open in more than one view. */
+  focusedHasLinkedViews(): boolean {
+    return this.focusedSlot?.visible?.group != null;
+  }
+
   toggleFocusedAutosave(): void {
     const rec = this.focusedSlot?.visible;
     if (!isDocRecord(rec)) return;
     rec.autosaveEnabled = !rec.autosaveEnabled;
+    // Autosave belongs to the document: every view of it agrees.
+    for (const r of rec.group?.records ?? []) r.autosaveEnabled = rec.autosaveEnabled;
     // Remember the choice per-file so it survives close + reopen.
-    setAutosaveForPath(rec.handle, rec.autosaveEnabled);
-    if (!rec.autosaveEnabled && rec.autosaveTimer !== null) {
-      window.clearTimeout(rec.autosaveTimer);
-      rec.autosaveTimer = null;
-    }
+    setAutosaveForPath(rec.host.handle, rec.autosaveEnabled);
+    // Turning it ON: secure write permission now, while this click's
+    // activation is fresh — the timer-fired write has no gesture to
+    // prompt from (same as the single-doc toggle).
+    if (rec.autosaveEnabled && rec.host.handle != null) void getHost().ensureWritable(rec.host.handle);
+    if (!rec.autosaveEnabled) rec.host.autosave.cancel();
     setActiveView(rec.view);
   }
 
-  /** Clean token for the focused pane — captured by the single-doc
-   *  save flows right before they serialize, committed after the write
-   *  lands. Pins the RECORD as well as the generation, so a save that
-   *  completes after focus moved to another pane can't clear the wrong
-   *  doc's dirty flag. Null when no pane is focused. */
-  captureFocusedCleanToken(): (() => boolean) | null {
-    const rec = this.focusedSlot?.visible;
-    // A Flow pane commits its own clean state (FlowRecord.save/saveAs).
-    if (!isDocRecord(rec)) return null;
-    return captureCleanToken({
-      editGen: () => rec.editGen,
-      markClean: () => {
-        rec.dirty = false;
-        this.scheduleTabsRefresh(); // the tab's unsaved dot
-      },
-      clearJournal: () => {
-        if (isDocRecord(rec)) void clearJournalForRecord(rec);
-      },
-    });
+  /** Any open record with unsaved edits? (web unload prompt) */
+  anyDirty(): boolean {
+    return SLOT_IDS.some((id) => this.slots[id].stack.some((rec) => rec.host.dirty));
   }
+
+  /** Flush every pending debounced journal NOW (page is being hidden /
+   *  closed): cancel the timers and fire the writes immediately. */
+  flushJournals(): void {
+    for (const id of SLOT_IDS) {
+      for (const rec of this.slots[id].stack) {
+        if (isDocRecord(rec)) rec.host.journal.flush();
+      }
+    }
+  }
+
 
   /** The filename currently shown in the focused pane's chip, or
    *  null when no pane is focused. Used by Save-As to prefill
    *  with the active doc's name. */
+  /** The focused pane's visible document host; null when it holds none. */
+  getFocusedHost(): DocumentHost | null {
+    const rec = this.focusedSlot?.visible;
+    return isDocRecord(rec) ? rec.host : null;
+  }
+
   getFocusedFilename(): string | null {
-    return this.focusedSlot?.visible?.filename ?? null;
+    return this.focusedSlot?.visible?.host.displayName ?? null;
   }
 
   /** Return the focused doc's filename + on-disk handle + format,
@@ -3671,7 +4167,15 @@ class MultiPaneShell {
   } | null {
     const rec = this.focusedSlot?.visible;
     if (!isDocRecord(rec)) return null;
-    return { filename: rec.filename, handle: rec.handle, format: rec.format, docId: rec.docId, uid: rec.uid, dirty: rec.dirty, sharedDoc: rec.sharedDoc };
+    return {
+      filename: rec.host.displayName,
+      handle: rec.host.handle,
+      format: rec.host.format,
+      docId: rec.host.docId,
+      uid: rec.host.uid,
+      dirty: rec.host.dirty,
+      sharedDoc: rec.sharedDoc,
+    };
   }
 
   /** Set the focused doc's Learn id (minted lazily on first save /
@@ -3680,28 +4184,41 @@ class MultiPaneShell {
    *  path-claim machinery. */
   setFocusedDocId(docId: string): void {
     const rec = this.focusedSlot?.visible;
-    if (isDocRecord(rec)) rec.docId = docId;
+    if (isDocRecord(rec)) rec.host.docId = docId;
+  }
+
+  /** Learn docId for a specific record (Save As forks commit here). */
+  setDocIdForUid(uid: string, docId: string): void {
+    const hit = this.findRecordByUid(uid);
+    if (hit) hit.rec.host.docId = docId;
   }
 
   /** View of any pane holding `docId` — every slot's full stack (visible
-   *  AND background), so an inbound jump reaches a doc open in an
-   *  unfocused pane. A background (stacked-but-hidden) record is RAISED
-   *  to its slot's visible position first: its view stays memory-resident
-   *  while hidden but its `editorEl` is detached, so jumping into it would
-   *  select in an invisible editor and the user would see nothing.
-   *  `showRecord` mounts synchronously (appendChild), so on return the
-   *  view's DOM is attached and `scrollToHeadingId` has an element to hit.
-   *  Returns null when no open doc has that id. */
-  findViewForDocId(docId: string): EditorView | null {
+   *  AND background), so an inbound request reaches a doc open in an
+   *  unfocused pane. Returns null when no open doc has that id.
+   *
+   *  `raise` decides whether finding the doc is allowed to CHANGE what the
+   *  user is looking at. A background (stacked-but-hidden) record keeps its
+   *  view memory-resident but its `editorEl` detached, so `/jump` must
+   *  raise it: selecting in an invisible editor shows the user nothing, and
+   *  `showRecord` mounts synchronously (appendChild) so on return
+   *  `scrollToHeadingId` has an element to hit. Raising before resolution
+   *  means a jump that then fails `not-found` leaves the record visible
+   *  anyway - accepted, the doc was explicitly requested.
+   *
+   *  It defaults OFF because every other route through here is a silent
+   *  one. `/replace` promises no focus, no scrolling and no caret movement,
+   *  and `/insert-after` inherits that promise. `showRecord` runs
+   *  `detachVisible()` + `mountVisible()` + `focusSlot()`, so a raising
+   *  resolution on either path would let a companion app's edit swap what
+   *  is on screen, and would pull the `editorEl` of a document being typed
+   *  in out of the DOM when the edited doc shares its slot. */
+  findViewForDocId(docId: string, opts?: { raise?: boolean }): EditorView | null {
     for (const id of SLOT_IDS) {
       const slot = this.slots[id];
       for (const rec of slot.stack) {
-        if (isDocRecord(rec) && rec.docId === docId) {
-          // Raised before resolution: if the jump then fails not-found, the
-          // raised record stays visible anyway. Accepted - the doc was
-          // explicitly requested, so surfacing it is reasonable regardless.
-          // Revisit if failed jumps raising docs turns out to be noisy.
-          slot.showRecord(rec); // no-op when already visible
+        if (isDocRecord(rec) && rec.host.docId === docId) {
+          if (opts?.raise) slot.showRecord(rec); // no-op when already visible
           return rec.view;
         }
       }
@@ -3714,7 +4231,10 @@ class MultiPaneShell {
    *  want (or filter the nulls out). Used by the OS window-title
    *  syncer to summarize the whole multi-pane workspace at once. */
   getAllFilenames(): (string | null)[] {
-    return SLOT_IDS.map((id) => this.slots[id].visible?.filename ?? null);
+    return SLOT_IDS.map((id) => {
+      const rec = this.slots[id].visible;
+      return rec ? recordLabel(rec) : null;
+    });
   }
 
   /** The filename of the open doc with `uid` — searched across every slot's
@@ -3725,7 +4245,7 @@ class MultiPaneShell {
   docIdForUid(uid: string): string | null {
     for (const id of SLOT_IDS) {
       for (const rec of this.slots[id].stack) {
-        if (isDocRecord(rec) && rec.uid === uid) return rec.docId;
+        if (isDocRecord(rec) && rec.host.uid === uid) return rec.host.docId;
       }
     }
     return null;
@@ -3734,7 +4254,7 @@ class MultiPaneShell {
   filenameForUid(uid: string): string | null {
     for (const id of SLOT_IDS) {
       for (const rec of this.slots[id].stack) {
-        if (rec.uid === uid) return rec.filename;
+        if (rec.host.uid === uid) return rec.host.displayName;
       }
     }
     return null;
@@ -3747,7 +4267,7 @@ class MultiPaneShell {
     const handles: unknown[] = [];
     for (const id of SLOT_IDS) {
       for (const rec of this.slots[id].stack) {
-        if (rec.handle != null) handles.push(rec.handle);
+        if (rec.host.handle != null) handles.push(rec.host.handle);
       }
     }
     return handles;
@@ -3759,10 +4279,11 @@ class MultiPaneShell {
     const slot = this.focusedSlot;
     if (!slot) return;
     const rec = slot.visible;
-    if (!rec) return;
-    rec.filename = name;
-    slot.refreshChipFilename();
-    pushPaneDocInfo(rec.uid, rec.filename);
+    if (!isDocRecord(rec)) return;
+    rec.host.filename = name;
+    refreshViewLabels(rec);
+    this.scheduleTabsRefresh();
+    pushPaneDocInfo(rec.host.uid, rec.host.displayName);
   }
 
   /** Update the focused pane's filename + handle + format together —
@@ -3770,25 +4291,48 @@ class MultiPaneShell {
    *  Keeps the chip label, the in-place-save handle, and the format
    *  in sync as the user renames or migrates formats. */
   setFocusedFile(file: { filename: string; handle: unknown | null; format: DocFormat | null }): void {
-    const slot = this.focusedSlot;
-    if (!slot) return;
-    const rec = slot.visible;
+    const rec = this.focusedSlot?.visible;
     // Document save results only — a Flow pane never takes a .cmir/.docx identity.
-    if (!isDocRecord(rec)) return;
-    rec.filename = file.filename;
+    if (isDocRecord(rec)) this.setFileForUid(rec.host.uid, file);
+  }
+
+  /** The slot whose stack holds the DOCUMENT with `uid`, and the record.
+   *  Null when the doc was closed meanwhile. */
+  private findRecordByUid(uid: string): { slot: Slot; rec: DocRecord } | null {
+    for (const id of SLOT_IDS) {
+      const slot = this.slots[id];
+      const rec = slot.stack.find((r): r is DocRecord => isDocRecord(r) && r.host.uid === uid);
+      if (rec) return { slot, rec };
+    }
+    return null;
+  }
+
+  /** Commit a save result to the doc it was saved FROM, wherever it sits
+   *  now. Save As / keep-both capture the uid before their awaits and
+   *  commit here, so a pane focused mid-save never inherits another doc's
+   *  file (audit item 7, 2026-10-08). */
+  setFileForUid(uid: string, file: { filename: string; handle: unknown | null; format: DocFormat | null }): void {
+    const hit = this.findRecordByUid(uid);
+    if (!hit) return;
+    const { rec } = hit;
+    rec.host.filename = file.filename;
     // Save-As may have moved this doc to a new on-disk location;
     // re-sync the cross-window path claim so the new path is
     // owned by us and the old one is released.
-    syncDocPathClaim(rec.handle, file.handle);
-    rec.handle = file.handle;
-    if (isDocRecord(rec)) setViewDocPath(rec.view, typeof file.handle === 'string' ? file.handle : null);
-    rec.format = file.format;
+    syncDocPathClaim(rec.host.handle, file.handle);
+    rec.host.handle = file.handle;
+    rec.host.format = file.format;
     // The new file's own autosave preference — on by default for a .cmir,
     // so a fresh Save As to .cmir starts autosaving like an opened one.
-    if (isDocRecord(rec)) rec.autosaveEnabled = isAutosaveOnForPath(file.handle, file.format === 'cmir');
-    slot.refreshChipFilename();
+    // Identity and autosave belong to the document: every view follows.
+    const autosave = isAutosaveOnForPath(file.handle, file.format === 'cmir');
+    for (const r of rec.group?.records ?? [rec]) {
+      setViewDocPath(r.view, typeof file.handle === 'string' ? file.handle : null);
+      r.autosaveEnabled = autosave;
+    }
+    refreshViewLabels(rec);
     this.scheduleTabsRefresh();
-    pushPaneDocInfo(rec.uid, rec.filename);
+    pushPaneDocInfo(rec.host.uid, rec.host.displayName);
     // Save As moved the doc (or gave a never-saved doc its first
     // path) — the snapshot's paths are now out of date.
     this.reportWorkspace();
@@ -3796,19 +4340,16 @@ class MultiPaneShell {
 
   /** The open DocRecord with `uid`, in any slot's stack, or null. */
   private docRecordForUid(uid: string): DocRecord | null {
-    for (const id of SLOT_IDS) {
-      for (const rec of this.slots[id].stack) {
-        if (isDocRecord(rec) && rec.uid === uid) return rec;
-      }
-    }
-    return null;
+    return this.findRecordByUid(uid)?.rec ?? null;
   }
 
   /** Record (or clear) the shared-doc room pointer of the doc with `uid`. The
-   *  next save / autosave / journal write carries it into the file. */
+   *  next save / autosave / journal write carries it into the file. Every
+   *  view of the document carries the same pointer. */
   setSharedDocForUid(uid: string, sharedDoc: SharedDocMetadata | null): void {
     const rec = this.docRecordForUid(uid);
-    if (rec) rec.sharedDoc = sharedDoc;
+    if (!rec) return;
+    for (const r of rec.group?.records ?? [rec]) r.sharedDoc = sharedDoc;
   }
 
   /** The room pointer of the open doc with `uid` (null: none / not open). */
@@ -3822,11 +4363,8 @@ class MultiPaneShell {
   detachSharedDocForUid(uid: string): void {
     const rec = this.docRecordForUid(uid);
     if (!rec) return;
-    rec.autosaveEnabled = false;
-    if (rec.autosaveTimer !== null) {
-      window.clearTimeout(rec.autosaveTimer);
-      rec.autosaveTimer = null;
-    }
+    for (const r of rec.group?.records ?? [rec]) r.autosaveEnabled = false;
+    rec.host.autosave.cancel();
   }
 
   /** Set a newly hosted room's pointer on `uid`'s doc and write it into the
@@ -3835,13 +4373,10 @@ class MultiPaneShell {
   async persistSharedDocForUid(uid: string, sharedDoc: SharedDocMetadata): Promise<void> {
     const rec = this.docRecordForUid(uid);
     if (!rec) return;
-    rec.sharedDoc = sharedDoc;
-    const prev = recordAutosaveChains.get(rec) ?? Promise.resolve();
-    const write = prev
-      .then(() => runAutosaveForRecord(rec))
-      .catch((err) => reportAutosaveFailure(rec.filename, err));
-    recordAutosaveChains.set(rec, write);
-    await write;
+    this.setSharedDocForUid(uid, sharedDoc);
+    // Behind any write already in flight, so the two never overlap.
+    await rec.host.autosave.settled();
+    await rec.host.autosaveNow();
   }
 
   /** Journal every DocRecord across every slot's stack. Called by
@@ -3854,20 +4389,25 @@ class MultiPaneShell {
    *  mode-switch marker scopes the post-reload reopen to exactly
    *  this list. */
   async journalAll(): Promise<Array<{ uid: string; dirty: boolean }>> {
-    const tasks: Promise<void>[] = [];
+    const tasks: Promise<boolean>[] = [];
     const docs: Array<{ uid: string; dirty: boolean }> = [];
     for (const id of SLOT_IDS) {
       for (const rec of this.slots[id].stack) {
         if (!isDocRecord(rec)) continue;
-        if (rec.journalTimer !== null) {
-          window.clearTimeout(rec.journalTimer);
-          rec.journalTimer = null;
-        }
+        // One journal and one reopen per document, however many views.
+        if (!representsDocument(rec)) continue;
+        rec.host.journal.cancel();
         tasks.push(runJournalForRecord(rec));
-        docs.push({ uid: rec.uid, dirty: rec.dirty });
+        docs.push({ uid: rec.host.uid, dirty: rec.host.dirty });
       }
     }
-    await Promise.all(tasks);
+    const results = await Promise.all(tasks);
+    const failed = results.map((ok, i) => (ok ? null : docs[i]!)).filter((d): d is { uid: string; dirty: boolean } => d !== null);
+    if (failed.length > 0) {
+      // Abort the switch (caller reverts + alerts) rather than reload with
+      // a doc that would silently not come back.
+      throw new Error(`${failed.length} document${failed.length === 1 ? '' : 's'} could not be journaled`);
+    }
     return docs;
   }
 
@@ -3879,7 +4419,7 @@ class MultiPaneShell {
   private findRecordByHandle(handle: string): { slot: Slot; record: DocRecord } | null {
     for (const id of SLOT_IDS) {
       const slot = this.slots[id];
-      const record = slot.stack.find((r): r is DocRecord => isDocRecord(r) && r.handle === handle);
+      const record = slot.stack.find((r): r is DocRecord => isDocRecord(r) && r.host.handle === handle);
       if (record) return { slot, record };
     }
     return null;
@@ -3915,7 +4455,37 @@ class MultiPaneShell {
       showToast(`Reload failed: ${err instanceof Error ? err.message : String(err)}`);
       return;
     }
-    record.dirty = false; // discarding is the option's stated effect: close without prompting
+    const group = record.group;
+    if (group) {
+      // Several views: the DOCUMENT is replaced under them. Every view
+      // stays open where it is and shows the file's content; the undo
+      // history starts over, as it does for a single view (a fresh
+      // record). Discarding unsaved edits is the option's stated effect.
+      const uid = record.host.uid;
+      let fresh = EditorState.create({ doc: parsed.doc, schema, plugins: buildEditorPlugins(uid) });
+      if (parsed.threads.length > 0) fresh = fresh.apply(loadThreads(fresh, parsed.threads));
+      const links = linkedViewsFor(group.records[0]!, fresh);
+      for (const r of group.records) group.links.detach(r.port);
+      group.links = links;
+      for (const r of group.records) {
+        r.view.updateState(links.viewState(buildEditorPlugins(uid, { history: false }), () => r.port));
+        links.attach(r.port);
+        flushHeavyUpdateNow(r);
+      }
+      record.host.docId = parsed.docId;
+      record.host.resetClean();
+      record.host.journal.cancel();
+      record.host.autosave.cancel();
+      void record.host.journal.settled().then(() => clearJournalForRecord(record.anchor.record));
+      // Same handle as before, so nothing re-registered: claim the fresh
+      // read as the changed-on-disk baseline explicitly.
+      if (typeof file.handle === 'string') await registerDocPath(file.handle);
+      noteReloaded(file.handle);
+      const focused = this.focusedSlot?.visible;
+      if (isDocRecord(focused)) setActiveView(focused.view);
+      return;
+    }
+    record.host.setDirty(false); // discarding is the option's stated effect: close without prompting
     await slot.closeRecord(record);
     const fresh = buildDocRecord(file.name, parsed.doc, slot, {
       handle: file.handle,
@@ -3928,7 +4498,7 @@ class MultiPaneShell {
     this.focusSlot(slot);
     noteReloaded(file.handle);
     // The fresh read is a new open: a shared .cmir reconnects to its room.
-    void connectOpenedDocToSession(fresh.uid, fresh);
+    void connectOpenedDocToSession(fresh.host.uid, sessionInfoOf(fresh));
   }
 
   async onRecoveredDoc(entry: {
@@ -3967,14 +4537,14 @@ class MultiPaneShell {
     // saved, so it arrives dirty (close-X prompts until the user
     // saves). A mode-switch reopen of a doc that was CLEAN before
     // the switch arrives clean — its on-disk file already matches.
-    record.dirty = entry.dirty;
+    record.host.setDirty(entry.dirty);
     slot.push(record);
     // A shared doc recovered with unsaved edits never joins its room (the
     // room would replace what was recovered): it is a local copy that must
     // not write the shared file.
     if (entry.dirty && record.sharedDoc) {
-      markSharedDocDetached(record.uid);
-      this.detachSharedDocForUid(record.uid);
+      markSharedDocDetached(record.host.uid);
+      this.detachSharedDocForUid(record.host.uid);
     }
     // Same focus-after-mount as every other slot-populating path
     // (2026-07-27 focus audit) — this one runs on crash recovery AND
@@ -4378,7 +4948,7 @@ class MultiPaneShell {
     // joins its room, a file with a resumable session offers rejoin-or-leave
     // instead of silently diverging, and any other saved .cmir becomes a
     // shared document the next opener joins automatically.
-    void connectOpenedDocToSession(record.uid, record);
+    void connectOpenedDocToSession(record.host.uid, sessionInfoOf(record));
     // Multi-pane opens are recents too — this is the one funnel every
     // slot open passes through (Open dialog, palette, drag-drop, OS
     // association, spawn payloads, show-in-context). String-handle only:
@@ -4411,7 +4981,7 @@ class MultiPaneShell {
     for (const id of SLOT_IDS) {
       const slot = this.slots[id];
       for (const record of slot.stack) {
-        if (isDocRecord(record) && (await isSameOpenHandle(record.handle, handle))) {
+        if (isDocRecord(record) && (await isSameOpenHandle(record.host.handle, handle))) {
           return { slot, record };
         }
       }
@@ -4476,7 +5046,7 @@ class MultiPaneShell {
     // after; focus survives a state replace. Hidden-pane guard: focus
     // follows visibility.
     if (!slot.paneEl.hidden) record.view.focus();
-    return record.uid;
+    return record.host.uid;
   }
 
   /** Rename the open doc with `uid`, wherever it lives (any pane, any
@@ -4488,16 +5058,16 @@ class MultiPaneShell {
     for (const id of SLOT_IDS) {
       const slot = this.slots[id];
       for (const rec of slot.stack) {
-        if (rec.uid !== uid) continue;
+        if (!isDocRecord(rec) || rec.host.uid !== uid) continue;
         // A SAVED record keeps its on-disk name — the collab title
         // adoption must not rename a doc the user already saved.
-        if (rec.handle != null) return;
-        rec.filename = name;
+        if (rec.host.handle != null) return;
+        rec.host.filename = name;
         // Repaints from the slot's VISIBLE record — correct whether or
         // not that is the renamed one.
         slot.refreshChipFilename();
         this.scheduleTabsRefresh();
-        pushPaneDocInfo(rec.uid, rec.filename);
+        pushPaneDocInfo(rec.host.uid, rec.host.displayName);
         return;
       }
     }
@@ -4642,8 +5212,12 @@ class MultiPaneShell {
     const rec = this.focusedSlot?.visible;
     if (!isDocRecord(rec)) return;
     const resolver = getSpeechDocResolver();
-    const next = resolver.getSpeechView() === rec.view ? null : rec.view;
-    resolver.setSpeech(next);
+    const isSpeechView = resolver.getSpeechView() === rec.view;
+    // One of several views: pinning THIS view makes it the one speech
+    // sends land in (the document may already be the speech doc through
+    // another of its views — then the target moves here).
+    if (!isSpeechView && rec.group) makeSpeechView(rec);
+    resolver.setSpeech(isSpeechView ? null : rec.view);
     this.refreshSpeechChips();
   }
 
@@ -5041,6 +5615,24 @@ function buildFlowRecord(
 
   record = {
     kind: 'flow',
+    host: {
+      get uid() {
+        return record.uid;
+      },
+      get filename() {
+        return record.filename;
+      },
+      get displayName() {
+        return record.filename;
+      },
+      get handle() {
+        return record.handle;
+      },
+      get dirty() {
+        return record.dirty;
+      },
+    },
+    group: null,
     uid,
     filename,
     handle: opts.handle,
@@ -5092,6 +5684,11 @@ function buildDocRecord(
      *  over `record`, so a load-threads dispatch earlier in this
      *  function would hit a temporal-dead-zone error. */
     threads?: Thread[];
+    /** Build a further VIEW of a document that is already open
+     *  (New Window), not a document of its own: it shares that
+     *  document's host and identity, and its editor follows the
+     *  group's shared state. */
+    share?: { group: ViewGroup; from: DocRecord };
   },
 ): DocRecord {
   const editorEl = document.createElement('div');
@@ -5105,12 +5702,14 @@ function buildDocRecord(
   // Resolve this record's uid up front so the editor state can be built for it.
   // A session's collab binding attaches ONLY to its owning uid, so a pane opened
   // during someone else's session stays independent (no document fusion).
-  const uid = opts.uid ?? newDocUid();
-  const state = EditorState.create({
-    doc,
-    schema,
-    plugins: buildEditorPlugins(uid),
-  });
+  const uid = opts.share?.from.host.uid ?? opts.uid ?? newDocUid();
+  const state = opts.share
+    ? opts.share.group.links.viewState(buildEditorPlugins(uid, { history: false }), () => record.port)
+    : EditorState.create({
+        doc,
+        schema,
+        plugins: buildEditorPlugins(uid),
+      });
 
   // Per-pane EditorView. dispatchTransaction keeps the slot's word
   // count / chip / chrome in sync; if this pane is currently focused,
@@ -5135,10 +5734,20 @@ function buildDocRecord(
       // Stamp collab metas (sync-origin on the Loro binding's remote
       // transactions) BEFORE apply, mirroring the single-doc dispatch.
       tagCollabTransaction(tx);
+      // What the shared document sends this view is applied as is.
+      const fromHost = isFromHost(tx);
       // Reject a user edit inside a region an AI op has leased; flash the
       // locked region. AI writes carry a bypass tag and pass through.
-      if (coordinatorBlocks(view.state, tx)) {
+      if (!fromHost && coordinatorBlocks(view.state, tx)) {
         flashLockedLeases(view, tx);
+        return;
+      }
+      // One of several views of its document: a change that concerns the
+      // document is not applied here. It goes to the shared document,
+      // which sends every view (this one included) what resulted.
+      const links = record.group?.links;
+      if (links && links.concerns(tx)) {
+        links.forward(record.port, tx);
         return;
       }
       const prevState = view.state;
@@ -5154,9 +5763,10 @@ function buildDocRecord(
       // prompt about.
       // Suppressed while the benchmark drives temporary edits (reverted from a
       // snapshot — must never reach disk or mark the record dirty).
-      if (tx.docChanged && !isBenchmarkActive()) {
-        record.dirty = true;
-        record.editGen++;
+      // (For a document with several views the group does this once per
+      // change — see startViewGroup — not each view.)
+      if (tx.docChanged && !isBenchmarkActive() && !record.group) {
+        record.host.noteEdit();
         scheduleAutosaveForRecord(record);
         scheduleJournalForRecord(record);
       }
@@ -5301,12 +5911,9 @@ function buildDocRecord(
   // (setCurrentDocHandle in index.ts). Kept in sync on Save-As (setFocusedFile).
   setViewDocPath(view, typeof opts.handle === 'string' ? opts.handle : null);
 
+  const anchor: { record: DocRecord } = opts.share?.from.anchor ?? { record: null as unknown as DocRecord };
   const record: DocRecord = {
     kind: 'doc',
-    uid,
-    filename,
-    handle: opts.handle,
-    format: opts.format,
     view,
     editorEl,
     navPanel,
@@ -5317,7 +5924,53 @@ function buildDocRecord(
     savedAnchor: null,
 
     heavyUpdateTimer: null,
-    journalTimer: null,
+    group: opts.share?.group ?? null,
+    anchor,
+    port: {
+      get state() {
+        return view.state;
+      },
+      // Through the view's own dispatch, so its chrome follows.
+      receive: (tr) => view.dispatch(tr),
+    },
+    host:
+      opts.share?.from.host ??
+      new PaneDocumentHost(
+        { uid, filename, handle: opts.handle, format: opts.format, docId: opts.docId ?? null },
+        {
+          io: documentIo,
+          // `anchor.record`, not this record: the document outlives a
+          // view of it that is closed while others stay open.
+          view: () => documentOf(anchor.record),
+          autosaveEnabled: () => anchor.record.autosaveEnabled || sharedDocAutosaveForced(anchor.record),
+          // A save the user asked for commits through the same path as
+          // Save As (title, recents, session title) and announces a failed
+          // copy; a background autosave adopts the copy quietly.
+          keepBoth: (original, bytes, uid, trigger) =>
+            trigger === 'manual'
+              ? keepBothForActiveFile(
+                  { handle: original, filename: anchor.record.host.filename, format: anchor.record.host.format ?? 'cmir' },
+                  bytes,
+                  uid,
+                )
+              : keepBothForRecord(anchor.record, original, bytes),
+          adoptFile: (uid, filename, handle, format) => commitSaveResultFor(uid, filename, handle, format),
+          onAutosaved: () => {
+            // The same flash a single-pane autosave gives — but the ribbon
+            // buttons are shared, so only for the document they speak for.
+            // A background pane's save flashing them would read as the
+            // focused document having saved.
+            const views = anchor.record.group?.records ?? [anchor.record];
+            if (views.some((r) => r.owner.isActive(r))) flashSaveSuccess();
+            reportAutosaveSuccess();
+          },
+          onAutosaveFailure: (err) => reportAutosaveFailure(anchor.record.host.displayName, err),
+          // One guard-line throw must not kill this record's autosave for
+          // the session (same as the single-doc host).
+          onAutosaveCrash: (err) => reportAutosaveFailure(anchor.record.host.displayName, err),
+        },
+        () => anchor.record,
+      ),
     // New docs always start with read mode OFF. The user toggles
     // it per-pane via the ribbon command after opening.
     readMode: false,
@@ -5326,15 +5979,12 @@ function buildDocRecord(
     // Autosave is per-pane in multi-doc — same intent as read mode.
     // On by default for a saved .cmir (off for .docx); a file the user
     // toggled restores that choice across close + reopen (keyed by path).
-    autosaveEnabled: isAutosaveOnForPath(opts.handle, opts.format === 'cmir'),
-    autosaveTimer: null,
-    docId: opts.docId ?? null,
-    sharedDoc: opts.sharedDoc ?? null,
-    // Fresh doc: clean. Flipped on first doc-changing transaction;
-    // cleared on a successful save (per-record autosave OR the
-    // single-doc save flow firing through the clean-token hook).
-    dirty: false,
-    editGen: 0,
+    // A further view takes the document's current choice.
+    autosaveEnabled: opts.share
+      ? opts.share.from.autosaveEnabled
+      : isAutosaveOnForPath(opts.handle, opts.format === 'cmir'),
+    // A further view carries the document's room pointer too.
+    sharedDoc: opts.share ? opts.share.from.sharedDoc : (opts.sharedDoc ?? null),
   };
   // Publish (uid, view) so the speech-doc resolver can resolve uids
   // back to live views and (on Electron) so main learns which
@@ -5342,23 +5992,31 @@ function buildDocRecord(
   // destination side whenever a speech-doc slice arrives (same-
   // window OR cross-window) — refreshes nav-panel collapse state
   // for newly arrived headings using the local `maxLevel` rule.
-  getSpeechDocResolver().registerView(record.uid, record.view, {
-    onSliceLanded: () => record.navPanel.applyMaxLevelToNewHeadings(),
-  });
+  if (opts.share) {
+    // A further view of an open document: join its group. The speech
+    // target stays with the view that already holds it.
+    opts.share.group.records.push(record);
+    opts.share.group.links.attach(record.port);
+  } else {
+    anchor.record = record;
+    getSpeechDocResolver().registerView(record.host.uid, record.view, {
+      onSliceLanded: () => record.navPanel.applyMaxLevelToNewHeadings(),
+    });
+  }
   // Seed main's per-uid filename map for this record so the
   // Select-Speech-Doc modal can label it immediately. Subsequent
   // filename changes (setFocusedFilename / setFocusedFile) push
   // their own updates.
-  pushPaneDocInfo(record.uid, record.filename);
+  pushPaneDocInfo(record.host.uid, record.host.displayName);
 
   // Register a known docId (opened/recovered file) so the Learn
   // "By file" view + open-in-context can resolve this doc.
-  if (record.docId) {
+  if (record.host.docId) {
     learnStore.registerDoc({
-      docId: record.docId,
-      path: typeof record.handle === 'string' ? record.handle : null,
-      name: record.filename,
-      format: record.format,
+      docId: record.host.docId,
+      path: typeof record.host.handle === 'string' ? record.host.handle : null,
+      name: record.host.displayName,
+      format: record.host.format,
     });
   }
 
@@ -5369,7 +6027,7 @@ function buildDocRecord(
   // stays out of the undo stack. Without this, the
   // `comment_range` marks render their inline highlight but the
   // comments column has no thread data to show.
-  if (opts.threads && opts.threads.length > 0) {
+  if (!opts.share && opts.threads && opts.threads.length > 0) {
     view.dispatch(loadThreads(view.state, opts.threads));
   }
 
@@ -5378,7 +6036,7 @@ function buildDocRecord(
   // spawn-window handler already claims for the new window's id
   // when a spawn carries a payload.handle, so this re-register is
   // an idempotent no-op for spawn-target initial mounts.
-  syncDocPathClaim(null, record.handle);
+  syncDocPathClaim(null, record.host.handle);
 
   return record;
 }
@@ -5405,9 +6063,11 @@ export function mountMultiPaneShell(): void {
     arrangeForSpeech: (side, pct) => shell!.arrangeForSpeech(side, pct),
     toggleReaderView: () => shell!.toggleFocusedReaderView(),
     toggleAutosave: () => shell!.toggleFocusedAutosave(),
+    newView: () => shell!.openNewView(),
+    focusedHasLinkedViews: () => shell!.focusedHasLinkedViews(),
+    speechViewsFor: (uid) => shell!.speechViewsFor(uid),
     zoomFocusedBy: (delta) => shell!.zoomFocusedBy(delta),
     zoomFocusedReset: () => shell!.zoomFocusedReset(),
-    captureFocusedCleanToken: () => shell!.captureFocusedCleanToken(),
     newSpeechDocument: () => { void shell!.createNewSpeechDocument(); },
     markActiveAsSpeech: () => shell!.markFocusedAsSpeech(),
     sendToSpeechAtCursor: () => shell!.sendToSpeech(false),
@@ -5418,9 +6078,12 @@ export function mountMultiPaneShell(): void {
     getFocusedFilename: () => shell!.getFocusedFilename(),
     setFocusedFilename: (name) => shell!.setFocusedFilename(name),
     getFocusedFile: () => shell!.getFocusedFile(),
+    getFocusedHost: () => shell!.getFocusedHost(),
     setFocusedFile: (f) => shell!.setFocusedFile(f),
+    setFileForUid: (uid, f) => shell!.setFileForUid(uid, f),
     setFocusedDocId: (id) => shell!.setFocusedDocId(id),
-    findViewForDocId: (id) => shell!.findViewForDocId(id),
+    setDocIdForUid: (uid, id) => shell!.setDocIdForUid(uid, id),
+    findViewForDocId: (id, opts) => shell!.findViewForDocId(id, opts),
     getAllFilenames: () => shell!.getAllFilenames(),
     getFilenameForUid: (uid) => shell!.filenameForUid(uid),
     getDocIdForUid: (uid) => shell!.docIdForUid(uid),
@@ -5434,6 +6097,8 @@ export function mountMultiPaneShell(): void {
     openTabCount: () => shell!.openTabCount(),
     onRecoveredDoc: (entry) => shell!.onRecoveredDoc(entry),
     journalAll: () => shell!.journalAll(),
+    anyDirty: () => shell!.anyDirty(),
+    flushJournals: () => shell!.flushJournals(),
     reduceToFocusedForModeSwitch: () => shell!.reduceToFocusedForModeSwitch(),
     promptSaveFlowsForModeSwitch: (beforePrompt) => shell!.promptSaveFlowsForModeSwitch(beforePrompt),
     getOpenHandles: () => shell!.getAllHandles(),
