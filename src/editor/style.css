@@ -626,22 +626,22 @@ button {
   --pmd-dialog-pad-x: 1.15rem;
   --pmd-dialog-gap: 0.75rem;
 
-  /* ---- Surfaces (light: Word-style light chrome around a white page) ---- */
+  /* ---- Surfaces (light: Word-style light-gray chrome around a white page) ---- */
   --pmd-c-bg: #fff;
   --pmd-c-bg-soft: #f7f7f8;
   --pmd-c-surface-soft: #f3f3f4;
   --pmd-c-surface: #eeeef0;
   --pmd-c-surface-alt: #e4e5e8;
-  --pmd-c-ribbon: #f3f3f3;
-  --pmd-c-ribbon-border: #d4d6da;
+  --pmd-c-ribbon: #e3e4e7;
+  --pmd-c-ribbon-border: #c9ccd1;
   --pmd-c-ribbon-text: #1f1f1f;
   --pmd-c-ribbon-text-secondary: #555a62;
   --pmd-c-ribbon-hover: rgba(0, 0, 0, 0.06);
-  --pmd-c-status: #f3f3f3;
-  --pmd-c-status-border: #d4d6da;
+  --pmd-c-status: #e3e4e7;
+  --pmd-c-status-border: #c9ccd1;
   /* Side chrome: nav pane, home sidebar, multi-pane rail, tab strip. */
-  --pmd-c-nav-bg: #f7f7f8;
-  --pmd-c-nav-header-bg: #efeff1;
+  --pmd-c-nav-bg: #ececee;
+  --pmd-c-nav-header-bg: #e3e4e7;
   --pmd-c-nav-selected: #d6e4f5;
   --pmd-c-nav-selected-hover: #c8dbf2;
   --pmd-c-nav-selected-text: #0d2c52;
