@@ -138,11 +138,16 @@ export interface CollabSessionCallbacks {
    *  `relayReachable`: the live stream is down but REST calls to the relay
    *  are succeeding, so edits still sync by polling — not offline. */
   onStatus?: (status: { connected: boolean; queuedUpdates: number; relayReachable: boolean }) => void;
-  /** The relay rejected our credentials (401/403) MID-SESSION — fired once
-   *  per session so the UI can say so (otherwise the retry loop is
-   *  indistinguishable from being offline). Retrying continues at the
-   *  backoff ceiling in case the entitlement returns. */
+  /** The relay rejected our credentials (401/403) MID-SESSION and kept
+   *  rejecting them for `authGraceMs` — fired once per run of refusals so
+   *  the UI can say so (otherwise the retry loop is indistinguishable from
+   *  being offline). A refusal that heals inside the grace window (a token
+   *  being renewed, a relay restarting) never fires it. Retrying continues
+   *  at the backoff ceiling in case the entitlement returns. */
   onAuthRejected?: () => void;
+  /** A relay request succeeded after onAuthRejected fired: the credential
+   *  works again, so the UI can withdraw what it said. */
+  onAuthRecovered?: () => void;
   /** A GUEST-PASS session's pass was refused by the relay (twice,
    *  portal-checked — see RoomStream.onAuthDead). Terminal cause
    *  notice: the pass is immutable and guests cannot re-mint, so the
@@ -160,11 +165,13 @@ export interface CollabSessionCallbacks {
   /** An established session's reconnects keep 409ing (seat taken past
    *  the relay's reap window). Retrying continues; the UI should explain. */
   onCrowdedOut?: () => void;
-  /** The queue head has failed `sendStuckAfter` times in a row (a
-   *  poison entry, or a relay that keeps refusing): fired once with the
-   *  count when the threshold is crossed, and with 0 when a later send
-   *  succeeds. Retrying continues either way — this is the signal that
-   *  "edits aren't reaching the room" was previously silent. */
+  /** The relay has REFUSED the queue head `sendStuckAfter` times in a row
+   *  over at least `sendStuckMinMs` (a poison entry, or a relay that keeps
+   *  refusing while it answers everything else): fired once with the count
+   *  when the threshold is crossed, and with 0 when a later send succeeds.
+   *  Being offline is not "stuck" — network errors and timeouts never count,
+   *  and neither does a short burst of 5xx from a relay restart. Retrying
+   *  continues either way. */
   onSendStuck?: (consecutive: number) => void;
   /** Encrypted presence blob from a peer (cursor layer decodes). */
   onPresence?: (blob: Uint8Array) => void;
@@ -197,6 +204,13 @@ export interface CollabSessionOptions {
   inboundBatchBytes?: number;
   resyncSliceBytes?: number;
   sendStuckAfter?: number;
+  /** Minimum duration of a run of refusals before onSendStuck (default 60s). */
+  sendStuckMinMs?: number;
+  /** How long credential refusals must persist before onAuthRejected
+   *  (default 60s — longer than a token renewal or a relay restart). */
+  authGraceMs?: number;
+  /** See RoomStreamOptions.crowdedAfterMs. */
+  crowdedAfterMs?: number;
   tailBucketRows?: number;
   tailMetasCap?: number;
   /** Stream backoff bounds, injectable for tests. */
@@ -466,6 +480,8 @@ export class CollabSession {
     this.inboundBatchBytes = opts.inboundBatchBytes ?? 8 * 1024 * 1024;
     this.resyncSliceBytes = opts.resyncSliceBytes ?? 8 * 1024 * 1024;
     this.sendStuckAfter = opts.sendStuckAfter ?? 6;
+    this.sendStuckMinMs = opts.sendStuckMinMs ?? 60_000;
+    this.authGraceMs = opts.authGraceMs ?? 60_000;
     this.tailBucketRows = opts.tailBucketRows ?? 64;
     this.tailMetasCap = opts.tailMetasCap ?? CollabSession.TAIL_METAS_CAP;
     this.updateByteLimitBase = opts.updateByteLimit ?? 4_500_000;
@@ -476,6 +492,7 @@ export class CollabSession {
       maxBackoffMs: opts.maxBackoffMs,
       resetAfterMs: opts.resetAfterMs,
       stallMs: opts.stallMs,
+      crowdedAfterMs: opts.crowdedAfterMs,
     };
   }
 
@@ -484,6 +501,7 @@ export class CollabSession {
     maxBackoffMs?: number;
     resetAfterMs?: number;
     stallMs?: number;
+    crowdedAfterMs?: number;
   };
 
   /** Start a session on the current document. Uploads the seed state as
@@ -526,6 +544,9 @@ export class CollabSession {
     inboundBatchBytes?: number;
     resyncSliceBytes?: number;
     sendStuckAfter?: number;
+    sendStuckMinMs?: number;
+    authGraceMs?: number;
+    crowdedAfterMs?: number;
     tailBucketRows?: number;
     tailMetasCap?: number;
     minBackoffMs?: number;
@@ -611,6 +632,9 @@ export class CollabSession {
     inboundBatchBytes?: number;
     resyncSliceBytes?: number;
     sendStuckAfter?: number;
+    sendStuckMinMs?: number;
+    authGraceMs?: number;
+    crowdedAfterMs?: number;
     tailBucketRows?: number;
     tailMetasCap?: number;
     minBackoffMs?: number;
@@ -684,6 +708,9 @@ export class CollabSession {
     inboundBatchBytes?: number;
     resyncSliceBytes?: number;
     sendStuckAfter?: number;
+    sendStuckMinMs?: number;
+    authGraceMs?: number;
+    crowdedAfterMs?: number;
     tailBucketRows?: number;
     tailMetasCap?: number;
     minBackoffMs?: number;
@@ -823,10 +850,12 @@ export class CollabSession {
       maxBackoffMs: this.streamOpts.maxBackoffMs,
       resetAfterMs: this.streamOpts.resetAfterMs,
       stallMs: this.streamOpts.stallMs,
+      crowdedAfterMs: this.streamOpts.crowdedAfterMs,
       callbacks: {
         onHello: () => {
           this.connected = true;
           this.authDead = false;
+          this.noteAuthOk();
           this.catchUpFailures = 0;
           this.relayReachable = true;
           // Close the blind window; the hello catch-up (below) consumes
@@ -1130,7 +1159,15 @@ export class CollabSession {
   /** Consecutive send failures that count as "stuck" (default 6 ≈ one
    *  minute at the escalating retry cadence). */
   private readonly sendStuckAfter: number;
+  private readonly sendStuckMinMs: number;
+  private readonly authGraceMs: number;
   private sendStuckSignaled = false;
+  /** Consecutive relay REFUSALS of the queue head (see onSendStuck), and
+   *  when the run began. Network failures leave both alone. */
+  private sendRefusals = 0;
+  private sendRefusedSince: number | null = null;
+  /** When the current run of send failures (of any kind) began. */
+  private sendFailRunStart: number | null = null;
   private offVisibility: (() => void) | null = null;
   private consecutiveSendFailures = 0;
   private consecutiveSnapshotFailures = 0;
@@ -1261,6 +1298,10 @@ export class CollabSession {
           this.postedCount++;
           this.sendRetryMs = 1000;
           this.consecutiveSendFailures = 0;
+          this.sendRefusals = 0;
+          this.sendRefusedSince = null;
+          this.sendFailRunStart = null;
+          this.noteAuthOk();
           if (this.sendStuckSignaled) {
             this.sendStuckSignaled = false;
             this.callbacks.onSendStuck?.(0);
@@ -1316,7 +1357,7 @@ export class CollabSession {
             // offline (audit find, 2026-07-10): tell the user once and back
             // off to the ceiling in case the entitlement comes back.
             this.sendRetryMs = 30_000;
-            this.notifyAuthRejected();
+            this.noteAuthRefusal();
           }
           if (
             err instanceof RoomsError &&
@@ -1334,9 +1375,30 @@ export class CollabSession {
             continue;
           }
           this.consecutiveSendFailures++;
-          if (!this.sendStuckSignaled && this.consecutiveSendFailures >= this.sendStuckAfter) {
-            this.sendStuckSignaled = true;
-            this.callbacks.onSendStuck?.(this.consecutiveSendFailures);
+          // Only the relay REFUSING this post counts toward "stuck": no
+          // answer at all (offline, a timeout) is being offline, which the
+          // status chip already shows, and credential / missing-room
+          // answers have their own handling above.
+          // A 5xx counts only when the relay has answered OTHER requests
+          // since this run of failures began — a relay restarting or down
+          // answers 502/503 to everything, which is an outage, not a
+          // refusal of this entry.
+          const now = Date.now();
+          if (this.sendFailRunStart === null) this.sendFailRunStart = now;
+          const status = err instanceof RoomsError ? err.status : 0;
+          const refused =
+            (status >= 400 && status < 500 && ![401, 403, 404, 408, 409, 410, 429].includes(status)) ||
+            (status >= 500 && this.client.stats.lastOkAt > this.sendFailRunStart);
+          if (refused) {
+            if (this.sendRefusals++ === 0) this.sendRefusedSince = now;
+            if (
+              !this.sendStuckSignaled &&
+              this.sendRefusals >= this.sendStuckAfter &&
+              now - (this.sendRefusedSince ?? now) >= this.sendStuckMinMs
+            ) {
+              this.sendStuckSignaled = true;
+              this.callbacks.onSendStuck?.(this.sendRefusals);
+            }
           }
           // Log the first failure and then every 5th, so a stuck queue
           // leaves evidence without flooding the console.
@@ -1742,7 +1804,13 @@ export class CollabSession {
       this.relayReachable = true;
       this.lastCatchUpAt = Date.now();
       this.catchUpFailures = 0;
+      this.noteAuthOk();
       this.emitStatus();
+      // The relay answers again (after an outage, a relay restart, a wake):
+      // a stream sitting out a long backoff wait should connect now rather
+      // than leave the session polling for up to a minute. A nudge never
+      // aborts an in-flight handshake.
+      this.stream?.nudge();
     } catch (err) {
       if (err instanceof RoomsError && (err.status === 410 || err.status === 404)) {
         if (this.durableRoom && !rethrow) {
@@ -1772,7 +1840,7 @@ export class CollabSession {
       }
       const firstFailure = this.catchUpFailures === 0;
       if (err instanceof RoomsError && (err.status === 401 || err.status === 403)) {
-        this.notifyAuthRejected();
+        this.noteAuthRefusal();
         // Retrying a refused credential at the 4s cadence is the churn
         // upstream fixed: go straight to the slowest degraded poll.
         this.catchUpFailures = Math.max(this.catchUpFailures + 1, 4);
@@ -2088,8 +2156,45 @@ export class CollabSession {
    *  the next hello. Gates presence posts while the stream is down. */
   private authDead = false;
 
+  /** When the current run of credential refusals began (null: none). */
+  private authRefusedSince: number | null = null;
+
+  /** The relay refused our credential. Said to the user only once refusals
+   *  have outlasted the grace window: a token being renewed or a relay
+   *  restarting answers 401 for a moment and then heals on its own. */
+  private noteAuthRefusal(): void {
+    const now = Date.now();
+    if (this.authRefusedSince === null) this.authRefusedSince = now;
+    if (now - this.authRefusedSince >= this.authGraceMs) this.notifyAuthRejected();
+  }
+
+  /** A relay request was accepted: the credential works. */
+  private noteAuthOk(): void {
+    if (this.authRefusedSince !== null && this.sendRetryTimer !== null && !this.stopping) {
+      // The credential works again: send now instead of serving out the
+      // 30s cooldown a refused post set (a token renewal is a blip).
+      clearTimeout(this.sendRetryTimer);
+      this.sendRetryTimer = null;
+      this.sendRetryMs = 1000;
+      queueMicrotask(() => void this.drainQueue());
+    }
+    this.authRefusedSince = null;
+    if (this.authNotified) {
+      this.authNotified = false;
+      this.callbacks.onAuthRecovered?.();
+    }
+  }
+
+  /** Whether credential refusals have lasted past the grace window. */
+  private authRefusedPastGrace(): boolean {
+    return this.authRefusedSince !== null && Date.now() - this.authRefusedSince >= this.authGraceMs;
+  }
+
   private notifyAuthRejected(): void {
-    if (this.authNotified) return;
+    // A guest's refused pass ends the session with its own explanation
+    // (handleAuthDead → onGuestAuthExpired); "fix your relay settings"
+    // would be wrong advice for an invitee.
+    if (this.authNotified || this.client.opts.guestAuth === true) return;
     this.authNotified = true;
     this.callbacks.onAuthRejected?.();
   }
@@ -2105,12 +2210,14 @@ export class CollabSession {
    *  entitlement can quietly renew and heal the session. */
   private handleAuthDead(): void {
     this.authDead = true;
-    if (this.client.opts.guestAuth === true) {
+    this.noteAuthRefusal();
+    // Even a guest pass gets the grace window: the stream re-reports every
+    // later refusal, so an expired pass still ends the session — just not
+    // on a relay's momentary hiccup.
+    if (this.client.opts.guestAuth === true && this.authRefusedPastGrace()) {
       this.callbacks.onGuestAuthExpired?.();
       this.handleEnded();
-      return;
     }
-    this.notifyAuthRejected();
   }
 
   private emitStatus(): void {

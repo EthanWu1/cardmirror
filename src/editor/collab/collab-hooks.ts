@@ -223,6 +223,10 @@ export interface CollabCopresence {
   peers: { peer: string; name: string; color: string; self: boolean }[];
   /** Spectators in the room (they post no cursor, so they are a count). */
   watchers: number;
+  /** The one status word a user sees (collab-ui's collabStatusLabel: Live /
+   *  Syncing… / Offline — reconnecting / Watching), and its hover detail. */
+  statusLabel?: string;
+  statusDetail?: string;
 }
 
 let copresenceProvider: ((uid: string) => CollabCopresence | null) | null = null;

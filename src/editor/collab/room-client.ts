@@ -518,6 +518,12 @@ export interface RoomStreamOptions {
   /** Keep retrying a 409 even on a first join, for the same reason: a durable
    *  room's slots may still hold ghosts from a previous session. */
   retryFullRoom?: boolean;
+  /** How long a run of reconnect-409s must last before onCrowdedOut fires
+   *  (default 60s). A ghost slot — this machine's own stream from before a
+   *  sleep or a wifi change, which the relay has not yet noticed is dead —
+   *  clears within a heartbeat or two; only a refusal that outlives that is
+   *  worth telling the user about. */
+  crowdedAfterMs?: number;
   /** How long a connection must stay up before the backoff resets to
    *  its minimum (default 15s). A hello alone is not "success": a
    *  draining relay accepts, hellos, and closes — resetting on hello
@@ -555,8 +561,10 @@ export class RoomStream {
   /** Consecutive relay-confirmed 401/403 handshakes. Portal/HTML 401s
    *  never count; a hello resets it. At 2, onAuthDead fires. */
   private authFails = 0;
-  /** Consecutive reconnect-409s (see onCrowdedOut). */
+  /** Consecutive reconnect-409s (see onCrowdedOut), and when the run began. */
   private reconnect409s = 0;
+  private first409At = 0;
+  private crowdedSignaled = false;
   private survivalTimer: ReturnType<typeof setTimeout> | null = null;
   private stallTimer: ReturnType<typeof setInterval> | null = null;
   private lastByteAt = 0;
@@ -729,6 +737,7 @@ export class RoomStream {
         this.backoffMs = this.opts.minBackoffMs ?? 1000;
       }, this.opts.resetAfterMs ?? 15_000);
       this.reconnect409s = 0;
+      this.crowdedSignaled = false;
       this.helloed = true;
       this.everHelloed = true;
       this.authFails = 0;
@@ -833,10 +842,21 @@ export class RoomStream {
           return;
         }
         drop();
-        // Past the reap window (the relay notices a departed stream within
-        // one heartbeat, 25s; four backoff steps is comfortably longer), the
-        // slot is genuinely taken: say so once, keep retrying.
-        if (++this.reconnect409s === 4) this.opts.callbacks.onCrowdedOut?.();
+        // Past the reap window (the relay notices a departed stream within a
+        // heartbeat or two, 25s each), the slot is genuinely taken: say so
+        // once, keep retrying. Gated on TIME as well as count — four backoff
+        // steps can be as short as ~5s, well inside the window, which
+        // reported a sleeping laptop's own ghost slot as "session is full".
+        const now = Date.now();
+        if (++this.reconnect409s === 1) this.first409At = now;
+        if (
+          !this.crowdedSignaled &&
+          this.reconnect409s >= 4 &&
+          now - this.first409At >= (this.opts.crowdedAfterMs ?? 60_000)
+        ) {
+          this.crowdedSignaled = true;
+          this.opts.callbacks.onCrowdedOut?.();
+        }
         this.scheduleRetry();
         return;
       }
@@ -904,8 +924,10 @@ export class RoomStream {
       this.scheduleRetry();
     } catch (err) {
       if (this.stopped) return;
-      if ((err as Error).name !== 'AbortError') {
-        console.warn('[room-stream] stream error:', (err as Error).message ?? err);
+      // First failure of a run only: an outage retries every backoff step
+      // all night, and one line per attempt buried everything else.
+      if ((err as Error).name !== 'AbortError' && this.stats.consecutiveFailures === 0) {
+        console.warn('[room-stream] stream error (retrying quietly):', (err as Error).message ?? err);
       }
       this.scheduleRetry();
     }

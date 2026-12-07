@@ -171,7 +171,7 @@ describe('collab UI flows through the editor seams', () => {
     await settle();
     const chip = document.getElementById('collab-chip')!;
     expect(chip.hidden).toBe(false);
-    expect(chip.textContent).toContain('Session');
+    expect(chip.textContent).toMatch(/Live|Syncing…/);
     // Movable rooms (ambient at >= 1.0.0) mint v2 codes whose format
     // fences pre-1.0 parsers out of the join-by-code path.
     expect(shareCode.startsWith('cmshare2.')).toBe(true);
@@ -441,12 +441,17 @@ describe('collab UI flows through the editor seams', () => {
     viewB.destroy();
   }, 20_000);
 
-  it('a prolonged disconnect posts a keyed notice; reconnecting clears it (2026-09-01 review, PH-A9)', async () => {
-    // Offline showed only as chip text — 5 seconds and 40 minutes read
-    // identically, and the chip is easy to miss.
+  it('a disconnect is one calm chip state, never a popup: Syncing… through a blip, Offline — reconnecting once it lasts, Live again after', async () => {
+    // A prolonged disconnect used to post a notice (and its toast) — every
+    // sleep and wifi drop "errored". The chip carries it now: a blip reads
+    // Syncing…, a real outage reads Offline — reconnecting, and coming back
+    // reads Live — with no notice and no toast at any point.
     const { noticeCount, __resetNoticesForTests } = await import('../../src/editor/status-notices.js');
+    const toastMod = await import('../../src/editor/toast.js');
+    const toasts = vi.spyOn(toastMod, 'showToast');
     __resetNoticesForTests();
-    collabUi.__setOfflineNoticeMsForTests(250);
+    collabUi.__setOfflineLabelDelayMsForTests(250);
+    collabUi.__setSessionTuningForTests({ minBackoffMs: 20, maxBackoffMs: 200 });
     const view = mkIndexStyleView('doc-OFF');
     const deps = {
       getView: () => view,
@@ -460,20 +465,30 @@ describe('collab UI flows through the editor seams', () => {
       value: { writeText: () => Promise.resolve() },
     });
     await startSession(deps);
-    await sleep(150);
+    const chip = document.getElementById('collab-chip')!;
+    const until = async (cond: () => boolean, ms = 10_000): Promise<boolean> => {
+      const end = Date.now() + ms;
+      while (Date.now() < end && !cond()) await sleep(20);
+      return cond();
+    };
     try {
+      expect(await until(() => chip.dataset['collabState'] === 'Live')).toBe(true);
+      toasts.mockClear();
       const base = noticeCount();
       mock.pause();
       collabUi.activeSession()!.restart(); // drop the stream so the session reads disconnected
       typeAfter(view, 'shared prep doc', ' offline edit'); // a failing post confirms it
-      await sleep(900); // well past the 250ms test threshold
-      expect(noticeCount(), 'offline notice posted').toBeGreaterThan(base);
+      expect(await until(() => chip.dataset['collabState'] === 'Offline — reconnecting')).toBe(true);
+      expect(chip.title).toMatch(/kept on this computer/);
       mock.resume();
-      await sleep(900); // reconnect → notice cleared
-      expect(noticeCount(), 'reconnect clears it').toBe(base);
+      expect(await until(() => chip.dataset['collabState'] === 'Live')).toBe(true);
+      expect(noticeCount(), 'no notice for being offline').toBe(base);
+      expect(toasts, 'no toast for being offline').not.toHaveBeenCalled();
     } finally {
       mock.resume();
-      collabUi.__setOfflineNoticeMsForTests(null);
+      toasts.mockRestore();
+      collabUi.__setOfflineLabelDelayMsForTests(null);
+      collabUi.__setSessionTuningForTests(null);
       const endP = collabUi.endSessionFlow(deps);
       await settle();
       clickPromptButton('End Session');
@@ -500,18 +515,48 @@ describe('collab UI flows through the editor seams', () => {
       configurable: true,
       value: { writeText: () => Promise.resolve() },
     });
+    const hostSpy = vi.spyOn(CollabSession, 'host');
+    const durableSpy = vi.spyOn(CollabSession, 'hostPersistent');
     await startSession(deps);
-    await sleep(200); // settle into a steady connected state
+    const { session } = await (hostSpy.mock.results[0] ?? durableSpy.mock.results[0])!.value;
+    hostSpy.mockRestore();
+    durableSpy.mockRestore();
+    const onStatus = (s: { connected: boolean; queuedUpdates: number; relayReachable: boolean }): void =>
+      (session as unknown as { callbacks: { onStatus(st: typeof s): void } }).callbacks.onStatus(s);
+    // Settle into a steady connected state: queue drained, and no repaint in
+    // the last coalescing window (so the next notification fires at once —
+    // waiting on the condition rather than a fixed sleep keeps this
+    // deterministic under load).
     let notifications = 0;
-    const off = onCollabCopresenceChange(() => notifications++);
+    let lastAt = Date.now();
+    const off = onCollabCopresenceChange(() => {
+      notifications++;
+      lastAt = Date.now();
+    });
     try {
-      for (let i = 0; i < 12; i++) {
-        typeAfter(view, 'shared prep doc', ` t${i}`);
-        await sleep(30);
-      }
-      await sleep(400);
-      // ~360ms of typing → a handful of coalesced windows, not one repaint
-      // per status flip (10+ before).
+      const quiet = async (): Promise<void> => {
+        for (let i = 0; i < 400 && (session.queuedUpdates > 0 || Date.now() - lastAt < 300); i++) await sleep(25);
+      };
+      await quiet();
+      // The status the session emits on every flush and post while typing,
+      // unchanged: zero repaints, however many times it arrives.
+      const steady = { connected: true, queuedUpdates: 0, relayReachable: true };
+      onStatus(steady);
+      await quiet();
+      notifications = 0;
+      for (let i = 0; i < 50; i++) onStatus(steady);
+      expect(notifications, 'an unchanged status never repaints').toBe(0);
+      // A real change still repaints (the listener is live) — exactly once,
+      // synchronously, on the leading edge.
+      onStatus({ ...steady, queuedUpdates: 1 });
+      expect(notifications).toBe(1);
+      onStatus(steady);
+      await quiet();
+      // Real typing: a burst of keystrokes is one flush, so a couple of
+      // coalesced repaints at most — not one per status flip (10+ before).
+      notifications = 0;
+      for (let i = 0; i < 12; i++) typeAfter(view, 'shared prep doc', ` t${i}`);
+      await quiet();
       expect(notifications, 'repaints are coalesced while typing').toBeLessThanOrEqual(4);
     } finally {
       off();

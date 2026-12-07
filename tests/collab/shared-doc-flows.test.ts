@@ -44,6 +44,9 @@ beforeAll(async () => {
   localStorage.setItem('pmd-collab', '1');
   settings.set('pairingRelayUrl', mock.url);
   settings.set('pairingRelayToken', mock.token);
+  // Election tests below assume the role is decided at once; the settle
+  // window has its own test.
+  collabUi.__setWriterSettleMsForTests(0);
   const chip = document.createElement('div');
   chip.id = 'collab-chip';
   chip.hidden = true;
@@ -164,6 +167,24 @@ describe('shared .cmir co-editing flows', () => {
     // Live both ways.
     typeAfter(me.view, 'room copy', ' (edited here)');
     expect(await until(() => docText(other.view.state.doc).includes('(edited here)'))).toBe(true);
+  }, 30_000);
+
+  it('a window that just joined holds off the disk-writer role until presence settles', async () => {
+    // Right after a join neither side has seen the other's presence yet, so
+    // both read themselves as alone and BOTH wrote the shared file — two
+    // machines racing one synced file. The joiner now waits a beat; the
+    // partner already writing keeps the role meanwhile.
+    collabUi.__setWriterSettleMsForTests(600);
+    try {
+      const other = await hostElsewhere(docOf(para('settle before writing')));
+      const me = openDoc('shared-settle', docOf(para('settle before writing')));
+      expect(await collabUi.connectSharedDocFlow(me.deps, other.sharedDoc)).toBe(true);
+      expect(collabCopresenceFor('shared-settle')!.diskWriter, 'not right after the join').toBe(false);
+      // Alone once it has settled: this window writes.
+      expect(await until(() => collabCopresenceFor('shared-settle')!.diskWriter === true, 5_000)).toBe(true);
+    } finally {
+      collabUi.__setWriterSettleMsForTests(0);
+    }
   }, 30_000);
 
   it('replays what was typed before the room was reached on top of the room copy', async () => {
@@ -326,6 +347,7 @@ describe('shared .cmir co-editing flows', () => {
     const cp = collabCopresenceFor('shared-poll')!;
     expect(cp.connected).toBe(false);
     expect(cp.diskWriter).toBe(true);
-    expect(document.getElementById('collab-chip')!.textContent).toContain('no live connection');
+    // Edits still flow by polling: one calm "Syncing…", never "Offline".
+    expect(document.getElementById('collab-chip')!.textContent).toContain('Syncing…');
   }, 30_000);
 });

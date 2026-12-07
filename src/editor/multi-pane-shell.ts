@@ -1764,19 +1764,13 @@ class Slot {
     this.copresenceEl.hidden = false;
     // Polling = no live stream, but the relay still answers: edits keep
     // syncing every few seconds, so this is not "Offline".
-    let text = cp.connected
-      ? cp.queued > 0
-        ? `Sending ${cp.queued}…`
-        : 'Synced'
-      : cp.polling
-        ? cp.queued > 0
-          ? `Syncing · ${cp.queued}`
-          : 'Syncing'
-        : cp.queued > 0
-          ? `Offline · ${cp.queued}`
-          : 'Offline';
-    if (cp.role === 'spectator') text = `Watching · ${text.toLowerCase()}`;
+    // The same calm status word as the status-bar chip (collab-ui decides it;
+    // a brief blip reads as Syncing, never as Offline).
+    let text =
+      cp.statusLabel ??
+      (cp.connected ? (cp.queued > 0 ? 'Syncing…' : 'Live') : cp.polling ? 'Syncing…' : 'Offline — reconnecting');
     if (cp.watchers > 0) text += ` · ${cp.watchers} watching`;
+    this.copresenceEl.title = cp.statusDetail ?? '';
     // Label + avatar strip are kept as stable children so an unchanged roster
     // doesn't swap the profile circles out from under a click.
     let labelEl = this.copresenceEl.querySelector('.pmd-pane-copresence-label');

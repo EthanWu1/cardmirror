@@ -453,26 +453,39 @@ describe('RoomStream backoff policy (2026-09-01 review)', () => {
 
   it('retry delays never exceed maxBackoffMs (jitter is applied inside the cap)', async () => {
     // The clamp ran BEFORE the ±30% jitter, so a 60s cap really meant 78s.
-    const stamps: number[] = [];
-    const stream = new RoomStream({
-      baseUrl: () => 'http://127.0.0.1:1', // refused
-      token: () => 'x',
-      roomId: 'r',
-      minBackoffMs: 20,
-      maxBackoffMs: 50,
-      fetchImpl: () => {
-        stamps.push(Date.now());
-        return Promise.reject(new Error('ECONNREFUSED'));
-      },
-      callbacks: noop,
-    });
-    stream.start();
-    await sleep(400);
-    stream.stop();
-    const gaps = stamps.slice(1).map((t, i) => t - stamps[i]!);
-    expect(gaps.length).toBeGreaterThan(4);
-    // Timer slop only (a few ms) — never the old cap×1.3 = 65.
-    for (const g of gaps) expect(g).toBeLessThanOrEqual(50 + 8);
+    // Run on a fake clock with the jitter pinned to the TOP of its band
+    // (Math.random → 1 gives a factor of exactly 1.0), so every gap is
+    // exact: real timers made this flaky under CI load (timer slop and a
+    // busy event loop stretched gaps past any fixed tolerance).
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
+    const rand = vi.spyOn(Math, 'random').mockReturnValue(1);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const stamps: number[] = [];
+      const stream = new RoomStream({
+        baseUrl: () => 'http://127.0.0.1:1', // refused
+        token: () => 'x',
+        roomId: 'r',
+        minBackoffMs: 20,
+        maxBackoffMs: 50,
+        fetchImpl: () => {
+          stamps.push(Date.now());
+          return Promise.reject(new Error('ECONNREFUSED'));
+        },
+        callbacks: noop,
+      });
+      stream.start();
+      await vi.advanceTimersByTimeAsync(400);
+      stream.stop();
+      const gaps = stamps.slice(1).map((t, i) => t - stamps[i]!);
+      // 20, 40, then pinned at the 50 cap — never the old cap×1.3 = 65.
+      expect(gaps.slice(0, 5)).toEqual([20, 40, 50, 50, 50]);
+      for (const g of gaps) expect(g).toBeLessThanOrEqual(50);
+    } finally {
+      rand.mockRestore();
+      warn.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it('backoff resets only after a connection SURVIVES, so a hello-then-close relay is not hammered', async () => {
@@ -515,6 +528,7 @@ describe('RoomStream backoff policy (2026-09-01 review)', () => {
       roomId: 'r',
       minBackoffMs: 20,
       maxBackoffMs: 40,
+      crowdedAfterMs: 150,
       fetchImpl: () => {
         calls++;
         if (calls === 1) return Promise.resolve(helloThenClose()); // established once
@@ -528,10 +542,41 @@ describe('RoomStream backoff policy (2026-09-01 review)', () => {
       callbacks: { ...noop, onCrowdedOut: () => crowded++ },
     });
     stream.start();
-    await sleep(400);
+    for (let i = 0; i < 80 && crowded === 0; i++) await sleep(25);
+    await sleep(150);
     expect(crowded, 'reported once after the ghost-reap window').toBe(1);
     expect(stream.running, 'still retrying — a seat may open').toBe(true);
     stream.stop();
+  });
+
+  it('a short run of reconnect-409s (a ghost slot being reaped) never reports crowded-out', async () => {
+    // Four quick 409s used to fire the "session is full" notice ~5s after a
+    // laptop woke — inside the window the relay takes to reap the machine's
+    // own dead stream. The report is time-gated now.
+    let calls = 0;
+    let crowded = 0;
+    let hellos = 0;
+    const stream = new RoomStream({
+      baseUrl: () => 'http://x',
+      token: () => 'x',
+      roomId: 'r',
+      minBackoffMs: 5,
+      maxBackoffMs: 10,
+      crowdedAfterMs: 60_000,
+      fetchImpl: () => {
+        calls++;
+        if (calls === 1 || calls > 12) return Promise.resolve(helloThenClose());
+        return Promise.resolve(
+          new Response('{"detail":"room is full"}', { status: 409, headers: { 'Content-Type': 'application/json' } }),
+        );
+      },
+      callbacks: { ...noop, onHello: () => hellos++, onCrowdedOut: () => crowded++ },
+    });
+    stream.start();
+    for (let i = 0; i < 200 && hellos < 2; i++) await sleep(10);
+    stream.stop();
+    expect(hellos, 'the ghost cleared and the stream came back').toBeGreaterThanOrEqual(2);
+    expect(crowded).toBe(0);
   });
 });
 
