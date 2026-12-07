@@ -130,7 +130,16 @@ beforeAll(async () => {
   mock.setHeartbeat(150);
   realFetch = globalThis.fetch;
   globalThis.fetch = gatedFetch(realFetch, gateA);
-  (window as unknown as { electronAPI?: unknown }).electronAPI = {};
+  // A desktop host whose session-history bridge works (in memory): a bare
+  // stub made every history write throw, and a long run then (correctly)
+  // raised the "history isn't being saved" notice.
+  const histories = new Map<string, unknown>();
+  (window as unknown as { electronAPI?: unknown }).electronAPI = {
+    readHistory: async ({ roomId }: { roomId: string }) => histories.get(roomId) ?? null,
+    writeHistory: async (env: { roomId: string }) => {
+      histories.set(env.roomId, env);
+    },
+  };
   localStorage.setItem('pmd-collab', '1');
   settings.set('pairingRelayUrl', mock.url);
   settings.set('pairingRelayToken', mock.token);
