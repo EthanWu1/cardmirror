@@ -695,3 +695,29 @@ export function pageRefs(res: QueryResult, offset: number, limit: number): Query
   }
   return out;
 }
+
+/** Tiers 0..STRONG_TIER_MAX (exact, prefix, phrase) are the STRONG keyword
+ *  matches Meaning search never outranks. */
+export const STRONG_TIER_MAX = 3;
+
+/** How many rows of `res` are strong matches, classifying pending phrase
+ *  rows first; null when that would mean phrase-testing more than
+ *  `maxPending` rows (a query of common words — no fusion then). */
+export function strongCount(res: QueryResult, maxPending: number): number | null {
+  if (res.pending && !res.pending.done) {
+    const left = res.pending.heap ? res.pending.heapSize : res.pending.bucket.size;
+    if (left > maxPending) return null;
+    resolveAllPending(res);
+  }
+  let n = 0;
+  for (let t = 0; t <= STRONG_TIER_MAX; t++) n += res.tiers[t]!.size;
+  return n;
+}
+
+/** Does row `r` match every token (text, label, file name or folder) —
+ *  i.e. is it somewhere in the keyword result? */
+export function rowMatchesTokens(seg: Segment, r: number, tokens: readonly string[]): boolean {
+  const out = { tf: 0, flags: 0 };
+  for (const t of tokens) if (!verifyToken(seg, r, t, false, out)) return false;
+  return true;
+}

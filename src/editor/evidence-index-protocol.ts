@@ -11,6 +11,7 @@
  *   status      -                       EvidenceIndexStatus
  *   importBatch { entries }             rows from the old IndexedDB cache
  *   importDone  -                       the one-time import finished
+ *   semantic    SemanticConfig          turn Meaning search on/off -> SemanticStatus
  * Push (service -> every port):
  *   { push: 'changed' }                 the index changed: re-run the query
  *   { push: 'status', status }          indexing progress
@@ -67,8 +68,35 @@ export interface EvidenceHit {
   anchor: AnchorDescriptor;
   from: number;
   to: number;
-  /** matchTierLower tier (0 best .. 6). */
+  /** matchTierLower tier (0 best .. 6); 7 for a Meaning-search-only row. */
   tier: number;
+  /** Meaning search placed this row: 'only' = no keyword match (the
+   *  palette badges it "meaning match"), 'both' = fused with a weak
+   *  keyword match. Absent for plain keyword rows. */
+  semantic?: 'only' | 'both';
+}
+
+/** Meaning search (on-device embeddings) — see evidence-index/semantic/. */
+export interface SemanticStatus {
+  /** off: not enabled · unavailable: this build cannot run it ·
+   *  downloading / loading / indexing / ready · error: stopped (queries
+   *  are keyword-only; `error` says why). */
+  state: 'off' | 'unavailable' | 'downloading' | 'loading' | 'indexing' | 'ready' | 'error';
+  enabled: boolean;
+  /** 0..100 while downloading. */
+  downloadPct: number;
+  /** Live cards with a vector, and live cards in all. */
+  embedded: number;
+  cards: number;
+  /** 0..100: embedded / cards. */
+  indexPct: number;
+  /** Download size of the model, MB. */
+  modelMB: number;
+  error?: string;
+}
+
+export interface SemanticConfig {
+  enabled: boolean;
 }
 
 export interface EvidenceIndexStatus {
@@ -85,6 +113,8 @@ export interface EvidenceIndexStatus {
   /** The one-time IndexedDB import has completed. */
   importedIdb: boolean;
   segments: number;
+  /** Meaning search state (absent from services that predate it). */
+  semantic?: SemanticStatus;
 }
 
 export interface EvidenceQueryResult {
