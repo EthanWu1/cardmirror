@@ -222,6 +222,7 @@ interface ElectronAPI {
   /** Native Flow across windows (optional: older preloads lack it). */
   flowNativeRegister?(has: boolean): Promise<void>;
   flowNativeSend?(payload: { cells: string[] }): Promise<{ delivered: boolean; reason?: string }>;
+  flowNativeFocus?(): Promise<{ focused: boolean }>;
   onIncomingFlowEntries?(handler: (payload: { cells: string[] }) => void): () => void;
   /** Card-cutter local plugin (experimental; optional so an older
    *  preload tolerates its absence). */
@@ -701,6 +702,11 @@ export class ElectronHost implements Host {
    *  focused last). `delivered: false` when no other window has a Flow. */
   async flowNativeSend(payload: { cells: string[] }): Promise<{ delivered: boolean; reason?: string }> {
     return (await api().flowNativeSend?.(payload)) ?? { delivered: false, reason: 'unsupported' };
+  }
+
+  /** Raise the Flow window focused last, other than this one. */
+  async flowNativeFocus(): Promise<{ focused: boolean }> {
+    return (await api().flowNativeFocus?.()) ?? { focused: false };
   }
 
   /** Cells sent to this window's native Flow from another window. */

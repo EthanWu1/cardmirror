@@ -14,6 +14,8 @@ import {
   exportFlowlineJson as serializeFlowlineJson,
 } from './flow/flow-file.js';
 import { createFlowWorkspace, defaultFlowName, lastFocusedFlowWorkspace, type FlowWorkspace } from './flow/flow-workspace.js';
+import { createFlowToolbar, type FlowToolbar, type FlowToolbarCommand, type FlowToolbarSaveState } from './flow/flow-toolbar.js';
+import { isFlowWindowSearch } from './flow/flow-routing.js';
 import {
   flowFormatForFilename,
   suggestedFlowSaveName,
@@ -1189,6 +1191,9 @@ let currentDoc: PMNode = makeNewDocBody();
  *  variable below via `setActiveView`. The single-doc open / mount
  *  paths delegate to the shell instead. */
 let multiDocActive = false;
+/** The slim Flow toolbar (single-pane Flow / Flow window); built on the
+ *  first Flow mount, shown by CSS while `pmd-flow-active` is set. */
+let flowToolbar: FlowToolbar | null = null;
 let multiDocOnCreateFlow: (() => Promise<boolean> | boolean) | null = null;
 let multiDocOnFlowOpen: ((opened: OpenedFile) => Promise<boolean> | boolean) | null = null;
 let multiDocSaveFocusedFlow: (() => Promise<boolean | null> | boolean | null) | null = null;
@@ -8445,6 +8450,14 @@ async function handleCloseDocToHomeInner(): Promise<void> {
       if (choice === 'save' && !(await runActiveFlowSave())) return;
       if (choice === 'saveAs' && !(await runActiveFlowSaveAs())) return;
     }
+    // A Flow window exists for its Flow: closing the Flow closes the
+    // window (the workspace window has Home).
+    const electron = BOOT_FLOW_WINDOW ? getElectronHost() : null;
+    if (electron) {
+      destroyActiveFlowWorkspace();
+      await electron.closeSelf();
+      return;
+    }
     finish();
     return;
   }
@@ -9244,6 +9257,9 @@ function updateWindowTitle(): void {
     document.title = names.length > 0
       ? `${names.join(' · ')} — CardMirror`
       : 'CardMirror';
+  } else if (document.body.classList.contains('pmd-flow-active') && activeFlowWorkspace) {
+    // A single-pane Flow / Flow window: the Flow's own file name.
+    document.title = `${activeFlowFilename ?? 'Untitled Flow'} — CardMirror`;
   } else {
     document.title = focused.filename
       ? `${withViewNumber(focused.filename)} — CardMirror`
@@ -9267,6 +9283,7 @@ function updateWindowTitle(): void {
   // The cloud badge follows the active document (one per window).
   ensureDiskBadge();
   refreshDiskBadge();
+  refreshFlowToolbar();
 }
 
 /** 1–2 letter initials from a display name, for a baked-in comment's
@@ -10861,6 +10878,7 @@ function refreshAutosaveBtn(): void {
   // ribbonTooltipMode (none / tooltip / shortcut / both) governs
   // whether this state-aware text actually appears.
   registerRibbonTooltip({ el: autosaveBtn, label });
+  refreshFlowToolbar();
 }
 
 /** Flip autosave for the active document — the ribbon button and the
@@ -11460,7 +11478,14 @@ if (BOOT_MOBILE_ENV.hostKind === 'browser') {
   );
 }
 if (BOOT_MOBILE) setMobileShellActive(true);
-const BOOT_MULTI_DOC_WORKSPACE = !BOOT_MOBILE && settings.get('multiDocWorkspace');
+// A Flow window (spawned from the three-pane workspace to hold one Flow,
+// URL `?flowWindow=1`) boots single-pane with the Flow toolbar even though
+// the three-pane setting is on — the workspace stays a singleton window.
+const BOOT_FLOW_WINDOW = !BOOT_MOBILE && isFlowWindowSearch(window.location.search);
+if (BOOT_FLOW_WINDOW) document.body.classList.add('pmd-flow-window');
+const BOOT_MULTI_DOC_WORKSPACE = !BOOT_MOBILE && !BOOT_FLOW_WINDOW && settings.get('multiDocWorkspace');
+/** Flow window: the workspace layout setting as this window last saw it. */
+let flowWindowLayoutSetting = settings.get('multiDocWorkspace');
 // Set when this window bounced itself as a redundant three-pane duplicate
 // (singleton enforcement). A bounced window that lingers (couldn't self-close)
 // must stop claiming to be a workspace, so it never blocks a future window.
@@ -12358,6 +12383,20 @@ settings.subscribe((s, meta) => {
   // synced `multiDocWorkspace` setting, so the boot constant can
   // disagree with the stored value here by design — never a switch.
   if (BOOT_MOBILE) return;
+  // A Flow window never switches layouts: it runs single-pane beside the
+  // three-pane workspace by design. A toggle flipped here is put back (the
+  // workspace window owns the switch); one from another window is absorbed —
+  // that window closes this one as part of its switch.
+  if (BOOT_FLOW_WINDOW) {
+    if (s.multiDocWorkspace === flowWindowLayoutSetting) return;
+    if (meta.remote) {
+      flowWindowLayoutSetting = s.multiDocWorkspace;
+      return;
+    }
+    settings.set('multiDocWorkspace', flowWindowLayoutSetting);
+    showToast('Change the workspace layout from the main CardMirror window.');
+    return;
+  }
   // A `multiDocWorkspace` toggle in ANOTHER window reaches us through
   // the cross-window storage-event sync. Only the window the user
   // actually toggled in may drive the switch (close the other windows
@@ -12439,6 +12478,16 @@ async function handleModeSwitchInner(newValue: boolean): Promise<void> {
     modeSwitchInFlight = false;
     return;
   }
+  // Flow windows (Flows opened in their own window from three-pane) are not
+  // journaled, and the switch closes them with no time to ask: an unsaved
+  // Flow there would be lost. Bring the Flow window forward and stay put
+  // until it is saved and closed.
+  if (multiDocActive && (await raiseOtherFlowWindow())) {
+    void alertDialog('Save and close your Flow windows first, then switch the layout again.');
+    settings.set('multiDocWorkspace', BOOT_MULTI_DOC_WORKSPACE);
+    modeSwitchInFlight = false;
+    return;
+  }
   try {
     // If we're on Electron and other windows are open, have each
     // of them journal their current doc and close before we
@@ -12509,6 +12558,15 @@ async function handleModeSwitchInner(newValue: boolean): Promise<void> {
     return;
   }
   window.location.reload();
+}
+
+/** Raise a Flow open in another window (desktop). True when there was one. */
+async function raiseOtherFlowWindow(): Promise<boolean> {
+  try {
+    return (await getElectronHost()?.flowNativeFocus?.())?.focused === true;
+  } catch {
+    return false;
+  }
 }
 
 /** Before a mode switch: an unsaved Flow (single-pane or a three-pane pane)
@@ -13148,6 +13206,7 @@ function destroyActiveFlowWorkspace(clearState = true): void {
     activeFlowWorkspace.destroy();
     activeFlowWorkspace = null;
   }
+  flowToolbar?.closeMenu();
   document.body.classList.remove('pmd-flow-active');
   if (!clearState) return;
   setActiveFlowHandle(null);
@@ -13385,8 +13444,16 @@ function mountActiveFlowWorkspace(opts: {
     onRequestClose: () => {
       void handleCloseDocToHome();
     },
+    // In-DOM confirm, not window.confirm (Electron's native one strands
+    // keyboard focus on Windows / Linux).
+    onConfirmDeleteFlow: (title) =>
+      confirmDialog(`Delete the "${title}" sheet and everything on it?`, {
+        title: 'Delete sheet',
+        okLabel: 'Delete',
+      }),
   });
   document.body.classList.add('pmd-flow-active');
+  ensureFlowToolbar();
   activeFlowSavedVersion = opts.clean ? activeFlowWorkspace.getVersion() : null;
   settings.set(
     'autosaveEnabled',
@@ -13409,6 +13476,60 @@ function mountActiveFlowWorkspace(opts: {
 /** The active doc's persistent docId + session uid — mode-aware. In
  *  multi-pane this is the focused pane's record; in single-doc the
  *  module-level `currentDoc*` values. */
+
+
+/** Build the Flow toolbar into the ribbon band once; later mounts refresh
+ *  it. CSS shows it (and hides the document ribbon) while a Flow is
+ *  mounted single-pane. */
+function ensureFlowToolbar(): void {
+  if (flowToolbar) {
+    flowToolbar.refresh();
+    return;
+  }
+  const ribbon = document.getElementById('ribbon');
+  if (!ribbon) return;
+  flowToolbar = createFlowToolbar({
+    getWorkspace: () => activeFlowWorkspace,
+    getFilename: () => activeFlowFilename ?? 'Untitled Flow',
+    getSaveState: flowToolbarSaveState,
+    run: runFlowToolbarCommand,
+    timerVisible: () => getTimerStateNow().visible,
+    toggleTimer: () => setTimerVisible(!getTimerStateNow().visible),
+    promptSheetName: (current) =>
+      promptForText({ message: 'Rename sheet', initial: current, placeholder: 'Sheet name', okLabel: 'Rename' }),
+    // A Flow window closes with its Flow; Home lives in the workspace window.
+    showHome: !BOOT_FLOW_WINDOW,
+  });
+  ribbon.appendChild(flowToolbar.element);
+  subscribeTimer(() => refreshFlowToolbar());
+}
+
+/** Re-read file name / save state / zoom into the Flow toolbar. Runs from
+ *  module-init paths too, so it checks the body class before touching the
+ *  Flow state declared further down. */
+function refreshFlowToolbar(): void {
+  if (!document.body.classList.contains('pmd-flow-active')) return;
+  flowToolbar?.refresh();
+}
+
+function flowToolbarSaveState(): FlowToolbarSaveState {
+  if (autosaveFailureActive) return { label: 'Autosave failed', dirty: true };
+  if (!activeFlowIsDirty()) {
+    const saved = activeFlowHandle != null && activeFlowFormat === 'cmflow';
+    return { label: saved ? 'Saved' : 'Not saved yet', dirty: false };
+  }
+  return activeFlowAutosaveBacked()
+    ? { label: 'Saving…', dirty: false }
+    : { label: 'Unsaved changes', dirty: true };
+}
+
+function runFlowToolbarCommand(command: FlowToolbarCommand): void {
+  if (command === 'openSettings') {
+    settingsBtn?.click();
+    return;
+  }
+  runRibbonCommandById(command);
+}
 
 
 function isFlowFilename(name: string | null | undefined): boolean {
@@ -13518,6 +13639,9 @@ async function routeOpenedFlowFile(opened: OpenedFile, opts: { forceInPlace?: bo
         handle: typeof opened.handle === 'string' ? opened.handle : null,
         format: 'cmflow',
         uid: null,
+        // From a Flow window (three-pane on), the new one must boot as a
+        // Flow window too, never as a second workspace.
+        ...(BOOT_FLOW_WINDOW ? { flowWindow: true } : {}),
       });
       // Never a silent new window: say where the Flow went.
       showToast(`Opened "${opened.name}" in a new window.`);
@@ -13600,7 +13724,11 @@ function flowSourceDocTitle(): string | null {
 /** Round layout (three-pane): speech doc | Flow | other documents. */
 function runRoundLayout(): void {
   if (!multiDocActive || !multiDocArrangeRound) {
-    showToast('Round layout needs the three-pane workspace (Settings → General → Workspace).');
+    showToast(
+      BOOT_FLOW_WINDOW
+        ? 'Run Round layout from the three-pane workspace window. This Flow stays in its own window beside it.'
+        : 'Round layout needs the three-pane workspace (Settings → General → Workspace).',
+    );
     return;
   }
   multiDocArrangeRound();
@@ -13676,6 +13804,7 @@ async function runCreateNativeFlow(): Promise<boolean> {
         handle: null,
         format: 'cmflow',
         uid: null,
+        ...(BOOT_FLOW_WINDOW ? { flowWindow: true } : {}),
       });
       showToast('New Flow opened in a new window.');
       return true;

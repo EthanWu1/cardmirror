@@ -1694,6 +1694,10 @@ export interface Settings {
   /** Render the three-pane workspace's slots/stacks as a Chrome-style tab
    *  strip. Requires `multiDocWorkspace`; off by default while it matures. */
   tabbedWorkspace: boolean;
+  /** Three-pane: New Flow / Open Flow (and a .cmflow from Home, the OS or a
+   *  drop) open the Flow in its own window instead of asking for a slot.
+   *  Desktop only; on by default. */
+  flowsInOwnWindow: boolean;
   /** Preset used when Create Flow opens a new native CardMirror Flow doc. */
   defaultFlowFormat: 'ld' | 'pf' | 'policy';
   /** Moving to a speech column in a Flow loads that speech's length into
@@ -2163,6 +2167,7 @@ const DEFAULTS: Settings = {
   prependTranslationMarker: true,
   multiDocWorkspace: false,
   tabbedWorkspace: false,
+  flowsInOwnWindow: true,
   defaultFlowFormat: 'ld',
   flowTimerFollowsColumn: false,
   flowShorthandEnabled: true,
@@ -2448,6 +2453,18 @@ export const SETTING_METADATA: SettingMeta[] = [
     section: 'Workspace',
     dependsOn: 'multiDocWorkspace',
     aliases: ['tabs', 'tab bar', 'tab strip', 'chrome tabs'],
+  },
+  {
+    key: 'flowsInOwnWindow',
+    label: 'Open flows in their own window',
+    description:
+      'On by default. In the three-pane workspace, New Flow, Open Flow and a Flow opened from Home, your file manager or a drop open in a separate Flow window with its own toolbar, so the panes keep your documents. Off, a Flow asks which slot to open in. Send to Flow reaches the Flow window either way. Desktop only.',
+    kind: 'toggle',
+    category: 'general',
+    section: 'Workspace',
+    dependsOn: 'multiDocWorkspace',
+    electronOnly: true,
+    aliases: ['flow window', 'separate flow', 'flow in new window', 'open flow separately'],
   },
   {
     key: 'lastWorkspaceEnabled',
@@ -5593,6 +5610,7 @@ function sanitize(s: Settings): Settings {
     prependTranslationMarker: s.prependTranslationMarker === false ? false : true,
     multiDocWorkspace: !!s.multiDocWorkspace,
     tabbedWorkspace: !!s.tabbedWorkspace,
+    flowsInOwnWindow: s.flowsInOwnWindow === false ? false : true,
     defaultFlowFormat:
       s.defaultFlowFormat === 'pf' || s.defaultFlowFormat === 'policy' ? s.defaultFlowFormat : 'ld',
     flowTimerFollowsColumn: s.flowTimerFollowsColumn === true,

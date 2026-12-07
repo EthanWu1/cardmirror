@@ -35,6 +35,7 @@ import { parseAnyFlowFile, serializeFlowFile } from './flow/flow-file.js';
 import { createFlowWorkspace, defaultFlowName, lastFocusedFlowWorkspace, type FlowWorkspace } from './flow/flow-workspace.js';
 import {
   canOpenFlowSeparate,
+  flowsOpenInOwnWindow,
   canAdoptFlowSaveAsHandle as canAdoptFlowSaveAsHandleDecision,
   flowSaveCleanCommit,
   flowRouteSlotId,
@@ -3134,6 +3135,10 @@ class MultiPaneShell {
     clean: boolean;
     createdAt?: string | null;
   }): Promise<boolean> {
+    // "Open flows in their own window": no slot question, a Flow window.
+    if (flowsOpenInOwnWindow(getHost(), settings.get('flowsInOwnWindow'))) {
+      return this.spawnFlowSeparateOrFallback(opts);
+    }
     const choice = await this.promptForFlowRoute(opts.filename);
     if (!choice) return false;
     const slotId = flowRouteSlotId(choice);
@@ -3190,7 +3195,10 @@ class MultiPaneShell {
           handle: typeof opts.handle === 'string' && opts.format === 'cmflow' ? opts.handle : null,
           format: 'cmflow',
           uid: null,
+          // Boots single-pane (Flow toolbar) despite the three-pane setting.
+          flowWindow: true,
         });
+        showToast(`Opened "${suggestedFlowSaveName(opts.filename)}" in a Flow window.`);
         return true;
       } catch (err) {
         console.error('Spawn Flow window failed:', err);
@@ -5203,15 +5211,29 @@ class MultiPaneShell {
     const flows = all.filter((r): r is FlowRecord => isFlowRecord(r));
     const lastFlow = lastFocusedFlowWorkspace();
     let flowRec: FlowRecord | null = flows.find((r) => r.workspace === lastFlow) ?? flows[0] ?? null;
+    // Flows open in their own window: with no Flow pane here, the round is
+    // speech doc | other documents in the workspace, and the Flow window
+    // (an open one, else a new one) beside it.
+    const flowElsewhere = !flowRec && flowsOpenInOwnWindow(getHost(), settings.get('flowsInOwnWindow'));
+    const othersSlot = flowElsewhere ? this.slots.slot2 : this.slots.slot3;
     this.arranging = true;
     try {
       for (const rec of all) {
-        if (rec !== speechRec && rec !== flowRec) this.moveRecordToSlot(rec, this.slots.slot3);
+        if (rec !== speechRec && rec !== flowRec) this.moveRecordToSlot(rec, othersSlot);
       }
       if (speechRec) this.moveRecordToSlot(speechRec, this.slots.slot1);
       if (flowRec) this.moveRecordToSlot(flowRec, this.slots.slot2);
     } finally {
       this.arranging = false;
+    }
+    if (flowElsewhere) {
+      this.refreshLayout();
+      if (speechRec) {
+        speechRec.owner.showRecord(speechRec);
+        this.focusSlot(speechRec.owner);
+      }
+      void this.focusOrOpenFlowWindow();
+      return true;
     }
     if (!flowRec) {
       const round = createRound({ format: settings.get('defaultFlowFormat') });
@@ -5237,6 +5259,26 @@ class MultiPaneShell {
       flowRec.focus();
     }
     return true;
+  }
+
+  /** Round layout with Flows in their own window: raise the Flow window
+   *  focused last, or open a new Flow window when none is open. */
+  private async focusOrOpenFlowWindow(): Promise<void> {
+    try {
+      const res = await getElectronHost()?.flowNativeFocus?.();
+      if (res?.focused) return;
+    } catch (err) {
+      console.warn('Focus Flow window failed:', err);
+    }
+    const round = createRound({ format: settings.get('defaultFlowFormat') });
+    await this.spawnFlowSeparateOrFallback({
+      round,
+      filename: defaultFlowName(round.format),
+      handle: null,
+      format: 'cmflow',
+      clean: true,
+      createdAt: round.createdAt,
+    });
   }
 
   /** Hand `rec` from wherever it lives to `target` (no-op if already

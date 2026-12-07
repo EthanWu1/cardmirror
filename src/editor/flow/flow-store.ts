@@ -651,6 +651,32 @@ export class FlowStore {
     return true;
   }
 
+  /** Rename a sheet (undoable). False when the name is blank or unchanged. */
+  renameSheet(flowId: string, title: string): boolean {
+    const state = this.state(flowId);
+    if (!state) return false;
+    const next = String(title ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const prev = state.meta.title;
+    if (!next || next === prev) return false;
+    const set = (value: string): void => {
+      state.meta = { ...state.meta, title: value };
+      this.emit({ type: 'sheets' });
+    };
+    this.sealed = true;
+    set(next);
+    this.commit({
+      undo: () => set(prev),
+      redo: () => set(next),
+      before: 0,
+      after: 0,
+      at: this.now(),
+      focusUndo: { flowId, entryId: null },
+      focusRedo: { flowId, entryId: null },
+    });
+    this.touch();
+    return true;
+  }
+
   reorderSheet(flowId: string, targetIndex: number): boolean {
     const from = this.sheetList.findIndex((s) => s.meta.id === flowId);
     if (from < 0) return false;

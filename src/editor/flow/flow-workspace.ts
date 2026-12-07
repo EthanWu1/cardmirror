@@ -12,7 +12,7 @@
  */
 import { normalizeRound, type FlowFormat, type FlowRound, type FlowSide } from './flow-model.js';
 import { FlowStore } from './flow-store.js';
-import { FlowView } from './flow-view.js';
+import { FlowView, type FlowDensity } from './flow-view.js';
 import { localFlowTarget, registerFlowTarget } from './flow-send.js';
 import type { FlowSeed, PositionSheet } from './flow-outline.js';
 
@@ -39,6 +39,14 @@ export interface FlowWorkspace {
   importPositions(sheets: readonly PositionSheet[], defaultSide: FlowSide): { sheets: number; added: number };
   find(query: string): void;
   setZoom(zoom: number): void;
+  getZoom(): number;
+  /** Name on the active sheet's tab. */
+  activeSheetLabel(): string;
+  sheetCount(): number;
+  renameActiveSheet(title: string): boolean;
+  deleteActiveSheet(): Promise<void>;
+  density(): FlowDensity;
+  toggleDensity(): FlowDensity;
   focus(): void;
   destroy(): void;
 }
@@ -169,6 +177,30 @@ export function createFlowWorkspace(opts: FlowWorkspaceOptions): FlowWorkspace {
     setZoom(zoom: number) {
       if (destroyed) return;
       store.setZoom(zoom);
+    },
+    getZoom() {
+      return store.zoomPercent;
+    },
+    activeSheetLabel() {
+      return view.activeSheetLabel();
+    },
+    sheetCount() {
+      return view.sheetCount;
+    },
+    renameActiveSheet(title: string) {
+      if (destroyed) return false;
+      return view.renameActiveSheet(title);
+    },
+    deleteActiveSheet() {
+      if (destroyed) return Promise.resolve();
+      return view.deleteActiveSheet();
+    },
+    density() {
+      return view.currentDensity;
+    },
+    toggleDensity() {
+      if (destroyed) return view.currentDensity;
+      return view.toggleDensity();
     },
     focus() {
       if (destroyed) return;

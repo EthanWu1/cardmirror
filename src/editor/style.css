@@ -17733,6 +17733,267 @@ body.pmd-flow-active:not(.pmd-multi-doc) #editor {
   zoom: 1;
 }
 
+/* ---------------------------------------------- Flow toolbar
+   A window showing a Flow on its own swaps the document ribbon for one
+   slim row (flow/flow-toolbar.ts). The ribbon element stays — it is the
+   fixed band every offset reads from, and it hosts the timer panel — but
+   everything document-only inside it is hidden. */
+body.pmd-flow-active:not(.pmd-multi-doc) {
+  --ribbon-height: 2.5rem;
+}
+
+/* The timer's two-row panel needs the full ribbon height. */
+body.pmd-flow-active:not(.pmd-multi-doc):has(#timer-panel:not([hidden])) {
+  --ribbon-height: 4rem;
+}
+
+body.pmd-flow-active:not(.pmd-multi-doc) #ribbon > :not(#timer-panel):not(#flow-toolbar) {
+  display: none !important;
+}
+
+/* The toolbar carries zoom and row spacing, so the sheet bar keeps only
+   the sheet tabs. */
+body.pmd-flow-active:not(.pmd-multi-doc) .cm-flow-tools {
+  display: none;
+}
+
+#flow-toolbar {
+  display: none;
+}
+
+body.pmd-flow-active:not(.pmd-multi-doc) #flow-toolbar {
+  display: flex;
+}
+
+#flow-toolbar.pmd-flow-toolbar {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+  gap: var(--pmd-space-1);
+  font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-ribbon-text);
+  -webkit-app-region: no-drag;
+}
+
+#flow-toolbar [hidden] {
+  display: none !important;
+}
+
+#flow-toolbar .pmd-flow-toolbar-group,
+#flow-toolbar .pmd-flow-toolbar-zoomgroup {
+  display: flex;
+  align-items: center;
+  gap: var(--pmd-space-1);
+  flex: 0 0 auto;
+}
+
+#flow-toolbar .pmd-flow-toolbar-sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 18px;
+  margin: 0 var(--pmd-space-3);
+  background: var(--pmd-c-ribbon-border);
+}
+
+#flow-toolbar .pmd-flow-toolbar-spacer {
+  flex: 1 1 auto;
+  min-width: var(--pmd-space-4);
+}
+
+#flow-toolbar .pmd-flow-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 28px;
+  padding: 0 var(--pmd-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#flow-toolbar .pmd-flow-toolbar-btn.is-icon {
+  width: 28px;
+  padding: 0;
+}
+
+#flow-toolbar .pmd-flow-toolbar-btn:hover:not(:disabled) {
+  background: var(--pmd-c-ribbon-hover);
+}
+
+#flow-toolbar .pmd-flow-toolbar-btn:active:not(:disabled),
+#flow-toolbar .pmd-flow-toolbar-btn[aria-pressed='true'],
+#flow-toolbar .pmd-flow-toolbar-btn[aria-expanded='true'] {
+  background: var(--pmd-c-button-active);
+  border-color: var(--pmd-c-button-press-soft-border);
+}
+
+#flow-toolbar .pmd-flow-toolbar-btn:disabled {
+  color: var(--pmd-c-text-faint);
+  cursor: default;
+}
+
+#flow-toolbar .pmd-flow-toolbar-btn:focus-visible,
+#flow-toolbar .pmd-flow-toolbar-menu-item:focus-visible {
+  outline: 2px solid var(--pmd-c-focus);
+  outline-offset: -2px;
+}
+
+/* + Aff / + Neg wear their side's color as a short underline, the same
+   colors the sheet tabs and column headers use. */
+#flow-toolbar .pmd-flow-toolbar-side {
+  font-weight: 600;
+}
+
+#flow-toolbar .pmd-flow-toolbar-side.is-aff {
+  color: color-mix(in srgb, var(--pmd-c-aff) 72%, var(--pmd-c-ribbon-text));
+  box-shadow: inset 0 -2px 0 var(--pmd-c-aff);
+}
+
+#flow-toolbar .pmd-flow-toolbar-side.is-neg {
+  color: color-mix(in srgb, var(--pmd-c-neg) 72%, var(--pmd-c-ribbon-text));
+  box-shadow: inset 0 -2px 0 var(--pmd-c-neg);
+}
+
+#flow-toolbar .pmd-flow-toolbar-file {
+  display: flex;
+  align-items: baseline;
+  gap: var(--pmd-space-4);
+  min-width: 0;
+  flex: 0 0 auto;
+  padding: 0 var(--pmd-space-3);
+}
+
+#flow-toolbar .pmd-flow-toolbar-name {
+  min-width: 0;
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--pmd-fs-md);
+  font-weight: 600;
+}
+
+#flow-toolbar .pmd-flow-toolbar-state {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  color: var(--pmd-c-ribbon-text-secondary);
+}
+
+#flow-toolbar .pmd-flow-toolbar-state.is-dirty {
+  color: var(--pmd-c-warning);
+}
+
+#flow-toolbar .pmd-flow-toolbar-zoom {
+  min-width: 3.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--pmd-c-ribbon-text-secondary);
+}
+
+#flow-toolbar .pmd-flow-toolbar-density {
+  min-width: 7.5em;
+}
+
+#flow-toolbar .pmd-flow-toolbar-more {
+  font-size: var(--pmd-fs-lg);
+  letter-spacing: 0.05em;
+}
+
+#flow-toolbar .pmd-flow-toolbar-morewrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  min-width: 13rem;
+  padding: var(--pmd-space-2);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-md);
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
+  box-shadow: var(--pmd-shadow-pop);
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu[hidden] {
+  display: none;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-item {
+  display: block;
+  width: 100%;
+  padding: var(--pmd-space-3) var(--pmd-space-5);
+  border: none;
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-item:hover,
+#flow-toolbar .pmd-flow-toolbar-menu-item:focus {
+  background: var(--pmd-c-dialog-hover);
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-sep {
+  height: 1px;
+  margin: var(--pmd-space-2) var(--pmd-space-3);
+  background: var(--pmd-c-divider);
+}
+
+#flow-toolbar .pmd-flow-toolbar-menu-item.is-narrow-only {
+  display: none;
+}
+
+/* The timer panel takes ~200px of the row: move the wide buttons into
+   More sooner while it is shown. */
+@media (max-width: 1400px) {
+  body:has(#timer-panel:not([hidden])) #flow-toolbar .is-wide {
+    display: none;
+  }
+
+  body:has(#timer-panel:not([hidden])) #flow-toolbar .pmd-flow-toolbar-menu-item.is-narrow-only {
+    display: block;
+  }
+}
+
+/* Narrow windows: the speech-doc and export buttons move into More. */
+@media (max-width: 1080px) {
+  #flow-toolbar .is-wide {
+    display: none;
+  }
+
+  #flow-toolbar .pmd-flow-toolbar-menu-item.is-narrow-only {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  #flow-toolbar .pmd-flow-toolbar-density,
+  #flow-toolbar .pmd-flow-toolbar-zoomgroup {
+    display: none;
+  }
+
+  #flow-toolbar .pmd-flow-toolbar-name {
+    max-width: 16ch;
+  }
+}
+
 #collab-chip {
   display: inline-flex;
   align-items: center;

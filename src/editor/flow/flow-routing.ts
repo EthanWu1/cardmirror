@@ -47,3 +47,25 @@ export function canAdoptFlowSaveAsHandle(opts: {
 }): boolean {
   return !opts.openInAnotherWindow && opts.owner !== 'other';
 }
+
+/** Three-pane: does a new / opened Flow go to its own window instead of
+ *  the slot picker? Only where a Flow window can be opened (desktop). */
+export function flowsOpenInOwnWindow(
+  host: { kind: 'browser' | 'electron' | 'tauri'; canSpawnWindow: boolean },
+  enabled: boolean,
+): boolean {
+  return enabled && canOpenFlowSeparate(host);
+}
+
+/** URL query flag that marks a window spawned to hold one Flow. Such a
+ *  window boots single-pane even while the three-pane workspace is on. */
+export const FLOW_WINDOW_QUERY = 'flowWindow';
+
+export function isFlowWindowSearch(search: string | null | undefined): boolean {
+  if (!search) return false;
+  try {
+    return new URLSearchParams(search).get(FLOW_WINDOW_QUERY) === '1';
+  } catch {
+    return false;
+  }
+}
