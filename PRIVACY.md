@@ -214,6 +214,10 @@ the translate action, no text is sent to a translation service.
   text and names from the document) is sent to your chosen AI provider for
   cleanup — never the audio. Calibration profiles (your recognizer's spellings
   of the command words) are stored in settings on your device.
+- **Meaning search** (Search Evidence, desktop), if you turn it on, performs a
+  **one‑time download** of a small language model (about 23 MB, from Hugging
+  Face). Your evidence is then read and searched entirely on your device: no
+  document text or search ever leaves it.
 
 ---
 
@@ -302,6 +306,7 @@ a feature that inherently requires it, and only to the extent that feature needs
 | **GitHub** | Update checks (on by default, desktop only; can be turned off) | Your IP address and app version |
 | **github.com** (k2‑fsa/sherpa‑onnx releases) | First‑time voice‑model download (opt‑in) | Your IP address |
 | **registry.npmjs.org** | First‑time voice speech‑engine download (opt‑in) | Your IP address |
+| **huggingface.co** | First‑time Meaning‑search model download (opt‑in) | Your IP address |
 
 Each third party handles what it receives under its own privacy policy.
 

@@ -11,12 +11,19 @@
  *                         unpacked in packaged builds). Absent or failing
  *                         -> files are parsed on this process's own thread
  *                         (slower answers while indexing, never wrong).
+ *   CM_SEMANTIC_DIR       dist/semantic (asar-unpacked): Meaning search
+ *                         workers + onnxruntime-web WASM. Absent -> Meaning
+ *                         search reports 'unavailable'.
+ *   CM_EVIDENCE_SEMANTIC  '0' (Lite) -> Meaning search unavailable.
  */
 
 import * as os from 'node:os';
 import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { createEvidenceIndexCore, type ParseJob } from './core.js';
 import { createParsePool, type ParsePool } from './parse-pool.js';
+import { createSemanticEngine, defaultEmbedThreads } from './semantic/engine.js';
+import { inlineSearcher, startEmbedWorker, startSearchWorker } from './semantic/workers.js';
 import { extractEvidenceFromBytes } from '../../../../src/editor/evidence-parse.js';
 import type { EvidenceSearchRow } from '../../../../src/editor/file-search.js';
 
@@ -64,6 +71,12 @@ async function parse(job: ParseJob): Promise<EvidenceSearchRow[]> {
   }
 }
 
+// Last line of defence: a stray rejection (Meaning search included) is
+// logged, never allowed to take keyword search down with the process.
+process.on('unhandledRejection', (err) => {
+  console.error('[evidence-index] unhandled rejection', err);
+});
+
 const ports = new Set<PortLike>();
 const broadcast = (msg: unknown): void => {
   for (const port of ports) {
@@ -75,12 +88,45 @@ const broadcast = (msg: unknown): void => {
   }
 };
 
+// Meaning search runtime: dist/semantic/ (asar-unpacked) holds the embed
+// and search workers plus onnxruntime-web's .wasm / .mjs. Lite builds pass
+// CM_EVIDENCE_SEMANTIC=0 (no model download, ever).
+const semanticDir = process.env['CM_SEMANTIC_DIR'];
+const semanticAvailable =
+  process.env['CM_EVIDENCE_SEMANTIC'] !== '0' &&
+  !!semanticDir &&
+  fs.existsSync(path.join(semanticDir, 'embed-worker.cjs'));
+
 const core = createEvidenceIndexCore({
   dataDir,
   parse,
   concurrency: poolSize,
   onChanged: () => broadcast({ push: 'changed' }),
   onStatus: (status) => broadcast({ push: 'status', status }),
+  semantic: (ctx) =>
+    createSemanticEngine({
+      dataDir,
+      ...ctx,
+      available: semanticAvailable,
+      fetch: (url, init) => fetch(url, init) as never,
+      startEmbedder: (dir, spec, onDead) =>
+        startEmbedWorker(path.join(semanticDir!, 'embed-worker.cjs'), {
+          modelPath: path.join(dir, spec.model.name),
+          vocabPath: path.join(dir, spec.vocab.name),
+          wasmDir: semanticDir!,
+          threads: defaultEmbedThreads(),
+          dim: spec.dim,
+          maxTokens: spec.maxTokens,
+        }, onDead),
+      startSearcher: () => {
+        try {
+          return startSearchWorker(path.join(semanticDir!, 'search-worker.cjs'));
+        } catch {
+          return inlineSearcher();
+        }
+      },
+      yieldNow: () => new Promise((r) => setImmediate(r)),
+    }),
 });
 
 interface Request {
@@ -115,6 +161,8 @@ function wirePort(port: PortLike): void {
         return core.importEntries((a['entries'] as never) ?? []);
       case 'importDone':
         return core.importDone();
+      case 'semantic':
+        return core.configureSemantic({ enabled: a['enabled'] === true });
       default:
         throw new Error(`unknown op ${req.op}`);
     }

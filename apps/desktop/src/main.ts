@@ -1611,12 +1611,20 @@ function ensureEvidenceIndexService(): Electron.UtilityProcess {
   const worker = path
     .join(__dirname, 'evidence-parse-worker.cjs')
     .replace(`${path.sep}app.asar${path.sep}`, `${path.sep}app.asar.unpacked${path.sep}`);
+  // Meaning search: its workers and the onnxruntime-web WASM are loaded by
+  // worker threads, so they too come from the asarUnpack copy.
+  const semanticDir = path
+    .join(__dirname, 'semantic')
+    .replace(`${path.sep}app.asar${path.sep}`, `${path.sep}app.asar.unpacked${path.sep}`);
   const svc = utilityProcess.fork(path.join(__dirname, 'evidence-index-service.cjs'), [], {
     serviceName: 'cardmirror-evidence-index',
     env: {
       ...process.env,
       CM_EVIDENCE_DATA_DIR: app.getPath('userData'),
       CM_EVIDENCE_WORKER: worker,
+      CM_SEMANTIC_DIR: semanticDir,
+      // Lite never downloads a model.
+      CM_EVIDENCE_SEMANTIC: LITE_BUILD ? '0' : '1',
     },
   });
   svc.on('exit', () => {

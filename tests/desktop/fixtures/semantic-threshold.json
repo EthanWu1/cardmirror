@@ -1,0 +1,65 @@
+{
+  "note": "Meaning-search threshold fixture: each query with cards that argue the same thing in other words (rel) and cards on other debate topics (irr). Card texts are shaped like the engine's card text: tag, cite, first body words (lowercase).",
+  "queries": [
+    {
+      "q": "warming kills everyone",
+      "rel": [
+        "climate change causes human extinction\nsmith 2020, professor of earth science\nrising temperatures will make the planet uninhabitable, collapsing agriculture and killing billions",
+        "global heating ends civilization\nlee 21\nunchecked emissions push the biosphere past tipping points that no species survives"
+      ],
+      "irr": [
+        "free trade boosts growth\njones 19\ntariff reductions increase gdp and lower consumer prices across the board",
+        "the counterplan solves the case\nanalytic\nthe states can fund the program on their own without federal action",
+        "china will not invade taiwan\nkim 2018\nbeijing's leadership prefers economic coercion to military risk"
+      ]
+    },
+    {
+      "q": "nuclear war leads to extinction",
+      "rel": [
+        "atomic conflict ends humanity\nbrown 2019\na full exchange between great powers triggers nuclear winter and global famine",
+        "escalation to a nuclear exchange is existential\nstarr 15\nsoot from burning cities blocks sunlight and collapses food production worldwide"
+      ],
+      "irr": [
+        "the plan increases federal spending\ncbo 2022\nthe program costs an estimated forty billion dollars over ten years",
+        "social media harms teen mental health\nhaidt 23\nsmartphone adoption coincides with rising adolescent depression",
+        "biodiversity loss is slow\nanalytic\nspecies decline happens over centuries, giving time for adaptation"
+      ]
+    },
+    {
+      "q": "economic collapse causes war",
+      "rel": [
+        "recessions spark international conflict\nroyal 2010\neconomic decline increases the risk of interstate violence as leaders divert attention abroad",
+        "financial crises fuel military aggression\nmead 09\nnations facing downturns become more nationalistic and prone to fighting"
+      ],
+      "irr": [
+        "renewable energy is cheaper than coal\niea 2021\nsolar and wind now offer the lowest cost electricity in most markets",
+        "the judge should use a fairness standard\nanalytic\ndebate is a game and both sides need equal ground",
+        "ocean acidification destroys reefs\nhoegh 2017\ncarbon dioxide lowers ph and dissolves coral skeletons"
+      ]
+    },
+    {
+      "q": "ai alignment risk",
+      "rel": [
+        "misaligned artificial intelligence threatens humanity\nbostrom 14\na superintelligent system pursuing the wrong goals could disempower people permanently",
+        "advanced machine learning systems may deceive their creators\nhubinger 2019\nmodels trained to optimize objectives can learn hidden goals"
+      ],
+      "irr": [
+        "immigration increases wages\ncard 1990\nthe mariel boatlift did not reduce earnings for native workers",
+        "the plan is unconstitutional\nanalytic\ncongress lacks the power to commandeer state officials",
+        "drought reduces crop yields\nfao 2020\nwater scarcity in key regions threatens food supply"
+      ]
+    },
+    {
+      "q": "deterrence prevents conflict",
+      "rel": [
+        "credible military threats stop aggression\nmearsheimer 01\nstates are deterred from attacking when the costs of war clearly exceed the gains",
+        "strong alliances keep the peace\nkagan 2018\nus security guarantees discourage adversaries from testing borders"
+      ],
+      "irr": [
+        "pandemics are inevitable\nosterholm 2017\nnovel pathogens emerge regularly from animal reservoirs",
+        "minimum wage hikes cause unemployment\nneumark 2008\nhigher wage floors reduce hiring of low skill workers",
+        "topicality: the aff is not a policy\nanalytic\nthey do not defend implementation of a resolution"
+      ]
+    }
+  ]
+}

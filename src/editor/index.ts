@@ -431,6 +431,7 @@ import { wireWebEditionHeaderButtons } from './web-download.js';
 import { computeSelectionChrome, type SelectionChrome } from './selection-chrome.js';
 import { formatSpeechFilename } from './speech-filename.js';
 import { startEvidenceWarmup } from './evidence-warmup.js';
+import { startMeaningSearch } from './meaning-search.js';
 import { getFileIndexClient, type FileIndexClient } from './file-search-client.js';
 import { isBackdropClick } from './backdrop-click.js';
 
@@ -11465,6 +11466,9 @@ prewarmQuickCardFiles();
 // so Search Evidence opens against a warm index instead of paying a full cold
 // parse on first use. Desktop-only and best-effort; see evidence-warmup.ts.
 startEvidenceWarmup();
+// Meaning search (opt-in setting): keep the evidence service's semantic
+// engine in step with the setting. Desktop, not Lite; see meaning-search.ts.
+startMeaningSearch();
 
 // Single cross-window dropzone pill, anchored to the editor's
 // bottom-left corner (NOT the nav pane — dragging onto a nav-bottom

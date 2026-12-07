@@ -67,6 +67,20 @@ import {
   type Segment,
 } from './segment.js';
 import { pageRefs, runQuery, type QueryResult } from './query.js';
+import { buildHybrid, pageHybrid, type HybridRef, type HybridResult, type SemHit } from './semantic/hybrid.js';
+import type { SemanticHook } from './semantic/engine.js';
+import type { SemanticConfig, SemanticStatus } from '../../../../src/editor/evidence-index-protocol.js';
+
+/** Context the core hands its Meaning-search engine. */
+export interface SemanticContext {
+  getSegments(): readonly Segment[];
+  onStatus(): void;
+  onChanged(): void;
+}
+
+/** How long a query waits for its semantic half before answering with
+ *  keywords alone. */
+export const SEMANTIC_QUERY_TIMEOUT_MS = 400;
 
 /** Per-file extraction allowance for the service. The renderer index had
  *  to split a 200k-row budget across the whole corpus; the service keeps
@@ -103,6 +117,10 @@ export interface EvidenceIndexCoreOptions {
   retireDelayMs?: number;
   /** Compaction thresholds (tests lower them). */
   compaction?: { smallRows?: number; maxSmall?: number; maxMergedRows?: number; deadRatio?: number };
+  /** Meaning search (absent: keyword search only). */
+  semantic?(ctx: SemanticContext): SemanticHook;
+  /** Default SEMANTIC_QUERY_TIMEOUT_MS. */
+  semanticTimeoutMs?: number;
 }
 
 interface Manifest {
@@ -122,10 +140,16 @@ interface BatchEntry {
   rows: IndexRowInput[];
 }
 
+interface SessionResult {
+  kw: QueryResult;
+  /** Keyword + meaning fusion; null = the keyword order as is. */
+  hybrid: HybridResult | null;
+}
+
 interface Session {
   latest: number;
   cancelledUpTo: number;
-  result: QueryResult | null;
+  result: SessionResult | null;
   resultQid: number;
 }
 
@@ -144,6 +168,8 @@ export interface EvidenceIndexCore {
   status(): EvidenceIndexStatus;
   importEntries(entries: EvidenceImportEntry[]): Promise<{ accepted: number }>;
   importDone(): Promise<void>;
+  /** Turn Meaning search on or off (no-op status when there is none). */
+  configureSemantic(cfg: SemanticConfig): Promise<SemanticStatus | null>;
   /** Resolves when nothing is queued, parsing, flushing or compacting. */
   idle(): Promise<void>;
   close(): Promise<void>;
@@ -195,6 +221,13 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
   const idleWaiters: Array<() => void> = [];
   const retireTimers = new Set<ReturnType<typeof setTimeout>>();
   let statusTimer: ReturnType<typeof setTimeout> | null = null;
+  const semanticTimeoutMs = opts.semanticTimeoutMs ?? SEMANTIC_QUERY_TIMEOUT_MS;
+  const semantic: SemanticHook | null =
+    opts.semantic?.({
+      getSegments: () => segments,
+      onStatus: () => emitStatusSoon(),
+      onChanged: () => emitChanged(),
+    }) ?? null;
 
   // ── persistence ──────────────────────────────────────────────────────
 
@@ -275,6 +308,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
       synced: corpus !== null,
       importedIdb: manifest.importedIdb,
       segments: segments.length,
+      ...(semantic ? { semantic: semantic.status() } : {}),
     };
   }
 
@@ -290,6 +324,12 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     if (closed) return;
     opts.onChanged?.();
     emitStatusSoon();
+  }
+
+  /** The segments or tombstones changed (Meaning search re-maps cards). */
+  function indexChanged(): void {
+    semantic?.invalidate();
+    emitChanged();
   }
 
   function checkIdle(): void {
@@ -531,7 +571,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     });
     segments = [...segments, seg];
     await writeManifest();
-    emitChanged();
+    indexChanged();
     planCompaction();
   }
 
@@ -639,13 +679,14 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     );
     await writeManifest();
     for (const sess of sessions.values()) {
-      if (sess.result?.segments.some((x) => oldSet.has(x))) {
+      const r = sess.result;
+      if (r && (r.kw.segments.some((x) => oldSet.has(x)) || r.hybrid?.segments.some((x) => oldSet.has(x)))) {
         sess.result = null;
         sess.resultQid = 0;
       }
     }
     for (const s of old) await retire(s);
-    emitChanged();
+    indexChanged();
   }
 
   async function retire(seg: Segment): Promise<void> {
@@ -676,7 +717,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     if (removed) {
       enqueueWork(async () => {
         await writeManifest();
-        emitChanged();
+        indexChanged();
         planCompaction();
       });
     }
@@ -829,9 +870,10 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     return s;
   }
 
-  function materialize(res: QueryResult, offset: number, limit: number): EvidenceHit[] {
+  function materialize(res: SessionResult, offset: number, limit: number): EvidenceHit[] {
     const hits: EvidenceHit[] = [];
-    for (const ref of pageRefs(res, offset, limit)) {
+    const refs: HybridRef[] = res.hybrid ? pageHybrid(res.hybrid, offset, limit) : pageRefs(res.kw, offset, limit);
+    for (const ref of refs) {
       const { seg, row } = ref;
       const rec = readRecord(seg, row);
       const f = seg.files[seg.rowFile[row]!]!;
@@ -843,18 +885,36 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
         mtimeMs: f.mtimeMs,
         label: trimText(rec.label),
         text: trimText(rec.text),
-        snippet: evidenceSnippet(rec.text, res.query),
+        snippet: evidenceSnippet(rec.text, res.kw.query),
         anchor: rec.anchor,
         from: seg.rowFrom[row]!,
         to: seg.rowTo[row]!,
         tier: ref.tier,
+        ...(ref.semantic ? { semantic: ref.semantic } : {}),
       });
     }
     return hits;
   }
 
+  const totalOf = (r: SessionResult): number => (r.hybrid ? r.hybrid.total : r.kw.total);
+
   function cancelledResult(qid: number, t0: number): EvidenceQueryResult {
     return { qid, cancelled: true, total: 0, offset: 0, hits: [], status: status(), tookMs: performance.now() - t0 };
+  }
+
+  /** The semantic half of a query, or null after `semanticTimeoutMs` (the
+   *  keyword answer never waits longer than that for it). */
+  function semanticHits(query: string, aborted: () => boolean): Promise<SemHit[] | null> {
+    if (!semantic) return Promise.resolve(null);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    return Promise.race([
+      semantic.search(query, aborted).catch(() => null),
+      new Promise<null>((r) => {
+        timer = setTimeout(() => r(null), semanticTimeoutMs);
+      }),
+    ]).finally(() => {
+      if (timer) clearTimeout(timer);
+    });
   }
 
   async function query(session: string, params: EvidenceQueryParams): Promise<EvidenceQueryResult> {
@@ -866,8 +926,21 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     await ready;
     const aborted = (): boolean => closed || s.latest !== qid || qid <= s.cancelledUpTo;
     if (aborted()) return cancelledResult(qid, t0);
-    const res = await runQuery(segments, params.query, { aborted, yieldNow: setImmediateP });
-    if (!res || aborted()) return cancelledResult(qid, t0);
+    // The query's embedding runs on the embed worker while the keyword
+    // half runs here.
+    const semP = semanticHits(params.query, aborted);
+    const kw = await runQuery(segments, params.query, { aborted, yieldNow: setImmediateP });
+    const sem = await semP;
+    if (!kw || aborted()) return cancelledResult(qid, t0);
+    let hybrid: HybridResult | null = null;
+    if (sem?.length) {
+      try {
+        hybrid = buildHybrid(kw, sem);
+      } catch {
+        hybrid = null; // a segment went away under the fusion: keywords only
+      }
+    }
+    const res: SessionResult = { kw, hybrid };
     s.result = res;
     s.resultQid = qid;
     let hits: EvidenceHit[];
@@ -876,7 +949,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     } catch {
       return cancelledResult(qid, t0); // a segment was retired under us
     }
-    return { qid, cancelled: false, total: res.total, offset: 0, hits, status: status(), tookMs: performance.now() - t0 };
+    return { qid, cancelled: false, total: totalOf(res), offset: 0, hits, status: status(), tookMs: performance.now() - t0 };
   }
 
   async function page(session: string, params: EvidencePageParams): Promise<EvidenceQueryResult> {
@@ -892,7 +965,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     return {
       qid: params.qid,
       cancelled: false,
-      total: s.result.total,
+      total: totalOf(s.result),
       offset: params.offset,
       hits,
       status: status(),
@@ -920,6 +993,13 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     status,
     importEntries,
     importDone,
+    configureSemantic: async (cfg) => {
+      if (!semantic) return null;
+      await ready;
+      const st = await semantic.configure(cfg);
+      emitStatusSoon();
+      return st;
+    },
     idle: () =>
       new Promise<void>((resolve) => {
         idleWaiters.push(resolve);
@@ -929,6 +1009,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
       closed = true;
       if (flushTimer) clearTimeout(flushTimer);
       if (statusTimer) clearTimeout(statusTimer);
+      await semantic?.close().catch(() => {});
       await work.catch(() => {});
       for (const t of retireTimers) clearTimeout(t);
       retireTimers.clear();

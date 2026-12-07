@@ -33,6 +33,26 @@ Electron main process (packaged desktop app):
 | --- | --- | --- |
 | [electron-updater](https://github.com/electron-userland/electron-builder) | © 2015 Loopline Systems | Auto-update |
 | [koffi](https://koffi.dev/) | © Niels Martignène | FFI to `libvosk` for voice recognition |
+| [onnxruntime-web](https://github.com/microsoft/onnxruntime) 1.31.1 (incl. `onnxruntime-common` and its `ort-wasm-simd-threaded` WebAssembly build) | © Microsoft Corporation | On-device Meaning search embeddings (evidence index service) |
+| [platform](https://github.com/bestiejs/platform.js) | © 2014–2020 Benjamin Tan, © 2011–2013 John-David Dalton | Runtime detection inside onnxruntime-web |
+
+Further libraries bundled with onnxruntime-web, under their own licenses:
+
+| Library | Copyright | License |
+| --- | --- | --- |
+| [protobufjs](https://github.com/protobufjs/protobuf.js) (and its `@protobufjs/*` helpers) | © 2016 Daniel Wirtz | BSD-3-Clause |
+| [flatbuffers](https://github.com/google/flatbuffers) | © Google Inc. | Apache-2.0 |
+| [long](https://github.com/dcodeIO/long.js) | © 2009 The Closure Library Authors, © 2016 Daniel Wirtz | Apache-2.0 |
+| [guid-typescript](https://github.com/NicolasDeveloper/guid-typescript) | © Nicolas Developer | ISC |
+
+The BSD-3-Clause terms (protobufjs): redistribution and use in source and
+binary forms, with or without modification, are permitted provided that
+the copyright notice, this list of conditions and the following
+disclaimer are retained; neither the name of the copyright holder nor the
+names of its contributors may be used to endorse or promote derived
+products without specific prior written permission. THE SOFTWARE IS
+PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND. The ISC terms (guid-typescript)
+are equivalent to MIT. Apache-2.0: see the Apache 2.0 text referenced below.
 
 ### MIT License
 
@@ -91,6 +111,20 @@ under the **Apache License 2.0**
 (<https://github.com/alphacep/vosk-api>). The Apache 2.0 license text is
 in [`src/editor/fonts/Apache-2.0.txt`](./src/editor/fonts/Apache-2.0.txt)
 (the same license the Arimo font family uses).
+
+---
+
+## Meaning search model (all-MiniLM-L6-v2)
+
+The optional Meaning search feature (desktop, off by default) uses the
+**all-MiniLM-L6-v2** sentence-embedding model by the sentence-transformers
+project (Nils Reimers et al.), in the int8 ONNX export published by
+Xenova (<https://huggingface.co/Xenova/all-MiniLM-L6-v2>, pinned to commit
+`751bff37182d3f1213fa05d7196b954e230abad9`), together with its BERT
+WordPiece vocabulary. The model is **downloaded at runtime into the
+user's data directory** (sha256-verified) rather than shipped in the
+installer, and is used under the **Apache License 2.0**; the license text
+is in [`src/editor/fonts/Apache-2.0.txt`](./src/editor/fonts/Apache-2.0.txt).
 
 ---
 

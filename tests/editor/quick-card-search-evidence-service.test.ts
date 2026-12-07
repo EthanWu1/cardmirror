@@ -102,6 +102,7 @@ function makeClient() {
       return { queued: 0, removed: 0 };
     },
     saved: async () => {},
+    semantic: async () => null,
     query: (params) => new Promise((resolve, reject) => queries.push({ params, resolve, reject })),
     page: (params) => new Promise((resolve, reject) => pages.push({ params, resolve, reject })),
     cancel: (qid) => void cancelled.push(qid),
@@ -257,5 +258,34 @@ describe('Search Evidence through the index service', () => {
     await settle();
     expect(fake.queries).toHaveLength(0);
     expect(indexer.runs).toHaveLength(1);
+  });
+
+  it('badges meaning-only rows and shows the meaning index progress', async () => {
+    open();
+    await settle();
+    type('warming kills');
+    await settle();
+    const meaning: EvidenceHit = { ...hit('Climate change causes extinction', 1), tier: 7, semantic: 'only' };
+    const fused: EvidenceHit = { ...hit('Warming kills slowly', 2), tier: 4, semantic: 'both' };
+    const status: EvidenceIndexStatus = {
+      ...STATUS,
+      semantic: { state: 'indexing', enabled: true, downloadPct: 100, embedded: 42, cards: 100, indexPct: 42, modelMB: 23 },
+    };
+    fake.queries[0]!.resolve({
+      qid: fake.queries[0]!.params.qid,
+      cancelled: false,
+      total: 3,
+      offset: 0,
+      hits: [hit('Warming kills everyone'), fused, meaning],
+      status,
+      tookMs: 1,
+    });
+    await settle(0);
+    const rows = [...document.querySelectorAll('.pmd-qcs-row')];
+    expect(rows).toHaveLength(3);
+    const badged = rows.map((r) => !!r.querySelector('.pmd-qcs-meaning-badge'));
+    expect(badged).toEqual([false, false, true]);
+    expect(rows[2]!.querySelector('.pmd-qcs-meaning-badge')!.textContent).toBe('meaning match');
+    expect(document.querySelector('.pmd-qcs-hints')!.textContent).toContain('Meaning index 42%');
   });
 });

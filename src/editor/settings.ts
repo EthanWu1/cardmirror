@@ -1265,6 +1265,10 @@ export interface Settings {
    *  'alphabetical'. Results are first ranked by match quality; this only
    *  breaks ties within a tier. */
   fileSearchTiebreak: 'recency' | 'alphabetical';
+  /** Meaning search in Search Evidence (desktop, not Lite): an on-device
+   *  embedding model (downloaded once when turned on) also finds cards
+   *  that say the same thing in other words. Off by default. */
+  meaningSearch: boolean;
   /** Whether file search auto-pins recent + frequently-used files
    *  (keeping them warm for instant dives). Default on; turn off to
    *  warm only files pinned by hand (for memory-sensitive users). */
@@ -2068,6 +2072,7 @@ const DEFAULTS: Settings = {
   fileSearchObjectTypes: ['block', 'tag'],
   fileSearchOutlineDepth: 3,
   fileSearchTiebreak: 'recency',
+  meaningSearch: false,
   pinAutoEnabled: true,
   lineHeight: 1.3,
   lineHeightCite: 1.2,
@@ -2327,6 +2332,7 @@ export interface SettingMeta {
     | 'styleAlignments'
     | 'maxTextWidth'
     | 'fileSearchTiebreak'
+    | 'meaningSearch'
     | 'speechDocFormat'
     | 'speechFilenameTemplate'
     | 'saveFormat'
@@ -3180,6 +3186,17 @@ export const SETTING_METADATA: SettingMeta[] = [
     section: 'File search',
     electronOnly: true,
     aliases: ['file search sort', 'file sort order', 'recency', 'alphabetical', 'sort files'],
+  },
+  {
+    key: 'meaningSearch',
+    label: 'Search Evidence: meaning search',
+    description:
+      'Also find cards that make the same argument in different words ("warming kills everyone" finds "climate change causes extinction"). Runs entirely on this computer: turning it on downloads a small language model (about 23 MB, once) and then reads your evidence in the background — progress shows here and in Search Evidence. Keyword matches always come first; results found only by meaning carry a "meaning match" badge. Turn it off at any time; searches then use keywords alone.',
+    kind: 'meaningSearch',
+    category: 'files',
+    section: 'File search',
+    electronOnly: true,
+    aliases: ['semantic search', 'meaning', 'similar cards', 'embeddings', 'smart search'],
   },
   {
     key: 'pinAutoEnabled',
@@ -4668,7 +4685,8 @@ export function hiddenInLite(meta: SettingMeta): boolean {
   const k = meta.key as string;
   if (/^(ai|clod|anthropic|openrouter)/i.test(k)) return true;
   // Lite is local-only: no model download, no AI cleanup of dictation.
-  return k === 'voiceModelEngine' || k === 'voiceCleanupEnabled';
+  // ...and no Meaning-search model download either.
+  return k === 'voiceModelEngine' || k === 'voiceCleanupEnabled' || k === 'meaningSearch';
 }
 
 export function toggleableSettingMetas(env: ToggleEnv): SettingMeta[] {
@@ -5345,6 +5363,7 @@ function sanitize(s: Settings): Settings {
       ? clamp(Math.round(s.fileSearchOutlineDepth), 1, 4)
       : 3,
     fileSearchTiebreak: s.fileSearchTiebreak === 'alphabetical' ? 'alphabetical' : 'recency',
+    meaningSearch: s.meaningSearch === true,
     pinAutoEnabled: s.pinAutoEnabled === false ? false : true,
     lineHeight: sanitizeLineHeight(s.lineHeight, DEFAULTS.lineHeight),
     lineHeightCite: sanitizeLineHeight(s.lineHeightCite, DEFAULTS.lineHeightCite),
