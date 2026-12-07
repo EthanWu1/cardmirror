@@ -352,6 +352,40 @@ describe('incremental updates', () => {
     expect((await allHits(again, 'the')).hits.some((h) => h.filePath === deleted.entry.path)).toBe(false);
   });
 
+  it('keeps rows from a folder that cannot be read, and drops them once it is back without them', async () => {
+    const files = makeCorpus(root, 6, 10);
+    load(files);
+    const core = makeCore();
+    await core.sync(files.map((f) => f.entry));
+    await core.idle();
+    const dir = path.dirname(files[0]!.entry.path);
+    const inDir = files.filter((f) => path.dirname(f.entry.path) === dir);
+    const elsewhere = files.filter((f) => path.dirname(f.entry.path) !== dir);
+    const countIn = async (): Promise<number> =>
+      (await allHits(core, 'the')).hits.filter((h) => path.dirname(h.filePath) === dir).length;
+    const before = await countIn();
+    expect(before).toBeGreaterThan(0);
+
+    // The folder goes offline (unplugged drive, cloud folder): the listing
+    // no longer has its files, and they can't be read.
+    const parked = `${dir}-offline`;
+    fs.renameSync(dir, parked);
+    parseLog = [];
+    const offline = await core.sync(elsewhere.map((f) => f.entry));
+    expect(offline.removed).toBe(0);
+    expect(offline.queued).toBe(0);
+    await core.idle();
+    expect(parseLog).toEqual([]);
+    expect(await countIn()).toBe(before);
+
+    // Back, but those files were deleted meanwhile: now they really go.
+    fs.renameSync(parked, dir);
+    for (const f of inDir) fs.rmSync(f.entry.path);
+    const back = await core.sync(elsewhere.map((f) => f.entry));
+    expect(back.removed).toBe(inDir.length);
+    expect(await countIn()).toBe(0);
+  });
+
   it('indexes a saved file ahead of the rest of the queue', async () => {
     const files = makeCorpus(root, 30, 5);
     load(files);

@@ -707,14 +707,44 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
         }),
       );
     }
+    // A path missing from the listing is dropped only when the disk confirms
+    // it: the file still exists (excluded or out of the roots now), or it is
+    // gone from a folder that is still there. A folder that cannot be read at
+    // all (an unplugged drive, an offline cloud folder) keeps its rows until
+    // it comes back, so a flaky mount never empties the index.
+    const missing = [...live.keys()].filter((p) => !next.has(p));
+    const gone: string[] = [];
+    for (let i = 0; i < missing.length; i += 64) {
+      const checked = await Promise.all(
+        missing.slice(i, i + 64).map(async (p) => {
+          if (await statFile(p)) return p;
+          try {
+            await fsp.stat(path.dirname(p));
+            return p;
+          } catch {
+            return null;
+          }
+        }),
+      );
+      for (const p of checked) if (p) gone.push(p);
+    }
+    const goneSet = new Set(gone);
+    const unreachable = new Set<string>();
+    for (const p of missing) {
+      if (goneSet.has(p)) continue;
+      const ref = live.get(p)!;
+      const meta = ref.seg.files[ref.fileIdx]!;
+      next.set(p, { path: p, relPath: meta.relPath, mtimeMs: meta.mtimeMs, size: meta.size });
+      unreachable.add(p);
+    }
     corpus = next;
-    const gone = [...live.keys()].filter((p) => !next.has(p));
     for (const p of gone) queuePrio.delete(p);
     batch = batch.filter((b) => next.has(b.meta.path));
     const removed = removePaths(gone);
     let queued = 0;
     for (const f of next.values()) {
-      if (upToDate(f)) continue;
+      // Can't be read right now: keep its rows, don't try to re-parse it.
+      if (unreachable.has(f.path) || upToDate(f)) continue;
       const ref = live.get(f.path);
       const partialSame = ref && ref.seg.files[ref.fileIdx]!.partial && ref.seg.files[ref.fileIdx]!.mtimeMs === f.mtimeMs;
       enqueue(f.path, partialSame ? PRIO_LOW : PRIO_NORMAL);
