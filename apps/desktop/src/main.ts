@@ -2311,6 +2311,39 @@ ipcMain.handle('host:spawn-window', async (_event, payload: InitialDocPayload | 
   }
 });
 
+// A Flow window (single-pane beside the three-pane workspace) hands
+// document work to the workspace window instead of spawning a second
+// workspace: New document, the Open dialog, or opening a path it already
+// read (drop, file search). Main only forwards — the workspace window reads
+// the path through its own checks. `delivered: false` when no workspace
+// window is open, so the Flow window falls back to a normal new window.
+ipcMain.handle('host:workspace-forward', async (event, cmd: unknown) => {
+  const sender = BrowserWindow.fromWebContents(event.sender);
+  const c = cmd as { kind?: unknown; path?: unknown } | null;
+  const kind = c?.kind;
+  let payload: { kind: 'new-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string };
+  if (kind === 'new-doc' || kind === 'open-dialog') payload = { kind };
+  else if (kind === 'open-path' && typeof c?.path === 'string' && c.path) payload = { kind, path: c.path };
+  else return { delivered: false };
+  let target: BrowserWindow | null = null;
+  for (const id of multiPaneWindows) {
+    const w = BrowserWindow.fromId(id);
+    if (!w || w.isDestroyed()) {
+      multiPaneWindows.delete(id);
+      continue;
+    }
+    if (sender && w.id === sender.id) continue;
+    target = w;
+    break;
+  }
+  if (!target) return { delivered: false };
+  if (target.isMinimized()) target.restore();
+  target.show();
+  target.focus();
+  target.webContents.send('host:workspace-command', payload);
+  return { delivered: true };
+});
+
 ipcMain.handle('host:get-initial-doc', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   if (!win) return null;

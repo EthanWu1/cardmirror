@@ -349,6 +349,13 @@ export interface Host {
  *  spawned one. Carries enough provenance for the new window's
  *  renderer to mount the doc without re-prompting via the file
  *  picker. */
+/** Document work a Flow window hands to the three-pane workspace window
+ *  (desktop): New document, the Open dialog, or a path it already read. */
+export type WorkspaceCommand =
+  | { kind: 'new-doc' }
+  | { kind: 'open-dialog' }
+  | { kind: 'open-path'; path: string };
+
 export interface SpawnWindowPayload {
   /** New Window: the spawned window shows a document held by the
    *  background document host (remote-window.ts) instead of mounting

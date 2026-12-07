@@ -17,6 +17,15 @@ import { createFlowWorkspace, defaultFlowName, lastFocusedFlowWorkspace, type Fl
 import { createFlowToolbar, type FlowToolbar, type FlowToolbarCommand, type FlowToolbarSaveState } from './flow/flow-toolbar.js';
 import { isFlowWindowSearch } from './flow/flow-routing.js';
 import {
+  bytesToBase64,
+  clearFlowWindowRestore,
+  flowWindowRestorePlan,
+  readFlowWindowRestore,
+  writeFlowWindowRestore,
+  type FlowWindowRestore,
+} from './flow/flow-window-restore.js';
+import type { WorkspaceCommand } from './host/index.js';
+import {
   flowFormatForFilename,
   suggestedFlowSaveName,
   shouldClearFlowStateBeforeBlankDocMount,
@@ -2855,6 +2864,8 @@ async function onNewDocClicked(): Promise<void> {
     void multiDocOnNewDoc();
     return;
   }
+  // A Flow window holds only its Flow: documents belong to the workspace.
+  if (await forwardToWorkspace({ kind: 'new-doc' })) return;
   // Multi-window mode (single-doc + Electron): New always spawns a
   // new window. The current window stays put — including when it's
   // still showing the pristine starter, because the user clicking
@@ -7781,6 +7792,9 @@ function saveFiltersForFormat(format: 'cmir' | 'docx'): { name: string; extensio
  *  multi-pane shell (which shows the "send to slot N" picker);
  *  single-doc mode mounts it as the current view. */
 async function runOpenFlow(): Promise<void> {
+  // A Flow window: the workspace window shows the Open dialog (and its slot
+  // picker) itself.
+  if (await forwardToWorkspace({ kind: 'open-dialog' })) return;
   const host = getHost();
   // Multi-select (a setting, off by default) only where every pick has
   // somewhere to go: the three-pane workspace (one slot for the batch)
@@ -7847,6 +7861,16 @@ async function routeOpenedFilesToSlot(opened: OpenedFile[]): Promise<void> {
 async function routeOpenedFile(opened: OpenedFile, opts?: { direct?: boolean }): Promise<void> {
   if (isFlowFilename(opened.name)) {
     await routeOpenedFlowFile(opened);
+    return;
+  }
+  // A Flow window passes a document it can name by path to the workspace
+  // window (which reads it through its own guards); otherwise the spawn
+  // below opens a regular window.
+  if (
+    typeof opened.handle === 'string' &&
+    opened.handle &&
+    (await forwardToWorkspace({ kind: 'open-path', path: opened.handle }))
+  ) {
     return;
   }
   // Decode a .cmir-journal into its wrapped doc (recovered, unsaved); a plain
@@ -8721,6 +8745,35 @@ getElectronHost()?.onFocusAnchor(({ descriptor }) => {
  *  with… CardMirror" routed to this existing multi-pane window). Opens
  *  the path through the standard routing, so it lands in this window's
  *  slot picker rather than a blank new window. */
+/** Workspace window: New / Open handed over by a Flow window (which must
+ *  never open a second three-pane workspace). Runs the same flows as this
+ *  window's own New / Open, so the slot picker and guards apply. */
+function installWorkspaceCommandListener(): void {
+  const electron = getElectronHost();
+  if (!electron?.onWorkspaceCommand) return;
+  electron.onWorkspaceCommand((cmd) => {
+    if (cmd.kind === 'new-doc') homeCallbacks.newDoc();
+    else if (cmd.kind === 'open-dialog') void runOpenFlow();
+    else if (cmd.kind === 'open-path') void openFileByPath(cmd.path, cmd.path.replace(/^.*[\\/]/, ''));
+  });
+}
+
+/** Flow window: hand document work to the three-pane workspace window.
+ *  False (do it here) outside a Flow window or when no workspace window is
+ *  open — then the normal path opens a regular window, which becomes the
+ *  workspace. */
+async function forwardToWorkspace(cmd: WorkspaceCommand): Promise<boolean> {
+  if (!BOOT_FLOW_WINDOW) return false;
+  const electron = getElectronHost();
+  if (!electron?.workspaceForward) return false;
+  try {
+    return (await electron.workspaceForward(cmd)).delivered === true;
+  } catch (err) {
+    console.warn('Hand-off to the workspace window failed:', err);
+    return false;
+  }
+}
+
 function installExternalOpenListener(): void {
   const electron = getElectronHost();
   if (!electron) return;
@@ -11483,6 +11536,9 @@ if (BOOT_MOBILE) setMobileShellActive(true);
 // the three-pane setting is on — the workspace stays a singleton window.
 const BOOT_FLOW_WINDOW = !BOOT_MOBILE && isFlowWindowSearch(window.location.search);
 if (BOOT_FLOW_WINDOW) document.body.classList.add('pmd-flow-window');
+// A Flow window keeps its Flow (bytes when they hold unsaved work) in its
+// own sessionStorage as the page goes away, so a reload remounts it.
+if (BOOT_FLOW_WINDOW) window.addEventListener('pagehide', () => recordFlowWindowRestore(true));
 const BOOT_MULTI_DOC_WORKSPACE = !BOOT_MOBILE && !BOOT_FLOW_WINDOW && settings.get('multiDocWorkspace');
 /** Flow window: the workspace layout setting as this window last saw it. */
 let flowWindowLayoutSetting = settings.get('multiDocWorkspace');
@@ -11985,6 +12041,7 @@ if (BOOT_MULTI_DOC_WORKSPACE) {
     // window), and wire the forward channel.
     void getElectronHost()?.registerMultipane(true);
     installExternalOpenListener();
+    installWorkspaceCommandListener();
     // Roll the previous session's open set into the offerable
     // snapshot BEFORE anything mounts (the roll-over empties the live
     // map, so a doc reported first would be swept back out), then
@@ -12082,6 +12139,8 @@ async function initSingleDocBoot(): Promise<void> {
     await mountFromSpawnPayload(payload);
     return;
   }
+  // A reloaded Flow window: bring its Flow back.
+  if (BOOT_FLOW_WINDOW && (await restoreFlowWindowAfterReload())) return;
   // No spawn payload — either this is the first window of an app
   // session or it's a blank window spawned later (e.g., the user
   // clicked "New document" while two other windows were already
@@ -13209,6 +13268,7 @@ function destroyActiveFlowWorkspace(clearState = true): void {
   flowToolbar?.closeMenu();
   document.body.classList.remove('pmd-flow-active');
   if (!clearState) return;
+  if (BOOT_FLOW_WINDOW) clearFlowWindowRestore(sessionStorage);
   setActiveFlowHandle(null);
   activeFlowFilename = null;
   activeFlowFormat = null;
@@ -13326,6 +13386,7 @@ function commitActiveFlowSaveResult(filename: string, handle: unknown | null, co
   reportAutosaveSuccess();
   refreshAutosaveBtn();
   markNonPristineStarter();
+  recordFlowWindowRestore(false);
 }
 
 
@@ -13470,6 +13531,7 @@ function mountActiveFlowWorkspace(opts: {
   homeScreen.hide();
   updateWindowTitle();
   refreshAutosaveBtn();
+  recordFlowWindowRestore(false);
   activeFlowWorkspace.focus();
 }
 
@@ -13529,6 +13591,66 @@ function runFlowToolbarCommand(command: FlowToolbarCommand): void {
     return;
   }
   runRibbonCommandById(command);
+}
+
+
+/** Flow window: remember the mounted Flow for a reload. `withBytes` (page
+ *  hide) also stores its content when a reread from disk would lose work. */
+function recordFlowWindowRestore(withBytes: boolean): void {
+  if (!BOOT_FLOW_WINDOW || !activeFlowWorkspace) return;
+  const round = activeFlowWorkspace.getRound();
+  const handle = typeof activeFlowHandle === 'string' && activeFlowHandle ? activeFlowHandle : null;
+  const dirty = activeFlowIsDirty();
+  const record: FlowWindowRestore = {
+    filename: activeFlowFilename ?? defaultFlowName(round.format),
+    handle,
+    format: activeFlowFormat,
+    dirty,
+  };
+  if (withBytes && (dirty || !handle || activeFlowFormat !== 'cmflow')) {
+    record.bytesB64 = bytesToBase64(activeFlowBytes(round));
+  }
+  writeFlowWindowRestore(sessionStorage, record);
+}
+
+/** Flow window booted with no spawn payload (a reload): remount the Flow it
+ *  held — its stored content, else its file. False when there is nothing to
+ *  restore, so the window boots as usual. */
+async function restoreFlowWindowAfterReload(): Promise<boolean> {
+  const plan = flowWindowRestorePlan(readFlowWindowRestore(sessionStorage));
+  if (!plan) return false;
+  if (plan.kind === 'bytes') {
+    let parsed: ReturnType<typeof parseAnyFlowFile>;
+    try {
+      parsed = parseAnyFlowFile(plan.bytes);
+    } catch (err) {
+      reportFlowOpenFailure(plan.filename, err);
+      return false;
+    }
+    mountActiveFlowWorkspace({
+      round: parsed.round,
+      filename: plan.filename,
+      handle: plan.handle,
+      format: plan.format,
+      // Unsaved before the reload stays unsaved (autosave / close prompt).
+      clean: !plan.dirty,
+      createdAt: parsed.createdAt,
+    });
+    return true;
+  }
+  const electron = getElectronHost();
+  if (!electron) return false;
+  let file: Awaited<ReturnType<typeof electron.readOpenableFileAtPath>>;
+  try {
+    file = await electron.readOpenableFileAtPath(plan.path);
+  } catch {
+    file = null;
+  }
+  if (!file) {
+    showToast(`Couldn't reopen "${plan.filename}" — file moved or deleted.`);
+    return false;
+  }
+  return mountOpenedFlowInPlace({ name: file.name, bytes: file.bytes, handle: file.handle });
 }
 
 

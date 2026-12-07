@@ -22,6 +22,7 @@ export type {
   SaveAsOptions,
   JournalEntry,
   SpawnWindowPayload,
+  WorkspaceCommand,
 } from './types.js';
 
 declare global {
