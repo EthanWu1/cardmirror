@@ -563,6 +563,18 @@ class PaneDocumentHost extends DocumentHost {
     super(identity, deps);
   }
 
+  /** Every save (manual, Save As, keep-both, autosave) marks the document
+   *  clean through this token: repaint the tab strip's unsaved dot when it
+   *  does, or the dot stays lit after a manual Save. */
+  override captureCleanToken(): () => boolean {
+    const commit = super.captureCleanToken();
+    return () => {
+      const cleaned = commit();
+      if (cleaned) this.recordOf()?.owner.shell.scheduleTabsRefresh();
+      return cleaned;
+    };
+  }
+
   override writeJournalNow(): Promise<boolean> {
     const record = this.recordOf();
     const sharedDoc = record?.sharedDoc;
@@ -3847,9 +3859,11 @@ class MultiPaneShell {
   }
 
   /** Open docs across every pane and stack — drives the window-close
-   *  confirm, which asks before closing a window with more than one. */
+   *  confirm, which asks before closing a window with more than one. A
+   *  document shown in several views (New Window) counts once: closing
+   *  its views loses nothing the one-document close would not. */
   openTabCount(): number {
-    return SLOT_IDS.reduce((n, id) => n + this.slots[id].stack.length, 0);
+    return SLOT_IDS.reduce((n, id) => n + this.slots[id].stack.filter((r) => representsDocument(r)).length, 0);
   }
 
   /** Mark `slot` as focused. The shared ribbon / chrome will route
