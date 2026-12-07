@@ -1,0 +1,6 @@
+[
+  { "caselist_id": 1001, "name": "hspolicy24", "display_name": "High School Policy 2024-25", "year": 2025, "event": "cx", "level": "hs", "team_size": 2, "archived": true, "archive_url": null },
+  { "caselist_id": 1007, "name": "hspolicy25", "display_name": "High School Policy 2025-26", "year": 2026, "event": "cx", "level": "hs", "team_size": 2, "archived": false, "archive_url": null },
+  { "caselist_id": 1008, "name": "hsld25", "display_name": "High School LD 2025-26", "year": 2026, "event": "ld", "level": "hs", "team_size": 1, "archived": false, "archive_url": null },
+  { "caselist_id": 1009, "name": "bad slug!", "display_name": "Broken row", "year": 2026, "archived": false }
+]

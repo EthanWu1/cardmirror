@@ -1,0 +1,14 @@
+[
+  { "round_id": 5001, "team_id": 3001, "side": "A", "tournament": "Glenbrooks", "round": "1", "opponent": "Brookfield KL", "judge": "Morgan Reyes",
+    "report": "1AC Heg\n2NR Spending DA\nWin on the perm", "opensource": "hspolicy25/Harborview/AvBe/hspolicy25-Harborview-AvBe-Aff-Glenbrooks-Round1.docx",
+    "video": null, "tourn_id": 30001, "external_id": null, "created_at": "2025-11-22T15:00:00.000Z", "updated_at": null },
+  { "round_id": 5002, "team_id": 3001, "side": "N", "tournament": "Glenbrooks", "round": "2", "opponent": "Lakeside MR", "judge": "Priya Shah",
+    "report": "1NC: T-Subsets, Spending DA, Cap K, Case\n2NR: Cap K", "opensource": "hspolicy25/Harborview/AvBe/hspolicy25-Harborview-AvBe-Neg-Glenbrooks-Round2.docx",
+    "video": null, "tourn_id": 30001, "external_id": null, "created_at": "2025-11-22T19:00:00.000Z", "updated_at": null },
+  { "round_id": 5003, "team_id": 3001, "side": "N", "tournament": "Blake", "round": "Quarters", "opponent": "Lakemont SW", "judge": "Sam Ortiz",
+    "report": "", "opensource": "", "video": null, "tourn_id": 30002, "external_id": null, "created_at": "2025-12-06T20:00:00.000Z", "updated_at": null },
+  { "round_id": 5004, "team_id": 3001, "side": "A", "tournament": "Blake", "round": "4", "opponent": "Lakemont SW", "judge": "Lee Park",
+    "report": "1AC Heg (new add-on)\n2NR States CP", "opensource": "hspolicy25/Harborview/AvBe/hspolicy25-Harborview-AvBe-Aff-Blake-Round4.docx",
+    "video": "https://example.org/video/1", "tourn_id": 30002, "external_id": null, "created_at": "2025-12-05T17:00:00.000Z", "updated_at": null },
+  { "round_id": 5005, "team_id": 3001, "side": "X", "tournament": "Broken", "round": "1", "created_at": "2025-12-05T17:00:00.000Z" }
+]

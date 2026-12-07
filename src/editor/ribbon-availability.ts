@@ -74,6 +74,8 @@ const AI_COMMANDS = new Set<RibbonCommandId>([
 
 export function isRibbonCommandAvailable(id: RibbonCommandId): boolean {
   if (isLiteBuild() && AI_COMMANDS.has(id)) return false;
+  // openCaselist is an online service; Lite never goes online.
+  if (id === 'prepOut' || id === 'importFromCaselist') return !isLiteBuild();
   if (FLOW_COMMANDS.has(id)) return isWindowsHost();
   if (id === 'toggleVoice' || id === 'calibrateVoice') return getElectronHost() !== null;
   if (id === 'openEvidenceSearch') return getElectronHost() !== null;

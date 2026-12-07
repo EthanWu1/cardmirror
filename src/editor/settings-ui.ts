@@ -738,6 +738,14 @@ class SettingsModal {
         moveRowToEnd('flowHostOnLaunch');
         void import('./plugins-settings-ui.js').then((m) => m.renderPluginsPanel(section));
       }
+      // openCaselist account (sign in / out) above the Caselist tab's
+      // settings rows. Not a setting — the session token is never stored —
+      // so it lives outside SETTING_METADATA, loaded on demand.
+      if (id === 'caselist') {
+        const slot = document.createElement('div');
+        panel.insertBefore(slot, searchHeading.nextSibling);
+        void import('./caselist/caselist-ui.js').then((m) => slot.replaceWith(m.buildCaselistSettingsSection()));
+      }
       this.dialog.appendChild(panel);
       panels[id] = panel;
     }

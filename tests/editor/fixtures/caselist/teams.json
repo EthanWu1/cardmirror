@@ -1,0 +1,8 @@
+[
+  { "archived": 0, "team_id": 3001, "school_id": 2002, "name": "AvBe", "display_name": "Harborview AvBe", "notes": null,
+    "debater1_first": "Ava", "debater1_last": "Avery", "debater2_first": "Ben", "debater2_last": "Becker",
+    "debater3_first": null, "debater3_last": null, "debater4_first": null, "debater4_last": null, "school_created_by_id": 1 },
+  { "archived": 0, "team_id": 3002, "school_id": 2002, "name": "CoDa", "display_name": "Harborview CoDa", "notes": null,
+    "debater1_first": "Cole", "debater1_last": "Cohen", "debater2_first": "Dana", "debater2_last": "Davis",
+    "debater3_first": null, "debater3_last": null, "debater4_first": null, "debater4_last": null, "school_created_by_id": 1 }
+]

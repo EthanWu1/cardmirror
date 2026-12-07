@@ -18585,6 +18585,157 @@ body.pmd-multi-doc #collab-chip {
   cursor: default;
 }
 
+/* ── openCaselist: Prep Out / Import dialog, sign-in (caselist-ui.ts) ── */
+.pmd-caselist-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+}
+.pmd-caselist-main,
+.pmd-caselist-signin,
+.pmd-caselist-signin-host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.pmd-caselist-main[hidden],
+.pmd-caselist-signin-host[hidden] {
+  display: none;
+}
+.pmd-caselist-label {
+  margin-top: 0.35rem;
+  font-size: var(--pmd-fs-sm);
+  font-weight: 600;
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-caselist-label:first-child {
+  margin-top: 0;
+}
+.pmd-caselist-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--pmd-control-h);
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+  font: inherit;
+  font-size: var(--pmd-fs-md);
+}
+.pmd-caselist-select:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -1px;
+}
+/* The opponent field and its suggestion list read as one control: the
+   list hangs off the field's bottom edge, sharing its border. */
+.pmd-caselist-combo {
+  position: relative;
+}
+.pmd-caselist-suggestions {
+  list-style: none;
+  margin: -1px 0 0;
+  padding: 0.2rem 0;
+  border: 1px solid var(--pmd-c-accent);
+  border-top-color: var(--pmd-c-border-soft);
+  border-radius: 0 0 var(--pmd-radius-sm) var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-control);
+  max-height: 13.5rem;
+  overflow-y: auto;
+}
+.pmd-caselist-suggestions[hidden] {
+  display: none;
+}
+.pmd-caselist-combo:has(.pmd-caselist-suggestions:not([hidden])) .pmd-caselist-input {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.pmd-caselist-option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  color: var(--pmd-c-dialog-control-text);
+}
+.pmd-caselist-option:hover {
+  background: var(--pmd-c-dialog-hover);
+}
+.pmd-caselist-option[aria-selected='true'] {
+  background: var(--pmd-c-accent-soft);
+  box-shadow: inset 3px 0 0 var(--pmd-c-accent);
+}
+.pmd-caselist-option-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.pmd-caselist-option-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmd-caselist-option-hint {
+  margin-left: auto;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-xs);
+}
+.pmd-caselist-status {
+  margin: 0.15rem 0 0;
+  min-height: 1.2em;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm);
+  line-height: 1.4;
+}
+.pmd-caselist-status-error {
+  color: var(--pmd-c-error);
+}
+.pmd-caselist-note {
+  margin: 0;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm);
+  line-height: 1.45;
+}
+.pmd-caselist-signin-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--pmd-space-4);
+  margin-top: 0.35rem;
+}
+.pmd-caselist-signin .pmd-caselist-status:empty,
+.pmd-text-prompt-buttons[hidden] {
+  display: none;
+}
+.pmd-caselist-settings .pmd-caselist-signin-actions {
+  justify-content: flex-start;
+}
+.pmd-caselist-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 26rem;
+  padding: 0.5rem 0 0.75rem;
+}
+.pmd-caselist-docs {
+  max-height: 12rem;
+}
+.pmd-caselist-doc-row {
+  align-items: center;
+}
+.pmd-caselist-doc-date {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm);
+  white-space: nowrap;
+}
+.pmd-caselist-empty {
+  padding: 0.35rem 0.6rem;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm);
+}
+
 /* Subject pencil on each Send-pill row: only while a card is being
    dragged over the pill (a click-open has the invite buttons there). */
 .pmd-send-target-subject {

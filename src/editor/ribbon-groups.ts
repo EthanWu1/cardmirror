@@ -35,6 +35,10 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
     ],
   },
   {
+    title: 'Caselist',
+    commands: ['prepOut', 'importFromCaselist'],
+  },
+  {
     title: 'Dropzone / Send and Receive Cards',
     commands: [
       'sendToDropzone',
