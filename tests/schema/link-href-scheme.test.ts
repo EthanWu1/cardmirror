@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { DOMParser as PMDOMParser } from 'prosemirror-model';
+import { DOMParser as PMDOMParser, DOMSerializer } from 'prosemirror-model';
 import { schema, isSafeLinkHref } from '../../src/schema/index.js';
 
 function parse(html: string) {
@@ -29,5 +29,20 @@ describe('link mark href scheme filter', () => {
     expect(isSafeLinkHref(' JavaScript:1')).toBe(false);
     expect(isSafeLinkHref('HTTPS://a')).toBe(true);
     expect(isSafeLinkHref('/relative/path')).toBe(true);
+    // Browsers strip tabs/newlines inside a URL before reading its scheme.
+    expect(isSafeLinkHref('java\tscript:alert(1)')).toBe(false);
+    expect(isSafeLinkHref('java\nscript:alert(1)')).toBe(false);
+    expect(isSafeLinkHref('\u0001javascript:alert(1)')).toBe(false);
+  });
+  it('a link loaded from a file never renders an unsafe href', () => {
+    // Native/docx loads build marks directly, skipping parseDOM.
+    const bad = schema.text('click', [schema.marks['link']!.create({ href: 'javascript:alert(1)' })]);
+    const good = schema.text('ok', [schema.marks['link']!.create({ href: 'https://x.org' })]);
+    const frag = DOMSerializer.fromSchema(schema).serializeFragment(
+      schema.nodes['paragraph']!.create(null, [bad, good]).content,
+      { document },
+    );
+    const links = Array.from((frag as DocumentFragment).querySelectorAll('a'));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([null, 'https://x.org']);
   });
 });

@@ -84,7 +84,10 @@ export const HIGHLIGHT_BAND: Record<string, 'light' | 'dark' | 'none'> = {
 /** Link hrefs CardMirror will carry: http(s), mailto, and relative /
  *  fragment references (no scheme). Script-bearing schemes are refused. */
 export function isSafeLinkHref(href: string): boolean {
-  const m = /^\s*([a-z][a-z0-9+.-]*):/i.exec(href);
+  // Browsers drop tabs/newlines inside a URL and trim control characters
+  // and spaces at its ends, so `java\tscript:` must be read as a scheme.
+  // eslint-disable-next-line no-control-regex
+  const m = /^([a-z][a-z0-9+.-]*):/i.exec(href.replace(/[\u0000- \u007f]/g, ''));
   if (!m) return true; // relative or fragment
   return /^(https?|mailto)$/i.test(m[1]!);
 }
@@ -339,11 +342,12 @@ export const marks: { [name: string]: MarkSpec } = {
         },
       },
     ],
-    toDOM: (mark) => [
-      'a',
-      { href: String(mark.attrs['href'] ?? '') },
-      0,
-    ],
+    // Native .cmir and .docx loads don't pass through parseDOM, so a crafted
+    // file can carry any href: only a navigable scheme reaches the DOM.
+    toDOM: (mark) => {
+      const href = String(mark.attrs['href'] ?? '');
+      return ['a', isSafeLinkHref(href) ? { href } : {}, 0];
+    },
   },
 
   /**
