@@ -155,7 +155,8 @@
 }
 
 .cm-flow-text {
-  min-height: var(--cm-flow-row-min);
+  /* The cell's 1px bottom rule completes the row height. */
+  min-height: calc(var(--cm-flow-row-min) - 1px);
 }
 
 .cm-flow-text::after {
@@ -238,7 +239,7 @@
   outline-offset: -2px;
 }
 
-.cm-flow-grid:not(:focus-within) .cm-flow-cell.is-active {
+.cm-flow:not(:focus-within) .cm-flow-cell.is-active {
   outline-color: var(--pmd-c-border);
   background-color: transparent;
 }
@@ -434,4 +435,23 @@
   .cm-flow-cell.is-editing {
     outline-color: Highlight;
   }
+}
+
+/* Focus holder while not editing (see flow-view.ts): invisible, in place. */
+.cm-flow {
+  position: relative;
+}
+
+.cm-flow-sink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  overflow: hidden;
+  pointer-events: none;
 }

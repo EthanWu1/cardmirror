@@ -28,7 +28,8 @@ afterEach(() => {
   mount?.remove();
 });
 
-const grid = () => mount.querySelector<HTMLElement>('.cm-flow-grid')!;
+// Keys go to the focus sink while not editing.
+const grid = () => mount.querySelector<HTMLElement>('.cm-flow-sink')!;
 const editor = () => mount.querySelector<HTMLTextAreaElement>('.cm-flow-editor');
 
 function key(target: HTMLElement, k: string, mods: KeyboardEventInit = {}): void {
@@ -78,6 +79,17 @@ describe('Flow view', () => {
     const rows = ws!.getRound().flows[0]!.rows;
     expect(rows[0]![0]!.text).toBe('Contention one');
     expect(rows[1]![1]!.text).toBe('Non-unique');
+  });
+
+  it('text that arrives without a key press (IME, dictation) starts an edit', () => {
+    open();
+    const sink = grid() as HTMLTextAreaElement;
+    sink.focus();
+    sink.value = 'Hi';
+    sink.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(editor()).not.toBeNull();
+    expect(editor()!.value).toBe('Hi');
+    expect(visibleCells()).toEqual(['0,0:Hi']);
   });
 
   it('Escape on a fresh empty entry removes it and leaves nothing to undo', () => {

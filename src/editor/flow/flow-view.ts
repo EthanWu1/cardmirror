@@ -58,8 +58,13 @@ export class FlowView {
   private readonly zoomLabel: HTMLElement;
   private readonly densityBtn: HTMLButtonElement;
   private readonly editor: HTMLTextAreaElement;
+  /** Holds focus while not editing, so text that arrives without a key
+   *  press (IME composition, dictation, insertText) still starts an edit. */
+  private readonly sink: HTMLTextAreaElement;
   private readonly unsubscribe: () => void;
   private readonly resizeObserver: ResizeObserver | null;
+  private readonly paneObserver: ResizeObserver | null;
+  private paneHeight = 0;
 
   private activeFlowId: string;
   private cursors = new Map<string, Cursor>();
@@ -99,7 +104,7 @@ export class FlowView {
 
     this.scroller = el('div', 'cm-flow-scroller');
     this.grid = el('div', 'cm-flow-grid');
-    this.grid.tabIndex = 0;
+    this.grid.tabIndex = -1;
     this.grid.setAttribute('role', 'grid');
     this.head = el('div', 'cm-flow-head');
     this.head.setAttribute('role', 'row');
@@ -134,8 +139,30 @@ export class FlowView {
     this.editor.rows = 1;
     this.editor.spellcheck = true;
 
+    this.sink = document.createElement('textarea');
+    this.sink.className = 'cm-flow-sink';
+    this.sink.rows = 1;
+    this.sink.spellcheck = false;
+    this.sink.setAttribute('aria-label', 'Flow sheet: type to edit, Enter for a new argument, Tab to answer');
+    this.sink.setAttribute('autocomplete', 'off');
+    // Outside the scroller, so focusing or typing into it never scrolls.
+    root.appendChild(this.sink);
+
     this.resizeObserver =
       typeof ResizeObserver === 'function' ? new ResizeObserver((items) => this.onRowsResized(items)) : null;
+
+    // The pane resizing changes how many blank rows fill it.
+    this.paneObserver =
+      typeof ResizeObserver === 'function'
+        ? new ResizeObserver(() => {
+            const height = this.scroller.clientHeight;
+            if (this.destroyed || Math.abs(height - this.paneHeight) < 1) return;
+            this.paneHeight = height;
+            this.relayout();
+            this.renderWindow();
+          })
+        : null;
+    this.paneObserver?.observe(this.scroller);
 
     this.bindEvents(tools);
     this.unsubscribe = this.store.subscribe((event) => this.onStoreEvent(event));
@@ -162,7 +189,7 @@ export class FlowView {
   focus(): void {
     if (this.destroyed) return;
     if (this.edit) focusNoScroll(this.editor);
-    else focusNoScroll(this.grid);
+    else this.focusSink();
   }
 
   /** Highlight matches in every sheet's entries and jump to the next one. */
@@ -206,6 +233,7 @@ export class FlowView {
     if (this.frame) cancelFrame(this.frame);
     this.unsubscribe();
     this.resizeObserver?.disconnect();
+    this.paneObserver?.disconnect();
     document.removeEventListener('copy', this.onDocCopy);
     document.removeEventListener('cut', this.onDocCut);
     document.removeEventListener('paste', this.onDocPaste);
@@ -300,7 +328,9 @@ export class FlowView {
     this.layout = this.store.layout(this.activeFlowId);
     this.layoutVersion += 1;
     const layout = this.layout;
-    const total = layout.rowCount + TRAILING_ROWS;
+    // Enough blank rows to fill the pane, and room to click below the end.
+    const fill = Math.ceil((this.scroller.clientHeight || 0) / Math.max(1, this.rowMin));
+    const total = Math.max(layout.rowCount + TRAILING_ROWS, fill + 2);
     const keys: string[] = new Array(total);
     for (let r = 0; r < total; r += 1) {
       let key = '';
@@ -371,6 +401,7 @@ export class FlowView {
     start = Math.max(0, start - OVERSCAN_ROWS);
     end = Math.min(total, end + OVERSCAN_ROWS);
 
+    const patched: HTMLElement[] = [];
     const wanted = new Set<number>();
     for (let r = start; r < end; r += 1) wanted.add(r);
     const cursor = this.cursorFor(this.activeFlowId);
@@ -393,11 +424,35 @@ export class FlowView {
         this.body.appendChild(rowEl);
         this.resizeObserver?.observe(rowEl);
       }
-      if (rowEl.dataset.lv !== String(this.layoutVersion)) this.patchRow(rowEl, row);
+      if (rowEl.dataset.lv !== String(this.layoutVersion)) {
+        this.patchRow(rowEl, row);
+        patched.push(rowEl);
+      }
       rowEl.style.top = `${this.offsets[row] ?? 0}px`;
     }
     this.placeEditor();
     this.paintCursor();
+    // A structure change can give a row new content (and a new height key)
+    // without its box changing size, so the ResizeObserver stays silent:
+    // measure re-patched rows here, all reads after all writes.
+    if (patched.length > 0) this.measureRows(patched);
+  }
+
+  private measureRows(rows: readonly HTMLElement[]): void {
+    let changed = false;
+    for (const rowEl of rows) {
+      const key = this.rowKeys[Number(rowEl.dataset.row)];
+      if (!key || !rowEl.isConnected) continue;
+      const height = rowEl.offsetHeight;
+      if (height && Math.abs((this.heightByKey.get(key) ?? this.rowMin) - height) > 0.5) {
+        this.heightByKey.set(key, height);
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    this.offsetsDirty = true;
+    this.ensureOffsets();
+    for (const [row, rowEl] of this.rendered) rowEl.style.top = `${this.offsets[row] ?? 0}px`;
   }
 
   private takeRow(): HTMLElement {
@@ -489,23 +544,7 @@ export class FlowView {
 
   private onRowsResized(items: readonly ResizeObserverEntry[]): void {
     if (this.destroyed) return;
-    let changed = false;
-    for (const item of items) {
-      const rowEl = item.target as HTMLElement;
-      const row = Number(rowEl.dataset.row);
-      const key = this.rowKeys[row];
-      if (!key || !rowEl.isConnected) continue;
-      const height = rowEl.offsetHeight;
-      if (!height) continue;
-      if (Math.abs((this.heightByKey.get(key) ?? this.rowMin) - height) > 0.5) {
-        this.heightByKey.set(key, height);
-        changed = true;
-      }
-    }
-    if (!changed) return;
-    this.offsetsDirty = true;
-    this.ensureOffsets();
-    for (const [row, rowEl] of this.rendered) rowEl.style.top = `${this.offsets[row] ?? 0}px`;
+    this.measureRows(items.map((item) => item.target as HTMLElement));
   }
 
   // ── head + tabs ──────────────────────────────────────────────────────
@@ -769,7 +808,7 @@ export class FlowView {
     this.element.classList.remove('is-editing');
     if (edit.entryId) this.store.discardEmpty(edit.flowId, edit.entryId);
     else if (cell) setCellText(cell, '');
-    if (refocus && hadFocus) focusNoScroll(this.grid);
+    if (refocus && hadFocus) this.focusSink();
   }
 
   // ── commands ─────────────────────────────────────────────────────────
@@ -827,7 +866,7 @@ export class FlowView {
           this.selectEntry(id);
           this.startEdit();
         } else {
-          focusNoScroll(this.grid);
+          this.focusSink();
         }
         return;
       }
@@ -837,7 +876,7 @@ export class FlowView {
         this.stopEdit();
         if (parentId && this.store.entry(flowId, parentId)) this.selectEntry(parentId);
         else if (!entry) this.run({ kind: 'move', dRow: 0, dCol: -1 });
-        focusNoScroll(this.grid);
+        this.focusSink();
         return;
       }
       case 'reorder':
@@ -880,7 +919,7 @@ export class FlowView {
         }
         const focus = command.kind === 'undo' ? this.store.undo() : this.store.redo();
         this.applyFocus(focus);
-        if (wasEditing) focusNoScroll(this.grid);
+        if (wasEditing) this.focusSink();
         return;
       }
       case 'save':
@@ -992,7 +1031,7 @@ export class FlowView {
     const created = this.store.pasteTsv(flowId, anchor, text);
     const last = created[created.length - 1];
     if (last) this.selectEntry(created[0] ?? last);
-    focusNoScroll(this.grid);
+    this.focusSink();
   }
 
   // ── events ───────────────────────────────────────────────────────────
@@ -1010,7 +1049,7 @@ export class FlowView {
       const col = Number(cell.dataset.col);
       if (this.edit) this.stopEdit(false);
       this.setCursor(row, col, { reveal: false });
-      focusNoScroll(this.grid);
+      this.focusSink();
     });
     this.grid.addEventListener('dblclick', (event) => {
       const target = event.target as HTMLElement;
@@ -1019,7 +1058,15 @@ export class FlowView {
       event.preventDefault();
       this.startEdit();
     });
-    this.grid.addEventListener('keydown', (event) => this.onKeyDown(event));
+    // On the root: keys come from the focus sink or the editor, both outside
+    // or inside the grid.
+    this.element.addEventListener('keydown', (event) => this.onKeyDown(event));
+    this.grid.addEventListener('focus', () => this.focusSink());
+    this.sink.addEventListener('input', (event) => {
+      if ((event as InputEvent).isComposing) return;
+      this.takeSinkText();
+    });
+    this.sink.addEventListener('compositionend', () => this.takeSinkText());
     // Document-level: with no text selection the browser targets <body>,
     // not the focused grid, so filter on focus instead.
     document.addEventListener('copy', this.onDocCopy);
@@ -1061,7 +1108,7 @@ export class FlowView {
       }
       this.setActiveSheet(flowId);
       this.renderTabs();
-      focusNoScroll(this.grid);
+      this.focusSink();
     });
     this.tabsEl.addEventListener('dragstart', (event) => {
       const tab = (event.target as HTMLElement).closest<HTMLElement>('.cm-flow-tab');
@@ -1107,8 +1154,22 @@ export class FlowView {
     });
   }
 
+  private focusSink(): void {
+    if (this.destroyed) return;
+    focusNoScroll(this.sink);
+  }
+
+  /** Text typed into the focus sink (no keydown we could map): edit with it. */
+  private takeSinkText(): void {
+    const text = this.sink.value;
+    this.sink.value = '';
+    if (!text || this.edit) return;
+    this.startEdit(text);
+  }
+
   private onKeyDown(event: KeyboardEvent): void {
     if (this.destroyed || event.isComposing) return;
+    if (event.target !== this.sink && event.target !== this.editor) return;
     const editing = Boolean(this.edit) && event.target === this.editor;
     if (this.edit && !editing) {
       // Focus left the textarea but we are still editing: end it first.
@@ -1128,7 +1189,7 @@ export class FlowView {
     const id = this.store.addSheet(side);
     this.setActiveSheet(id);
     this.renderTabs();
-    focusNoScroll(this.grid);
+    this.focusSink();
   }
 
   private async deleteSheet(flowId: string): Promise<void> {
