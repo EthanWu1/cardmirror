@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { LoroDoc } from 'loro-crdt';
+import { LoroDoc, LoroText } from 'loro-crdt';
 import type { Node as PMNode } from 'prosemirror-model';
 import { schema, newHeadingId } from '../../src/schema/index.js';
 import type { CollabSession } from '../../src/editor/collab/collab-session.js';
@@ -559,6 +559,76 @@ describe('partner chat never reaches the history file', () => {
     chat.dispose();
     handle.dispose();
     a.destroy();
+  }, 60_000);
+
+  it('only the changes that touch chat go through JSON; the rest of the history imports as binary', async () => {
+    // A joiner (or a resumed session) whose first write already sees
+    // chat must not push the whole document through JSON — a full-doc
+    // JSON round trip is seconds of renderer freeze on a big file.
+    const peers = await createLoroPeers(seed(), 2);
+    const [a, b] = peers as [LoroPeer, LoroPeer];
+    const chatB = installChat(b.ldoc, { self: self(b), readOnly: false });
+    chatB.send(`${SECRET} partner`);
+    await syncAll(peers);
+    const r = findText(a.view.state.doc, 'ANCHOR2');
+    a.view.dispatch(a.view.state.tr.insert(r.to, schema.text('-LATER')));
+    await settle();
+
+    const jsonPeers: string[] = [];
+    const real = a.ldoc.exportJsonUpdates.bind(a.ldoc);
+    (a.ldoc as unknown as { exportJsonUpdates: typeof real }).exportJsonUpdates = (...args) => {
+      const out = real(...args);
+      for (const c of out.changes) {
+        const ref = c.id.slice(c.id.indexOf('@') + 1);
+        jsonPeers.push(out.peers?.[Number(ref)] ?? ref); // ids may be peer-compressed
+      }
+      return out;
+    };
+    const { host, writes } = capture();
+    const handle = attachSessionHistory(sessionFor(a, 'room-chat-4'), () => 'T', host);
+    await handle.flush();
+    expect(writes.length).toBe(1);
+    expectNoChatText(writes[0]!.snapshot);
+    // Only B's chat change went through JSON — not the seed, not A's edit.
+    expect(jsonPeers).toEqual([b.ldoc.peerIdStr]);
+    const snap = writes[0]!.snapshot;
+    const src = new LoroDoc();
+    src.import(snap);
+    expect(src.oplogVersion().toJSON()).toEqual(a.ldoc.oplogVersion().toJSON());
+    const rows = deriveVersionRows(src, []);
+    expect(materializeVersion(snap, rows[rows.length - 1]!.frontier).eq(a.view.state.doc)).toBe(true);
+    chatB.dispose();
+    handle.dispose();
+    peers.forEach((p) => p.destroy());
+  }, 60_000);
+
+  it('text written into a container a (modified) client put in the chat list is blanked too', async () => {
+    const peers = await createLoroPeers(seed(), 2);
+    const [a, b] = peers as [LoroPeer, LoroPeer];
+    const { host, writes } = capture();
+    const handle = attachSessionHistory(sessionFor(a, 'room-chat-5'), () => 'T', host);
+    await handle.flush();
+    const child = b.ldoc.getList('chat').insertContainer(0, new LoroText());
+    child.insert(0, `${SECRET} in a child`);
+    b.ldoc.commit();
+    await syncAll(peers);
+    // Later text in that child, in its own sync.
+    child.insert(0, 'SECRET-CHAT more ');
+    b.ldoc.commit();
+    await syncAll(peers);
+    await handle.flush();
+    expect(writes.length, 'chat containers alone are not a version').toBe(1);
+    const r = findText(a.view.state.doc, 'ANCHOR3');
+    a.view.dispatch(a.view.state.tr.insert(r.to, schema.text('-EDIT')));
+    await settle();
+    await handle.flush();
+    expect(writes.length).toBe(2);
+    expectNoChatText(writes[1]!.snapshot);
+    const src = new LoroDoc();
+    src.import(writes[1]!.snapshot);
+    expect(src.oplogVersion().toJSON()).toEqual(a.ldoc.oplogVersion().toJSON());
+    handle.dispose();
+    peers.forEach((p) => p.destroy());
   }, 60_000);
 
   it('a session that never chats still writes the session snapshot as-is', async () => {
