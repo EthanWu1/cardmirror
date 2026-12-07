@@ -1616,6 +1616,13 @@ class Slot {
    *  detach) retires it: only one document owns the scroller at a time. */
   private paneRestore: RestoreHandle | null = null;
 
+  /** Stop a settling restore: the user moved the caret or something
+   *  scrolled on purpose (see the record's dispatchTransaction). */
+  cancelPaneRestore(): void {
+    this.paneRestore?.cancel();
+    this.paneRestore = null;
+  }
+
   /** Put `rec`'s saved spot back exactly: raw scrollTop first, then keep
    *  correcting before each paint until card materialization stops moving
    *  the layout (pane-position.ts explains why one pass drifted). Ends at
@@ -5762,6 +5769,12 @@ function buildDocRecord(
       const prevDiverged = transclusionDivergenceKey.getState(prevState)?.diverged;
       const next = view.state.apply(tx);
       view.updateState(next);
+      // A caret move or a scroll-into-view (typing, Go Back, Go to Card, an
+      // outline click) means the user is going somewhere: a tab restore
+      // still settling must not drag the pane back to the saved spot.
+      if ((tx.selectionSet && !prevState.selection.eq(next.selection)) || tx.scrolledIntoView) {
+        record.owner.cancelPaneRestore();
+      }
       // Re-arm the autosave + journal debounces on doc-changing
       // transactions. Autosave is per-record (each DocRecord owns
       // its own enabled flag + timer), so schedule the record's

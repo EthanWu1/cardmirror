@@ -343,3 +343,18 @@ describe('ribbon registration', () => {
     expect(calls).toEqual(['back', 'forward', 'goToCard', 'togglePin', 'toggleSpeechDoc']);
   });
 });
+
+describe('pins follow a document to its saved key', () => {
+  it('moves pins from the session key to the path key on first save', async () => {
+    const { pinDocKey } = await import('../../src/editor/card-pins.js');
+    const v = mkView();
+    let key = 'uid:1';
+    setPinDocKeyResolver(() => key);
+    expect(pinDocKey(v)).toBe('uid:1');
+    toggleCardPin('uid:1', 't1', 'Nuclear war');
+    key = 'path:/r/1ac.cmir';
+    expect(pinDocKey(v)).toBe('path:/r/1ac.cmir');
+    expect(isPinned('path:/r/1ac.cmir', 't1')).toBe(true);
+    expect(pinsFor('uid:1')).toEqual([]);
+  });
+});

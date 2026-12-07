@@ -142,12 +142,40 @@ export function setPinDocKeyResolver(fn: (view: EditorView) => string | null): v
   docKeyResolver = fn;
 }
 
+/** The key each view last resolved to. A document's key changes when it
+ *  gains a path or a persistent id (first save, Save As); its pins move
+ *  with it instead of being left behind under the old key. */
+const lastKeyFor = new WeakMap<EditorView, string>();
+
 export function pinDocKey(view: EditorView): string | null {
+  let key: string | null;
   try {
-    return docKeyResolver(view);
+    key = docKeyResolver(view);
   } catch {
     return null;
   }
+  if (!key) return null;
+  const prev = lastKeyFor.get(view);
+  lastKeyFor.set(view, key);
+  // A persistent id never changes for one document; a different id means a
+  // different document now shows in this view, whose pins are its own.
+  if (prev && prev !== key && !prev.startsWith('id:')) moveCardPins(prev, key);
+  return key;
+}
+
+/** Move a document's pins from key `from` to `to`, merging. */
+export function moveCardPins(from: string, to: string): void {
+  if (from === to) return;
+  const blob = read();
+  const src = blob[from];
+  if (!src) return;
+  const dst = blob[to] ?? { pins: [], at: 0 };
+  for (const p of src.pins) if (!dst.pins.some((q) => q.id === p.id)) dst.pins.push(p);
+  dst.pins = dst.pins.slice(-MAX_PINS_PER_DOC);
+  dst.at = Date.now();
+  delete blob[from];
+  blob[to] = dst;
+  write(blob);
 }
 
 /** Pure: the "current card" for pinning — the heading that names the

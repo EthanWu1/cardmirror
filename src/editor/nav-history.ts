@@ -92,6 +92,9 @@ export class NavHistory {
 
   /** Remember `entry` as the place a new jump left. Clears forward. */
   record(entry: NavEntry): void {
+    // Drop entries of closed documents so they don't hold views in memory.
+    this.back = this.back.filter((e) => !e.view.isDestroyed);
+    this.forward = this.forward.filter((e) => !e.view.isDestroyed);
     const top = this.back[this.back.length - 1];
     if (top && samePlace(top, entry)) {
       this.back[this.back.length - 1] = entry;
@@ -218,7 +221,15 @@ export function noteViewSwitch(prev: EditorView | null, next: EditorView | null)
   if (!prev || prev === next || prev.isDestroyed) return;
   lastStepLanding = null;
   navHistory.record(entryFor(prev));
+  switchedInto = next;
+  switchedAt = Date.now();
 }
+
+/** The view a document switch just focused, and when: the click that did
+ *  it lands as a far caret jump in that view, which must not record. */
+let switchedInto: EditorView | null = null;
+let switchedAt = 0;
+const SWITCH_CLICK_MS = 600;
 
 // ── The plugin that spots jumps ───────────────────────────────────────
 
@@ -229,6 +240,8 @@ interface JumpState {
   from: number | null;
   /** The latest jump was a step (Next / Previous heading). */
   step: boolean;
+  /** The latest jump was marked (forced or a step), not just far. */
+  forced: boolean;
 }
 
 interface NavMeta {
@@ -287,12 +300,12 @@ export function navHistoryPlugin(): Plugin<JumpState> {
   return new Plugin<JumpState>({
     key: navHistoryKey,
     state: {
-      init: () => ({ seq: 0, from: null, step: false }),
+      init: () => ({ seq: 0, from: null, step: false, forced: false }),
       apply(tr, value, oldState) {
         const origin = jumpOrigin(tr, oldState);
         if (origin !== null) {
-          const step = (tr.getMeta(navHistoryKey) as NavMeta | undefined)?.step === true;
-          return { seq: value.seq + 1, from: origin, step };
+          const meta = tr.getMeta(navHistoryKey) as NavMeta | undefined;
+          return { seq: value.seq + 1, from: origin, step: meta?.step === true, forced: meta?.force === true || meta?.step === true };
         }
         // Keep a pending origin valid through later transactions of the
         // same update (an appended normalization).
@@ -310,6 +323,12 @@ export function navHistoryPlugin(): Plugin<JumpState> {
           if (!st || st.seq === seen) return;
           seen = st.seq;
           if (navigating > 0 || st.from === null) return;
+          // The click that focused this pane is part of the document switch
+          // already recorded (noteViewSwitch); its jump from the pane's old
+          // caret is not a place the user was.
+          const switched = switchedInto === v && Date.now() - switchedAt < SWITCH_CLICK_MS;
+          if (switchedInto === v) switchedInto = null;
+          if (switched && !st.forced) return;
           recordJump(v, st.from, st.step);
         },
       };
@@ -364,24 +383,24 @@ function currentEntry(): NavEntry | null {
 
 /** Go Back. False when there is nowhere to go. */
 export function navigateBack(): boolean {
-  for (;;) {
-    const current = currentEntry();
-    const e = navHistory.goBack(current);
-    if (!e) return false;
-    if (goToEntry(e)) return true;
-    // Couldn't land (the doc vanished mid-way): undo the push and retry.
-    if (current) navHistory.forward.pop();
-  }
+  return navigate(1);
 }
 
 /** Go Forward. False when there is nowhere to go. */
 export function navigateForward(): boolean {
+  return navigate(-1);
+}
+
+function navigate(dir: 1 | -1): boolean {
+  // Taken once: a failed reveal may already have switched tabs, and the
+  // tab it showed is not where the user was.
+  const current = currentEntry();
+  let pushed = false;
   for (;;) {
-    const current = currentEntry();
-    const e = navHistory.goForward(current);
+    const e = dir === 1 ? navHistory.goBack(pushed ? null : current) : navHistory.goForward(pushed ? null : current);
     if (!e) return false;
+    if (current) pushed = true;
     if (goToEntry(e)) return true;
-    if (current) navHistory.back.pop();
   }
 }
 

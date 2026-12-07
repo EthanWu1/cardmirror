@@ -372,3 +372,14 @@ describe('three-pane shell wiring', () => {
     expect(detach.slice(0, detach.indexOf('removeChild(rec.editorEl)'))).toContain('this.paneRestore?.cancel()');
   });
 });
+
+describe('a caret move ends a settling restore', () => {
+  it('the doc record cancels the pane restore on a selection change or scrollIntoView', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const src = readFileSync(resolve(process.cwd(), 'src/editor/multi-pane-shell.ts'), 'utf8');
+    expect(src).toMatch(
+      /\(tx\.selectionSet && !prevState\.selection\.eq\(next\.selection\)\) \|\| tx\.scrolledIntoView\)\s*\{\s*record\.owner\.cancelPaneRestore\(\);/,
+    );
+  });
+});

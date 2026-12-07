@@ -197,7 +197,7 @@ describe('across documents', () => {
     noteViewSwitch(a, b);
     active = b;
     caretTo(b, inTag(b.state.doc, 0));
-    caretTo(b, inTag(b.state.doc, 9));
+    caretTo(b, inTag(b.state.doc, 9), 'jump');
     expect(navigateBack()).toBe(true);
     expect(active).toBe(b);
     expect(cardAt(b)).toBe(0);
@@ -216,10 +216,57 @@ describe('across documents', () => {
     noteViewSwitch(a, b);
     active = b;
     caretTo(b, inTag(b.state.doc, 1));
-    caretTo(b, inTag(b.state.doc, 8));
+    caretTo(b, inTag(b.state.doc, 8), 'jump');
     a.destroy();
     expect(navigateBack()).toBe(true);
     expect(cardAt(b)).toBe(1);
     expect(navigateBack()).toBe(false);
+  });
+});
+
+describe('review fixes', () => {
+  it('the click that focuses another pane does not add a second entry', () => {
+    const a = mkView('a');
+    const b = mkView('b');
+    active = a;
+    caretTo(a, inTag(a.state.doc, 7));
+    navHistory.clear();
+    // Focus moves to B, then the click lands far from B's old caret.
+    noteViewSwitch(a, b);
+    active = b;
+    caretTo(b, inTag(b.state.doc, 9));
+    expect(navHistory.back).toHaveLength(1);
+    expect(navigateBack()).toBe(true);
+    expect(active).toBe(a);
+    expect(cardAt(a)).toBe(7);
+  });
+
+  it('a failed reveal does not push the tab it showed onto forward', () => {
+    const a = mkView('a');
+    const b = mkView('b');
+    active = a;
+    caretTo(a, inTag(a.state.doc, 3));
+    noteViewSwitch(a, b);
+    active = b;
+    caretTo(b, inTag(b.state.doc, 6), 'jump');
+    // Revealing A switches tabs but fails to take focus.
+    setNavRevealer((v) => {
+      active = v === a ? b : v;
+      return false;
+    });
+    expect(navigateBack()).toBe(true); // lands on B's earlier spot instead
+    expect(navHistory.forward.filter((e) => e.view === a)).toHaveLength(0);
+  });
+
+  it('recording drops entries of closed documents', () => {
+    const a = mkView('a');
+    const b = mkView('b');
+    active = a;
+    caretTo(a, inTag(a.state.doc, 3));
+    noteViewSwitch(a, b);
+    active = b;
+    a.destroy();
+    caretTo(b, inTag(b.state.doc, 9), 'jump');
+    expect(navHistory.back.some((e) => e.view === a)).toBe(false);
   });
 });

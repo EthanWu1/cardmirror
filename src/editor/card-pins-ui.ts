@@ -62,7 +62,7 @@ export class PinnedCardsStrip {
       const at = where.get(p.id);
       return { id: p.id, pos: at?.pos ?? -1, text: (at?.text ?? p.label).trim() || '(untitled heading)', gone: !at };
     });
-    const sig = JSON.stringify(rows.map((r) => [r.id, r.text, r.gone]));
+    const sig = JSON.stringify([key, rows.map((r) => [r.id, r.text, r.gone])]);
     this.el.hidden = false;
     if (sig === this.lastSig) return;
     this.lastSig = sig;

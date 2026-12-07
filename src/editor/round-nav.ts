@@ -11,6 +11,15 @@ import { getSpeechDocResolver } from './speech-doc-registry.js';
 import { showToast } from './toast.js';
 
 export function runRoundNav(action: RoundNavAction): void {
+  // Runs inside ProseMirror's key handling: never let a failure escape.
+  try {
+    runRoundNavUnguarded(action);
+  } catch (err) {
+    console.error('[cardmirror] round navigation failed:', err);
+  }
+}
+
+function runRoundNavUnguarded(action: RoundNavAction): void {
   switch (action) {
     case 'back':
       if (!navigateBack()) showToast('No earlier location');
