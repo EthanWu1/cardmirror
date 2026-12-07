@@ -1,19 +1,18 @@
 /**
  * The evidence corpus: every indexable file under the configured search roots.
  *
- * Upstream moved file indexing into a utilityProcess, and its client exposes
- * only ranked queries and mtimes-for-paths — there is deliberately no "hand me
- * the whole corpus" call, because shipping the corpus to the renderer is what
- * that refactor removed. Evidence indexing genuinely does need the full list
- * (it parses inside every file), so it rebuilds one from the host walk and
- * borrows the index service for mtimes, which are the evidence cache's version
- * key. Shared by the boot warmup and the search palette so the two can never
- * disagree about what the corpus is.
+ * Upstream moved file indexing into a utilityProcess. Evidence indexing
+ * genuinely needs the full list (it parses inside every file), so it asks
+ * that service for its whole listing in one round trip — path, mtime (the
+ * evidence cache's version key) and size (the indexer's per-file byte cap),
+ * with the user's file-search exclusions applied. Only roots the service has
+ * not listed yet fall back to the host walk. Shared by the boot warmup and
+ * the search palette so the two can never disagree about what the corpus is.
  */
 
 import { getElectronHost } from './host/index.js';
 import { settings } from './settings.js';
-import { fileFormat, makeFileEntry, type FileEntry } from './file-search.js';
+import { fileFormat, isPathExcluded, makeFileEntry, type FileEntry } from './file-search.js';
 import { getFileIndexClient } from './file-search-client.js';
 
 export async function collectSearchFiles(
@@ -21,47 +20,51 @@ export async function collectSearchFiles(
 ): Promise<FileEntry[]> {
   const roots = settings.get('fileSearchRoots');
   if (!roots.length) return [];
-  // Upstream moved the file index into a utilityProcess, and the client
-  // deliberately exposes only ranked queries and mtimes-for-paths — there is
-  // no "hand me the whole corpus" call any more. Rebuild the listing from the
-  // host walk, then ask the index for the mtimes (the cache's version key).
+  // The same exclusions file search honors: an excluded folder must not
+  // feed Search Evidence, its warmup, or the per-file budget either.
+  const exclusions = settings.get('fileSearchExclusions');
+
+  const byPath = new Map<string, FileEntry>();
+  let walkRoots: readonly string[] = roots;
+  try {
+    const client = await getFileIndexClient();
+    if (client) {
+      const res = await client.corpus({ roots: [...roots], exclusions: [...exclusions] });
+      for (const e of res.entries) {
+        const format = fileFormat(e.path);
+        if (format !== 'cmir' && format !== 'docx') continue;
+        if (byPath.has(e.path)) continue;
+        byPath.set(e.path, {
+          ...makeFileEntry(e.path, e.relPath, e.mtimeMs),
+          ...(typeof e.size === 'number' ? { size: e.size } : {}),
+        });
+      }
+      walkRoots = res.pendingRoots;
+    }
+  } catch {
+    /* index service unavailable — walk every root below */
+  }
+  if (walkRoots.length === 0) return [...byPath.values()];
+
+  // Roots the service hasn't listed (first scan still running, or no
+  // service): walk them on the host. These carry mtime 0 — "no version" —
+  // which the evidence cache never stores or serves, so they cost a parse
+  // rather than ever serving stale rows.
   const perRoot = await Promise.all(
-    roots.flatMap((root) =>
+    walkRoots.flatMap((root) =>
       (['cmir', 'docx'] as const).map((ext) =>
-        electron
-          .listFilesRecursive(root, ext)
-          .then((list) => list.map((e) => ({ ...e, root })))
-          .catch(() => []),
+        electron.listFilesRecursive(root, ext).catch(() => []),
       ),
     ),
   );
-
-  const byPath = new Map<string, { path: string; relPath: string }>();
   for (const list of perRoot) {
     for (const entry of list) {
       const format = fileFormat(entry.path);
       if (format !== 'cmir' && format !== 'docx') continue;
-      if (!byPath.has(entry.path)) byPath.set(entry.path, entry);
+      if (byPath.has(entry.path)) continue;
+      if (exclusions.length > 0 && isPathExcluded(entry.path, exclusions)) continue;
+      byPath.set(entry.path, makeFileEntry(entry.path, entry.relPath, 0));
     }
   }
-  if (byPath.size === 0) return [];
-
-  const mtimes = new Map<string, number>();
-  try {
-    const client = await getFileIndexClient();
-    if (client) {
-      const rows = await client.entriesForPaths({
-        paths: [...byPath.keys()],
-        roots: [...roots],
-        exclusions: [],
-      });
-      for (const row of rows) mtimes.set(row.path, row.mtimeMs);
-    }
-  } catch {
-    /* index service unavailable — fall through with mtime 0 */
-  }
-
-  // mtime 0 simply means "no cache hit", so a missing mtime costs a re-parse
-  // rather than serving stale rows.
-  return [...byPath.values()].map((e) => makeFileEntry(e.path, e.relPath, mtimes.get(e.path) ?? 0));
+  return [...byPath.values()];
 }

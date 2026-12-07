@@ -84,3 +84,32 @@ describe('evidence search phrase priority', () => {
     expect(async[0]).toBe(together.text);
   });
 });
+
+describe('evidence search fields', () => {
+  // The filter runs on searchText alone (text + label + file + folder), with
+  // no joined per-row haystack and no second lowercase copy of the text.
+  it('matches the label, file name and folder, below a hit in the text itself', () => {
+    const inText = row('Heg decline causes war');
+    const inLabel = row('Brooks 24, Foreign Affairs', { label: 'Heg decline' });
+    const inFile = row('unrelated card text', { fileName: 'Heg DA', relPath: 'Neg/Heg DA.cmir' });
+    const inFolder = row('more unrelated text', { relPath: 'Heg/Answers.cmir' });
+    const out = searchEvidenceRows([inLabel, inFile, inFolder, inText], 'heg');
+    expect(out[0]?.text).toBe(inText.text);
+    expect(out.map((r) => r.text).sort()).toEqual(
+      [inText, inLabel, inFile, inFolder].map((r) => r.text).sort(),
+    );
+  });
+
+  it('a query split across the text and the file name still matches, but is no phrase hit', () => {
+    const split = row('climate is a factor', { fileName: 'change DA' });
+    const phrase = row('climate change matters', { mtimeMs: 0 });
+    const out = searchEvidenceRows([split, phrase], 'climate change');
+    expect(out.map((r) => r.text)).toEqual([phrase.text, split.text]);
+  });
+
+  it('keeps one derived field per row', () => {
+    const r = row('Warming causes extinction');
+    searchEvidenceRows([r], 'warming');
+    expect(Object.keys(r).filter((k) => k.endsWith('Lower') || k === 'searchText')).toEqual(['searchText']);
+  });
+});

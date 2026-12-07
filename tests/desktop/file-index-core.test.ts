@@ -149,6 +149,36 @@ describe('file-index core', () => {
     expect(excl.map((e) => e.path)).toEqual([aff]);
   });
 
+  it('corpus lists every file with mtime + size, honoring exclusions, minus mac sidecars', async () => {
+    write(path.join(rootA, 'Neg', '._Warming Neg.docx'), 'sidecar'); // AppleDouble — not a document
+    write(path.join(rootA, '__MACOSX', 'Warming Aff.cmir')); // mac zip metadata
+    const core = makeCore();
+    await core.configure([rootA]);
+    await core.idle();
+    const aff = path.join(rootA, 'Warming Aff.cmir');
+    const neg = path.join(rootA, 'Neg', 'Warming Neg.docx');
+
+    const all = await core.corpus({ roots: [rootA], exclusions: [] });
+    expect(all.pendingRoots).toEqual([]);
+    expect(all.entries.map((e) => e.path).sort()).toEqual([aff, neg].sort());
+    const affEntry = all.entries.find((e) => e.path === aff)!;
+    expect(affEntry.size).toBe(1);
+    expect(affEntry.mtimeMs).toBeGreaterThan(0);
+    expect(affEntry.relPath).toBe('Warming Aff.cmir');
+
+    const excl = await core.corpus({ roots: [rootA], exclusions: [path.join(rootA, 'Neg')] });
+    expect(excl.entries.map((e) => e.path)).toEqual([aff]);
+  });
+
+  it('corpus scans a root it has never listed and waits for it', async () => {
+    const core = makeCore();
+    // No configure first: the evidence corpus can be the first to ask.
+    const res = await core.corpus({ roots: [rootA], exclusions: [] });
+    expect(res.pendingRoots).toEqual([]);
+    expect(res.entries).toHaveLength(2);
+    await core.idle();
+  });
+
   it('persists to disk and a fresh core answers without a rescan', async () => {
     const core = makeCore();
     await core.configure([rootA]);

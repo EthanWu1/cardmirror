@@ -43,6 +43,7 @@ import {
 import type {
   FileBrowseParams,
   FileBrowseResult,
+  FileCorpusResult,
   FileIndexQueryParams,
   FileIndexQueryResult,
   FileIndexRow,
@@ -56,8 +57,8 @@ import {
 export type { FileIndexRow } from '../../../src/editor/file-index-protocol.js';
 
 /** On-disk entry shape — unchanged from the main-process era so the
- *  existing cache file carries over. `size` is unused today but kept
- *  for a future content index (reparse only changed files). */
+ *  existing cache file carries over. `size` feeds the evidence corpus
+ *  (its per-file byte cap). */
 export interface StoredEntry {
   path: string;
   relPath: string;
@@ -87,9 +88,18 @@ export interface FileIndexCore {
     roots: string[];
     exclusions: string[];
   }): Promise<Array<{ path: string; mtimeMs: number }>>;
+  /** The whole listing for `roots` (exclusions applied) — the evidence
+   *  indexer's corpus, which genuinely needs every file. A root not listed
+   *  yet starts scanning and is waited on for a bounded while. */
+  corpus(args: { roots: string[]; exclusions: string[] }): Promise<FileCorpusResult>;
   /** Settle all in-flight scans/revalidations/writes (tests). */
   idle(): Promise<void>;
 }
+
+/** How long `corpus` waits on a root's first scan before reporting it
+ *  pending (the renderer then walks it itself). Well under the client's
+ *  request timeout, which would otherwise fail every pending request. */
+const CORPUS_SCAN_WAIT_MS = 10_000;
 
 export function createFileIndexCore(opts: {
   dataDir: string;
@@ -332,6 +342,54 @@ export function createFileIndexCore(opts: {
         if (wanted.has(f.path)) out.push({ path: f.path, mtimeMs: f.mtimeMs });
       }
       return out;
+    },
+
+    async corpus(args): Promise<FileCorpusResult> {
+      await ensureLoaded();
+      for (const root of args.roots) {
+        if (!mem.has(root)) ensureScanned(root);
+      }
+      const waits = args.roots.flatMap((root) => {
+        const job = scanning.get(root);
+        return job ? [job] : [];
+      });
+      if (waits.length > 0) {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+          Promise.allSettled(waits),
+          new Promise<void>((resolve) => {
+            timer = setTimeout(resolve, CORPUS_SCAN_WAIT_MS);
+          }),
+        ]);
+        clearTimeout(timer);
+      }
+      const byPath = new Map<string, StoredEntry>();
+      const pendingRoots: string[] = [];
+      for (const root of args.roots) {
+        const list = mem.get(root);
+        if (!list) {
+          pendingRoots.push(root);
+          continue;
+        }
+        for (const e of list) {
+          if (byPath.has(e.path)) continue;
+          if (args.exclusions.length > 0 && isPathExcluded(e.path, args.exclusions)) continue;
+          // macOS AppleDouble sidecars (._x.docx) and __MACOSX folders share
+          // the extension but aren't documents; every parse would fail.
+          if (path.basename(e.path).startsWith('._')) continue;
+          if (e.relPath.split(/[\\/]/).includes('__MACOSX')) continue;
+          byPath.set(e.path, e);
+        }
+      }
+      return {
+        entries: [...byPath.values()].map((e) => ({
+          path: e.path,
+          relPath: e.relPath,
+          mtimeMs: e.mtimeMs,
+          size: e.size,
+        })),
+        pendingRoots,
+      };
     },
 
     async idle(): Promise<void> {

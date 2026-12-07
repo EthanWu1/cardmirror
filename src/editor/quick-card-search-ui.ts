@@ -990,6 +990,8 @@ export const EVIDENCE_RESULT_LIMIT = 220;
  *  yield is a deferred idle callback, so a small chunk over a 200k-row index
  *  meant thousands of idle hops — seconds of latency — per query. */
 export const EVIDENCE_QUERY_CHUNK_SIZE = 10_000;
+/** Minimum gap between re-searches while the evidence index streams in. */
+const EVIDENCE_PROGRESS_SEARCH_MS = 400;
 /** Stop indexing past this many rows (memory bound). Mirrors the indexer. */
 export const EVIDENCE_MAX_TOTAL_ROWS = EVIDENCE_DEFAULT_MAX_ROWS;
 
@@ -1098,6 +1100,8 @@ function badgeText(r: PaletteResult): string {
  *  a re-render (e.g. a live file-index refresh) so the cursor doesn't
  *  bounce back to the top. */
 function resultKey(r: PaletteResult): string {
+  // Every evidence row of a file shares its path; the anchor tells them apart.
+  if (r.source === 'evidence') return `evidence:${r.filePath}:${r.evidenceAnchor?.approxPos ?? r.name}`;
   const id = r.filePath
     ?? (r.browseLocation
       ? `${r.browseLocation.root}:${r.browseLocation.relativeDirectory}`
@@ -1135,6 +1139,7 @@ function enterVerb(source: PaletteResult['source']): string {
 }
 
 const SEARCH_PLACEHOLDER = 'Search…';
+const EVIDENCE_PLACEHOLDER = 'Search evidence…';
 
 export function clampPaletteToViewport(opts: {
   left: number;
@@ -1184,6 +1189,12 @@ class QuickCardSearchUI {
   private evidenceAsyncToken = 0;
   private evidenceSearchToken = 0;
   private evidenceSearchAbort: AbortController | null = null;
+  /** Throttles re-searching as index progress streams in (see
+   *  scheduleEvidenceProgressSearch). */
+  private evidenceProgressTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The file index changed while the first evidence load was running:
+   *  refresh once it lands. */
+  private evidenceReloadPending = false;
   private openFilePath: (path: string, name: string) => void = () => {};
   private transcludeMode = false;
   private docPath: string | null = null;
@@ -1286,10 +1297,12 @@ class QuickCardSearchUI {
   private windowListPending = false;
 
   open(opts: QuickCardSearchOptions): void {
-    // Re-triggering the open hotkey while open toggles it closed.
+    // Re-triggering the open hotkey while open toggles it closed; the OTHER
+    // search's hotkey (Search Evidence vs Search Everything) switches to it.
     if (this.root) {
+      const switching = (opts.mode ?? 'everything') !== this.mode;
       this.close();
-      return;
+      if (!switching) return;
     }
     this.view = opts.view;
     this.paneEl = opts.paneEl;
@@ -1297,16 +1310,12 @@ class QuickCardSearchUI {
     this.openFilePath = opts.openFilePath;
     this.openFileAtDescriptor = opts.openFileAtDescriptor ?? (() => {});
     this.mode = opts.mode ?? 'everything';
-    if (this.mode !== 'evidence') {
-      // Evidence state is per-open; a normal open must not inherit a previous
-      // evidence run's rows or its in-flight tokens.
-      this.evidenceRows = null;
-      this.evidenceLoading = false;
-      this.evidenceIndexProgress = null;
-      this.evidenceIndexTruncated = false;
-      this.evidenceSearchAbort?.abort();
-      this.evidenceSearchAbort = null;
-    }
+    // Evidence state is per-open, in EVERY mode: each Search Evidence open
+    // re-lists the corpus and re-checks versions (unchanged files are cache
+    // hits), so files added or edited since the last open are picked up and
+    // a run cut short by a close can never be inherited half-done.
+    this.resetEvidenceState();
+    const evidence = this.mode === 'evidence';
     this.rePickTarget = opts.rePickTarget ?? null;
     this.transcludeMode = (opts.transcludeMode ?? false) || this.rePickTarget != null;
     this.docPath = opts.docPath ?? null;
@@ -1324,14 +1333,16 @@ class QuickCardSearchUI {
     this.windowListPending = false;
 
     const root = document.createElement('div');
-    root.className = 'pmd-qcs';
+    // Search Evidence must not be mistaken for Search Everything.
+    root.className = evidence ? 'pmd-qcs pmd-qcs-evidence' : 'pmd-qcs';
     root.innerHTML = `
       <div class="pmd-qcs-browse-header" hidden></div>
       <div class="pmd-qcs-browse-notice" hidden></div>
       <div class="pmd-qcs-results" role="listbox"></div>
       <div class="pmd-qcs-tagfilter" hidden></div>
       <input class="pmd-qcs-input" type="text" spellcheck="false" ${AUTOFILL_IGNORE_ATTRS}
-             placeholder="${SEARCH_PLACEHOLDER}" aria-label="Search" />
+             placeholder="${evidence ? EVIDENCE_PLACEHOLDER : SEARCH_PLACEHOLDER}"
+             aria-label="${evidence ? 'Search evidence' : 'Search'}" />
       <div class="pmd-qcs-hints"></div>`;
     this.root = root;
     for (const cb of openListeners) cb();
@@ -1395,7 +1406,19 @@ class QuickCardSearchUI {
     let top = Math.round(window.innerHeight * 0.42);
     try {
       if (!this.view) throw new Error('no active editor view');
+      // Home hides the editor (display:none) but keeps the view alive, and
+      // coordsAtPos then returns an all-zero rect instead of throwing —
+      // which pinned the palette to the top-left corner. In multi-pane,
+      // Home only covers the pane row, so the caret is measurable but not
+      // visible. Center in both cases.
+      if (
+        document.documentElement.classList.contains('pmd-home-active') ||
+        this.view.dom.getClientRects().length === 0
+      ) {
+        throw new Error('editor not visible');
+      }
       const caret = this.view.coordsAtPos(this.view.state.selection.head);
+      if (!caret.left && !caret.top && !caret.bottom) throw new Error('unmeasurable caret');
       left = caret.left - 12;
       const estimatedHeight = Math.max(this.root.offsetHeight, 180);
       top = caret.bottom + 8;
@@ -1430,6 +1453,10 @@ class QuickCardSearchUI {
     this.fileIndexUnsub?.();
     this.fileIndexUnsub = null;
     this.asyncToken++; // invalidate any in-flight query / read
+    // ...and any evidence index run / scan. A run that stops because the
+    // palette closed must not leave a half-built row set behind for the
+    // next open to search forever as "Still indexing...".
+    this.resetEvidenceState();
     this.fileQueryKey = null;
     this.fileQueryPending = null;
     this.fileRows = [];
@@ -1554,6 +1581,10 @@ class QuickCardSearchUI {
         break;
       case 'Tab':
         e.preventDefault();
+        // Evidence rows are neither files nor folders, and the quick-card
+        // tag filter doesn't apply to them — it would only silently
+        // narrow the NEXT Search Everything.
+        if (this.mode === 'evidence') break;
         // In-file mode: Tab is a no-op (already searching within a file).
         if (this.inFile) break;
         // A selected file (file prefix OR everything search) → dive in to
@@ -1576,7 +1607,11 @@ class QuickCardSearchUI {
 
   // ── Search + results ──────────────────────────────────────────────
 
-  private runEvidenceSearch(query: string): void {
+  /** `background`: a re-search driven by index progress or a refresh, not
+   *  by the user. The current list stays on screen (with its scroll window
+   *  and selection) until the new matches replace it, instead of blanking
+   *  on every progress tick. */
+  private runEvidenceSearch(query: string, background = false): void {
     const trimmed = query.trim();
     const electron = getElectronHost();
     if (!electron) {
@@ -1623,13 +1658,16 @@ class QuickCardSearchUI {
     this.evidenceSearchAbort?.abort();
     const controller = new AbortController();
     this.evidenceSearchAbort = controller;
-    this.results = [];
-    this.emptyText = this.evidenceLoading
-      ? this.evidenceIndexingText(rows.length > 0)
-      : rows.length
-        ? 'Searching evidence...'
-        : emptyCorpusText(this.evidenceIndexProgress?.total ?? null);
-    this.finishSearch();
+    const keepShown = background && this.fullResults.length > 0;
+    if (!keepShown) {
+      this.results = [];
+      this.emptyText = this.evidenceLoading
+        ? this.evidenceIndexingText(rows.length > 0)
+        : rows.length
+          ? 'Searching evidence...'
+          : emptyCorpusText(this.evidenceIndexProgress?.total ?? null);
+      this.finishSearch();
+    }
     void searchEvidenceRowsAsync(rows, trimmed, {
       limit: EVIDENCE_RESULT_LIMIT,
       maxScannedRows: evidenceScanBudget(trimmed),
@@ -1642,6 +1680,8 @@ class QuickCardSearchUI {
           return;
         }
         this.evidenceSearchAbort = null;
+        const keepVisible = this.visibleCount;
+        const sel = keepShown ? this.results[this.selected] : undefined;
         this.results = matches.map(evidenceResult);
         this.emptyText = this.evidenceLoading
           ? this.evidenceIndexingText(rows.length > 0)
@@ -1651,6 +1691,14 @@ class QuickCardSearchUI {
               : 'No matching evidence.'
             : emptyCorpusText(this.evidenceIndexProgress?.total ?? null);
         this.finishSearch();
+        if (keepShown) {
+          if (keepVisible > this.visibleCount) {
+            this.visibleCount = keepVisible;
+            this.results = this.windowResults();
+            this.renderResults();
+          }
+          this.restoreSelection(sel ? resultKey(sel) : null);
+        }
       })
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === 'AbortError') return;
@@ -1681,12 +1729,69 @@ class QuickCardSearchUI {
     if (empty) empty.textContent = this.emptyText;
   }
 
+  /** Evidence state is per palette open (and per mode): drop the rows,
+   *  invalidate any index run / scan / pending progress search, so nothing
+   *  from a previous open — least of all a run its close cut short — leaks
+   *  into the next. */
+  private resetEvidenceState(): void {
+    // The shared indexer's isAborted() is keyed on this token.
+    this.evidenceAsyncToken++;
+    this.evidenceSearchToken++;
+    this.evidenceSearchAbort?.abort();
+    this.evidenceSearchAbort = null;
+    this.evidenceRows = null;
+    this.evidenceLoading = false;
+    this.evidenceIndexProgress = null;
+    this.evidenceIndexTruncated = false;
+    this.evidenceReloadPending = false;
+    this.clearEvidenceProgressTimer();
+  }
+
+  private clearEvidenceProgressTimer(): void {
+    if (this.evidenceProgressTimer === null) return;
+    clearTimeout(this.evidenceProgressTimer);
+    this.evidenceProgressTimer = null;
+  }
+
+  /** Re-search at most every EVIDENCE_PROGRESS_SEARCH_MS while the index
+   *  streams in. Re-running on EVERY progress tick (every 8 files) meant a
+   *  warm library re-scanned up to 10k rows ~200 times inside one task and
+   *  froze the window for seconds. A walk made only of cache hits now ends
+   *  before this ever fires, so it costs exactly one search (the final one). */
+  private scheduleEvidenceProgressSearch(): void {
+    if (this.evidenceProgressTimer !== null) return;
+    this.evidenceProgressTimer = setTimeout(() => {
+      this.evidenceProgressTimer = null;
+      if (!this.root || this.mode !== 'evidence') return;
+      if (this.input.value.trim().length >= 2) this.runEvidenceSearch(this.input.value, true);
+    }, EVIDENCE_PROGRESS_SEARCH_MS);
+  }
+
+  /** The index service landed a fresh listing (a revalidation, or a new
+   *  root's first scan) while Search Evidence is open: re-list and
+   *  re-index quietly — unchanged files are cache hits — so added and
+   *  edited files show up without reopening. The current rows stay
+   *  searchable until the refreshed set replaces them. */
+  private refreshEvidenceRows(): void {
+    const electron = getElectronHost();
+    if (!electron || this.evidenceRows === null) return; // not loaded yet: the first load sees the fresh listing
+    if (this.evidenceLoading) {
+      this.evidenceReloadPending = true;
+      return;
+    }
+    void this.loadEvidenceRows(electron, true);
+  }
+
   private async loadEvidenceRows(
     electron: NonNullable<ReturnType<typeof getElectronHost>>,
+    refresh = false,
   ): Promise<void> {
-    this.evidenceLoading = true;
-    this.evidenceIndexTruncated = false;
-    this.evidenceRows = [];
+    if (!refresh) {
+      this.evidenceLoading = true;
+      this.evidenceIndexTruncated = false;
+      this.evidenceRows = [];
+    }
+    this.evidenceReloadPending = false;
     const token = ++this.evidenceAsyncToken;
     // Upstream's palette does not hold the corpus (the file index lives in a
     // utilityProcess), so build the listing the same way the warmup does.
@@ -1695,7 +1800,7 @@ class QuickCardSearchUI {
       return format === 'cmir' || format === 'docx';
     });
     if (token !== this.evidenceAsyncToken || !this.root) return;
-    this.evidenceIndexProgress = { done: 0, total: files.length };
+    if (!refresh) this.evidenceIndexProgress = { done: 0, total: files.length };
     // Delegate to the shared PARALLEL indexer (worker pool + caches). The
     // old serial loop — one worker, a 40 ms sleep between every file — was
     // the "Search Evidence never finishes" bug: pure throttling dwarfed the
@@ -1716,24 +1821,33 @@ class QuickCardSearchUI {
         return extracted;
       },
       isAborted: () => token !== this.evidenceAsyncToken || !this.root,
-      onProgress: (rows, done, total) => {
-        if (token !== this.evidenceAsyncToken || !this.root) return;
-        this.evidenceIndexProgress = { done, total };
-        this.evidenceRows = rows;
-        this.refreshEvidenceEmptyText();
-        if (this.input.value.trim().length >= 2) this.runSearch();
-      },
+      // A refresh is silent: the previous rows stay in place until it lands.
+      ...(refresh
+        ? {}
+        : {
+            onProgress: (rows: EvidenceSearchRow[], done: number, total: number) => {
+              if (token !== this.evidenceAsyncToken || !this.root) return;
+              this.evidenceIndexProgress = { done, total };
+              this.evidenceRows = rows;
+              this.refreshEvidenceEmptyText();
+              this.scheduleEvidenceProgressSearch();
+            },
+          }),
     })
       .then((result) => {
         if (token !== this.evidenceAsyncToken || !this.root) return;
+        this.clearEvidenceProgressTimer();
         this.evidenceRows = result.rows;
         this.evidenceIndexTruncated = result.truncated;
         this.evidenceLoading = false;
         this.evidenceIndexProgress = null;
-        if (this.input.value.trim().length >= 2) this.runSearch();
+        if (this.input.value.trim().length >= 2) this.runEvidenceSearch(this.input.value, true);
+        if (this.evidenceReloadPending) void this.loadEvidenceRows(electron, true);
       })
       .catch(() => {
         if (token !== this.evidenceAsyncToken || !this.root) return;
+        this.clearEvidenceProgressTimer();
+        if (refresh) return; // keep serving the rows we have
         this.evidenceRows = [];
         this.evidenceLoading = false;
         this.evidenceIndexProgress = null;
@@ -2321,6 +2435,10 @@ class QuickCardSearchUI {
     if (!this.root) return;
     this.fileQueryKey = null;
     void this.warmPins();
+    if (this.mode === 'evidence') {
+      this.refreshEvidenceRows();
+      return;
+    }
     if (this.inFile) return;
     if (this.browseActive) {
       this.browseQueryKey = null;
@@ -2643,7 +2761,7 @@ class QuickCardSearchUI {
     if (!inFile) {
       if (sel?.source === 'folder') segs.push('⇥ enter folder');
       else if (sel?.source === 'file') segs.push('⇥ search inside');
-      else if (!this.browseActive) segs.push('⇥ tags');
+      else if (!this.browseActive && this.mode !== 'evidence') segs.push('⇥ tags');
     }
     if (sel?.source === 'file') segs.push(sel.pinned ? 'alt+p unpin' : 'alt+p pin');
     // Outline browse (in-file, empty query) → mention collapse.

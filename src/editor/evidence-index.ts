@@ -18,16 +18,17 @@
  * palette usually opens with everything already indexed.
  */
 
-import {
-  evidenceSearchText,
-  type EvidenceSearchRow,
-  type FileEntry,
-  type OpenableFileFormat,
-  type EvidenceExtractLimits,
+import type {
+  EvidenceSearchRow,
+  FileEntry,
+  OpenableFileFormat,
+  EvidenceExtractLimits,
 } from './file-search.js';
 import { createEvidenceIndexWorker } from './evidence-index-worker-loader.js';
 import {
   loadAllEvidenceCache,
+  loadEvidenceCacheEntry,
+  loadEvidenceCacheVersions,
   pruneEvidenceCache,
   saveEvidenceCacheEntry,
 } from './evidence-cache.js';
@@ -99,6 +100,8 @@ export function hydrateEvidenceCache(livePaths: ReadonlySet<string>): Promise<vo
     .then((persisted) => {
       for (const entry of persisted.values()) {
         if (memCacheRows >= MEM_CACHE_MAX_ROWS) break;
+        // Unversioned (mtime 0) entries from older builds can never hit.
+        if (!(entry.mtimeMs > 0)) continue;
         if (!memCache.has(entry.path)) rememberRows(entry.path, entry.mtimeMs, entry.rows);
       }
     })
@@ -106,11 +109,23 @@ export function hydrateEvidenceCache(livePaths: ReadonlySet<string>): Promise<vo
 }
 
 export function cachedEvidenceRows(path: string, mtimeMs: number): EvidenceSearchRow[] | null {
+  // mtime 0 means the listing had no version for the file (index service
+  // unavailable or not scanned yet): never a hit, so nothing unversioned
+  // is ever served as fresh. `searchText` is NOT filled here — this runs
+  // for every cached file in one pass, and the search scan memoizes it
+  // lazily, chunk by chunk.
+  if (!(mtimeMs > 0)) return null;
   const hit = memCache.get(path);
   if (!hit || hit.mtimeMs !== mtimeMs) return null;
-  for (const row of hit.rows) row.searchText ??= evidenceSearchText(row);
   return hit.rows;
 }
+
+/** Parses in flight across ALL runs, so the palette and the boot warmup
+ *  (or two palette runs) never read + parse the same file twice at once:
+ *  the later run awaits the earlier one's result. Keyed by path, version
+ *  and per-file allowance (rows parsed under a different allowance are a
+ *  different result). */
+const inflightParses = new Map<string, Promise<EvidenceSearchRow[] | null>>();
 
 /** Test-only: drop the in-memory cache and the hydration memo so each test
  *  starts from a clean slate (the memo is process-global by design). */
@@ -118,6 +133,7 @@ export function __resetEvidenceIndexForTests(): void {
   memCache.clear();
   memCacheRows = 0;
   cacheHydrated = null;
+  inflightParses.clear();
 }
 
 // ── Timeouts / caps (mirrored from the palette's earlier constants) ──
@@ -169,6 +185,9 @@ const PER_FILE_ROWS_FLOOR = 60;
  *  document still cannot dominate the run. */
 const PER_FILE_ROWS_CEILING = 20_000;
 const TIMEOUT_ERROR = 'evidence-index-timeout';
+/** Longest synchronous stretch of cache hits before the walk yields a
+ *  turn, so input and paint keep flowing while a warm corpus loads. */
+const SYNC_SLICE_MS = 12;
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -260,12 +279,14 @@ export interface EvidenceIndexOptions {
   onProgress?: (rows: EvidenceSearchRow[], done: number, total: number) => void;
   /** Stop indexing past this many rows (memory bound). */
   maxTotalRows?: number;
-  /** Cache-population run (the boot warmup): parse + persist EVERY file to
-   *  the on-disk + in-memory caches, but don't accumulate a returned row
-   *  array and don't stop at the row cap. This lets the warmup walk the
-   *  whole corpus gently so later palette opens are cache hits, without
-   *  holding the entire corpus's rows in one array. The returned
-   *  `rows` is left empty; callers that need rows must omit this. */
+  /** Cache-population run (the boot warmup): parse + persist every file
+   *  the on-disk cache lacks, and nothing more. It never hydrates or fills
+   *  the in-memory cache (a window that never opens Search Evidence must
+   *  not hold the corpus — that was up to ~0.5 GB per window), decides
+   *  "already cached" from the persisted versions' keys alone, skips files
+   *  with no version (mtime 0 can't be cached), and doesn't stop at the
+   *  row cap. The returned `rows` is left empty; callers that need rows
+   *  must omit this. */
   cacheOnly?: boolean;
   /** Cap the pool (tests pass 1 for determinism). */
   concurrency?: number;
@@ -293,14 +314,22 @@ export async function indexEvidenceFiles(opts: EvidenceIndexOptions): Promise<Ev
   const isAborted = opts.isAborted ?? (() => false);
   const cacheOnly = opts.cacheOnly ?? false;
   // Never unbounded — see EVIDENCE_DEFAULT_MAX_ROWS. In cacheOnly mode the
-  // returned array stays empty, so the row cap doesn't gate the walk — the
-  // in-memory cache (rememberRows) enforces its own MEM_CACHE_MAX_ROWS bound.
+  // returned array stays empty and nothing is held in memory, so the row
+  // cap doesn't gate the walk.
   const maxRows = Math.min(opts.maxTotalRows ?? EVIDENCE_DEFAULT_MAX_ROWS, EVIDENCE_DEFAULT_MAX_ROWS);
   const total = files.length;
   // Sized once per run: every file in this run gets the same fair share.
   const fileBudget = perFileBudget(files.length, maxRows);
 
-  await hydrateEvidenceCache(new Set(files.map((f) => f.path)));
+  // A palette run serves rows, so it hydrates the in-memory cache (once per
+  // window). A cacheOnly run never does — see the option's note. Both read
+  // the persisted versions' keys: the warmup to skip what is cached, the
+  // palette to load a persisted-but-not-hydrated file by key (hydration ran
+  // before the warmup wrote it, or the row budget stopped it) instead of
+  // re-parsing it.
+  if (!cacheOnly) await hydrateEvidenceCache(new Set(files.map((f) => f.path)));
+  if (isAborted()) return { rows: [], truncated: false };
+  const versions = await loadEvidenceCacheVersions();
   if (isAborted()) return { rows: [], truncated: false };
 
   const rows: EvidenceSearchRow[] = [];
@@ -350,6 +379,45 @@ export async function indexEvidenceFiles(opts: EvidenceIndexOptions): Promise<Ev
     return workers[slot];
   };
 
+  /** A file's persisted rows when the store holds this exact version but
+   *  the in-memory cache doesn't (one keyed read, no parse). */
+  const persistedRows = async (entry: FileEntry): Promise<EvidenceSearchRow[] | null> => {
+    if (!(entry.mtimeMs > 0) || versions.get(entry.path) !== entry.mtimeMs) return null;
+    const hit = await loadEvidenceCacheEntry(entry.path);
+    if (!hit || hit.mtimeMs !== entry.mtimeMs) return null;
+    rememberRows(entry.path, entry.mtimeMs, hit.rows);
+    return hit.rows;
+  };
+
+  /** Read + parse one file (bytes off disk, rows out of a worker). Once
+   *  the read lands the parse always finishes, so a run that joined this
+   *  job through `inflightParses` never sees it cut short by the owning
+   *  run's abort. Null when the file vanished. */
+  const readAndParse = async (
+    entry: FileEntry,
+    worker: Worker | null,
+  ): Promise<EvidenceSearchRow[] | null> => {
+    const file = await withTimeout(host.readFileAtPath(entry.path), EVIDENCE_FILE_READ_TIMEOUT_MS);
+    if (!file) return null;
+    return worker
+      ? await withTimeout(
+          indexInWorker(worker, entry, file.bytes, file.format, fileBudget),
+          EVIDENCE_INDEX_TIMEOUT_MS,
+        )
+      : ((await opts.indexFileOnMain!(entry, file.bytes, file.format, fileBudget)) ?? []);
+  };
+
+  // Cache hits and skips never await, so on a warm library one slot would
+  // otherwise walk the whole corpus (and every progress callback) in ONE
+  // task — a multi-second freeze. Slice the walk instead.
+  const now = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  let sliceStart = now();
+  const yieldIfLong = async (): Promise<void> => {
+    if (now() - sliceStart < SYNC_SLICE_MS) return;
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    sliceStart = now();
+  };
+
   let cursor = 0;
   const runSlot = async (slot: number): Promise<void> => {
     for (;;) {
@@ -364,41 +432,71 @@ export async function indexEvidenceFiles(opts: EvidenceIndexOptions): Promise<Ev
       if (index >= files.length) return;
       const entry = files[index]!;
       done++;
+      // mtime 0 = unversioned (see cachedEvidenceRows): parsed for display,
+      // never cached, and not worth a cache-population run's time at all.
+      const cacheable = entry.mtimeMs > 0;
 
-      const cached = cachedEvidenceRows(entry.path, entry.mtimeMs);
-      if (cached) {
-        if (!cacheOnly) pushBounded(cached);
-        reportMaybe();
-        continue;
+      if (cacheOnly) {
+        if (
+          !cacheable ||
+          versions.get(entry.path) === entry.mtimeMs ||
+          memCache.get(entry.path)?.mtimeMs === entry.mtimeMs
+        ) {
+          reportMaybe();
+          await yieldIfLong();
+          continue;
+        }
+      } else {
+        const cached = cachedEvidenceRows(entry.path, entry.mtimeMs) ?? (await persistedRows(entry));
+        if (cached) {
+          pushBounded(cached);
+          reportMaybe();
+          await yieldIfLong();
+          continue;
+        }
       }
       if (typeof entry.size === 'number' && entry.size > EVIDENCE_MAX_FILE_BYTES) {
         reportMaybe();
+        await yieldIfLong();
         continue;
       }
-      const worker = workerFor(slot);
-      if (!worker && !opts.indexFileOnMain) {
+      const key = cacheable ? `${entry.path}\u0000${entry.mtimeMs}\u0000${fileBudget.maxRows}` : null;
+      const shared = key ? inflightParses.get(key) : undefined;
+      const worker = shared ? null : workerFor(slot);
+      if (!shared && !worker && !opts.indexFileOnMain) {
         reportMaybe();
         continue; // no worker and no fallback — nothing can parse this file
       }
       try {
-        const file = await withTimeout(host.readFileAtPath(entry.path), EVIDENCE_FILE_READ_TIMEOUT_MS);
-        if (!file) {
+        let extracted: EvidenceSearchRow[] | null;
+        if (shared) {
+          extracted = await shared;
+        } else {
+          const job = readAndParse(entry, worker);
+          if (key) {
+            inflightParses.set(key, job);
+            const settle = (): void => {
+              if (inflightParses.get(key) === job) inflightParses.delete(key);
+            };
+            job.then(settle, settle);
+          }
+          extracted = await job;
+          // The run that parsed it persists it, exactly once.
+          if (extracted && cacheable) saveEvidenceCacheEntry(entry.path, entry.mtimeMs, extracted);
+        }
+        sliceStart = now();
+        if (!extracted) {
           reportMaybe();
           continue;
         }
-        if (isAborted()) return;
-        const extracted = worker
-          ? await withTimeout(
-              indexInWorker(worker, entry, file.bytes, file.format, fileBudget),
-              EVIDENCE_INDEX_TIMEOUT_MS,
-            )
-          : ((await opts.indexFileOnMain!(entry, file.bytes, file.format, fileBudget)) ?? []);
-        rememberRows(entry.path, entry.mtimeMs, extracted);
-        saveEvidenceCacheEntry(entry.path, entry.mtimeMs, extracted);
-        if (!cacheOnly) pushBounded(extracted);
+        if (!cacheOnly) {
+          if (cacheable) rememberRows(entry.path, entry.mtimeMs, extracted);
+          pushBounded(extracted);
+        }
         reportMaybe();
       } catch (err) {
-        if (err instanceof Error && err.message === TIMEOUT_ERROR) {
+        // Only the run that owns the job owns its (wedged) worker.
+        if (!shared && err instanceof Error && err.message === TIMEOUT_ERROR) {
           workers[slot]?.terminate();
           workers[slot] = null; // replaced on next workerFor()
         }

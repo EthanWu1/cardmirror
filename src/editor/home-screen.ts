@@ -27,7 +27,6 @@ import {
   baseName,
   dirName,
   fileFormat,
-  searchFiles,
   stripFileExt,
   makeFileEntry,
   type FileEntry,
@@ -61,6 +60,9 @@ export interface HomeSearchListing {
   size?: number;
 }
 
+/** Matches listed under the home search box. */
+const HOME_SEARCH_LIMIT = 12;
+
 export interface HomeScreenCallbacks {
   newDoc: () => void;
   /** Kept for older callers; no longer shown on the home screen. */
@@ -81,9 +83,12 @@ export interface HomeScreenCallbacks {
   manageQuickCards: () => void;
   /** Open a listed file by absolute path. */
   openFilePath?: (path: string, name: string) => void;
-  /** List searchable `.docx` / `.cmir` files. Electron supplies the
-   *  cached recursive folder index; tests can inject a small list. */
-  listSearchFiles?: () => Promise<HomeSearchListing[]>;
+  /** Ranked `.docx` / `.cmir` matches for `query` (best first; '' lists the
+   *  newest). Electron asks the file-index service, so the corpus never
+   *  crosses into this window; tests inject a small list. Resolves null
+   *  when no search folders are configured. Without this and
+   *  `openFilePath` the search box isn't shown. */
+  searchFiles?: (query: string) => Promise<HomeSearchListing[] | null>;
   /** Open the Settings panel. Rendered as the sixth sidebar action
    *  (number key 6); omitted → no action. */
   openSettings?: () => void;
@@ -126,8 +131,8 @@ class HomeScreen {
   private callbacks: HomeScreenCallbacks | null = null;
   private unsubscribe: (() => void) | null = null;
   private visible = false;
-  private searchFiles: FileEntry[] | null = null;
-  private searchLoading = false;
+  /** Bumped per query (and on reset) so a late reply never overwrites a
+   *  newer one. */
   private searchToken = 0;
   /** Whether the current showing was opened over a live document
    *  (Home button) vs. over a blank starter (launch / close-doc).
@@ -232,11 +237,10 @@ class HomeScreen {
     this.searchResultsEl = document.createElement('div');
     this.searchResultsEl.className = 'pmd-home-search-results';
     searchSection.appendChild(this.searchResultsEl);
-    this.searchInput.addEventListener('focus', () => this.ensureSearchLoaded());
-    this.searchInput.addEventListener('input', () => {
-      this.ensureSearchLoaded();
-      this.renderSearch();
-    });
+    this.searchInput.addEventListener('focus', () => this.runSearch());
+    this.searchInput.addEventListener('input', () => this.runSearch());
+    // A host that can't search files (the web edition) gets no dead box.
+    searchSection.hidden = !callbacks.searchFiles || !callbacks.openFilePath;
     main.appendChild(searchSection);
 
     // Last workspace — "pick up where you left off", above Recent
@@ -402,8 +406,6 @@ class HomeScreen {
 
   private resetSearch(): void {
     this.searchToken++;
-    this.searchFiles = null;
-    this.searchLoading = false;
     if (this.searchInput) this.searchInput.value = '';
     this.renderSearch();
   }
@@ -447,54 +449,58 @@ class HomeScreen {
     return btn;
   }
 
-  private ensureSearchLoaded(): void {
-    if (this.searchFiles !== null || this.searchLoading) return;
-    if (!this.callbacks?.listSearchFiles) {
-      this.renderSearch();
-      return;
-    }
-    this.searchLoading = true;
+  /** Re-run the query on screen after the host's file listing changed (a
+   *  scan landed for a folder just added, or for a root still cold at
+   *  launch, or the search folders changed). No-op unless the box is in
+   *  use: Home showing and the input focused or holding a query — and
+   *  never while a result row has focus, which the re-render would drop. */
+  refreshSearch(): void {
+    if (!this.visible || !this.searchInput) return;
+    if (document.activeElement !== this.searchInput && this.searchInput.value.trim() === '') return;
+    if (this.searchResultsEl.contains(document.activeElement)) return;
+    this.runSearch(true);
+  }
+
+  /** Ask the host for the current query's matches. The rows on screen stay
+   *  until the reply replaces them, so typing doesn't flash "Searching...";
+   *  a `background` refresh leaves the status alone too. */
+  private runSearch(background = false): void {
+    const search = this.callbacks?.searchFiles;
+    if (!search || !this.callbacks?.openFilePath || !this.searchResultsEl) return;
+    const query = this.searchInput.value.trim();
     const token = ++this.searchToken;
-    void this.callbacks
-      .listSearchFiles()
-      .then((list) => {
+    if (!background && this.searchResultsEl.childElementCount === 0) this.searchStatusEl.textContent = 'Searching...';
+    void search(query)
+      .then((rows) => {
         if (token !== this.searchToken) return;
-        this.searchFiles = toFileEntries(list);
+        this.showSearchResults(rows === null ? null : toFileEntries(rows).slice(0, HOME_SEARCH_LIMIT), query);
       })
       .catch(() => {
         if (token !== this.searchToken) return;
-        this.searchFiles = [];
-      })
-      .finally(() => {
-        if (token !== this.searchToken) return;
-        this.searchLoading = false;
-        this.renderSearch();
+        this.showSearchResults([], query);
       });
   }
 
+  /** The idle state (nothing asked yet): no rows, no status. */
   private renderSearch(): void {
     if (!this.searchResultsEl || !this.searchStatusEl) return;
     this.searchResultsEl.innerHTML = '';
-    const query = this.searchInput?.value.trim() ?? '';
-    if (!this.callbacks?.listSearchFiles || !this.callbacks?.openFilePath) {
-      this.searchStatusEl.textContent = '';
+    this.searchStatusEl.textContent = '';
+  }
+
+  /** `files` null = no search folders configured. */
+  private showSearchResults(files: FileEntry[] | null, query: string): void {
+    this.searchResultsEl.innerHTML = '';
+    if (files === null) {
+      this.searchStatusEl.textContent = 'Add a search folder in Settings to search your files.';
       return;
     }
-    if (this.searchLoading) {
-      this.searchStatusEl.textContent = 'Searching...';
-      return;
-    }
-    if (this.searchFiles === null) {
-      this.searchStatusEl.textContent = '';
-      return;
-    }
-    const matched = searchFiles(this.searchFiles, query, 'recency').slice(0, 12);
-    if (matched.length === 0) {
-      this.searchStatusEl.textContent = this.searchFiles.length === 0 ? 'No files found.' : 'No matches.';
+    if (files.length === 0) {
+      this.searchStatusEl.textContent = query === '' ? 'No files found.' : 'No matches.';
       return;
     }
     this.searchStatusEl.textContent = '';
-    for (const file of matched) {
+    for (const file of files) {
       this.searchResultsEl.appendChild(this.searchRow(file));
     }
   }

@@ -458,34 +458,36 @@ export interface EvidenceSearchRow {
   anchor: AnchorDescriptor;
   from: number;
   to: number;
-  /** Optional pre-lowercased primary text for hot search paths. */
-  textLower?: string;
   /** Optional pre-lowercased combined search text for hot search paths. */
   searchText?: string;
 }
 
 /** Bare filename from a path/relPath (handles `/` and `\`). */
 
+/** Whitespace other than single spaces. Extraction already collapses it, so
+ *  this only trips for rows built elsewhere (tests, older producers). */
+const IRREGULAR_WHITESPACE = /\s\s|[^\S ]/;
+
+/** The row's lowercase search haystack: its text (whitespace-normalized),
+ *  then label, file name and folder. The text comes FIRST and ends at the
+ *  first '\n' — normalized text holds none — so the ranker reads it back as
+ *  a prefix instead of keeping a second lowercase copy of every row. */
 export function evidenceSearchText(row: EvidenceSearchRow): string {
-  // Memoized onto the row like textLower: this ran four toLowerCase calls
-  // per row per keystroke across the whole corpus before.
-  return (row.searchText ??=
-    `${row.text.toLowerCase()} ${row.label.toLowerCase()} ${row.fileName.toLowerCase()} ${dirName(row.relPath).toLowerCase()}`);
+  // Memoized onto the row: this ran four toLowerCase calls per row per
+  // keystroke across the whole corpus before.
+  if (row.searchText !== undefined) return row.searchText;
+  let text = row.text.toLowerCase();
+  if (IRREGULAR_WHITESPACE.test(text)) text = text.replace(/\s+/g, ' ');
+  return (row.searchText =
+    `${text}\n${row.label.toLowerCase()}\n${row.fileName.toLowerCase()}\n${dirName(row.relPath).toLowerCase()}`);
 }
 
 /** Does `tok` begin at a word boundary anywhere in `text` (both lowercased)?
  *  "war" is a word-start of "at: warming" but not of "software". */
 
-function matchTierLower(
-  primaryLower: string,
-  secondaryLower: string,
-  tokens: readonly string[],
-  q: string,
-  t0: string,
-): number | null {
-  const p = primaryLower;
-  const hay = secondaryLower ? `${p} ${secondaryLower}` : p;
-  if (!tokens.every((tok) => hay.includes(tok))) return null;
+/** Rank a row whose `searchText` already contains every token; `p` is its
+ *  lowercase, whitespace-normalized text. */
+function matchTierLower(p: string, tokens: readonly string[], q: string, t0: string): number {
   if (p === q) return 0;
   if (p.startsWith(q)) return 1;
   // PHRASE tiers: the query's words appear together, in order. Without
@@ -493,11 +495,30 @@ function matchTierLower(
   // that happened to contain "climate" near the top and "change" near the
   // bottom — and since bodies are long, scattered matches outnumbered real
   // phrase hits and the results read as random. `p` is whitespace-normalized
-  // (see the textLower memo), so a line break in the source doesn't hide a
+  // (see evidenceSearchText), so a line break in the source doesn't hide a
   // phrase from `includes`.
   if (p.includes(q)) return startsAtWordBoundary(p, q) ? 2 : 3;
   if (tokens.every((tok) => p.includes(tok))) return startsAtWordBoundary(p, t0) ? 4 : 5;
   return 6;
+}
+
+/** Match tier of one evidence row, or null when some token is missing.
+ *  The filter runs on `searchText` alone: it already holds the row's text
+ *  plus its label / file / folder fields, and tokens never contain
+ *  whitespace, so this is the same test as a joined haystack without
+ *  building (and flattening) one per row per keystroke. */
+function evidenceRowTier(
+  row: EvidenceSearchRow,
+  tokens: readonly string[],
+  q: string,
+  t0: string,
+): number | null {
+  const s = evidenceSearchText(row);
+  if (!tokens.every((tok) => s.includes(tok))) return null;
+  // The lowercase text is searchText's first line (a slice shares its
+  // buffer, so matched rows allocate nothing durable).
+  const end = s.indexOf('\n');
+  return matchTierLower(end >= 0 ? s.slice(0, end) : s, tokens, q, t0);
 }
 
 function evidenceKindForNode(type: string): EvidenceRowKind | null {
@@ -573,15 +594,13 @@ function isBodyEvidenceKind(kind: EvidenceRowKind): boolean {
  *  Each row stores an AnchorDescriptor, allowing the opener to re-locate the
  *  text after a `.docx` import or small edits shift raw positions.
  *
- *  Rows deliberately leave `textLower` / `searchText` unset here: every
- *  producer (the index worker, the main-thread fallback, and cache
- *  hydration) already fills `searchText` via `??=` right after extraction,
- *  and `textLower` is filled lazily — memoized onto the row the first time
- *  a search actually scans it (see the `??=` in `searchEvidenceRows[Async]`),
- *  not recomputed every keystroke. A row never searched this session never
- *  pays for either field. Keeping the row itself minimal at rest is what
- *  lets a fixed row budget cover more of the corpus (slimmer-rows follow-up
- *  to field bug 2026-07-20). */
+ *  Rows deliberately leave `searchText` unset here: the index worker fills
+ *  it off the main thread, and every other row gets it lazily — memoized
+ *  the first time a search actually scans it (`evidenceSearchText`), not
+ *  recomputed every keystroke. It is the ONLY derived copy a row carries:
+ *  the ranker reads the lowercase text back as its prefix. Keeping the row
+ *  itself minimal at rest is what lets a fixed row budget cover more of the
+ *  corpus (slimmer-rows follow-up to field bug 2026-07-20). */
 export interface EvidenceExtractLimits {
   /** Hard ceiling on rows emitted for this file, ALL kinds counted.
    *
@@ -715,13 +734,7 @@ export function searchEvidenceRows(
   const perTierLimit = Number.isFinite(finiteLimit) ? Math.max(finiteLimit * 4, finiteLimit) : Number.POSITIVE_INFINITY;
   for (let index = 0; index < scanLimit; index += 1) {
     const row = rows[index]!;
-    // Cache the lowercase form on the row itself (once, ever): rows are kept
-    // in memory across the whole session, so leaving this uncached made every
-    // query re-lowercase every scanned row's full text — a real regression
-    // once `extractEvidenceRows` stopped precomputing it up front (slimmer
-    // rows, field bug 2026-07-20).
-    const textLower = (row.textLower ??= row.text.toLowerCase().replace(/\s+/g, ' '));
-    const tier = matchTierLower(textLower, evidenceSearchText(row), tokens, q, t0);
+    const tier = evidenceRowTier(row, tokens, q, t0);
     if (tier === null) continue;
     const bucket = buckets[tier]!;
     if (bucket.length < perTierLimit) bucket.push(row);
@@ -805,11 +818,15 @@ export async function searchEvidenceRowsAsync(
   const perTierLimit = Number.isFinite(finiteLimit)
     ? Math.max(finiteLimit * 4, finiteLimit)
     : Number.POSITIVE_INFINITY;
+  // Yield once before scoring, so no chunk ever runs inside the caller's
+  // task (a keystroke handler or an index-progress tick), and a newer
+  // keystroke can abort this scan before it starts.
+  await yieldNow();
+  throwIfEvidenceSearchAborted(opts.signal);
   for (let index = 0; index < scanLimit; index += 1) {
     throwIfEvidenceSearchAborted(opts.signal);
     const row = rows[index]!;
-    const textLower = (row.textLower ??= row.text.toLowerCase().replace(/\s+/g, ' '));
-    const tier = matchTierLower(textLower, evidenceSearchText(row), tokens, q, t0);
+    const tier = evidenceRowTier(row, tokens, q, t0);
     if (tier !== null) {
       const bucket = buckets[tier]!;
       if (bucket.length < perTierLimit) bucket.push(row);

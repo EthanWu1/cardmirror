@@ -9,16 +9,19 @@
  * palette open we bulk-load every entry, unchanged files become instant
  * cache hits, and only genuinely new/edited files hit the parser.
  *
- * Derived lowercase search fields (`textLower`, `searchText`) are stripped
- * before persisting — they are recomputed cheaply on load and would roughly
- * double the stored size.
+ * The derived lowercase search field (`searchText`) is stripped before
+ * persisting — it is recomputed cheaply on load and would roughly double
+ * the stored size.
  */
 
 import type { EvidenceSearchRow } from './file-search.js';
 
 const DB_NAME = 'cardmirror-evidence-index';
-const DB_VERSION = 1;
+/** v2 adds the `mtimeMs` index, so "which version of each file is cached"
+ *  can be read from keys alone, without deserializing any rows. */
+const DB_VERSION = 2;
 const STORE = 'files';
+const MTIME_INDEX = 'mtimeMs';
 
 export interface PersistedEvidenceEntry {
   /** Key: the file's absolute path. */
@@ -35,11 +38,21 @@ function openDb(): Promise<IDBDatabase | null> {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(STORE)) {
-          db.createObjectStore(STORE, { keyPath: 'path' });
-        }
+        const store = db.objectStoreNames.contains(STORE)
+          ? req.transaction!.objectStore(STORE)
+          : db.createObjectStore(STORE, { keyPath: 'path' });
+        if (!store.indexNames.contains(MTIME_INDEX)) store.createIndex(MTIME_INDEX, 'mtimeMs');
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const db = req.result;
+        // Another window upgrading the schema must not wait on this
+        // connection; the next call here simply reopens.
+        db.onversionchange = () => {
+          db.close();
+          dbPromise = null;
+        };
+        resolve(db);
+      };
       req.onerror = () => resolve(null); // storage denied — cache degrades to per-session
     } catch {
       resolve(null);
@@ -49,8 +62,57 @@ function openDb(): Promise<IDBDatabase | null> {
 
 function stripDerived(rows: EvidenceSearchRow[]): EvidenceSearchRow[] {
   return rows.map((row) => {
-    const { textLower: _textLower, searchText: _searchText, ...rest } = row;
+    const { searchText: _searchText, ...rest } = row;
     return rest;
+  });
+}
+
+/** path -> cached mtime for every persisted entry, read from the mtime
+ *  index's KEYS (no row arrays are deserialized), so a cache-population run
+ *  can tell which files are already cached without loading the corpus into
+ *  memory. Resolves empty when the store is unavailable. */
+export function loadEvidenceCacheVersions(): Promise<Map<string, number>> {
+  return openDb().then((db) => {
+    const out = new Map<string, number>();
+    if (!db) return out;
+    return new Promise<Map<string, number>>((resolve) => {
+      try {
+        const req = db.transaction(STORE, 'readonly').objectStore(STORE).index(MTIME_INDEX).openKeyCursor();
+        req.onsuccess = () => {
+          const cursor = req.result;
+          if (!cursor) {
+            resolve(out);
+            return;
+          }
+          if (typeof cursor.primaryKey === 'string' && typeof cursor.key === 'number') {
+            out.set(cursor.primaryKey, cursor.key);
+          }
+          cursor.continue();
+        };
+        req.onerror = () => resolve(out);
+      } catch {
+        resolve(out);
+      }
+    });
+  });
+}
+
+/** One persisted entry by path, or null (missing / store unavailable). */
+export function loadEvidenceCacheEntry(path: string): Promise<PersistedEvidenceEntry | null> {
+  return openDb().then((db) => {
+    if (!db) return null;
+    return new Promise<PersistedEvidenceEntry | null>((resolve) => {
+      try {
+        const req = db.transaction(STORE, 'readonly').objectStore(STORE).get(path);
+        req.onsuccess = () => {
+          const raw = req.result as PersistedEvidenceEntry | undefined;
+          resolve(raw && typeof raw.path === 'string' && Array.isArray(raw.rows) ? raw : null);
+        };
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
   });
 }
 
