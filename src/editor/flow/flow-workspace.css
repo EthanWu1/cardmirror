@@ -1,7 +1,13 @@
 /*
  * Flow sheet. App tokens only (var(--pmd-c-*)), so light, dark and the
- * colour-vision presets all follow the app theme. Calm and Word-like:
- * ruled-pad rows, thin column rules, one clear ring on the active cell.
+ * colour-vision presets all follow the app theme.
+ *
+ * The look is a two-pen legal pad: white paper, faint ruled lines, each
+ * speech written in its side's ink (Aff blue, Neg red). Side identity
+ * lives in the header tag and the ink, not in column fills. Arguments
+ * read as bands across the sheet, and a small bracket ties each answer
+ * to what it answers. Chrome (header, sheet tabs) is the app's light
+ * gray, like Word's.
  *
  * Scale comes from --cm-flow-scale (zoom) and --cm-flow-row-min (set by
  * flow-view.ts from zoom x density).
@@ -18,24 +24,28 @@
 .cm-flow {
   --cm-flow-scale: 1;
   --cm-flow-cols: 1;
-  --cm-flow-row-min: 24px;
-  --cm-flow-col-min: calc(168px * var(--cm-flow-scale));
-  --cm-flow-font: calc(13px * var(--cm-flow-scale));
+  --cm-flow-row-min: 27px;
+  --cm-flow-col-min: calc(176px * var(--cm-flow-scale));
+  --cm-flow-font: calc(14px * var(--cm-flow-scale));
+  --cm-flow-line: 1.4;
   --cm-flow-pad-y: 3px;
-  --cm-flow-pad-x: 8px;
+  --cm-flow-pad-x: 10px;
+  /* Centre of a cell's first line, for the answer bracket. */
+  --cm-flow-mid: calc(var(--cm-flow-pad-y) + var(--cm-flow-font) * var(--cm-flow-line) / 2);
+
   --cm-flow-paper: var(--pmd-c-bg);
   --cm-flow-ink: var(--pmd-c-text);
+  --cm-flow-chrome: var(--pmd-c-surface-soft);
   --cm-flow-rule: var(--pmd-c-border-soft);
-  --cm-flow-rule-faint: color-mix(in srgb, var(--pmd-c-border-soft) 45%, transparent);
-  --cm-flow-aff: color-mix(in srgb, var(--pmd-c-aff) 72%, var(--pmd-c-text));
-  --cm-flow-neg: color-mix(in srgb, var(--pmd-c-neg) 72%, var(--pmd-c-text));
-  --cm-flow-aff-wash: color-mix(in srgb, var(--pmd-c-aff) 4%, var(--pmd-c-bg));
-  --cm-flow-neg-wash: color-mix(in srgb, var(--pmd-c-neg) 4%, var(--pmd-c-bg));
+  --cm-flow-guide: var(--pmd-c-divider-faint);
+  --cm-flow-band: color-mix(in srgb, var(--pmd-c-text) 2.6%, var(--pmd-c-bg));
+  --cm-flow-aff: color-mix(in srgb, var(--pmd-c-aff) 78%, var(--pmd-c-text));
+  --cm-flow-neg: color-mix(in srgb, var(--pmd-c-neg) 78%, var(--pmd-c-text));
   --cm-flow-ring: var(--pmd-c-accent);
-  --cm-flow-active-wash: color-mix(in srgb, var(--pmd-c-accent) 9%, transparent);
-  --cm-flow-unanswered: color-mix(in srgb, var(--pmd-c-warning) 11%, transparent);
-  --cm-flow-unanswered-bar: color-mix(in srgb, var(--pmd-c-warning) 75%, transparent);
+  --cm-flow-active-wash: color-mix(in srgb, var(--pmd-c-accent) 8%, transparent);
+  --cm-flow-open-end: var(--pmd-c-warning);
 
+  position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   width: 100%;
@@ -46,9 +56,17 @@
   font-family: var(--pmd-ui-font, system-ui, sans-serif);
 }
 
+:root[data-theme='dark'] .cm-flow {
+  --cm-flow-aff: color-mix(in srgb, var(--pmd-c-aff) 62%, var(--pmd-c-text));
+  --cm-flow-neg: color-mix(in srgb, var(--pmd-c-neg) 58%, var(--pmd-c-text));
+  --cm-flow-band: color-mix(in srgb, var(--pmd-c-text) 3.5%, var(--pmd-c-bg));
+  --cm-flow-guide: color-mix(in srgb, var(--pmd-c-border-soft) 70%, transparent);
+  --cm-flow-active-wash: color-mix(in srgb, var(--pmd-c-accent) 16%, transparent);
+}
+
 .cm-flow[data-density='comfortable'] {
   --cm-flow-pad-y: 7px;
-  --cm-flow-pad-x: 11px;
+  --cm-flow-pad-x: 12px;
 }
 
 .cm-flow *,
@@ -79,37 +97,53 @@
   grid-template-columns: repeat(var(--cm-flow-cols), minmax(var(--cm-flow-col-min), 1fr));
 }
 
-/* Sticky speech headers. */
+/* Speech headers: name, then a small side tag in that side's ink. The
+   speech the cursor is in opens onto the paper, like an active tab. */
 .cm-flow-head {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--pmd-c-table-header-bg);
-  border-bottom: 1px solid var(--pmd-c-border);
+  background: var(--cm-flow-chrome);
+  border-bottom: 1px solid var(--cm-flow-rule);
 }
 
 .cm-flow-head-cell {
-  padding: calc(6px * var(--cm-flow-scale)) var(--cm-flow-pad-x);
+  --cm-flow-side: var(--cm-flow-aff);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(7px * var(--cm-flow-scale));
+  min-width: 0;
+  padding: calc(7px * var(--cm-flow-scale)) var(--cm-flow-pad-x) calc(6px * var(--cm-flow-scale));
   border-right: 1px solid var(--cm-flow-rule);
-  font-size: calc(12.5px * var(--cm-flow-scale));
+  font-size: calc(13.5px * var(--cm-flow-scale));
   font-weight: 650;
-  letter-spacing: 0.02em;
-  text-align: center;
+  line-height: 1.25;
+  color: var(--pmd-c-text);
   user-select: none;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: inset 0 -2px 0 var(--cm-flow-side, transparent);
-}
-
-.cm-flow-head-cell.side-aff {
-  --cm-flow-side: color-mix(in srgb, var(--pmd-c-aff) 55%, transparent);
-  color: var(--cm-flow-aff);
 }
 
 .cm-flow-head-cell.side-neg {
-  --cm-flow-side: color-mix(in srgb, var(--pmd-c-neg) 55%, transparent);
-  color: var(--cm-flow-neg);
+  --cm-flow-side: var(--cm-flow-neg);
+}
+
+.cm-flow-head-cell::after {
+  content: attr(data-side);
+  flex: 0 0 auto;
+  padding: 0 calc(6px * var(--cm-flow-scale));
+  border-radius: 999px;
+  font-size: calc(11px * var(--cm-flow-scale));
+  font-weight: 600;
+  line-height: calc(17px * var(--cm-flow-scale));
+  color: var(--cm-flow-side);
+  background: color-mix(in srgb, var(--cm-flow-side) 11%, transparent);
+}
+
+.cm-flow-head-cell.is-current {
+  background: var(--cm-flow-paper);
+  box-shadow: inset 0 -2px 0 var(--cm-flow-ring);
 }
 
 .cm-flow-body {
@@ -124,21 +158,29 @@
   contain: layout style;
 }
 
+/* Every other argument (with its answers) sits on a faint band, and a
+   firmer rule starts each new argument, so a block reads across. */
+.cm-flow-row.band-alt {
+  background: var(--cm-flow-band);
+}
+
+.cm-flow-row.band-start > .cm-flow-cell {
+  box-shadow: inset 0 1px 0 var(--cm-flow-rule);
+}
+
 .cm-flow-cell {
   position: relative;
   min-height: var(--cm-flow-row-min);
   border-right: 1px solid var(--cm-flow-rule);
-  border-bottom: 1px solid var(--cm-flow-rule-faint);
+  border-bottom: 1px solid var(--cm-flow-guide);
   cursor: cell;
 }
 
 .cm-flow-cell.side-aff {
-  background: var(--cm-flow-aff-wash);
   color: var(--cm-flow-aff);
 }
 
 .cm-flow-cell.side-neg {
-  background: var(--cm-flow-neg-wash);
   color: var(--cm-flow-neg);
 }
 
@@ -149,7 +191,7 @@
   padding: var(--cm-flow-pad-y) var(--cm-flow-pad-x);
   font: inherit;
   font-size: var(--cm-flow-font);
-  line-height: 1.38;
+  line-height: var(--cm-flow-line);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -161,6 +203,42 @@
 
 .cm-flow-text::after {
   content: '\200b';
+}
+
+/* Answer bracket, in the answering speech's ink: a stub from the column
+   rule for a lone answer, a bracket down the left edge for a stack. */
+.cm-flow-cell[data-link] .cm-flow-text::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  width: calc(6px * var(--cm-flow-scale));
+  border: 0 solid color-mix(in srgb, currentColor 45%, transparent);
+  pointer-events: none;
+}
+
+.cm-flow-cell[data-link='only'] .cm-flow-text::before {
+  top: var(--cm-flow-mid);
+  border-top-width: 1.5px;
+}
+
+.cm-flow-cell[data-link='first'] .cm-flow-text::before {
+  top: var(--cm-flow-mid);
+  bottom: -1px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.cm-flow-cell[data-link='mid'] .cm-flow-text::before {
+  top: 0;
+  bottom: -1px;
+  border-right-width: 1.5px;
+}
+
+.cm-flow-cell[data-link='last'] .cm-flow-text::before {
+  top: 0;
+  height: var(--cm-flow-mid);
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
 }
 
 .cm-flow-cell.is-bold .cm-flow-text,
@@ -180,65 +258,83 @@
   text-decoration: underline;
 }
 
-/* Nothing answered it, though the next speech has arguments: tint plus a
-   bar (shape, not colour alone). */
-.cm-flow-cell.is-unanswered {
-  background-image: linear-gradient(var(--cm-flow-unanswered), var(--cm-flow-unanswered));
-  box-shadow: inset 3px 0 0 var(--cm-flow-unanswered-bar);
+/* Nothing answered it, though the next speech has arguments: the cell's
+   right edge, where an answer would attach, is left open (a dashed amber
+   edge: shape and colour). */
+.cm-flow-cell.is-unanswered::before {
+  content: '';
+  position: absolute;
+  top: calc(4px * var(--cm-flow-scale));
+  bottom: calc(4px * var(--cm-flow-scale));
+  right: 2px;
+  border-right: 2px dashed var(--cm-flow-open-end);
+  pointer-events: none;
 }
 
-/* Marks: D / C / E / T badge in the corner, with a title for the word. */
-.cm-flow-cell[data-mark]::after {
-  content: attr(data-mark);
+/* Marks: a small tinted tag in the corner (title gives the full word). */
+.cm-flow-cell[data-status]::after {
   position: absolute;
-  top: calc(3px * var(--cm-flow-scale));
-  right: calc(4px * var(--cm-flow-scale));
-  min-width: calc(15px * var(--cm-flow-scale));
-  padding: 0 calc(3px * var(--cm-flow-scale));
-  border-radius: 3px;
-  font-size: calc(10px * var(--cm-flow-scale));
-  font-weight: 700;
-  line-height: calc(15px * var(--cm-flow-scale));
-  text-align: center;
-  color: var(--pmd-c-text-on-accent, var(--pmd-c-bg));
-  background: var(--pmd-c-text-secondary);
+  top: calc(var(--cm-flow-mid) - 8.5px * var(--cm-flow-scale));
+  right: calc(8px * var(--cm-flow-scale));
+  --cm-flow-mark: var(--pmd-c-text-secondary);
+  padding: 0 calc(5px * var(--cm-flow-scale));
+  border-radius: 999px;
+  font-size: calc(10.5px * var(--cm-flow-scale));
+  font-weight: 650;
+  font-style: normal;
+  line-height: calc(17px * var(--cm-flow-scale));
+  color: color-mix(in srgb, var(--cm-flow-mark) 85%, var(--pmd-c-text));
+  background: color-mix(in srgb, var(--cm-flow-mark) 14%, var(--cm-flow-paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cm-flow-mark) 30%, transparent);
   pointer-events: none;
 }
 
 .cm-flow-cell[data-status='dropped']::after {
-  background: var(--pmd-c-warning);
+  content: 'Drop';
+  --cm-flow-mark: var(--pmd-c-warning);
 }
 
 .cm-flow-cell[data-status='conceded']::after {
-  background: var(--pmd-c-success);
+  content: 'Conc';
+  --cm-flow-mark: var(--pmd-c-success);
 }
 
 .cm-flow-cell[data-status='extended']::after {
-  background: var(--pmd-c-accent);
+  content: 'Ext';
+  --cm-flow-mark: var(--pmd-c-accent);
 }
 
 .cm-flow-cell[data-status='turned']::after {
-  background: var(--pmd-c-neg);
+  content: 'Turn';
+  --cm-flow-mark: var(--pmd-c-comment-thread, var(--pmd-c-accent));
 }
 
-.cm-flow-cell[data-mark] .cm-flow-text {
-  padding-right: calc(var(--cm-flow-pad-x) + 18px * var(--cm-flow-scale));
+:root[data-theme='dark'] .cm-flow-cell[data-status]::after {
+  color: color-mix(in srgb, var(--cm-flow-mark) 70%, var(--pmd-c-text));
+  background: color-mix(in srgb, var(--cm-flow-mark) 22%, var(--cm-flow-paper));
 }
 
-.cm-flow-cell[data-status='conceded'] .cm-flow-text {
-  color: var(--pmd-c-text-secondary);
+.cm-flow-cell[data-status] .cm-flow-text {
+  padding-right: calc(var(--cm-flow-pad-x) + 40px * var(--cm-flow-scale));
+}
+
+.cm-flow-cell[data-status='conceded'] .cm-flow-text,
+.cm-flow-cell[data-status='dropped'] .cm-flow-text {
+  opacity: 0.72;
 }
 
 .cm-flow-cell.is-match .cm-flow-text {
-  background: color-mix(in srgb, var(--pmd-c-highlight-default) 50%, transparent);
+  background: color-mix(in srgb, var(--pmd-c-highlight-default, #ff0) 45%, transparent);
 }
 
-/* Active cell: one clear ring; grey when the sheet is not focused. */
+/* Active cell: soft accent wash, one clear ring. Gray when the sheet does
+   not have the keyboard. */
 .cm-flow-cell.is-active {
   z-index: 1;
   background-color: var(--cm-flow-active-wash);
   outline: 2px solid var(--cm-flow-ring);
   outline-offset: -2px;
+  border-radius: 2px;
 }
 
 .cm-flow:not(:focus-within) .cm-flow-cell.is-active {
@@ -251,11 +347,16 @@
   background: var(--cm-flow-paper);
   outline: 2px solid var(--cm-flow-ring);
   outline-offset: -2px;
+  box-shadow: 0 2px 10px var(--pmd-c-shadow-faint);
   cursor: text;
 }
 
 .cm-flow-cell.is-editing .cm-flow-text {
   visibility: hidden;
+}
+
+.cm-flow-cell.is-editing .cm-flow-text::before {
+  visibility: visible;
 }
 
 .cm-flow-editor {
@@ -282,7 +383,7 @@
   padding: var(--cm-flow-pad-y) var(--cm-flow-pad-x);
   font: inherit;
   font-size: var(--cm-flow-font);
-  line-height: 1.38;
+  line-height: var(--cm-flow-line);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   overflow: hidden;
@@ -299,68 +400,125 @@
   opacity: 0.7;
 }
 
-/* ── bottom bar: sheet tabs, find status, zoom ─────────────────────── */
+/* Blank sheet: where to start, under the speech the cursor is in. */
+.cm-flow-empty {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--cm-flow-row-min) + 14px);
+  left: calc(100% / var(--cm-flow-cols) * var(--cm-flow-empty-col, 0) + 1px);
+  width: calc(100% / var(--cm-flow-cols) - 2px);
+  padding: 4px var(--cm-flow-pad-x) 8px;
+  background: var(--cm-flow-paper);
+  color: var(--pmd-c-text-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+.cm-flow-empty[hidden] {
+  display: none;
+}
+
+.cm-flow-empty-title {
+  font-size: calc(15px * var(--cm-flow-scale));
+  font-weight: 600;
+  color: var(--pmd-c-text-secondary);
+}
+
+.cm-flow-empty-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+  font-size: calc(12px * var(--cm-flow-scale));
+}
+
+.cm-flow-empty kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--pmd-c-border-soft);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: calc(11px * var(--cm-flow-scale));
+  line-height: 17px;
+  color: var(--pmd-c-text-secondary);
+  background: var(--cm-flow-chrome);
+}
+
+/* ── bottom bar: sheet tabs, find status, row spacing, zoom ────────── */
 
 .cm-flow-bar {
   display: flex;
   align-items: stretch;
   gap: 8px;
-  min-height: 30px;
-  padding: 0 8px 0 0;
-  border-top: 1px solid var(--pmd-c-border);
-  background: var(--pmd-c-surface);
-  font-size: 12px;
-  color: var(--pmd-c-text-secondary);
+  height: 32px;
+  padding: 0 8px 0 6px;
+  border-top: 1px solid var(--pmd-c-border-soft);
+  background: var(--pmd-c-ribbon, var(--pmd-c-surface));
+  font-size: 12.5px;
+  color: var(--pmd-c-ribbon-text-secondary, var(--pmd-c-text-secondary));
   user-select: none;
 }
 
 .cm-flow-tabs {
   display: flex;
   align-items: stretch;
+  gap: 2px;
   min-width: 0;
   flex: 1 1 auto;
   overflow-x: auto;
-  scrollbar-width: thin;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
 
+.cm-flow-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sheet tabs hang from the sheet (Excel-style): the active one is paper,
+   joined to the sheet above, with its side's ink along the bottom. */
 .cm-flow-tab {
+  --cm-flow-side: var(--pmd-c-aff);
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 7px;
+  flex: 0 1 auto;
+  min-width: 72px;
   max-width: 220px;
-  padding: 0 4px 0 12px;
-  border-right: 1px solid var(--pmd-c-border-soft);
-  color: var(--pmd-c-text-secondary);
+  margin-top: -1px;
+  padding: 0 4px 0 11px;
+  border: 1px solid transparent;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  color: var(--pmd-c-ribbon-text, var(--pmd-c-text));
   cursor: pointer;
   white-space: nowrap;
+}
+
+.cm-flow-tab.side-neg {
+  --cm-flow-side: var(--pmd-c-neg);
 }
 
 .cm-flow-tab::before {
   content: '';
   flex: 0 0 auto;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--pmd-c-aff);
-}
-
-.cm-flow-tab.side-neg::before {
-  background: var(--pmd-c-neg);
+  background: var(--cm-flow-side);
 }
 
 .cm-flow-tab:hover {
-  background: var(--pmd-c-hover);
+  background: var(--pmd-c-ribbon-hover, var(--pmd-c-hover));
 }
 
 .cm-flow-tab[aria-selected='true'] {
-  color: var(--pmd-c-text);
   font-weight: 600;
+  color: var(--cm-flow-ink);
   background: var(--cm-flow-paper);
-  box-shadow: inset 0 2px 0 var(--pmd-c-aff);
-}
-
-.cm-flow-tab.side-neg[aria-selected='true'] {
-  box-shadow: inset 0 2px 0 var(--pmd-c-neg);
+  border-color: var(--pmd-c-ribbon-border, var(--pmd-c-border));
+  box-shadow: inset 0 -2px 0 var(--cm-flow-side);
 }
 
 .cm-flow-tab.is-dragging {
@@ -383,11 +541,12 @@
   color: inherit;
   background: transparent;
   border: 0;
-  border-radius: 3px;
+  border-radius: 4px;
   cursor: pointer;
 }
 
 .cm-flow-tab-close {
+  flex: 0 0 auto;
   width: 18px;
   height: 18px;
   padding: 0;
@@ -399,7 +558,7 @@
 .cm-flow-tab:hover .cm-flow-tab-close,
 .cm-flow-tab[aria-selected='true'] .cm-flow-tab-close,
 .cm-flow-tab-close:focus-visible {
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .cm-flow-tab-close:hover {
@@ -407,22 +566,58 @@
   background: var(--pmd-c-hover-strong, var(--pmd-c-hover));
 }
 
+/* New sheet: one "+" with the two sides beside it. */
+.cm-flow-adds {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--pmd-c-ribbon-border, var(--pmd-c-border-soft));
+}
+
+.cm-flow-adds::before {
+  content: '+';
+  margin-right: 2px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--pmd-c-text-muted);
+}
+
 .cm-flow-add {
-  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
   white-space: nowrap;
+  font-weight: 600;
+}
+
+.cm-flow-add::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pmd-c-aff);
 }
 
 .cm-flow-add.side-aff {
-  color: var(--cm-flow-aff);
+  color: color-mix(in srgb, var(--pmd-c-aff) 72%, var(--pmd-c-ribbon-text, var(--pmd-c-text)));
 }
 
 .cm-flow-add.side-neg {
-  color: var(--cm-flow-neg);
+  color: color-mix(in srgb, var(--pmd-c-neg) 72%, var(--pmd-c-ribbon-text, var(--pmd-c-text)));
+}
+
+.cm-flow-add.side-neg::before {
+  background: var(--pmd-c-neg);
 }
 
 .cm-flow-add:hover,
 .cm-flow-tool:hover {
-  background: var(--pmd-c-hover);
+  background: var(--pmd-c-ribbon-hover, var(--pmd-c-hover));
 }
 
 .cm-flow-find {
@@ -434,7 +629,7 @@
 .cm-flow-tools {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   flex: 0 0 auto;
 }
 
@@ -444,10 +639,49 @@
   padding: 0 6px;
 }
 
+/* Row spacing: a quiet text button with a small "rows" glyph. */
+.cm-flow-density {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.cm-flow-density::before {
+  content: '';
+  width: 11px;
+  height: 9px;
+  border-top: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+  opacity: 0.75;
+}
+
+.cm-flow[data-density='comfortable'] .cm-flow-density::before {
+  height: 11px;
+}
+
+.cm-flow-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  border: 1px solid var(--pmd-c-ribbon-border, var(--pmd-c-border-soft));
+  border-radius: 5px;
+  background: transparent;
+}
+
+.cm-flow-zoom-group .cm-flow-tool {
+  height: 22px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1;
+}
+
 .cm-flow-zoom {
-  min-width: 40px;
+  min-width: 42px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  color: var(--pmd-c-ribbon-text, var(--pmd-c-text));
 }
 
 .cm-flow-add:focus-visible,
@@ -462,13 +696,14 @@
   .cm-flow-cell.is-editing {
     outline-color: Highlight;
   }
+
+  .cm-flow-head-cell.is-current {
+    box-shadow: none;
+    text-decoration: underline;
+  }
 }
 
 /* Focus holder while not editing (see flow-view.ts): invisible, in place. */
-.cm-flow {
-  position: relative;
-}
-
 .cm-flow-sink {
   position: absolute;
   top: 0;

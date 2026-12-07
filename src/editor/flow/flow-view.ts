@@ -59,8 +59,17 @@ interface EditState {
 const TRAILING_ROWS = 24;
 const OVERSCAN_ROWS = 8;
 const DENSITY_KEY = 'cm-flow-density';
-const ROW_MIN_PX: Record<FlowDensity, number> = { compact: 24, comfortable: 32 };
+const ROW_MIN_PX: Record<FlowDensity, number> = { compact: 27, comfortable: 35 };
 const MARK_LETTER: Record<string, string> = { dropped: 'D', conceded: 'C', extended: 'E', turned: 'T' };
+/** Row flags: the argument band a row belongs to. */
+const BAND_ALT = 1;
+const BAND_START = 2;
+/** How long focus() keeps retrying while the Flow is not yet on screen. */
+const FOCUS_RETRY_FRAMES = 30;
+
+/** Where an answer sits among its parent's answers in the same speech;
+ *  CSS draws the bracket that ties them to what they answer. */
+type LinkShape = 'only' | 'first' | 'mid' | 'last';
 
 export class FlowView {
   readonly element: HTMLElement;
@@ -93,6 +102,11 @@ export class FlowView {
   private layout: FlowLayout | null = null;
   private layoutVersion = 0;
   private rowKeys: string[] = [];
+  private rowBand: Uint8Array = new Uint8Array(0);
+  private readonly linkShape = new Map<string, LinkShape>();
+  private readonly emptyEl: HTMLElement;
+  private focusRetry = 0;
+  private currentHeadCol = -1;
   private heightByKey = new Map<string, number>();
   private offsets: Float64Array = new Float64Array(1);
   private offsetsDirty = true;
@@ -137,7 +151,11 @@ export class FlowView {
     this.head.setAttribute('role', 'row');
     this.body = el('div', 'cm-flow-body');
     this.body.setAttribute('role', 'rowgroup');
+    this.emptyEl = el('div', 'cm-flow-empty');
+    this.emptyEl.setAttribute('aria-hidden', 'true');
+    this.emptyEl.hidden = true;
     this.grid.append(this.head, this.body);
+    this.body.appendChild(this.emptyEl);
     this.scroller.append(this.grid);
 
     const bar = el('div', 'cm-flow-bar');
@@ -157,7 +175,11 @@ export class FlowView {
     const zoomIn = button('cm-flow-tool', '+', 'zoom-in');
     zoomIn.title = 'Zoom in';
     zoomIn.setAttribute('aria-label', 'Zoom in');
-    tools.append(this.densityBtn, zoomOut, this.zoomLabel, zoomIn);
+    const zoom = el('div', 'cm-flow-zoom-group');
+    zoom.setAttribute('role', 'group');
+    zoom.setAttribute('aria-label', 'Zoom');
+    zoom.append(zoomOut, this.zoomLabel, zoomIn);
+    tools.append(this.densityBtn, zoom);
     bar.append(this.tabsEl, this.findEl, tools);
     root.append(this.scroller, bar);
 
@@ -216,10 +238,32 @@ export class FlowView {
     this.resetSheetView();
   }
 
+  /** Take the keyboard. A Flow opened into a pane that is not laid out
+   *  yet (hidden slot, home screen still closing) cannot take focus, so
+   *  keep trying for a few frames until it is on screen; otherwise keys
+   *  would go to whatever document had focus before. */
   focus(): void {
     if (this.destroyed) return;
-    if (this.edit) focusNoScroll(this.editor);
-    else this.focusSink();
+    if (this.focusRetry) {
+      cancelFrame(this.focusRetry);
+      this.focusRetry = 0;
+    }
+    let tries = 0;
+    // Focus that was elsewhere when we were asked; if the user moves it
+    // somewhere new while we wait, they meant to, so stop trying.
+    const before = document.activeElement;
+    const attempt = (): void => {
+      this.focusRetry = 0;
+      if (this.destroyed) return;
+      const now = document.activeElement;
+      if (tries > 0 && now && now !== before && now !== document.body && !this.element.contains(now)) return;
+      const target = this.edit ? this.editor : this.sink;
+      focusNoScroll(target);
+      if (document.activeElement === target || tries >= FOCUS_RETRY_FRAMES) return;
+      tries += 1;
+      this.focusRetry = requestFrame(attempt);
+    };
+    attempt();
   }
 
   /** Highlight matches in every sheet's entries and jump to the next one. */
@@ -330,6 +374,7 @@ export class FlowView {
     if (this.destroyed) return;
     this.destroyed = true;
     if (this.frame) cancelFrame(this.frame);
+    if (this.focusRetry) cancelFrame(this.focusRetry);
     this.unsubscribe();
     this.resizeObserver?.disconnect();
     this.paneObserver?.disconnect();
@@ -430,22 +475,94 @@ export class FlowView {
     // Enough blank rows to fill the pane, and room to click below the end.
     const fill = Math.ceil((this.scroller.clientHeight || 0) / Math.max(1, this.rowMin));
     const total = Math.max(layout.rowCount + TRAILING_ROWS, fill + 2);
+    const rootOf = this.indexArguments(layout);
     const keys: string[] = new Array(total);
+    const band = new Uint8Array(total);
+    let prevRoot = -1;
     for (let r = 0; r < total; r += 1) {
       let key = '';
+      let root = -1;
       for (let c = 0; c < layout.colCount; c += 1) {
         const id = layout.at(r, c);
-        if (id) key += `${id}|`;
+        if (!id) continue;
+        key += `${id}|`;
+        if (root < 0) root = rootOf.get(id) ?? -1;
       }
       keys[r] = key;
+      if (root >= 0) {
+        band[r] = (root % 2 === 1 ? BAND_ALT : 0) | (root !== prevRoot && r > 0 ? BAND_START : 0);
+        prevRoot = root;
+      }
     }
     this.rowKeys = keys;
+    this.rowBand = band;
+    this.updateEmpty();
     this.offsetsDirty = true;
     this.grid.setAttribute('aria-rowcount', String(total + 1));
   }
 
   private totalRows(): number {
     return this.rowKeys.length;
+  }
+
+  /** Number each top-level argument (its band) and work out the bracket
+   *  shape of every answer. Structure changes only; O(entries). */
+  private indexArguments(layout: FlowLayout): Map<string, number> {
+    const flowId = this.activeFlowId;
+    const rootOf = new Map<string, number>();
+    this.linkShape.clear();
+    let roots = -1;
+    for (const id of layout.order) {
+      const entry = this.store.entry(flowId, id);
+      const parentId = entry?.parentId && layout.rowOf.has(entry.parentId) ? entry.parentId : null;
+      if (!parentId) {
+        roots += 1;
+        rootOf.set(id, roots);
+        continue;
+      }
+      rootOf.set(id, rootOf.get(parentId) ?? Math.max(0, roots));
+      const col = layout.colOf.get(id);
+      const siblings = this.store.children(flowId, parentId).filter((s) => layout.colOf.get(s) === col);
+      const index = siblings.indexOf(id);
+      const last = siblings.length - 1;
+      const level = layout.rowOf.get(id) === layout.rowOf.get(parentId);
+      const shape: LinkShape =
+        last <= 0 ? 'only' : index === 0 ? (level ? 'first' : 'mid') : index === last ? 'last' : 'mid';
+      this.linkShape.set(id, shape);
+    }
+    return rootOf;
+  }
+
+  /** The blank-sheet hint, in the speech the cursor is on. */
+  private updateEmpty(): void {
+    const empty = (this.layout?.order.length ?? 0) === 0 && !this.edit;
+    if (!empty) {
+      if (!this.emptyEl.hidden) this.emptyEl.hidden = true;
+      return;
+    }
+    const sheet = this.store.sheet(this.activeFlowId);
+    const col = this.cursorFor(this.activeFlowId).col;
+    const label = sheet?.columns[col]?.label ?? 'first speech';
+    const key = `${col}:${label}`;
+    if (!this.emptyEl.hidden && this.emptyEl.dataset.key === key) return;
+    this.emptyEl.dataset.key = key;
+    const title = el('div', 'cm-flow-empty-title');
+    title.textContent = `Start typing the ${label}`;
+    const keys = el('div', 'cm-flow-empty-keys');
+    for (const [k, what] of [
+      ['Enter', 'new argument'],
+      ['Tab', 'answer it'],
+      ['D C E T', 'mark'],
+    ] as const) {
+      const item = el('span', 'cm-flow-empty-key');
+      const kbd = el('kbd', '');
+      kbd.textContent = k;
+      item.append(kbd, ` ${what}`);
+      keys.appendChild(item);
+    }
+    this.emptyEl.replaceChildren(title, keys);
+    this.emptyEl.style.setProperty('--cm-flow-empty-col', String(col));
+    this.emptyEl.hidden = false;
   }
 
   private rowHeight(row: number): number {
@@ -590,6 +707,9 @@ export class FlowView {
     rowEl.dataset.lv = String(this.layoutVersion);
     rowEl.dataset.row = String(row);
     rowEl.setAttribute('aria-rowindex', String(row + 2));
+    const band = this.rowBand[row] ?? 0;
+    rowEl.classList.toggle('band-alt', (band & BAND_ALT) !== 0);
+    rowEl.classList.toggle('band-start', (band & BAND_START) !== 0);
     const cells = rowEl.children;
     for (let c = 0; c < cells.length; c += 1) {
       const cell = cells[c] as HTMLElement;
@@ -619,6 +739,9 @@ export class FlowView {
     cls.toggle('is-italic', Boolean(entry?.italic));
     cls.toggle('is-underline', Boolean(entry?.underline));
     cls.toggle('is-unanswered', Boolean(entry && this.layout?.unanswered.has(entry.id)));
+    const link = entry ? this.linkShape.get(entry.id) : undefined;
+    if (link) cell.dataset.link = link;
+    else delete cell.dataset.link;
     if (entry?.status) {
       cell.dataset.mark = MARK_LETTER[entry.status] ?? '';
       cell.dataset.status = entry.status;
@@ -656,14 +779,30 @@ export class FlowView {
     this.element.style.setProperty('--cm-flow-cols', String(Math.max(1, cols.length)));
     this.head.replaceChildren(
       ...cols.map((column, index) => {
-        const cell = el('div', `cm-flow-head-cell side-${this.colSides[index] ?? 'aff'}`);
+        const side = this.colSides[index] ?? 'aff';
+        const cell = el('div', `cm-flow-head-cell side-${side}`);
         cell.setAttribute('role', 'columnheader');
+        cell.setAttribute('aria-label', `${column.label}, ${side === 'aff' ? 'Affirmative' : 'Negative'}`);
+        // The side tag is drawn from this attribute, so the header's text
+        // stays the speech name.
+        cell.dataset.side = side === 'aff' ? 'Aff' : 'Neg';
         cell.textContent = column.label;
         return cell;
       }),
     );
     this.grid.setAttribute('aria-label', `${sheet ? this.sheetLabel(sheet.id) : 'Flow'} sheet`);
     this.grid.setAttribute('aria-colcount', String(cols.length));
+    this.currentHeadCol = -1;
+    this.paintHead();
+  }
+
+  /** Mark the header of the speech the cursor is in. */
+  private paintHead(): void {
+    const col = this.cursorFor(this.activeFlowId).col;
+    if (col === this.currentHeadCol) return;
+    (this.head.children[this.currentHeadCol] as HTMLElement | undefined)?.classList.remove('is-current');
+    (this.head.children[col] as HTMLElement | undefined)?.classList.add('is-current');
+    this.currentHeadCol = col;
   }
 
   private renderTabs(): void {
@@ -683,11 +822,15 @@ export class FlowView {
       tab.append(label, close);
       return tab;
     });
-    const addAff = button('cm-flow-add side-aff', '+ Aff', 'add-aff');
-    addAff.title = 'New AFF flow';
-    const addNeg = button('cm-flow-add side-neg', '+ Neg', 'add-neg');
-    addNeg.title = 'New NEG flow';
-    this.tabsEl.replaceChildren(...tabs, addAff, addNeg);
+    const addAff = button('cm-flow-add side-aff', 'Aff', 'add-aff');
+    addAff.title = 'New Aff flow';
+    addAff.setAttribute('aria-label', 'New Aff flow');
+    const addNeg = button('cm-flow-add side-neg', 'Neg', 'add-neg');
+    addNeg.title = 'New Neg flow';
+    addNeg.setAttribute('aria-label', 'New Neg flow');
+    const adds = el('div', 'cm-flow-adds');
+    adds.append(addAff, addNeg);
+    this.tabsEl.replaceChildren(...tabs, adds);
   }
 
   private sheetLabel(flowId: string): string {
@@ -795,6 +938,8 @@ export class FlowView {
 
   private paintCursor(): void {
     const cursor = this.cursorFor(this.activeFlowId);
+    this.paintHead();
+    if (!this.emptyEl.hidden) this.updateEmpty();
     const cell = this.cellAt(cursor.row, cursor.col);
     if (cell === this.activeCellEl) return;
     this.activeCellEl?.classList.remove('is-active');
@@ -849,6 +994,7 @@ export class FlowView {
     this.edit = { flowId: this.activeFlowId, entryId: entry ? entry.id : null, row: cursor.row, col: cursor.col };
     if (entry) this.selectEntry(entry.id);
     this.editor.value = entry?.text ?? '';
+    this.updateEmpty();
     this.renderWindow();
     this.placeEditor();
     focusNoScroll(this.editor);
@@ -1014,6 +1160,7 @@ export class FlowView {
     this.element.classList.remove('is-editing');
     if (edit.entryId) this.store.discardEmpty(edit.flowId, edit.entryId);
     else if (cell) setCellText(cell, '');
+    this.updateEmpty();
     if (refocus && hadFocus) this.focusSink();
   }
 
@@ -1276,6 +1423,10 @@ export class FlowView {
       this.takeSinkText();
     });
     this.sink.addEventListener('compositionend', () => this.takeSinkText());
+    // While an entry is open the keyboard belongs to its textarea.
+    this.sink.addEventListener('focus', () => {
+      if (this.edit && this.edit.flowId === this.activeFlowId && this.editor.isConnected) focusNoScroll(this.editor);
+    });
     // Document-level: with no text selection the browser targets <body>,
     // not the focused grid, so filter on focus instead.
     document.addEventListener('copy', this.onDocCopy);
@@ -1353,8 +1504,17 @@ export class FlowView {
       this.renderTabs();
     });
 
+    // Bar buttons act without taking focus: keys keep going to the sheet
+    // (a focused button would swallow typing, and app shortcuts pressed on
+    // it would reach the document behind the Flow).
+    const keepFocus = (event: MouseEvent): void => {
+      if ((event.target as HTMLElement).closest('button')) event.preventDefault();
+    };
+    tools.addEventListener('mousedown', keepFocus);
+    this.tabsEl.addEventListener('mousedown', keepFocus);
     tools.addEventListener('click', (event) => {
       const action = (event.target as HTMLElement).closest<HTMLElement>('[data-action]')?.dataset.action;
+      if (action && !this.edit && !this.hasFocus()) this.focusSink();
       if (action === 'zoom-in') this.store.setZoom(this.store.zoomPercent + 10);
       else if (action === 'zoom-out') this.store.setZoom(this.store.zoomPercent - 10);
       else if (action === 'density') {
@@ -1377,7 +1537,19 @@ export class FlowView {
   private takeSinkText(): void {
     const text = this.sink.value;
     this.sink.value = '';
-    if (!text || this.edit) return;
+    if (!text) return;
+    if (this.edit) {
+      // Focus slipped to the sink mid-edit (a click that landed between
+      // the cells, an automation tool, dictation): the text belongs to the
+      // entry being edited. Dropping it here used to lose the entry, since
+      // the next Escape found it empty and removed it.
+      const area = this.editor;
+      const end = area.value.length;
+      area.setRangeText(text, end, end, 'end');
+      focusNoScroll(area);
+      this.onEditorInput();
+      return;
+    }
     this.startEdit(text);
   }
 
@@ -1440,10 +1612,16 @@ export class FlowView {
       const ok = this.opts.onConfirmDeleteSheet
         ? await this.opts.onConfirmDeleteSheet(title)
         : Boolean(globalThis.confirm?.(`Delete "${title}"?`));
-      if (!ok || this.destroyed) return;
+      if (this.destroyed) return;
+      if (!ok) {
+        this.focusSink();
+        return;
+      }
     }
     if (flowId === this.activeFlowId) this.stopEdit(false);
     this.store.deleteSheet(flowId);
+    // The confirm dialog took focus; give it back to the sheet.
+    this.focusSink();
   }
 
   /** Programmatic add (ribbon Add AFF / NEG). */
