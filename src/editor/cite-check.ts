@@ -314,14 +314,21 @@ export function expectedMarks(p: ParsedCite): Array<[number, number]> {
   return p.short ? p.short.markRanges : [];
 }
 
-function covered(ranges: Array<[number, number]>, marked: Array<[number, number]>, text: string): boolean {
-  return ranges.every(([a, b]) => {
-    for (let i = a; i < b; i++) {
-      if (/\s/.test(text[i]!)) continue;
-      if (!marked.some(([x, y]) => i >= x && i < y)) return false;
-    }
-    return true;
-  });
+/** The cite mark sits exactly on the short cite (Verbatim convention):
+ *  every visible character of `want` is marked and nothing visible outside
+ *  it is. Whitespace is ignored either way — a mark over a neighbouring
+ *  space is harmless. Shared by the checker and the style fix, so a card
+ *  the list calls fine is never restyled. */
+export function markStyleMatches(want: Array<[number, number]>, marked: Array<[number, number]>, text: string): boolean {
+  const mask = new Uint8Array(text.length);
+  for (const [x, y] of marked) mask.fill(1, Math.max(0, x), Math.min(text.length, y));
+  const inWant = new Uint8Array(text.length);
+  for (const [a, b] of want) inWant.fill(1, Math.max(0, a), Math.min(text.length, b));
+  for (let i = 0; i < text.length; i++) {
+    if (/\s/.test(text[i]!)) continue;
+    if (mask[i] !== inWant[i]) return false;
+  }
+  return true;
 }
 
 /** A short cite alone: no long cite worth the name after it. */
@@ -395,8 +402,8 @@ export function checkCardLocal(card: PMNode, opts: CiteCheckOptions): CardLocal 
   if (s) {
     const norm = normalizedShortText(p, opts.shortFormat, nowYear);
     if (norm !== null && norm !== s.text) issues.push(issue('short-format', `Short cite should read "${norm}"`));
-    if (cite.styled && !covered(expectedMarks(p), cite.marked, cite.text)) {
-      issues.push(issue('short-unstyled', 'Short cite is not fully in cite style'));
+    if (cite.styled && !markStyleMatches(expectedMarks(p), cite.marked, cite.text)) {
+      issues.push(issue('short-unstyled', 'Cite style is not on the short cite alone'));
     }
   }
   if (spacingEdits(cite.text, p.urls, cite.joins).length > 0) issues.push(issue('spacing', 'Spacing or punctuation'));

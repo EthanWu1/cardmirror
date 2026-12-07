@@ -36,6 +36,7 @@ import {
 } from './cite-parse.js';
 import {
   isShortOnly,
+  markStyleMatches,
   normalizedShortText,
   readCardCite,
   spacingEdits,
@@ -107,7 +108,9 @@ function applyEdits(tr: Transaction, cardPos: number, edits: TextEdit[], now: Da
   // the end backwards so earlier positions stay valid.
   const placed = edits
     .map((e) => ({ a: posOf(card, cardPos, cite, e.from), b: posOf(card, cardPos, cite, e.to), insert: e.insert }))
-    .sort((x, y) => y.a - x.a);
+    // Back to front; at a tie the range replace goes before the zero-width
+    // insert, so the replace never swallows the inserted text.
+    .sort((x, y) => y.a - x.a || (y.b - y.a) - (x.b - x.a));
   for (const { a, b, insert } of placed) {
     if (insert) tr.replaceWith(a, b, schema.text(insert, insertMarks(tr, a)));
     else if (b > a) tr.delete(a, b);
@@ -327,25 +330,34 @@ function fixSplit(tr: Transaction, cardPos: number, opts: CiteFixOptions): boole
   return true;
 }
 
-/** The nearest card above whose cite is complete and names the same author
- *  (and year, when this cite has one). */
+/**
+ * The card above whose complete cite names the same author AND year, among
+ * the 40 cards before this one. Deliberately cautious, since the copy
+ * replaces the user's cite: no year (n.d., month/day only) means no copy,
+ * and two different sources that both fit ("Smith 20" for two Smiths)
+ * mean no copy either.
+ */
 export function findCiteAbove(doc: PMNode, cardPos: number, lastName: string, year: number | null, now: Date): { node: PMNode; indices: number[] } | null {
-  const before: Array<{ node: PMNode; pos: number }> = [];
+  if (year === null) return null;
+  const before: PMNode[] = [];
   doc.forEach((node, pos) => {
-    if (pos < cardPos && node.type.name === 'card') before.push({ node, pos });
+    if (pos < cardPos && node.type.name === 'card') before.push(node);
   });
   const want = foldName(lastName);
+  let found: { node: PMNode; indices: number[]; key: string } | null = null;
   for (let i = before.length - 1, n = 0; i >= 0 && n < 40; i--, n++) {
-    const { node } = before[i]!;
+    const node = before[i]!;
     const cite = readCardCite(node, now);
     if (!cite || !cite.styled || cite.parsed.urlOnly || isShortOnly(cite.parsed)) continue;
     const names = cite.parsed.lastNames.map(foldName);
     if (names[0] !== want) continue;
     const theirYears = [cite.parsed.short?.year ?? null, cite.parsed.pubDate?.year ?? null];
-    if (year !== null && !theirYears.includes(year)) continue;
-    return { node, indices: cite.indices };
+    if (!theirYears.includes(year)) continue;
+    const key = normalizeCiteText(cite.text);
+    if (!found) found = { node, indices: cite.indices, key };
+    else if (found.key !== key) return null; // two sources fit: ambiguous
   }
-  return null;
+  return found ? { node: found.node, indices: found.indices } : null;
 }
 
 function fixCopyAbove(tr: Transaction, cardPos: number, opts: CiteFixOptions): boolean {
@@ -448,13 +460,9 @@ function fixStyle(tr: Transaction, cardPos: number, opts: CiteFixOptions): boole
   const s = cite?.parsed.short;
   if (!cite || !s) return false;
   const want = s.markRanges.map(([a, b]) => [a, b] as [number, number]);
-  // Trim whitespace off the ends of each range: a mark over a trailing
-  // space is harmless but reads as a different style to the checker.
-  const same =
-    cite.styled &&
-    want.length === cite.marked.length &&
-    want.every(([a, b], i) => cite.marked[i]![0] === a && cite.marked[i]![1] === b);
-  if (same) return false;
+  // Same rule as the checker's "short-unstyled": a card the list calls
+  // fine is never restyled.
+  if (cite.styled && markStyleMatches(want, cite.marked, cite.text)) return false;
   const citeType = schema.marks['cite_mark']!;
   for (const idx of cite.indices) {
     const at = childPos(card, cardPos, idx);
@@ -481,11 +489,15 @@ export function fixCard(tr: Transaction, cardPos: number, opts: CiteFixOptions):
   const done: CiteFixKind[] = [];
   const step = (kind: CiteFixKind, fn: () => boolean): boolean => {
     let ok = false;
+    const mark = tr.steps.length;
     try {
       ok = fn();
     } catch (err) {
       // A fix with no legal result is skipped, never thrown into the key
-      // handler; the others still run.
+      // handler; the others still run. Whatever it already did is undone,
+      // so a half-applied fix (lines deleted, cite not rebuilt) never lands.
+      for (let i = tr.steps.length - 1; i >= mark; i--) tr.step(tr.steps[i]!.invert(tr.docs[i]!));
+      ok = false;
       console.warn(`[cite-fix] ${kind} skipped:`, err);
     }
     if (ok) done.push(kind);

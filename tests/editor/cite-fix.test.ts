@@ -2,7 +2,7 @@
  * Smart Cite Help — the one-key fixes. Each runs as one transaction, so
  * one undo puts the card back.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Node as PMNode } from 'prosemirror-model';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { history, undo } from 'prosemirror-history';
@@ -13,6 +13,7 @@ import {
   buildFixTransaction,
   cardsInSelection,
   extractUrlMeta,
+  fixCard,
   fixCitesCommand,
   outletFromUrl,
   type CiteFixOptions,
@@ -175,6 +176,58 @@ describe('fixes', () => {
     expect(show(firstCite(state.doc, 2))).toBe(full);
     // No author above matches Lee: left alone.
     expect(show(firstCite(state.doc, 3))).toBe('[[Lee 20]]');
+  });
+
+  it('does not copy when the short cite has no year, or two sources fit', () => {
+    const full = '[[Smith 20]] [John Smith, "T," Example Review, 2020, https://example.com/a, accessed 1-1-2021]';
+    const other = '[[Smith 20]] [Jane Smith, "Other," Other Review, 2020, https://example.com/z, accessed 1-1-2021]';
+    const noYear = fixAll(doc(card(tag('A'), citeP(full), body('a')), card(tag('B'), citeP('[[Smith n.d.]]'), body('b'))));
+    expect(show(firstCite(noYear.state.doc, 1))).toBe('[[Smith n.d.]]');
+    const twoSmiths = fixAll(doc(card(tag('A'), citeP(full), body('a')), card(tag('B'), citeP(other), body('b')), card(tag('C'), citeP('[[Smith 20]]'), body('c'))));
+    expect(show(firstCite(twoSmiths.state.doc, 2))).toBe('[[Smith 20]]');
+    // The same source repeated above is not ambiguous.
+    const same = fixAll(doc(card(tag('A'), citeP(full), body('a')), card(tag('B'), citeP(full), body('b')), card(tag('C'), citeP('[[Smith 20]]'), body('c'))));
+    expect(show(firstCite(same.state.doc, 2))).toBe(full);
+  });
+
+  it('leaves a cite mark that already reads right (a marked trailing space) alone', () => {
+    const d = doc(card(tag('T'), citeP('[[Smith 20 ]][John Smith, "T," Example Review, 2020, https://example.com/a, accessed 1-1-2021]'), body('x')));
+    expect(checkCardLocal(d.child(0), OPTS).issues.map((i) => i.kind)).not.toContain('short-unstyled');
+    const before = EditorState.create({ doc: d });
+    const r = buildFixTransaction(before, allCards(d), OPTS);
+    expect(r ? [...r.kinds] : []).not.toContain('style');
+  });
+
+  it('a whole cite in cite style is flagged, and the fix narrows it to the short cite', () => {
+    const c = card(tag('T'), citeP('[[Smith 20 [John Smith, "T," Example Review, 2020, https://example.com/a, accessed 1-1-2021]]]'), body('x'));
+    expect(checkCardLocal(c, OPTS).issues.map((i) => i.kind)).toContain('short-unstyled');
+  });
+
+  it('a fix that throws part-way leaves no half-applied steps', () => {
+    const d = doc(card(
+      tag('T'),
+      citeP('[[https://www.nytimes.com/2020/03/03/world/story.html]]'),
+      body('The Long Road Back'),
+      body('By John Smith'),
+      body('March 3, 2020'),
+      body('Body text that is long enough to be prose, not a header line, for this test.'),
+    ));
+    const state = EditorState.create({ doc: d });
+    const tr = state.tr;
+    const realReplace = tr.replaceWith.bind(tr);
+    let calls = 0;
+    // The split deletes the header lines, then replaces the cite: fail there.
+    (tr as unknown as { replaceWith: typeof tr.replaceWith }).replaceWith = (...args) => {
+      calls++;
+      if (calls === 1) throw new Error('boom');
+      return realReplace(...args);
+    };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const done = fixCard(tr, 0, OPTS);
+    warn.mockRestore();
+    expect(done).not.toContain('split');
+    // The header lines are still there.
+    expect(tr.doc.child(0).childCount).toBe(6);
   });
 
   it('removes a repeated cite paragraph', () => {

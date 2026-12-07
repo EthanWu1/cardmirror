@@ -199,8 +199,13 @@ export class CiteCheckStrip {
   private fixOne(r: CardCiteReport): void {
     const v = this.view;
     if (!v || v.isDestroyed) return;
+    // The row's position was mapped through edits, not re-checked: make
+    // sure it still names the same card (its tag) before changing it.
     const node = v.state.doc.nodeAt(r.pos);
-    if (!node || node.type.name !== 'card') return;
+    if (!node || node.type.name !== 'card' || node.child(0).textContent.trim() !== r.tagText) {
+      showToast('This card changed since the check. The list updates in a moment; try again then.', { durationMs: 2600 });
+      return;
+    }
     const result = buildFixTransaction(v.state, [r.pos], citeOptions());
     if (result) v.dispatch(result.tr);
     showToast(fixResultMessage(result, 1), { durationMs: 2600 });
