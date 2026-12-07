@@ -666,6 +666,14 @@ button {
   --pmd-c-danger-bg-hover: #a8251a;
   --pmd-c-danger-border: #a8251a;
   --pmd-c-danger-text: #fff;
+  /* Cloud pill states: the file changed on disk / a copy was kept. */
+  --pmd-c-disk-changed-fg: #8a5a00;
+  --pmd-c-disk-changed-border: #e0b24a;
+  --pmd-c-disk-changed-bg: #fff6dc;
+  --pmd-c-disk-kept-fg: #5a4a8a;
+  --pmd-c-disk-kept-border: #b8a6e6;
+  --pmd-c-disk-kept-bg: #f1ecfb;
+  --pmd-c-warn: #b26a00;
 
   /* ---- Lines ---- */
   --pmd-c-border: #c4c8cf;
@@ -892,6 +900,13 @@ button {
   --pmd-c-danger-bg-hover: #c9372c;
   --pmd-c-danger-border: #d0473c;
   --pmd-c-danger-text: #fff;
+  --pmd-c-disk-changed-fg: #f0c66a;
+  --pmd-c-disk-changed-border: #8a6a1a;
+  --pmd-c-disk-changed-bg: #3a2e0e;
+  --pmd-c-disk-kept-fg: #c9b8f5;
+  --pmd-c-disk-kept-border: #5f4c9a;
+  --pmd-c-disk-kept-bg: #2a2340;
+  --pmd-c-warn: #f0a640;
 
   
   --pmd-c-border: #4a4a4a;
@@ -1561,24 +1576,20 @@ body.pmd-multi-doc .pmd-pill-tray-right {
   cursor: pointer;
 }
 .pmd-disk-badge[data-state='changed'] .pmd-pill-bar {
-  color: #8a5a00;
-  border-color: #e0b24a;
-  background: #fff6dc;
+  color: var(--pmd-c-disk-changed-fg);
+  border-color: var(--pmd-c-disk-changed-border);
+  background: var(--pmd-c-disk-changed-bg);
 }
-.pmd-disk-badge[data-state='changed'] .pmd-pill-icon { color: #8a5a00; }
+.pmd-disk-badge[data-state='changed'] .pmd-pill-icon { color: var(--pmd-c-disk-changed-fg); }
 .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-bar {
-  color: #5a4a8a;
-  border-color: #b8a6e6;
-  background: #f1ecfb;
+  color: var(--pmd-c-disk-kept-fg);
+  border-color: var(--pmd-c-disk-kept-border);
+  background: var(--pmd-c-disk-kept-bg);
 }
-.pmd-disk-badge[data-state='kept-copy'] .pmd-pill-icon { color: #5a4a8a; }
+.pmd-disk-badge[data-state='kept-copy'] .pmd-pill-icon { color: var(--pmd-c-disk-kept-fg); }
 /* Dark palette keyed to the APP theme (data-theme), like every other dark
    rule — not the OS's prefers-color-scheme, which disagrees with an
    explicit Light/Dark choice. */
-:root[data-theme="dark"] .pmd-disk-badge[data-state='changed'] .pmd-pill-bar { color: #f0c66a; border-color: #8a6a1a; background: #3a2e0e; }
-:root[data-theme="dark"] .pmd-disk-badge[data-state='changed'] .pmd-pill-icon { color: #f0c66a; }
-:root[data-theme="dark"] .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-bar { color: #c9b8f5; border-color: #5f4c9a; background: #2a2340; }
-:root[data-theme="dark"] .pmd-disk-badge[data-state='kept-copy'] .pmd-pill-icon { color: #c9b8f5; }
 /* The pill overlaps the editor's bottom-right corner: give the last
    lines the same runway the left tray gets, so scrolling to the end
    still shows the bottom-most text. Single-doc pads #editor; three-pane
@@ -2591,8 +2602,8 @@ code {
    (empty sections, the cursor's own section); zone innards never render. */
 .pmd-selfref-picker {
   min-width: 340px;
-  max-width: min(520px, 92vw);
-  max-height: 72vh;
+  --pmd-dialog-max-w: 520px;
+  --pmd-dialog-max-h: 72vh;
 }
 .pmd-selfref-picker-filter {
   font: inherit;
@@ -3070,7 +3081,7 @@ code {
    without any at-rest chrome (full detail lives in the menu). */
 .pmd-transclusion.pmd-transclusion-edited > .pmd-transclusion-glyph-btn,
 .pmd-transclusion[data-status='unreachable'] > .pmd-transclusion-glyph-btn {
-  color: var(--pmd-c-warn, #b26a00);
+  color: var(--pmd-c-warn);
 }
 /* Diverged (the SOURCE moved on since last pull) — an ADDITIVE badge, orthogonal
    to the edited tint. Unlike the hover-only edited state, this surfaces the glyph
@@ -3102,12 +3113,12 @@ code {
 /* A blocked structural op inside a zone (e.g. a heading that would outrank the
    transcluded section) flashes the rail warn-colored for a beat. */
 .pmd-transclusion-flash::before {
-  background: var(--pmd-c-warn, #b26a00);
+  background: var(--pmd-c-warn);
   animation: pmd-transclusion-rail-flash 0.6s ease;
 }
 @keyframes pmd-transclusion-rail-flash {
   0% { background: var(--pmd-c-transclusion); }
-  30% { background: var(--pmd-c-warn, #b26a00); }
+  30% { background: var(--pmd-c-warn); }
   100% { background: var(--pmd-c-transclusion); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3191,7 +3202,7 @@ code {
   padding: 0.2em 0;
 }
 .pmd-self-ref-missing::before {
-  background: var(--pmd-c-warn, #b26a00);
+  background: var(--pmd-c-warn);
 }
 @media (prefers-reduced-motion: reduce) {
   .pmd-self-ref::before,
@@ -3215,7 +3226,7 @@ code {
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
   border-radius: 6px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--pmd-shadow-pop);
   padding: 4px;
   min-width: 208px;
   max-width: 320px;
@@ -3259,11 +3270,11 @@ code {
   align-items: center;
   gap: 0.4rem;
   font-size: 11px;
-  color: var(--pmd-c-text-muted, #888);
+  color: var(--pmd-c-text-muted);
   padding-left: calc(0.4rem + 1em);
 }
 .pmd-transclusion-menu-edited {
-  color: var(--pmd-c-warn, #b26a00);
+  color: var(--pmd-c-warn);
   font-weight: 600;
 }
 .pmd-transclusion-menu-sep {
@@ -3289,80 +3300,11 @@ code {
 }
 
 /* In-editor confirm dialog (confirm-dialog.ts) — replaces window.confirm so
-   transclusion prompts read as part of the app, not an OS alert. */
-.pmd-confirm-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: var(--pmd-c-overlay, rgba(0, 0, 0, 0.4));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
+   transclusion prompts read as part of the app, not an OS alert. Surface,
+   title, message and buttons come from the Dialog system section. */
 .pmd-confirm {
-  background: var(--pmd-c-dialog-bg);
-  color: var(--pmd-c-dialog-text);
-  border: 1px solid var(--pmd-c-dialog-border);
-  border-radius: 8px;
-  box-shadow: 0 16px 38px var(--pmd-c-shadow-deep);
+  --pmd-dialog-max-w: 30rem;
   width: 100%;
-  max-width: 30rem;
-  padding: 1rem 1.15rem 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-.pmd-confirm-title {
-  color: var(--pmd-c-dialog-text);
-  font-weight: 650;
-  font-size: 1rem;
-  line-height: 1.2;
-}
-.pmd-confirm-message {
-  color: var(--pmd-c-dialog-text);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.45;
-  white-space: pre-wrap;
-}
-.pmd-confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 0.3rem;
-}
-.pmd-confirm-btn {
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.9rem;
-  border-radius: 4px;
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  cursor: pointer;
-  background: var(--pmd-c-dialog-button);
-  color: var(--pmd-c-dialog-button-text);
-}
-.pmd-confirm-cancel:hover {
-  background: color-mix(in srgb, var(--pmd-c-ribbon) 82%, #fff);
-  border-color: var(--pmd-c-accent);
-}
-.pmd-confirm-ok {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: #fff;
-  font-weight: 600;
-}
-.pmd-confirm-ok:hover {
-  background: var(--pmd-c-accent-hover);
-}
-.pmd-confirm-danger {
-  background: color-mix(in srgb, var(--pmd-c-error) 68%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 52%, #fff);
-  color: #fff;
-}
-.pmd-confirm-btn:focus-visible {
-  outline: 2px solid var(--pmd-c-accent);
-  outline-offset: 2px;
 }
 
 /* Heading containers (pocket / hat / block) — same containment as
@@ -4603,7 +4545,7 @@ html.pmd-home-active #speech-doc-banner {
 }
 .pmd-home-session-role {
   background: var(--pmd-c-accent);
-  color: #fff;
+  color: var(--pmd-c-text-on-accent);
 }
 .pmd-home-session-forget {
   appearance: none;
@@ -6077,26 +6019,282 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   margin: 0.25rem 0;
 }
 
-/* ---------------------------------------------- Settings modal */
+/* ---------------------------------------------- Dialog system
+   One look and one layout contract for every modal dialog. A family's own
+   section below only adds what is specific to it (its width, its rows);
+   the surface, title, buttons and the layout guard live here.
+   tests/editor/dialog-layout-guard.test.ts pins the contract. */
 
-/* Shared scaffolding (modal overlay).
-   Diverge by pulling a selector out, not by re-copying. */
+/* Scrim. Above the ribbon / status bar (z=200) so the modal covers the
+   chrome. The padding is the gap every dialog keeps to the window edge. */
 .pmd-settings-overlay,
 .pmd-prompt-overlay,
 .pmd-clod-overlay,
 .pmd-save-as-overlay,
 .pmd-qc-add-overlay,
 .pmd-reference-overlay,
-.pmd-route-overlay {
+.pmd-route-overlay,
+.pmd-confirm-backdrop,
+.pmd-bulk-overlay,
+.pmd-select-speech-overlay,
+.pmd-list-pick-overlay,
+.pmd-bench-overlay {
   position: fixed;
   inset: 0;
+  box-sizing: border-box;
+  padding: var(--pmd-dialog-margin);
   background: var(--pmd-c-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Above the ribbon / status bar (z=200) so the modal covers the chrome. */
   z-index: 1000;
 }
+
+/* Surface: light in light theme, dark in dark theme, same everywhere. */
+.pmd-route-dialog,
+.pmd-confirm,
+.pmd-settings-dialog,
+.pmd-prompt-dialog,
+.pmd-clod-dialog,
+.pmd-save-as-dialog,
+.pmd-qc-add-dialog,
+.pmd-bulk-dialog,
+.pmd-reference-dialog,
+.pmd-select-speech-dialog,
+.pmd-list-pick-dialog,
+.pmd-bench-dialog {
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-lg);
+  box-shadow: var(--pmd-shadow-dialog);
+  font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-md);
+}
+
+/* Layout guard: a dialog never leaves the window. Width and height are
+   capped to the window minus the scrim padding; a family that wants a
+   smaller cap sets --pmd-dialog-max-w / --pmd-dialog-max-h instead of
+   max-width / max-height (the test rejects a raw max-width on a dialog).
+   Whatever does not fit scrolls inside the dialog — vertically only. */
+.pmd-route-dialog,
+.pmd-confirm,
+.pmd-settings-dialog,
+.pmd-prompt-dialog,
+.pmd-clod-dialog,
+.pmd-save-as-dialog,
+.pmd-qc-add-dialog,
+.pmd-bulk-dialog,
+.pmd-reference-dialog,
+.pmd-select-speech-dialog,
+.pmd-list-pick-dialog,
+.pmd-bench-dialog {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: min(var(--pmd-dialog-max-w, 100vw), calc(100vw - 2 * var(--pmd-dialog-margin)));
+  max-height: min(var(--pmd-dialog-max-h, 100vh), calc(100vh - 2 * var(--pmd-dialog-margin)));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+}
+
+/* Flat dialogs (no body wrapper): the dialog itself is the scroller, so
+   its button row sticks to the bottom edge and stays reachable. The
+   offset shadow paints over the bottom padding so scrolled text never
+   shows under the buttons. */
+.pmd-route-dialog > :is(.pmd-route-buttons, .pmd-text-prompt-buttons, .pmd-rejoin-footer,
+  .pmd-pane-route-actions, .pmd-voice-calibrate-actions, .pmd-file-tool-buttons),
+.pmd-confirm > .pmd-confirm-actions,
+.pmd-prompt-dialog > .pmd-prompt-footer,
+.pmd-bulk-body > .pmd-bulk-actions,
+.pmd-save-as-body > .pmd-save-as-footer,
+.pmd-qc-add-body > .pmd-qc-add-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--pmd-c-dialog-bg);
+  box-shadow: 0 1.5rem 0 1.5rem var(--pmd-c-dialog-bg);
+}
+
+/* Sectioned dialogs: header and footer keep their size, the body between
+   them scrolls. */
+:is(.pmd-clod-dialog, .pmd-save-as-dialog, .pmd-qc-add-dialog, .pmd-bulk-dialog,
+  .pmd-reference-dialog, .pmd-select-speech-dialog, .pmd-list-pick-dialog, .pmd-bench-dialog,
+  .pmd-prompt-dialog) {
+  display: flex;
+  flex-direction: column;
+}
+:is(.pmd-clod-header, .pmd-clod-footer, .pmd-save-as-header, .pmd-save-as-footer,
+  .pmd-qc-add-header, .pmd-qc-add-footer, .pmd-bulk-header, .pmd-reference-header,
+  .pmd-select-speech-header, .pmd-select-speech-footer, .pmd-list-pick-header,
+  .pmd-bench-header, .pmd-bench-footer, .pmd-prompt-header) {
+  flex: 0 0 auto;
+}
+:is(.pmd-clod-body, .pmd-save-as-body, .pmd-qc-add-body, .pmd-bulk-body, .pmd-reference-body,
+  .pmd-select-speech-list, .pmd-list-pick-list, .pmd-bench-list) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Flat dialog spacing: one padding, one gap. */
+.pmd-route-dialog,
+.pmd-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pmd-dialog-gap);
+  padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x);
+}
+
+/* Title and description: the same type everywhere. */
+.pmd-route-header,
+.pmd-confirm-title,
+.pmd-prompt-header h2,
+.pmd-clod-header h2,
+.pmd-save-as-header h2,
+.pmd-qc-add-header h2,
+.pmd-bulk-header h2,
+.pmd-reference-header h2,
+.pmd-select-speech-header h2,
+.pmd-list-pick-header h2,
+.pmd-bench-header h2,
+.pmd-settings-header h2 {
+  margin: 0;
+  color: var(--pmd-c-dialog-text);
+  font-size: var(--pmd-fs-xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.pmd-confirm-message,
+.pmd-text-prompt-detail,
+.pmd-bulk-blurb {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-md);
+  line-height: 1.45;
+}
+.pmd-confirm-message {
+  color: var(--pmd-c-dialog-text);
+  white-space: pre-wrap;
+}
+
+/* Button rows: right-aligned, wrap rather than spill. */
+.pmd-route-buttons,
+.pmd-text-prompt-buttons,
+.pmd-confirm-actions,
+.pmd-prompt-footer,
+.pmd-clod-footer,
+.pmd-save-as-footer,
+.pmd-qc-add-footer,
+.pmd-select-speech-footer,
+.pmd-bench-footer,
+.pmd-file-tool-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--pmd-space-4);
+}
+
+/* Buttons. Secondary is the default; primary is CardMirror blue;
+   danger is red. All share one size. */
+.pmd-route-btn,
+.pmd-route-cancel,
+.pmd-text-prompt-ok,
+.pmd-confirm-btn,
+.pmd-prompt-btn,
+.pmd-clod-btn,
+.pmd-save-as-btn,
+.pmd-qc-add-btn,
+.pmd-bulk-btn,
+.pmd-bench-btn,
+.pmd-file-tool-btn {
+  box-sizing: border-box;
+  min-height: var(--pmd-control-h);
+  min-width: 5rem;
+  padding: 0.25rem 0.9rem;
+  border: 1px solid var(--pmd-c-dialog-button-border);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-button);
+  color: var(--pmd-c-dialog-button-text);
+  font: inherit;
+  font-size: var(--pmd-fs-md);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+:is(.pmd-route-btn, .pmd-route-cancel, .pmd-confirm-btn, .pmd-prompt-btn, .pmd-clod-btn,
+  .pmd-save-as-btn, .pmd-qc-add-btn, .pmd-bulk-btn, .pmd-bench-btn, .pmd-file-tool-btn):hover:not(:disabled) {
+  background: var(--pmd-c-dialog-button-hover);
+  color: var(--pmd-c-dialog-button-text);
+}
+.pmd-text-prompt-ok,
+.pmd-confirm-ok,
+.pmd-route-btn-primary,
+.pmd-prompt-btn-primary,
+.pmd-clod-btn-primary,
+.pmd-save-as-btn-primary,
+.pmd-qc-add-btn-primary,
+.pmd-bulk-btn-primary,
+.pmd-bench-btn-primary,
+.pmd-file-tool-btn-primary {
+  background: var(--pmd-c-accent);
+  border-color: var(--pmd-c-accent);
+  color: var(--pmd-c-text-on-accent);
+}
+:is(.pmd-text-prompt-ok, .pmd-confirm-ok, .pmd-route-btn-primary, .pmd-prompt-btn-primary,
+  .pmd-clod-btn-primary, .pmd-save-as-btn-primary, .pmd-qc-add-btn-primary, .pmd-bulk-btn-primary,
+  .pmd-bench-btn-primary, .pmd-file-tool-btn-primary):hover:not(:disabled) {
+  background: var(--pmd-c-accent-hover);
+  border-color: var(--pmd-c-accent-hover);
+  color: var(--pmd-c-text-on-accent);
+}
+.pmd-confirm-ok.pmd-confirm-danger,
+.pmd-route-btn-danger {
+  background: var(--pmd-c-danger-bg);
+  border-color: var(--pmd-c-danger-border);
+  color: var(--pmd-c-danger-text);
+}
+:is(.pmd-confirm-ok.pmd-confirm-danger, .pmd-route-btn-danger):hover:not(:disabled) {
+  background: var(--pmd-c-danger-bg-hover);
+  border-color: var(--pmd-c-danger-border);
+  color: var(--pmd-c-danger-text);
+}
+:is(.pmd-route-btn, .pmd-route-cancel, .pmd-text-prompt-ok, .pmd-confirm-btn, .pmd-prompt-btn,
+  .pmd-clod-btn, .pmd-save-as-btn, .pmd-qc-add-btn, .pmd-bulk-btn, .pmd-bench-btn,
+  .pmd-file-tool-btn):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+/* Keyboard focus inside a dialog stays visible (the app-wide focus ring is
+   off): the focused button gets the accent ring. */
+:is(.pmd-route-btn, .pmd-route-cancel, .pmd-text-prompt-ok, .pmd-confirm-btn, .pmd-prompt-btn,
+  .pmd-clod-btn, .pmd-save-as-btn, .pmd-qc-add-btn, .pmd-bulk-btn, .pmd-bench-btn,
+  .pmd-file-tool-btn):focus-visible {
+  box-shadow: 0 0 0 2px var(--pmd-c-dialog-bg), 0 0 0 4px var(--pmd-c-accent);
+}
+
+/* Text fields inside dialogs. */
+.pmd-text-prompt-input,
+.pmd-prompt-name,
+.pmd-prompt-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+  font: inherit;
+  font-size: var(--pmd-fs-lg);
+}
+:is(.pmd-text-prompt-input, .pmd-prompt-name, .pmd-prompt-textarea):focus {
+  border-color: var(--pmd-c-accent);
+  box-shadow: 0 0 0 1px var(--pmd-c-accent);
+}
+
+/* ---------------------------------------------- Settings modal */
 /* Route dialogs specifically (promptFor*, alertDialog, confirmDialog) beat
    every surface they can spawn FROM — not just the chrome, but the
    full-screen managers too: Quick Cards (1200), Learn create/manage
@@ -6120,20 +6318,14 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 }
 
 .pmd-settings-dialog {
-  background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-ribbon-border);
-  border-radius: 8px;
-  box-shadow: 0 10px 34px var(--pmd-c-shadow-deep);
   width: min(920px, calc(100vw - 40px));
-  
-  max-width: 920px;
-  max-height: 82vh;
   min-height: min(640px, calc(100vh - 56px));
   display: grid;
   grid-template-columns: 12.25rem minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 920px;
+  --pmd-dialog-max-h: 86vh;
 }
 
 .pmd-settings-header {
@@ -6141,10 +6333,10 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.8rem 1rem 0.8rem 1.15rem;
-  border-bottom: 1px solid var(--pmd-c-ribbon-border);
-  background: var(--pmd-c-ribbon);
-  color: var(--pmd-c-ribbon-text);
+  padding: 0.7rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
   flex: 0 0 auto;
 }
 
@@ -6187,7 +6379,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--pmd-c-ribbon);
+  background: var(--pmd-c-dialog-bg);
 }
 .pmd-settings-searching .pmd-settings-tabs-bar {
   display: none;
@@ -6221,13 +6413,13 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
-  color: var(--pmd-c-ribbon-text-secondary);
+  color: var(--pmd-c-dialog-muted);
   padding: 0 0.35rem;
 }
 
 .pmd-settings-close:hover {
-  color: var(--pmd-c-ribbon-text);
-  background: var(--pmd-c-ribbon-hover);
+  color: var(--pmd-c-dialog-text);
+  background: var(--pmd-c-dialog-hover);
 }
 
 /* Tab bar below the header. The bar wraps the tab nav and a
@@ -6243,9 +6435,9 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   flex-direction: column;
   align-items: stretch;
   padding: 0.75rem 0.55rem;
-  border-right: 1px solid var(--pmd-c-ribbon-border);
+  border-right: 1px solid var(--pmd-c-dialog-border);
   border-bottom: 0;
-  background: var(--pmd-c-surface-soft);
+  background: var(--pmd-c-dialog-bg-strong);
   min-height: 0;
 }
 
@@ -6328,7 +6520,8 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   min-height: 0;
   overflow-y: auto;
   padding: 1rem 1.35rem 1.25rem;
-  background: var(--pmd-c-bg);
+  background: var(--pmd-c-dialog-bg);
+  overflow-x: hidden;
 }
 
 .pmd-settings-panel[hidden] {
@@ -7895,7 +8088,7 @@ body.pmd-steady-cursor .pmd-italic-caret,
   height: 0.95rem;
   border-radius: 999px;
   background: var(--pmd-c-success);
-  color: #fff;
+  color: var(--pmd-c-text-on-accent);
   font-size: 0.6rem;
   font-weight: 700;
   line-height: 1;
@@ -9723,17 +9916,11 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 
 
 .pmd-prompt-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 92%;
-  max-width: 720px;
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
   padding: 1rem 1.25rem;
   gap: 0.6rem;
+  --pmd-dialog-max-w: 720px;
+  --pmd-dialog-max-h: 85vh;
 }
 .pmd-prompt-header {
   display: flex;
@@ -9770,14 +9957,9 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 .pmd-prompt-textarea {
   flex: 1 1 auto;
   min-height: 14rem;
-  padding: 0.5rem 0.6rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
   font-size: 0.85rem;
   line-height: 1.4;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
   resize: vertical;
 }
 
@@ -9791,13 +9973,6 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 }
 .pmd-prompt-name {
   flex: 1 1 auto;
-  padding: 0.35rem 0.5rem;
-  font: inherit;
-  font-size: 0.9rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
 }
 /* Settings row: the prompt-preset picker and its buttons. */
 .pmd-cite-preset-editor {
@@ -9818,28 +9993,9 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   color: var(--pmd-c-text);
 }
 .pmd-settings-btn-danger {
-  border-color: var(--pmd-c-danger, #c0392b);
-  color: var(--pmd-c-danger, #c0392b);
+  border-color: var(--pmd-c-danger);
+  color: var(--pmd-c-danger);
 }
-
-/* Shared scaffolding (modal button).
-   Diverge by pulling a selector out, not by re-copying. */
-.pmd-prompt-btn,
-.pmd-clod-btn,
-.pmd-save-as-btn,
-.pmd-qc-add-btn {
-  padding: 0.4rem 0.9rem;
-  font-size: 0.9rem;
-  border-radius: 4px;
-  border: 1px solid var(--pmd-c-border);
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  cursor: pointer;
-  font-family: inherit;
-}
-.pmd-prompt-btn:hover { background: var(--pmd-c-button-hover); }
-
-.pmd-prompt-btn-primary:hover { background: var(--pmd-c-accent-hover); }
 
 .pmd-settings-btn {
   flex: 0 0 auto;
@@ -9941,15 +10097,9 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
 
 
 .pmd-clod-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 640px;
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 640px;
+  --pmd-dialog-max-h: 85vh;
 }
 /* Shared scaffolding (modal header).
    Diverge by pulling a selector out, not by re-copying. */
@@ -9959,8 +10109,8 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1.25rem;
-  border-bottom: 1px solid var(--pmd-c-divider);
+  padding: 0.75rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 
 
@@ -9987,7 +10137,7 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   color: var(--pmd-c-text);
   border-bottom-color: var(--pmd-c-accent);
 }
-.pmd-clod-body { padding: 1rem 1.25rem; overflow-y: auto; }
+.pmd-clod-body { padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x); }
 .pmd-clod-panel { display: flex; flex-direction: column; gap: 0.6rem; }
 .pmd-clod-panel[hidden] { display: none; }
 .pmd-clod-note {
@@ -10036,16 +10186,9 @@ body:has(#comments-column:not([hidden])) :is(#editor, .pmd-pane-editor) .pmd-com
   font-family: inherit;
 }
 .pmd-clod-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  border-top: 1px solid var(--pmd-c-divider);
+  padding: 0.7rem var(--pmd-dialog-pad-x);
+  border-top: 1px solid var(--pmd-c-dialog-border);
 }
-
-.pmd-clod-btn:hover { background: var(--pmd-c-button-hover); }
-
-.pmd-clod-btn-primary:hover { background: var(--pmd-c-accent-hover); }
 
 /* AI thinking placeholder — faded purple background to match the
    AI badge color, italic text. */
@@ -10221,11 +10364,6 @@ body.pmd-recovery-active:not(.pmd-multi-doc) #app {
   cursor: pointer;
   color: var(--pmd-c-text);
 }
-.pmd-route-btn:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  color: var(--pmd-c-dialog-button-text);
-  border-color: var(--pmd-c-accent);
-}
 
 /* Multi-doc layout has its own `body.pmd-multi-doc #app` rule
  * later in this file (specificity 0,1,1 — beats our recovery rule
@@ -10236,19 +10374,12 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 
 .pmd-save-as-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 420px;
   /* Cap to the overlay (= the visible viewport), less a 0.5rem margin
      top and bottom: on a short window the header stays put and the
      body scrolls, so every option stays reachable. A percentage, not
      vh, so a mobile browser's collapsing toolbar is accounted for. */
-  max-height: calc(100% - 1rem);
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 400px;
 }
 
 
@@ -10262,12 +10393,11 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 
 .pmd-save-as-body {
-  padding: 1rem 1.25rem;
+  padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.6rem;
   /* Scroll region for the capped dialog. */
-  overflow-y: auto;
   overscroll-behavior: contain;
 }
 
@@ -10397,43 +10527,22 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 
 .pmd-save-as-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--pmd-c-divider-faint);
-}
-
-
-
-.pmd-save-as-btn:hover {
-  background: var(--pmd-c-button-hover);
-}
-
-
-
-.pmd-save-as-btn-primary:hover {
-  background: var(--pmd-c-accent-hover);
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--pmd-c-dialog-border);
 }
 
 
 .pmd-qc-add-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 440px;
 }
 .pmd-qc-add-header {
-  padding: 0.85rem 1.25rem;
-  border-bottom: 1px solid var(--pmd-c-divider);
+  padding: 0.75rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 
 .pmd-qc-add-body {
-  padding: 1rem 1.25rem;
+  padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -10520,18 +10629,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
   cursor: pointer;
 }
 .pmd-qc-add-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
   padding-top: 0.25rem;
-}
-
-.pmd-qc-add-btn:hover {
-  background: var(--pmd-c-button-hover);
-}
-
-.pmd-qc-add-btn-primary:hover {
-  background: var(--pmd-c-accent-hover);
 }
 
 /* ─── Quick Cards — Manage overlay ────────────────────────────────── */
@@ -11028,23 +11126,11 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 
 /* ─── Bulk convert modal ──────────────────────────────────────────── */
 .pmd-bulk-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--pmd-c-overlay);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 1300;
 }
 .pmd-bulk-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 440px;
 }
 /* While converting, block stray interaction without dimming the
    dialog (the opacity read like the window losing focus). */
@@ -11065,7 +11151,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 }
 .pmd-bulk-close:hover { color: var(--pmd-c-text); }
 .pmd-bulk-body {
-  padding: 1rem 1.25rem;
+  padding: var(--pmd-dialog-pad-y) var(--pmd-dialog-pad-x);
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -11101,28 +11187,9 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 .pmd-bulk-actions {
   padding-top: 0.25rem;
 }
-.pmd-bulk-btn {
-  padding: 0.4rem 0.85rem;
-  font: inherit;
-  font-size: 0.9rem;
-  border-radius: 4px;
-  border: 1px solid var(--pmd-c-border);
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  cursor: pointer;
-}
-.pmd-bulk-btn:hover { background: var(--pmd-c-button-hover); }
-.pmd-bulk-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 .pmd-bulk-btn-primary {
   width: 100%;
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
 }
-.pmd-bulk-btn-primary:hover { background: var(--pmd-c-accent-hover); }
 .pmd-bulk-btn-primary:disabled { background: var(--pmd-c-accent); }
 .pmd-bulk-status {
   font-size: 0.82rem;
@@ -11257,24 +11324,17 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 
 
 .pmd-reference-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 520px;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 520px;
+  --pmd-dialog-max-h: 80vh;
 }
 
 .pmd-reference-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--pmd-c-divider);
-  flex: 0 0 auto;
+  padding: 0.75rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 
 .pmd-reference-header h2 {
@@ -11307,7 +11367,6 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 
 
 .pmd-reference-body {
-  overflow-y: auto;
   padding: 0.5rem 1.25rem 1.25rem;
 }
 
@@ -11697,38 +11756,19 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
    Cross-window doc picker for the speech-doc designation. Gold
    accents on the header + current-speech-doc row stay consistent
    with the `--pmd-c-speech-*` tokens used by the speech banner. */
-.pmd-select-speech-overlay,
-.pmd-list-pick-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--pmd-c-shadow-fade);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
 .pmd-select-speech-dialog,
 .pmd-list-pick-dialog {
-  background: var(--pmd-c-bg);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px var(--pmd-c-shadow-deep);
   width: 90%;
-  max-width: 560px;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--pmd-ui-font);
+  --pmd-dialog-max-w: 560px;
+  --pmd-dialog-max-h: 80vh;
 }
 .pmd-select-speech-header,
 .pmd-list-pick-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--pmd-c-speech-border);
-  background: var(--pmd-c-speech-bg);
-  color: var(--pmd-c-speech-text);
-  flex: 0 0 auto;
+  padding: 0.75rem var(--pmd-dialog-pad-x);
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
 }
 .pmd-select-speech-header h2,
 .pmd-list-pick-header h2 {
@@ -11758,8 +11798,6 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 }
 .pmd-select-speech-list,
 .pmd-list-pick-list {
-  flex: 1 1 auto;
-  overflow-y: auto;
   padding: 0.25rem 0.5rem 0.75rem;
   display: flex;
   flex-direction: column;
@@ -11813,11 +11851,6 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 .pmd-goto-card-overlay {
   align-items: flex-start;
   padding-top: 12vh;
-}
-.pmd-goto-card-dialog .pmd-list-pick-header {
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  border-bottom-color: var(--pmd-c-border);
 }
 .pmd-goto-card-dialog .pmd-list-pick-filter {
   margin-top: 0.75rem;
@@ -11886,11 +11919,8 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   opacity: 0.8;
 }
 .pmd-select-speech-footer {
-  padding: 0.5rem 1rem 0.85rem;
-  display: flex;
-  justify-content: flex-end;
-  flex: 0 0 auto;
-  border-top: 1px solid var(--pmd-c-divider);
+  padding: 0.7rem var(--pmd-dialog-pad-x);
+  border-top: 1px solid var(--pmd-c-dialog-border);
 }
 .pmd-select-speech-clear {
   appearance: none;
@@ -12425,53 +12455,11 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   overflow-wrap: anywhere;
 }
 .pmd-file-tool-buttons {
-  display: flex;
-  gap: 0.5rem;
   justify-content: center;
   margin-top: 0.25rem;
 }
-.pmd-file-tool-btn {
-  padding: 0.4rem 0.9rem;
-  border-radius: 6px;
-  border: 1px solid var(--pmd-c-border);
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-.pmd-file-tool-btn:hover {
-  background: var(--pmd-c-hover);
-  color: var(--pmd-c-text);
-}
-.pmd-file-tool-btn-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-.pmd-file-tool-btn-primary:hover {
-  filter: brightness(1.05);
-  background: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-.pmd-route-buttons {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
 .pmd-route-btn {
   flex: 0 0 auto;
-  min-width: 5.8rem;
-  background: var(--pmd-c-dialog-button);
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  border-radius: 4px;
-  padding: 0.34rem 0.78rem;
-  cursor: pointer;
-  text-align: center;
-  font-size: 0.84rem;
-  line-height: 1.2;
-  color: var(--pmd-c-dialog-button-text);
 }
 .pmd-route-btn strong {
   font-size: inherit;
@@ -12480,21 +12468,8 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
 .pmd-route-btn span {
   display: none;
 }
-
 .pmd-route-cancel {
   align-self: flex-end;
-  background: var(--pmd-c-dialog-button);
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  border-radius: 4px;
-  padding: 0.25rem 0.6rem;
-  font-size: 0.8rem;
-  cursor: pointer;
-  color: var(--pmd-c-dialog-button-text);
-}
-.pmd-route-cancel:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  color: var(--pmd-c-dialog-button-text);
-  border-color: var(--pmd-c-accent);
 }
 
 /* Join session's picker (collab/rejoin-picker.ts): the route dialog with a
@@ -12569,45 +12544,18 @@ body.pmd-multi-nav-empty.pmd-multi-doc #status-bar {
   color: var(--pmd-c-dialog-text);
 }
 
-/* In the create-flashcard dialog, size the Cancel button to match the manage
-   screen's New card / Import / Export buttons (.pmd-learn-manage-new), so it
-   reads the same size as the accent Create button it sits beside. */
-.pmd-learn-create-dialog .pmd-route-cancel {
-  padding: 0.35rem 0.9rem;
-  font-size: 0.82rem;
-  font-weight: 500;
-  font-family: inherit;
-  border-radius: 6px;
-  border-color: var(--pmd-c-border);
-  color: var(--pmd-c-text);
-}
-
 /* Text-prompt dialog — wider than the route dialog (needs room for
    a single-line input), with the input flush above an OK / Cancel
    row. Re-uses `pmd-route-overlay` + `pmd-route-dialog` for the
    chrome so it sits in the same modal vocabulary as the New-doc
    overwrite dialog. */
 .pmd-text-prompt-dialog {
-  min-width: 420px;
+  min-width: min(420px, 100%);
 }
 /* Optional second line under the prompt message — context or an error
    (e.g. the password-prompt's "Incorrect password — try again"). */
 .pmd-text-prompt-detail {
   margin: 0.15rem 0 0.5rem;
-  font-size: 0.85rem;
-  color: var(--pmd-c-dialog-muted);
-  line-height: 1.4;
-}
-.pmd-text-prompt-input {
-  width: 100%;
-  padding: 0.45rem 0.6rem;
-  font-size: 0.95rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: 4px;
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
-  font-family: inherit;
-  box-sizing: border-box;
 }
 
 /* Multiline (`<textarea>`) variant — fixed minimum height so the user
@@ -12643,39 +12591,6 @@ textarea.pmd-text-prompt-input {
 .pmd-choice-prompt-prose {
   max-width: 30rem;
 }
-.pmd-text-prompt-buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-.pmd-text-prompt-ok {
-  background: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-  border: 1px solid var(--pmd-c-accent);
-  border-radius: 4px;
-  padding: 0.3rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  font-family: inherit;
-}
-.pmd-text-prompt-ok:hover { background: var(--pmd-c-accent-hover); }
-/* In a button row, Cancel matches the accent button's size exactly — the
-   default .pmd-route-cancel is the compact trailing link-style used under
-   the big route-choice cards, which looked mismatched beside an OK button
-   (field feedback, 2026-07-11). Same padding/size/radius; quiet coloring
-   stays. */
-.pmd-text-prompt-buttons .pmd-route-cancel {
-  align-self: auto;
-  background: var(--pmd-c-dialog-button);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-  padding: 0.3rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  border-radius: 4px;
-  font-family: inherit;
-}
 
 /* ---- Create-flashcard dialog (learn-create-ui) ----
  * Re-uses the route-dialog chrome; adds the anchored-quote note, a
@@ -12684,8 +12599,8 @@ textarea.pmd-text-prompt-input {
    from the manage list stacks on top of it. */
 .pmd-learn-create-overlay { z-index: 1200; }
 .pmd-learn-create-dialog {
-  min-width: 440px;
-  max-width: 520px;
+  min-width: min(440px, 100%);
+  --pmd-dialog-max-w: 520px;
 }
 .pmd-learn-create-anchor {
   font-size: 0.8rem;
@@ -13951,7 +13866,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
 .pmd-voice-holdkey-current { padding: 0.15rem 0.45rem; border: 1px solid var(--pmd-c-border-soft); border-radius: 4px; background: var(--pmd-c-hover); }
 .pmd-voice-calibrate-editor { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
 /* Calibration dialog (voice/calibrate.ts). */
-.pmd-voice-calibrate { min-width: 420px; max-width: min(560px, 92vw); }
+.pmd-voice-calibrate { min-width: min(420px, 100%); --pmd-dialog-max-w: 560px; }
 .pmd-voice-calibrate-intro { margin: 0; font-size: 0.85rem; color: var(--pmd-c-text-muted); line-height: 1.4; }
 .pmd-voice-calibrate-option { font-size: 0.85rem; display: flex; align-items: center; gap: 0.3rem; }
 .pmd-voice-calibrate-prompt { text-align: center; padding: 0.75rem 0; min-height: 7rem; display: flex; flex-direction: column; gap: 0.3rem; align-items: center; }
@@ -14356,7 +14271,7 @@ body.pmd-mobile-tablet .pmd-mobile-sheet {
   font-size: 1.15rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--pmd-shadow-pop);
   pointer-events: none;
   opacity: 0;
   transition: opacity 120ms ease, transform 120ms ease;
@@ -14770,7 +14685,7 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   background: var(--pmd-c-surface);
   border: 1px solid var(--pmd-c-border-soft);
   border-radius: 10px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--pmd-shadow-dialog);
 }
 /* Bulk-cut progress chip — a status strip, not a form panel: one row
    (title + counter left, Stop right), sized to its content instead of
@@ -15665,7 +15580,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-receive-row-join:hover,
 .pmd-row-preview:hover {
   background: var(--pmd-c-accent);
-  color: var(--pmd-c-bg, #fff);
+  color: var(--pmd-c-bg);
 }
 
 .pmd-card-preview-pane {
@@ -15917,25 +15832,12 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 
 /* Results overlay. */
 .pmd-bench-overlay {
-  position: fixed;
-  inset: 0;
   z-index: 100000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--pmd-c-overlay);
 }
 .pmd-bench-dialog {
   width: min(640px, 92vw);
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--pmd-c-surface);
-  color: var(--pmd-c-text);
-  border: 1px solid var(--pmd-c-divider);
-  border-radius: 12px;
   padding: 1.25rem 1.5rem 1.5rem;
-  box-shadow: 0 12px 48px var(--pmd-c-shadow-deep);
+  --pmd-dialog-max-h: 85vh;
 }
 .pmd-bench-header h2 {
   margin: 0 0 0.5rem;
@@ -16045,30 +15947,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   margin: 0.5rem 0 1rem;
 }
 .pmd-bench-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
   margin-top: 1.1rem;
-}
-.pmd-bench-btn {
-  padding: 0.45rem 1rem;
-  border-radius: 7px;
-  border: 1px solid var(--pmd-c-divider);
-  background: var(--pmd-c-surface);
-  color: var(--pmd-c-text);
-  font: inherit;
-  cursor: pointer;
-}
-.pmd-bench-btn:hover {
-  background: var(--pmd-c-surface-soft);
-}
-.pmd-bench-btn-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-.pmd-bench-btn-primary:hover {
-  filter: brightness(1.05);
 }
 
 /* Sensel Morph mode (prototype). The armed chip speaks the voice pill's
@@ -16097,10 +15976,9 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 .pmd-morph-chip-gear:hover { color: var(--pmd-c-text); }
 
 .pmd-morph-dialog {
-  max-width: 1150px;
   width: 94vw;
-  max-height: 90vh;
-  overflow: auto;
+  --pmd-dialog-max-w: 1150px;
+  --pmd-dialog-max-h: 90vh;
 }
 .pmd-morph-intro {
   font-size: 0.8rem;
@@ -16250,7 +16128,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 
 /* ─── Recover Previous Version (collab-recover-ui.ts) ─────────────── */
 .pmd-recover-dialog {
-  max-width: 34rem;
+  --pmd-dialog-max-w: 34rem;
 }
 .pmd-recover-body {
   max-height: 60vh;
@@ -16343,11 +16221,11 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
    the right (a real ProseMirror mount wearing .pmd-pane-editor so the
    document stylesheet applies). */
 .pmd-recover-dialog-wide {
-  max-width: min(1100px, 94vw);
   width: min(1100px, 94vw);
   display: flex;
   flex-direction: column;
   height: min(760px, 90vh);
+  --pmd-dialog-max-w: 1100px;
 }
 .pmd-recover-body-wide {
   max-height: none;
@@ -16501,8 +16379,8 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 
 .pmd-card-preview-dialog {
   width: min(1200px, 94vw);
-  max-width: min(1200px, 94vw);
   height: min(900px, 92vh);
+  --pmd-dialog-max-w: 1200px;
 }
 .pmd-card-preview-dialog:focus {
   outline: none; /* armed focus (armDialogFocus), no ring */
@@ -16627,7 +16505,7 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text);
   border: 1px solid var(--pmd-c-border-soft);
   border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--pmd-shadow-dialog);
   padding: 0.85rem 1rem;
   pointer-events: auto;
   transition: left 0.25s ease, top 0.25s ease;
@@ -16742,7 +16620,7 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text);
   border: 1px solid var(--pmd-c-border-soft);
   border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--pmd-shadow-dialog);
   z-index: 1200;
 }
 
@@ -16917,15 +16795,15 @@ body.pmd-tabbed .pmd-multi-nav {
   background: color-mix(in srgb, var(--pmd-c-ribbon-text) 10%, transparent);
 }
 .pmd-tab-active {
-  background: color-mix(in srgb, var(--pmd-c-ribbon-text) 15%, transparent);
+  background: var(--pmd-c-bg);
   border-color: var(--pmd-c-ribbon-border);
-  border-top-color: var(--pmd-c-accent, #2563eb);
+  border-top-color: var(--pmd-c-accent);
   color: var(--pmd-c-ribbon-text);
   font-weight: 600;
 }
 
 .pmd-tab-active:hover {
-  background: color-mix(in srgb, var(--pmd-c-ribbon-text) 21%, transparent);
+  background: var(--pmd-c-bg);
 }
 
 .pmd-tab-name {
@@ -16940,7 +16818,7 @@ body.pmd-tabbed .pmd-multi-nav {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--pmd-c-accent, #2563eb);
+  background: var(--pmd-c-accent);
 }
 
 .pmd-tab-dirty[hidden] {
@@ -16998,7 +16876,7 @@ body.pmd-tabbed .pmd-multi-nav {
   color: var(--pmd-c-ribbon-text);
   background: var(--pmd-c-ribbon);
   border: 1px solid var(--pmd-c-ribbon-border);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--pmd-shadow-pop);
   transform: rotate(-2.5deg) scale(1.03);
   
   transition: transform 0.09s ease, opacity 0.12s ease;
@@ -17009,7 +16887,7 @@ body.pmd-tabbed .pmd-multi-nav {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--pmd-c-accent, #2563eb);
+  background: var(--pmd-c-accent);
 }
 
 .pmd-tab-drag-proxy-name {
@@ -17022,8 +16900,8 @@ body.pmd-tabbed .pmd-multi-nav {
   width: 2px;
   border-radius: 2px;
   pointer-events: none;
-  background: var(--pmd-c-accent, #2563eb);
-  box-shadow: 0 0 4px color-mix(in srgb, var(--pmd-c-accent, #2563eb) 60%, transparent);
+  background: var(--pmd-c-accent);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--pmd-c-accent) 60%, transparent);
   transition: left 0.05s ease, height 0.05s ease, top 0.05s ease;
 }
 
@@ -17038,16 +16916,16 @@ body.pmd-tabbed .pmd-multi-nav {
 }
 
 .pmd-tab-drop-zone[data-mode='into'] {
-  border: 2px solid var(--pmd-c-accent, #2563eb);
+  border: 2px solid var(--pmd-c-accent);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--pmd-c-accent, #2563eb) 16%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pmd-c-accent, #2563eb) 40%, transparent) inset;
+  background: color-mix(in srgb, var(--pmd-c-accent) 16%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pmd-c-accent) 40%, transparent) inset;
 }
 
 .pmd-tab-drop-zone[data-mode='split'] {
   border-radius: 4px;
-  background: var(--pmd-c-accent, #2563eb);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--pmd-c-accent, #2563eb) 70%, transparent);
+  background: var(--pmd-c-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pmd-c-accent) 70%, transparent);
 }
 
 .pmd-tab-drop-zone[hidden] {
@@ -17058,11 +16936,11 @@ body.pmd-tabbed .pmd-multi-nav {
   z-index: 100;
   min-width: 12rem;
   padding: 0.25rem;
-  background: var(--pmd-c-surface, #f3f3f3);
-  color: var(--pmd-c-text, #1f2329);
-  border: 1px solid var(--pmd-c-border, #c8c8c8);
-  border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-md);
+  box-shadow: var(--pmd-shadow-pop);
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -17082,7 +16960,7 @@ body.pmd-tabbed .pmd-multi-nav {
 }
 
 .pmd-tab-menu-item:hover:not(:disabled) {
-  background: var(--pmd-c-accent-soft, #e6efff);
+  background: var(--pmd-c-hover);
 }
 
 .pmd-tab-menu-item:disabled {
@@ -17237,11 +17115,6 @@ body.pmd-multi-doc #collab-chip {
   font-weight: 600;
 }
 
-.pmd-confirm-danger:hover {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 62%, #fff);
-}
-
 .pmd-home-shell {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
@@ -17272,7 +17145,7 @@ body.pmd-multi-doc #collab-chip {
 .pmd-home-main {
   overflow: auto;
   min-width: 0;
-  padding: 0 34px 42px;
+  padding: 28px 34px 42px;
   box-sizing: border-box;
   background: var(--pmd-c-surface);
   color: var(--pmd-c-text);
@@ -17473,7 +17346,7 @@ body.pmd-multi-doc #collab-chip {
   border-right: 1px solid var(--pmd-c-border);
   border-radius: 0;
   background: var(--pmd-c-dialog-control);
-  color: #242424;
+  color: var(--pmd-c-dialog-control-text);
   font: inherit;
   cursor: pointer;
   padding: 0.72rem 0.55rem;
@@ -17501,7 +17374,7 @@ body.pmd-multi-doc #collab-chip {
   display: block;
   border: 0;
   background: transparent;
-  color: #242424;
+  color: var(--pmd-c-dialog-control-text);
   font-size: 2.25rem;
   font-weight: 700;
   line-height: 0.95;
@@ -17511,7 +17384,7 @@ body.pmd-multi-doc #collab-chip {
   max-width: 100%;
   min-height: 1.1rem;
   overflow: hidden;
-  color: #333;
+  color: var(--pmd-c-dialog-muted);
   font-size: 0.86rem;
   font-weight: 400;
   line-height: 1.2;
@@ -17532,8 +17405,7 @@ body.pmd-multi-doc #collab-chip {
 
 .pmd-pane-route-separate:hover,
 .pmd-pane-route-separate:focus-visible {
-  background: color-mix(in srgb, var(--pmd-c-ribbon) 82%, #fff);
-  border-color: var(--pmd-c-accent);
+  background: var(--pmd-c-dialog-button-hover);
   outline: none;
 }
 
@@ -17586,29 +17458,9 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text-on-accent);
 }
 
-/* Save As is on the dark dialog system in BOTH themes: the rules below
-   style its text for the dark body, so the container must be dark too
-   (the shared rule above paints it --pmd-c-bg, white in light theme). */
-.pmd-save-as-dialog {
-  background: var(--pmd-c-dialog-bg);
-  border: 1px solid var(--pmd-c-dialog-border);
-  color: var(--pmd-c-dialog-text);
-  max-width: 400px;
-}
-
-.pmd-save-as-header {
-  padding: 0.7rem 1rem;
-  border-bottom: 1px solid var(--pmd-c-dialog-border);
-}
-
 .pmd-save-as-header h2 {
   color: var(--pmd-c-dialog-text);
   font-size: 0.98rem;
-}
-
-.pmd-save-as-body {
-  padding: 0.8rem 1rem 0.9rem;
-  gap: 0.6rem;
 }
 
 .pmd-save-as-dialog .pmd-save-as-field,
@@ -17648,35 +17500,6 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-dialog-control-hover);
 }
 
-.pmd-save-as-footer {
-  padding-top: 0.6rem;
-  border-top: 1px solid color-mix(in srgb, var(--pmd-c-dialog-border) 60%, transparent);
-}
-
-.pmd-save-as-dialog .pmd-save-as-btn {
-  background: var(--pmd-c-dialog-button);
-  border: 1px solid var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
-  padding: 0.34rem 0.78rem;
-  font-size: 0.86rem;
-}
-
-.pmd-save-as-dialog .pmd-save-as-btn:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  color: var(--pmd-c-dialog-button-text);
-}
-
-.pmd-save-as-dialog .pmd-save-as-btn-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.pmd-save-as-dialog .pmd-save-as-btn-primary:hover {
-  background: var(--pmd-c-accent-hover);
-  color: var(--pmd-c-text-on-accent);
-}
-
 .pmd-qcs-badge-settings,
 .pmd-qcs-badge-file,
 .pmd-qcs-badge-evidence,
@@ -17697,16 +17520,8 @@ body.pmd-multi-doc #collab-chip {
 }
 
 .pmd-route-dialog {
-  background: var(--pmd-c-dialog-bg);
-  border: 1px solid var(--pmd-c-dialog-border);
-  border-radius: 8px;
-  box-shadow: 0 16px 38px var(--pmd-c-shadow-deep);
-  color: var(--pmd-c-dialog-text);
-  padding: 1.05rem 1.2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  min-width: 360px;
+  --pmd-dialog-max-w: 36rem;
+  min-width: min(360px, 100%);
 }
 /* Upstream's dialog contents (plugin browse/settings, voice calibration)
    were written for a white dialog: on the dark dialog surface their
@@ -17720,48 +17535,12 @@ body.pmd-multi-doc #collab-chip {
 .pmd-route-dialog :is(.pmd-plugin-browse-row, .pmd-plugin-settings-row) {
   border-bottom-color: var(--pmd-c-dialog-border);
 }
-.pmd-route-header {
-  color: var(--pmd-c-dialog-text);
-  font-weight: 500;
-  font-size: 0.95rem;
-}
-
 .pmd-pane.pmd-pane-flow .pmd-pane-footer {
   display: none;
 }
 
 .pmd-pane.pmd-pane-flow .pmd-pane-body {
   background: var(--pmd-c-doc-paper);
-}
-
-.pmd-route-btn-primary {
-  background: var(--pmd-c-accent);
-  border-color: var(--pmd-c-accent);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.pmd-route-btn-primary:hover {
-  background: var(--pmd-c-accent-hover);
-  border-color: var(--pmd-c-accent-hover);
-  color: var(--pmd-c-text-on-accent);
-}
-
-.pmd-route-btn-danger {
-  background: color-mix(in srgb, var(--pmd-c-error) 68%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 52%, #fff);
-  color: #fff;
-}
-
-.pmd-route-btn-danger:hover {
-  background: color-mix(in srgb, var(--pmd-c-error) 78%, #202020);
-  border-color: color-mix(in srgb, var(--pmd-c-error) 62%, #fff);
-  color: #fff;
-}
-
-.pmd-text-prompt-buttons .pmd-route-cancel:hover {
-  background: color-mix(in srgb, var(--pmd-c-dialog-button) 82%, #fff);
-  border-color: var(--pmd-c-dialog-button-border);
-  color: var(--pmd-c-dialog-button-text);
 }
 
 #ribbon .pmd-timer-panel button {
@@ -18139,7 +17918,7 @@ body.pmd-multi-doc #collab-chip {
   cursor: pointer;
 }
 .pmd-checklist-row:hover {
-  background: var(--pmd-c-hover, rgba(127, 127, 127, 0.12));
+  background: var(--pmd-c-hover);
 }
 .pmd-checklist-label {
   flex: 1;
@@ -18328,9 +18107,7 @@ body.pmd-multi-doc #collab-chip {
 /* Nearly the whole window: a thin gap all round, whatever its size. */
 .pmd-bulk-dialog.pmd-inbox-dialog {
   width: calc(100vw - 24px);
-  max-width: calc(100vw - 24px);
   height: calc(100vh - 24px);
-  max-height: calc(100vh - 24px);
 }
 .pmd-inbox-body {
   flex-direction: row;
@@ -18557,7 +18334,7 @@ body.pmd-multi-doc #collab-chip {
   font-size: 15px;
 }
 .pmd-receive-row-trash:hover {
-  color: var(--pmd-c-danger, #c0392b);
+  color: var(--pmd-c-danger);
 }
 
 /* Inbox preview's outline uses the main editor's controls: the × on the
@@ -18663,7 +18440,7 @@ body.pmd-multi-doc #collab-chip {
 }
 .pmd-inbox-tool.pmd-inbox-bulk-delete:hover,
 .pmd-inbox-tool.pmd-inbox-remove:hover {
-  color: var(--pmd-c-danger, #c0392b);
+  color: var(--pmd-c-danger);
   border-color: currentColor;
 }
 /* The heading's own bottom line would double up with the toolbar's. */
@@ -19146,8 +18923,8 @@ body.pmd-multi-doc #collab-chip {
   font-size: 0.8rem;
 }
 .pmd-qc-manage-link-notice-problem {
-  border-color: var(--pmd-c-danger, #c0392b);
-  color: var(--pmd-c-danger, #c0392b);
+  border-color: var(--pmd-c-danger);
+  color: var(--pmd-c-danger);
 }
 .pmd-qc-manage-row-linked {
   color: var(--pmd-c-accent);
