@@ -24,16 +24,111 @@
  * Recovery never touches the live session: a chosen version is checked
  * out on a scratch LoroDoc built from the file and opened as a new
  * unsaved document. See collab-recover-ui.ts for the flow.
+ *
+ * Partner chat (collab-chat.ts) lives in the same Loro doc but is NOT
+ * part of the document, and must never outlive the session in this
+ * file. The writer therefore snapshots a chat-free copy of the doc
+ * (createChatFreeSnapshotter): chat ops keep their ids and lengths —
+ * so every frontier and peer counter still lines up with the live doc —
+ * but their message values are replaced with nulls. Chat-only changes
+ * neither trigger a write nor show up as rows in the version list.
  */
 
-import { LoroDoc } from 'loro-crdt';
+import { LoroDoc, type JsonSchema } from 'loro-crdt';
 import { createNodeFromLoroObj } from 'loro-prosemirror';
 import type { Node as PMNode } from 'prosemirror-model';
 import { schema } from '../../schema/index.js';
 import { getElectronHost } from '../host/index.js';
 import type { HistoryChangeTime, HistoryEnvelope, HistoryEnvelopeWrite } from '../host/types.js';
+import { CHAT_ROOT_KEY } from './collab-chat.js';
 import { base64ToBytes } from './collab-crypto.js';
 import { configTextStyle, type CollabSession } from './collab-session.js';
+
+/** The partner-chat list's container id (a root LoroList). */
+export const CHAT_CONTAINER_ID = `cid:root-${CHAT_ROOT_KEY}:List`;
+
+type PeerCounters = Map<string, number>;
+
+/** Containers changed by `doc`'s ops in the span from → to (exclusive
+ *  per-peer counters, as VersionVector.toJSON gives them). */
+function containersInSpan(doc: LoroDoc, from: PeerCounters, to: PeerCounters): Set<string> {
+  const out = new Set<string>();
+  for (const [peer, end] of to) {
+    const start = from.get(peer) ?? 0;
+    if (end <= start) continue;
+    for (const c of doc.getChangedContainersIn({ peer: peer as `${number}`, counter: start }, end - start)) {
+      out.add(c);
+    }
+  }
+  return out;
+}
+
+/** Null out every chat message value in a JSON update batch. Ops keep
+ *  their counters and lengths (an insert of N values stays N nulls), so
+ *  the redacted history is causally identical to the real one. */
+function redactChat(json: JsonSchema): void {
+  for (const change of json.changes) {
+    for (const op of change.ops) {
+      if (op.container !== CHAT_CONTAINER_ID) continue;
+      const content = op.content as { type?: string; value?: unknown };
+      if (content.type === 'insert' && Array.isArray(content.value)) {
+        content.value = content.value.map(() => null);
+      }
+    }
+  }
+}
+
+export interface ChatFreeSnapshotter {
+  /** A full snapshot of the doc as it stands, with chat text removed. */
+  snapshot(): Uint8Array;
+}
+
+/**
+ * Snapshots of `src` without partner-chat text. While the doc has never
+ * carried a chat op this is just `exportFull` (the session's memoized
+ * snapshot — zero extra cost for sessions that never chat). From the
+ * first chat op on, a private mirror doc is kept in step incrementally:
+ * spans without chat import as ordinary binary updates, spans with chat
+ * go through JSON with the message values nulled. The mirror never
+ * makes ops of its own, so its oplog is the live oplog minus chat text.
+ */
+export function createChatFreeSnapshotter(
+  src: LoroDoc,
+  exportFull: () => Uint8Array,
+): ChatFreeSnapshotter {
+  let mirror: LoroDoc | null = null;
+  /** While mirror is null: the prefix of src already checked chat-free. */
+  let checked: PeerCounters = new Map();
+  return {
+    snapshot() {
+      src.commit();
+      const cur = src.oplogVersion();
+      const curMap = cur.toJSON() as PeerCounters;
+      if (!mirror) {
+        if (!containersInSpan(src, checked, curMap).has(CHAT_CONTAINER_ID)) {
+          checked = curMap;
+          return exportFull();
+        }
+        const m = new LoroDoc();
+        configTextStyle(m);
+        const spans = [...checked]
+          .filter(([, n]) => n > 0)
+          .map(([peer, n]) => ({ id: { peer: peer as `${number}`, counter: 0 }, len: n }));
+        if (spans.length > 0) m.import(src.export({ mode: 'updates-in-range', spans }));
+        mirror = m;
+      }
+      const have = mirror.oplogVersion();
+      if (containersInSpan(src, have.toJSON() as PeerCounters, curMap).has(CHAT_CONTAINER_ID)) {
+        const json = src.exportJsonUpdates(have, cur);
+        redactChat(json);
+        mirror.importJsonUpdates(json);
+      } else {
+        mirror.import(src.export({ mode: 'update', from: have }));
+      }
+      return mirror.export({ mode: 'snapshot' });
+    },
+  };
+}
 
 /** Write cadence. Deliberately slower than the session record's 2.5s:
  *  each write is a full snapshot (~the document's own size), and losing
@@ -97,6 +192,9 @@ export function attachSessionHistory(
   let seeded = false;
   let lastSnapshotBytes = 0;
   let failures = 0;
+  const snapshotter = createChatFreeSnapshotter(session.loroDoc, () => session.exportSnapshot());
+  /** Oplog version at the last write — to spot chat-only spans. */
+  let writtenVV: PeerCounters = new Map();
 
   const writeInner = async (): Promise<void> => {
     if (disposed || !host) return;
@@ -116,6 +214,12 @@ export function attachSessionHistory(
       }
       const version = session.encodedVersion();
       if (writtenVersion && bytesEqual(writtenVersion, version)) return;
+      // Chat alone is not a new version of the document: nothing to write.
+      const vvNow = session.loroDoc.oplogVersion().toJSON() as PeerCounters;
+      if (writtenVersion) {
+        const touched = containersInSpan(session.loroDoc, writtenVV, vvNow);
+        if (touched.size > 0 && [...touched].every((c) => c === CHAT_CONTAINER_ID)) return;
+      }
       // Note how far each peer had advanced by now — the version list's
       // only clock. VV counters are exclusive uppers ("knows ops < v").
       const now = Date.now();
@@ -126,7 +230,7 @@ export function attachSessionHistory(
           changeTimes.push({ peer, counter, at: now });
         }
       }
-      const snapshot = session.exportSnapshot();
+      const snapshot = snapshotter.snapshot();
       const envelope: HistoryEnvelopeWrite = {
         v: 1,
         roomId: session.roomId,
@@ -138,6 +242,7 @@ export function attachSessionHistory(
       };
       await host.writeHistory(envelope);
       writtenVersion = version;
+      writtenVV = vvNow;
       lastSnapshotBytes = snapshot.byteLength;
       if (failures > 0) {
         failures = 0;
@@ -284,6 +389,10 @@ export function deriveVersionRows(
   for (const c of all) {
     for (const d of c.deps) heads.delete(key(d.peer, d.counter));
     heads.add(key(c.peer, c.counter + c.length - 1));
+    // A change that only touched partner chat is not a document version:
+    // it stays in the causal heads (later frontiers need it) but gets no
+    // row of its own.
+    if (isChatOnlyChange(ldoc, c.peer, c.counter, c.length)) continue;
     // Collapse to one head per peer (a peer's ops are totally ordered,
     // so its max counter covers the rest) — insurance against a dep
     // list that omits a same-peer predecessor.
@@ -301,6 +410,16 @@ export function deriveVersionRows(
     });
   }
   return rows;
+}
+
+function isChatOnlyChange(ldoc: LoroDoc, peer: `${number}`, counter: number, length: number): boolean {
+  let containers: string[];
+  try {
+    containers = ldoc.getChangedContainersIn({ peer, counter }, length);
+  } catch {
+    return false;
+  }
+  return containers.length > 0 && containers.every((c) => c === CHAT_CONTAINER_ID);
 }
 
 /**
