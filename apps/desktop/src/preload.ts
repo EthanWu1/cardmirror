@@ -438,6 +438,22 @@ contextBridge.exposeInMainWorld('electronAPI', {
   /** Main forwards an OS-opened file (path) to an existing multi-pane
    *  window so it routes through the slot picker instead of spawning a
    *  blank window. Returns an unsubscribe. */
+  /** Flow window: hand New / Open to the three-pane workspace window. */
+  workspaceForward: (
+    cmd: { kind: 'new-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string },
+  ): Promise<{ delivered: boolean }> => ipcRenderer.invoke('host:workspace-forward', cmd),
+  /** Workspace window: New / Open handed over by a Flow window. */
+  onWorkspaceCommand(
+    handler: (cmd: { kind: 'new-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string }) => void,
+  ): () => void {
+    const listener = (
+      _evt: unknown,
+      cmd: { kind: 'new-doc' } | { kind: 'open-dialog' } | { kind: 'open-path'; path: string },
+    ): void => handler(cmd);
+    ipcRenderer.on('host:workspace-command', listener);
+    return () => ipcRenderer.removeListener('host:workspace-command', listener);
+  },
+
   onExternalOpen(handler: (payload: { path: string }) => void): () => void {
     const listener = (_evt: unknown, payload: { path: string }): void => handler(payload);
     ipcRenderer.on('host:external-open', listener);

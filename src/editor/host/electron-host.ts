@@ -26,6 +26,7 @@ import type {
   SaveAsOptions,
   SaveResult,
   SpawnWindowPayload,
+  WorkspaceCommand,
 } from './types.js';
 
 /** Wire shape of a quick card across IPC. Structurally identical to
@@ -348,6 +349,12 @@ interface ElectronAPI {
   /** Main forwards an OS-opened file (absolute path) to this window
    *  when it's an existing multi-pane workspace. Returns unsubscribe. */
   onExternalOpen(handler: (payload: { path: string }) => void): () => void;
+  /** A Flow window hands document work (New / Open) to the three-pane
+   *  workspace window. `delivered: false` when no workspace window is open.
+   *  Optional: an older preload lacks it. */
+  workspaceForward?(cmd: WorkspaceCommand): Promise<{ delivered: boolean }>;
+  /** Workspace window: document work handed over by a Flow window. */
+  onWorkspaceCommand?(handler: (cmd: WorkspaceCommand) => void): () => void;
   journalAndCloseOtherWindows(): Promise<void>;
   closeSelf(): Promise<void>;
   /** Report that a close-request ended without closing (Cancel or a
@@ -1160,6 +1167,15 @@ export class ElectronHost implements Host {
 
   onExternalOpen(handler: (payload: { path: string }) => void): () => void {
     const fn = api().onExternalOpen;
+    return typeof fn === 'function' ? fn(handler) : () => {};
+  }
+
+  async workspaceForward(cmd: WorkspaceCommand): Promise<{ delivered: boolean }> {
+    return (await api().workspaceForward?.(cmd)) ?? { delivered: false };
+  }
+
+  onWorkspaceCommand(handler: (cmd: WorkspaceCommand) => void): () => void {
+    const fn = api().onWorkspaceCommand;
     return typeof fn === 'function' ? fn(handler) : () => {};
   }
 
