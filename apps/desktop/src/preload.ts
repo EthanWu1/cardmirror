@@ -336,6 +336,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   requestFileIndexPort: () => {
     ipcRenderer.send('host:file-index-port');
   },
+  /** Same, for the evidence index service (Search Evidence). Arrives as
+   *  the `cardmirror:evidence-index-port` window message. */
+  requestEvidenceIndexPort: () => {
+    ipcRenderer.send('host:evidence-index-port');
+  },
   /** Ask main for a MessagePort to the document host (documents shown
    *  in more than one window). Arrives as the
    *  `cardmirror:doc-host-port` window message, with the view's name. */
@@ -1197,4 +1202,7 @@ ipcRenderer.on('host:doc-host-port', (event, info: { view: string }) => {
 });
 ipcRenderer.on('host:file-index-port', (event) => {
   window.postMessage({ type: 'cardmirror:file-index-port' }, '*', event.ports);
+});
+ipcRenderer.on('host:evidence-index-port', (event) => {
+  window.postMessage({ type: 'cardmirror:evidence-index-port' }, '*', event.ports);
 });

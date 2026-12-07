@@ -24,6 +24,26 @@ buildSync({
   logLevel: 'warning',
 });
 
+// The evidence index service (utilityProcess entry, Search Evidence) and
+// its worker_threads parse worker. The worker is listed in asarUnpack:
+// a worker thread cannot load its script from inside app.asar.
+buildSync({
+  entryPoints: [path.join(__dirname, '..', 'src', 'evidence-index', 'service.ts')],
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  outfile: path.join(__dirname, '..', 'dist', 'evidence-index-service.cjs'),
+  logLevel: 'warning',
+});
+buildSync({
+  entryPoints: [path.join(__dirname, '..', 'src', 'evidence-index', 'parse-worker.ts')],
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  outfile: path.join(__dirname, '..', 'dist', 'evidence-parse-worker.cjs'),
+  logLevel: 'warning',
+});
+
 // The document host (utilityProcess entry): holds documents shown in
 // more than one window. Bundled because it imports the editor's schema
 // and document plugins from src/.

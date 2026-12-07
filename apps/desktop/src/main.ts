@@ -1597,6 +1597,41 @@ ipcMain.on('host:file-index-port', (event) => {
   event.sender.postMessage('host:file-index-port', null, [port2]);
 });
 
+// ── Evidence index service (Search Evidence) ────────────────────────
+// Same shape: a utilityProcess (evidence-index/service.ts) that owns the
+// persistent evidence index under userData/evidence-index and answers
+// queries; each renderer gets its own port. It parses files in a
+// worker_threads pool whose script must sit OUTSIDE app.asar (a worker
+// cannot load from the archive), so the path is rewritten to the
+// asarUnpack copy in packaged builds — a no-op in dev.
+let evidenceIndexService: Electron.UtilityProcess | null = null;
+
+function ensureEvidenceIndexService(): Electron.UtilityProcess {
+  if (evidenceIndexService) return evidenceIndexService;
+  const worker = path
+    .join(__dirname, 'evidence-parse-worker.cjs')
+    .replace(`${path.sep}app.asar${path.sep}`, `${path.sep}app.asar.unpacked${path.sep}`);
+  const svc = utilityProcess.fork(path.join(__dirname, 'evidence-index-service.cjs'), [], {
+    serviceName: 'cardmirror-evidence-index',
+    env: {
+      ...process.env,
+      CM_EVIDENCE_DATA_DIR: app.getPath('userData'),
+      CM_EVIDENCE_WORKER: worker,
+    },
+  });
+  svc.on('exit', () => {
+    if (evidenceIndexService === svc) evidenceIndexService = null;
+  });
+  evidenceIndexService = svc;
+  return svc;
+}
+
+ipcMain.on('host:evidence-index-port', (event) => {
+  const { port1, port2 } = new MessageChannelMain();
+  ensureEvidenceIndexService().postMessage({ type: 'port' }, [port1]);
+  event.sender.postMessage('host:evidence-index-port', null, [port2]);
+});
+
 // ── Document host (documents shown in more than one window) ─────────
 // Same shape as the file-index service: main forks the process and
 // hands out one MessagePort per request, then stays out of the loop.

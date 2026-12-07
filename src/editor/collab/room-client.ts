@@ -422,13 +422,43 @@ export class RoomsClient {
   /** Create a PERSISTENT document room — same transport as a temporary room,
    *  but the relay's sweeper leaves it alone so a shared `.cmir` reopened days
    *  later still finds its history. */
-  async createPersistentDoc(): Promise<PersistentDocRoom> {
-    const res = await this.request('/docs', { method: 'POST', headers: this.headers() });
-    const body = await this.readJson<{ docId?: string; roomId?: string }>(res, '/docs');
+  async createPersistentDoc(
+    claim?: { claim: string; wrappedKey: string },
+  ): Promise<PersistentDocRoom & { claimedWrappedKey?: string; claimAgeMs?: number }> {
+    // `claim` (first-opener claims): a relay that already holds a live claim
+    // with this id answers 200 with THAT room and its wrapped key instead of
+    // creating one. Older relays ignore the body and always create.
+    const res = await this.request('/docs', {
+      method: 'POST',
+      headers: this.headers(claim ? { 'Content-Type': 'application/json' } : undefined),
+      ...(claim ? { body: JSON.stringify(claim) } : {}),
+    });
+    const body = await this.readJson<{
+      docId?: string;
+      roomId?: string;
+      claimed?: boolean;
+      wrappedKey?: string;
+      claimAgeMs?: number;
+    }>(res, '/docs');
     if (!body.docId || !body.roomId) {
       throw new RoomsError(0, 'malformed createPersistentDoc response');
     }
-    return { docId: body.docId, roomId: body.roomId };
+    return {
+      docId: body.docId,
+      roomId: body.roomId,
+      ...(body.claimed === true && typeof body.wrappedKey === 'string'
+        ? {
+            claimedWrappedKey: body.wrappedKey,
+            ...(typeof body.claimAgeMs === 'number' ? { claimAgeMs: body.claimAgeMs } : {}),
+          }
+        : {}),
+    };
+  }
+
+  /** The claim winner's pointer is in the file: retire the claim so it can
+   *  never route a later opener anywhere. Best-effort (it lapses anyway). */
+  async releaseDocClaim(claimId: string): Promise<void> {
+    await this.request(`/doc-claims/${claimId}`, { method: 'DELETE', headers: this.headers() });
   }
 
   /** Whether a persistent document's room still exists — the cheap probe a
@@ -518,6 +548,12 @@ export interface RoomStreamOptions {
   /** Keep retrying a 409 even on a first join, for the same reason: a durable
    *  room's slots may still hold ghosts from a previous session. */
   retryFullRoom?: boolean;
+  /** How long a run of reconnect-409s must last before onCrowdedOut fires
+   *  (default 60s). A ghost slot — this machine's own stream from before a
+   *  sleep or a wifi change, which the relay has not yet noticed is dead —
+   *  clears within a heartbeat or two; only a refusal that outlives that is
+   *  worth telling the user about. */
+  crowdedAfterMs?: number;
   /** How long a connection must stay up before the backoff resets to
    *  its minimum (default 15s). A hello alone is not "success": a
    *  draining relay accepts, hellos, and closes — resetting on hello
@@ -555,8 +591,10 @@ export class RoomStream {
   /** Consecutive relay-confirmed 401/403 handshakes. Portal/HTML 401s
    *  never count; a hello resets it. At 2, onAuthDead fires. */
   private authFails = 0;
-  /** Consecutive reconnect-409s (see onCrowdedOut). */
+  /** Consecutive reconnect-409s (see onCrowdedOut), and when the run began. */
   private reconnect409s = 0;
+  private first409At = 0;
+  private crowdedSignaled = false;
   private survivalTimer: ReturnType<typeof setTimeout> | null = null;
   private stallTimer: ReturnType<typeof setInterval> | null = null;
   private lastByteAt = 0;
@@ -729,6 +767,7 @@ export class RoomStream {
         this.backoffMs = this.opts.minBackoffMs ?? 1000;
       }, this.opts.resetAfterMs ?? 15_000);
       this.reconnect409s = 0;
+      this.crowdedSignaled = false;
       this.helloed = true;
       this.everHelloed = true;
       this.authFails = 0;
@@ -833,10 +872,21 @@ export class RoomStream {
           return;
         }
         drop();
-        // Past the reap window (the relay notices a departed stream within
-        // one heartbeat, 25s; four backoff steps is comfortably longer), the
-        // slot is genuinely taken: say so once, keep retrying.
-        if (++this.reconnect409s === 4) this.opts.callbacks.onCrowdedOut?.();
+        // Past the reap window (the relay notices a departed stream within a
+        // heartbeat or two, 25s each), the slot is genuinely taken: say so
+        // once, keep retrying. Gated on TIME as well as count — four backoff
+        // steps can be as short as ~5s, well inside the window, which
+        // reported a sleeping laptop's own ghost slot as "session is full".
+        const now = Date.now();
+        if (++this.reconnect409s === 1) this.first409At = now;
+        if (
+          !this.crowdedSignaled &&
+          this.reconnect409s >= 4 &&
+          now - this.first409At >= (this.opts.crowdedAfterMs ?? 60_000)
+        ) {
+          this.crowdedSignaled = true;
+          this.opts.callbacks.onCrowdedOut?.();
+        }
         this.scheduleRetry();
         return;
       }
@@ -904,8 +954,10 @@ export class RoomStream {
       this.scheduleRetry();
     } catch (err) {
       if (this.stopped) return;
-      if ((err as Error).name !== 'AbortError') {
-        console.warn('[room-stream] stream error:', (err as Error).message ?? err);
+      // First failure of a run only: an outage retries every backoff step
+      // all night, and one line per attempt buried everything else.
+      if ((err as Error).name !== 'AbortError' && this.stats.consecutiveFailures === 0) {
+        console.warn('[room-stream] stream error (retrying quietly):', (err as Error).message ?? err);
       }
       this.scheduleRetry();
     }

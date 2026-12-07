@@ -40,6 +40,9 @@
 import { type AnchorDescriptor } from './learn-anchor.js';
 import { collectSearchFiles } from './evidence-corpus.js';
 import { indexEvidenceFiles, EVIDENCE_DEFAULT_MAX_ROWS } from './evidence-index.js';
+import { getEvidenceIndexClient } from './evidence-search-client.js';
+import { EvidenceServiceSearch, type EvidenceServiceResults } from './evidence-service-search.js';
+import type { EvidenceIndexStatus } from './evidence-index-protocol.js';
 import {
   extractEvidenceRows,
   evidenceSearchText,
@@ -1065,7 +1068,12 @@ function evidenceKindLabel(kind: EvidenceSearchRow['kind']): string {
 
 /** Exported for tests: the headline/meta mapping is the thing that made the
  *  result list look duplicated, so it is worth asserting directly. */
-export function evidenceResult(row: EvidenceSearchRow): PaletteResult {
+export function evidenceResult(
+  row: Pick<
+    EvidenceSearchRow,
+    'kind' | 'filePath' | 'fileName' | 'mtimeMs' | 'label' | 'text' | 'snippet' | 'anchor'
+  >,
+): PaletteResult {
   // The row's OWN text is the headline, with the structural label as context
   // in the meta line. Leading with `label` made every row under one tag render
   // an identical headline — a card's tag, cite and body rows are three
@@ -1247,6 +1255,19 @@ class QuickCardSearchUI {
   /** The file index changed while the first evidence load was running:
    *  refresh once it lands. */
   private evidenceReloadPending = false;
+  /** Desktop evidence index service (Search Evidence without holding the
+   *  corpus in this window): undefined while connecting, null when this
+   *  host has none (web edition, older shell, or it failed this open) —
+   *  then the in-window indexer above is the fallback. */
+  private evidenceSvc: EvidenceServiceSearch | null | undefined = undefined;
+  /** The service's full match count for the shown query (the palette
+   *  holds only the fetched pages). */
+  private evidenceSvcTotal = 0;
+  private evidenceSvcStatus: EvidenceIndexStatus | null = null;
+  /** A page fetch for "show more" is in flight. */
+  private evidenceSvcPaging = false;
+  /** Bumped on every open/close, so a late connection is ignored. */
+  private evidenceSvcToken = 0;
   private openFilePath: (path: string, name: string) => void = () => {};
   private transcludeMode = false;
   private pickHeader: QuickCardSearchOptions['pickHeader'] | null = null;
@@ -1385,6 +1406,9 @@ class QuickCardSearchUI {
     // a run cut short by a close can never be inherited half-done.
     this.resetEvidenceState();
     const evidence = this.mode === 'evidence';
+    // Connect to the evidence index service now, so the first keystroke
+    // already has somewhere to go.
+    if (evidence) this.connectEvidenceService();
     this.rePickTarget = opts.rePickTarget ?? null;
     this.transcludeMode = (opts.transcludeMode ?? false) || this.rePickTarget != null;
     this.pickHeader = opts.pickHeader ?? null;
@@ -1731,8 +1755,24 @@ class QuickCardSearchUI {
     }
     if (trimmed.length < 2) {
       this.results = [];
+      this.evidenceSvcTotal = 0;
       this.emptyText = 'Type at least 2 letters to search evidence.';
       this.finishSearch();
+      return;
+    }
+    if (this.evidenceSvc === undefined) {
+      // Still connecting to the index service: the connection re-runs the
+      // query when it lands (or falls back to the in-window indexer).
+      this.connectEvidenceService();
+      if (!background && this.fullResults.length === 0) {
+        this.results = [];
+        this.emptyText = 'Searching evidence...';
+        this.finishSearch();
+      }
+      return;
+    }
+    if (this.evidenceSvc) {
+      this.evidenceSvc.request(trimmed, background, RESULT_PAGE_SIZE);
       return;
     }
     if (this.evidenceRows === null && !this.evidenceLoading) {
@@ -1810,6 +1850,147 @@ class QuickCardSearchUI {
       });
   }
 
+  // ── Evidence index service ───────────────────────────────────────
+
+  /** Connect this open to the evidence index service (once). On success
+   *  every query goes there; without it, the in-window indexer runs. */
+  private connectEvidenceService(): void {
+    if (this.evidenceSvc !== undefined || this.evidenceSvcConnecting) return;
+    this.evidenceSvcConnecting = true;
+    const token = this.evidenceSvcToken;
+    void getEvidenceIndexClient()
+      .catch(() => null)
+      .then((client) => {
+        if (token !== this.evidenceSvcToken) return;
+        this.evidenceSvcConnecting = false;
+        if (!this.root || this.mode !== 'evidence') return;
+        if (!client) {
+          this.evidenceSvc = null;
+        } else {
+          this.evidenceSvc = new EvidenceServiceSearch(client, {
+            onResults: (r) => this.applyEvidenceServiceResults(r),
+            onError: () => this.evidenceServiceFailed(),
+            onStatus: (st) => this.onEvidenceServiceStatus(st),
+            onIndexChanged: () => this.scheduleEvidenceServiceRerun(),
+          });
+          // Keep the service's corpus current with this window's view of
+          // the search folders (cheap: it diffs against the index).
+          const electron = getElectronHost();
+          if (electron) {
+            void collectSearchFiles(electron)
+              .then((files) =>
+                client.sync(
+                  files.map((f) => ({
+                    path: f.path,
+                    relPath: f.relPath,
+                    mtimeMs: f.mtimeMs,
+                    ...(typeof f.size === 'number' ? { size: f.size } : {}),
+                  })),
+                ),
+              )
+              .catch(() => {});
+          }
+        }
+        if (this.input.value.trim().length >= 2) this.runEvidenceSearch(this.input.value);
+      });
+  }
+
+  private evidenceSvcConnecting = false;
+  private evidenceSvcRerunTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private applyEvidenceServiceResults(r: EvidenceServiceResults): void {
+    if (!this.root || this.mode !== 'evidence') return;
+    // The box moved on (cleared, or under 2 letters) since this was sent.
+    if (this.input.value.trim() !== r.query) return;
+    this.evidenceSvcStatus = r.status;
+    const keepShown = r.background && this.fullResults.length > 0;
+    const keepVisible = this.visibleCount;
+    const sel = keepShown ? this.results[this.selected] : undefined;
+    this.evidenceSvcTotal = r.total;
+    this.results = r.hits.map(evidenceResult);
+    this.emptyText = this.evidenceServiceEmptyText(r.status);
+    this.finishSearch();
+    if (keepShown) {
+      if (keepVisible > this.visibleCount) {
+        this.visibleCount = keepVisible;
+        this.ensureEvidenceServicePage();
+        this.results = this.windowResults();
+        this.renderResults();
+      }
+      this.restoreSelection(sel ? resultKey(sel) : null);
+    }
+  }
+
+  private evidenceServiceEmptyText(st: EvidenceIndexStatus | null): string {
+    if (!st) return 'Searching evidence...';
+    if (st.pending > 0) {
+      const total = Math.max(st.corpusFiles, st.files);
+      return total > 0
+        ? `Indexing evidence... ${Math.min(st.files, total)}/${total} files`
+        : 'Indexing evidence...';
+    }
+    if (!st.synced && st.files === 0) return 'Scanning evidence folders...';
+    if (st.files === 0) return emptyCorpusText(st.corpusFiles);
+    return 'No matching evidence.';
+  }
+
+  private onEvidenceServiceStatus(st: EvidenceIndexStatus): void {
+    this.evidenceSvcStatus = st;
+    if (!this.root || this.mode !== 'evidence' || this.results.length > 0) return;
+    if (this.input.value.trim().length < 2) return;
+    this.emptyText = this.evidenceServiceEmptyText(st);
+    const empty = this.resultsEl.querySelector('.pmd-qcs-empty');
+    if (empty) empty.textContent = this.emptyText;
+  }
+
+  /** The index changed under an open palette: re-run the shown query at
+   *  most every EVIDENCE_PROGRESS_SEARCH_MS, keeping the rows on screen. */
+  private scheduleEvidenceServiceRerun(): void {
+    if (this.evidenceSvcRerunTimer !== null) return;
+    this.evidenceSvcRerunTimer = setTimeout(() => {
+      this.evidenceSvcRerunTimer = null;
+      if (!this.root || this.mode !== 'evidence' || !this.evidenceSvc) return;
+      if (this.input.value.trim().length >= 2) this.evidenceSvc.rerun();
+    }, EVIDENCE_PROGRESS_SEARCH_MS);
+  }
+
+  /** The service died or timed out mid-open: fall back to indexing in
+   *  this window for the rest of this open. */
+  private evidenceServiceFailed(): void {
+    if (this.evidenceSvc) this.evidenceSvc.dispose();
+    this.evidenceSvc = null;
+    this.evidenceSvcTotal = 0;
+    if (this.root && this.mode === 'evidence' && this.input.value.trim().length >= 2) {
+      this.runEvidenceSearch(this.input.value);
+    }
+  }
+
+  /** Fetch the next page when the window grew past what is held. */
+  private ensureEvidenceServicePage(): void {
+    const svc = this.evidenceSvc;
+    if (!svc || this.evidenceSvcPaging) return;
+    const have = this.fullResults.length;
+    if (have >= this.evidenceSvcTotal || have >= this.visibleCount) return;
+    this.evidenceSvcPaging = true;
+    const token = this.evidenceSvcToken;
+    const query = this.input.value.trim();
+    void svc.more(have, Math.max(RESULT_PAGE_SIZE, this.visibleCount - have)).then((hits) => {
+      if (token !== this.evidenceSvcToken || this.evidenceSvc !== svc) return;
+      this.evidenceSvcPaging = false;
+      if (!this.root || this.input.value.trim() !== query) return;
+      if (!hits) {
+        svc.rerun(); // the result is gone (index changed): ask again
+        return;
+      }
+      if (this.fullResults.length !== have) return;
+      const sel = this.results[this.selected];
+      this.fullResults = this.fullResults.concat(hits.map(evidenceResult));
+      this.results = this.windowResults();
+      this.renderResults();
+      this.restoreSelection(sel ? resultKey(sel) : null);
+    });
+  }
+
   private evidenceIndexingText(still = false): string {
     const progress = this.evidenceIndexProgress;
     const base = still ? 'Still indexing evidence' : 'Indexing evidence';
@@ -1841,6 +2022,17 @@ class QuickCardSearchUI {
     this.evidenceIndexTruncated = false;
     this.evidenceReloadPending = false;
     this.clearEvidenceProgressTimer();
+    this.evidenceSvcToken++;
+    this.evidenceSvcConnecting = false;
+    if (this.evidenceSvcRerunTimer !== null) {
+      clearTimeout(this.evidenceSvcRerunTimer);
+      this.evidenceSvcRerunTimer = null;
+    }
+    if (this.evidenceSvc) this.evidenceSvc.dispose();
+    this.evidenceSvc = undefined;
+    this.evidenceSvcTotal = 0;
+    this.evidenceSvcStatus = null;
+    this.evidenceSvcPaging = false;
   }
 
   private clearEvidenceProgressTimer(): void {
@@ -2130,6 +2322,9 @@ class QuickCardSearchUI {
    *  fetched window (showMore refetches a bigger one). */
   private totalCount(): number {
     if (this.browseActive && !this.inFile) return this.browseTotal;
+    if (this.mode === 'evidence' && this.evidenceSvc) {
+      return Math.max(this.fullResults.length, this.evidenceSvcTotal);
+    }
     return this.fullResults.length + this.fileTailTotal;
   }
 
@@ -2164,6 +2359,7 @@ class QuickCardSearchUI {
     if (this.lastFileParams && this.fileTail.length < this.fileTailTotal) {
       this.ensureFileQuery(this.lastFileParams.query, this.lastFileParams.partitionPins);
     }
+    if (this.mode === 'evidence' && this.evidenceSvc) this.ensureEvidenceServicePage();
     this.results = this.windowResults();
     this.renderResults();
   }
@@ -2549,7 +2745,9 @@ class QuickCardSearchUI {
     this.fileQueryKey = null;
     void this.warmPins();
     if (this.mode === 'evidence') {
-      this.refreshEvidenceRows();
+      // With the service, the file-index change reaches it through the
+      // window that keeps it synced; its own push re-runs the query.
+      if (!this.evidenceSvc) this.refreshEvidenceRows();
       return;
     }
     if (this.inFile) return;

@@ -91,6 +91,7 @@ import asyncio
 import base64
 import gzip
 import hmac
+import ipaddress
 import json
 import logging
 import os
@@ -99,6 +100,7 @@ import threading
 import time
 import uuid
 import zlib
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import AsyncIterator, Optional
@@ -108,6 +110,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from sqlalchemy import BigInteger, Boolean, Column, DateTime, Index, String, create_engine
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.exc import TimeoutError as SATimeoutError
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
@@ -184,6 +187,29 @@ class RelayDocument(Base):
     room_id = Column(String, nullable=False, unique=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     archived = Column(Boolean, default=False, nullable=False, index=True)
+
+
+class RelayDocumentClaim(Base):
+    """First-opener claim on a not-yet-shared `.cmir`.
+
+    Two machines opening the same pointer-less file at once used to each host
+    a room and write their own pointer into the (synced) file. Each now sends
+    an opaque claim id derived from the file's identity and content (the relay
+    learns nothing from it) plus the room key wrapped under a key derived the
+    same way — readable only by someone holding that same file. The first
+    claim wins; a later one gets the winner's room and wrapped key back and
+    joins it instead of hosting a second room.
+
+    Its own table (not columns on relay_documents) so `create_all` adds it to
+    an existing database without a migration.
+    """
+
+    __tablename__ = "relay_document_claims"
+
+    claim = Column(String, primary_key=True)
+    doc_id = Column(String, nullable=False)
+    wrapped_key = Column(String, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
 class RelayRoomUpdate(Base):
@@ -376,6 +402,7 @@ def _sweeper_loop() -> None:
             removed = _sweep(db)
             if removed:
                 logger.info("[relay] swept %d expired message(s)", removed)
+            _sweep_expired_claims(db)
         except Exception as e:  # never let the sweeper kill the thread
             logger.warning("[relay] sweep error: %s", e)
         finally:
@@ -736,20 +763,204 @@ def _document_info(db: Session, doc: RelayDocument) -> dict:
     }
 
 
+# A claim only ever bridges the moment two machines open the same file at
+# once. It lapses after this long whatever state its room is in, and the
+# winner deletes it as soon as its pointer is in the file — so a copy of the
+# file in someone else's hands cannot be used later to pull an opener into a
+# room they created.
+CLAIM_TTL_SECONDS = 120
+_CLAIM_RE = re.compile(r"^[0-9a-f]{64}$")
+# Claim-bearing creates are rate-limited per CLIENT ADDRESS and globally (a
+# claim is one per file open; anything faster is a script squatting claims).
+# The address is the TCP peer, or — only when that peer is listed in
+# TRUSTED_PROXIES (comma-separated IPs of your own reverse proxies) — the
+# first untrusted hop of X-Forwarded-For, read right to left. The bearer
+# token is shared by every user and the routing header is client-set, so
+# neither can key a limit. A client refused here (429) creates its room
+# without a claim, so the open never fails.
+CLAIM_RATE_PER_MINUTE = int(os.getenv("CLAIM_RATE_PER_MINUTE", "20"))
+CLAIM_GLOBAL_RATE_PER_MINUTE = int(os.getenv("CLAIM_GLOBAL_RATE_PER_MINUTE", "600"))
+CLAIM_RATE_MAX_KEYS = 10_000
+TRUSTED_PROXIES = frozenset(
+    p.strip() for p in os.getenv("TRUSTED_PROXIES", "").split(",") if p.strip()
+)
+_claim_rate: "OrderedDict[str, list]" = OrderedDict()
+_claim_global: list = []
+_claim_rate_lock = threading.Lock()
+
+
+def _claim_addr_group(addr: str) -> str:
+    """IPv6 clients are grouped by /64 (one subscriber's prefix: rotating
+    through its addresses must not multiply the budget); IPv4 stays exact."""
+    try:
+        ip = ipaddress.ip_address(addr)
+    except ValueError:
+        return addr
+    if ip.version == 6:
+        if ip.ipv4_mapped is not None:
+            return str(ip.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+    return str(ip)
+
+
+def _claim_client_key(request: Request) -> str:
+    peer = request.client.host if request.client else "?"
+    if peer in TRUSTED_PROXIES:
+        hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+        for hop in reversed(hops):
+            if hop not in TRUSTED_PROXIES:
+                return _claim_addr_group(hop)
+    return _claim_addr_group(peer)
+
+
+def _claim_decision(existing: bool, key: str) -> str:
+    """What a claim-bearing create gets. Looking up a LIVE claim is always
+    answered — a flood of new claims must never stop a partner finding the
+    winner's room — and only creating a NEW claim spends the per-client and
+    global budgets: 'existing' | 'create' | 'limited' (429; the client then
+    creates its room without a claim)."""
+    if existing:
+        return "existing"
+    return "create" if _claim_rate_ok(key) else "limited"
+
+
+def _claim_rate_ok(key: str) -> bool:
+    now = time.monotonic()
+    with _claim_rate_lock:
+        global _claim_global
+        _claim_global = [t for t in _claim_global if now - t < 60.0]
+        if len(_claim_global) >= CLAIM_GLOBAL_RATE_PER_MINUTE:
+            return False
+        stamps = [t for t in _claim_rate.pop(key, []) if now - t < 60.0]
+        if len(stamps) >= CLAIM_RATE_PER_MINUTE:
+            _claim_rate[key] = stamps  # re-inserted as newest
+            return False
+        stamps.append(now)
+        _claim_rate[key] = stamps
+        _claim_global.append(now)
+        # Hard cap on tracked addresses: evict the least recently seen.
+        while len(_claim_rate) > CLAIM_RATE_MAX_KEYS:
+            _claim_rate.popitem(last=False)
+        return True
+
+
+
+def _claim_age_seconds(row: RelayDocumentClaim) -> float:
+    return (datetime.utcnow() - row.created_at).total_seconds()
+
+
+def _live_claim(db: Session, claim: str) -> Optional[RelayDocumentClaim]:
+    """The claim row if it is still inside its TTL and points at a usable
+    document room."""
+    row = db.get(RelayDocumentClaim, claim)
+    if row is None:
+        return None
+    if _claim_age_seconds(row) > CLAIM_TTL_SECONDS:
+        return None
+    doc = db.get(RelayDocument, row.doc_id)
+    room = db.get(RelayRoom, doc.room_id) if doc is not None else None
+    if doc is None or doc.archived or room is None or room.tombstoned:
+        return None
+    return row
+
+
+def _claimed_response(db: Session, row: RelayDocumentClaim) -> JSONResponse:
+    doc = db.get(RelayDocument, row.doc_id)
+    return JSONResponse(
+        {
+            "docId": doc.id,
+            "roomId": doc.room_id,
+            "claimed": True,
+            "wrappedKey": row.wrapped_key,
+            "claimAgeMs": int(_claim_age_seconds(row) * 1000),
+        },
+        status_code=200,
+    )
+
+
 @app.post("/relay/docs", status_code=201, dependencies=[Depends(require_relay_token)])
-def create_document_room(db: Session = Depends(get_db)) -> JSONResponse:
+def create_document_room(
+    request: Request, raw: bytes = Depends(_raw_body), db: Session = Depends(get_db)
+) -> JSONResponse:
     """Create a PERSISTENT document room.
 
     Same update/snapshot/stream contract as a temporary room; the difference is
     lifetime — the sweeper skips it until it is archived or tombstoned, so a
     shared `.cmir` reopened days later still finds its history.
+
+    Optional JSON body `{claim, wrappedKey}` (see RelayDocumentClaim): when a
+    live claim (younger than CLAIM_TTL_SECONDS) with that id exists, nothing
+    is created — the answer is 200 with the existing room, its wrapped key and
+    the claim's age (`claimed: true`). Claim-bearing creates are rate-limited
+    per client address.
     """
+    claim: Optional[str] = None
+    wrapped: Optional[str] = None
+    if raw:
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            raise HTTPException(400, "invalid JSON body")
+        if isinstance(body, dict):
+            c, w = body.get("claim"), body.get("wrappedKey")
+            if isinstance(c, str) and _CLAIM_RE.match(c) and isinstance(w, str) and 0 < len(w) <= 1024:
+                claim, wrapped = c, w
+    if claim is not None:
+        row = _live_claim(db, claim)
+        decision = _claim_decision(row is not None, _claim_client_key(request))
+        if decision == "existing":
+            return _claimed_response(db, row)
+        if decision == "limited":
+            raise HTTPException(429, "too many document claims")
+        stale = db.get(RelayDocumentClaim, claim)
+        if stale is not None:
+            db.delete(stale)
+            db.flush()
     doc_id = uuid.uuid4().hex
     db.add(RelayRoom(id=doc_id))
     db.add(RelayDocument(id=doc_id, room_id=doc_id))
-    db.commit()
+    if claim is not None:
+        db.add(RelayDocumentClaim(claim=claim, doc_id=doc_id, wrapped_key=wrapped))
+    try:
+        db.commit()
+    except IntegrityError:
+        # A concurrent opener's claim landed first: theirs wins.
+        db.rollback()
+        row = _live_claim(db, claim) if claim is not None else None
+        if row is None:
+            raise HTTPException(503, "claim race, retry")
+        return _claimed_response(db, row)
     logger.info("[relay] document room created %s…", doc_id[:8])
     return JSONResponse({"docId": doc_id, "roomId": doc_id}, status_code=201)
+
+
+@app.delete(
+    "/relay/doc-claims/{claim}",
+    status_code=204,
+    dependencies=[Depends(require_relay_token)],
+)
+def release_document_claim(claim: str, db: Session = Depends(get_db)) -> Response:
+    """The winner's pointer is in the file now: the claim has done its job.
+    Only a holder of the file can name the claim id. Idempotent."""
+    if not _CLAIM_RE.match(claim):
+        raise HTTPException(400, "malformed claim")
+    row = db.get(RelayDocumentClaim, claim)
+    if row is not None:
+        db.delete(row)
+        db.commit()
+    return Response(status_code=204)
+
+
+def _sweep_expired_claims(db: Session) -> int:
+    """Drop claims past their TTL (called from the room sweeper)."""
+    cutoff = datetime.utcnow() - timedelta(seconds=CLAIM_TTL_SECONDS)
+    n = (
+        db.query(RelayDocumentClaim)
+        .filter(RelayDocumentClaim.created_at < cutoff)
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+    return int(n or 0)
 
 
 @app.get("/relay/docs", dependencies=[Depends(require_relay_token)])

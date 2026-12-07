@@ -38,6 +38,7 @@
     ],
     "asarUnpack": [
       "dist/voice/**",
+      "dist/evidence-parse-worker.cjs",
       "node_modules/koffi/**",
       "node_modules/@koromix/**"
     ],

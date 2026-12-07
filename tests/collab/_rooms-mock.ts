@@ -80,6 +80,32 @@ export interface RoomsMock {
   /** Silent-dead-socket simulation: streams stay open but stop
    *  receiving heartbeats and frames. */
   freezeStreams(on: boolean): void;
+  /** Wifi-drop simulation: every new request's socket is destroyed before
+   *  an answer (the client sees a network error, not an HTTP status), and
+   *  open streams go silent like half-open sockets. */
+  setNetworkDown(on: boolean): void;
+  /** Relay-restart simulation: every open stream is cut server-side, and
+   *  for `downMs` every request answers 503 (the process coming back).
+   *  Room data survives, as it does in the relay's database. */
+  restart(downMs: number): void;
+  /** Credential-refusal simulation: every request answers a relay-shaped
+   *  (JSON) 401 — a token mid-renewal, or a really bad credential. */
+  setRejectAuth(on: boolean): void;
+  /** Ghost-slot simulation: `n` phantom streams hold seats in `roomId` (a
+   *  peer's stream from before a sleep the relay hasn't reaped yet) and are
+   *  reaped after `ttlMs`. */
+  addGhostStreams(roomId: string, n: number, ttlMs: number): void;
+  /** Slow-link simulation: every updates GET waits `ms` first. 0 = off. */
+  setUpdatesFetchDelay(ms: number): void;
+  /** Off = an older relay that ignores first-opener claims (every POST
+   *  /docs creates a new room). Default on. */
+  setClaimsHonored(on: boolean): void;
+  /** Refuse every claim-bearing create with 429 (the relay's rate limit). */
+  setClaimRateLimited(on: boolean): void;
+  /** Claim lifetime (default 120s, as on the relay). */
+  setClaimTtl(ms: number): void;
+  /** Claims released by their winners (DELETE /doc-claims). */
+  claimReleases(): number;
 }
 
 let maxStreamsPerRoom = 10;
@@ -101,6 +127,11 @@ export function startRoomsMock(): Promise<RoomsMock> {
 `;
   let pushMuted = false;
   const persistentDocs = new Set<string>();
+  const claims = new Map<string, { docId: string; wrappedKey: string; at: number }>();
+  let claimsHonored = true;
+  let claimTtlMs = 120_000;
+  let claimRateLimited = false;
+  let claimReleases = 0;
   let portalMode = false;
   let stuckPaging = false;
   let updateFetches = 0;
@@ -111,12 +142,24 @@ export function startRoomsMock(): Promise<RoomsMock> {
   let heartbeatMs = 0;
   let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   let frozen = false;
+  let networkDown = false;
+  let rejectAuth = false;
+  let pausedUntil = 0;
+  let slowFetchMs = 0;
+  /** Phantom seats per room: expiry timestamps. */
+  const ghosts = new Map<string, number[]>();
+  const ghostCount = (roomId: string): number => {
+    const now = Date.now();
+    const live = (ghosts.get(roomId) ?? []).filter((t) => t > now);
+    ghosts.set(roomId, live);
+    return live.length;
+  };
   const restartHeartbeat = (): void => {
     if (heartbeatTimer) clearInterval(heartbeatTimer);
     heartbeatTimer = null;
     if (heartbeatMs > 0) {
       heartbeatTimer = setInterval(() => {
-        if (frozen) return;
+        if (frozen || networkDown) return;
         for (const room of rooms.values()) for (const st of room.streams) st.write(': hb\n\n');
       }, heartbeatMs);
     }
@@ -151,7 +194,12 @@ export function startRoomsMock(): Promise<RoomsMock> {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url!, 'http://x');
     const path = url.pathname;
-    if (paused) return json(res, 503, { error: 'paused' });
+    if (networkDown) {
+      req.socket.destroy();
+      return;
+    }
+    if (paused || Date.now() < pausedUntil) return json(res, 503, { error: 'paused' });
+    if (rejectAuth) return json(res, 401, { detail: 'invalid token' });
     if (portalMode) {
       res.writeHead(401, { 'Content-Type': 'text/html' });
       res.end('<html><body>Please sign in to campus wifi</body></html>');
@@ -163,15 +211,60 @@ export function startRoomsMock(): Promise<RoomsMock> {
     if (!isViewer && req.headers.authorization !== `Bearer ${token}`) {
       return json(res, 401, { error: 'unauthorized' });
     }
+    // A winner releasing its first-opener claim (pointer now in the file).
+    const claimMatch = /^\/relay\/doc-claims\/([0-9a-f]{64})$/.exec(path);
+    if (claimMatch && req.method === 'DELETE') {
+      claims.delete(claimMatch[1]!);
+      claimReleases++;
+      return json(res, 204);
+    }
     // Persistent document rooms: same room transport, different lifetime.
     const docsMatch = /^\/relay\/docs(?:\/([^/]+))?$/.exec(path);
     if (docsMatch) {
       if (isViewer) return json(res, 403, { detail: 'view-only session: this pass cannot write' });
       const docId = docsMatch[1];
       if (req.method === 'POST' && !docId) {
+        // First-opener claims (relay/server.py RelayDocumentClaim).
+        let claim: string | null = null;
+        let wrappedKey: string | null = null;
+        const raw = await readBody(req);
+        if (raw.length > 0) {
+          try {
+            const body = JSON.parse(raw.toString('utf8')) as { claim?: unknown; wrappedKey?: unknown };
+            if (typeof body.claim === 'string' && /^[0-9a-f]{64}$/.test(body.claim) && typeof body.wrappedKey === 'string') {
+              claim = body.claim;
+              wrappedKey = body.wrappedKey;
+            }
+          } catch {
+            return json(res, 400, { detail: 'invalid JSON body' });
+          }
+        }
+        if (claim && claimRateLimited) return json(res, 429, { detail: 'too many document claims' });
+        if (claim && claimsHonored) {
+          const prev = claims.get(claim);
+          const room = prev ? rooms.get(prev.docId) : undefined;
+          // Short-lived, as on the relay: a claim lapses after its TTL
+          // whatever state its room is in.
+          if (
+            prev &&
+            room &&
+            !room.tombstoned &&
+            persistentDocs.has(prev.docId) &&
+            Date.now() - prev.at <= claimTtlMs
+          ) {
+            return json(res, 200, {
+              docId: prev.docId,
+              roomId: prev.docId,
+              claimed: true,
+              wrappedKey: prev.wrappedKey,
+              claimAgeMs: Date.now() - prev.at,
+            });
+          }
+        }
         const id = randomUUID().replace(/-/g, '');
         rooms.set(id, { updates: [], snapshot: null, tombstoned: false, streams: new Set(), presence: [], viewers: new Set() });
         persistentDocs.add(id);
+        if (claim && wrappedKey && claimsHonored) claims.set(claim, { docId: id, wrappedKey, at: Date.now() });
         return json(res, 201, { docId: id, roomId: id });
       }
       if (req.method === 'GET' && docId) {
@@ -260,7 +353,7 @@ export function startRoomsMock(): Promise<RoomsMock> {
       const seq = ++seqCounter;
       const blob = raw.toString('base64');
       room.updates.push({ seq, blob });
-      if (!pushMuted && !frozen) {
+      if (!pushMuted && !frozen && !networkDown) {
         const frame = `data: ${JSON.stringify({ t: 'u', seq, blob })}\n\n`;
         for (const s of room.streams) s.write(frame);
       }
@@ -268,6 +361,7 @@ export function startRoomsMock(): Promise<RoomsMock> {
     }
 
     if (req.method === 'GET' && sub === 'updates') {
+      if (slowFetchMs > 0) await new Promise((r) => setTimeout(r, slowFetchMs));
       if (fetchDelayMs > 0) {
         const d = fetchDelayMs;
         fetchDelayMs = 0;
@@ -349,7 +443,7 @@ export function startRoomsMock(): Promise<RoomsMock> {
       if (!room) return;
       if (isViewer) {
         if (room.viewers.size >= MAX_VIEW_STREAMS_PER_ROOM) return json(res, 409, { detail: 'room is full for viewers' });
-      } else if (room.streams.size - room.viewers.size >= maxStreamsPerRoom) {
+      } else if (room.streams.size - room.viewers.size + ghostCount(roomId) >= maxStreamsPerRoom) {
         return json(res, 409, {
           error: 'room is full',
           detail: 'room is full',
@@ -425,6 +519,37 @@ export function startRoomsMock(): Promise<RoomsMock> {
         setHeartbeat: (ms) => {
           heartbeatMs = ms;
           restartHeartbeat();
+        },
+        setNetworkDown: (on) => {
+          networkDown = on;
+        },
+        restart: (downMs) => {
+          pausedUntil = Date.now() + downMs;
+          for (const room of rooms.values()) {
+            for (const st of room.streams) st.destroy();
+            room.streams.clear();
+            room.viewers.clear();
+          }
+        },
+        setRejectAuth: (on) => {
+          rejectAuth = on;
+        },
+        addGhostStreams: (roomId, n, ttlMs) => {
+          const until = Date.now() + ttlMs;
+          ghosts.set(roomId, [...(ghosts.get(roomId) ?? []), ...Array.from({ length: n }, () => until)]);
+        },
+        setClaimRateLimited: (on) => {
+          claimRateLimited = on;
+        },
+        setClaimTtl: (ms) => {
+          claimTtlMs = ms;
+        },
+        claimReleases: () => claimReleases,
+        setClaimsHonored: (on) => {
+          claimsHonored = on;
+        },
+        setUpdatesFetchDelay: (ms) => {
+          slowFetchMs = ms;
         },
         freezeStreams: (on) => {
           frozen = on;

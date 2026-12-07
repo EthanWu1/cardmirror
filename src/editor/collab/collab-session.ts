@@ -46,6 +46,9 @@ import { schema } from '../../schema/index.js';
 /** Browsers cap the bytes a page may have in flight on keepalive requests
  *  (Chromium: 64 KB); the unload path only sends blobs under this. */
 const UNLOAD_KEEPALIVE_MAX_BYTES = 60_000;
+/** The longest-lived first-opener claim a client will follow into another
+ *  machine's room (the relay's own TTL is the same 2 minutes). */
+export const CLAIM_JOIN_WINDOW_MS = 120_000;
 import {
   bytesToBase64,
   decryptBlob,
@@ -53,6 +56,9 @@ import {
   encodeShareCode,
   generateRoomKeyBytes,
   importRoomKey,
+  unwrapClaimedKey,
+  wrapClaimedKey,
+  type DocClaim,
 } from './collab-crypto.js';
 import {
   RoomsClient,
@@ -133,16 +139,34 @@ export function configTextStyle(doc: LoroDoc): void {
   );
 }
 
+/** A room's top-level children container shape (see childrenFormat). */
+function childrenFormatOf(loroDoc: LoroDoc): 'movable' | 'list' {
+  try {
+    const kids = loroDoc.getMap('doc').get('children');
+    if (kids != null && (kids as { kind?: () => string }).kind?.() === 'MovableList') {
+      return 'movable';
+    }
+  } catch {
+    /* unseeded/odd shape → treat as the legacy format */
+  }
+  return 'list';
+}
+
 export interface CollabSessionCallbacks {
   /** Connection or queue state changed (drives the sync-status UI).
    *  `relayReachable`: the live stream is down but REST calls to the relay
    *  are succeeding, so edits still sync by polling — not offline. */
   onStatus?: (status: { connected: boolean; queuedUpdates: number; relayReachable: boolean }) => void;
-  /** The relay rejected our credentials (401/403) MID-SESSION — fired once
-   *  per session so the UI can say so (otherwise the retry loop is
-   *  indistinguishable from being offline). Retrying continues at the
-   *  backoff ceiling in case the entitlement returns. */
+  /** The relay rejected our credentials (401/403) MID-SESSION and kept
+   *  rejecting them for `authGraceMs` — fired once per run of refusals so
+   *  the UI can say so (otherwise the retry loop is indistinguishable from
+   *  being offline). A refusal that heals inside the grace window (a token
+   *  being renewed, a relay restarting) never fires it. Retrying continues
+   *  at the backoff ceiling in case the entitlement returns. */
   onAuthRejected?: () => void;
+  /** A relay request succeeded after onAuthRejected fired: the credential
+   *  works again, so the UI can withdraw what it said. */
+  onAuthRecovered?: () => void;
   /** A GUEST-PASS session's pass was refused by the relay (twice,
    *  portal-checked — see RoomStream.onAuthDead). Terminal cause
    *  notice: the pass is immutable and guests cannot re-mint, so the
@@ -160,11 +184,13 @@ export interface CollabSessionCallbacks {
   /** An established session's reconnects keep 409ing (seat taken past
    *  the relay's reap window). Retrying continues; the UI should explain. */
   onCrowdedOut?: () => void;
-  /** The queue head has failed `sendStuckAfter` times in a row (a
-   *  poison entry, or a relay that keeps refusing): fired once with the
-   *  count when the threshold is crossed, and with 0 when a later send
-   *  succeeds. Retrying continues either way — this is the signal that
-   *  "edits aren't reaching the room" was previously silent. */
+  /** The relay has REFUSED the queue head `sendStuckAfter` times in a row
+   *  over at least `sendStuckMinMs` (a poison entry, or a relay that keeps
+   *  refusing while it answers everything else): fired once with the count
+   *  when the threshold is crossed, and with 0 when a later send succeeds.
+   *  Being offline is not "stuck" — network errors and timeouts never count,
+   *  and neither does a short burst of 5xx from a relay restart. Retrying
+   *  continues either way. */
   onSendStuck?: (consecutive: number) => void;
   /** Encrypted presence blob from a peer (cursor layer decodes). */
   onPresence?: (blob: Uint8Array) => void;
@@ -197,6 +223,13 @@ export interface CollabSessionOptions {
   inboundBatchBytes?: number;
   resyncSliceBytes?: number;
   sendStuckAfter?: number;
+  /** Minimum duration of a run of refusals before onSendStuck (default 60s). */
+  sendStuckMinMs?: number;
+  /** How long credential refusals must persist before onAuthRejected
+   *  (default 60s — longer than a token renewal or a relay restart). */
+  authGraceMs?: number;
+  /** See RoomStreamOptions.crowdedAfterMs. */
+  crowdedAfterMs?: number;
   tailBucketRows?: number;
   tailMetasCap?: number;
   /** Stream backoff bounds, injectable for tests. */
@@ -466,6 +499,8 @@ export class CollabSession {
     this.inboundBatchBytes = opts.inboundBatchBytes ?? 8 * 1024 * 1024;
     this.resyncSliceBytes = opts.resyncSliceBytes ?? 8 * 1024 * 1024;
     this.sendStuckAfter = opts.sendStuckAfter ?? 6;
+    this.sendStuckMinMs = opts.sendStuckMinMs ?? 60_000;
+    this.authGraceMs = opts.authGraceMs ?? 60_000;
     this.tailBucketRows = opts.tailBucketRows ?? 64;
     this.tailMetasCap = opts.tailMetasCap ?? CollabSession.TAIL_METAS_CAP;
     this.updateByteLimitBase = opts.updateByteLimit ?? 4_500_000;
@@ -476,6 +511,7 @@ export class CollabSession {
       maxBackoffMs: opts.maxBackoffMs,
       resetAfterMs: opts.resetAfterMs,
       stallMs: opts.stallMs,
+      crowdedAfterMs: opts.crowdedAfterMs,
     };
   }
 
@@ -484,6 +520,7 @@ export class CollabSession {
     maxBackoffMs?: number;
     resetAfterMs?: number;
     stallMs?: number;
+    crowdedAfterMs?: number;
   };
 
   /** Start a session on the current document. Uploads the seed state as
@@ -497,12 +534,65 @@ export class CollabSession {
     guestPass: string | null;
     sharedDoc: SharedDocMetadata;
   }> {
+    const r = await this.claimOrHostPersistent(opts);
+    if ('claimedElsewhere' in r) {
+      // Unreachable without a claim (only a claimed create answers this way).
+      throw new RoomsError(0, 'unexpected claimed document');
+    }
+    return r;
+  }
+
+  /** hostPersistent with a first-opener claim (see deriveDocClaim): when
+   *  another machine already claimed this same file, nothing is hosted and
+   *  the answer is that room's pointer, to JOIN instead. Without `claim`,
+   *  or against a relay that predates claims, this is hostPersistent. */
+  static async claimOrHostPersistent(
+    opts: Parameters<typeof CollabSession.host>[0] & { claim?: DocClaim },
+  ): Promise<
+    | { session: CollabSession; shareCode: string; guestPass: string | null; sharedDoc: SharedDocMetadata }
+    | { claimedElsewhere: SharedDocMetadata }
+  > {
     let docId = '';
-    const hosted = await this.hostWithRoom({ ...opts, durableRoom: true }, async () => {
-      const doc = await opts.client.createPersistentDoc();
+    let claimed: SharedDocMetadata | null = null;
+    const hosted = await this.hostWithRoom({ ...opts, durableRoom: true }, async (keyBytes, floor) => {
+      const claim = opts.claim
+        ? { claim: opts.claim.claimId, wrappedKey: await wrapClaimedKey(opts.claim, keyBytes, floor) }
+        : undefined;
+      let doc: Awaited<ReturnType<RoomsClient['createPersistentDoc']>>;
+      try {
+        doc = await opts.client.createPersistentDoc(claim);
+      } catch (err) {
+        // The claim is an optimization, never a gate: a relay refusing it
+        // (rate limit, a body it can't read) must not fail the open.
+        if (!claim || !(err instanceof RoomsError) || (err.status !== 429 && err.status !== 400)) throw err;
+        doc = await opts.client.createPersistentDoc();
+      }
+      if (
+        doc.claimedWrappedKey !== undefined &&
+        (doc.claimAgeMs === undefined || doc.claimAgeMs < 0 || doc.claimAgeMs > CLAIM_JOIN_WINDOW_MS)
+      ) {
+        // A claim only bridges two opens of the same file at the same
+        // moment; an old one is never followed (whoever holds it may simply
+        // hold a copy of the file). Host normally instead.
+        doc = await opts.client.createPersistentDoc();
+      }
       docId = doc.docId;
+      if (doc.claimedWrappedKey !== undefined && opts.claim) {
+        const theirs = await unwrapClaimedKey(opts.claim, doc.claimedWrappedKey);
+        claimed = {
+          docId: doc.docId,
+          roomId: doc.roomId,
+          shareCode: encodeShareCode(doc.roomId, theirs.keyBytes, theirs.floor),
+          createdAt: new Date().toISOString(),
+        };
+        return null;
+      }
       return { roomId: doc.roomId, guestPass: null, viewPass: null };
     });
+    if (!hosted) {
+      if (!claimed) throw new RoomsError(0, 'claimed document without a pointer');
+      return { claimedElsewhere: claimed };
+    }
     return {
       ...hosted,
       sharedDoc: {
@@ -526,6 +616,9 @@ export class CollabSession {
     inboundBatchBytes?: number;
     resyncSliceBytes?: number;
     sendStuckAfter?: number;
+    sendStuckMinMs?: number;
+    authGraceMs?: number;
+    crowdedAfterMs?: number;
     tailBucketRows?: number;
     tailMetasCap?: number;
     minBackoffMs?: number;
@@ -536,18 +629,25 @@ export class CollabSession {
     snapshotMinIntervalMs?: number;
     updateByteLimit?: number;
   }): Promise<{ session: CollabSession; shareCode: string; guestPass: string | null }> {
-    return CollabSession.hostWithRoom(opts, () => opts.client.createRoom());
+    const hosted = await CollabSession.hostWithRoom(opts, () => opts.client.createRoom());
+    if (!hosted) throw new RoomsError(0, 'room creation returned nothing');
+    return hosted;
   }
 
   /** Shared body of `host` and `hostPersistent`: everything except HOW the
-   *  room is created (a temporary session room vs a durable document room). */
+   *  room is created (a temporary session room vs a durable document room).
+   *  `createRoom` gets the new room key and share-code floor (a first-opener
+   *  claim seals them for the relay to hand to a later opener) and may answer
+   *  null — the room exists elsewhere already; nothing is hosted. */
   private static async hostWithRoom(
     opts: Parameters<typeof CollabSession.host>[0] & { durableRoom?: boolean },
-    createRoom: () => Promise<{ roomId: string; guestPass: string | null; viewPass?: string | null }>,
-  ): Promise<{ session: CollabSession; shareCode: string; guestPass: string | null }> {
+    createRoom: (
+      keyBytes: Uint8Array,
+      floor: string | undefined,
+    ) => Promise<{ roomId: string; guestPass: string | null; viewPass?: string | null } | null>,
+  ): Promise<{ session: CollabSession; shareCode: string; guestPass: string | null } | null> {
     const keyBytes = generateRoomKeyBytes();
     const key = await importRoomKey(keyBytes);
-    const { roomId, guestPass, viewPass } = await createRoom();
 
     const loroDoc = new LoroDoc();
     configTextStyle(loroDoc);
@@ -560,7 +660,17 @@ export class CollabSession {
     // worker for documents big enough to be worth the hop, caches the result
     // by content digest, and imports the snapshot here. Small docs and
     // worker-less runtimes seed inline, identically.
+    // Seeded BEFORE the room exists: the share-code floor depends on the
+    // seed's format, and a claimed create must carry it.
     await seedLoroDoc(loroDoc, opts.pmDoc);
+    // Movable rooms mint a v2 share code carrying the compatibility
+    // floor — its FORMAT is what fences pre-1.0 builds out of the
+    // join-by-code path (see encodeShareCode). List rooms stay v1 so
+    // old builds can keep joining them.
+    const floor = childrenFormatOf(loroDoc) === 'movable' ? MOVABLE_ROOMS_MIN_VERSION : undefined;
+    const created = await createRoom(keyBytes, floor);
+    if (!created) return null;
+    const { roomId, guestPass, viewPass } = created;
 
     const session = new CollabSession({ ...opts, roomId, key, role: 'host', loroDoc });
     const seed = loroDoc.export({ mode: 'snapshot' });
@@ -582,12 +692,6 @@ export class CollabSession {
     session.lastSeq = seq;
     session.lastSentVersion = loroDoc.version();
     session.ackedVersion = session.lastSentVersion; // seed delivery succeeded
-    // Movable rooms mint a v2 share code carrying the compatibility
-    // floor — its FORMAT is what fences pre-1.0 builds out of the
-    // join-by-code path (see encodeShareCode). List rooms stay v1 so
-    // old builds can keep joining them.
-    const floor =
-      session.childrenFormat() === 'movable' ? MOVABLE_ROOMS_MIN_VERSION : undefined;
     session.guestPass = guestPass;
     session.viewPass = viewPass ?? null;
     return { session, shareCode: encodeShareCode(roomId, keyBytes, floor), guestPass };
@@ -611,6 +715,9 @@ export class CollabSession {
     inboundBatchBytes?: number;
     resyncSliceBytes?: number;
     sendStuckAfter?: number;
+    sendStuckMinMs?: number;
+    authGraceMs?: number;
+    crowdedAfterMs?: number;
     tailBucketRows?: number;
     tailMetasCap?: number;
     minBackoffMs?: number;
@@ -684,6 +791,9 @@ export class CollabSession {
     inboundBatchBytes?: number;
     resyncSliceBytes?: number;
     sendStuckAfter?: number;
+    sendStuckMinMs?: number;
+    authGraceMs?: number;
+    crowdedAfterMs?: number;
     tailBucketRows?: number;
     tailMetasCap?: number;
     minBackoffMs?: number;
@@ -719,15 +829,7 @@ export class CollabSession {
   /** The room's children-container format — decides the invite floor
    *  (movable rooms exclude builds that cannot read them). */
   childrenFormat(): 'movable' | 'list' {
-    try {
-      const kids = this.loroDoc.getMap('doc').get('children');
-      if (kids != null && (kids as { kind?: () => string }).kind?.() === 'MovableList') {
-        return 'movable';
-      }
-    } catch {
-      /* unseeded/odd shape → treat as the legacy format */
-    }
-    return 'list';
+    return childrenFormatOf(this.loroDoc);
   }
 
   /** Full snapshot export, memoized on the doc version for a few
@@ -823,10 +925,12 @@ export class CollabSession {
       maxBackoffMs: this.streamOpts.maxBackoffMs,
       resetAfterMs: this.streamOpts.resetAfterMs,
       stallMs: this.streamOpts.stallMs,
+      crowdedAfterMs: this.streamOpts.crowdedAfterMs,
       callbacks: {
         onHello: () => {
           this.connected = true;
           this.authDead = false;
+          this.noteAuthOk();
           this.catchUpFailures = 0;
           this.relayReachable = true;
           // Close the blind window; the hello catch-up (below) consumes
@@ -1130,7 +1234,15 @@ export class CollabSession {
   /** Consecutive send failures that count as "stuck" (default 6 ≈ one
    *  minute at the escalating retry cadence). */
   private readonly sendStuckAfter: number;
+  private readonly sendStuckMinMs: number;
+  private readonly authGraceMs: number;
   private sendStuckSignaled = false;
+  /** Consecutive relay REFUSALS of the queue head (see onSendStuck), and
+   *  when the run began. Network failures leave both alone. */
+  private sendRefusals = 0;
+  private sendRefusedSince: number | null = null;
+  /** When the current run of send failures (of any kind) began. */
+  private sendFailRunStart: number | null = null;
   private offVisibility: (() => void) | null = null;
   private consecutiveSendFailures = 0;
   private consecutiveSnapshotFailures = 0;
@@ -1261,6 +1373,10 @@ export class CollabSession {
           this.postedCount++;
           this.sendRetryMs = 1000;
           this.consecutiveSendFailures = 0;
+          this.sendRefusals = 0;
+          this.sendRefusedSince = null;
+          this.sendFailRunStart = null;
+          this.noteAuthOk();
           if (this.sendStuckSignaled) {
             this.sendStuckSignaled = false;
             this.callbacks.onSendStuck?.(0);
@@ -1316,7 +1432,7 @@ export class CollabSession {
             // offline (audit find, 2026-07-10): tell the user once and back
             // off to the ceiling in case the entitlement comes back.
             this.sendRetryMs = 30_000;
-            this.notifyAuthRejected();
+            this.noteAuthRefusal();
           }
           if (
             err instanceof RoomsError &&
@@ -1334,9 +1450,30 @@ export class CollabSession {
             continue;
           }
           this.consecutiveSendFailures++;
-          if (!this.sendStuckSignaled && this.consecutiveSendFailures >= this.sendStuckAfter) {
-            this.sendStuckSignaled = true;
-            this.callbacks.onSendStuck?.(this.consecutiveSendFailures);
+          // Only the relay REFUSING this post counts toward "stuck": no
+          // answer at all (offline, a timeout) is being offline, which the
+          // status chip already shows, and credential / missing-room
+          // answers have their own handling above.
+          // A 5xx counts only when the relay has answered OTHER requests
+          // since this run of failures began — a relay restarting or down
+          // answers 502/503 to everything, which is an outage, not a
+          // refusal of this entry.
+          const now = Date.now();
+          if (this.sendFailRunStart === null) this.sendFailRunStart = now;
+          const status = err instanceof RoomsError ? err.status : 0;
+          const refused =
+            (status >= 400 && status < 500 && ![401, 403, 404, 408, 409, 410, 429].includes(status)) ||
+            (status >= 500 && this.client.stats.lastOkAt > this.sendFailRunStart);
+          if (refused) {
+            if (this.sendRefusals++ === 0) this.sendRefusedSince = now;
+            if (
+              !this.sendStuckSignaled &&
+              this.sendRefusals >= this.sendStuckAfter &&
+              now - (this.sendRefusedSince ?? now) >= this.sendStuckMinMs
+            ) {
+              this.sendStuckSignaled = true;
+              this.callbacks.onSendStuck?.(this.sendRefusals);
+            }
           }
           // Log the first failure and then every 5th, so a stuck queue
           // leaves evidence without flooding the console.
@@ -1742,7 +1879,13 @@ export class CollabSession {
       this.relayReachable = true;
       this.lastCatchUpAt = Date.now();
       this.catchUpFailures = 0;
+      this.noteAuthOk();
       this.emitStatus();
+      // The relay answers again (after an outage, a relay restart, a wake):
+      // a stream sitting out a long backoff wait should connect now rather
+      // than leave the session polling for up to a minute. A nudge never
+      // aborts an in-flight handshake.
+      this.stream?.nudge();
     } catch (err) {
       if (err instanceof RoomsError && (err.status === 410 || err.status === 404)) {
         if (this.durableRoom && !rethrow) {
@@ -1772,7 +1915,7 @@ export class CollabSession {
       }
       const firstFailure = this.catchUpFailures === 0;
       if (err instanceof RoomsError && (err.status === 401 || err.status === 403)) {
-        this.notifyAuthRejected();
+        this.noteAuthRefusal();
         // Retrying a refused credential at the 4s cadence is the churn
         // upstream fixed: go straight to the slowest degraded poll.
         this.catchUpFailures = Math.max(this.catchUpFailures + 1, 4);
@@ -2088,8 +2231,45 @@ export class CollabSession {
    *  the next hello. Gates presence posts while the stream is down. */
   private authDead = false;
 
+  /** When the current run of credential refusals began (null: none). */
+  private authRefusedSince: number | null = null;
+
+  /** The relay refused our credential. Said to the user only once refusals
+   *  have outlasted the grace window: a token being renewed or a relay
+   *  restarting answers 401 for a moment and then heals on its own. */
+  private noteAuthRefusal(): void {
+    const now = Date.now();
+    if (this.authRefusedSince === null) this.authRefusedSince = now;
+    if (now - this.authRefusedSince >= this.authGraceMs) this.notifyAuthRejected();
+  }
+
+  /** A relay request was accepted: the credential works. */
+  private noteAuthOk(): void {
+    if (this.authRefusedSince !== null && this.sendRetryTimer !== null && !this.stopping) {
+      // The credential works again: send now instead of serving out the
+      // 30s cooldown a refused post set (a token renewal is a blip).
+      clearTimeout(this.sendRetryTimer);
+      this.sendRetryTimer = null;
+      this.sendRetryMs = 1000;
+      queueMicrotask(() => void this.drainQueue());
+    }
+    this.authRefusedSince = null;
+    if (this.authNotified) {
+      this.authNotified = false;
+      this.callbacks.onAuthRecovered?.();
+    }
+  }
+
+  /** Whether credential refusals have lasted past the grace window. */
+  private authRefusedPastGrace(): boolean {
+    return this.authRefusedSince !== null && Date.now() - this.authRefusedSince >= this.authGraceMs;
+  }
+
   private notifyAuthRejected(): void {
-    if (this.authNotified) return;
+    // A guest's refused pass ends the session with its own explanation
+    // (handleAuthDead → onGuestAuthExpired); "fix your relay settings"
+    // would be wrong advice for an invitee.
+    if (this.authNotified || this.client.opts.guestAuth === true) return;
     this.authNotified = true;
     this.callbacks.onAuthRejected?.();
   }
@@ -2105,12 +2285,14 @@ export class CollabSession {
    *  entitlement can quietly renew and heal the session. */
   private handleAuthDead(): void {
     this.authDead = true;
-    if (this.client.opts.guestAuth === true) {
+    this.noteAuthRefusal();
+    // Even a guest pass gets the grace window: the stream re-reports every
+    // later refusal, so an expired pass still ends the session — just not
+    // on a relay's momentary hiccup.
+    if (this.client.opts.guestAuth === true && this.authRefusedPastGrace()) {
       this.callbacks.onGuestAuthExpired?.();
       this.handleEnded();
-      return;
     }
-    this.notifyAuthRejected();
   }
 
   private emitStatus(): void {
