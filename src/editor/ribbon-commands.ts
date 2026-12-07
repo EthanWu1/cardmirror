@@ -57,6 +57,16 @@ import {
   type WindowPlaceRequest,
 } from './window-placement-commands.js';
 import {
+  ROUND_NAV_ALIASES,
+  ROUND_NAV_COMMAND_IDS,
+  ROUND_NAV_COMMANDS,
+  ROUND_NAV_DEFAULT_KEYS,
+  ROUND_NAV_LABELS,
+  isRoundNavCommandId,
+  type RoundNavAction,
+  type RoundNavCommandId,
+} from './round-nav-commands.js';
+import {
   isPluginCommandId,
   pluginCommandIds,
   pluginCommandLabel,
@@ -4705,6 +4715,7 @@ export type RibbonCommandId =
   | 'reopenWorkspace'
   | 'arrangeWindows'
   | WindowPlaceCommandId
+  | RoundNavCommandId
   | 'toggleCommentsVisible'
   | 'addCommentToSelection'
   | 'addNoteToSelection'
@@ -5014,6 +5025,7 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   'reopenWorkspace',
   'arrangeWindows',
   ...WINDOW_PLACE_COMMAND_IDS,
+  ...ROUND_NAV_COMMAND_IDS,
   'toggleCommentsVisible',
   'addCommentToSelection',
   'addNoteToSelection',
@@ -5265,6 +5277,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   reopenWorkspace: 'Reopen Last Workspace',
   arrangeWindows: 'Arrange Windows',
   ...WINDOW_PLACE_LABELS,
+  ...ROUND_NAV_LABELS,
   toggleCommentsVisible: 'Show / Hide Comments',
   addCommentToSelection: 'Add Comment to Selection',
   addNoteToSelection: 'Add Note to Selection',
@@ -5521,6 +5534,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   reopenWorkspace: ['restore session', 'reopen session', 'open previous session', 'reopen last session', 'restore workspace', 'reopen documents', 'reopen tabs'],
   arrangeWindows: ['window arranger', 'arrange for speech', 'tile windows', 'speech doc side by side', 'split screen', 'organize windows'],
   ...WINDOW_PLACE_ALIASES,
+  ...ROUND_NAV_ALIASES,
   toggleAutosave: ['enable autosave', 'disable autosave', 'turn on autosave', 'turn off autosave'],
   newWindow: ['new view', 'second view', 'split view', 'open another view of this document', 'duplicate window'],
   markActiveAsSpeech: ['toggle speech doc', 'set speech document'],
@@ -5730,6 +5744,7 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   // Move / Snap Window: unbound too — the OS usually owns Win+Arrow and
   // Ctrl+Fn+Arrow, so users pick chords that fit their platform.
   ...WINDOW_PLACE_DEFAULT_KEYS,
+  ...ROUND_NAV_DEFAULT_KEYS,
   toggleCommentsVisible: '',
   addCommentToSelection: '',
   addNoteToSelection: 'Mod-Shift-n',
@@ -6047,6 +6062,10 @@ export interface RibbonContext {
    *  only; acts on the window in the three-pane workspace too). One
    *  hook for all 23 commands — the request says which. */
   placeWindow: (req: WindowPlaceRequest) => void;
+  /** Round navigation: back / forward, Go to Card, pin, speech-doc toggle
+   *  (round-nav.ts). One hook for the five commands; the table in
+   *  round-nav-commands.ts says which action each runs. */
+  roundNav: (action: RoundNavAction) => void;
   openShortcutsReference: () => void;
   toggleCommentsVisible: () => void;
   addCommentToSelection: () => void;
@@ -6307,6 +6326,7 @@ const DEFAULT_RIBBON_CONTEXT: RibbonContext = {
   reopenWorkspace: () => {},
   arrangeWindows: () => {},
   placeWindow: () => {},
+  roundNav: () => {},
   openShortcutsReference: () => {},
   toggleCommentsVisible: () => {},
   addCommentToSelection: () => {},
@@ -6454,6 +6474,14 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
   // The 23 Move / Snap Window commands share one hook; the table says
   // which request each sends. Resolved here so the switch below stays
   // exhaustive over the hand-written ids.
+  if (isRoundNavCommandId(id)) {
+    const action = ROUND_NAV_COMMANDS[id].action;
+    return (_state, dispatch) => {
+      if (!dispatch) return true;
+      ctx.roundNav(action);
+      return true;
+    };
+  }
   if (isWindowPlaceCommandId(id)) {
     const req = WINDOW_PLACE_COMMANDS[id].request;
     return (_state, dispatch) => {

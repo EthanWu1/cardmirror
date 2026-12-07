@@ -49,6 +49,7 @@ import type { EditorView } from 'prosemirror-view';
 import { classifyChar } from './word-break.js';
 import { preciseScrollIntoView, scrollToHeadingId } from './precise-scroll.js';
 import { TYPE_TO_LEVEL } from './headings.js';
+import { markNavStep } from './nav-history.js';
 
 // ─── Textblock class-map (Layer 1 lookup inside a textblock) ───────
 
@@ -361,6 +362,9 @@ function commandPair(
      *  without it, or with no view, the transaction's own minimal
      *  scroll-into-view is used. */
     scroll?: (view: EditorView, dest: number) => void;
+    /** A heading-to-heading step: moves (not extends) join the back /
+     *  forward history as one run (nav-history.ts `markNavStep`). */
+    navStep?: boolean;
   } = {},
 ): { move: Command; extend: Command } {
   const apply = (extending: boolean): Command => (state, dispatch, view) => {
@@ -390,6 +394,7 @@ function commandPair(
       }
     }
     if (!dispatch) return true;
+    if (opts.navStep && !extending) tr = markNavStep(tr);
     if (opts.scroll && view) {
       dispatch(tr);
       opts.scroll(view, destRaw);
@@ -543,9 +548,9 @@ const { move: moveCaretToPrevParaStart, extend: extendSelectionToPrevParaStart }
 const { move: moveCaretToNextParaStart, extend: extendSelectionToNextParaEnd } =
   verticalCommandPair(destNextParaStart, 'to-end', destParaEndExtend);
 const { move: moveCaretToPrevHeading, extend: extendSelectionToPrevHeading } =
-  commandPair(destPrevHeading);
+  commandPair(destPrevHeading, { navStep: true });
 const { move: moveCaretToNextHeading, extend: extendSelectionToNextHeading } =
-  commandPair(destNextHeading);
+  commandPair(destNextHeading, { navStep: true });
 
 /** Land the heading the caret just jumped to where a nav-pane click
  *  puts it: at the top of the scroller, less the headings' scroll
@@ -572,7 +577,7 @@ export function moveToHeadingOfType(type: string, dir: 'prev' | 'next'): Command
     dir === 'prev'
       ? (state) => destPrevHeadingOfType(state, type)
       : (state) => destNextHeadingOfType(state, type),
-    { scroll: scrollHeadingLikeNavClick },
+    { scroll: scrollHeadingLikeNavClick, navStep: true },
   ).move;
 }
 

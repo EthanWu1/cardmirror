@@ -380,6 +380,11 @@ import {
 } from './ribbon-tooltips.js';
 import { availableRibbonCommandIds } from './ribbon-availability.js';
 import { WINDOW_PLACE_COMMANDS, isWindowPlaceCommandId } from './window-placement-commands.js';
+import { ROUND_NAV_COMMANDS, isRoundNavCommandId } from './round-nav-commands.js';
+import { runRoundNav } from './round-nav.js';
+import { installNavHistory, navHistoryPlugin, noteViewSwitch } from './nav-history.js';
+import { setPinDocKeyResolver } from './card-pins.js';
+import { setGoToCardDocLabeler } from './go-to-card.js';
 import { setIcon } from './icons.js';
 import { runSettingCommand, settingCommandLabel } from './setting-commands.js';
 import {
@@ -1602,6 +1607,8 @@ function flushSelectionChrome(): void {
  *  chrome through the currently-focused pane's view. */
 export function setActiveView(v: EditorView | null): void {
   const focusChanged = v !== view;
+  // Leaving one document for another is a jump Go Back returns from.
+  if (focusChanged) noteViewSwitch(view, v);
   if (focusChanged) {
     // A real focus change — pane switch, stack switch, home screen — not
     // the per-transaction re-run (same view). An open find bar belongs to
@@ -1650,6 +1657,23 @@ export function setActiveView(v: EditorView | null): void {
 export function getActiveView(): EditorView | null {
   return view;
 }
+
+// Round navigation (nav-history.ts, card-pins.ts, go-to-card.ts) reads the
+// focused view and a document's identity through these hooks; the three-pane
+// shell adds the revealer that raises a background tab.
+installNavHistory({ getActiveView: () => view });
+setPinDocKeyResolver((v) => {
+  const uid = getSpeechDocResolver().uidForView(v);
+  const docId = uid ? resolveDocPersistentId(uid) : null;
+  if (docId) return `id:${docId}`;
+  const path = getViewDocPath(v);
+  if (path) return `path:${path}`;
+  return uid ? `uid:${uid}` : null;
+});
+setGoToCardDocLabeler((v) => {
+  const uid = getSpeechDocResolver().uidForView(v);
+  return uid ? resolveDocFilename(uid) : null;
+});
 
 /** Benchmark lifecycle (Settings → Benchmark). The mutating editing test runs
  *  on the live doc, but `dispatchTransaction` checks `isBenchmarkActive()` and
@@ -2086,6 +2110,7 @@ const ribbonContext: RibbonContext = {
       }
     })();
   },
+  roundNav: (action) => runRoundNav(action),
   placeWindow: (req) => {
     // Always the OS window, three-pane included — slots have Mod-1/2/3.
     // A Move that has nowhere to go (Left from the left half) resolves
@@ -4945,6 +4970,13 @@ window.addEventListener('keydown', (e) => {
   // a bound key works from the home screen and an empty three-pane
   // workspace too. (Native fields were excluded just above, so ⌘←/→
   // in the find bar still move that field's own cursor.)
+  // Round navigation (back / forward, Go to Card, pins, speech toggle)
+  // also needs no focused editor: Back from a focused Flow or the home
+  // screen returns to the last document location.
+  if (isRoundNavCommandId(cmdId)) {
+    ribbonContext.roundNav(ROUND_NAV_COMMANDS[cmdId].action);
+    return;
+  }
   if (isWindowPlaceCommandId(cmdId)) {
     ribbonContext.placeWindow(WINDOW_PLACE_COMMANDS[cmdId].request);
     return;
@@ -5144,6 +5176,12 @@ function runViewlessRibbon(id: AnyCommandId): void {
  *  `runRibbon` (which no-ops when there's no active view). Used by the
  *  search palette's command source. */
 function runRibbonCommandById(id: AnyCommandId): void {
+  // Round navigation acts on whichever document is focused (or switches
+  // documents) — no view needed up front.
+  if (isRoundNavCommandId(id)) {
+    ribbonContext.roundNav(ROUND_NAV_COMMANDS[id].action);
+    return;
+  }
   if (VIEWLESS_RIBBON_COMMANDS.has(id)) {
     runViewlessRibbon(id);
     return;
@@ -6241,6 +6279,9 @@ export function buildEditorPlugins(
     // Ctrl+Arrow / PageUp/Down bindings take precedence over
     // anything baseKeymap defines (and the browser default).
     wordSelectionKeymap,
+    // Back / forward history: notices big caret jumps (nav-history.ts).
+    // Selection-only; never changes the document.
+    navHistoryPlugin(),
     // Every base command wrapped in neverThrow: ProseMirror's
     // join/split machinery still has cross-container fit shapes it
     // cannot close, and a TransformError escaping a keystroke ate the

@@ -10,6 +10,7 @@
 
 import { RIBBON_COMMAND_IDS, type RibbonCommandId } from './ribbon-commands.js';
 import { WINDOW_PLACE_COMMAND_IDS } from './window-placement-commands.js';
+import { ROUND_NAV_COMMAND_IDS } from './round-nav-commands.js';
 
 export interface RibbonGroup {
   title: string;
@@ -343,6 +344,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'prevBlock',
       'nextTag',
       'prevTag',
+      ...ROUND_NAV_COMMAND_IDS,
     ],
   },
   {

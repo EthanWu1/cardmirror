@@ -72,6 +72,8 @@ function collectOutlineWithWindows(doc: PMNode): HeadingEntry[] {
   return [...base, ...projected].sort((a, b) => a.pos - b.pos);
 }
 import { preciseScrollIntoView, scrollToHeadingId } from './precise-scroll.js';
+import { PinnedCardsStrip } from './card-pins-ui.js';
+import { markNavJump, markNavStep } from './nav-history.js';
 import {
   collectHeadings,
   computeHeadingRange,
@@ -208,6 +210,17 @@ export class NavigationPanel {
   private view: EditorView | null = null;
   /** Removes the editor scroll listener behind `navFollowScroll`. */
   private detachScrollFollow: (() => void) | null = null;
+  /** The scroll-follow measurement, for resyncs to re-run (installScrollFollow). */
+  private scrollFollowSync: (() => void) | null = null;
+  /** Set while the highlight follows the VIEWPORT (navFollowScroll lit the
+   *  section at the top because the caret is off screen): the caret's
+   *  position then, mapped through edits. A caret that is still there has
+   *  not moved — rebuilds and edits re-measure instead of re-lighting it. */
+  private scrollFollowCaret: number | null = null;
+  /** True while the scroll-follow path itself is lighting a row. */
+  private inScrollFollow = false;
+  /** The "Pinned" list above the outline (card-pins-ui.ts). */
+  private readonly pinsStrip = new PinnedCardsStrip();
   private readonly readOnly: boolean = false;
   private listEl: HTMLOListElement;
   private emptyEl: HTMLElement;
@@ -566,6 +579,9 @@ export class NavigationPanel {
     this.searchStatusEl.className = 'pmd-nav-search-status';
     this.searchBar.appendChild(this.searchStatusEl);
     header.appendChild(this.searchBar);
+    // Pinned cards (card-pins-ui.ts): in the header, so they stay in sight
+    // while the outline scrolls. Hidden until the doc has a pin.
+    if (!this.readOnly) header.appendChild(this.pinsStrip.el);
     this.syncSearchControls();
 
     this.root.appendChild(header);
@@ -654,6 +670,7 @@ export class NavigationPanel {
     this.applyMaxLevelToCollapseState();
     this.render(this.currentDoc);
     this.installScrollFollow(view);
+    this.pinsStrip.attach(view);
 
     // Register as a drop-target surface and subscribe to drag events
     // so we render indicators regardless of which surface initiated
@@ -710,6 +727,7 @@ export class NavigationPanel {
     this.detachScrollFollow?.();
     this.detachScrollFollow = null;
     this.unsubscribeSettings?.();
+    this.pinsStrip.destroy();
     this.unsubscribeSettings = null;
     this.unsubscribeDrag?.();
     this.unsubscribeDrag = null;
@@ -864,6 +882,7 @@ export class NavigationPanel {
     if (this.destroyed) return; // a late debounced call must not re-pin the doc
     this.currentDoc = doc;
     this.renderList(doc, true);
+    this.pinsStrip.refresh();
     if (dragController.isActive()) this.restoreDragChrome();
   }
 
@@ -874,6 +893,7 @@ export class NavigationPanel {
    *  above it (and nav click-to-jump targets a stale spot). Cheap:
    *  O(visible headings), called once per doc-changing transaction. */
   remapPositions(mapping: Mappable): void {
+    if (this.scrollFollowCaret !== null) this.scrollFollowCaret = mapping.map(this.scrollFollowCaret);
     for (const [li, entry] of this.liEntries) {
       const mapped = mapping.map(entry.pos);
       if (mapped === entry.pos) continue;
@@ -1815,6 +1835,19 @@ export class NavigationPanel {
     selfRefPos: number | null = null,
     opts?: { preserveMultiSelect?: boolean },
   ): void {
+    // `navFollowScroll` lit the section at the top of the viewport. A
+    // positional resync (outline rebuild) or a caret that edits merely
+    // shifted (a partner typing above it) must not drag the highlight back
+    // to the caret's off-screen section: re-measure the viewport instead.
+    // Only a real caret move ends following.
+    if (this.scrollFollowCaret !== null && !this.inScrollFollow) {
+      const caretStill = opts?.preserveMultiSelect === true || pos === this.scrollFollowCaret;
+      if (caretStill && settings.get('navFollowScroll') && this.scrollFollowSync) {
+        this.scrollFollowSync();
+        return;
+      }
+      this.scrollFollowCaret = null;
+    }
     // A node-selected live view carries the caret onto ITS window row(s) rather
     // than the heading above it. The projected rows share the `self_ref`'s
     // position and have `id: null`, so track the window by position and light
@@ -1892,6 +1925,7 @@ export class NavigationPanel {
   private installScrollFollow(view: EditorView): void {
     this.detachScrollFollow?.();
     this.detachScrollFollow = null;
+    this.scrollFollowCaret = null;
     // Scroll doesn't bubble, so catch it in the capture phase. Resolving
     // the scroller up front would break in multi-pane, which mounts the
     // editor after `attach` and moves it between slots.
@@ -1901,6 +1935,7 @@ export class NavigationPanel {
       frame = 0;
       if (this.view !== view || !settings.get('navFollowScroll')) return;
       if (dragController.isActive() || this.selectedIds.size > 1) return;
+      if (!(view.dom as HTMLElement).isConnected) return; // a background tab
       const dom = view.dom.getBoundingClientRect();
       const box = scroller?.getBoundingClientRect();
       const top = Math.max(box?.top ?? 0, dom.top);
@@ -1910,19 +1945,30 @@ export class NavigationPanel {
       // the section at the top of the window isn't the one being edited.
       const { state } = view;
       const caret = view.coordsAtPos(state.selection.head);
-      if (caret.bottom > top && caret.top < bottom) {
-        this.setCaretHeading(state.selection.from, selfRefSelectionPos(state));
-      } else {
-        // A few px down so a heading `scrollToHeadingId` aligned to the
-        // top edge counts as on screen.
-        const hit = view.posAtCoords({ left: dom.left + dom.width / 2, top: top + 8 });
-        if (!hit) return;
-        this.setCaretHeading(hit.pos);
+      this.inScrollFollow = true;
+      try {
+        if (caret.bottom > top && caret.top < bottom) {
+          this.scrollFollowCaret = null;
+          this.setCaretHeading(state.selection.from, selfRefSelectionPos(state));
+        } else {
+          // A few px down so a heading `scrollToHeadingId` aligned to the
+          // top edge counts as on screen.
+          const hit = view.posAtCoords({ left: dom.left + dom.width / 2, top: top + 8 });
+          if (!hit) return;
+          this.setCaretHeading(hit.pos);
+          // The highlight now speaks for the viewport, not the caret. Until
+          // the caret really moves, resyncs re-measure instead of putting
+          // it back on the caret's section (see `setCaretHeading`).
+          this.scrollFollowCaret = state.selection.from;
+        }
+      } finally {
+        this.inScrollFollow = false;
       }
       // Pane scrolling stays `navFollowCursor`'s call: `setCaretHeading`
       // already brings the lit row into view when that is on, and a user
       // who turned it off asked the pane to hold still.
     };
+    this.scrollFollowSync = sync;
     const onScroll = (e: Event): void => {
       const t = e.target;
       if (t instanceof Element) {
@@ -3194,7 +3240,7 @@ export class NavigationPanel {
     if (entry.windowed) {
       try {
         this.view.dispatch(
-          this.view.state.tr.setSelection(NodeSelection.create(this.view.state.doc, entry.pos)),
+          markNavJump(this.view.state.tr.setSelection(NodeSelection.create(this.view.state.doc, entry.pos))),
         );
         if (focus) this.view.focus();
       } catch {
@@ -3214,7 +3260,9 @@ export class NavigationPanel {
       const tr = this.view.state.tr.setSelection(
         TextSelection.create(this.view.state.doc, entry.pos + 1),
       );
-      this.view.dispatch(tr);
+      // Back (Alt+Left) returns to where the caret was. Arrowing through
+      // search results previews hit after hit: one run, one entry.
+      this.view.dispatch(focus ? markNavJump(tr) : markNavStep(tr));
       if (focus) this.view.focus();
     } catch {
       // Fall through to scroll-only behavior if the position is stale.
