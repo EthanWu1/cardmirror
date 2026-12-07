@@ -204,6 +204,73 @@ describe('Flow view', () => {
     expect(mount.querySelector('.cm-flow-tab[aria-selected="true"]')!.classList.contains('side-neg')).toBe(true);
   });
 
+  it('type, Enter, type more, Escape keeps both entries', () => {
+    open();
+    grid().focus();
+    key(grid(), 'A');
+    type('dv one');
+    key(editor()!, 'Enter');
+    type('Uniqueness');
+    key(editor()!, 'Escape');
+    expect(editor()).toBeNull();
+    expect(visibleCells()).toEqual(['0,0:Adv one', '1,0:Uniqueness']);
+  });
+
+  it('text that lands in the focus holder mid-edit goes into the open entry', () => {
+    open();
+    grid().focus();
+    key(grid(), 'A');
+    key(editor()!, 'Enter');
+    // Focus slips to the holder (a tool, dictation) and text arrives there.
+    const sink = mount.querySelector<HTMLTextAreaElement>('.cm-flow-sink')!;
+    sink.value = 'Second';
+    sink.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(document.activeElement).toBe(editor());
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '1,0:Second']);
+  });
+
+  it('focus() takes the keyboard, waiting until the Flow is on the page', async () => {
+    mount = document.createElement('div');
+    ws = createFlowWorkspace({ mount, round: createRound({ format: 'ld' }), onChange: vi.fn() });
+    ws.focus(); // not in the document yet: cannot take focus now
+    document.body.appendChild(mount);
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(document.activeElement).toBe(grid());
+    key(grid(), 'X');
+    expect(editor()!.value).toBe('X');
+  });
+
+  it('bar buttons do not take focus from the sheet', () => {
+    open([['A']]);
+    grid().focus();
+    for (const action of ['zoom-in', 'density', 'add-aff']) {
+      const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      mount.querySelector<HTMLElement>(`[data-action="${action}"]`)!.dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true);
+    }
+  });
+
+  it('shows a start hint on a blank sheet, and bands and brackets arguments', () => {
+    open();
+    const hint = mount.querySelector<HTMLElement>('.cm-flow-empty')!;
+    expect(hint.hidden).toBe(false);
+    expect(hint.textContent).toContain('Start typing the 1AC');
+    ws!.destroy();
+    mount.remove();
+    open([['A', 'a1'], ['', 'a2'], ['B']]);
+    expect(mount.querySelector<HTMLElement>('.cm-flow-empty')!.hidden).toBe(true);
+    const cell = (text: string) =>
+      [...mount.querySelectorAll<HTMLElement>('.cm-flow-cell.has-entry')].find((c) => c.textContent === text)!;
+    expect(cell('a1').dataset.link).toBe('first');
+    expect(cell('a2').dataset.link).toBe('last');
+    expect(cell('A').dataset.link).toBeUndefined();
+    const rowOf = (text: string) => cell(text).parentElement!;
+    expect(rowOf('B').classList.contains('band-start')).toBe(true);
+    expect(rowOf('B').classList.contains('band-alt')).toBe(true);
+    expect(rowOf('a2').classList.contains('band-alt')).toBe(false);
+  });
+
   it('reports changes with the version, at most once per throttle window', () => {
     vi.useFakeTimers();
     try {
