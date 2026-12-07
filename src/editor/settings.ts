@@ -650,10 +650,6 @@ export interface Settings {
    *  the left, left of the file buttons). Off by default — undo/redo
    *  always work by keyboard; this is a mouse-first affordance. */
   showUndoRedoButtons: boolean;
-  /** One-row ribbon: drop the group captions, key hints and tool labels
-   *  so the ribbon takes a single short row. Off by default; the ribbon
-   *  also folds to one row on its own when the window is too narrow. */
-  ribbonCompact: boolean;
   /** Whether to check for updates automatically (desktop only).
    *  ON by default since 2026-07-27 (opt-OUT — was opt-in; the fleet
    *  wasn't converging and old builds dominated relay traffic). The
@@ -893,8 +889,7 @@ export interface Settings {
    *  Authoring a role auto-enables it. See NUMBERING_PLAN.md §6. */
   showCardNumbering: boolean;
   /** Whether the ribbon's numbering button cluster (number / substructure /
-   *  restart / visibility) is shown. Off by default (the same commands are in
-   *  Format > Numbering); this only hides the buttons,
+   *  restart / visibility) is shown. On by default; this only hides the buttons,
    *  never the numbers themselves (that's `showCardNumbering`). */
   showNumberingButtons: boolean;
   /** Separator after the NUMBER glyph (display-only, does NOT round-trip — the
@@ -1966,7 +1961,6 @@ const DEFAULTS: Settings = {
   iconSet: 'modern',
   showDocNameChip: false,
   showUndoRedoButtons: false,
-  ribbonCompact: false,
   checkForUpdatesOnLaunch: true,
   updateChecksPausedUntil: 0,
   commentsColumnWidth: 320,
@@ -2015,7 +2009,7 @@ const DEFAULTS: Settings = {
   includeSpeechDocPocket: true,
   showCitePreview: true,
   showCardNumbering: true,
-  showNumberingButtons: false,
+  showNumberingButtons: true,
   cardNumberingFormat: 'period',
   cardNumberingSubFormat: 'period',
   cardNumberingSubCapitalized: false,
@@ -2113,7 +2107,7 @@ const DEFAULTS: Settings = {
   lineHeightAnalytic: 1.2,
   lineHeightHeading: 1.2,
   lineHeightUndertag: 1.2,
-  formattingPanelMode: 'both',
+  formattingPanelMode: 'labels',
   formattingPanelPreview: true,
   showCharacterStyles: true,
   lastHighlightColor: 'yellow',
@@ -3566,27 +3560,17 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'showUndoRedoButtons',
     label: 'Show undo / redo buttons',
     description:
-      'Off by default. When on, Undo and Redo buttons appear at the far left of the ribbon, before File (after the timer panel when that is shown on the left). Undo and redo always work by keyboard either way.',
+      'Off by default. When on, a stacked Undo / Redo button pair appears at the far left of the ribbon, before the file buttons (after the timer panel when that is shown on the left). Undo and redo always work by keyboard either way.',
     kind: 'toggle',
     category: 'appearance',
     section: 'Theme & chrome',
     aliases: ['undo button', 'redo button', 'undo redo'],
   },
   {
-    key: 'ribbonCompact',
-    label: 'One-row ribbon',
-    description:
-      'Off by default. When on, the ribbon drops its group names, key hints and button labels and takes one short row. It also does this on its own when the window is too narrow for the full ribbon. Also in View ▸ One-row ribbon.',
-    kind: 'toggle',
-    category: 'appearance',
-    section: 'Theme & chrome',
-    aliases: ['compact ribbon', 'collapse ribbon', 'small ribbon', 'minimize ribbon', 'toolbar size'],
-  },
-  {
     key: 'ribbonTooltipMode',
     label: 'Ribbon tooltips',
     description:
-      'What hovering a ribbon button reveals. "Both" shows the action label and its current keyboard shortcut. "Label only" hides the shortcut. "Shortcut only" hides the label and is recommended for users who already know what each button does but still want a key reminder. "None" disables ribbon tooltips entirely. Menu rows (File, Insert, Format, Tools, View) show their shortcut beside the label instead of a tooltip.',
+      'What hovering a ribbon button reveals. "Both" shows the action label and its current keyboard shortcut. "Label only" hides the shortcut. "Shortcut only" hides the label and is recommended for users who already know what each button does but still want a key reminder. "None" disables ribbon tooltips entirely. Dropdown menu items (Doc / Card / Table menus, etc.) always show shortcut-only — the menu label already says what the action does.',
     kind: 'ribbonTooltipMode',
     category: 'appearance',
     section: 'Theme & chrome',
@@ -3595,7 +3579,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'ribbonCustomButtons',
     label: 'Custom ribbon buttons',
     description:
-      'Up to 10 buttons of your own in the ribbon (the Yours group, after View), each running a command of your choice with an icon you pick. With none configured the group is hidden. They are the first thing to fold away when the ribbon runs out of room.',
+      'Up to 10 buttons to the right of the comments buttons, each running a command of your choice with an icon you pick. Add as many as you like — with none configured the section is hidden. They are the third thing to disappear when the ribbon runs out of room.',
     kind: 'ribbonCustomButtons',
     category: 'appearance',
     section: 'Custom ribbon buttons',
@@ -3701,7 +3685,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'formattingPanelMode',
     label: 'Formatting panel',
     description:
-      'How the style buttons in the ribbon (Pocket, Hat, Block, Tag, Cite, Underline, Emphasis, Clear) are displayed. "Both" (default) shows the style name with its key underneath, "Labels" shows the name only, "Shortcuts" shows the key only, "Hidden" removes the style buttons.',
+      'How the Pocket / Hat / Block / Tag / Analytic buttons in the ribbon are displayed. "Labels" shows the style name, "Shortcuts" shows the keyboard binding, "Both" shows name · shortcut, "Hidden" removes the panel.',
     kind: 'formattingPanelMode',
     category: 'appearance',
     section: 'Formatting panel',
@@ -3771,7 +3755,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'showNumberingButtons',
     label: 'Show numbering buttons in the ribbon',
     description:
-      'Show the ribbon group for numbering (number, substructure, restart, and show/hide). Off by default — the same commands are always in Format ▸ Numbering and the command bar. Hiding the group never changes your numbering or how it displays.',
+      'Show the ribbon cluster for numbering (number, substructure, restart, and show/hide). On by default; turning it off hides only the buttons — your numbering and its display are untouched.',
     kind: 'toggle',
     category: 'appearance',
     section: 'Card numbering',
@@ -5248,7 +5232,6 @@ function sanitize(s: Settings): Settings {
     iconSet: s.iconSet === 'classic' ? 'classic' : 'modern',
     showDocNameChip: !!s.showDocNameChip,
     showUndoRedoButtons: !!s.showUndoRedoButtons,
-    ribbonCompact: !!s.ribbonCompact,
     checkForUpdatesOnLaunch: !!s.checkForUpdatesOnLaunch,
     updateChecksPausedUntil:
       Number.isFinite(Number(s.updateChecksPausedUntil)) && Number(s.updateChecksPausedUntil) > 0
@@ -5333,7 +5316,7 @@ function sanitize(s: Settings): Settings {
       s.includeSpeechDocPocket === false ? false : true,
     showCitePreview: !!s.showCitePreview,
     showCardNumbering: s.showCardNumbering === false ? false : true,
-    showNumberingButtons: !!s.showNumberingButtons,
+    showNumberingButtons: s.showNumberingButtons === false ? false : true,
     cardNumberingFormat: NUMBERING_SEPARATORS.includes(
       s.cardNumberingFormat as NumberingSeparator,
     )
@@ -6625,26 +6608,6 @@ export function migrateDistinguishShadingDefault(): void {
     return;
   }
   if (!settings.get('distinguishShading')) settings.set('distinguishShading', true);
-}
-
-/** One-shot migration for the simplified ribbon (2026-12): the style
- *  buttons show their keys by default (`formattingPanelMode` 'both', was
- *  'labels') and the numbering group is off by default (its commands now
- *  live in Format ▸ Numbering). Same reasoning as
- *  `migrateDistinguishShadingDefault`: `persist()` snapshots every key, so
- *  without this an existing install would keep the old look forever.
- *  Moves only the old DEFAULT values, exactly once per install (marker
- *  outside the blob); a later change back sticks. */
-export function migrateRibbonDefaults(): void {
-  const MARKER = 'cm-ribbon-simplified-migrated';
-  try {
-    if (localStorage.getItem(MARKER) !== null) return;
-    localStorage.setItem(MARKER, '1');
-  } catch {
-    return;
-  }
-  if (settings.get('formattingPanelMode') === 'labels') settings.set('formattingPanelMode', 'both');
-  if (settings.get('showNumberingButtons')) settings.set('showNumberingButtons', false);
 }
 
 /** The format a silent per-type save writes: the type's own setting, or the
