@@ -596,76 +596,114 @@ button {
   --pmd-ui-font: -apple-system, BlinkMacSystemFont, 'Segoe UI',
     Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  
+  /* ---- Design tokens (one system for every surface) ----
+     Spacing, radii, type sizes, control heights and shadows. Colors
+     follow below (--pmd-c-*); the dark block re-points only colors.
+     New and touched rules read these instead of literal values. */
+  --pmd-space-1: 2px;
+  --pmd-space-2: 4px;
+  --pmd-space-3: 6px;
+  --pmd-space-4: 8px;
+  --pmd-space-5: 12px;
+  --pmd-space-6: 16px;
+  --pmd-space-7: 24px;
+  --pmd-radius-xs: 2px;
+  --pmd-radius-sm: 4px;
+  --pmd-radius-md: 6px;
+  --pmd-radius-lg: 8px;
+  --pmd-radius-pill: 999px;
+  --pmd-fs-xs: 0.72rem;
+  --pmd-fs-sm: 0.8rem;
+  --pmd-fs-md: 0.85rem;
+  --pmd-fs-lg: 0.95rem;
+  --pmd-fs-xl: 1.05rem;
+  --pmd-control-h: 1.85rem;
+  --pmd-shadow-pop: 0 4px 14px var(--pmd-c-shadow-soft);
+  --pmd-shadow-dialog: 0 12px 32px var(--pmd-c-shadow-strong), 0 0 0 1px var(--pmd-c-shadow-hairline);
+  /* Dialog layout guard: every dialog keeps this much window around it. */
+  --pmd-dialog-margin: 12px;
+  --pmd-dialog-pad-y: 1rem;
+  --pmd-dialog-pad-x: 1.15rem;
+  --pmd-dialog-gap: 0.75rem;
 
-  
-  --pmd-c-bg: #fff;                    
-  --pmd-c-bg-soft: #f1f2f4;            
-  --pmd-c-surface-soft: #e9eaec;       
-  --pmd-c-surface: #dfe1e4;            
-  --pmd-c-surface-alt: #d5d7da;        
-  --pmd-c-ribbon: #adadb0;             
-  --pmd-c-ribbon-border: #76787c;      
+  /* ---- Surfaces (light: Word-style light chrome around a white page) ---- */
+  --pmd-c-bg: #fff;
+  --pmd-c-bg-soft: #f7f7f8;
+  --pmd-c-surface-soft: #f3f3f4;
+  --pmd-c-surface: #eeeef0;
+  --pmd-c-surface-alt: #e4e5e8;
+  --pmd-c-ribbon: #f3f3f3;
+  --pmd-c-ribbon-border: #d4d6da;
   --pmd-c-ribbon-text: #1f1f1f;
-  --pmd-c-ribbon-text-secondary: #454545;
-  --pmd-c-ribbon-hover: rgba(0, 0, 0, 0.12);
-  --pmd-c-status: #adadb0;
-  --pmd-c-status-border: #76787c;
-  --pmd-c-nav-bg: #464646;             
-  --pmd-c-nav-header-bg: #4d4d4d;      
-  --pmd-c-nav-selected: #0a64ad;
-  --pmd-c-nav-selected-hover: #095897;
-  --pmd-c-nav-find-marker: #5aa3ff;
-  --pmd-c-overlay: rgba(0, 0, 0, 0.34); 
-  --pmd-c-dialog-bg: #3a3a3a;
-  --pmd-c-dialog-bg-strong: #323232;
-  --pmd-c-dialog-border: #545454;
-  --pmd-c-dialog-text: #f5f5f5;
-  --pmd-c-dialog-muted: #d0d0d0;
-  --pmd-c-dialog-control: #f1f1f1;
-  --pmd-c-dialog-control-hover: #fff;
-  
-  --pmd-c-dialog-button: #d4d6d9;
-  --pmd-c-dialog-button-border: #9a9ca0;
-  --pmd-c-dialog-button-text: #1f1f1f;
+  --pmd-c-ribbon-text-secondary: #555a62;
+  --pmd-c-ribbon-hover: rgba(0, 0, 0, 0.06);
+  --pmd-c-status: #f3f3f3;
+  --pmd-c-status-border: #d4d6da;
+  /* Side chrome: nav pane, home sidebar, multi-pane rail, tab strip. */
+  --pmd-c-nav-bg: #f7f7f8;
+  --pmd-c-nav-header-bg: #efeff1;
+  --pmd-c-nav-selected: #d6e4f5;
+  --pmd-c-nav-selected-hover: #c8dbf2;
+  --pmd-c-nav-selected-text: #0d2c52;
+  --pmd-c-nav-find-marker: #1b5ea8;
+  --pmd-c-overlay: rgba(0, 0, 0, 0.28);
+  /* Dialogs: one surface for every modal. Light in light, dark in dark. */
+  --pmd-c-dialog-bg: #fff;
+  --pmd-c-dialog-bg-strong: #f5f5f6;
+  --pmd-c-dialog-border: #d4d6da;
+  --pmd-c-dialog-text: #1f2329;
+  --pmd-c-dialog-muted: #555a62;
+  --pmd-c-dialog-hover: rgba(0, 0, 0, 0.05);
+  --pmd-c-dialog-control: #fff;
+  --pmd-c-dialog-control-hover: #f2f5f9;
+  --pmd-c-dialog-control-text: #1f2329;
+  --pmd-c-dialog-button: #fff;
+  --pmd-c-dialog-button-hover: #f0f1f3;
+  --pmd-c-dialog-button-border: #b9bec6;
+  --pmd-c-dialog-button-text: #1f2329;
+  /* Destructive buttons (Delete, Discard …). */
+  --pmd-c-danger-bg: #c42b1c;
+  --pmd-c-danger-bg-hover: #a8251a;
+  --pmd-c-danger-border: #a8251a;
+  --pmd-c-danger-text: #fff;
 
-  
-  --pmd-c-border: #c2c7d0;             
-  --pmd-c-border-soft: #d3d7df;        
-  --pmd-c-divider: #dce0e7;            
-  --pmd-c-divider-faint: #e9ecf1;      
+  /* ---- Lines ---- */
+  --pmd-c-border: #c4c8cf;
+  --pmd-c-border-soft: #d6d9de;
+  --pmd-c-divider: #e0e2e6;
+  --pmd-c-divider-faint: #ececef;
 
-  
-  --pmd-c-text: #1f2329;               
-  --pmd-c-text-strong: #000;           
-  --pmd-c-text-secondary: #4b5563;     
-  --pmd-c-text-muted: #667085;         
-  --pmd-c-text-faint: #8b95a1;         
-  --pmd-c-text-on-accent: #fff;        
-  
+  /* ---- Text ---- */
+  --pmd-c-text: #1f2329;
+  --pmd-c-text-strong: #000;
+  --pmd-c-text-secondary: #4b5260;
+  --pmd-c-text-muted: #5f6775;
+  --pmd-c-text-faint: #808894;
+  --pmd-c-text-on-accent: #fff;
+
   --pmd-c-card-number: var(--pmd-c-text-muted);
 
-  
-  --pmd-c-hover: #d7d9dc;              
-  --pmd-c-hover-strong: #c9ccd0;       
+  /* ---- Interaction ---- */
+  --pmd-c-hover: #e8e9ec;
+  --pmd-c-hover-strong: #dcdee2;
   --pmd-c-button-hover: rgba(18, 38, 64, 0.06);
   --pmd-c-button-press: rgba(18, 38, 64, 0.15);
   --pmd-c-button-press-border: rgba(18, 38, 64, 0.3);
-  --pmd-c-button-active: rgba(18, 38, 64, 0.12); 
+  --pmd-c-button-active: rgba(18, 38, 64, 0.12);
   --pmd-c-button-press-soft: rgba(18, 38, 64, 0.1);
   --pmd-c-button-press-soft-border: rgba(18, 38, 64, 0.2);
-  --pmd-c-chrome-text: #f2f2f2;
-  --pmd-c-chrome-text-secondary: #c9c9c9;
-  --pmd-c-chrome-hover: rgba(255, 255, 255, 0.11);
-  --pmd-c-chrome-active: rgba(255, 255, 255, 0.17);
-  --pmd-c-scrollbar-chrome-hover: rgba(255, 255, 255, 0.38);
+  --pmd-c-chrome-text: #1f2329;
+  --pmd-c-chrome-text-secondary: #555a62;
+  --pmd-c-chrome-hover: rgba(0, 0, 0, 0.055);
+  --pmd-c-chrome-active: rgba(0, 0, 0, 0.09);
+  --pmd-c-scrollbar-chrome-hover: rgba(0, 0, 0, 0.3);
   --pmd-c-scrollbar-doc-hover: rgba(0, 0, 0, 0.28);
 
-  
+  /* ---- CardMirror blue ---- */
   --pmd-c-accent: #1b5ea8;
   --pmd-c-accent-hover: #164d8c;
-  --pmd-c-accent-soft: rgba(27, 94, 168, 0.13);
-  --pmd-c-focus: #0a84ff;              
+  --pmd-c-accent-soft: rgba(27, 94, 168, 0.12);
+  --pmd-c-focus: #1b5ea8;
 
   
   --pmd-c-link: #0563C1;
@@ -830,22 +868,30 @@ button {
   --pmd-c-ribbon-hover: rgba(255, 255, 255, 0.1);
   --pmd-c-status: #2b2d30;
   --pmd-c-status-border: #1c1e20;
-  --pmd-c-nav-bg: #2f2f2f;
-  --pmd-c-nav-header-bg: #383838;
+  --pmd-c-nav-bg: #252526;
+  --pmd-c-nav-header-bg: #2d2d2f;
   --pmd-c-nav-selected: #0a64ad;
   --pmd-c-nav-selected-hover: #095897;
+  --pmd-c-nav-selected-text: #fff;
   --pmd-c-nav-find-marker: #5aa3ff;
   --pmd-c-overlay: rgba(0, 0, 0, 0.5);
-  --pmd-c-dialog-bg: #333;
-  --pmd-c-dialog-bg-strong: #2c2c2c;
-  --pmd-c-dialog-border: #555;
-  --pmd-c-dialog-text: #f5f5f5;
-  --pmd-c-dialog-muted: #d0d0d0;
-  --pmd-c-dialog-control: #e9e9e9;
-  --pmd-c-dialog-control-hover: #fff;
-  --pmd-c-dialog-button: #d4d6d9;
-  --pmd-c-dialog-button-border: #9a9ca0;
-  --pmd-c-dialog-button-text: #1f1f1f;
+  --pmd-c-dialog-bg: #2b2b2d;
+  --pmd-c-dialog-bg-strong: #252527;
+  --pmd-c-dialog-border: #48484c;
+  --pmd-c-dialog-text: #ececee;
+  --pmd-c-dialog-muted: #b4b6bb;
+  --pmd-c-dialog-hover: rgba(255, 255, 255, 0.07);
+  --pmd-c-dialog-control: #1f1f21;
+  --pmd-c-dialog-control-hover: #333337;
+  --pmd-c-dialog-control-text: #ececee;
+  --pmd-c-dialog-button: #3a3a3e;
+  --pmd-c-dialog-button-hover: #46464b;
+  --pmd-c-dialog-button-border: #5a5a60;
+  --pmd-c-dialog-button-text: #ececee;
+  --pmd-c-danger-bg: #b3261e;
+  --pmd-c-danger-bg-hover: #c9372c;
+  --pmd-c-danger-border: #d0473c;
+  --pmd-c-danger-text: #fff;
 
   
   --pmd-c-border: #4a4a4a;
@@ -5204,7 +5250,7 @@ body.pmd-nav-resize-active {
   cursor: pointer;
   font-size: 1.1rem;
   line-height: 1;
-  color: #fff;
+  color: var(--pmd-c-chrome-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5462,12 +5508,12 @@ body.pmd-nav-resize-active {
 .pmd-nav-item.pmd-nav-item-selected {
   background: var(--pmd-c-nav-selected);
   border-left-color: var(--pmd-c-nav-find-marker);
-  color: var(--pmd-c-text-on-accent);
+  color: var(--pmd-c-nav-selected-text);
 }
 
 .pmd-nav-item.pmd-nav-item-selected:hover {
   background: var(--pmd-c-nav-selected-hover);
-  color: var(--pmd-c-text-on-accent);
+  color: var(--pmd-c-nav-selected-text);
 }
 
 /* Find-hit nav decoration. Yellow band on the right edge of the
