@@ -447,8 +447,13 @@ describe('collab UI flows through the editor seams', () => {
     // Syncing…, a real outage reads Offline — reconnecting, and coming back
     // reads Live — with no notice and no toast at any point.
     const { noticeCount, __resetNoticesForTests } = await import('../../src/editor/status-notices.js');
-    const toastMod = await import('../../src/editor/toast.js');
-    const toasts = vi.spyOn(toastMod, 'showToast');
+    // Toasts counted as they reach the DOM (a module spy would not see the
+    // collab module's own import binding).
+    let toasts = 0;
+    const toastWatch = new MutationObserver((recs) => {
+      for (const r of recs) for (const n of r.addedNodes) if (n instanceof HTMLElement && n.matches('.pmd-toast')) toasts++;
+    });
+    toastWatch.observe(document.body, { childList: true });
     __resetNoticesForTests();
     collabUi.__setOfflineLabelDelayMsForTests(250);
     collabUi.__setSessionTuningForTests({ minBackoffMs: 20, maxBackoffMs: 200 });
@@ -473,7 +478,8 @@ describe('collab UI flows through the editor seams', () => {
     };
     try {
       expect(await until(() => chip.dataset['collabState'] === 'Live')).toBe(true);
-      toasts.mockClear();
+      await sleep(0);
+      toasts = 0;
       const base = noticeCount();
       mock.pause();
       collabUi.activeSession()!.restart(); // drop the stream so the session reads disconnected
@@ -483,10 +489,11 @@ describe('collab UI flows through the editor seams', () => {
       mock.resume();
       expect(await until(() => chip.dataset['collabState'] === 'Live')).toBe(true);
       expect(noticeCount(), 'no notice for being offline').toBe(base);
-      expect(toasts, 'no toast for being offline').not.toHaveBeenCalled();
+      await sleep(0);
+      expect(toasts, 'no toast for being offline').toBe(0);
     } finally {
       mock.resume();
-      toasts.mockRestore();
+      toastWatch.disconnect();
       collabUi.__setOfflineLabelDelayMsForTests(null);
       collabUi.__setSessionTuningForTests(null);
       const endP = collabUi.endSessionFlow(deps);
