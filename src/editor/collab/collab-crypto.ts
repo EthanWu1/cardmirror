@@ -81,6 +81,62 @@ function fromBase64Url(s: string): Uint8Array {
   return base64ToBytes(b64);
 }
 
+// --- first-opener claims ---
+
+/** The claim two machines opening the SAME not-yet-shared `.cmir` agree on,
+ *  so only one of them hosts its room (see relay RelayDocumentClaim). Derived
+ *  from the file's stable docId AND a digest of its content: two different
+ *  files that happen to share a docId (a copy made outside the app, then
+ *  edited) never meet in one room. `claimId` is what the relay sees (a hash
+ *  it cannot reverse); `wrapKey` seals the room key for whoever holds the
+ *  same file — the relay never can. */
+export interface DocClaim {
+  claimId: string;
+  wrapKey: CryptoKey;
+}
+
+async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
+}
+
+function hex(bytes: Uint8Array): string {
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function deriveDocClaim(fileDocId: string, content: string): Promise<DocClaim> {
+  const enc = new TextEncoder();
+  const contentDigest = hex(await sha256(enc.encode(content)));
+  const secret = await sha256(enc.encode(`cardmirror-claim-v1|${fileDocId}|${contentDigest}`));
+  const tagged = (tag: string): Uint8Array => {
+    const out = new Uint8Array(tag.length + secret.length);
+    out.set(enc.encode(tag), 0);
+    out.set(secret, tag.length);
+    return out;
+  };
+  const claimId = hex(await sha256(tagged('id|')));
+  const wrapKey = await importRoomKey(await sha256(tagged('wrap|')));
+  return { claimId, wrapKey };
+}
+
+/** Seal a room key (and its share-code floor) for a claim. */
+export async function wrapClaimedKey(claim: DocClaim, keyBytes: Uint8Array, floor?: string): Promise<string> {
+  const plain = new TextEncoder().encode(JSON.stringify({ k: bytesToBase64(keyBytes), f: floor ?? null }));
+  return bytesToBase64(await encryptBlob(claim.wrapKey, plain));
+}
+
+/** Open a claim's sealed room key; throws when it was not sealed for us. */
+export async function unwrapClaimedKey(
+  claim: DocClaim,
+  wrapped: string,
+): Promise<{ keyBytes: Uint8Array; floor: string | undefined }> {
+  const plain = await decryptBlob(claim.wrapKey, base64ToBytes(wrapped));
+  const body = JSON.parse(new TextDecoder().decode(plain)) as { k?: unknown; f?: unknown };
+  if (typeof body.k !== 'string') throw new Error('malformed claimed key');
+  const keyBytes = base64ToBytes(body.k);
+  if (keyBytes.byteLength !== ROOM_KEY_BYTES) throw new Error('malformed claimed key');
+  return { keyBytes, floor: typeof body.f === 'string' ? body.f : undefined };
+}
+
 // --- share codes ---
 
 /** v1: `cmshare1.<roomId>.<base64url room key>` — the out-of-band

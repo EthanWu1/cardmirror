@@ -97,6 +97,9 @@ export interface RoomsMock {
   addGhostStreams(roomId: string, n: number, ttlMs: number): void;
   /** Slow-link simulation: every updates GET waits `ms` first. 0 = off. */
   setUpdatesFetchDelay(ms: number): void;
+  /** Off = an older relay that ignores first-opener claims (every POST
+   *  /docs creates a new room). Default on. */
+  setClaimsHonored(on: boolean): void;
 }
 
 let maxStreamsPerRoom = 10;
@@ -118,6 +121,8 @@ export function startRoomsMock(): Promise<RoomsMock> {
 `;
   let pushMuted = false;
   const persistentDocs = new Set<string>();
+  const claims = new Map<string, { docId: string; wrappedKey: string; at: number }>();
+  let claimsHonored = true;
   let portalMode = false;
   let stuckPaging = false;
   let updateFetches = 0;
@@ -203,9 +208,39 @@ export function startRoomsMock(): Promise<RoomsMock> {
       if (isViewer) return json(res, 403, { detail: 'view-only session: this pass cannot write' });
       const docId = docsMatch[1];
       if (req.method === 'POST' && !docId) {
+        // First-opener claims (relay/server.py RelayDocumentClaim).
+        let claim: string | null = null;
+        let wrappedKey: string | null = null;
+        const raw = await readBody(req);
+        if (raw.length > 0) {
+          try {
+            const body = JSON.parse(raw.toString('utf8')) as { claim?: unknown; wrappedKey?: unknown };
+            if (typeof body.claim === 'string' && /^[0-9a-f]{64}$/.test(body.claim) && typeof body.wrappedKey === 'string') {
+              claim = body.claim;
+              wrappedKey = body.wrappedKey;
+            }
+          } catch {
+            return json(res, 400, { detail: 'invalid JSON body' });
+          }
+        }
+        if (claim && claimsHonored) {
+          const prev = claims.get(claim);
+          const room = prev ? rooms.get(prev.docId) : undefined;
+          const seeded = !!room && (room.updates.length > 0 || room.snapshot !== null);
+          if (
+            prev &&
+            room &&
+            !room.tombstoned &&
+            persistentDocs.has(prev.docId) &&
+            (seeded || Date.now() - prev.at < 120_000)
+          ) {
+            return json(res, 200, { docId: prev.docId, roomId: prev.docId, claimed: true, wrappedKey: prev.wrappedKey });
+          }
+        }
         const id = randomUUID().replace(/-/g, '');
         rooms.set(id, { updates: [], snapshot: null, tombstoned: false, streams: new Set(), presence: [], viewers: new Set() });
         persistentDocs.add(id);
+        if (claim && wrappedKey && claimsHonored) claims.set(claim, { docId: id, wrappedKey, at: Date.now() });
         return json(res, 201, { docId: id, roomId: id });
       }
       if (req.method === 'GET' && docId) {
@@ -478,6 +513,9 @@ export function startRoomsMock(): Promise<RoomsMock> {
         addGhostStreams: (roomId, n, ttlMs) => {
           const until = Date.now() + ttlMs;
           ghosts.set(roomId, [...(ghosts.get(roomId) ?? []), ...Array.from({ length: n }, () => until)]);
+        },
+        setClaimsHonored: (on) => {
+          claimsHonored = on;
         },
         setUpdatesFetchDelay: (ms) => {
           slowFetchMs = ms;

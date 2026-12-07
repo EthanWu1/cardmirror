@@ -108,6 +108,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from sqlalchemy import BigInteger, Boolean, Column, DateTime, Index, String, create_engine
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.exc import TimeoutError as SATimeoutError
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
@@ -184,6 +185,29 @@ class RelayDocument(Base):
     room_id = Column(String, nullable=False, unique=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     archived = Column(Boolean, default=False, nullable=False, index=True)
+
+
+class RelayDocumentClaim(Base):
+    """First-opener claim on a not-yet-shared `.cmir`.
+
+    Two machines opening the same pointer-less file at once used to each host
+    a room and write their own pointer into the (synced) file. Each now sends
+    an opaque claim id derived from the file's identity and content (the relay
+    learns nothing from it) plus the room key wrapped under a key derived the
+    same way — readable only by someone holding that same file. The first
+    claim wins; a later one gets the winner's room and wrapped key back and
+    joins it instead of hosting a second room.
+
+    Its own table (not columns on relay_documents) so `create_all` adds it to
+    an existing database without a migration.
+    """
+
+    __tablename__ = "relay_document_claims"
+
+    claim = Column(String, primary_key=True)
+    doc_id = Column(String, nullable=False)
+    wrapped_key = Column(String, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
 class RelayRoomUpdate(Base):
@@ -736,18 +760,83 @@ def _document_info(db: Session, doc: RelayDocument) -> dict:
     }
 
 
+# A claim whose room never received its seed (the winner crashed between
+# creating the room and uploading the document) stops blocking after this.
+CLAIM_UNSEEDED_GRACE_SECONDS = 120
+_CLAIM_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _live_claim(db: Session, claim: str) -> Optional[RelayDocumentClaim]:
+    """The claim row if it still points at a usable document room."""
+    row = db.get(RelayDocumentClaim, claim)
+    if row is None:
+        return None
+    doc = db.get(RelayDocument, row.doc_id)
+    room = db.get(RelayRoom, doc.room_id) if doc is not None else None
+    if doc is None or doc.archived or room is None or room.tombstoned:
+        return None
+    if _room_last_seq(db, room.id) == 0 and (
+        datetime.utcnow() - row.created_at
+    ).total_seconds() > CLAIM_UNSEEDED_GRACE_SECONDS:
+        return None
+    return row
+
+
+def _claimed_response(db: Session, row: RelayDocumentClaim) -> JSONResponse:
+    doc = db.get(RelayDocument, row.doc_id)
+    return JSONResponse(
+        {"docId": doc.id, "roomId": doc.room_id, "claimed": True, "wrappedKey": row.wrapped_key},
+        status_code=200,
+    )
+
+
 @app.post("/relay/docs", status_code=201, dependencies=[Depends(require_relay_token)])
-def create_document_room(db: Session = Depends(get_db)) -> JSONResponse:
+def create_document_room(
+    raw: bytes = Depends(_raw_body), db: Session = Depends(get_db)
+) -> JSONResponse:
     """Create a PERSISTENT document room.
 
     Same update/snapshot/stream contract as a temporary room; the difference is
     lifetime — the sweeper skips it until it is archived or tombstoned, so a
     shared `.cmir` reopened days later still finds its history.
+
+    Optional JSON body `{claim, wrappedKey}` (see RelayDocumentClaim): when a
+    live claim with that id already exists, nothing is created — the answer is
+    200 with the existing room and its wrapped key (`claimed: true`).
     """
+    claim: Optional[str] = None
+    wrapped: Optional[str] = None
+    if raw:
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            raise HTTPException(400, "invalid JSON body")
+        if isinstance(body, dict):
+            c, w = body.get("claim"), body.get("wrappedKey")
+            if isinstance(c, str) and _CLAIM_RE.match(c) and isinstance(w, str) and 0 < len(w) <= 1024:
+                claim, wrapped = c, w
+    if claim is not None:
+        row = _live_claim(db, claim)
+        if row is not None:
+            return _claimed_response(db, row)
+        stale = db.get(RelayDocumentClaim, claim)
+        if stale is not None:
+            db.delete(stale)
+            db.flush()
     doc_id = uuid.uuid4().hex
     db.add(RelayRoom(id=doc_id))
     db.add(RelayDocument(id=doc_id, room_id=doc_id))
-    db.commit()
+    if claim is not None:
+        db.add(RelayDocumentClaim(claim=claim, doc_id=doc_id, wrapped_key=wrapped))
+    try:
+        db.commit()
+    except IntegrityError:
+        # A concurrent opener's claim landed first: theirs wins.
+        db.rollback()
+        row = _live_claim(db, claim) if claim is not None else None
+        if row is None:
+            raise HTTPException(503, "claim race, retry")
+        return _claimed_response(db, row)
     logger.info("[relay] document room created %s…", doc_id[:8])
     return JSONResponse({"docId": doc_id, "roomId": doc_id}, status_code=201)
 

@@ -90,7 +90,7 @@ import {
   deleteRecentRoom,
 } from './collab-store.js';
 import { loadRejoinCandidates, pickSessionToJoin } from './rejoin-picker.js';
-import { importRoomKey, decryptBlob, viewCodeFromShareCode } from './collab-crypto.js';
+import { importRoomKey, decryptBlob, viewCodeFromShareCode, deriveDocClaim } from './collab-crypto.js';
 import { resetSessionCommentIds } from '../comments-plugin.js';
 import { collabEnabled } from './collab-gate.js';
 import { decodeShareCode } from './collab-crypto.js';
@@ -2213,6 +2213,51 @@ async function connectSharedDocInner(
  *  document rooms. Anything typed while the room was being set up is
  *  replayed on top once it binds. */
 export async function autoStartSharedDocFlow(deps: CollabUiDeps): Promise<boolean> {
+  const r = await autoStartSharedDocInner(deps);
+  if (typeof r === 'boolean') return r;
+  // Another machine opened this same file first and hosts its room: join
+  // that room instead of hosting a second one. Its pointer stays in memory
+  // only — the claimer writes it into the file, and two machines writing
+  // the same synced file is the very race this avoids. Anything typed here
+  // since the file opened is replayed on top of the room's copy.
+  const ownerUid = deps.getOwnerUid?.() ?? '';
+  const client = relayClient();
+  if (!ownerUid || !client || !(await roomSeeded(client, r.joinInstead.roomId))) {
+    // The claimer never finished setting its room up: host one here after
+    // all (the relay lets a claim whose room stays empty lapse).
+    console.info('[collab] claimed room never got its document — hosting here instead');
+    return (await autoStartSharedDocInner(deps, { noClaim: true })) === true;
+  }
+  deps.setSharedDocForUid?.(ownerUid, r.joinInstead);
+  if (!sharedDocBaselines.has(ownerUid)) sharedDocBaselines.set(ownerUid, r.seeded);
+  return connectSharedDocFlow(deps, r.joinInstead, { openedDoc: r.seeded });
+}
+
+/** Wait (bounded) for a just-claimed room to receive its seed: the claimer
+ *  uploads it right after creating the room, and joining before that would
+ *  show an empty document. */
+async function roomSeeded(client: RoomsClient, roomId: string, timeoutMs = claimSeedWaitMs): Promise<boolean> {
+  const end = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      const page = await client.fetchUpdates(roomId, 0);
+      if (page.lastSeq > 0 || page.snapshot || page.snapshotUnchanged) return true;
+    } catch {
+      /* transient — keep waiting within the bound */
+    }
+    if (Date.now() >= end) return false;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+let claimSeedWaitMs = 20_000;
+export function __setClaimSeedWaitMsForTests(ms: number | null): void {
+  claimSeedWaitMs = ms ?? 20_000;
+}
+
+async function autoStartSharedDocInner(
+  deps: CollabUiDeps,
+  opts?: { noClaim?: boolean },
+): Promise<boolean | { joinInstead: SharedDocMetadata; seeded: PMNode }> {
   if (!collabEnabled()) return false;
   const ownerUid = deps.getOwnerUid?.() ?? '';
   const view = ownerUid ? ownerViewFor(deps, ownerUid) : null;
@@ -2226,12 +2271,22 @@ export async function autoStartSharedDocFlow(deps: CollabUiDeps): Promise<boolea
     await ensureBakedRelay();
     const client = relayClient();
     if (!client) return false;
-    const { session, shareCode, sharedDoc } = await CollabSession.hostPersistent({
+    // First-opener claim: two machines opening this same file at once both
+    // got here and each hosted a room (and wrote its own pointer into the
+    // synced file). The claim lets the relay pick one; the other joins it.
+    const fileDocId = docIdResolver?.(ownerUid) ?? null;
+    const claim = fileDocId && !opts?.noClaim
+      ? await deriveDocClaim(fileDocId, JSON.stringify(seeded.toJSON())).catch(() => undefined)
+      : undefined;
+    const hosted = await CollabSession.claimOrHostPersistent({
       pmDoc: seeded,
       client,
+      claim,
       ...sessionTuning,
       callbacks: sessionCallbacks(deps, () => sessRef),
     });
+    if ('claimedElsewhere' in hosted) return { joinInstead: hosted.claimedElsewhere, seeded };
+    const { session, shareCode, sharedDoc } = hosted;
     // Pointer first: a partner opening the file must find THIS room rather
     // than host another.
     deps.setSharedDocForUid?.(ownerUid, sharedDoc);

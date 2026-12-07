@@ -53,6 +53,9 @@ import {
   encodeShareCode,
   generateRoomKeyBytes,
   importRoomKey,
+  unwrapClaimedKey,
+  wrapClaimedKey,
+  type DocClaim,
 } from './collab-crypto.js';
 import {
   RoomsClient,
@@ -131,6 +134,19 @@ export function configTextStyle(doc: LoroDoc): void {
       ]),
     ),
   );
+}
+
+/** A room's top-level children container shape (see childrenFormat). */
+function childrenFormatOf(loroDoc: LoroDoc): 'movable' | 'list' {
+  try {
+    const kids = loroDoc.getMap('doc').get('children');
+    if (kids != null && (kids as { kind?: () => string }).kind?.() === 'MovableList') {
+      return 'movable';
+    }
+  } catch {
+    /* unseeded/odd shape → treat as the legacy format */
+  }
+  return 'list';
 }
 
 export interface CollabSessionCallbacks {
@@ -515,12 +531,48 @@ export class CollabSession {
     guestPass: string | null;
     sharedDoc: SharedDocMetadata;
   }> {
+    const r = await this.claimOrHostPersistent(opts);
+    if ('claimedElsewhere' in r) {
+      // Unreachable without a claim (only a claimed create answers this way).
+      throw new RoomsError(0, 'unexpected claimed document');
+    }
+    return r;
+  }
+
+  /** hostPersistent with a first-opener claim (see deriveDocClaim): when
+   *  another machine already claimed this same file, nothing is hosted and
+   *  the answer is that room's pointer, to JOIN instead. Without `claim`,
+   *  or against a relay that predates claims, this is hostPersistent. */
+  static async claimOrHostPersistent(
+    opts: Parameters<typeof CollabSession.host>[0] & { claim?: DocClaim },
+  ): Promise<
+    | { session: CollabSession; shareCode: string; guestPass: string | null; sharedDoc: SharedDocMetadata }
+    | { claimedElsewhere: SharedDocMetadata }
+  > {
     let docId = '';
-    const hosted = await this.hostWithRoom({ ...opts, durableRoom: true }, async () => {
-      const doc = await opts.client.createPersistentDoc();
+    let claimed: SharedDocMetadata | null = null;
+    const hosted = await this.hostWithRoom({ ...opts, durableRoom: true }, async (keyBytes, floor) => {
+      const claim = opts.claim
+        ? { claim: opts.claim.claimId, wrappedKey: await wrapClaimedKey(opts.claim, keyBytes, floor) }
+        : undefined;
+      const doc = await opts.client.createPersistentDoc(claim);
       docId = doc.docId;
+      if (doc.claimedWrappedKey !== undefined && opts.claim) {
+        const theirs = await unwrapClaimedKey(opts.claim, doc.claimedWrappedKey);
+        claimed = {
+          docId: doc.docId,
+          roomId: doc.roomId,
+          shareCode: encodeShareCode(doc.roomId, theirs.keyBytes, theirs.floor),
+          createdAt: new Date().toISOString(),
+        };
+        return null;
+      }
       return { roomId: doc.roomId, guestPass: null, viewPass: null };
     });
+    if (!hosted) {
+      if (!claimed) throw new RoomsError(0, 'claimed document without a pointer');
+      return { claimedElsewhere: claimed };
+    }
     return {
       ...hosted,
       sharedDoc: {
@@ -557,18 +609,25 @@ export class CollabSession {
     snapshotMinIntervalMs?: number;
     updateByteLimit?: number;
   }): Promise<{ session: CollabSession; shareCode: string; guestPass: string | null }> {
-    return CollabSession.hostWithRoom(opts, () => opts.client.createRoom());
+    const hosted = await CollabSession.hostWithRoom(opts, () => opts.client.createRoom());
+    if (!hosted) throw new RoomsError(0, 'room creation returned nothing');
+    return hosted;
   }
 
   /** Shared body of `host` and `hostPersistent`: everything except HOW the
-   *  room is created (a temporary session room vs a durable document room). */
+   *  room is created (a temporary session room vs a durable document room).
+   *  `createRoom` gets the new room key and share-code floor (a first-opener
+   *  claim seals them for the relay to hand to a later opener) and may answer
+   *  null — the room exists elsewhere already; nothing is hosted. */
   private static async hostWithRoom(
     opts: Parameters<typeof CollabSession.host>[0] & { durableRoom?: boolean },
-    createRoom: () => Promise<{ roomId: string; guestPass: string | null; viewPass?: string | null }>,
-  ): Promise<{ session: CollabSession; shareCode: string; guestPass: string | null }> {
+    createRoom: (
+      keyBytes: Uint8Array,
+      floor: string | undefined,
+    ) => Promise<{ roomId: string; guestPass: string | null; viewPass?: string | null } | null>,
+  ): Promise<{ session: CollabSession; shareCode: string; guestPass: string | null } | null> {
     const keyBytes = generateRoomKeyBytes();
     const key = await importRoomKey(keyBytes);
-    const { roomId, guestPass, viewPass } = await createRoom();
 
     const loroDoc = new LoroDoc();
     configTextStyle(loroDoc);
@@ -581,7 +640,17 @@ export class CollabSession {
     // worker for documents big enough to be worth the hop, caches the result
     // by content digest, and imports the snapshot here. Small docs and
     // worker-less runtimes seed inline, identically.
+    // Seeded BEFORE the room exists: the share-code floor depends on the
+    // seed's format, and a claimed create must carry it.
     await seedLoroDoc(loroDoc, opts.pmDoc);
+    // Movable rooms mint a v2 share code carrying the compatibility
+    // floor — its FORMAT is what fences pre-1.0 builds out of the
+    // join-by-code path (see encodeShareCode). List rooms stay v1 so
+    // old builds can keep joining them.
+    const floor = childrenFormatOf(loroDoc) === 'movable' ? MOVABLE_ROOMS_MIN_VERSION : undefined;
+    const created = await createRoom(keyBytes, floor);
+    if (!created) return null;
+    const { roomId, guestPass, viewPass } = created;
 
     const session = new CollabSession({ ...opts, roomId, key, role: 'host', loroDoc });
     const seed = loroDoc.export({ mode: 'snapshot' });
@@ -603,12 +672,6 @@ export class CollabSession {
     session.lastSeq = seq;
     session.lastSentVersion = loroDoc.version();
     session.ackedVersion = session.lastSentVersion; // seed delivery succeeded
-    // Movable rooms mint a v2 share code carrying the compatibility
-    // floor — its FORMAT is what fences pre-1.0 builds out of the
-    // join-by-code path (see encodeShareCode). List rooms stay v1 so
-    // old builds can keep joining them.
-    const floor =
-      session.childrenFormat() === 'movable' ? MOVABLE_ROOMS_MIN_VERSION : undefined;
     session.guestPass = guestPass;
     session.viewPass = viewPass ?? null;
     return { session, shareCode: encodeShareCode(roomId, keyBytes, floor), guestPass };
@@ -746,15 +809,7 @@ export class CollabSession {
   /** The room's children-container format — decides the invite floor
    *  (movable rooms exclude builds that cannot read them). */
   childrenFormat(): 'movable' | 'list' {
-    try {
-      const kids = this.loroDoc.getMap('doc').get('children');
-      if (kids != null && (kids as { kind?: () => string }).kind?.() === 'MovableList') {
-        return 'movable';
-      }
-    } catch {
-      /* unseeded/odd shape → treat as the legacy format */
-    }
-    return 'list';
+    return childrenFormatOf(this.loroDoc);
   }
 
   /** Full snapshot export, memoized on the doc version for a few

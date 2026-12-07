@@ -422,13 +422,29 @@ export class RoomsClient {
   /** Create a PERSISTENT document room — same transport as a temporary room,
    *  but the relay's sweeper leaves it alone so a shared `.cmir` reopened days
    *  later still finds its history. */
-  async createPersistentDoc(): Promise<PersistentDocRoom> {
-    const res = await this.request('/docs', { method: 'POST', headers: this.headers() });
-    const body = await this.readJson<{ docId?: string; roomId?: string }>(res, '/docs');
+  async createPersistentDoc(
+    claim?: { claim: string; wrappedKey: string },
+  ): Promise<PersistentDocRoom & { claimedWrappedKey?: string }> {
+    // `claim` (first-opener claims): a relay that already holds a live claim
+    // with this id answers 200 with THAT room and its wrapped key instead of
+    // creating one. Older relays ignore the body and always create.
+    const res = await this.request('/docs', {
+      method: 'POST',
+      headers: this.headers(claim ? { 'Content-Type': 'application/json' } : undefined),
+      ...(claim ? { body: JSON.stringify(claim) } : {}),
+    });
+    const body = await this.readJson<{ docId?: string; roomId?: string; claimed?: boolean; wrappedKey?: string }>(
+      res,
+      '/docs',
+    );
     if (!body.docId || !body.roomId) {
       throw new RoomsError(0, 'malformed createPersistentDoc response');
     }
-    return { docId: body.docId, roomId: body.roomId };
+    return {
+      docId: body.docId,
+      roomId: body.roomId,
+      ...(body.claimed === true && typeof body.wrappedKey === 'string' ? { claimedWrappedKey: body.wrappedKey } : {}),
+    };
   }
 
   /** Whether a persistent document's room still exists — the cheap probe a

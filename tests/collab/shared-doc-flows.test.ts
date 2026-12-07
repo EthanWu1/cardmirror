@@ -26,7 +26,7 @@ import { installCursorPresence } from '../../src/editor/collab/collab-cursors.js
 import { settings } from '../../src/editor/settings.js';
 import { CollabSession } from '../../src/editor/collab/collab-session.js';
 import * as collabUi from '../../src/editor/collab/collab-ui.js';
-import { decodeShareCode } from '../../src/editor/collab/collab-crypto.js';
+import { decodeShareCode, deriveDocClaim } from '../../src/editor/collab/collab-crypto.js';
 import { RoomsClient } from '../../src/editor/collab/room-client.js';
 import { noticeCount } from '../../src/editor/status-notices.js';
 import { parseNative, serializeNativeAsync, type SharedDocMetadata } from '../../src/native/index.js';
@@ -295,7 +295,7 @@ describe('shared .cmir co-editing flows', () => {
   }, 30_000);
 
   it('a lone writer keeps writing the shared file while cut off, until a save finds it rewritten', async () => {
-    const host = vi.spyOn(CollabSession, 'hostPersistent');
+    const host = vi.spyOn(CollabSession, 'claimOrHostPersistent');
     const me = openDoc('shared-cutoff-solo', docOf(para('solo writer')));
     expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
     const { session } = await host.mock.results[0]!.value;
@@ -350,4 +350,78 @@ describe('shared .cmir co-editing flows', () => {
     // Edits still flow by polling: one calm "Syncing…", never "Offline".
     expect(document.getElementById('collab-chip')!.textContent).toContain('Syncing…');
   }, 30_000);
+  describe('two machines opening the same pointer-less file at once', () => {
+    const FILE_DOC_ID = 'file-doc-id-shared-by-both-copies';
+    afterEach(() => {
+      collabUi.setCollabDocIdResolver(null);
+      mock.setClaimsHonored(true);
+    });
+
+    /** The other machine's first-open: the same claim the app derives. */
+    async function otherMachineOpens(doc: PMNode) {
+      const claim = await deriveDocClaim(FILE_DOC_ID, JSON.stringify(doc.toJSON()));
+      return CollabSession.claimOrHostPersistent({ pmDoc: doc, client, claim, ...FAST });
+    }
+
+    it('the second opener joins the first one’s room instead of hosting another, and writes no pointer', async () => {
+      const content = docOf(para('opened on two laptops at once'), para('second block'));
+      const first = await otherMachineOpens(content);
+      expect('session' in first).toBe(true);
+      if (!('session' in first)) return;
+      const otherView = mkView(first.session.plugins());
+      first.session.start();
+      cleanups.push(() => first.session.stop());
+
+      const host = vi.spyOn(CollabSession, 'claimOrHostPersistent');
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-2nd', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(host).toHaveBeenCalledTimes(1);
+      // In the first opener's room, under its pointer — and nothing persisted.
+      expect(me.pointers.at(-1)?.roomId).toBe(first.sharedDoc.roomId);
+      expect(me.persisted).toEqual([]);
+      // One shared document, live both ways.
+      typeAfter(me.view, 'second block', ' (from laptop B)');
+      expect(await until(() => docText(otherView.state.doc).includes('(from laptop B)'))).toBe(true);
+      expect(docText(me.view.state.doc).match(/opened on two laptops/g)?.length, 'no duplicated content').toBe(1);
+    }, 30_000);
+
+    it('racing opens converge on ONE room whichever lands first', async () => {
+      const content = docOf(para('a true race'));
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID + '-race');
+      const claim = await deriveDocClaim(FILE_DOC_ID + '-race', JSON.stringify(content.toJSON()));
+      const me = openDoc('shared-claim-race', content);
+      const [mine, theirs] = await Promise.all([
+        collabUi.autoStartSharedDocFlow(me.deps),
+        CollabSession.claimOrHostPersistent({ pmDoc: content, client, claim, ...FAST }),
+      ]);
+      expect(mine).toBe(true);
+      const theirRoom = 'session' in theirs ? theirs.sharedDoc.roomId : theirs.claimedElsewhere.roomId;
+      if ('session' in theirs) cleanups.push(() => theirs.session.stop());
+      expect(me.pointers.at(-1)?.roomId, 'both machines in the same room').toBe(theirRoom);
+    }, 30_000);
+
+    it('a copy whose content differs (same docId, edited apart) hosts its own room', async () => {
+      const first = await otherMachineOpens(docOf(para('original wording')));
+      if ('session' in first) cleanups.push(() => first.session.stop());
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-diverged', docOf(para('edited apart since')));
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      const mine = me.persisted.at(-1);
+      expect(mine).toBeTruthy();
+      expect(mine!.roomId).not.toBe('session' in first ? first.sharedDoc.roomId : '');
+    }, 30_000);
+
+    it('a relay that predates claims still hosts (each opener its own room, as before)', async () => {
+      mock.setClaimsHonored(false);
+      const content = docOf(para('old relay'));
+      const first = await otherMachineOpens(content);
+      expect('session' in first).toBe(true);
+      if ('session' in first) cleanups.push(() => first.session.stop());
+      collabUi.setCollabDocIdResolver(() => FILE_DOC_ID);
+      const me = openDoc('shared-claim-old-relay', content);
+      expect(await collabUi.autoStartSharedDocFlow(me.deps)).toBe(true);
+      expect(me.persisted.length).toBe(1);
+    }, 30_000);
+  });
 });
