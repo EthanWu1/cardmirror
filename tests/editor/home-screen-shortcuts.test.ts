@@ -72,28 +72,34 @@ describe('home-screen number shortcuts', () => {
     expect(document.body.textContent).not.toContain('CardMirror');
   });
 
-  it('uses a compact Word-like sidebar and omits speech, clean, and learn tiles', () => {
-    expect(document.querySelector('.pmd-home-sidebar')).not.toBeNull();
-    expect(document.querySelector('.pmd-home-main')).not.toBeNull();
+  it('is one simple column: a box, three actions, quiet corner icons; no speech, clean, or learn tiles', () => {
+    expect(document.querySelector('.pmd-home-sidebar')).toBeNull();
+    expect(document.querySelector('.pmd-home-main .pmd-home-column')).not.toBeNull();
     expect(document.querySelector('.pmd-home-file-search-input')).not.toBeNull();
-    expect(document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')?.placeholder).toBe('Search everything');
+    // No folder search here (makeCallbacks has no searchFiles): the box filters recents.
+    expect(document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')?.placeholder).toBe('Search recent files…');
     expect(document.querySelector('.pmd-home-file-search-icon')).not.toBeNull();
     expect(document.querySelector('.pmd-home-search-status')?.textContent).toBe('');
-    // Readable sentence-case labels, each with the number key that runs it.
-    // No bulkConvert here (the web edition), so no dead Convert row.
+    // Three readable sentence-case actions, each with the number key that runs it.
     expect(Array.from(document.querySelectorAll('.pmd-home-action-title')).map((el) => el.textContent)).toEqual([
-      'Open',
       'New document',
-      'Quick cards',
       'New flow',
+      'Open…',
     ]);
     expect(Array.from(document.querySelectorAll('.pmd-home-action-key')).map((el) => el.textContent)).toEqual([
-      '1',
       '2',
-      '3',
       '4',
+      '1',
     ]);
-    expect(document.querySelectorAll('.pmd-home-action .pmd-icon').length).toBe(4);
+    expect(document.querySelectorAll('.pmd-home-action .pmd-icon').length).toBe(3);
+    // Quick cards is a corner icon on key 3. No bulkConvert here (the web
+    // edition), so no dead Convert icon.
+    expect(
+      Array.from(document.querySelectorAll('.pmd-home-tool')).map((el) => [
+        el.getAttribute('aria-label'),
+        el.getAttribute('aria-keyshortcuts'),
+      ]),
+    ).toEqual([['Quick cards', '3']]);
     expect(document.querySelector('.pmd-home-qc-section')).toBeNull();
     expect(document.querySelector('.pmd-home-learn')).toBeNull();
     expect(document.body.textContent).not.toContain('New speech document');
@@ -115,18 +121,19 @@ describe('home-screen number shortcuts', () => {
     expect(back.textContent).toContain('Back to document');
   });
 
-  it('uses a gray centered home surface with aligned search and result widths', () => {
+  it('uses a gray surface with one centered column that the box and lists share', () => {
     expect(ruleBody('.pmd-home-screen')).toContain('background: var(--pmd-c-surface);');
     expect(ruleBody('.pmd-home-main')).toContain('background: var(--pmd-c-surface);');
-    expect(ruleBody('.pmd-home-search-section')).toContain('width: min(720px, 100%);');
-    expect(ruleBody('.pmd-home-search-section')).toContain('margin: min(5vh, 40px) auto 1.25rem;');
+    expect(ruleBody('.pmd-home-column')).toContain('width: min(var(--pmd-home-col), 100%);');
+    expect(ruleBody('.pmd-home-search-section')).toContain('width: 100%;');
     expect(ruleBody('.pmd-home-file-search-label')).toContain('width: 100%;');
-    expect(ruleBody('.pmd-home-search-results')).toContain('width: 100%;');
-    expect(ruleBody('.pmd-home-recents-header')).toContain('max-width: 720px;');
-    expect(ruleBody('.pmd-home-recents')).toContain('max-width: 720px;');
-    // Last workspace sits in the same centered column as Recent.
-    expect(ruleBody('.pmd-home-workspace-section')).toContain('width: min(720px, 100%);');
-    expect(ruleBody('.pmd-home-workspace-section')).toContain('margin: 0 auto 1.5rem;');
+    // The box is the one element on the page color.
+    expect(ruleBody('.pmd-home-file-search-input')).toContain('background: var(--pmd-c-bg);');
+    // Recent, the search list and the workspace link all live in the column.
+    const column = document.querySelector('.pmd-home-column')!;
+    expect(column.querySelector('.pmd-home-recents')).not.toBeNull();
+    expect(column.querySelector('.pmd-home-search-results')).not.toBeNull();
+    expect(column.querySelector('.pmd-home-workspace-section')).not.toBeNull();
   });
 
   it('searches configured docx/cmir files and opens the selected result', async () => {
@@ -250,9 +257,11 @@ describe('home-screen number shortcuts', () => {
     expect(cb.searchFiles).toHaveBeenCalledTimes(1); // the typed query only
   });
 
-  it('hides the search box on a host that cannot search files', () => {
-    // makeCallbacks supplies no searchFiles (the web edition).
-    expect(document.querySelector<HTMLElement>('.pmd-home-search-section')!.hidden).toBe(true);
+  it('never asks the host for files on a host that cannot search them', () => {
+    // makeCallbacks supplies no searchFiles (the web edition): the box stays
+    // (it filters recents) but says nothing about search folders.
+    changeInput(document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!, 'aff');
+    expect(document.querySelector('.pmd-home-search-status')?.textContent).toBe('No matches.');
   });
 
   it('does NOT fire while a modal overlay is open', () => {
@@ -327,7 +336,7 @@ describe('home-screen shortcuts reflow around the gated Compress tile', () => {
     expect(cb.manageQuickCards).not.toHaveBeenCalled();
   });
 
-  it('key 4 runs Flow from the home sidebar', () => {
+  it('key 4 runs New flow', () => {
     const newFlow = vi.fn();
     const cb = mountWith({ newFlow });
     press('4');
@@ -335,7 +344,7 @@ describe('home-screen shortcuts reflow around the gated Compress tile', () => {
     expect(cb.manageQuickCards).not.toHaveBeenCalled();
   });
 
-  it('key 5 runs Convert from the home sidebar', () => {
+  it('key 5 runs Convert', () => {
     const bulkConvert = vi.fn();
     const cb = mountWith({ bulkConvert });
     press('5');
@@ -344,17 +353,21 @@ describe('home-screen shortcuts reflow around the gated Compress tile', () => {
   });
 });
 
-describe('Settings sidebar action', () => {
-  it('appears as a sixth sidebar action and runs on key 6', () => {
+describe('Settings corner icon', () => {
+  it('appears after Quick cards and Convert in the corner and runs on key 6', () => {
     document.body.innerHTML = '';
     const openSettings = vi.fn();
     const cb: HomeScreenCallbacks = { newDoc: vi.fn(), newSpeechDoc: vi.fn(), newFlow: vi.fn(), open: vi.fn(), openRecent: vi.fn(), manageQuickCards: vi.fn(), clean: vi.fn(), bulkConvert: vi.fn(), openSettings };
     homeScreen.mount(document.body, cb);
     homeScreen.show();
     try {
-      const titles = Array.from(document.querySelectorAll('.pmd-home-action-title')).map((el) => el.textContent);
-      expect(titles).toEqual(['Open', 'New document', 'Quick cards', 'New flow', 'Convert files', 'Settings']);
-      const tile = Array.from(document.querySelectorAll<HTMLButtonElement>('button.pmd-home-action')).at(-1)!;
+      const tools = Array.from(document.querySelectorAll<HTMLButtonElement>('button.pmd-home-tool'));
+      expect(tools.map((el) => `${el.getAttribute('aria-label')} ${el.getAttribute('aria-keyshortcuts')}`)).toEqual([
+        'Quick cards 3',
+        'Convert files 5',
+        'Settings 6',
+      ]);
+      const tile = tools.at(-1)!;
       tile.click();
       expect(openSettings).toHaveBeenCalledTimes(1);
       press('6');
@@ -372,8 +385,8 @@ describe('Settings sidebar action', () => {
     homeScreen.mount(document.body, cb);
     homeScreen.show();
     try {
-      const titles = Array.from(document.querySelectorAll('.pmd-home-action-title')).map((el) => el.textContent);
-      expect(titles).not.toContain('Settings');
+      const labels = Array.from(document.querySelectorAll('.pmd-home-tool')).map((el) => el.getAttribute('aria-label'));
+      expect(labels).not.toContain('Settings');
       press('6');
     } finally {
       homeScreen.hide();

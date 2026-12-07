@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 /**
- * Home screen's Last-workspace checklist. The set is always listed in
- * full rather than folded away — reopening 15 documents wholesale is
- * rarely what the user wants — so the interesting behaviour is that
- * the Reopen button carries exactly the ticked subset, and that All /
- * None flip every row at once.
+ * Home screen's last workspace: a quiet "Reopen last workspace (n)" link
+ * under Recent, with the full checklist one click away (Choose…). The
+ * interesting behaviour is that the link carries exactly the ticked
+ * subset, and that All / None flip every row at once.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -65,14 +64,24 @@ describe('home screen — last workspace', () => {
   it('lists every document, all ticked, with a Reopen button for the lot', () => {
     expect(items()).toHaveLength(3);
     expect(items().every((b) => b.checked)).toBe(true);
-    expect(openBtn().textContent).toContain('Reopen 3 documents');
+    expect(openBtn().textContent).toContain('Reopen last workspace (3)');
+  });
+
+  it('keeps the checklist folded until Choose… is clicked', () => {
+    const panel = document.querySelector<HTMLElement>('.pmd-home-workspace-panel')!;
+    const toggle = document.querySelector<HTMLButtonElement>('.pmd-home-workspace-toggle')!;
+    expect(panel.hidden).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    expect(panel.hidden).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('persists an untick to the store, where the Reopen command reads it', () => {
     const [, second] = items();
     second!.checked = false;
     second!.dispatchEvent(new Event('change'));
-    expect(openBtn().textContent).toContain('Reopen 2 documents');
+    expect(openBtn().textContent).toContain('Reopen last workspace (2)');
     // Durable, not a per-click filter: the Reopen Last Workspace
     // command honours the same list.
     expect(lastWorkspace()!.excluded).toEqual(['/w/b.cmir']);
