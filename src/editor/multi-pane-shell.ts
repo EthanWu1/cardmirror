@@ -1633,7 +1633,7 @@ class Slot {
     // Unsaved-file prompt (save / save-as / discard / cancel). Returns false to
     // abort the close.
     const runDirtyPrompt = async (): Promise<boolean> => {
-      const choice = await confirmCloseUnsaved();
+      const choice = await confirmCloseUnsaved(closing.host.displayName);
       if (choice === 'cancel') return false;
       // A Flow pane saves its own .cmflow. A document saves through the
       // focused pane's visible doc: never let that land on another doc
@@ -1757,7 +1757,7 @@ class Slot {
       if (recordAutosaveBacked(rec) && (await flushAutosaveBackedRecord(rec))) continue;
       this.showRecord(rec); // surface it so the prompt has context
       this.shell.surfaceSlot(this); // save commands route via the focused doc
-      const choice = await confirmCloseUnsaved();
+      const choice = await confirmCloseUnsaved(rec.host.displayName);
       if (choice === 'cancel') return false;
       if ((choice === 'save' || choice === 'saveAs') && !isFlowRecord(rec) && !this.isSaveTarget(rec)) return false;
       if (choice === 'save') {

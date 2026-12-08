@@ -308,7 +308,10 @@ export function promptForChoice<T extends string>(
     for (const choice of opts.choices) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'pmd-text-prompt-ok';
+      // Only Enter's choice is blue; the others read as secondary so the
+      // default is obvious at a glance.
+      btn.className =
+        choice === primary ? 'pmd-text-prompt-ok' : 'pmd-text-prompt-ok pmd-dialog-btn-secondary';
       btn.textContent = choice.label;
       btn.addEventListener('click', () => {
         cleanup();
@@ -557,8 +560,11 @@ export function promptForRouteChoice<T extends string>(
       dialog.appendChild(detail);
     }
 
+    // One action row: the choices in DOM order (number keys follow it),
+    // shown right to left so the first choice — Enter's — sits at the
+    // far right, with Cancel to its left.
     const buttons = document.createElement('div');
-    buttons.className = 'pmd-route-buttons';
+    buttons.className = 'pmd-route-buttons pmd-dialog-actions pmd-dialog-actions-rev';
 
     let settled = false;
     let removeKeys = (): void => {};
@@ -593,11 +599,15 @@ export function promptForRouteChoice<T extends string>(
       resolve(value);
     };
 
-    for (const choice of opts.choices) {
+    const anyPrimary = opts.choices.some((c) => c.tone === 'primary');
+    opts.choices.forEach((choice, i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pmd-route-btn';
       if (choice.tone) btn.classList.add(`pmd-route-btn-${choice.tone}`);
+      // Enter picks the first choice: show it as the primary unless the
+      // caller toned the buttons itself.
+      else if (i === 0 && !anyPrimary) btn.classList.add('pmd-route-btn-primary');
       const strong = document.createElement('strong');
       strong.textContent = choice.label;
       btn.appendChild(strong);
@@ -612,8 +622,7 @@ export function promptForRouteChoice<T extends string>(
       }
       btn.addEventListener('click', () => pick(choice.value));
       buttons.appendChild(btn);
-    }
-    dialog.appendChild(buttons);
+    });
 
     const cancel = document.createElement('button');
     cancel.type = 'button';
@@ -623,7 +632,8 @@ export function promptForRouteChoice<T extends string>(
       cleanup();
       resolve(null);
     });
-    dialog.appendChild(cancel);
+    buttons.appendChild(cancel);
+    dialog.appendChild(buttons);
 
     overlay.appendChild(dialog);
     overlay.addEventListener('click', (e) => {
@@ -662,6 +672,120 @@ export function promptForRouteChoice<T extends string>(
   });
 }
 
+export type SaveChangesChoice = 'save' | 'saveAs' | 'discard' | 'cancel';
+
+export interface SaveChangesOptions {
+  /** The document's name, shown in the title. Null / empty → generic. */
+  fileName?: string | null;
+  /** One plain line under the title. */
+  detail?: string;
+  /** Offer Save As… (the close prompts do; New document does not). */
+  saveAs?: boolean;
+}
+
+/** The unsaved-changes question: "Save changes to “name”?" with a blue
+ *  Save (Enter), a secondary Save As…, Cancel (Esc / backdrop click) and
+ *  a quiet Don't save set apart on the left. Number keys mirror the
+ *  choices: 1 = Save, 2 = Save As… (when offered), then Don't save.
+ *  Resolves with the choice; never rejects. */
+export function promptSaveChanges(opts: SaveChangesOptions = {}): Promise<SaveChangesChoice> {
+  return new Promise((resolve) => {
+    const restoreFocus = captureFocusForDialog();
+    const overlayToken = pushOverlay();
+    const overlay = document.createElement('div');
+    overlay.className = 'pmd-route-overlay';
+    const dialog = document.createElement('div');
+    dialog.className = 'pmd-route-dialog pmd-save-changes';
+
+    const name = (opts.fileName ?? '').trim();
+    const titleText = name ? `Save changes to “${name}”?` : 'Save your changes?';
+    const title = document.createElement('div');
+    title.className = 'pmd-route-header';
+    title.textContent = titleText;
+    dialog.appendChild(title);
+
+    const detail = document.createElement('div');
+    detail.className = 'pmd-choice-prompt-detail-inline pmd-save-changes-detail';
+    detail.textContent = opts.detail ?? "Your changes will be lost if you don't save them.";
+    dialog.appendChild(detail);
+
+    let settled = false;
+    let removeKeys = (): void => {};
+    const finish = (choice: SaveChangesChoice): void => {
+      if (settled) return;
+      settled = true;
+      popOverlay(overlayToken);
+      overlay.remove();
+      removeKeys();
+      // Restore only on cancel: every other choice hands off to a save or
+      // close flow that manages focus itself.
+      if (choice === 'cancel') restoreFocus();
+      resolve(choice);
+    };
+    const button = (label: string, cls: string, choice: SaveChangesChoice): HTMLButtonElement => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.textContent = label;
+      b.dataset['choice'] = choice;
+      b.addEventListener('click', () => finish(choice));
+      return b;
+    };
+
+    const actions = document.createElement('div');
+    actions.className = 'pmd-route-buttons pmd-dialog-actions';
+    actions.appendChild(button("Don't save", 'pmd-route-btn pmd-dialog-btn-quiet', 'discard'));
+    actions.appendChild(button('Cancel', 'pmd-route-cancel', 'cancel'));
+    if (opts.saveAs) actions.appendChild(button('Save As…', 'pmd-route-btn', 'saveAs'));
+    actions.appendChild(button('Save', 'pmd-route-btn pmd-route-btn-primary', 'save'));
+    dialog.appendChild(actions);
+
+    overlay.appendChild(dialog);
+    overlay.addEventListener('click', (e) => {
+      if (isBackdropClick(e, overlay)) finish('cancel');
+    });
+    // Capture phase + swallow (installModalKeys): these prompts open over
+    // a focused editor (Mod-W, Mod-N) — Enter must never reach ProseMirror.
+    const numbered: SaveChangesChoice[] = opts.saveAs ? ['save', 'saveAs', 'discard'] : ['save', 'discard'];
+    removeKeys = installModalKeys(dialog, overlayToken, (e) => {
+      if (e.key === 'Escape') {
+        finish('cancel');
+        return true;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return false;
+      if (e.key === 'Enter') {
+        // A Tab-focused button answers Enter with its own choice; anywhere
+        // else Enter is Save, the safe default.
+        const focused = document.activeElement;
+        const own = focused instanceof HTMLElement && actions.contains(focused) ? focused.dataset['choice'] : undefined;
+        finish((own as SaveChangesChoice | undefined) ?? 'save');
+        return true;
+      }
+      // Number keys skip Shift too, so chords stay available.
+      if (e.shiftKey) return false;
+      const n = Number(e.key);
+      if (Number.isInteger(n) && n >= 1 && n <= numbered.length) {
+        finish(numbered[n - 1]!);
+        return true;
+      }
+      return false;
+    });
+    document.body.appendChild(overlay);
+    armDialogFocus(dialog, 'alertdialog', titleText);
+  });
+}
+
+/** Class for an alert / confirm message: plain prose under a title; with
+ *  no title, a short one-line message is the title and anything longer
+ *  (several sentences, line breaks) stays at body size so the dialog is
+ *  not a wall of large type. */
+export function messageClass(message: string, hasTitle: boolean): string {
+  if (hasTitle) return 'pmd-choice-prompt-detail-inline';
+  return message.length > 90 || message.includes('\n')
+    ? 'pmd-choice-prompt-detail-inline pmd-dialog-message'
+    : 'pmd-route-header';
+}
+
 /** In-DOM replacement for `window.alert` — same dialog vocabulary as the
  *  prompts above (route overlay + accent OK button). Resolves when dismissed
  *  (OK, Enter, Esc, or overlay click) and restores focus to whatever had it.
@@ -686,11 +810,10 @@ export function alertDialog(message: string, opts?: { title?: string }): Promise
       header.textContent = opts.title;
       dialog.appendChild(header);
     }
-    // The body reuses the choice-detail block (bordered surface panel) so
-    // multi-sentence messages read comfortably; with no title, style the
-    // message as the header line instead.
+    // Under a title the message is plain prose; with no title a short
+    // message is the title itself, a long one stays body-sized.
     const body = document.createElement('div');
-    body.className = opts?.title ? 'pmd-choice-prompt-detail' : 'pmd-route-header';
+    body.className = messageClass(message, !!opts?.title);
     body.textContent = message;
     dialog.appendChild(body);
 
@@ -753,7 +876,7 @@ export function confirmDialog(
       dialog.appendChild(header);
     }
     const body = document.createElement('div');
-    body.className = opts?.title ? 'pmd-choice-prompt-detail' : 'pmd-route-header';
+    body.className = messageClass(message, !!opts?.title);
     body.style.whiteSpace = 'pre-line'; // multi-line bodies keep their breaks
     body.textContent = message;
     dialog.appendChild(body);

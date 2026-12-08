@@ -90,8 +90,7 @@ import {
   buildDeleteStructureTr,
   installIncomingSpeechSliceHandler,
 } from './speech-doc-send.js';
-import { promptForChoice, promptForText, promptForRouteChoice, alertDialog, confirmDialog, installModalKeys, armDialogFocus } from './text-prompt.js';
-import { pushOverlay, popOverlay, isTopOverlay } from './overlay-stack.js';
+import { promptForChoice, promptSaveChanges, promptForText, promptForRouteChoice, alertDialog, confirmDialog } from './text-prompt.js';
 import { openDocMenu } from './doc-menu-ui.js';
 import { createReference } from './create-reference.js';
 import { showToast } from './toast.js';
@@ -457,7 +456,6 @@ import { formatSpeechFilename } from './speech-filename.js';
 import { startEvidenceWarmup } from './evidence-warmup.js';
 import { startMeaningSearch } from './meaning-search.js';
 import { getFileIndexClient, type FileIndexClient } from './file-search-client.js';
-import { isBackdropClick } from './backdrop-click.js';
 
 // Install the last-resort error hooks before ANY app wiring — an exception
 // during boot or in a fire-and-forget flow must never be invisible again.
@@ -3089,76 +3087,15 @@ async function replaceWithSessionDoc(): Promise<boolean> {
   return true;
 }
 
-/** Three-button overlay used by the single-doc "New document" flow.
- *  Returns the user's choice; resolves with `'cancel'` on Esc or
- *  the explicit Cancel button. */
+/** Unsaved-changes question for the single-doc "New document" flow:
+ *  Save (Enter) / Don't save / Cancel (Esc). */
 function confirmNewDocOverwrite(): Promise<'save' | 'discard' | 'cancel'> {
-  return new Promise((resolve) => {
-    const overlayToken = pushOverlay();
-    const overlay = document.createElement('div');
-    overlay.className = 'pmd-route-overlay';
-    const dialog = document.createElement('div');
-    dialog.className = 'pmd-route-dialog';
-
-    const header = document.createElement('div');
-    header.className = 'pmd-route-header';
-    header.textContent = 'Save your current document before creating a new one?';
-    dialog.appendChild(header);
-
-    const buttons = document.createElement('div');
-    buttons.className = 'pmd-route-buttons';
-
-    let removeKeys = (): void => {};
-    const cleanup = (): void => {
-      popOverlay(overlayToken);
-      overlay.remove();
-      removeKeys();
-    };
-
-    const saveBtn = document.createElement('button');
-    saveBtn.type = 'button';
-    saveBtn.className = 'pmd-route-btn';
-    saveBtn.innerHTML = '<strong>Save</strong><br><span>Save the current doc, then start fresh.</span>';
-    saveBtn.addEventListener('click', () => { cleanup(); resolve('save'); });
-    buttons.appendChild(saveBtn);
-
-    const discardBtn = document.createElement('button');
-    discardBtn.type = 'button';
-    discardBtn.className = 'pmd-route-btn';
-    discardBtn.innerHTML = "<strong>Don't save</strong><br><span>Discard changes and start fresh.</span>";
-    discardBtn.addEventListener('click', () => { cleanup(); resolve('discard'); });
-    buttons.appendChild(discardBtn);
-
-    dialog.appendChild(buttons);
-
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.className = 'pmd-route-cancel';
-    cancel.textContent = 'Cancel';
-    cancel.addEventListener('click', () => { cleanup(); resolve('cancel'); });
-    dialog.appendChild(cancel);
-
-    overlay.appendChild(dialog);
-    // Click outside the dialog box → cancel.
-    overlay.addEventListener('click', (e) => {
-      if (isBackdropClick(e, overlay)) { cleanup(); resolve('cancel'); }
-    });
-    // Capture-phase + swallow (see installModalKeys): this dialog is
-    // bound to Mod-N, so it always opens over a FOCUSED editor — a
-    // bubble-phase listener let Enter reach ProseMirror's keydown and
-    // insert a newline before the dialog ever saw the key.
-    removeKeys = installModalKeys(dialog, overlayToken, (e) => {
-      if (e.key === 'Escape') {
-        cleanup();
-        resolve('cancel');
-        return true;
-      }
-      return false;
-    });
-    document.body.appendChild(overlay);
-    armDialogFocus(dialog, 'alertdialog', 'Save your current document before creating a new one?');
-  });
+  return promptSaveChanges({
+    fileName: activeFile().filename,
+    detail: "Save it before starting a new document, or your changes will be lost.",
+  }).then((c) => (c === 'saveAs' ? 'save' : c));
 }
+
 /** The Settings subtree (settings-ui + keybindings editor + benchmark
  *  harness) is the largest UI module in the app and most sessions never
  *  open it — load it on first use, mirroring recovery-ui / mobile-shell.
@@ -11484,123 +11421,15 @@ async function handleUserCloseRequestInner(
   }
 }
 
-/** Four-button overlay for "user wants to close a dirty doc."
- *  Same DOM shape as `confirmNewDocOverwrite` but with separate
- *  Save and Save-As actions (in-place save vs pick-location) plus
- *  an explicit Discard. Esc / overlay-click cancel. Exported for
- *  multi-pane's per-pane close handler. */
-export function confirmCloseUnsaved(): Promise<'save' | 'saveAs' | 'discard' | 'cancel'> {
-  return new Promise((resolve) => {
-    const overlayToken = pushOverlay();
-    const overlay = document.createElement('div');
-    overlay.className = 'pmd-route-overlay';
-    const dialog = document.createElement('div');
-    dialog.className = 'pmd-route-dialog';
 
-    const header = document.createElement('div');
-    header.className = 'pmd-route-header';
-    header.textContent = 'You have unsaved changes. Save before closing?';
-    dialog.appendChild(header);
-
-    const buttons = document.createElement('div');
-    buttons.className = 'pmd-route-buttons';
-
-    let removeKeys = (): void => {};
-    const cleanup = (): void => {
-      popOverlay(overlayToken);
-      overlay.remove();
-      removeKeys();
-    };
-
-    const saveBtn = document.createElement('button');
-    saveBtn.type = 'button';
-    saveBtn.className = 'pmd-route-btn';
-    saveBtn.innerHTML =
-      '<strong>Save</strong><br><span>Write to the existing file, then close.</span>';
-    saveBtn.addEventListener('click', () => {
-      cleanup();
-      resolve('save');
-    });
-    buttons.appendChild(saveBtn);
-
-    const saveAsBtn = document.createElement('button');
-    saveAsBtn.type = 'button';
-    saveAsBtn.className = 'pmd-route-btn';
-    saveAsBtn.innerHTML =
-      '<strong>Save As…</strong><br><span>Pick a location, then close.</span>';
-    saveAsBtn.addEventListener('click', () => {
-      cleanup();
-      resolve('saveAs');
-    });
-    buttons.appendChild(saveAsBtn);
-
-    const discardBtn = document.createElement('button');
-    discardBtn.type = 'button';
-    discardBtn.className = 'pmd-route-btn';
-    discardBtn.innerHTML =
-      "<strong>Don't save</strong><br><span>Discard changes and close. Recovery journal is dropped.</span>";
-    discardBtn.addEventListener('click', () => {
-      cleanup();
-      resolve('discard');
-    });
-    buttons.appendChild(discardBtn);
-
-    dialog.appendChild(buttons);
-
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.className = 'pmd-route-cancel';
-    cancel.textContent = 'Cancel';
-    cancel.addEventListener('click', () => {
-      cleanup();
-      resolve('cancel');
-    });
-    dialog.appendChild(cancel);
-
-    overlay.appendChild(dialog);
-    overlay.addEventListener('click', (e) => {
-      if (isBackdropClick(e, overlay)) {
-        cleanup();
-        resolve('cancel');
-      }
-    });
-    // Capture-phase + swallow (see installModalKeys). This is the
-    // Mod-W dialog — it opens over a focused editor on essentially
-    // every close, and with a bubble-phase listener Enter reached
-    // ProseMirror first and silently inserted a newline into the very
-    // doc the user was about to Save or Discard.
-    removeKeys = installModalKeys(dialog, overlayToken, (e) => {
-      if (e.key === 'Escape') {
-        cleanup();
-        resolve('cancel');
-        return true;
-      }
-      // Number keys mirror button order so the dialog is fully
-      // keyboard-navigable: 1=Save, 2=Save As, 3=Don't save.
-      // Esc still cancels. Skips when a modifier is held so we
-      // don't intercept chords (e.g., Ctrl+1 stays available for
-      // its slot-focus meaning, even if a save prompt is open).
-      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
-      if (e.key === '1') {
-        cleanup();
-        resolve('save');
-        return true;
-      }
-      if (e.key === '2') {
-        cleanup();
-        resolve('saveAs');
-        return true;
-      }
-      if (e.key === '3') {
-        cleanup();
-        resolve('discard');
-        return true;
-      }
-      return false;
-    });
-    document.body.appendChild(overlay);
-    armDialogFocus(dialog, 'alertdialog', 'You have unsaved changes. Save before closing?');
-  });
+/** "Save changes to “name”?" when closing a dirty doc: Save (Enter),
+ *  Save As…, Cancel (Esc / backdrop click), Don't save; number keys
+ *  1 / 2 / 3 = Save / Save As / Don't save. `fileName` defaults to the
+ *  active document's (none for a Flow, which gets the generic title).
+ *  Exported for multi-pane's per-pane close handler. */
+export function confirmCloseUnsaved(fileName?: string | null): Promise<'save' | 'saveAs' | 'discard' | 'cancel'> {
+  const name = fileName !== undefined ? fileName : activeFlowWorkspace ? null : activeFile().filename;
+  return promptSaveChanges({ fileName: name, saveAs: true });
 }
 
 /** Session-aware close confirm for a co-edited doc. "Close" keeps the session

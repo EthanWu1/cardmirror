@@ -13431,6 +13431,88 @@ textarea.pmd-text-prompt-input {
   max-width: 30rem;
 }
 
+/* ---- Decision dialogs (promptSaveChanges, promptForRouteChoice,
+ * promptForChoice, alert / confirm) ----
+ * A short title, one plain line under it, then a single action row:
+ * the safe default in blue at the far right, Cancel beside it, and a
+ * destructive "Don't save" kept quiet and apart on the left. */
+.pmd-route-dialog > .pmd-route-header {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.pmd-route-dialog > .pmd-route-header + .pmd-choice-prompt-detail-inline {
+  margin-top: calc(var(--pmd-space-2, 0.25rem) - var(--pmd-dialog-gap));
+}
+.pmd-route-dialog .pmd-choice-prompt-detail-inline {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-md);
+}
+.pmd-route-dialog .pmd-choice-prompt-detail-inline.pmd-dialog-message {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-save-changes {
+  width: 26rem;
+  --pmd-dialog-max-w: 26rem;
+  padding: 1.1rem 1.25rem 1rem;
+}
+.pmd-dialog-actions {
+  justify-content: flex-end;
+  gap: var(--pmd-space-4);
+  margin-top: var(--pmd-space-2, 0.25rem);
+}
+.pmd-dialog-actions-rev {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+.pmd-dialog-actions .pmd-route-cancel {
+  align-self: center;
+}
+.pmd-dialog-actions .pmd-dialog-btn-quiet {
+  margin-right: auto;
+  min-width: 0;
+  padding-inline: 0.6rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-dialog-actions .pmd-dialog-btn-quiet:hover:not(:disabled) {
+  background: var(--pmd-c-dialog-hover);
+  color: var(--pmd-c-dialog-text);
+}
+/* promptForChoice: the non-default choices keep their class (tests and
+   callers find buttons by it) but read as secondary. */
+.pmd-text-prompt-ok.pmd-dialog-btn-secondary {
+  border-color: var(--pmd-c-dialog-button-border);
+  background: var(--pmd-c-dialog-button);
+  color: var(--pmd-c-dialog-button-text);
+}
+.pmd-text-prompt-ok.pmd-dialog-btn-secondary:hover:not(:disabled) {
+  border-color: var(--pmd-c-dialog-button-border);
+  background: var(--pmd-c-dialog-button-hover);
+  color: var(--pmd-c-dialog-button-text);
+}
+/* Enter: the scrim fades, the box settles up into place. Reduced motion
+   flattens both (see "Reduced motion"). */
+.pmd-route-overlay,
+.pmd-confirm-backdrop {
+  animation: pmd-scrim-in 140ms ease-out;
+}
+.pmd-route-overlay > .pmd-route-dialog,
+.pmd-confirm-backdrop > .pmd-confirm {
+  animation: pmd-dialog-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes pmd-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pmd-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
 /* ---- Create-flashcard dialog (learn-create-ui) ----
  * Re-uses the route-dialog chrome; adds the anchored-quote note, a
  * Q&A / Cloze type toggle, and the front/back fields. */
