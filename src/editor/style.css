@@ -5540,7 +5540,7 @@ html.pmd-undoredo-hidden #undo-redo-stack {
    Flow. Documents keep them; the dropzone stays. */
 body.pmd-flow-window .pmd-pill-tray > :is(.pmd-send-pill, .pmd-receive-pill),
 body.pmd-flow-active:not(.pmd-multi-doc) .pmd-pill-tray > :is(.pmd-send-pill, .pmd-receive-pill),
-body.pmd-multi-doc:has(.pmd-pane.pmd-pane-focused.pmd-pane-flow) .pmd-pill-tray > :is(.pmd-send-pill, .pmd-receive-pill) {
+body.pmd-multi-doc.pmd-flow-pane-focused .pmd-pill-tray > :is(.pmd-send-pill, .pmd-receive-pill) {
   display: none;
 }
 /* end flow-hides-pairing-pills */

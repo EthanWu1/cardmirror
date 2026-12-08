@@ -71,8 +71,11 @@ describe('pairing pills in a Flow', () => {
     const doc = pane('pmd-pane-focused');
     expect(shown('pmd-send-pill')).toBe(true);
     expect(shown('pmd-receive-pill')).toBe(true);
+    // The shell stamps body.pmd-flow-pane-focused on focus changes
+    // (syncFlowPaneFocusClass in multi-pane-shell.ts).
     doc.classList.remove('pmd-pane-focused');
     flow.classList.add('pmd-pane-focused');
+    document.body.classList.add('pmd-flow-pane-focused');
     expect(shown('pmd-send-pill')).toBe(false);
     expect(shown('pmd-receive-pill')).toBe(false);
     // A stale pmd-flow-active (an earlier single-pane Flow) does not hide
@@ -80,6 +83,7 @@ describe('pairing pills in a Flow', () => {
     document.body.classList.add('pmd-flow-active');
     flow.classList.remove('pmd-pane-focused');
     doc.classList.add('pmd-pane-focused');
+    document.body.classList.remove('pmd-flow-pane-focused');
     expect(shown('pmd-send-pill')).toBe(true);
   });
 

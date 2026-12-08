@@ -208,6 +208,17 @@ import { pushOverlay, popOverlay, isTopOverlay } from './overlay-stack.js';
 type SlotId = 'slot1' | 'slot2' | 'slot3';
 const SLOT_IDS: SlotId[] = ['slot1', 'slot2', 'slot3'];
 
+/** `body.pmd-flow-pane-focused` while the focused pane shows a Flow
+ *  (CSS hides the pairing pills then). A plain class, not a
+ *  `body:has(...)` rule: those re-style the whole document. */
+function syncFlowPaneFocusClass(): void {
+  const focused = document.querySelector('.pmd-pane.pmd-pane-focused');
+  document.body.classList.toggle(
+    'pmd-flow-pane-focused',
+    !!focused && focused.classList.contains('pmd-pane-flow'),
+  );
+}
+
 let nextDocUid = 1;
 function newDocUid(): string {
   return `doc-${nextDocUid++}`;
@@ -1845,6 +1856,7 @@ class Slot {
     const rec = this.visible;
     if (!rec) return;
     this.paneEl.classList.toggle('pmd-pane-flow', isFlowRecord(rec));
+    syncFlowPaneFocusClass();
     this.bodyEl.appendChild(rec.editorEl);
     // A reading-view doc that changed slots takes its overlays along.
     if (isDocRecord(rec)) readerControllerFor(rec.view)?.reattach();
@@ -3619,6 +3631,7 @@ class MultiPaneShell {
     }
     slot.paneHidden = true;
     slot.paneEl.classList.remove('pmd-pane-focused');
+    syncFlowPaneFocusClass();
     this.applyExpandedState();
     if (this.focusedSlot === slot) {
       this.focusedSlot = null;
@@ -4100,6 +4113,7 @@ class MultiPaneShell {
       const s = this.slots[id];
       s.paneEl.classList.toggle('pmd-pane-focused', s === slot);
     }
+    syncFlowPaneFocusClass();
     this.focusedSlot = slot;
     if (!wasSame) {
       setActiveView(visibleView);
@@ -4837,6 +4851,7 @@ class MultiPaneShell {
     // remove it — the stale-class leak behind the "both panes look
     // focused" field bug (2026-07-28).
     slot.paneEl.classList.remove('pmd-pane-focused');
+    syncFlowPaneFocusClass();
     for (const id of SLOT_IDS) {
       if (this.slotShown(this.slots[id])) {
         this.focusSlot(this.slots[id]);
