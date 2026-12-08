@@ -164,20 +164,127 @@ describe('Search Evidence through the index service', () => {
     expect(fake.synced).toEqual([1]); // the open synced the corpus listing
   });
 
-  it('drops a stale reply that lands after a newer one', async () => {
+  it('keeps one query in flight: typing meanwhile collapses into the next, and the in-flight reply still shows', async () => {
     open();
     await settle();
     type('cl');
     await settle();
+    type('cli');
+    type('clim');
     type('climate');
     await settle();
+    // Nothing new goes out while 'cl' runs: no per-keystroke pile-up.
+    expect(fake.queries.map((q) => q.params.query)).toEqual(['cl']);
+    fake.reply(fake.queries[0]!, [hit('Clouds'), hit('Clocks', 1)]);
+    await settle(0);
+    // Shown at once (interim), so the list keeps up with typing...
+    expect(rowNames()).toEqual(['Clouds', 'Clocks']);
+    // ...and only the LATEST text is sent next.
     expect(fake.queries.map((q) => q.params.query)).toEqual(['cl', 'climate']);
     expect(fake.queries[1]!.params.qid).toBeGreaterThan(fake.queries[0]!.params.qid);
     fake.reply(fake.queries[1]!, [hit('Climate change is real')]);
     await settle(0);
-    fake.reply(fake.queries[0]!, [hit('Clouds'), hit('Clocks', 1)]);
-    await settle(0);
     expect(rowNames()).toEqual(['Climate change is real']);
+  });
+
+  it('drops the in-flight reply when the box drops under 2 letters', async () => {
+    open();
+    await settle();
+    type('war');
+    await settle();
+    const qid = fake.queries[0]!.params.qid;
+    type('w');
+    expect(fake.cancelled).toContain(qid);
+    fake.reply(fake.queries[0]!, [hit('Warming')]);
+    await settle(0);
+    expect(rowNames()).toEqual([]);
+    expect(document.querySelector('.pmd-qcs-empty')!.textContent).toContain('at least 2 letters');
+    // Typing again sends a fresh query (the slot was freed).
+    type('wa');
+    await settle();
+    expect(fake.queries.map((q) => q.params.query)).toEqual(['war', 'wa']);
+  });
+
+  it('shows keyword hits first, then merges the Meaning-search refinement without moving the selection', async () => {
+    const fuses: Array<{ qid: number; resolve: (r: EvidenceQueryResult) => void }> = [];
+    fake.client.fuse = (params) => new Promise((resolve) => fuses.push({ qid: params.qid, resolve }));
+    open();
+    await settle();
+    type('warming kills');
+    await settle();
+    const q0 = fake.queries[0]!;
+    q0.resolve({
+      qid: q0.params.qid, cancelled: false, total: 2, offset: 0,
+      hits: [hit('Warming kills everyone'), hit('Warming kills slowly', 1)],
+      status: STATUS, tookMs: 1, semanticPending: true,
+    });
+    await settle(0);
+    // Keyword rows are on screen before any meaning result exists.
+    expect(rowNames()).toEqual(['Warming kills everyone', 'Warming kills slowly']);
+    expect(fuses.map((f) => f.qid)).toEqual([q0.params.qid]);
+    // The person moves to the second row; the refinement lands.
+    document.querySelector<HTMLInputElement>('.pmd-qcs-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    const meaning: EvidenceHit = { ...hit('Climate change causes extinction', 5), tier: 7, semantic: 'only' };
+    fuses[0]!.resolve({
+      qid: q0.params.qid, cancelled: false, fused: true, total: 3, offset: 0,
+      hits: [hit('Warming kills everyone'), meaning, hit('Warming kills slowly', 1)],
+      status: STATUS, tookMs: 1,
+    });
+    await settle(0);
+    expect(rowNames()).toEqual(['Warming kills everyone', 'Climate change causes extinction', 'Warming kills slowly']);
+    // Selection followed the row, not the index.
+    expect(document.querySelector('.pmd-qcs-row-active .pmd-qcs-row-name')!.textContent).toBe('Warming kills slowly');
+  });
+
+  it('an index-change re-run shows only the fused order (no keyword -> fused flip)', async () => {
+    const fuses: Array<{ qid: number; resolve: (r: EvidenceQueryResult) => void }> = [];
+    fake.client.fuse = (params) => new Promise((resolve) => fuses.push({ qid: params.qid, resolve }));
+    open();
+    await settle();
+    type('warming kills');
+    await settle();
+    fake.queries[0]!.resolve({ qid: fake.queries[0]!.params.qid, cancelled: false, total: 1, offset: 0, hits: [hit('Shown row')], status: STATUS, tookMs: 1 });
+    await settle(0);
+    for (const h of fake.changed) h();
+    await settle(450);
+    const q1 = fake.queries[1]!;
+    q1.resolve({ qid: q1.params.qid, cancelled: false, total: 1, offset: 0, hits: [hit('Keyword order row')], status: STATUS, tookMs: 1, semanticPending: true });
+    await settle(0);
+    // Held back until the fusion answers.
+    expect(rowNames()).toEqual(['Shown row']);
+    fuses[0]!.resolve({ qid: q1.params.qid, cancelled: false, fused: true, total: 2, offset: 0, hits: [hit('Fused row'), hit('Keyword order row', 1)], status: STATUS, tookMs: 1 });
+    await settle(0);
+    expect(rowNames()).toEqual(['Fused row', 'Keyword order row']);
+    // Nothing to fuse on the next re-run: the keyword page shows after all.
+    for (const h of fake.changed) h();
+    await settle(450);
+    const q2 = fake.queries[2]!;
+    q2.resolve({ qid: q2.params.qid, cancelled: false, total: 1, offset: 0, hits: [hit('Plain row')], status: STATUS, tookMs: 1, semanticPending: true });
+    await settle(0);
+    fuses[1]!.resolve({ qid: q2.params.qid, cancelled: false, fused: false, total: 1, offset: 0, hits: [], status: STATUS, tookMs: 1 });
+    await settle(0);
+    expect(rowNames()).toEqual(['Plain row']);
+  });
+
+  it('skips a Meaning-search refinement once the text moved on', async () => {
+    const fuses: Array<{ qid: number; resolve: (r: EvidenceQueryResult) => void }> = [];
+    fake.client.fuse = (params) => new Promise((resolve) => fuses.push({ qid: params.qid, resolve }));
+    open();
+    await settle();
+    type('warming kills');
+    await settle();
+    const q0 = fake.queries[0]!;
+    q0.resolve({ qid: q0.params.qid, cancelled: false, total: 1, offset: 0, hits: [hit('Warming kills everyone')], status: STATUS, tookMs: 1, semanticPending: true });
+    await settle(0);
+    type('warming kills people');
+    await settle();
+    fuses[0]!.resolve({
+      qid: q0.params.qid, cancelled: false, fused: true, total: 1, offset: 0,
+      hits: [{ ...hit('Stale meaning row', 9), tier: 7, semantic: 'only' }], status: STATUS, tookMs: 1,
+    });
+    await settle(0);
+    expect(rowNames()).toEqual(['Warming kills everyone']);
+    expect(fake.queries.map((q) => q.params.query)).toEqual(['warming kills', 'warming kills people']);
   });
 
   it('pages "show more" from the service and holds only fetched rows', async () => {
@@ -240,12 +347,22 @@ describe('Search Evidence through the index service', () => {
     expect(document.querySelector('.pmd-qcs')).toBeNull();
   });
 
-  it('falls back to the in-window indexer when the service fails', async () => {
+  it('reconnects to the service when it fails, and falls back to the in-window indexer only on a second failure', async () => {
     open();
     await settle();
     type('warming');
     await settle();
     fake.queries[0]!.reject(new Error('evidence-index request timeout'));
+    await settle();
+    // Reconnected and asked again: no in-window indexing.
+    expect(indexer.runs).toHaveLength(0);
+    expect(fake.queries.map((q) => q.params.query)).toEqual(['warming', 'warming']);
+    fake.reply(fake.queries[1]!, [hit('Warming row')]);
+    await settle(0);
+    expect(rowNames()).toEqual(['Warming row']);
+    type('warmin');
+    await settle();
+    fake.queries[2]!.reject(new Error('evidence-index port closed'));
     await settle();
     expect(indexer.runs).toHaveLength(1);
   });

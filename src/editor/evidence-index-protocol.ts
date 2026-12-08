@@ -5,7 +5,12 @@
  * Request (renderer -> service): { id, op, args } -> { id, ok, result | error }
  *   sync        EvidenceSyncArgs        the corpus listing (replaces the last)
  *   saved       { paths }               files the app just wrote: index first
- *   query       EvidenceQueryParams     run a query; newer qids cancel older
+ *   query       EvidenceQueryParams     run a query; newer qids cancel older.
+ *                                       Answers with keyword hits at once;
+ *                                       `semanticPending` = a Meaning-search
+ *                                       refinement may follow (ask `fuse`)
+ *   fuse        EvidenceFuseParams      wait for that query's Meaning-search
+ *                                       half; the fused first page, if any
  *   page        EvidencePageParams      more rows of a query already run
  *   cancel      { qid }                 drop a query (and its cached result)
  *   status      -                       EvidenceIndexStatus
@@ -45,6 +50,13 @@ export interface EvidenceQueryParams {
   qid: number;
   query: string;
   /** Rows to return in this reply (the first page). */
+  limit: number;
+}
+
+/** The Meaning-search refinement of query `qid` (see `semanticPending`). */
+export interface EvidenceFuseParams {
+  qid: number;
+  /** Rows of the fused first page. */
   limit: number;
 }
 
@@ -127,6 +139,12 @@ export interface EvidenceQueryResult {
   status: EvidenceIndexStatus;
   /** Service-side time for this request, ms. */
   tookMs: number;
+  /** query: Meaning search is still working on this query — `fuse` may
+   *  return a re-ranked first page. */
+  semanticPending?: boolean;
+  /** fuse: the hits are the fused (keyword + meaning) first page; false =
+   *  nothing to add, keep the keyword page. */
+  fused?: boolean;
 }
 
 /** One entry of the old renderer IndexedDB cache. */

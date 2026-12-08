@@ -18,6 +18,7 @@ import type {
   EvidenceCorpusFile,
   EvidenceImportEntry,
   EvidenceIndexStatus,
+  EvidenceFuseParams,
   EvidencePageParams,
   EvidenceQueryParams,
   EvidenceQueryResult,
@@ -34,6 +35,9 @@ export interface EvidenceIndexClient {
   /** Run a query. Resolves `cancelled` when a newer qid superseded it. */
   query(params: EvidenceQueryParams): Promise<EvidenceQueryResult>;
   page(params: EvidencePageParams): Promise<EvidenceQueryResult>;
+  /** The Meaning-search refinement of a query that answered with
+   *  `semanticPending` (absent on test fakes = no refinement). */
+  fuse?(params: EvidenceFuseParams): Promise<EvidenceQueryResult>;
   /** Fire-and-forget: stop a query and drop its cached result. */
   cancel(qid: number): void;
   status(): Promise<EvidenceIndexStatus>;
@@ -182,6 +186,7 @@ export function wrapEvidencePort(port: MessagePort, onDead: () => void = () => {
     saved: (paths) => request('saved', { paths }),
     query: (params) => request('query', params),
     page: (params) => request('page', params),
+    fuse: (params) => request('fuse', params),
     cancel: (qid) => {
       void request('cancel', { qid }).catch(() => {});
     },

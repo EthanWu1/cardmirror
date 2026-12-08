@@ -130,6 +130,10 @@ interface PendingPhrase {
   heapSize: number;
   /** Every entry has been classified. */
   done: boolean;
+  /** A full classification was cut short (preparePage aborted): the
+   *  classified rows are no longer the best ones, so a partial answer is
+   *  off — the next page classifies the rest. */
+  mustAll: boolean;
 }
 
 /** Phrase pops tried before giving up on a partial answer. */
@@ -523,7 +527,7 @@ export async function runQuery(
   }
   const total = tiers.reduce((a, b) => a + b.size, 0) + pendingBucket.size;
   const pending: PendingPhrase | null =
-    pendingBucket.size > 0 ? { bucket: pendingBucket, heap: null, heapSize: 0, done: false } : null;
+    pendingBucket.size > 0 ? { bucket: pendingBucket, heap: null, heapSize: 0, done: false, mustAll: false } : null;
   if (pending) for (let t = 2; t <= 5; t++) tiers[t]!.inOrder = true;
   return { query, tokens, q, total, segments: segs, tiers, pending };
 }
@@ -550,10 +554,97 @@ function resolveAllPending(res: QueryResult): void {
   }
 }
 
+/** Does the pending-phrase work `pageRefs(res, offset, limit)` would do,
+ *  in slices that yield (and check `ctl.aborted`) as they go, so the
+ *  synchronous pageRefs that follows finds it done and returns at once.
+ *  A query of common words can leave 50k+ rows needing the phrase test;
+ *  doing that inside pageRefs stalled the service thread for 100-200 ms,
+ *  uncancellable. Same plan, same order, same result. False = aborted. */
+export async function preparePage(res: QueryResult, offset: number, limit: number, ctl: QueryControl): Promise<boolean> {
+  const pend = res.pending;
+  if (!pend || pend.done) return true;
+  const need = Math.max(0, offset) + limit;
+  let slice = performance.now();
+  let n = 0;
+  const tick = async (): Promise<boolean> => {
+    if ((++n & 63) !== 0) return true;
+    if (performance.now() - slice > 4) {
+      await ctl.yieldNow();
+      slice = performance.now();
+    }
+    return !ctl.aborted();
+  };
+  const b = pend.bucket;
+  // resolvePendingFor, sliced.
+  const cmp = compareIn(res, b);
+  const better = (i: number, j: number): boolean => cmp(i, j) < 0;
+  if (!pend.heap) {
+    const heap = new Uint32Array(b.size);
+    for (let i = 0; i < b.size; i++) heap[i] = i;
+    for (let i = (b.size >> 1) - 1; i >= 0; i--) {
+      siftDown(heap, b.size, i, better);
+      if (!(await tick())) return false;
+    }
+    pend.heap = heap;
+    pend.heapSize = b.size;
+  }
+  const heap = pend.heap;
+  const base = res.tiers[0]!.size + res.tiers[1]!.size;
+  let pops = 0;
+  let tooMany = pend.mustAll;
+  while (!tooMany && base + res.tiers[2]!.size < need && pend.heapSize > 0) {
+    if (++pops > MAX_PARTIAL_POPS) {
+      tooMany = true;
+      break;
+    }
+    const at = heap[0]!;
+    pend.heapSize--;
+    heap[0] = heap[pend.heapSize]!;
+    siftDown(heap, pend.heapSize, 0, better);
+    const seg = res.segments[b.segIdx[at]!]!;
+    const tier = phraseTier(seg, b.row[at]!, res.q, b.aux[at]!);
+    res.tiers[tier]!.push(b.segIdx[at]!, b.row[at]!, b.score[at]!);
+    if (!(await tick())) return false;
+  }
+  if (pend.heapSize === 0) {
+    pend.done = true;
+    pend.heap = null;
+  }
+  const within = res.tiers[0]!.size + res.tiers[1]!.size + res.tiers[2]!.size;
+  if (!tooMany && (pend.done || within >= need)) return true;
+  // resolveAllPending, sliced (the heap's remaining entries, in heap order).
+  if (pend.heap) {
+    for (let i = 0; i < pend.heapSize; i++) {
+      const at = pend.heap[i]!;
+      const seg = res.segments[b.segIdx[at]!]!;
+      const tier = phraseTier(seg, b.row[at]!, res.q, b.aux[at]!);
+      res.tiers[tier]!.push(b.segIdx[at]!, b.row[at]!, b.score[at]!);
+      if (!(await tick())) {
+        // Stay consistent: the classified prefix leaves the heap, and the
+        // next page must classify the rest before answering.
+        pend.heap.copyWithin(0, i + 1, pend.heapSize);
+        pend.heapSize -= i + 1;
+        pend.mustAll = true;
+        return false;
+      }
+    }
+  }
+  pend.done = true;
+  pend.heap = null;
+  pend.heapSize = 0;
+  for (let t = 2; t <= 5; t++) {
+    const bucket = res.tiers[t]!;
+    bucket.inOrder = false;
+    bucket.sorted = 0;
+  }
+  return true;
+}
+
 /** Resolve pending rows best-first until tiers 0..2 hold `need` entries.
  *  False when that would take too many pops (the caller resolves all). */
 function resolvePendingFor(res: QueryResult, need: number): boolean {
   const pend = res.pending!;
+  if (pend.mustAll) return false;
   const b = pend.bucket;
   const cmp = compareIn(res, b);
   const better = (i: number, j: number): boolean => cmp(i, j) < 0;

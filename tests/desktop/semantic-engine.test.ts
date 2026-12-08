@@ -163,10 +163,15 @@ function corpus(): EvidenceCorpusFile[] {
 }
 
 let qid = 0;
+/** A query as the palette runs it: the keyword page at once, then the
+ *  Meaning-search refinement (`fuse`) when the core says one may follow. */
 async function q(core: EvidenceIndexCore, query: string, limit = 1000) {
   const res = await core.query('s', { qid: ++qid, query, limit });
   expect(res.cancelled).toBe(false);
-  return res;
+  if (!res.semanticPending) return res;
+  const fused = await core.fuse('s', { qid, limit });
+  expect(fused.cancelled).toBe(false);
+  return fused.fused ? fused : res;
 }
 
 const strongPrefix = (hits: EvidenceHit[]): string[] => {
@@ -245,7 +250,7 @@ describe('Meaning search in the evidence core', () => {
     await m.core.configureSemantic({ enabled: true });
     await m.settle();
     const whole = await q(m.core, 'climate change', 1000);
-    const first = await m.core.query('s', { qid: ++qid, query: 'climate change', limit: 2 });
+    const first = await q(m.core, 'climate change', 2);
     const rest = await m.core.page('s', { qid, offset: 2, limit: 1000 });
     const key = (h: EvidenceHit): string => `${h.filePath}#${h.from}:${h.semantic ?? ''}`;
     expect([...first.hits, ...rest.hits].map(key)).toEqual(whole.hits.map(key));

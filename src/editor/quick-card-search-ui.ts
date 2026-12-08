@@ -1751,6 +1751,7 @@ class QuickCardSearchUI {
       this.finishSearch();
       return;
     }
+    if (trimmed.length < 2) this.evidenceSvc?.clear();
     if (trimmed === '') {
       this.results = [];
       this.emptyText = 'Type to search evidence in your file-search folders.';
@@ -1905,7 +1906,11 @@ class QuickCardSearchUI {
   private applyEvidenceServiceResults(r: EvidenceServiceResults): void {
     if (!this.root || this.mode !== 'evidence') return;
     // The box moved on (cleared, or under 2 letters) since this was sent.
-    if (this.input.value.trim() !== r.query) return;
+    // An `interim` reply (a newer text is already queued behind it) is
+    // still shown: the list keeps up with typing instead of freezing until
+    // the typing stops.
+    const now = this.input.value.trim();
+    if (now.length < 2 || (now !== r.query && !r.interim)) return;
     this.evidenceSvcStatus = r.status;
     const keepShown = r.background && this.fullResults.length > 0;
     const keepVisible = this.visibleCount;
@@ -1963,12 +1968,22 @@ class QuickCardSearchUI {
     }, EVIDENCE_PROGRESS_SEARCH_MS);
   }
 
-  /** The service died or timed out mid-open: fall back to indexing in
-   *  this window for the rest of this open. */
+  /** The service died or timed out mid-open. Reconnect first (main
+   *  restarts a dead service; the index is on disk, so it answers again in
+   *  well under a second): falling straight back to indexing every file in
+   *  this window — thousands of parses and a full scan per keystroke on
+   *  the renderer — turned one hiccup into minutes of lag. Only a second
+   *  failure in the same open, or no service at all, falls back. */
+  private evidenceSvcReconnected = false;
   private evidenceServiceFailed(): void {
     if (this.evidenceSvc) this.evidenceSvc.dispose();
-    this.evidenceSvc = null;
     this.evidenceSvcTotal = 0;
+    if (!this.evidenceSvcReconnected) {
+      this.evidenceSvcReconnected = true;
+      this.evidenceSvc = undefined; // the next search (below) reconnects
+    } else {
+      this.evidenceSvc = null;
+    }
     if (this.root && this.mode === 'evidence' && this.input.value.trim().length >= 2) {
       this.runEvidenceSearch(this.input.value);
     }
@@ -2033,6 +2048,7 @@ class QuickCardSearchUI {
     this.clearEvidenceProgressTimer();
     this.evidenceSvcToken++;
     this.evidenceSvcConnecting = false;
+    this.evidenceSvcReconnected = false;
     if (this.evidenceSvcRerunTimer !== null) {
       clearTimeout(this.evidenceSvcRerunTimer);
       this.evidenceSvcRerunTimer = null;
