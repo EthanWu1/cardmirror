@@ -2892,8 +2892,9 @@ const ribbonContext: RibbonContext = {
   toggleMorphMode: () => {
     toggleMorphMode();
   },
+  // Scout (command id kept as `prepOut` so existing key bindings still work).
   prepOut: () => {
-    void import('./caselist/caselist-ui.js').then((m) => m.openCaselistDialog('prep', caselistDeps));
+    void import('./caselist/scout-ui.js').then((m) => m.openScoutDialog(caselistDeps));
   },
   importFromCaselist: () => {
     void import('./caselist/caselist-ui.js').then((m) => m.openCaselistDialog('import', caselistDeps));
@@ -3207,10 +3208,26 @@ if (docMenuBtn) {
   docMenuBtn.addEventListener('mousedown', (e) => e.preventDefault());
   docMenuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    // Sections alphabetical by title — Cleanup, Highlighting, Select.
-    // Each entry that touches body text is selection-sensitive
-    // (selection if non-empty, doc-wide otherwise).
+    // Sections alphabetical by title — Caselist, Cleanup, Highlighting,
+    // Select. Each entry that touches body text is selection-sensitive
+    // (selection if non-empty, doc-wide otherwise). Caselist is online
+    // only, so Lite leaves it out.
     openDocMenu(docMenuBtn, view, [
+      ...(isLiteBuild()
+        ? []
+        : [
+            {
+              title: 'Caselist',
+              items: [
+                { label: 'Scout a Team or School…', commandId: 'prepOut' as const, run: () => ribbonContext.prepOut() },
+                {
+                  label: 'Import from Caselist…',
+                  commandId: 'importFromCaselist' as const,
+                  run: () => ribbonContext.importFromCaselist(),
+                },
+              ],
+            },
+          ]),
       {
         title: 'Cleanup',
         items: [
@@ -5200,6 +5217,9 @@ const VIEWLESS_RIBBON_COMMANDS = new Set<AnyCommandId>([
   'collabEndSession',
   'collabToggleChat',
   'openDevConsole',
+  // openCaselist dialogs work from Home with no document open.
+  'prepOut',
+  'importFromCaselist',
 ]);
 
 function runViewlessRibbon(id: AnyCommandId): void {
@@ -5251,6 +5271,8 @@ function runViewlessRibbon(id: AnyCommandId): void {
     case 'openDevConsole': ribbonContext.openDevConsole(); return;
     case 'collabEndSession': ribbonContext.collabEndSession(); return;
     case 'collabToggleChat': ribbonContext.collabToggleChat(); return;
+    case 'prepOut': ribbonContext.prepOut(); return;
+    case 'importFromCaselist': ribbonContext.importFromCaselist(); return;
     // Multi-pane workspace navigation. Each dispatches into the
     // shell via dynamic import — keeps single-doc bundles free
     // of the shell's deps. All no-op in single-doc mode (the

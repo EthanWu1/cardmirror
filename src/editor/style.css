@@ -20638,6 +20638,25 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-dialog-muted);
   font-size: var(--pmd-fs-sm);
 }
+/* Scout (scout-ui.ts): side toggle and topic picker on one row. */
+.pmd-scout-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.3rem 1rem;
+}
+.pmd-scout-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.pmd-scout-topic {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.pmd-scout-sides .pmd-theme-editor-btn {
+  min-height: var(--pmd-control-h);
+}
 
 /* Subject pencil on each Send-pill row: only while a card is being
    dragged over the pill (a click-open has the invite buttons there). */

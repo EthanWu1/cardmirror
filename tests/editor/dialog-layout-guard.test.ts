@@ -128,7 +128,7 @@ const DIALOGS: Record<string, Entry> = {
   'pmd-checklist-dialog': { extends: 'pmd-route-dialog' },
   'pmd-send-custom-dialog': { extends: 'pmd-route-dialog' },
   'pmd-caselist-dialog': { extends: 'pmd-route-dialog' },
-  'pmd-prepout-dialog': { extends: 'pmd-route-dialog' },
+  'pmd-scout-dialog': { extends: 'pmd-route-dialog' },
   'pmd-learn-create-dialog': { extends: 'pmd-route-dialog' },
   'pmd-morph-dialog': { extends: 'pmd-route-dialog' },
   'pmd-pane-route-dialog': { extends: 'pmd-route-dialog' },

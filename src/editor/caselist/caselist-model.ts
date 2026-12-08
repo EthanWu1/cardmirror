@@ -13,6 +13,8 @@ export interface CaselistInfo {
   name: string;
   year: number | null;
   event: string;
+  /** "hs", "college", … ('' when not given). */
+  level: string;
   archived: boolean;
 }
 
@@ -90,6 +92,7 @@ export function readCaselists(data: unknown): CaselistInfo[] {
       name,
       year: num(r['year']),
       event: str(r['event']),
+      level: str(r['level']),
       archived: r['archived'] === true || r['archived'] === 1,
     });
   }
