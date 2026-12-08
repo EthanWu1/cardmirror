@@ -105,6 +105,9 @@ const ANSWER_CUES = new Set([
   'overwhelms', 'outweighs', 'solves', 'defense', 'myth', 'unlikely', 'inevitable', 'checks', 'check',
 ]);
 
+/** Kind-of-argument words: part of a name, never enough on their own. */
+const FAMILY = new Set(['da', 'cp', 'k', 't', 'adv', 'advantage']);
+
 const AFF_SPEECHES = new Set(['1ac', '2ac', '1ar', '2ar']);
 const NEG_SPEECHES = new Set(['1nc', '2nc', '1nr', '2nr']);
 
@@ -271,20 +274,25 @@ export function planFileQuery(input: {
     const { phrases, polarity } = phrasesOf(input.pattern.name);
     // Triggers that are just another name for it ("condo", "2 condo").
     const nameWords = new Set(phrases.flat());
+    // A trigger shorter than the name ("perm" for "Perm: do both") would
+    // also find answers to every other perm.
+    const minWords = Math.min(2, Math.max(0, ...phrases.map((p) => p.length)));
     for (const trig of input.pattern.triggers) {
       const h = parseHeading(trig);
       if (h.polarity && polarity && h.polarity !== polarity) continue;
       if (h.content.length === 0 || h.content.length > 3) continue;
       if (!h.content.every((w) => nameWords.has(w) || /^\d+$/.test(w))) continue;
       const words = h.content.filter((w) => !/^\d+$/.test(w));
-      if (words.length) phrases.push(words);
+      if (words.length >= Math.max(1, minWords)) phrases.push(words);
     }
     subject = { phrases: dedupePhrases(phrases), polarity, side, stock: true, sheet };
   } else {
     const h = parseHeading(stripCite(input.text));
-    const words = [...new Set(h.content.filter((w) => w.length >= 3 && !/^\d+$/.test(w)))];
-    if (words.length < 2) return null; // too little to go on: stay quiet
-    subject = { phrases: [words.slice(0, 6)], polarity: h.polarity, side, stock: false, sheet };
+    const core = [...new Set(h.content.filter((w) => w.length >= 3 && !/^\d+$/.test(w) && !FAMILY.has(w)))];
+    const family = [...new Set(h.content.filter((w) => FAMILY.has(w)))];
+    // Too little to go on ("ext 1", "no"): stay quiet.
+    if (core.length < 2 && !(core.length === 1 && family.length > 0)) return null;
+    subject = { phrases: [[...core.slice(0, 6), ...family]], polarity: h.polarity, side, stock: false, sheet };
   }
   if (subject.phrases.length === 0) return null;
   const queries: string[] = [];
@@ -294,8 +302,12 @@ export function planFileQuery(input: {
   if (subject.stock) {
     for (const phrase of subject.phrases) for (const q of surfaceQueries(phrase)) add(q);
   } else {
-    // The entry's words, longest (most telling) first: all three, then two.
-    const byLength = [...subject.phrases[0]!].sort((a, b) => b.length - a.length);
+    // The entry's words, longest (most telling) first: all three, then
+    // two, in the spelling the files use ("economy" -> "econ").
+    const byLength = subject.phrases[0]!
+      .filter((w) => !FAMILY.has(w))
+      .sort((a, b) => b.length - a.length)
+      .map((w) => SURFACES[w]?.[0] ?? w);
     add(byLength.slice(0, 3).join(' '));
     add(byLength.slice(0, 2).join(' '));
   }
@@ -368,10 +380,13 @@ function subjectFit(subject: FileSubject, words: readonly string[]): { fit: numb
     }
     return best;
   }
+  // The entry's own words: most of the telling ones must be there; kind
+  // words ("DA", "CP") neither count nor cost.
   const phrase = subject.phrases[0]!;
-  const matched = phrase.filter((w) => have.has(w)).length;
-  const need = Math.min(phrase.length, Math.max(2, Math.ceil(phrase.length * 0.5)));
-  if (matched < need) return { fit: 0, extra: 0 };
+  const core = phrase.filter((w) => !FAMILY.has(w));
+  const matched = core.filter((w) => have.has(w)).length;
+  const need = core.length <= 2 ? core.length : Math.max(2, Math.ceil(core.length * 0.5));
+  if (matched === 0 || matched < need) return { fit: 0, extra: 0 };
   return { fit: matched, extra: words.filter((w) => !phrase.includes(w)).length };
 }
 
@@ -384,13 +399,23 @@ function extraCue(subject: FileSubject, h: ParsedHeading): boolean {
   return h.cues.some((c) => !own.has(c));
 }
 
+/** The heading holds every telling word of the subject. */
+function namesAll(subject: FileSubject, h: ParsedHeading): boolean {
+  if (subject.stock) return true; // subjectFit already asked for a whole name
+  const have = new Set(h.content);
+  return subject.phrases[0]!.filter((w) => !FAMILY.has(w)).every((w) => have.has(w));
+}
+
 /** Does this heading answer the subject (the other side's argument)? */
 function judgeHeading(subject: FileSubject, h: ParsedHeading): Verdict {
   const cue = extraCue(subject, h);
   const side = subject.side;
   // A label for the side that MADE the argument: their own shell.
   if (side && h.speech.has(side) && !h.speech.has(otherSide(side))) return { kind: 'same' };
-  const answeringLabel = side ? h.speech.has(otherSide(side)) : false;
+  // A label for the answering side ('2AC - Politics DA') answers the
+  // entry only when the heading names all of it: 'Econ Decline DA - 1NC'
+  // is a neg position of its own, not an answer to 'econ decline -> war'.
+  const answeringLabel = side ? h.speech.has(otherSide(side)) && namesAll(subject, h) : false;
   if (subject.polarity) {
     if (h.answer) return h.polarity === opposite(subject.polarity) ? { kind: 'same' } : { kind: 'answer-heading' };
     if (h.polarity === opposite(subject.polarity)) return { kind: 'answer-block' };
@@ -409,6 +434,9 @@ export function rankFileAnswers(plan: FilePlan, rows: readonly FileRow[], limit 
   for (const row of rows) {
     const text = String(row.text ?? '').trim();
     if (!text) continue;
+    // A file (or folder) for the side that MADE the argument holds their
+    // shells and their answers to our answers, not ours.
+    if (subject.side && fileSideOf(row) === subject.side) continue;
     const h = parseHeading(text);
     const isBlock = BLOCK_KINDS.has(row.kind);
     const { fit, extra } = subjectFit(subject, h.content);
@@ -460,6 +488,15 @@ export function rankFileAnswers(plan: FilePlan, rows: readonly FileRow[], limit 
     if (out.length >= limit) break;
   }
   return out;
+}
+
+/** "Aff Answers - Politics", "Neg/Theory/...": the side a file is for, when
+ *  its name or folder says so (and says only one). */
+export function fileSideOf(row: Pick<FileRow, 'fileName' | 'relPath'>): ArgMatchSide | null {
+  const words = fileWords(`${row.relPath ?? ''} ${row.fileName}`);
+  const aff = words.some((w) => w === 'aff' || w === 'affirmative' || AFF_SPEECHES.has(w));
+  const neg = words.some((w) => w === 'neg' || w === 'negative' || NEG_SPEECHES.has(w));
+  return aff === neg ? null : aff ? 'aff' : 'neg';
 }
 
 function answerOf(row: FileRow, text: string, score: number, block: boolean, reason: FileAnswer['reason']): FileAnswer {
