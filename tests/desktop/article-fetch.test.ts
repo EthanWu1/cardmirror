@@ -1,103 +1,169 @@
 // @vitest-environment node
 /** Card from URL: the main-process page fetch (article-fetch.ts), driven
- *  by a fake fetch. No live network. */
+ *  by a fake DNS lookup and a fake transport. No live network. */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { checkUrl, fetchArticle, MAX_REDIRECTS, USER_AGENT } from '../../apps/desktop/src/article-fetch.js';
+import {
+  checkUrl,
+  fetchArticle,
+  isPublicAddress,
+  normalizeHost,
+  MAX_REDIRECTS,
+  USER_AGENT,
+  type LookupFn,
+  type RawResponse,
+  type ResolvedAddress,
+  type TransportFn,
+} from '../../apps/desktop/src/article-fetch.js';
 
 const newsHtml = readFileSync(resolve(__dirname, '../editor/fixtures/articles/news-jsonld.html'), 'utf8');
 
-function respond(body: string | Uint8Array, init: { status?: number; headers?: Record<string, string> } = {}): Response {
-  return new Response(body, { status: init.status ?? 200, headers: init.headers ?? { 'content-type': 'text/html; charset=utf-8' } });
+function raw(body: string | Uint8Array, init: { status?: number; headers?: Record<string, string> } = {}): RawResponse {
+  const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body;
+  let cancelled = false;
+  return {
+    status: init.status ?? 200,
+    statusText: '',
+    headers: init.headers ?? { 'content-type': 'text/html; charset=utf-8' },
+    body: (async function* () {
+      for (let i = 0; i < bytes.length && !cancelled; i += 500) yield bytes.subarray(i, i + 500);
+    })(),
+    cancel: () => {
+      cancelled = true;
+    },
+  };
 }
 
+/** Every name resolves to one public address unless listed. */
+const lookupOf = (table: Record<string, string[]> = {}): LookupFn => async (host) =>
+  (table[host] ?? ['93.184.216.34']).map((address) => ({ address, family: address.includes(':') ? 6 : 4 }) as ResolvedAddress);
+
 describe('fetchArticle', () => {
-  it('returns the page HTML and the final URL after redirects; no cookies, plain UA', async () => {
-    const calls: Array<{ url: string; init: RequestInit }> = [];
-    const fake = vi.fn(async (url: string, init: RequestInit) => {
-      calls.push({ url, init });
-      if (url === 'https://short.example/a') return respond('', { status: 301, headers: { location: 'https://www.dailyledger.example/story' } });
-      return respond(newsHtml);
-    });
-    const r = await fetchArticle('https://short.example/a', { fetchImpl: fake });
+  it('returns the page HTML and final URL after a redirect; pinned to the vetted address, plain UA, no cookies', async () => {
+    const calls: Array<{ url: string; pinned: ResolvedAddress; headers: Record<string, string> }> = [];
+    const transport: TransportFn = async (url, pinned, init) => {
+      calls.push({ url: url.href, pinned, headers: init.headers });
+      if (url.href === 'https://short.example/a') return raw('', { status: 301, headers: { location: 'https://www.dailyledger.example/story' } });
+      return raw(newsHtml);
+    };
+    const lookup = lookupOf({ 'short.example': ['203.0.114.9'], 'www.dailyledger.example': ['151.101.1.1'] });
+    const r = await fetchArticle('https://short.example/a', { transport, lookup });
     expect(r).toEqual({ ok: true, html: newsHtml, finalUrl: 'https://www.dailyledger.example/story' });
-    expect(calls).toHaveLength(2);
+    expect(calls.map((c) => c.pinned.address)).toEqual(['203.0.114.9', '151.101.1.1']);
     for (const c of calls) {
-      expect(c.init.redirect).toBe('manual');
-      expect(c.init.credentials).toBe('omit');
-      const h = c.init.headers as Record<string, string>;
-      expect(h['User-Agent']).toBe(USER_AGENT);
-      expect(Object.keys(h).map((k) => k.toLowerCase())).not.toContain('cookie');
+      expect(c.headers['User-Agent']).toBe(USER_AGENT);
+      expect(Object.keys(c.headers).map((k) => k.toLowerCase())).not.toContain('cookie');
     }
     expect(USER_AGENT).not.toMatch(/cardmirror|electron/i);
   });
 
+  it('rejects a public name that resolves to a private address, without connecting', async () => {
+    const transport = vi.fn();
+    for (const addrs of [['127.0.0.1'], ['10.1.2.3'], ['169.254.169.254'], ['93.184.216.34', '192.168.0.10'], ['::ffff:127.0.0.1']]) {
+      const r = await fetchArticle('https://evil.example/', { transport, lookup: lookupOf({ 'evil.example': addrs }) });
+      expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/private network/) });
+    }
+    expect(transport).not.toHaveBeenCalled();
+  });
+
+  it('rejects a redirect to a private host, literal or by DNS', async () => {
+    const lit: TransportFn = async () => raw('', { status: 302, headers: { location: 'http://127.0.0.1:8080/admin' } });
+    expect(await fetchArticle('https://ok.example/', { transport: lit, lookup: lookupOf() })).toMatchObject({ ok: false, error: expect.stringMatching(/redirected somewhere that cannot be fetched/) });
+    const seen: string[] = [];
+    const byDns: TransportFn = async (url) => {
+      seen.push(url.hostname);
+      return raw('', { status: 302, headers: { location: 'https://internal.example/' } });
+    };
+    const r = await fetchArticle('https://ok.example/', { transport: byDns, lookup: lookupOf({ 'internal.example': ['10.0.0.5'] }) });
+    expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/redirected somewhere that cannot be fetched/) });
+    expect(seen).toEqual(['ok.example']);
+  });
+
   it('caps redirects', async () => {
     let n = 0;
-    const fake = async (): Promise<Response> => respond('', { status: 302, headers: { location: `https://loop.example/${++n}` } });
-    const r = await fetchArticle('https://loop.example/0', { fetchImpl: fake });
+    const transport: TransportFn = async () => raw('', { status: 302, headers: { location: `https://loop.example/${++n}` } });
+    const r = await fetchArticle('https://loop.example/0', { transport, lookup: lookupOf() });
     expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/redirected too many times/) });
     expect(n).toBe(MAX_REDIRECTS + 1);
   });
 
-  it('refuses a redirect to a private address', async () => {
-    const fake = async (): Promise<Response> => respond('', { status: 302, headers: { location: 'http://127.0.0.1:8080/admin' } });
-    const r = await fetchArticle('https://ok.example/', { fetchImpl: fake });
-    expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/cannot be fetched/) });
-  });
-
   it('gives PDFs a clear paste-the-text answer', async () => {
-    const fake = async (): Promise<Response> => respond('%PDF-1.7', { headers: { 'content-type': 'application/pdf' } });
-    const r = await fetchArticle('https://papers.example/x.pdf', { fetchImpl: fake });
-    expect(r).toEqual({ ok: false, pdf: true, error: expect.stringMatching(/PDF.*paste/i) });
+    const transport: TransportFn = async () => raw('%PDF-1.7', { headers: { 'content-type': 'application/pdf' } });
+    expect(await fetchArticle('https://papers.example/x.pdf', { transport, lookup: lookupOf() })).toEqual({ ok: false, pdf: true, error: expect.stringMatching(/PDF.*paste/i) });
   });
 
   it('rejects other non-HTML content', async () => {
-    const fake = async (): Promise<Response> => respond('{}', { headers: { 'content-type': 'application/json' } });
-    expect(await fetchArticle('https://api.example/x', { fetchImpl: fake })).toMatchObject({ ok: false, error: expect.stringMatching(/not a web page/) });
+    const transport: TransportFn = async () => raw('{}', { headers: { 'content-type': 'application/json' } });
+    expect(await fetchArticle('https://api.example/x', { transport, lookup: lookupOf() })).toMatchObject({ ok: false, error: expect.stringMatching(/not a web page/) });
   });
 
   it('enforces the size cap, by header and by streamed bytes', async () => {
-    const big = async (): Promise<Response> => respond('x', { headers: { 'content-type': 'text/html', 'content-length': String(10 * 1024 * 1024) } });
-    expect(await fetchArticle('https://big.example/', { fetchImpl: big })).toMatchObject({ ok: false, error: expect.stringMatching(/too large/) });
-    const streamed = async (): Promise<Response> => respond('y'.repeat(2000), { headers: { 'content-type': 'text/html' } });
-    expect(await fetchArticle('https://big.example/', { fetchImpl: streamed, maxBytes: 1000 })).toMatchObject({ ok: false, error: expect.stringMatching(/too large/) });
+    const big: TransportFn = async () => raw('x', { headers: { 'content-type': 'text/html', 'content-length': String(10 * 1024 * 1024) } });
+    expect(await fetchArticle('https://big.example/', { transport: big, lookup: lookupOf() })).toMatchObject({ ok: false, error: expect.stringMatching(/too large/) });
+    const streamed: TransportFn = async () => raw('y'.repeat(2000), { headers: { 'content-type': 'text/html' } });
+    expect(await fetchArticle('https://big.example/', { transport: streamed, lookup: lookupOf(), maxBytes: 1000 })).toMatchObject({ ok: false, error: expect.stringMatching(/too large/) });
   });
 
-  it('times out', async () => {
-    const hang = (_u: string, init: RequestInit): Promise<Response> =>
-      new Promise((_res, rej) => init.signal?.addEventListener('abort', () => rej(new Error('aborted'))));
-    const r = await fetchArticle('https://slow.example/', { fetchImpl: hang, timeoutMs: 20 });
-    expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/too long/) });
+  it('times out, including a hung DNS lookup', async () => {
+    const hang: TransportFn = () => new Promise(() => {});
+    expect(await fetchArticle('https://slow.example/', { transport: hang, lookup: lookupOf(), timeoutMs: 20 })).toMatchObject({ ok: false, error: expect.stringMatching(/too long/) });
+    const slowDns: LookupFn = () => new Promise(() => {});
+    expect(await fetchArticle('https://slow.example/', { transport: hang, lookup: slowDns, timeoutMs: 20 })).toMatchObject({ ok: false, error: expect.stringMatching(/too long/) });
   });
 
   it('reports HTTP errors and network failures', async () => {
-    expect(await fetchArticle('https://x.example/', { fetchImpl: async () => respond('', { status: 403 }) })).toMatchObject({ ok: false, error: expect.stringMatching(/403/) });
-    expect(await fetchArticle('https://x.example/', { fetchImpl: async () => { throw new Error('ENOTFOUND'); } })).toMatchObject({ ok: false, error: expect.stringMatching(/ENOTFOUND/) });
+    expect(await fetchArticle('https://x.example/', { transport: async () => raw('', { status: 403 }), lookup: lookupOf() })).toMatchObject({ ok: false, error: expect.stringMatching(/403/) });
+    expect(await fetchArticle('https://x.example/', { transport: async () => { throw new Error('ECONNRESET'); }, lookup: lookupOf() })).toMatchObject({ ok: false, error: expect.stringMatching(/ECONNRESET/) });
+    expect(await fetchArticle('https://x.example/', { transport: vi.fn(), lookup: async () => { throw new Error('ENOTFOUND'); } })).toMatchObject({ ok: false, error: expect.stringMatching(/ENOTFOUND/) });
   });
 
   it('decodes a declared charset', async () => {
     const latin1 = Uint8Array.from([0x3c, 0x70, 0x3e, 0x63, 0x61, 0x66, 0xe9, 0x3c, 0x2f, 0x70, 0x3e]); // <p>café</p>
-    const r = await fetchArticle('https://x.example/', { fetchImpl: async () => respond(latin1, { headers: { 'content-type': 'text/html; charset=iso-8859-1' } }) });
-    expect(r).toMatchObject({ ok: true, html: '<p>café</p>' });
+    const transport: TransportFn = async () => raw(latin1, { headers: { 'content-type': 'text/html; charset=iso-8859-1' } });
+    expect(await fetchArticle('https://x.example/', { transport, lookup: lookupOf() })).toMatchObject({ ok: true, html: '<p>café</p>' });
   });
 
-  it('never calls fetch for a refused URL', async () => {
-    const fake = vi.fn();
-    for (const u of ['file:///etc/passwd', 'javascript:alert(1)', 'http://localhost:3000/', 'http://192.168.1.1/', 'http://[::1]/', 'https://user:pw@site.example/', 'not a url', 42]) {
-      expect((await fetchArticle(u, { fetchImpl: fake })).ok).toBe(false);
+  it('never looks up or connects for a refused URL', async () => {
+    const transport = vi.fn();
+    const lookup = vi.fn();
+    for (const u of ['file:///etc/passwd', 'javascript:alert(1)', 'http://localhost:3000/', 'http://localhost./', 'http://127.1/', 'http://0x7f.1/', 'http://[::ffff:127.0.0.1]/', 'http://192.168.1.1/', 'http://[::1]/', 'https://user:pw@site.example/', 'not a url', 42]) {
+      expect((await fetchArticle(u, { transport, lookup })).ok, String(u)).toBe(false);
     }
-    expect(fake).not.toHaveBeenCalled();
+    expect(transport).not.toHaveBeenCalled();
+    expect(lookup).not.toHaveBeenCalled();
   });
 });
 
-describe('checkUrl', () => {
-  it('allows public http(s) addresses only', () => {
+describe('address classification', () => {
+  const blockedV4 = [
+    '0.0.0.0', '0.255.1.1', '10.0.0.1', '10.255.255.255', '100.64.0.1', '100.127.255.254', '127.0.0.1', '127.9.9.9',
+    '169.254.169.254', '172.16.0.1', '172.31.255.255', '192.0.0.8', '192.0.2.1', '192.88.99.1', '192.168.1.1',
+    '198.18.0.1', '198.19.255.255', '198.51.100.7', '203.0.113.9', '224.0.0.1', '239.255.255.255', '240.0.0.1', '255.255.255.255',
+  ];
+  const publicV4 = ['8.8.8.8', '93.184.216.34', '100.63.255.255', '100.128.0.0', '172.15.255.255', '172.32.0.0', '192.0.1.1', '198.17.255.255', '198.20.0.0', '223.255.255.255'];
+  const blockedV6 = [
+    '::', '::1', 'fc00::1', 'fdff::1', 'fe80::1', 'febf::1', 'fec0::1', 'feff::1', 'ff02::1',
+    '::ffff:127.0.0.1', '::ffff:7f00:1', '::ffff:10.0.0.1', '::127.0.0.1', '::a00:1', '64:ff9b::a9fe:a9fe', '64:ff9b::192.168.0.1', '2002:7f00:1::', '2002:c0a8:101::1',
+  ];
+  const publicV6 = ['2606:4700::1111', '2001:4860:4860::8888', '::ffff:8.8.8.8', '64:ff9b::808:808', '2002:808:808::1'];
+
+  it.each(blockedV4)('blocks %s', (ip) => expect(isPublicAddress(ip)).toBe(false));
+  it.each(publicV4)('allows %s', (ip) => expect(isPublicAddress(ip)).toBe(true));
+  it.each(blockedV6)('blocks %s', (ip) => expect(isPublicAddress(ip)).toBe(false));
+  it.each(publicV6)('allows %s', (ip) => expect(isPublicAddress(ip)).toBe(true));
+
+  it('rejects anything that is not an IP', () => {
+    expect(isPublicAddress('example.com')).toBe(false);
+    expect(isPublicAddress('')).toBe(false);
+  });
+
+  it('normalizes hosts and refuses local names and odd IPv4 forms', () => {
+    expect(normalizeHost('[::1]')).toBe('::1');
+    expect(normalizeHost('LocalHost.')).toBe('localhost');
+    for (const u of ['http://localhost./', 'http://127.1/', 'http://0x7f.1/', 'http://[::ffff:127.0.0.1]/', 'http://2130706433/', 'http://0177.0.0.1/', 'http://printer.local/', 'http://[fe80::1]/']) {
+      expect(checkUrl(u), u).not.toBeNull();
+    }
     expect(checkUrl('https://www.nytimes.com/2024/01/01/x.html')).toBeNull();
-    expect(checkUrl('http://example.org')).toBeNull();
-    expect(checkUrl('http://10.0.0.5/')).not.toBeNull();
-    expect(checkUrl('http://172.20.1.1/')).not.toBeNull();
-    expect(checkUrl('http://printer.local/')).not.toBeNull();
   });
 });
