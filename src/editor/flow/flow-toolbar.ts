@@ -19,6 +19,7 @@
  */
 import type { FlowWorkspace } from './flow-workspace.js';
 import { FLOW_SPEECH_EVENT } from './flow-view.js';
+import { argHintsConfig, toggleArgHints } from './flow-arg-hints.js';
 
 /** Commands the bar runs through the app's command dispatcher. */
 export type FlowToolbarCommand =
@@ -196,6 +197,8 @@ const MENU_COLUMNS: readonly MenuSection[][] = [
         { kind: 'zoom' },
         { kind: 'action', action: 'density', label: 'Roomy rows', check: true },
         { kind: 'command', command: 'flowRoundLayout', label: 'Round layout' },
+        { kind: 'action', action: 'arg-hints', label: 'Argument suggestions', hint: 'Ctrl+Space', check: true },
+        { kind: 'action', action: 'arg-hints-full', label: 'Insert full answers', check: true },
       ],
     },
   ],
@@ -268,6 +271,8 @@ export function createFlowToolbar(deps: FlowToolbarDeps): FlowToolbar {
   // Menu rows read live state.
   const densityRow = menu.querySelector<HTMLButtonElement>('[data-action="density"]')!;
   const timerRow = menu.querySelector<HTMLButtonElement>('[data-action="timer"]')!;
+  const argHintsRow = menu.querySelector<HTMLButtonElement>('[data-action="arg-hints"]')!;
+  const argFullRow = menu.querySelector<HTMLButtonElement>('[data-action="arg-hints-full"]')!;
   const renameRow = menu.querySelector<HTMLButtonElement>('[data-action="rename-sheet"]')!;
   const duplicateRow = menu.querySelector<HTMLButtonElement>('[data-action="duplicate-sheet"]')!;
   const deleteRow = menu.querySelector<HTMLButtonElement>('[data-action="delete-sheet"]')!;
@@ -367,6 +372,12 @@ export function createFlowToolbar(deps: FlowToolbarDeps): FlowToolbar {
         break;
       case 'density':
         ws?.toggleDensity();
+        break;
+      case 'arg-hints':
+        toggleArgHints('enabled');
+        break;
+      case 'arg-hints-full':
+        toggleArgHints('fullText');
         break;
       case 'speech-doc': {
         const pane = deps.speechPane;
@@ -527,6 +538,10 @@ export function createFlowToolbar(deps: FlowToolbarDeps): FlowToolbar {
     const roomy = ws ? ws.density() === 'comfortable' : false;
     densityRow.setAttribute('aria-checked', roomy ? 'true' : 'false');
     timerRow.setAttribute('aria-checked', deps.timerVisible() ? 'true' : 'false');
+    const hints = argHintsConfig();
+    argHintsRow.setAttribute('aria-checked', hints.enabled ? 'true' : 'false');
+    argFullRow.setAttribute('aria-checked', hints.fullText ? 'true' : 'false');
+    argFullRow.disabled = !hints.enabled;
     renameRow.disabled = !ws;
     duplicateRow.disabled = !ws;
     deleteRow.disabled = !ws || ws.sheetCount() <= 1;

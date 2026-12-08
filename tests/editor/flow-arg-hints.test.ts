@@ -1,0 +1,248 @@
+// @vitest-environment jsdom
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRound } from '../../src/editor/flow/flow-model.js';
+import { createFlowWorkspace, type FlowWorkspace } from '../../src/editor/flow/flow-workspace.js';
+import type { FlowCell } from '../../src/editor/flow/flow-types.js';
+import type { ArgPattern } from '../../src/editor/flow/arg-library/types.js';
+import {
+  answerCompletion,
+  answerInsertText,
+  configureArgHints,
+  isArgHintKey,
+  toggleArgHints,
+  setArgHintsPersist,
+  useArgLibrary,
+  HINT_DELAY_MS,
+} from '../../src/editor/flow/flow-arg-hints.js';
+
+const LIMITS: ArgPattern = {
+  id: 't-limits',
+  name: 'Limits',
+  family: 'topicality',
+  side: 'neg',
+  summary: 'Their interp explodes the topic.',
+  sheetHints: ['t', 'topicality'],
+  triggers: ['limits', 'explodes the topic', 'unlimited topic'],
+  examples: ['limits - their interp explodes the topic, infinite affs'],
+  answers: [
+    { text: 'Our interp adds only a few predictable affs.', short: 'few affs, predictable' },
+    { text: 'Over-limiting kills aff ground.', short: 'overlimits' },
+    { text: 'Generics check the research burden.', short: 'generics check' },
+  ],
+};
+
+let ws: FlowWorkspace | null = null;
+let mount: HTMLElement;
+
+function open(rows: string[][], title = 'T - Subs'): FlowWorkspace {
+  mount = document.createElement('div');
+  document.body.appendChild(mount);
+  const round = createRound({ format: 'policy' });
+  const sheet = round.flows[1]!; // a Neg sheet: 1NC, 2AC, Block...
+  sheet.title = title;
+  sheet.rows = rows.map((row, r) => sheet.columns.map((_, c): FlowCell => ({ id: `c${r}-${c}`, text: row[c] ?? '' })));
+  round.flows = [sheet];
+  ws = createFlowWorkspace({ mount, round, onChange: vi.fn() });
+  return ws;
+}
+
+const sink = () => mount.querySelector<HTMLElement>('.cm-flow-sink')!;
+const editor = () => mount.querySelector<HTMLTextAreaElement>('.cm-flow-editor');
+const chip = () => mount.querySelector<HTMLElement>('.cm-flow-arghint');
+const pop = () => document.querySelector<HTMLElement>('.cm-flow-argpop');
+const list = () => pop()!.querySelector<HTMLElement>('[role="listbox"]')!;
+
+function key(target: HTMLElement, k: string, mods: KeyboardEventInit = {}): void {
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...mods }));
+}
+
+function rest(): void {
+  vi.advanceTimersByTime(HINT_DELAY_MS + 20);
+}
+
+function cells(): string[] {
+  const rows = ws!.getRound().flows[0]!.rows;
+  const out: string[] = [];
+  rows.forEach((row, r) => row.forEach((cell, c) => cell.text && out.push(`${r},${c}:${cell.text}`)));
+  return out;
+}
+
+beforeAll(() => useArgLibrary([LIMITS]));
+afterAll(() => useArgLibrary(null));
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  configureArgHints({ enabled: true, fullText: false });
+});
+
+afterEach(() => {
+  ws?.destroy();
+  ws = null;
+  mount?.remove();
+  document.querySelectorAll('.cm-flow-argpop').forEach((n) => n.remove());
+  vi.useRealTimers();
+  setArgHintsPersist(null);
+});
+
+describe('pure helpers', () => {
+  it('Ctrl+Space and Ctrl+/ open the list; nothing else does', () => {
+    expect(isArgHintKey({ key: ' ', ctrlKey: true })).toBe(true);
+    expect(isArgHintKey({ key: '/', ctrlKey: true })).toBe(true);
+    expect(isArgHintKey({ key: ' ' })).toBe(false);
+    expect(isArgHintKey({ key: ' ', ctrlKey: true, shiftKey: true })).toBe(false);
+    expect(isArgHintKey({ key: '?', shiftKey: true })).toBe(false);
+  });
+
+  it('answerCompletion completes from short then full text, skipping used answers', () => {
+    expect(answerCompletion('fe', LIMITS.answers)).toBe('w affs, predictable');
+    expect(answerCompletion('Our in', LIMITS.answers)).toBe('terp adds only a few predictable affs.');
+    expect(answerCompletion('fe', LIMITS.answers, ['few affs, predictable'])).toBe(null);
+    expect(answerCompletion('f', LIMITS.answers)).toBe(null);
+  });
+
+  it('answerInsertText picks short or full', () => {
+    expect(answerInsertText(LIMITS.answers[0]!, false)).toBe('few affs, predictable');
+    expect(answerInsertText(LIMITS.answers[0]!, true)).toBe('Our interp adds only a few predictable affs.');
+  });
+});
+
+describe('Flow argument hints', () => {
+  it('shows a chip on a recognised argument once the cursor rests, not at once', () => {
+    open([['Limits - their interp explodes the topic'], ['Warming causes extinction']]);
+    const c = chip();
+    expect(c === null || c.hidden).toBe(true);
+    rest();
+    expect(chip()!.hidden).toBe(false);
+    expect(chip()!.textContent).toBe('Limits3 answers');
+    expect(chip()!.title).toContain('explodes the topic');
+    // The aff answers in the 2AC: the chip takes the aff colour.
+    expect(chip()!.dataset.side).toBe('aff');
+  });
+
+  it('hides on an ordinary entry and while editing', () => {
+    open([['Limits - their interp explodes the topic'], ['Warming causes extinction']]);
+    sink().focus();
+    rest();
+    key(sink(), 'ArrowDown');
+    rest();
+    expect(chip()!.hidden).toBe(true);
+    key(sink(), 'ArrowUp');
+    rest();
+    expect(chip()!.hidden).toBe(false);
+    key(sink(), 'F2');
+    expect(editor()).not.toBeNull();
+    expect(chip()!.hidden).toBe(true);
+  });
+
+  it('Ctrl+Space opens the list; arrows choose; Enter adds as an answer and closes', () => {
+    open([['Limits - their interp explodes the topic']]);
+    sink().focus();
+    rest();
+    expect(chip()!.classList.contains('is-slot')).toBe(true);
+    key(sink(), ' ', { ctrlKey: true });
+    expect(pop()).not.toBeNull();
+    expect(document.activeElement).toBe(list());
+    const items = pop()!.querySelectorAll('[role="option"]');
+    expect(items).toHaveLength(3);
+    expect(items[0]!.textContent).toContain('few affs, predictable');
+    expect(items[0]!.textContent).toContain('Our interp adds only a few predictable affs.');
+    key(list(), 'ArrowDown');
+    key(list(), 'Enter');
+    expect(pop()).toBeNull();
+    expect(cells()).toEqual(['0,0:Limits - their interp explodes the topic', '0,1:overlimits']);
+    expect(document.activeElement).toBe(sink());
+    // Answered now: the chip leaves the (filled) answer slot and hangs under the cell.
+    expect(chip()!.classList.contains('is-slot')).toBe(false);
+    // The cursor stays on the argument: Ctrl+Space again works at once.
+    key(sink(), ' ', { ctrlKey: true });
+    expect(pop()).not.toBeNull();
+  });
+
+  it('Space and number keys add several and stay open; Esc closes', () => {
+    open([['Limits - their interp explodes the topic']]);
+    sink().focus();
+    rest();
+    key(sink(), ' ', { ctrlKey: true });
+    key(list(), ' ');
+    key(list(), '3');
+    expect(pop()).not.toBeNull();
+    expect(pop()!.querySelectorAll('.is-added')).toHaveLength(2);
+    key(list(), 'Escape');
+    expect(pop()).toBeNull();
+    expect(cells()).toEqual([
+      '0,0:Limits - their interp explodes the topic',
+      '0,1:few affs, predictable',
+      '1,1:generics check',
+    ]);
+  });
+
+  it('turning suggestions off with the list open closes it and gives the keyboard back to the sheet', () => {
+    open([['Limits - their interp explodes the topic']]);
+    sink().focus();
+    rest();
+    key(sink(), ' ', { ctrlKey: true });
+    expect(document.activeElement).toBe(list());
+    configureArgHints({ enabled: false });
+    expect(pop()).toBeNull();
+    expect(document.activeElement).toBe(sink());
+  });
+
+  it('holding Space adds one answer, not one per repeat', () => {
+    open([['Limits - their interp explodes the topic']]);
+    sink().focus();
+    rest();
+    key(sink(), ' ', { ctrlKey: true });
+    key(list(), ' ');
+    key(list(), ' ', { repeat: true });
+    key(list(), ' ', { repeat: true });
+    expect(cells()).toHaveLength(2);
+  });
+
+  it('clicking the chip opens the list; full-text setting inserts the full answer', () => {
+    configureArgHints({ fullText: true });
+    open([['Limits - their interp explodes the topic']]);
+    rest();
+    chip()!.click();
+    expect(pop()).not.toBeNull();
+    key(list(), 'Enter');
+    expect(cells()[1]).toBe('0,1:Our interp adds only a few predictable affs.');
+  });
+
+  it('turned off: no chip, Ctrl+Space does nothing; the menu toggle saves', () => {
+    const saved = vi.fn();
+    setArgHintsPersist(saved);
+    open([['Limits - their interp explodes the topic']]);
+    sink().focus();
+    rest();
+    expect(chip()!.hidden).toBe(false);
+    toggleArgHints('enabled');
+    expect(saved).toHaveBeenCalledWith({ enabled: false, fullText: false });
+    expect(chip()!.hidden).toBe(true);
+    key(sink(), ' ', { ctrlKey: true });
+    rest();
+    expect(pop()).toBeNull();
+    expect(chip()!.hidden).toBe(true);
+  });
+
+  it('while typing an answer, offers the matched answer as ghost text', () => {
+    open([['Limits - explodes the topic']]);
+    sink().focus();
+    key(sink(), 'Tab');
+    const area = editor()!;
+    area.value = 'gen';
+    area.setSelectionRange(3, 3);
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(mount.querySelector('.cm-flow-ghost-rest')?.textContent).toBe('erics check');
+    key(area, 'ArrowRight');
+    expect(editor()!.value).toBe('generics check');
+  });
+
+  it('does not offer answers in the last speech (nowhere to answer)', () => {
+    open([['', '', '', '', '', 'Limits - their interp explodes the topic']]);
+    sink().focus();
+    key(sink(), 'End');
+    rest();
+    const c = chip();
+    expect(c === null || c.hidden).toBe(true);
+  });
+});
