@@ -272,9 +272,13 @@ describe('Flow view', () => {
     expect(cell('a2').dataset.link).toBe('last');
     expect(cell('A').dataset.link).toBeUndefined();
     const rowOf = (text: string) => cell(text).parentElement!;
+    // A firmer rule starts each new argument; no alternating row fills
+    // and no column wash, so rows never change colour as arguments move.
     expect(rowOf('B').classList.contains('band-start')).toBe(true);
-    expect(rowOf('B').classList.contains('band-alt')).toBe(true);
-    expect(rowOf('a2').classList.contains('band-alt')).toBe(false);
+    expect(rowOf('a2').classList.contains('band-start')).toBe(false);
+    expect(mount.querySelector('.cm-flow-row.band-alt')).toBeNull();
+    expect(mount.querySelector('.cm-flow-colwash')).toBeNull();
+    expect(mount.querySelector('.cm-flow-head-ink')).not.toBeNull();
   });
 
   it('reports changes with the version, at most once per throttle window', () => {
@@ -293,6 +297,125 @@ describe('Flow view', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('Flow typing into empty cells of earlier speeches', () => {
+  // A 1AC argument with two 1NC answers; the second has two 1AR answers.
+  const rows = [['A', 'a1'], ['', 'a2', 'b1'], ['', '', 'b2'], [], ['C']];
+  const base = ['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,2:b2', '4,0:C'];
+  const editingAt = () => {
+    const cell = editor()!.parentElement as HTMLElement;
+    return `${cell.dataset.row},${cell.dataset.col}`;
+  };
+
+  it('typing in a 1AC cell beside a 1NC answer writes there; no row moves', () => {
+    open(rows);
+    grid().focus();
+    expect(visibleCells()).toEqual(base);
+    key(grid(), 'ArrowDown'); // row 1, 1AC: empty
+    key(grid(), 'N');
+    expect(editor()).not.toBeNull();
+    expect(editingAt()).toBe('1,0');
+    type('ew arg');
+    expect(editingAt()).toBe('1,0');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,0:New arg', '1,1:a2', '1,2:b1', '2,2:b2', '4,0:C']);
+  });
+
+  it('F2 in a 1NC cell left of a 1AR answer, then typing, keeps the text in that cell', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'ArrowDown');
+    key(grid(), 'ArrowRight'); // row 2, 1NC: empty
+    key(grid(), 'F2');
+    expect(editingAt()).toBe('2,1');
+    type('a3');
+    expect(editingAt()).toBe('2,1');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,1:a3', '2,2:b2', '4,0:C']);
+  });
+
+  it('Enter after typing there gives a line below the new entry (later arguments move down one, as any new line does)', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'ArrowDown'); // row 2, 1AC: empty
+    key(grid(), 'X');
+    expect(editingAt()).toBe('2,0');
+    key(editor()!, 'Enter');
+    expect(editingAt()).toBe('3,0');
+    type('Y');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,0:X', '2,2:b2', '3,0:Y', '5,0:C']);
+  });
+
+  it('Enter on an empty cell starts writing there, and the text stays there', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'ArrowDown'); // row 2, 1AC: empty
+    key(grid(), 'Enter');
+    expect(editingAt()).toBe('2,0');
+    type('X');
+    expect(editingAt()).toBe('2,0');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,0:X', '2,2:b2', '4,0:C']);
+  });
+
+  it('Enter with nothing typed there just goes down a line; leaving changes nothing', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'F2');
+    key(editor()!, 'Enter');
+    expect(editingAt()).toBe('2,0');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(base);
+    // a2 still answers A in the saved grid model.
+    const round = ws!.getRound();
+    const entries = round.argumentModel!.sheets[0]!.entries;
+    const a = entries.find((e) => e.text === 'A')!;
+    expect(entries.find((e) => e.text === 'a2')!.parentId).toBe(a.id);
+  });
+
+  it('typing there and erasing it hands the answers back (Escape or arrow away)', () => {
+    for (const leave of ['Escape', 'ArrowUp']) {
+      open(rows);
+      grid().focus();
+      key(grid(), 'ArrowDown');
+      key(grid(), 'x');
+      editor()!.value = '';
+      editor()!.dispatchEvent(new Event('input', { bubbles: true }));
+      key(editor()!, leave);
+      if (editor()) key(editor()!, 'Escape');
+      expect(visibleCells()).toEqual(base);
+      const entries = ws!.getRound().argumentModel!.sheets[0]!.entries;
+      expect(entries).toHaveLength(6);
+      ws!.destroy();
+      ws = null;
+      mount.remove();
+    }
+  });
+
+  it('starting to edit and leaving with nothing typed changes nothing', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'F2');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(base);
+  });
+
+  it('paste into such a cell lands on that row', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    const paste = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => 'P1' } });
+    document.dispatchEvent(paste);
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,0:P1', '1,1:a2', '1,2:b1', '2,2:b2', '4,0:C']);
   });
 });
 

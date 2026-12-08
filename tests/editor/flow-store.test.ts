@@ -247,3 +247,135 @@ describe('FlowStore sheets and persistence', () => {
     expect(roundEntries(parseFlowFile(bytes).round).get(flowId)).toHaveLength(2);
   });
 });
+
+describe('FlowStore: typing into empty cells inside another block', () => {
+  /** A 1AC argument answered twice in the 1NC, the second answer answered
+   *  twice in the 1AR, then a second 1AC argument below a blank row. */
+  function build() {
+    const ctx = setup();
+    const { store, flowId } = ctx;
+    const a = store.createAt(flowId, 0, 0, 'A')!;
+    const a1 = store.insertAnswer(flowId, a, 'a1')!;
+    const a2 = store.insertSiblingAfter(flowId, a1, 'a2')!;
+    const b1 = store.insertAnswer(flowId, a2, 'b1')!;
+    store.insertSiblingAfter(flowId, b1, 'b2');
+    store.createAt(flowId, 4, 0, 'C');
+    return { ...ctx, a, a1, a2 };
+  }
+  const base = ['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,2:b2', '4,0:C'];
+  const parentText = (store: FlowStore, flowId: string, text: string): string | null => {
+    const layout = store.layout(flowId);
+    const id = layout.order.find((e) => store.entry(flowId, e)!.text === text)!;
+    const parent = store.entry(flowId, id)!.parentId;
+    return parent ? store.entry(flowId, parent)!.text : null;
+  };
+
+  it('a 1AC cell beside a 1NC answer takes the text on that row; nothing else moves', () => {
+    const { store, flowId } = build();
+    expect(cells(store, flowId)).toEqual(base);
+    const id = store.createAt(flowId, 1, 0, 'New arg')!;
+    expect(store.layout(flowId).rowOf.get(id)).toBe(1);
+    expect(store.layout(flowId).colOf.get(id)).toBe(0);
+    expect(cells(store, flowId)).toEqual(['0,0:A', '0,1:a1', '1,0:New arg', '1,1:a2', '1,2:b1', '2,2:b2', '4,0:C']);
+    // The answer on that row now answers the new argument, as a grid reads.
+    expect(parentText(store, flowId, 'a2')).toBe('New arg');
+    expect(parentText(store, flowId, 'a1')).toBe('A');
+  });
+
+  it('a 1AC cell left of a 1AR line only (two speeches over) stays on its row', () => {
+    const { store, flowId } = build();
+    store.createAt(flowId, 2, 0, 'X');
+    expect(cells(store, flowId)).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,0:X', '2,2:b2', '4,0:C']);
+    expect(parentText(store, flowId, 'b2')).toBe('X');
+    expect(parentText(store, flowId, 'b1')).toBe('a2');
+  });
+
+  it('a 1NC cell left of a 1AR answer becomes a sibling answer on that row', () => {
+    const { store, flowId } = build();
+    store.createAt(flowId, 2, 1, 'a3');
+    expect(cells(store, flowId)).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,1:a3', '2,2:b2', '4,0:C']);
+    expect(parentText(store, flowId, 'a3')).toBe('A');
+    expect(parentText(store, flowId, 'b2')).toBe('a3');
+  });
+
+  it('a cell left of a new argument that starts in a later speech adopts it', () => {
+    const { store, flowId } = setup();
+    store.createAt(flowId, 0, 0, 'A');
+    store.createAt(flowId, 2, 1, 'Off-case');
+    store.createAt(flowId, 5, 0, 'C');
+    expect(cells(store, flowId)).toEqual(['0,0:A', '2,1:Off-case', '5,0:C']);
+    store.createAt(flowId, 2, 0, 'Label');
+    expect(cells(store, flowId)).toEqual(['0,0:A', '2,0:Label', '2,1:Off-case', '5,0:C']);
+    expect(parentText(store, flowId, 'Off-case')).toBe('Label');
+  });
+
+  it('is one undo step, and undo / redo keep every row', () => {
+    const { store, flowId } = build();
+    store.createAt(flowId, 1, 0, 'New arg');
+    const after = cells(store, flowId);
+    store.undo();
+    expect(cells(store, flowId)).toEqual(base);
+    expect(parentText(store, flowId, 'a2')).toBe('A');
+    store.redo();
+    expect(cells(store, flowId)).toEqual(after);
+  });
+
+  it('discarding the new entry while still empty hands its answers back', () => {
+    const { store, flowId } = build();
+    const id = store.createAt(flowId, 2, 0, '')!;
+    expect(store.discardEmpty(flowId, id)).toBe(true);
+    expect(cells(store, flowId)).toEqual(base);
+    expect(parentText(store, flowId, 'b2')).toBe('a2');
+    expect(store.canUndo()).toBe(true);
+    store.undo();
+    // The step before (C) is what undo takes next; the discarded entry is gone.
+    expect(cells(store, flowId)).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,2:b2']);
+  });
+
+  it('paste at such a cell starts on that row too', () => {
+    const { store, flowId } = build();
+    const created = store.pasteTsv(flowId, { row: 1, col: 0, entryId: null }, 'Pasted');
+    expect(created).toHaveLength(1);
+    expect(store.layout(flowId).rowOf.get(created[0]!)).toBe(1);
+    expect(cells(store, flowId)).toContain('1,0:Pasted');
+    expect(cells(store, flowId)).toContain('4,0:C');
+  });
+
+  it('saves and reopens with the same grid', () => {
+    const { store, flowId } = build();
+    store.createAt(flowId, 1, 0, 'New arg');
+    store.createAt(flowId, 2, 1, 'a3');
+    const reopened = new FlowStore(parseFlowFile(serializeFlowFile({ round: store.toRound() })).round);
+    expect(cells(reopened, flowId)).toEqual(cells(store, flowId));
+  });
+});
+
+describe('FlowStore: multi-cell paste and erased entries', () => {
+  it('a multi-cell paste inside another block keeps its shape (placed below the block)', () => {
+    const { store, flowId } = setup();
+    const a = store.createAt(flowId, 0, 0, 'A')!;
+    const a1 = store.insertAnswer(flowId, a, 'a1')!;
+    store.insertSiblingAfter(flowId, a1, 'a2');
+    store.pasteTsv(flowId, { row: 1, col: 0, entryId: null }, 'P1\tP2\nQ1');
+    expect(cells(store, flowId)).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '2,0:P1', '2,1:P2', '3,0:Q1']);
+  });
+
+  it('discardEmpty takes back an entry typed and then erased, without a trace', () => {
+    const { store, flowId, tick } = setup();
+    const a = store.createAt(flowId, 0, 0, 'A')!;
+    store.insertAnswer(flowId, a, 'a1');
+    store.createAt(flowId, 3, 0, 'C');
+    const before = cells(store, flowId);
+    store.sealTyping();
+    const x = store.createAt(flowId, 1, 0, 'x')!;
+    tick(10);
+    store.setText(flowId, x, 'xy');
+    tick(10);
+    store.setText(flowId, x, '');
+    expect(store.isFreshEmpty(flowId, x)).toBe(true);
+    expect(store.discardEmpty(flowId, x)).toBe(true);
+    expect(cells(store, flowId)).toEqual(before);
+    store.undo();
+    expect(cells(store, flowId)).toEqual(['0,0:A', '0,1:a1']);
+  });
+});

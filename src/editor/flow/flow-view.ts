@@ -66,9 +66,8 @@ const OVERSCAN_ROWS = 8;
 const DENSITY_KEY = 'cm-flow-density';
 const ROW_MIN_PX: Record<FlowDensity, number> = { compact: 27, comfortable: 35 };
 const MARK_LETTER: Record<string, string> = { dropped: 'D', conceded: 'C', extended: 'E', turned: 'T' };
-/** Row flags: the argument band a row belongs to. */
-const BAND_ALT = 1;
-const BAND_START = 2;
+/** Row flag: a new top-level argument starts on this row (a firmer rule). */
+const BAND_START = 1;
 /** How long focus() keeps retrying while the Flow is not yet on screen. */
 const FOCUS_RETRY_FRAMES = 30;
 /** Motion: ease-out, short. Big changes (an import, a paste) skip it. */
@@ -166,7 +165,6 @@ export class FlowView {
   private readonly ring: HTMLElement;
   /** The current speech: a faint wash down its column and an ink line
    *  under its header, both sliding when the speech changes. */
-  private readonly colWash: HTMLElement;
   private readonly headInk: HTMLElement;
   private ringKey = '';
   private colKey = '';
@@ -199,12 +197,10 @@ export class FlowView {
     this.emptyEl.hidden = true;
     this.grid.append(this.head, this.body);
     this.body.appendChild(this.emptyEl);
-    this.colWash = el('div', 'cm-flow-colwash');
-    this.colWash.setAttribute('aria-hidden', 'true');
     this.ring = el('div', 'cm-flow-ring');
     this.ring.setAttribute('aria-hidden', 'true');
     this.ring.hidden = true;
-    this.body.append(this.colWash, this.ring);
+    this.body.append(this.ring);
     this.headInk = el('div', 'cm-flow-head-ink');
     this.headInk.setAttribute('aria-hidden', 'true');
     this.scroller.append(this.grid);
@@ -608,7 +604,7 @@ export class FlowView {
       }
       keys[r] = key;
       if (root >= 0) {
-        band[r] = (root % 2 === 1 ? BAND_ALT : 0) | (root !== prevRoot && r > 0 ? BAND_START : 0);
+        band[r] = root !== prevRoot && r > 0 ? BAND_START : 0;
         prevRoot = root;
       }
     }
@@ -831,7 +827,6 @@ export class FlowView {
     rowEl.dataset.row = String(row);
     rowEl.setAttribute('aria-rowindex', String(row + 2));
     const band = this.rowBand[row] ?? 0;
-    rowEl.classList.toggle('band-alt', (band & BAND_ALT) !== 0);
     rowEl.classList.toggle('band-start', (band & BAND_START) !== 0);
     const cells = rowEl.children;
     for (let c = 0; c < cells.length; c += 1) {
@@ -1518,10 +1513,10 @@ export class FlowView {
     if (!glide) requestFrame(() => ring.classList.remove('is-instant'));
   }
 
-  /** Slide the current-speech wash and header ink to the cursor's column. */
+  /** Move the header ink to the cursor's column (no column wash: the grid stays still). */
   private placeColumn(): void {
     const head = this.head.children[this.currentHeadCol] as HTMLElement | undefined;
-    const marks = [this.colWash, this.headInk];
+    const marks = [this.headInk];
     if (!head || !head.classList.contains('cm-flow-head-cell')) {
       for (const node of marks) node.hidden = true;
       this.colKey = '';
@@ -1880,6 +1875,15 @@ export class FlowView {
     if (
       leaving &&
       entry &&
+      this.store.children(flowId, leaving).length > 0 &&
+      this.store.isFreshEmpty(flowId, leaving)
+    ) {
+      // Typed into a cell inside another block, then erased: hand the
+      // answers back (no row moves, so the target cell is unchanged).
+      this.store.discardEmpty(flowId, leaving);
+    } else if (
+      leaving &&
+      entry &&
       !/\S/.test(entry.text) &&
       this.store.children(flowId, leaving).length === 0 &&
       !this.pendingBlanks.includes(leaving)
@@ -1967,6 +1971,15 @@ export class FlowView {
           // Editing an empty cell: give it an (empty) entry so the next
           // line is its sibling, as on paper.
           fromId = this.quietly(() => this.store.createAt(edit.flowId, edit.row, edit.col, ''));
+          if (fromId && this.store.children(flowId, fromId).length > 0) {
+            // The cell is inside another block: a blank entry there would
+            // take over that block's answers. Take it back and just go
+            // down a line, still editing.
+            this.quietly(() => this.store.discardEmpty(flowId, fromId!));
+            edit.entryId = null;
+            this.moveEditing(1, 0);
+            return;
+          }
         }
         if (!fromId) {
           if (this.edit) this.stopEdit();
