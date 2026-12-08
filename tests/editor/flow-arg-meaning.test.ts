@@ -6,6 +6,8 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { ArgPattern } from '../../src/editor/flow/arg-library/types.js';
+import { ARG_LIBRARY } from '../../src/editor/flow/arg-library/index.js';
+import { EMBED_MAX_CHARS, EMBED_MAX_TEXTS } from '../../src/editor/evidence-index-protocol.js';
 import { ARG_SHOW_THRESHOLD, buildArgIndex, matchArguments } from '../../src/editor/flow/flow-arg-match.js';
 import {
   ArgMeaning,
@@ -48,6 +50,14 @@ describe('meaning texts and scores', () => {
     expect(owner).toEqual([0, 0, 0, 1, 1, 1]);
     expect(argTextsHash(texts)).toBe(argTextsHash([...texts]));
     expect(argTextsHash(texts)).not.toBe(argTextsHash(texts.slice(1)));
+  });
+
+  it('the real library fits one embed request (the service refuses more)', () => {
+    const { texts } = argMeaningTexts(buildArgIndex(ARG_LIBRARY));
+    expect(texts.length).toBeGreaterThan(100);
+    // Room to grow, but a warning sign long before the hard cap.
+    expect(texts.length).toBeLessThan(EMBED_MAX_TEXTS * 0.75);
+    expect(texts.filter((t) => t.length > EMBED_MAX_CHARS)).toEqual([]);
   });
 
   it('embeds the entry without its card cite', () => {

@@ -527,12 +527,37 @@ export function createSemanticEngine(opts: SemanticEngineOptions): SemanticHook 
       await fsp.rename(tmp, file);
     } catch {
       await fsp.rm(tmp, { force: true }).catch(() => {});
+      return;
+    }
+    await pruneTextCache(file);
+  }
+
+  /** Delete older versions of the same cache: names are `<family>-<hash>`
+   *  (e.g. arg-lib-1a2b3c4d), so a new hash replaces the old file. */
+  async function pruneTextCache(keep: string): Promise<void> {
+    const base = path.basename(keep);
+    const family = base.replace(/-[0-9a-f]+-\d+\.f32$/, '');
+    if (family === base || !family) return;
+    const names = await fsp.readdir(textCacheDir).catch(() => [] as string[]);
+    for (const n of names) {
+      if (n === base || !n.startsWith(`${family}-`) || !/^[a-z0-9-]+\.f32$/.test(n)) continue;
+      if (n.slice(family.length + 1).replace(/-\d+\.f32$/, '').includes('-')) continue; // another family
+      await fsp.rm(path.join(textCacheDir, n), { force: true }).catch(() => {});
     }
   }
 
+  let warnedTooMany = false;
+
   async function embedTexts(params: EvidenceEmbedParams): Promise<EvidenceEmbedResult | null> {
     const raw = Array.isArray(params?.texts) ? params.texts : [];
-    if (raw.length === 0 || raw.length > EMBED_MAX_TEXTS) return null;
+    if (raw.length === 0) return null;
+    if (raw.length > EMBED_MAX_TEXTS) {
+      if (!warnedTooMany) {
+        warnedTooMany = true;
+        console.warn(`[evidence-index] embed: ${raw.length} texts is over the limit of ${EMBED_MAX_TEXTS}; ignored`);
+      }
+      return null;
+    }
     const texts = raw.map((t) => String(t ?? '').slice(0, EMBED_MAX_CHARS));
     const result = (vectors: Float32Array[]): EvidenceEmbedResult => ({ model: modelKey(spec), dim: spec.dim, vectors });
     const name = typeof params.cache === 'string' && /^[a-z0-9-]{1,64}$/.test(params.cache) ? params.cache : null;
