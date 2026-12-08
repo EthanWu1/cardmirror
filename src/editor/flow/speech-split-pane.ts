@@ -465,9 +465,12 @@ export function createSpeechSplitPane(row: HTMLElement, deps: SpeechSplitDeps): 
         animTimer = setTimeout(() => {
           root.classList.remove('is-leaving');
           paintOpen();
+          if (hadFocus && root.contains(document.activeElement)) strip.focus({ preventScroll: true });
         }, ANIM_MS);
-      } else paintOpen();
-      if (hadFocus) strip.focus({ preventScroll: true });
+      } else {
+        paintOpen();
+        if (hadFocus) strip.focus({ preventScroll: true });
+      }
     }
     deps.onToggle?.(open);
   }

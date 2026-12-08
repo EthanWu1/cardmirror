@@ -132,3 +132,75 @@ describe('document host service', () => {
     expect(missing).toBe(true);
   });
 });
+
+describe('document host service: hand back and read-only copies', () => {
+  /** Every reply each window got, besides what its link consumed. */
+  function logged(w: Win): ServiceReply[] {
+    const log: ServiceReply[] = [];
+    const pump = w.pump.bind(w);
+    w.pump = () => {
+      log.push(...w.inbox);
+      pump();
+    };
+    return log;
+  }
+  const handoff = (readOnly = false) => {
+    let local = EditorState.create({ doc: startDoc(), plugins: buildDocumentPlugins() });
+    local = local.apply(local.tr.insertText('FIRST ', 3));
+    return { doc: local.doc.toJSON(), threads: [], selection: local.selection.toJSON(), history: serializeHistory(local), ...(readOnly ? { readOnly } : {}) };
+  };
+
+  it('reclaim gives the owner the document with its undo history, and tells the others it is gone', () => {
+    const { svc, win, drain } = rig();
+    const a = win('a'), b = win('b');
+    const aLog = logged(a), bLog = logged(b);
+    a.ask({ t: 'create', doc: 'D', handoff: handoff() });
+    a.ask({ t: 'attach', doc: 'D' });
+    b.ask({ t: 'attach', doc: 'D' });
+    drain();
+    b.type('B', b.state.doc.content.size - 2);
+    drain();
+    a.ask({ t: 'reclaim', doc: 'D' });
+    drain();
+    const back = aLog.find((m) => m.t === 'reclaimed') as Extract<ServiceReply, { t: 'reclaimed' }>;
+    expect(back.seq).toBe(1);
+    expect(back.handoff.history).not.toBeNull();
+    const doc = schema.nodeFromJSON(back.handoff.doc);
+    expect(doc.textContent).toContain('FIRST');
+    expect(doc.textContent.endsWith('B')).toBe(true);
+    expect(bLog.some((m) => m.t === 'gone')).toBe(true);
+    expect(aLog.some((m) => m.t === 'gone')).toBe(false);
+    expect(svc.documentCount).toBe(0);
+  });
+
+  it('a window that is not showing the document cannot reclaim it', () => {
+    const { svc, win, drain } = rig();
+    const a = win('a'), c = win('c');
+    const cLog = logged(c);
+    a.ask({ t: 'create', doc: 'D', handoff: handoff() });
+    a.ask({ t: 'attach', doc: 'D' });
+    c.ask({ t: 'reclaim', doc: 'D' });
+    drain();
+    expect(cLog.some((m) => m.t === 'missing')).toBe(true);
+    expect(svc.documentCount).toBe(1);
+  });
+
+  it('in a read-only document only the owner changes it; the others follow', () => {
+    const { win, drain } = rig();
+    const a = win('a'), b = win('b');
+    const bLog = logged(b);
+    a.ask({ t: 'create', doc: 'D', handoff: handoff(true) });
+    a.ask({ t: 'attach', doc: 'D' });
+    b.ask({ t: 'attach', doc: 'D' });
+    drain();
+    expect((bLog.find((m) => m.t === 'attached') as { readOnly?: boolean }).readOnly).toBe(true);
+    const before = b.state.doc;
+    b.type('NOPE', b.state.doc.content.size - 2);
+    drain();
+    expect(b.state.doc.eq(before)).toBe(true);
+    expect(a.state.doc.textContent).not.toContain('NOPE');
+    a.type('OWNER', a.state.doc.content.size - 2);
+    drain();
+    expect(b.state.doc.textContent).toContain('OWNER');
+  });
+});
