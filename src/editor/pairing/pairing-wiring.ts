@@ -144,8 +144,13 @@ export function initPairingWiring(): void {
   // framing as the co-editing session-start message — plus the beta
   // context, since the ungated official relay shouldn't 401 at all
   // (a wrong custom-relay token or a stale build is the likely cause).
+  //
+  // Fork builds ship without the official relay's token, so the
+  // default (upstream) relay always 401s. Stay quiet there for now and
+  // only report a decline from a relay the user set up themselves.
   if (electron?.onPairingUnauthorized) {
     electron.onPairingUnauthorized(() => {
+      if (!settings.get('pairingRelayUrl').trim()) return;
       postNotice({
         severity: 'error',
         title: 'Card sharing needs credentials',
