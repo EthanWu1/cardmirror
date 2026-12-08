@@ -107,6 +107,89 @@ describe('ArgMeaning', () => {
       vi.useRealTimers();
     }
   });
+
+  /** Library always works; entries follow `state`. */
+  function switchable(state: { entry: 'ok' | 'null' | 'hang'; model: string }) {
+    let entryCalls = 0;
+    const source: ArgEmbedSource = {
+      async embed(params) {
+        if (params.prio !== 1) {
+          return { model: state.model, dim: 4, vectors: params.texts.map((_t, i) => (i < 3 ? axis(0) : axis(2))) };
+        }
+        entryCalls += 1;
+        if (state.entry === 'null') return null;
+        if (state.entry === 'hang') return new Promise(() => {});
+        return { model: state.model, dim: 4, vectors: [axis(2)] };
+      },
+    };
+    return { source, entryCalls: () => entryCalls };
+  }
+
+  it('keeps one entry embed in flight and backs off after a failure', async () => {
+    vi.useFakeTimers();
+    try {
+      const state = { entry: 'hang' as 'ok' | 'null' | 'hang', model: 'm' };
+      const { source, entryCalls } = switchable(state);
+      const m = new ArgMeaning(index, () => source, { timeoutMs: 100, retryAfterMs: 10_000 });
+      // Refreshes while one entry hangs: no pile-up in the service.
+      const first = m.scores('entry one');
+      const same = m.scores('entry one');
+      const other = m.scores('entry two');
+      expect(await other).toBeNull();
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(entryCalls()).toBe(1);
+      await vi.advanceTimersByTimeAsync(200);
+      expect(await first).toBeNull();
+      expect(await same).toBeNull();
+      // The timed-out entry is not asked again for 10 s.
+      state.entry = 'ok';
+      expect(await m.scores('entry one')).toBeNull();
+      expect(entryCalls()).toBe(1);
+      // A null answer backs off too.
+      state.entry = 'null';
+      expect(await m.scores('entry two')).toBeNull();
+      expect(await m.scores('entry two')).toBeNull();
+      expect(entryCalls()).toBe(2);
+      // After the back-off it is tried again.
+      state.entry = 'ok';
+      await vi.advanceTimersByTimeAsync(10_001);
+      expect((await m.scores('entry one'))!.get('k-alt-fails')).toBeCloseTo(1);
+      expect(entryCalls()).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops cached scores when the model changes', async () => {
+    const state = { entry: 'ok' as const, model: 'm' };
+    const { source } = switchable(state);
+    const m = new ArgMeaning(index, () => source);
+    expect(await m.scores('entry one')).not.toBeNull();
+    expect(m.peek('entry one')).toBeTruthy();
+    state.model = 'm2';
+    // Library still from 'm'; the entry now comes from 'm2'.
+    expect(await m.scores('entry two')).toBeNull();
+    expect(m.peek('entry one')).toBeUndefined();
+    // Next time the library is embedded again with the new model.
+    expect((await m.scores('entry one'))!.get('k-alt-fails')).toBeCloseTo(1);
+  });
+
+  it('returns nothing, cached or new, while Meaning search is off', async () => {
+    let on = true;
+    const { source, calls } = fakeSource();
+    const m = new ArgMeaning(index, () => source, { active: () => on });
+    expect(await m.scores('entry one')).not.toBeNull();
+    on = false;
+    expect(m.peek('entry one')).toBeUndefined();
+    expect(await m.scores('entry one')).toBeNull();
+    const before = calls.length;
+    expect(await m.scores('entry two')).toBeNull();
+    expect(calls.length).toBe(before);
+    on = true;
+    expect(m.peek('entry one')).toBeUndefined(); // cleared, not just hidden
+    expect(await m.scores('entry one')).not.toBeNull();
+  });
 });
 
 describe('matcher with meaning', () => {

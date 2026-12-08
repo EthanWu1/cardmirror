@@ -90,6 +90,10 @@ export function argMeaningScores(
 export interface ArgMeaningOptions {
   /** Longest wait for one entry's vector (ms). */
   timeoutMs?: number;
+  /** False while Meaning search is off: no scores, cached or new. */
+  active?: () => boolean;
+  /** After a failed or timed-out entry, do not ask again for this long. */
+  retryAfterMs?: number;
 }
 
 /**
@@ -103,6 +107,12 @@ export class ArgMeaning {
   private libFailedAt = 0;
   private readonly cache = new Map<string, Map<string, number> | null>();
   private readonly timeoutMs: number;
+  private readonly retryAfterMs: number;
+  private readonly active: () => boolean;
+  /** Entries whose embed failed or timed out -> when to try again. */
+  private readonly failedUntil = new Map<string, number>();
+  /** The one entry embed in flight (others wait for a later refresh). */
+  private inflight: { query: string; promise: Promise<Map<string, number> | null> } | null = null;
 
   constructor(
     private readonly index: ArgIndex,
@@ -110,29 +120,63 @@ export class ArgMeaning {
     options: ArgMeaningOptions = {},
   ) {
     this.timeoutMs = options.timeoutMs ?? 1500;
+    this.retryAfterMs = options.retryAfterMs ?? 10_000;
+    this.active = options.active ?? (() => true);
+  }
+
+  /** Forget every vector and score (Meaning search off, model changed). */
+  reset(): void {
+    this.lib = null;
+    this.cache.clear();
+    this.failedUntil.clear();
+  }
+
+  private isActive(): boolean {
+    if (this.active()) return true;
+    if (this.lib || this.cache.size > 0) this.reset();
+    return false;
   }
 
   /** Scores already known for this text (sync; ghost text uses it). */
   peek(text: string): Map<string, number> | null | undefined {
+    if (!this.isActive()) return undefined;
     return this.cache.get(argMeaningQuery(text));
   }
 
-  /** Scores for an entry, or null (no model, timeout, error). */
+  /** Scores for an entry, or null (off, no model, timeout, error). */
   async scores(text: string): Promise<Map<string, number> | null> {
+    if (!this.isActive()) return null;
     const query = argMeaningQuery(text);
     if (!query) return null;
     if (this.cache.has(query)) return this.cache.get(query) ?? null;
+    if ((this.failedUntil.get(query) ?? 0) > Date.now()) return null;
+    if (this.inflight) return this.inflight.query === query ? this.inflight.promise : null;
+    const promise = this.fetchScores(query).finally(() => {
+      if (this.inflight?.promise === promise) this.inflight = null;
+    });
+    this.inflight = { query, promise };
+    return promise;
+  }
+
+  private async fetchScores(query: string): Promise<Map<string, number> | null> {
+    const fail = (): null => {
+      if (this.failedUntil.size > 200) this.failedUntil.clear();
+      this.failedUntil.set(query, Date.now() + this.retryAfterMs);
+      return null;
+    };
     const source = await Promise.resolve(this.source()).catch(() => null);
     if (!source) return null;
     const lib = await this.library(source);
     if (!lib) return null;
     const res = await withTimeout(source.embed({ texts: [query], prio: 1 }).catch(() => null), this.timeoutMs);
-    const vec = res && res.model === lib.model ? res.vectors[0] : undefined;
-    if (!vec) {
-      // A different model now: embed the library again next time.
-      if (res && res.model !== lib.model) this.lib = null;
+    if (res && res.model !== lib.model) {
+      // A different model now: drop everything from the old one.
+      this.reset();
       return null;
     }
+    const vec = res?.vectors[0];
+    if (!vec) return fail();
+    if (!this.active() || this.lib !== lib) return null; // turned off or reset meanwhile
     const scores = argMeaningScores(this.index, lib, vec);
     if (this.cache.size > 500) this.cache.clear();
     this.cache.set(query, scores);

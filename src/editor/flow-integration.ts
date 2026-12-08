@@ -224,7 +224,7 @@ export function installFlowIntegration(getActiveView: () => EditorView | null): 
     const client = await (existingEvidenceIndexClient() ?? Promise.resolve(null)).catch(() => null);
     const embed = client?.embed;
     return embed ? { embed: (params) => embed(params) } : null;
-  });
+  }, () => Boolean(settings.get('meaningSearch')));
   setFlowSpeechListener((focus) => {
     followFlowSpeech(focus);
   });

@@ -97,16 +97,22 @@ export function useArgLibrary(patterns: readonly ArgPattern[] | null): void {
 // Recognition by meaning (flow-arg-meaning.ts): set by the app when the
 // evidence service can embed; absent or failing = keywords only.
 let meaningSource: (() => Promise<ArgEmbedSource | null> | ArgEmbedSource | null) | null = null;
+let meaningActive: () => boolean = () => true;
 let sharedMeaning: ArgMeaning | null = null;
 
-export function setArgMeaningSource(fn: (() => Promise<ArgEmbedSource | null> | ArgEmbedSource | null) | null): void {
+/** `active` false (Meaning search off) hides cached scores too. */
+export function setArgMeaningSource(
+  fn: (() => Promise<ArgEmbedSource | null> | ArgEmbedSource | null) | null,
+  active: () => boolean = () => true,
+): void {
   meaningSource = fn;
+  meaningActive = active;
   sharedMeaning = null;
 }
 
 function argMeaning(): ArgMeaning | null {
   if (!meaningSource) return null;
-  sharedMeaning ??= new ArgMeaning(argIndex(), meaningSource);
+  sharedMeaning ??= new ArgMeaning(argIndex(), meaningSource, { active: () => meaningActive() });
   return sharedMeaning;
 }
 
