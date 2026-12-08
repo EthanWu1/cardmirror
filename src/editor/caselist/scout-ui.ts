@@ -32,8 +32,10 @@ import {
   uid,
   type CaselistAppDeps,
 } from './caselist-ui.js';
-import { shortDate } from './prep-out.js';
-import { buildScoutDoc, gatherSchool, gatherTeam, scoutDocFilename, type ScoutLoaders, type ScoutSide, type ScoutTeamResult } from './scout-doc.js';
+import { newestFirst, shortDate } from './prep-out.js';
+import { buildScoutDoc, gatherSchool, gatherTeam, scoutDocFilename, sidesOf, type ScoutLoaders, type ScoutSide, type ScoutTeamResult } from './scout-doc.js';
+import { pullOpenSourceDocs, type OpenSourcePull } from './scout-cards.js';
+import { openDocxOffThread } from '../docx-open.js';
 import { pickDefaultCaselist, scoutSearch, shortTeamLabel, type ScoutSuggestion } from './scout-search.js';
 
 type Target = { kind: 'team'; school: CaselistSchool; team: CaselistTeam } | { kind: 'school'; school: CaselistSchool };
@@ -55,7 +57,7 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
   const blurb = el(
     'p',
     'pmd-text-prompt-detail',
-    'Type a team or a school. Every position they have disclosed on this topic goes into one doc.',
+    'Type a team or a school. Every position they have disclosed on this topic, with the cards from their open-source documents, goes into one doc.',
   );
   const signInHost = el('div', 'pmd-caselist-signin-host');
   const main = el('div', 'pmd-caselist-main');
@@ -428,6 +430,35 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
         );
       }
       if (!teams || stale()) return;
+      // The real cards: the rounds' open-source documents, paced and capped.
+      const wanted = sidesOf(chosenSide);
+      const withDocs = teams
+        .filter((tm) => tm.status === 'ok')
+        .flatMap((tm) =>
+          tm.rounds
+            .filter((r) => wanted.includes(r.side) && r.opensource.trim())
+            .map((round) => ({ round, team: t.kind === 'school' ? tm.label : '' })),
+        )
+        .sort((a, b) => newestFirst(a.round, b.round));
+      let openSource: OpenSourcePull | null = null;
+      if (withDocs.length > 0) {
+        openSource = await pullOpenSourceDocs(withDocs, {
+          download: (path) => client.download(path),
+          parse: async (bytes) => (await openDocxOffThread(bytes)).doc,
+          cancelled: stale,
+          onProgress: (done, total, waitingMs) => {
+            if (stale() || done >= total) return;
+            setStatus(
+              status,
+              waitingMs > 0
+                ? `Waiting ${Math.ceil(waitingMs / 1000)} s for openCaselist’s download limit (document ${done + 1} of ${total})…`
+                : `Downloading ${done + 1} of ${total} documents…`,
+              false,
+            );
+          },
+        });
+        if (!openSource || stale()) return;
+      }
       const subject = targetLabel(t);
       const doc = buildScoutDoc({
         kind: t.kind,
@@ -437,6 +468,7 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
         teams,
         downloadUrl: (path) => client.downloadUrl(path),
         now: new Date(),
+        openSource,
       });
       const bytes = serializeNative(doc);
       close();

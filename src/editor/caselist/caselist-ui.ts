@@ -37,6 +37,7 @@ import {
 import { matchOpponents, type OpponentSuggestion } from './opponent-match.js';
 import { pickDefaultCaselist } from './scout-search.js';
 import { newestFirst, shortDate } from './prep-out.js';
+import { noteDownload } from './scout-cards.js';
 
 /** What the dialogs need from the app shell. */
 export interface CaselistAppDeps {
@@ -697,6 +698,7 @@ export function openCaselistDialog(_mode: CaselistDialogMode, deps: CaselistAppD
     const gen = generation;
     setStatus(status, 'Downloading…', false);
     try {
+      noteDownload();
       const file = await caselistClient().download(r.opensource);
       if (gen !== generation || settled) return;
       close();
@@ -772,6 +774,7 @@ export async function openCaselistLink(href: string, deps: CaselistAppDeps): Pro
   showToast('Downloading from openCaselist…');
   let file;
   try {
+    noteDownload();
     file = await caselistClient().download(path);
   } catch (err) {
     const e = toCaselistError(err);
