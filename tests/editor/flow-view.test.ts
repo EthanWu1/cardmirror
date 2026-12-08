@@ -256,6 +256,12 @@ describe('Flow view', () => {
     const hint = mount.querySelector<HTMLElement>('.cm-flow-empty')!;
     expect(hint.hidden).toBe(false);
     expect(hint.textContent).toContain('Start typing the 1AC');
+    // The hint sits under the cursor's row, clear of the active-cell ring.
+    expect(hint.style.getPropertyValue('--cm-flow-empty-row')).toBe('0');
+    key(grid(), 'ArrowDown');
+    key(grid(), 'ArrowDown');
+    expect(hint.hidden).toBe(false);
+    expect(hint.style.getPropertyValue('--cm-flow-empty-row')).toBe('2');
     ws!.destroy();
     mount.remove();
     open([['A', 'a1'], ['', 'a2'], ['B']]);
