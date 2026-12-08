@@ -1289,6 +1289,16 @@ html:has(body.pmd-speech-banner-visible) {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  /* Flow bar language: the group separators inside the ribbon are quiet
+     hairlines tinted from the ribbon text, not the darker outer edge.
+     Overriding the token here (not on #ribbon) keeps the ribbon's own
+     bottom border at full strength. */
+  --pmd-c-ribbon-border: color-mix(in srgb, var(--pmd-c-ribbon-text) 13%, transparent);
+  /* Recessed well behind the style groups, like the Flow bar's round
+     clock; the active-style chip glides on top of it. */
+  --ribbon-well: color-mix(in srgb, var(--pmd-c-ribbon-text) 5%, transparent);
+  --ribbon-well-line: color-mix(in srgb, var(--pmd-c-ribbon-text) 9%, transparent);
+  --ribbon-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .ribbon-left { flex: 0 0 auto; }
@@ -1327,11 +1337,26 @@ html:has(body.pmd-speech-banner-visible) {
   line-height: 1;
   box-sizing: border-box;
   color: inherit;
-  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease,
+    transform 140ms var(--ribbon-ease, ease-out);
 }
 
 #ribbon button:hover:not(:disabled) {
   background: var(--pmd-c-ribbon-hover);
+}
+
+/* Short press response, the Flow bar's: a quick dip while held. Keyboard
+   runs get the same dip from ribbon-motion.ts (pulseRibbonForCommand). */
+#ribbon button:active:not(:disabled) {
+  transform: scale(0.94);
+  transition-duration: 120ms, 120ms, 120ms, 60ms;
+}
+
+/* Open menu buttons (Doc / Card / Table, color and size arrows) hold the
+   Flow bar's expanded look while their menu shows. */
+#ribbon button[aria-expanded="true"] {
+  background: var(--pmd-c-button-active);
+  border-color: var(--pmd-c-button-press-soft-border);
 }
 
 /* Ribbon-right 2×2 grid: shortcuts / settings on top, timer /
@@ -1816,9 +1841,8 @@ body:not(.pmd-inplace-save) #autosave-btn { display: none; }
 /* Active paintbrush state — the main button reads as "the brush is
    currently armed" with a clear pressed-gray look. */
 #ribbon .ribbon-color-main.pmd-paintbrush-active {
-  background: var(--pmd-c-button-press);
-  border-color: var(--pmd-c-button-press-border);
-  box-shadow: inset 0 1px 2px var(--pmd-c-shadow);
+  background: var(--pmd-c-button-active);
+  border-color: var(--pmd-c-button-press-soft-border);
 }
 #ribbon .ribbon-color-main.pmd-paintbrush-active + .ribbon-color-arrow {
   /* Match the gray so the whole split-button reads as "armed". */
@@ -1968,30 +1992,35 @@ html.pmd-numbering-hidden #numbering-panel {
 .pmd-font-size-picker {
   position: fixed;
   z-index: 1000;
-  background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border);
-  box-shadow: 0 2px 8px var(--pmd-c-shadow);
-  border-radius: var(--pmd-radius-sm);
-  padding: 2px;
+  background: var(--pmd-c-dialog-bg);
+  border: 1px solid var(--pmd-c-dialog-border);
+  box-shadow: var(--pmd-shadow-pop);
+  border-radius: var(--pmd-radius-md);
+  padding: var(--pmd-space-2);
   user-select: none;
   max-height: 18rem;
   overflow-y: auto;
+  /* Right-aligned under its arrow: unfold from the arrow's corner. */
+  transform-origin: calc(100% - 8px) 0;
+  animation: ribbon-menu-unfold 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .pmd-font-size-picker button {
   display: block;
   width: 100%;
-  padding: 0.2rem 0.8rem;
+  min-height: 24px;
+  padding: 0 var(--pmd-space-5);
   background: transparent;
   border: none;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: var(--pmd-fs-sm);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  color: var(--pmd-c-text);
+  color: var(--pmd-c-dialog-text);
 }
 .pmd-font-size-picker button:hover {
-  background: var(--pmd-c-button-hover);
+  background: var(--pmd-c-dialog-hover);
 }
 
 /* Single-button cell matching the formatting panel's row height. */
@@ -2026,9 +2055,8 @@ html.pmd-numbering-hidden #numbering-panel {
    visual treatment as the color-panel paintbrush-active state, so
    the chrome reads consistently. */
 #ribbon .ribbon-doc-ops-btn[aria-pressed="true"] {
-  background: var(--pmd-c-button-press);
-  border-color: var(--pmd-c-button-press-border);
-  box-shadow: inset 0 1px 2px var(--pmd-c-shadow);
+  background: var(--pmd-c-button-active);
+  border-color: var(--pmd-c-button-press-soft-border);
 }
 
 /* Paintbrush modes on the editor (classes added to view.dom, the
@@ -2053,12 +2081,15 @@ html.pmd-numbering-hidden #numbering-panel {
 .pmd-color-picker {
   position: fixed;
   z-index: 1000;
-  background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border);
-  box-shadow: 0 2px 8px var(--pmd-c-shadow);
-  padding: 4px;
-  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-bg);
+  border: 1px solid var(--pmd-c-dialog-border);
+  box-shadow: var(--pmd-shadow-pop);
+  padding: var(--pmd-space-3);
+  border-radius: var(--pmd-radius-md);
   user-select: none;
+  /* Placed 60px left of its arrow (color-panel.ts): unfold from there. */
+  transform-origin: 68px 0;
+  animation: ribbon-menu-unfold 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .pmd-color-picker-grid {
   display: grid;
@@ -2119,6 +2150,63 @@ html.pmd-numbering-hidden #numbering-panel {
    ButtonStates in index.ts). */
 #ribbon .formatting-panel-btn[aria-pressed="true"] {
   background: var(--pmd-c-button-active);
+}
+
+/* Active-style indicator (ribbon-motion.ts). The style groups sit in a
+   recessed well, like the Flow bar's round clock, and one accent chip
+   per group marks the style at the cursor. When the style changes the
+   chip glides to the new button by transform only; it never moves the
+   buttons or the ribbon. The button under the chip drops its own fill;
+   any other pressed button (a second character mark) keeps the plain
+   wash above. Without the script none of these classes exist and the
+   wash alone shows the state. */
+#ribbon .pmd-ribbon-glide-host {
+  position: relative;
+  isolation: isolate;
+  /* The well already bounds the group; keep the separator's width (so
+     the narrow-window cascade measures the same) but not its line. */
+  border-left-color: transparent;
+}
+/* The well: drawn behind the buttons, outside the panel's left padding
+   (where the separator lives), so it adds no width. */
+#ribbon .pmd-ribbon-glide-host::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  top: -2px;
+  bottom: -2px;
+  left: calc(0.5rem - 3px);
+  right: -3px;
+  border-radius: calc(var(--pmd-radius-sm) + 2px);
+  background: var(--ribbon-well);
+  box-shadow: inset 0 0 0 1px var(--ribbon-well-line);
+  pointer-events: none;
+}
+#ribbon .pmd-ribbon-glider {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  border-radius: var(--pmd-radius-sm);
+  background: color-mix(in srgb, var(--pmd-c-accent) 20%, var(--pmd-c-ribbon));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--pmd-c-accent) 55%, transparent),
+    0 1px 1px var(--pmd-c-shadow-hairline);
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out;
+}
+#ribbon .pmd-ribbon-glider.is-shown {
+  opacity: 1;
+}
+#ribbon .pmd-ribbon-glider.is-gliding {
+  transition:
+    transform 200ms var(--ribbon-ease),
+    opacity 120ms ease-out;
+}
+#ribbon .pmd-ribbon-glide-host > .formatting-panel-btn.is-glide-target[aria-pressed="true"] {
+  background: transparent;
 }
 
 /* Style previews — gated on the container's .style-preview class so
@@ -8272,49 +8360,72 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   transform: translateY(0.125em);
 }
 
+/* Ribbon menus (Doc / Card / Table, color swatches, font sizes) share
+   the Flow bar's More menu: dialog surface, soft pop shadow, rounded
+   rows, quiet sentence-case group heads. Each unfolds from its button
+   (transform + opacity, 150 ms; flattened by reduced motion). */
 .pmd-doc-menu {
   position: fixed;
   z-index: 1000;
-  background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border);
-  box-shadow: 0 2px 8px var(--pmd-c-shadow);
-  border-radius: var(--pmd-radius-sm);
-  padding: 4px 0;
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
+  border: 1px solid var(--pmd-c-dialog-border);
+  box-shadow: var(--pmd-shadow-pop);
+  border-radius: var(--pmd-radius-md);
+  padding: var(--pmd-space-2);
   min-width: 12rem;
   user-select: none;
   font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-sm);
+  transform-origin: 12px 0;
+  animation: ribbon-menu-unfold 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ribbon-menu-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
 }
 
 .pmd-doc-menu-section-title {
-  padding: 0.25rem 0.75rem;
-  font-size: 0.7rem;
+  padding: var(--pmd-space-3) var(--pmd-space-4) var(--pmd-space-2);
+  font-size: var(--pmd-fs-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--pmd-c-text-muted);
+  color: var(--pmd-c-dialog-muted);
 }
 
 .pmd-doc-menu-item {
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
+  min-height: 26px;
   text-align: left;
   background: transparent;
   border: none;
+  border-radius: var(--pmd-radius-sm);
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.75rem;
-  color: var(--pmd-c-text);
+  font-size: inherit;
+  padding: 0 var(--pmd-space-4);
+  color: inherit;
+  white-space: nowrap;
 }
 
-.pmd-doc-menu-item:hover {
-  background: var(--pmd-c-button-hover);
+.pmd-doc-menu-item:hover,
+.pmd-doc-menu-item:focus-visible {
+  background: var(--pmd-c-dialog-hover);
+}
+
+.pmd-doc-menu-item:focus-visible {
+  outline: 2px solid var(--pmd-c-focus);
+  outline-offset: -2px;
 }
 
 .pmd-doc-menu-separator {
   height: 1px;
-  background: var(--pmd-c-divider);
-  margin: 0.25rem 0;
+  background: var(--pmd-c-divider-faint, var(--pmd-c-divider));
+  margin: var(--pmd-space-2) var(--pmd-space-2);
 }
 
 /* Heading-mode setting: radio rows. Long option labels wrap on
