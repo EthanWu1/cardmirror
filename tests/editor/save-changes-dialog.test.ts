@@ -82,6 +82,14 @@ describe('promptSaveChanges', () => {
     expect(await p).toBe('discard');
   });
 
+  it('an auto-repeated Enter (key held from before) is not an answer', async () => {
+    const p = promptSaveChanges({ saveAs: true });
+    key('Enter', { repeat: true });
+    expect(document.querySelector('.pmd-route-overlay')).not.toBeNull();
+    key('Escape');
+    expect(await p).toBe('cancel');
+  });
+
   it('a backdrop click cancels', async () => {
     const p = promptSaveChanges({ saveAs: true });
     const overlay = document.querySelector<HTMLElement>('.pmd-route-overlay')!;
@@ -107,6 +115,16 @@ describe('route-choice dialog', () => {
     expect(second!.classList.contains('pmd-route-btn-primary')).toBe(false);
     key('Enter');
     expect(await p).toBe('keep');
+  });
+
+  it('Enter on a Tab-focused Cancel is left to the button, not taken as the first choice', async () => {
+    const p = promptForRouteChoice({ message: 'Pick', choices: [{ value: 'a', label: 'A' }] });
+    const cancel = dialog().querySelector<HTMLButtonElement>('.pmd-route-cancel')!;
+    cancel.focus();
+    key('Enter');
+    expect(document.querySelector('.pmd-route-overlay')).not.toBeNull();
+    cancel.click(); // what the browser's native Enter activation does
+    expect(await p).toBeNull();
   });
 
   it('leaves caller-toned buttons alone', () => {

@@ -1112,7 +1112,7 @@ async function openCaselistDocument(
   // Web, one doc per tab: the opened doc replaces this one, so unsaved
   // edits get the same save prompt New gives.
   if (!host.canSpawnWindow && !isPristineStarter && singleDocHost.dirty) {
-    const choice = await confirmNewDocOverwrite();
+    const choice = await confirmNewDocOverwrite('Save it before opening another file, or your changes will be lost.');
     if (choice === 'cancel') return;
     if (choice === 'save' && !(await runSaveAsFlow())) return;
   }
@@ -3017,7 +3017,7 @@ async function onNewDocClicked(): Promise<void> {
   // what's here. Only prompt to save if there are actual edits to
   // lose — the pristine starter is disposable.
   if (!isPristineStarter) {
-    const choice = await confirmNewDocOverwrite();
+    const choice = await confirmNewDocOverwrite("Save it before starting a new document, or your changes will be lost.");
     if (choice === 'cancel') return;
     if (choice === 'save') {
       const saved = await runSaveAsFlow();
@@ -3057,7 +3057,7 @@ async function onNewDocClicked(): Promise<void> {
 async function replaceWithSessionDoc(): Promise<boolean> {
   if (multiDocActive) return false; // sessions are single-doc-window only
   if (!isPristineStarter) {
-    const choice = await confirmNewDocOverwrite();
+    const choice = await confirmNewDocOverwrite('Save it before joining the session, or your changes will be lost.');
     if (choice === 'cancel') return false;
     if (choice === 'save') {
       const saved = await runSaveAsFlow();
@@ -3087,13 +3087,13 @@ async function replaceWithSessionDoc(): Promise<boolean> {
   return true;
 }
 
-/** Unsaved-changes question for the single-doc "New document" flow:
- *  Save (Enter) / Don't save / Cancel (Esc). */
-function confirmNewDocOverwrite(): Promise<'save' | 'discard' | 'cancel'> {
-  return promptSaveChanges({
-    fileName: activeFile().filename,
-    detail: "Save it before starting a new document, or your changes will be lost.",
-  }).then((c) => (c === 'saveAs' ? 'save' : c));
+/** Unsaved-changes question before this window's doc is replaced (web
+ *  New / Open, joining a session, mounting a Flow in place): Save (Enter)
+ *  / Don't save / Cancel (Esc). `detail` says what is about to happen. */
+function confirmNewDocOverwrite(detail?: string): Promise<'save' | 'discard' | 'cancel'> {
+  return promptSaveChanges({ fileName: activeFile().filename, detail }).then((c) =>
+    c === 'saveAs' ? 'save' : c,
+  );
 }
 
 /** The Settings subtree (settings-ui + keybindings editor + benchmark

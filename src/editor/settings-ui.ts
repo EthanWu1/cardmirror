@@ -310,19 +310,36 @@ const LONG_DESC_CHARS = 90;
 /** Clamp `desc` to two lines with a More / Less button after it. The
  *  button sits inside the row's <label>, where a click on interactive
  *  content does not reach the row's own control. */
-export function addDescToggle(desc: HTMLElement): HTMLButtonElement {
+export function addDescToggle(desc: HTMLElement): HTMLElement {
   desc.classList.add('pmd-settings-row-desc-clamp');
-  const more = document.createElement('button');
-  more.type = 'button';
+  // A span, not a <button>: a <label> with no `for` labels its first
+  // labelable descendant, so a real button here would steal the row's
+  // label (clicking the title would toggle More, not the switch). Not a
+  // `button` either for refreshDependents, which disables those — the
+  // text explaining a greyed row must stay expandable.
+  const more = document.createElement('span');
   more.className = 'pmd-settings-row-more';
+  more.setAttribute('role', 'button');
+  more.tabIndex = 0;
   more.textContent = 'More';
   more.setAttribute('aria-expanded', 'false');
-  more.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const flip = (): void => {
     const open = desc.classList.toggle('pmd-settings-row-desc-open');
     more.textContent = open ? 'Less' : 'More';
     more.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  more.addEventListener('click', (e) => {
+    // Inside the row's <label>: keep the click from reaching its control.
+    e.preventDefault();
+    e.stopPropagation();
+    flip();
+  });
+  more.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      flip();
+    }
   });
   desc.after(more);
   return more;
@@ -335,7 +352,7 @@ function syncDescToggles(root: HTMLElement): void {
   requestAnimationFrame(() => {
     for (const desc of root.querySelectorAll<HTMLElement>('.pmd-settings-row-desc-clamp')) {
       const more = desc.nextElementSibling;
-      if (!(more instanceof HTMLButtonElement) || !more.classList.contains('pmd-settings-row-more')) continue;
+      if (!(more instanceof HTMLElement) || !more.classList.contains('pmd-settings-row-more')) continue;
       if (desc.classList.contains('pmd-settings-row-desc-open')) continue;
       if (desc.offsetParent === null) continue; // not laid out (hidden panel / miss)
       more.hidden = desc.scrollHeight <= desc.clientHeight + 1;

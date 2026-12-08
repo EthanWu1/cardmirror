@@ -255,7 +255,7 @@ describe('settings dialog layout', () => {
         r.querySelector('.pmd-settings-row-more') && r.querySelector('.pmd-settings-toggle'),
       )!;
     const desc = row.querySelector<HTMLElement>('.pmd-settings-row-desc')!;
-    const more = row.querySelector<HTMLButtonElement>('.pmd-settings-row-more')!;
+    const more = row.querySelector<HTMLElement>('.pmd-settings-row-more')!;
     const toggle = row.querySelector<HTMLInputElement>('.pmd-settings-toggle')!;
     expect(desc.classList.contains('pmd-settings-row-desc-clamp')).toBe(true);
     const before = toggle.checked;
@@ -267,6 +267,31 @@ describe('settings dialog layout', () => {
     more.click();
     expect(desc.classList.contains('pmd-settings-row-desc-open')).toBe(false);
     expect(more.textContent).toBe('More');
+  });
+
+  it('clicking a long row\'s title still flips its switch (More does not take over the label)', () => {
+    openSettings();
+    const row = [...document.querySelectorAll<HTMLElement>('.pmd-settings-row')].find(
+      (r) => r.querySelector('.pmd-settings-row-more') && r.querySelector('.pmd-settings-toggle:not(:disabled)'),
+    )!;
+    const label = row.querySelector<HTMLLabelElement>('.pmd-settings-row-label')!;
+    const toggle = row.querySelector<HTMLInputElement>('.pmd-settings-toggle')!;
+    expect(label.control).toBe(toggle);
+    const before = toggle.checked;
+    row.querySelector<HTMLElement>('.pmd-settings-row-title')!.click();
+    expect(toggle.checked).toBe(!before);
+    toggle.click(); // put it back
+  });
+
+  it('More opens with Enter / Space from the keyboard', () => {
+    openSettings();
+    const more = document.querySelector<HTMLElement>('.pmd-settings-row-more')!;
+    expect(more.getAttribute('role')).toBe('button');
+    expect(more.tabIndex).toBe(0);
+    more.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    more.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    expect(more.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('boolean settings keep a real checkbox (drawn as a switch) wired to the setting', () => {

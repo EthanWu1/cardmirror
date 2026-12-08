@@ -560,9 +560,9 @@ export function promptForRouteChoice<T extends string>(
       dialog.appendChild(detail);
     }
 
-    // One action row: the choices in DOM order (number keys follow it),
-    // shown right to left so the first choice — Enter's — sits at the
-    // far right, with Cancel to its left.
+    // One action row: the choices in DOM order (number keys and Tab follow
+    // it), shown right to left so the first choice — Enter's — sits at the
+    // far right and Cancel, last in the DOM, at the left end of the row.
     const buttons = document.createElement('div');
     buttons.className = 'pmd-route-buttons pmd-dialog-actions pmd-dialog-actions-rev';
 
@@ -650,8 +650,15 @@ export function promptForRouteChoice<T extends string>(
         return true;
       }
       if (e.key === 'Enter') {
-        // Enter picks the first choice, per the interface contract — but
-        // never a destructive one, which must be chosen deliberately.
+        // A held Enter (from whatever opened the dialog) is not an answer.
+        if (e.repeat) return true;
+        // A Tab-focused button (Cancel included) answers with its own
+        // click: let the native activation through.
+        if (document.activeElement instanceof HTMLButtonElement && buttons.contains(document.activeElement)) {
+          return false;
+        }
+        // Otherwise Enter picks the first choice, per the interface contract
+        // — but never a destructive one, which must be chosen deliberately.
         const first = opts.choices[0];
         if (first && first.tone !== 'danger') pick(first.value);
         return true;
@@ -754,6 +761,9 @@ export function promptSaveChanges(opts: SaveChangesOptions = {}): Promise<SaveCh
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return false;
       if (e.key === 'Enter') {
+        // A held Enter (e.g. from the command that opened the prompt) is
+        // not an answer.
+        if (e.repeat) return true;
         // A Tab-focused button answers Enter with its own choice; anywhere
         // else Enter is Save, the safe default.
         const focused = document.activeElement;

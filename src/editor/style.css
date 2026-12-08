@@ -7093,6 +7093,31 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   outline-offset: -1px;
 }
 
+/* Word Count (word-count-ui.ts) borrows the settings dialog's classes
+   but is a small one-column box: title row, then the table. */
+.pmd-settings-dialog.pmd-word-count {
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, calc(100vw - 40px));
+  height: auto;
+  min-height: 0;
+}
+.pmd-word-count > .pmd-settings-header {
+  flex-direction: row;
+  align-items: center;
+  padding: 0.9rem 1.25rem 0.5rem;
+}
+.pmd-word-count > .pmd-settings-header > h2 {
+  margin-left: 0;
+}
+.pmd-word-count > .pmd-settings-header > .pmd-settings-close {
+  position: static;
+  margin-left: auto;
+}
+.pmd-word-count > .pmd-settings-list {
+  padding: 0 1.25rem 1.1rem;
+}
+
 /* Tab bar below the header. The bar wraps the tab nav and a
    left/right arrow on each side — the arrows are revealed by JS
    only when the tab list overflows its container. The active tab is
