@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#3159C4"/>
+      <stop offset="1" stop-color="#16296B"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EEF1F7"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0A1640" flood-opacity="0.45"/>
+    </filter>
+    <filter id="tileShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+  </defs>
+
+  <!-- tile -->
+  <g filter="url(#tileShadow)">
+    <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  </g>
+  <g clip-path="url(#tile)">
+    <path d="M100 100 H924 L100 760 Z" fill="url(#sheen)"/>
+  </g>
+
+  <!-- back card, tilted -->
+  <g transform="rotate(-9 512 520)" filter="url(#shadow)">
+    <rect x="262" y="250" width="440" height="540" rx="40" fill="#9FB6EE"/>
+  </g>
+
+  <!-- front card -->
+  <g transform="rotate(4 540 540)" filter="url(#shadow)">
+    <rect x="312" y="258" width="456" height="560" rx="40" fill="url(#card)"/>
+    <!-- tag line: bold -->
+    <rect x="364" y="322" width="300" height="38" rx="19" fill="#16296B"/>
+    <rect x="364" y="380" width="180" height="22" rx="11" fill="#3159C4" opacity="0.55"/>
+    <!-- body text lines -->
+    <rect x="364" y="448" width="352" height="16" rx="8" fill="#C3CAD9"/>
+    <rect x="364" y="490" width="330" height="16" rx="8" fill="#C3CAD9"/>
+    <!-- highlighted, underlined line -->
+    <rect x="352" y="520" width="376" height="56" rx="12" fill="#FFE14D"/>
+    <rect x="364" y="539" width="352" height="18" rx="9" fill="#1C2540"/>
+    <rect x="364" y="604" width="340" height="16" rx="8" fill="#C3CAD9"/>
+    <rect x="352" y="634" width="250" height="56" rx="12" fill="#FFE14D"/>
+    <rect x="364" y="653" width="226" height="18" rx="9" fill="#1C2540"/>
+    <rect x="364" y="718" width="270" height="16" rx="8" fill="#C3CAD9"/>
+  </g>
+</svg>

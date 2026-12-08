@@ -58,7 +58,9 @@ def make_doc_icon(label: str) -> Image.Image:
     font = None
     for cand in ("/System/Library/Fonts/Supplemental/Arial Bold.ttf",
                  "/System/Library/Fonts/Supplemental/Arial.ttf",
-                 "/System/Library/Fonts/Helvetica.ttc"):
+                 "/System/Library/Fonts/Helvetica.ttc",
+                 "C:/Windows/Fonts/arialbd.ttf",
+                 "C:/Windows/Fonts/arial.ttf"):
         try:
             font = ImageFont.truetype(cand, 108)
             break
@@ -70,6 +72,10 @@ def make_doc_icon(label: str) -> Image.Image:
     return img
 
 def write_icns(img: Image.Image, out: Path) -> None:
+    if sys.platform != "darwin":
+        # No iconutil off macOS: Pillow writes a valid .icns itself.
+        img.save(out, format="ICNS")
+        return
     with tempfile.TemporaryDirectory() as td:
         iconset = Path(td) / "doc.iconset"
         iconset.mkdir()
