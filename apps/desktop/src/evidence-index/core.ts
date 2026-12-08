@@ -70,7 +70,12 @@ import {
 import { pageRefs, preparePage, runQuery, type QueryResult } from './query.js';
 import { buildHybrid, pageHybrid, type HybridRef, type HybridResult, type SemHit } from './semantic/hybrid.js';
 import type { SemanticHook } from './semantic/engine.js';
-import type { SemanticConfig, SemanticStatus } from '../../../../src/editor/evidence-index-protocol.js';
+import type {
+  EvidenceEmbedParams,
+  EvidenceEmbedResult,
+  SemanticConfig,
+  SemanticStatus,
+} from '../../../../src/editor/evidence-index-protocol.js';
 
 /** Context the core hands its Meaning-search engine. */
 export interface SemanticContext {
@@ -186,6 +191,9 @@ export interface EvidenceIndexCore {
   importDone(): Promise<void>;
   /** Turn Meaning search on or off (no-op status when there is none). */
   configureSemantic(cfg: SemanticConfig): Promise<SemanticStatus | null>;
+  /** Vectors of short texts with the Meaning model; null when it is off,
+   *  not ready, or absent. */
+  embed(params: EvidenceEmbedParams): Promise<EvidenceEmbedResult | null>;
   /** Resolves when nothing is queued, parsing, flushing or compacting. */
   idle(): Promise<void>;
   close(): Promise<void>;
@@ -1112,6 +1120,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
       emitStatusSoon();
       return st;
     },
+    embed: async (params) => (semantic?.embed ? semantic.embed(params) : null),
     idle: () =>
       new Promise<void>((resolve) => {
         idleWaiters.push(resolve);

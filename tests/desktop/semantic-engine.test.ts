@@ -405,6 +405,33 @@ describe('Meaning search in the evidence core', () => {
     expect(await m.hook.search('climate change', () => true)).toBeNull();
   });
 
+  it('embeds short texts on request: null while off, cached on disk by name', async () => {
+    const m = makeCore();
+    await m.core.sync(corpus());
+    expect(await m.core.embed({ texts: ['condo bad'] })).toBeNull();
+    await m.core.configureSemantic({ enabled: true });
+    await m.settle();
+    const one = await m.core.embed({ texts: ['condo bad', 'perm do both'], prio: 1 });
+    expect(one!.dim).toBe(DIM);
+    expect(one!.model).toBe('fake-model@abc123');
+    expect(one!.vectors).toHaveLength(2);
+    expect(one!.vectors[0]!.length).toBe(DIM);
+    expect(m.emb.calls.at(-1)).toEqual({ texts: ['condo bad', 'perm do both'], prio: 1 });
+
+    const lib = await m.core.embed({ texts: ['a', 'b', 'c'], cache: 'arg-lib-1234' });
+    expect(lib!.vectors).toHaveLength(3);
+    const calls = m.emb.calls.length;
+    // Answered from disk, without the model (even with Meaning search off).
+    await m.core.configureSemantic({ enabled: false });
+    const again = await m.core.embed({ texts: ['a', 'b', 'c'], cache: 'arg-lib-1234' });
+    expect(m.emb.calls.length).toBe(calls);
+    expect(Array.from(again!.vectors[2]!)).toEqual(Array.from(lib!.vectors[2]!));
+    // A bad cache name is ignored, too many texts refused.
+    expect(await m.core.embed({ texts: ['a'], cache: '../x' })).toBeNull();
+    expect(await m.core.embed({ texts: new Array(5000).fill('x') })).toBeNull();
+    expect(await m.core.embed({ texts: [] })).toBeNull();
+  });
+
   it('short or symbol-only queries skip the semantic half', async () => {
     const files = corpus();
     const m = makeCore();

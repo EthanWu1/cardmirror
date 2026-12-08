@@ -16,6 +16,8 @@
 import { getElectronHost } from './host/index.js';
 import type {
   EvidenceCorpusFile,
+  EvidenceEmbedParams,
+  EvidenceEmbedResult,
   EvidenceImportEntry,
   EvidenceIndexStatus,
   EvidenceFuseParams,
@@ -45,6 +47,10 @@ export interface EvidenceIndexClient {
   importDone(): Promise<void>;
   /** Turn Meaning search on/off; null from a service without it. */
   semantic(cfg: SemanticConfig): Promise<SemanticStatus | null>;
+  /** Vectors of short texts with the Meaning model; null when it is off,
+   *  not ready, or the service predates it. Never rejects. Absent on test
+   *  fakes. */
+  embed?(params: EvidenceEmbedParams): Promise<EvidenceEmbedResult | null>;
   /** The index changed (files added, edited, removed). */
   onChanged(handler: () => void): () => void;
   onStatus(handler: (status: EvidenceIndexStatus) => void): () => void;
@@ -53,6 +59,8 @@ export interface EvidenceIndexClient {
 const PORT_TIMEOUT_MS = 5000;
 const REQUEST_TIMEOUT_MS = 30_000;
 const SYNC_TIMEOUT_MS = 2 * 60_000;
+/** A whole library embedded while indexing competes for the model. */
+const EMBED_TIMEOUT_MS = 5 * 60_000;
 const PORT_MESSAGE = 'cardmirror:evidence-index-port';
 
 let clientPromise: Promise<EvidenceIndexClient | null> | null = null;
@@ -161,12 +169,13 @@ export function wrapEvidencePort(port: MessagePort, onDead: () => void = () => {
     else p.reject(new Error(msg.error ?? 'evidence-index error'));
   };
 
-  function request<T>(op: string, args: unknown, timeoutMs = REQUEST_TIMEOUT_MS): Promise<T> {
+  /** `optional`: a timeout fails only this request, not the connection. */
+  function request<T>(op: string, args: unknown, timeoutMs = REQUEST_TIMEOUT_MS, optional = false): Promise<T> {
     return new Promise<T>((resolve, reject) => {
       const id = nextId++;
       const timer = setTimeout(() => {
         pending.delete(id);
-        fail('evidence-index request timeout');
+        if (!optional) fail('evidence-index request timeout');
         reject(new Error('evidence-index request timeout'));
       }, timeoutMs);
       pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer });
@@ -194,6 +203,10 @@ export function wrapEvidencePort(port: MessagePort, onDead: () => void = () => {
     importBatch: (entries) => request('importBatch', { entries }, SYNC_TIMEOUT_MS),
     importDone: () => request('importDone', {}, SYNC_TIMEOUT_MS),
     semantic: (cfg) => request<SemanticStatus | null>('semantic', cfg).catch(() => null),
+    embed: (params) =>
+      request<EvidenceEmbedResult | null>('embed', params, EMBED_TIMEOUT_MS, true)
+        .then((r) => (r && Array.isArray(r.vectors) ? r : null))
+        .catch(() => null),
     onChanged: (h) => {
       changed.add(h);
       return () => changed.delete(h);
