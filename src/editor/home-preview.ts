@@ -63,7 +63,12 @@ export class ThumbnailStore {
         void this.one(path, ctrl.signal).then((preview) => {
           running--;
           if (ctrl.signal.aborted) return;
-          onResult(path, preview);
+          try {
+            onResult(path, preview);
+          } catch {
+            // A card that failed to paint keeps its skeleton; the rest of
+            // the batch still loads.
+          }
           pump();
         });
       }

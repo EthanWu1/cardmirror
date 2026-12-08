@@ -81,6 +81,14 @@ describe('previewFromDocumentXml', () => {
     ]);
   });
 
+  it('stays fast on a head full of paragraphs that never close', () => {
+    const xml = documentXml(para('Heading4', run('Real'))) + '<w:p>'.repeat(200_000);
+    const t0 = performance.now();
+    expect(previewFromDocumentXml(xml)).toEqual([{ kind: 'tag', runs: [{ text: 'Real' }] }]);
+    expect(previewFromDocumentXml('<w:p>'.repeat(200_000))).toEqual([]);
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
   it('merges same-mark runs, folds whitespace and tabs, and cuts long text and long docs', () => {
     const long = 'x'.repeat(PREVIEW_BLOCK_CHARS + 50);
     const xml = documentXml(

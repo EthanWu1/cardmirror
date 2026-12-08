@@ -884,7 +884,11 @@ class HomeScreen {
     const fit = Math.max(1, Math.min(SHELF_MAX, Math.floor((width + CARD_GAP) / (CARD_MIN_WIDTH + CARD_GAP))));
     // Cards keep one size whatever their number: a lone file gets one
     // column of `fit`, not the whole width.
-    shelf.querySelectorAll<HTMLButtonElement>('.pmd-home-card').forEach((c, i) => (c.hidden = i >= fit));
+    const all = Array.from(shelf.querySelectorAll<HTMLButtonElement>('.pmd-home-card'));
+    const focusLost = all.findIndex((c) => c === document.activeElement) >= fit;
+    all.forEach((c, i) => (c.hidden = i >= fit));
+    // The focused card was squeezed out: move focus to the last one left.
+    if (focusLost) all[Math.min(fit, all.length) - 1]?.focus();
     shelf.style.setProperty('--pmd-home-cards', String(fit));
     const cardWidth = (width - CARD_GAP * (fit - 1)) / fit;
     shelf.style.setProperty('--pmd-home-thumb-scale', (cardWidth / THUMB_PAGE_WIDTH).toFixed(4));
@@ -897,10 +901,18 @@ class HomeScreen {
     const shelf = this.shelfEl;
     if (!shelf) return;
     const picks = recents.filter((r) => r.handle != null).slice(0, SHELF_MAX);
+    // A card with focus is about to be rebuilt (a missing file was dropped,
+    // a pin moved it, another window changed the list): keep focus on the
+    // shelf, on the same file when it is still there.
+    const active = document.activeElement as HTMLElement | null;
+    const hadFocus = !!active && shelf.contains(active) ? (active.dataset.path ?? '') : null;
     shelf.replaceChildren();
     shelf.hidden = picks.length === 0;
     this.thumbs?.cancel();
-    if (picks.length === 0) return;
+    if (picks.length === 0) {
+      if (hadFocus !== null) this.searchInput.focus();
+      return;
+    }
     const cards = new Map<string, HTMLButtonElement>();
     for (const r of picks) {
       const card = this.card(r);
@@ -908,6 +920,10 @@ class HomeScreen {
       shelf.appendChild(card);
     }
     this.fitShelf();
+    if (hadFocus !== null) {
+      const visible = this.visibleCards();
+      (visible.find((c) => c.dataset.path === hadFocus) ?? visible[0] ?? this.searchInput).focus();
+    }
     const store = this.thumbs;
     if (!store) {
       // No way to read files here: a plain page per file, no skeletons.

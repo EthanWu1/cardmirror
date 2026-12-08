@@ -231,9 +231,14 @@ function marksOfRunProps(rPr: string): Marks {
  *  deleted text (`<w:delText>`) is not shown. */
 export function previewFromDocumentXml(xml: string, max = PREVIEW_BLOCKS): PreviewBlock[] {
   const out: PreviewBlock[] = [];
+  // Scan only up to the last closed paragraph: an opening tag with no
+  // close after it would make the lazy match rescan to the end each time.
+  const end = xml.lastIndexOf('</w:p>');
+  if (end < 0) return out;
+  const head = xml.slice(0, end + 6);
   PARAGRAPH.lastIndex = 0;
   let p: RegExpExecArray | null;
-  while (out.length < max && (p = PARAGRAPH.exec(xml)) !== null) {
+  while (out.length < max && (p = PARAGRAPH.exec(head)) !== null) {
     // A tracked change holds its own (old) <w:pPr> / <w:rPr>: drop those
     // first, or the first closing tag found would be the old one's.
     const body = p[1]!.replace(P_PR_CHANGE, '').replace(R_PR_CHANGE, '');

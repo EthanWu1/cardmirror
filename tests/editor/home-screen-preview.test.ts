@@ -235,6 +235,16 @@ describe('home screen — preview cards', () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it('focus stays on the shelf when the cards are rebuilt under it', async () => {
+    mount();
+    const { removeRecent, setRecentPinned } = await import('../../src/editor/recents-store.js');
+    cardNamed('R3').focus();
+    setRecentPinned('C:\\Flows\\R3.cmflow', true); // moves the card: same file keeps focus
+    expect(document.activeElement).toBe(cardNamed('R3'));
+    removeRecent('C:\\Flows\\R3.cmflow'); // the file is gone: another card takes focus
+    expect(document.activeElement!.classList.contains('pmd-home-card')).toBe(true);
+  });
+
   it('the cards step aside while searching', () => {
     mount();
     const shelf = document.querySelector<HTMLElement>('.pmd-home-shelf')!;

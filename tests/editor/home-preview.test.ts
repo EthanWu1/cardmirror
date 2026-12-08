@@ -117,6 +117,22 @@ describe('ThumbnailStore', () => {
     expect(got).toEqual([]);
   });
 
+  it('a listener that throws does not stall the rest of the batch', async () => {
+    const { src } = source();
+    const store = new ThumbnailStore(src, 1);
+    const got: string[] = [];
+    const onUnhandled = vi.fn();
+    process.on('unhandledRejection', onUnhandled);
+    store.load(['a', 'b'], (p) => {
+      got.push(p);
+      if (p === 'a') throw new Error('paint failed');
+    });
+    await flush();
+    process.off('unhandledRejection', onUnhandled);
+    expect(got).toEqual(['a', 'b']);
+    expect(store.busy()).toBe(false);
+  });
+
   it('reads at most `concurrency` files at once', async () => {
     const { load, src } = source();
     let running = 0;
