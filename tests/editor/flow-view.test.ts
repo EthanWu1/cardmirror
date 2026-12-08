@@ -272,9 +272,13 @@ describe('Flow view', () => {
     expect(cell('a2').dataset.link).toBe('last');
     expect(cell('A').dataset.link).toBeUndefined();
     const rowOf = (text: string) => cell(text).parentElement!;
+    // A firmer rule starts each new argument; no alternating row fills
+    // and no column wash, so rows never change colour as arguments move.
     expect(rowOf('B').classList.contains('band-start')).toBe(true);
-    expect(rowOf('B').classList.contains('band-alt')).toBe(true);
-    expect(rowOf('a2').classList.contains('band-alt')).toBe(false);
+    expect(rowOf('a2').classList.contains('band-start')).toBe(false);
+    expect(mount.querySelector('.cm-flow-row.band-alt')).toBeNull();
+    expect(mount.querySelector('.cm-flow-colwash')).toBeNull();
+    expect(mount.querySelector('.cm-flow-head-ink')).not.toBeNull();
   });
 
   it('reports changes with the version, at most once per throttle window', () => {

@@ -5,7 +5,7 @@
  * The look is a two-pen legal pad: white paper, faint ruled lines, each
  * speech written in its side's ink (Aff blue, Neg red). Side identity
  * lives in the header tag and the ink, not in column fills. Arguments
- * read as bands across the sheet, and a small bracket ties each answer
+ * start under a firmer rule, and a small bracket ties each answer
  * to what it answers. Chrome (header, sheet tabs) is the app's light
  * gray, like Word's.
  *
@@ -38,12 +38,9 @@
   --cm-flow-chrome: var(--pmd-c-surface-soft);
   --cm-flow-rule: var(--pmd-c-border-soft);
   --cm-flow-guide: var(--pmd-c-divider-faint);
-  --cm-flow-band: color-mix(in srgb, var(--pmd-c-text) 2.6%, var(--pmd-c-bg));
   --cm-flow-aff: color-mix(in srgb, var(--pmd-c-aff) 78%, var(--pmd-c-text));
   --cm-flow-neg: color-mix(in srgb, var(--pmd-c-neg) 78%, var(--pmd-c-text));
   --cm-flow-ring: var(--pmd-c-accent);
-  --cm-flow-active-wash: color-mix(in srgb, var(--pmd-c-accent) 8%, transparent);
-  --cm-flow-col-wash: color-mix(in srgb, var(--pmd-c-accent) 3.2%, transparent);
   --cm-flow-open-end: var(--pmd-c-warning);
   /* Motion: short, ease-out, transform / opacity only. */
   --cm-flow-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -63,10 +60,7 @@
 :root[data-theme='dark'] .cm-flow {
   --cm-flow-aff: color-mix(in srgb, var(--pmd-c-aff) 62%, var(--pmd-c-text));
   --cm-flow-neg: color-mix(in srgb, var(--pmd-c-neg) 58%, var(--pmd-c-text));
-  --cm-flow-band: color-mix(in srgb, var(--pmd-c-text) 3.5%, var(--pmd-c-bg));
   --cm-flow-guide: color-mix(in srgb, var(--pmd-c-border-soft) 70%, transparent);
-  --cm-flow-active-wash: color-mix(in srgb, var(--pmd-c-accent) 16%, transparent);
-  --cm-flow-col-wash: color-mix(in srgb, var(--pmd-c-accent) 6%, transparent);
 }
 
 .cm-flow[data-density='comfortable'] {
@@ -154,9 +148,9 @@
   color: color-mix(in srgb, var(--pmd-c-text) 78%, var(--cm-flow-chrome));
 }
 
-/* The current speech: an ink line under its header and a faint wash down
-   its column. One element each, slid with transform as the cursor moves
-   between speeches (flow-view.ts placeColumn). */
+/* The current speech: an ink line under its header, slid with transform
+   as the cursor moves between speeches (flow-view.ts placeColumn). No
+   wash down the column: the grid itself never changes colour. */
 .cm-flow-head-ink {
   position: absolute;
   left: 0;
@@ -169,26 +163,12 @@
   will-change: transform;
 }
 
-.cm-flow-colwash {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  background: var(--cm-flow-col-wash);
-  pointer-events: none;
-  transition: transform 180ms var(--cm-flow-ease);
-  will-change: transform;
-}
-
 .cm-flow-head-ink[hidden],
-.cm-flow-colwash[hidden],
 .cm-flow-ring[hidden] {
   display: none;
 }
 
 .cm-flow-head-ink.is-instant,
-.cm-flow-colwash.is-instant,
 .cm-flow-ring.is-instant {
   transition: none;
 }
@@ -205,12 +185,9 @@
   contain: layout style;
 }
 
-/* Every other argument (with its answers) sits on a faint band, and a
-   firmer rule starts each new argument, so a block reads across. */
-.cm-flow-row.band-alt {
-  background: var(--cm-flow-band);
-}
-
+/* A firmer rule starts each new argument, so a block reads across. No
+   row fills: a fill keyed to argument order would shift colour in rows
+   the user is not touching whenever arguments are added or moved. */
 .cm-flow-row.band-start > .cm-flow-cell {
   box-shadow: inset 0 1px 0 var(--cm-flow-rule);
 }
@@ -384,19 +361,17 @@
   background: color-mix(in srgb, var(--pmd-c-highlight-default, #ff0) 45%, transparent);
 }
 
-/* Active cell: one ring with a soft accent wash, drawn by a single
-   element that glides between cells (transform only; size changes snap).
-   Gray when the sheet does not have the keyboard. */
+/* Active cell: one ring (no fill, so no colour slides across the grid),
+   drawn by a single element that glides between cells (transform only;
+   size changes snap). Gray when the sheet does not have the keyboard. */
 .cm-flow-ring {
   position: absolute;
   z-index: 2;
   top: 0;
   left: 0;
   border-radius: 3px;
-  background: var(--cm-flow-active-wash);
-  box-shadow:
-    inset 0 0 0 2px var(--cm-flow-ring),
-    0 0 0 3px color-mix(in srgb, var(--cm-flow-ring) 14%, transparent);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--cm-flow-ring);
   pointer-events: none;
   transition: transform var(--cm-flow-glide) var(--cm-flow-ease);
   will-change: transform;
@@ -1008,7 +983,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cm-flow-ring,
   .cm-flow-empty,
-  .cm-flow-colwash,
   .cm-flow-head-ink,
   .cm-flow-tab,
   .cm-flow-tab-ink,
