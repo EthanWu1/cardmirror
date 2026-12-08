@@ -12,9 +12,15 @@
  *     and (desktop) the search-folder files into one list under it; Enter
  *     opens the top row, the arrow keys move, Esc clears. Typing a letter
  *     anywhere on home starts a search (digits stay shortcuts).
- *   - Under it, three plain actions: New document, New flow, Open…
- *   - ONE list: Recent, pinned first; documents and flows together, the
- *     format badge tells them apart. A pin appears on hover.
+ *   - Under it, three actions in one track: New document (raised, the
+ *     primary), New flow, Open…
+ *   - ONE list: Recent, pinned first (a hairline sets them apart);
+ *     documents and flows together, the format badge tells them apart. A
+ *     pin appears on hover. First run shows how to start instead.
+ *   - At wide windows, the outline (pocket / hat / block) of the row under
+ *     the pointer or the keyboard appears beside the list, read lazily via
+ *     `loadOutline` (home-preview.ts); nothing shows until it is ready.
+ *   - The column settles in once, on the first showing.
  *   - Everything else is quiet and appears only when it applies: a
  *     "Reopen last workspace (n)" link (with a Choose… checklist) and the
  *     co-editing sessions under the list; Quick cards / Convert / Settings
@@ -65,6 +71,13 @@ import {
 import { endRoomOnRelay } from './collab/collab-relay.js';
 import { promptForRouteChoice } from './text-prompt.js';
 import { showToast } from './toast.js';
+import { OUTLINE_MAX, type OutlineEntry } from './home-outline.js';
+import { OutlinePreview, type OutlineLoader, type PreviewTarget } from './home-preview.js';
+
+/** Outline lines the preview shows before "n more". */
+const PREVIEW_LINES = 14;
+/** The preview sits beside the column; narrower windows have no room. */
+const PREVIEW_MIN_WIDTH = 1180;
 
 export interface HomeSearchListing {
   path: string;
@@ -120,6 +133,11 @@ export interface HomeScreenCallbacks {
   /** Resume a persisted collaboration session in this window (M3).
    *  Only consulted while the collab gate is open. */
   resumeSession?: (roomId: string) => void;
+  /** Read a recent file's pocket / hat / block headings for the preview
+   *  beside the list (desktop). Called lazily for the row under the pointer
+   *  or the keyboard, aborted when that changes; resolve null for none.
+   *  Omitted: no preview. */
+  loadOutline?: OutlineLoader;
 }
 
 /** One row of the search list: a recent file or a search-folder file. */
@@ -164,6 +182,16 @@ class HomeScreen {
   private actionRunners: Array<() => void> = [];
   private pillDockEl: HTMLDivElement | null = null;
   private visibilityListeners: Array<(visible: boolean) => void> = [];
+  private columnEl!: HTMLDivElement;
+  /** The one entrance plays on the first showing only. */
+  private entered = false;
+  private previewEl!: HTMLElement;
+  private preview: OutlinePreview | null = null;
+  /** The recent row under the pointer / with keyboard focus (preview source). */
+  private hoverRecent: RecentFile | null = null;
+  private focusRecent: RecentFile | null = null;
+  /** Whether the pointer (true) or the keyboard moved last. */
+  private previewByHover = false;
 
   /** Bottom-centered strip on the home overlay that hosts the receive
    *  pill while home is visible (the pill is re-parented in, so its
@@ -267,6 +295,8 @@ class HomeScreen {
     const column = document.createElement('div');
     column.className = 'pmd-home-column';
     main.appendChild(column);
+    this.columnEl = column;
+    this.entered = false;
 
     // The one box. On a host without folder search it still filters the
     // recent files, so it's never a dead box.
@@ -288,13 +318,22 @@ class HomeScreen {
     this.searchInput.autocomplete = 'off';
     this.searchInput.spellcheck = false;
     searchLabel.appendChild(this.searchInput);
+    // "/" focuses the box; shown only while it is empty and unfocused.
+    const slash = document.createElement('kbd');
+    slash.className = 'pmd-home-file-search-hint';
+    slash.textContent = '/';
+    slash.setAttribute('aria-hidden', 'true');
+    searchLabel.appendChild(slash);
     column.appendChild(searchSection);
 
-    // Three plain actions under the box, each with its number key.
+    // Three actions under the box in one quiet track, each with its number
+    // key; New document is the raised one.
     const actions = document.createElement('nav');
     actions.className = 'pmd-home-actions';
     actions.setAttribute('aria-label', 'Start');
-    actions.appendChild(this.actionButton('New document', 'pmd-icon-new', '2', this.actionRunners[1]!));
+    const newDocBtn = this.actionButton('New document', 'pmd-icon-new', '2', this.actionRunners[1]!);
+    newDocBtn.classList.add('pmd-home-action-primary');
+    actions.appendChild(newDocBtn);
     actions.appendChild(this.actionButton('New flow', 'pmd-icon-grid', '4', this.actionRunners[3]!));
     actions.appendChild(this.actionButton('Open…', 'pmd-icon-open', '1', this.actionRunners[0]!));
     column.appendChild(actions);
@@ -344,7 +383,19 @@ class HomeScreen {
     this.recentsEl = document.createElement('div');
     this.recentsEl.className = 'pmd-home-recents';
     this.recentsEl.addEventListener('keydown', (e) => this.onListKey(e, this.recentsEl));
+    this.recentsEl.addEventListener('mouseleave', () => {
+      this.hoverRecent = null;
+      this.updatePreview();
+    });
     this.recentsSection.appendChild(this.recentsEl);
+
+    // Outline of the row under the pointer / keyboard, beside the list.
+    this.previewEl = document.createElement('aside');
+    this.previewEl.className = 'pmd-home-preview';
+    this.previewEl.hidden = true;
+    this.recentsSection.appendChild(this.previewEl);
+    this.preview?.cancel();
+    this.preview = null; // made on first use (see previewer)
 
     // Quiet extras under the list, each only when it applies.
     this.workspaceSection = document.createElement('section');
@@ -419,6 +470,24 @@ class HomeScreen {
     this.root.hidden = false;
     document.documentElement.classList.add('pmd-home-active');
     document.addEventListener('keydown', this.onKeyDown);
+    // One quiet entrance, on the first showing only, and none under reduced
+    // motion. Later showings appear at once.
+    if (!this.entered) {
+      this.entered = true;
+      const reduced =
+        typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) {
+        const column = this.columnEl;
+        column.classList.add('pmd-home-enter');
+        const done = (e: Event): void => {
+          // animationend bubbles: a child's animation must not end it early.
+          if (e.target !== column) return;
+          column.classList.remove('pmd-home-enter');
+          column.removeEventListener('animationend', done);
+        };
+        column.addEventListener('animationend', done);
+      }
+    }
     this.resetSearch();
     // Recents, the last workspace and sessions may have changed since last
     // shown (another window opened or closed a file); re-read.
@@ -431,6 +500,9 @@ class HomeScreen {
   hide(): void {
     if (!this.visible) return;
     this.visible = false;
+    this.hoverRecent = null;
+    this.focusRecent = null;
+    this.preview?.cancel();
     this.root.hidden = true;
     document.documentElement.classList.remove('pmd-home-active');
     document.removeEventListener('keydown', this.onKeyDown);
@@ -614,6 +686,9 @@ class HomeScreen {
     if (this.recentsSection) this.recentsSection.hidden = searching;
     (this.searchResultsEl.parentElement as HTMLElement).hidden = !searching;
     if (!searching) return;
+    this.hoverRecent = null;
+    this.focusRecent = null;
+    this.preview?.cancel();
 
     const hits: SearchHit[] = this.recentMatches(query).map((recent) => ({ kind: 'recent', recent }));
     const seen = new Set(hits.map((h) => (h.kind === 'recent' ? h.recent.handle : '')));
@@ -733,16 +808,100 @@ class HomeScreen {
     this.recentsClearBtn.hidden = !recents.some((r) => !r.pinned);
     this.recentsHeader.hidden = recents.length === 0;
     this.recentsEl.classList.toggle('pmd-home-recents-is-empty', recents.length === 0);
+    // The rows were rebuilt: what was under the pointer / focus is gone.
+    this.hoverRecent = null;
+    this.focusRecent = null;
+    this.preview?.cancel();
     if (recents.length === 0) {
-      const empty = document.createElement('p');
+      // First run: say what will appear here and how to start.
+      const empty = document.createElement('div');
       empty.className = 'pmd-home-recents-empty';
-      empty.textContent = 'Files you open or save will be listed here.';
+      const title = document.createElement('p');
+      title.className = 'pmd-home-recents-empty-title';
+      title.textContent = 'No recent files yet';
+      const hint = document.createElement('p');
+      hint.className = 'pmd-home-recents-empty-hint';
+      hint.append('Files you open or save will be listed here. Press ', keycap('2'), ' for a new document or ', keycap('1'), ' to open one.');
+      empty.append(title, hint);
       this.recentsEl.appendChild(empty);
       return;
     }
+    let pinnedSeen = false;
     for (const r of recents) {
+      // A hairline between the pinned files and the rest.
+      if (pinnedSeen && !r.pinned) {
+        const rule = document.createElement('div');
+        rule.className = 'pmd-home-recents-rule';
+        rule.setAttribute('role', 'separator');
+        this.recentsEl.appendChild(rule);
+        pinnedSeen = false;
+      } else if (r.pinned) {
+        pinnedSeen = true;
+      }
       this.recentsEl.appendChild(this.recentRow(r));
     }
+  }
+
+  // ---- Outline preview ---------------------------------------------------
+
+  private previewer(): OutlinePreview | null {
+    const load = this.callbacks?.loadOutline;
+    if (!load) return null;
+    this.preview ??= new OutlinePreview(load, (target, outline) => this.renderPreview(target, outline));
+    return this.preview;
+  }
+
+  private previewHasRoom(): boolean {
+    return typeof window.matchMedia !== 'function' || window.matchMedia(`(min-width: ${PREVIEW_MIN_WIDTH}px)`).matches;
+  }
+
+  /** Point the preview at whichever of the hovered / focused rows moved
+   *  last, else the other. */
+  private updatePreview(): void {
+    const previewer = this.previewer();
+    if (!previewer) return;
+    const recent = this.previewByHover
+      ? (this.hoverRecent ?? this.focusRecent)
+      : (this.focusRecent ?? this.hoverRecent);
+    if (!this.visible || !recent || recent.handle == null || recent.format === 'cmflow' || !this.previewHasRoom()) {
+      previewer.request(null);
+      return;
+    }
+    previewer.request({ path: recent.handle, stamp: recent.lastOpenedAt, name: stripKnownExt(recent.filename) });
+  }
+
+  private renderPreview(target: PreviewTarget | null, outline: OutlineEntry[] | null): void {
+    const el = this.previewEl;
+    if (!el) return;
+    el.replaceChildren();
+    if (!target || !outline || outline.length === 0) {
+      el.hidden = true;
+      el.removeAttribute('aria-label');
+      return;
+    }
+    const name = target.name ?? baseName(target.path);
+    el.setAttribute('aria-label', `Outline of ${name}`);
+    const title = document.createElement('p');
+    title.className = 'pmd-home-preview-title';
+    title.textContent = name;
+    el.appendChild(title);
+    const list = document.createElement('ol');
+    list.className = 'pmd-home-preview-list';
+    for (const entry of outline.slice(0, PREVIEW_LINES)) {
+      const li = document.createElement('li');
+      li.className = `pmd-home-preview-h pmd-home-preview-h${entry.level}`;
+      li.textContent = entry.text;
+      list.appendChild(li);
+    }
+    el.appendChild(list);
+    const more = outline.length - PREVIEW_LINES;
+    if (more > 0) {
+      const tail = document.createElement('p');
+      tail.className = 'pmd-home-preview-more';
+      tail.textContent = `${more}${outline.length >= OUTLINE_MAX ? '+' : ''} more`;
+      el.appendChild(tail);
+    }
+    el.hidden = false;
   }
 
   /** A recent-file row: the open button (format, name, folder, when)
@@ -790,8 +949,26 @@ class HomeScreen {
     when.title = new Date(recent.lastOpenedAt).toLocaleString();
     row.appendChild(when);
 
+    // Every row moves the preview: one that can't be reopened clears it
+    // rather than leaving the previous file's outline beside it.
+    wrap.addEventListener('mouseenter', () => {
+      this.hoverRecent = recent; // no path: updatePreview shows nothing
+      this.previewByHover = true;
+      this.updatePreview();
+    });
     if (reopenable) {
       row.addEventListener('click', () => this.callbacks?.openRecent(recent));
+      row.addEventListener('focus', () => {
+        this.focusRecent = recent;
+        // The latest move wins: arrowing with the pointer resting on the
+        // list follows the keyboard.
+        this.previewByHover = false;
+        this.updatePreview();
+      });
+      row.addEventListener('blur', () => {
+        if (this.focusRecent === recent) this.focusRecent = null;
+        this.updatePreview();
+      });
     }
     wrap.appendChild(row);
 
@@ -1082,6 +1259,14 @@ class HomeScreen {
     syncSummary();
     this.workspaceEl.append(row, panel);
   }
+}
+
+/** A small inline keycap, for hint text. */
+function keycap(key: string): HTMLElement {
+  const k = document.createElement('kbd');
+  k.className = 'pmd-home-keycap';
+  k.textContent = key;
+  return k;
 }
 
 /** The small format badge: DOCX / CMIR / FLOW. */
