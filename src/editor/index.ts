@@ -458,6 +458,7 @@ import { startEvidenceWarmup } from './evidence-warmup.js';
 import { startMeaningSearch } from './meaning-search.js';
 import { getFileIndexClient, type FileIndexClient } from './file-search-client.js';
 import { isBackdropClick } from './backdrop-click.js';
+import { installBodyVisibilityClasses } from './visibility-classes.js';
 
 // Install the last-resort error hooks before ANY app wiring — an exception
 // during boot or in a fire-and-forget flow must never be invisible again.
@@ -1200,6 +1201,9 @@ const createFlashcardBtn = document.getElementById('create-flashcard-btn') as HT
 const manageFlashcardsBtn = document.getElementById('manage-flashcards-btn') as HTMLButtonElement | null;
 const askAiBtn = document.getElementById('ask-ai-btn') as HTMLButtonElement | null;
 const commentsColumnEl = document.getElementById('comments-column') as HTMLElement | null;
+// body.pmd-comments-open / body.pmd-timer-open replace `body:has(#x:not([hidden]))`
+// rules, which re-styled the whole editor on every `hidden` write (see module).
+installBodyVisibilityClasses();
 const wordCountText = document.getElementById('word-count-text')!;
 const cursorColorDisplay = document.getElementById('cursor-color-display') as HTMLElement;
 const cursorColorText = document.getElementById('cursor-color-text')!;
