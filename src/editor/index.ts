@@ -456,6 +456,7 @@ import { formatSpeechFilename } from './speech-filename.js';
 import { startEvidenceWarmup } from './evidence-warmup.js';
 import { startMeaningSearch } from './meaning-search.js';
 import { getFileIndexClient, type FileIndexClient } from './file-search-client.js';
+import { installBodyVisibilityClasses, paneVisibilityChanged } from './visibility-classes.js';
 
 // Install the last-resort error hooks before ANY app wiring — an exception
 // during boot or in a fire-and-forget flow must never be invisible again.
@@ -699,9 +700,16 @@ function refreshSpeechMarkBtn(): void {
   // Banner is only meaningful when this window IS the speech doc.
   // Multi-pane mode hides it via CSS (it uses per-pane chips); the
   // body class toggle here just controls the multi-window case.
+  // Runs on every focused-pane transaction: write only on a real change,
+  // so a keystroke doesn't dirty style for nothing. The class also goes on
+  // <html> for the scroll-padding rule (an `html:has(body.…)` selector
+  // there made Chromium walk the whole DOM on unrelated style changes).
   const banner = document.getElementById('speech-doc-banner');
-  if (banner) banner.hidden = !isSpeechDoc;
-  document.body.classList.toggle('pmd-speech-banner-visible', isSpeechDoc);
+  if (banner && banner.hidden !== !isSpeechDoc) banner.hidden = !isSpeechDoc;
+  if (document.body.classList.contains('pmd-speech-banner-visible') !== isSpeechDoc) {
+    document.body.classList.toggle('pmd-speech-banner-visible', isSpeechDoc);
+    document.documentElement.classList.toggle('pmd-speech-banner-visible', isSpeechDoc);
+  }
 }
 
 /** Single-doc mark-as-speech toggle. Routes through the resolver,
@@ -1198,6 +1206,9 @@ const createFlashcardBtn = document.getElementById('create-flashcard-btn') as HT
 const manageFlashcardsBtn = document.getElementById('manage-flashcards-btn') as HTMLButtonElement | null;
 const askAiBtn = document.getElementById('ask-ai-btn') as HTMLButtonElement | null;
 const commentsColumnEl = document.getElementById('comments-column') as HTMLElement | null;
+// body.pmd-comments-open / body.pmd-timer-open replace `body:has(#x:not([hidden]))`
+// rules, which re-styled the whole editor on every `hidden` write (see module).
+installBodyVisibilityClasses();
 const wordCountText = document.getElementById('word-count-text')!;
 const cursorColorDisplay = document.getElementById('cursor-color-display') as HTMLElement;
 const cursorColorText = document.getElementById('cursor-color-text')!;
@@ -12059,9 +12070,16 @@ if (BOOT_MULTI_DOC_WORKSPACE) {
       if (typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(() => positionDropzone()).observe(row);
       }
-      new MutationObserver(() => positionDropzone()).observe(row, {
+      // Only a PANE's visibility can move the anchor. The subtree also holds
+      // chips and footers whose `hidden` is rewritten on every tab or pane
+      // switch; reacting to those forced a layout (getBoundingClientRect)
+      // in the middle of each switch.
+      new MutationObserver((list) => {
+        if (paneVisibilityChanged(list)) positionDropzone();
+      }).observe(row, {
         attributes: true,
         attributeFilter: ['hidden'],
+        attributeOldValue: true,
         subtree: true,
       });
     }
