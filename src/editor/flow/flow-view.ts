@@ -1733,13 +1733,13 @@ export class FlowView {
     const h = (this.offsets[rect.bottom + 1] ?? y + this.rowHeight(rect.bottom)) - y;
     const x = left.offsetLeft;
     const w = right.offsetLeft + right.offsetWidth - x;
-    const key = `${x}|${y}|${w}|${h}`;
+    const size = rectSize(rect);
+    const key = `${x}|${y}|${w}|${h}|${rect.top},${rect.left},${size.rows}x${size.cols}`;
     if (key === this.rangeKey && !wash.hidden) return;
     this.rangeKey = key;
     wash.style.transform = `translate(${x}px, ${y}px)`;
     wash.style.width = `${w}px`;
     wash.style.height = `${h}px`;
-    const size = rectSize(rect);
     wash.dataset.rows = String(size.rows);
     wash.dataset.cols = String(size.cols);
     wash.hidden = false;
