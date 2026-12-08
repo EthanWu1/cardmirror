@@ -17,6 +17,9 @@
  *   importBatch { entries }             rows from the old IndexedDB cache
  *   importDone  -                       the one-time import finished
  *   semantic    SemanticConfig          turn Meaning search on/off -> SemanticStatus
+ *   embed       EvidenceEmbedParams     vectors of short texts with the
+ *                                       Meaning model -> EvidenceEmbedResult,
+ *                                       or null while it is not ready
  * Push (service -> every port):
  *   { push: 'changed' }                 the index changed: re-run the query
  *   { push: 'status', status }          indexing progress
@@ -111,6 +114,31 @@ export interface SemanticConfig {
   enabled: boolean;
 }
 
+/** Most texts in one `embed` request, and the longest text (chars). */
+export const EMBED_MAX_TEXTS = 4096;
+export const EMBED_MAX_CHARS = 400;
+
+export interface EvidenceEmbedParams {
+  /** Short texts (a flow entry, a library pattern), each cut to
+   *  EMBED_MAX_CHARS. */
+  texts: string[];
+  /** 1 = someone is waiting (a flow entry): jumps background indexing.
+   *  0 = background (default). */
+  prio?: 0 | 1;
+  /** Keep these vectors on disk under this name ([a-z0-9-], at most 64
+   *  chars; put a hash of the texts in it). A later request with the same
+   *  name and count is answered from disk without the model. */
+  cache?: string;
+}
+
+export interface EvidenceEmbedResult {
+  /** Model key (`<id>@<rev>`): vectors from different models never mix. */
+  model: string;
+  dim: number;
+  /** One L2-normalised vector per text, in order. */
+  vectors: Float32Array[];
+}
+
 export interface EvidenceIndexStatus {
   /** Files with a live index entry. */
   files: number;
@@ -139,7 +167,7 @@ export interface EvidenceQueryResult {
   status: EvidenceIndexStatus;
   /** Service-side time for this request, ms. */
   tookMs: number;
-  /** query: Meaning search is still working on this query — `fuse` may
+  /** query: Meaning search is still working on this query â€” `fuse` may
    *  return a re-ranked first page. */
   semanticPending?: boolean;
   /** fuse: the hits are the fused (keyword + meaning) first page; false =

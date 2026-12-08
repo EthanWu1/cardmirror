@@ -20,6 +20,7 @@
 
 import * as os from 'node:os';
 import * as path from 'node:path';
+import * as fsp from 'node:fs/promises';
 import type { Segment } from '../segment.js';
 import { cardText, segmentCards, type SegCards } from './cards.js';
 import { ensureModel, type FetchLike } from './download.js';
@@ -27,7 +28,13 @@ import { DEFAULT_SEMANTIC_MODEL, modelKey, type SemanticModelSpec } from './mode
 import { VectorStore } from './vector-store.js';
 import type { EmbedHandle, Searcher } from './workers.js';
 import type { SemHit } from './hybrid.js';
-import type { SemanticStatus } from '../../../../../src/editor/evidence-index-protocol.js';
+import {
+  EMBED_MAX_CHARS,
+  EMBED_MAX_TEXTS,
+  type EvidenceEmbedParams,
+  type EvidenceEmbedResult,
+  type SemanticStatus,
+} from '../../../../../src/editor/evidence-index-protocol.js';
 
 /** Cosine floor for a semantic hit (all-MiniLM-L6-v2). Tuned on
  *  tests/desktop/fixtures/semantic-threshold.json: paraphrased cards
@@ -49,6 +56,9 @@ export interface SemanticHook {
    *  core tells the client a refinement may follow only when it would.
    *  Absent: assume yes. */
   wants?(query: string): boolean;
+  /** Vectors of short texts (Flow argument recognition), or null while
+   *  the model is not up. See EvidenceEmbedParams. */
+  embed?(params: EvidenceEmbedParams): Promise<EvidenceEmbedResult | null>;
   status(): SemanticStatus;
   configure(cfg: { enabled: boolean }): Promise<SemanticStatus>;
   /** Resolves when nothing is downloading, loading or waiting to embed. */
@@ -486,12 +496,73 @@ export function createSemanticEngine(opts: SemanticEngineOptions): SemanticHook 
     return out;
   }
 
+  // ── short texts (Flow argument recognition) ──────────────────────────
+
+  const textCacheDir = path.join(storeDir, 'texts');
+
+  function vectorsOf(buf: Float32Array, n: number): Float32Array[] {
+    const out: Float32Array[] = [];
+    for (let i = 0; i < n; i++) out.push(buf.slice(i * spec.dim, (i + 1) * spec.dim));
+    return out;
+  }
+
+  async function readTextCache(file: string, n: number): Promise<Float32Array[] | null> {
+    try {
+      const bytes = await fsp.readFile(file);
+      if (bytes.byteLength !== n * spec.dim * 4) return null;
+      const buf = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      return vectorsOf(buf, n);
+    } catch {
+      return null;
+    }
+  }
+
+  async function writeTextCache(file: string, vectors: readonly Float32Array[]): Promise<void> {
+    const buf = new Float32Array(vectors.length * spec.dim);
+    vectors.forEach((v, i) => buf.set(v.subarray(0, spec.dim), i * spec.dim));
+    const tmp = `${file}.tmp`;
+    try {
+      await fsp.mkdir(textCacheDir, { recursive: true });
+      await fsp.writeFile(tmp, new Uint8Array(buf.buffer));
+      await fsp.rename(tmp, file);
+    } catch {
+      await fsp.rm(tmp, { force: true }).catch(() => {});
+    }
+  }
+
+  async function embedTexts(params: EvidenceEmbedParams): Promise<EvidenceEmbedResult | null> {
+    const raw = Array.isArray(params?.texts) ? params.texts : [];
+    if (raw.length === 0 || raw.length > EMBED_MAX_TEXTS) return null;
+    const texts = raw.map((t) => String(t ?? '').slice(0, EMBED_MAX_CHARS));
+    const result = (vectors: Float32Array[]): EvidenceEmbedResult => ({ model: modelKey(spec), dim: spec.dim, vectors });
+    const name = typeof params.cache === 'string' && /^[a-z0-9-]{1,64}$/.test(params.cache) ? params.cache : null;
+    const file = name ? path.join(textCacheDir, `${name}-${texts.length}.f32`) : null;
+    if (file) {
+      const cached = await readTextCache(file, texts.length);
+      if (cached) return result(cached);
+    }
+    const emb = embedder;
+    if (!emb || (state !== 'indexing' && state !== 'ready')) return null;
+    const prio = params.prio === 1 ? 1 : 0;
+    // Someone is waiting on it: background indexing stays out of the way.
+    if (prio === 1) lastQueryAt = Date.now();
+    let vectors: Float32Array[];
+    try {
+      vectors = await emb.embed(texts, prio);
+    } catch {
+      return null;
+    }
+    if (file) await writeTextCache(file, vectors);
+    return result(vectors);
+  }
+
   return {
     invalidate() {
       dirty = true;
       wake?.();
     },
     search,
+    embed: embedTexts,
     wants: (query) =>
       !!embedder && !!searcher && !!store && !remapping && (state === 'indexing' || state === 'ready') && wantsSemantic(query),
     status,

@@ -11,6 +11,7 @@ import {
   isArgHintKey,
   toggleArgHints,
   setArgHintsPersist,
+  setArgMeaningSource,
   useArgLibrary,
   HINT_DELAY_MS,
 } from '../../src/editor/flow/flow-arg-hints.js';
@@ -242,6 +243,49 @@ describe('Flow argument hints', () => {
     sink().focus();
     key(sink(), 'End');
     rest();
+    const c = chip();
+    expect(c === null || c.hidden).toBe(true);
+  });
+});
+
+describe('recognition by meaning (async)', () => {
+  afterEach(() => setArgMeaningSource(null));
+
+  it('asks for meaning only after the rest, once per entry, and a failing source leaves the keyword chip', async () => {
+    const embed = vi.fn(async (params: { texts: string[]; prio?: 0 | 1 }) => {
+      if (params.prio === 1) throw new Error('model down');
+      return { model: 'm', dim: 2, vectors: params.texts.map(() => Float32Array.of(1, 0)) };
+    });
+    setArgMeaningSource(() => ({ embed }));
+    open([['Limits - their interp explodes the topic'], ['Warming causes extinction']]);
+    expect(embed).not.toHaveBeenCalled();
+    rest();
+    expect(chip()!.hidden).toBe(false);
+    await vi.advanceTimersByTimeAsync(10);
+    const entryCalls = embed.mock.calls.filter(([p]) => p.prio === 1);
+    expect(entryCalls.map(([p]) => p.texts)).toEqual([['Limits - their interp explodes the topic']]);
+    // The keyword chip stands.
+    expect(chip()!.hidden).toBe(false);
+    expect(chip()!.textContent).toBe('Limits3 answers');
+  });
+
+  it('a meaning answer for an entry no longer selected is dropped', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const embed = vi.fn(async (params: { texts: string[]; prio?: 0 | 1 }) => {
+      if (params.prio === 1) await gate;
+      return { model: 'm', dim: 2, vectors: params.texts.map(() => Float32Array.of(1, 0)) };
+    });
+    setArgMeaningSource(() => ({ embed }));
+    open([['Limits - their interp explodes the topic'], ['Warming causes extinction']]);
+    rest();
+    await vi.advanceTimersByTimeAsync(10);
+    // Move to the second entry (no argument there), then the answer lands.
+    sink().focus();
+    key(sink(), 'ArrowDown');
+    rest();
+    release();
+    await vi.advanceTimersByTimeAsync(10);
     const c = chip();
     expect(c === null || c.hidden).toBe(true);
   });

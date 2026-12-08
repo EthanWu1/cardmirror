@@ -31,6 +31,7 @@ import {
   type ArgMatchSide,
 } from './flow-arg-match.js';
 import type { FlowStore } from './flow-store.js';
+import { ArgMeaning, type ArgEmbedSource } from './flow-arg-meaning.js';
 import {
   canOpenFileAnswer,
   fileAnswerCount,
@@ -90,6 +91,23 @@ export function argIndex(): ArgIndex {
 /** Match against another library (tests); null goes back to ARG_LIBRARY. */
 export function useArgLibrary(patterns: readonly ArgPattern[] | null): void {
   sharedIndex = patterns ? buildArgIndex(patterns) : null;
+  sharedMeaning = null;
+}
+
+// Recognition by meaning (flow-arg-meaning.ts): set by the app when the
+// evidence service can embed; absent or failing = keywords only.
+let meaningSource: (() => Promise<ArgEmbedSource | null> | ArgEmbedSource | null) | null = null;
+let sharedMeaning: ArgMeaning | null = null;
+
+export function setArgMeaningSource(fn: (() => Promise<ArgEmbedSource | null> | ArgEmbedSource | null) | null): void {
+  meaningSource = fn;
+  sharedMeaning = null;
+}
+
+function argMeaning(): ArgMeaning | null {
+  if (!meaningSource) return null;
+  sharedMeaning ??= new ArgMeaning(argIndex(), meaningSource);
+  return sharedMeaning;
 }
 
 // ── pure helpers ───────────────────────────────────────────────────────
@@ -174,6 +192,8 @@ export class ArgHints {
   private settled: string | null = null;
   private readonly offConfig: () => void;
   private destroyed = false;
+  /** Bumps per meaning request: only the latest one may repaint. */
+  private meaningToken = 0;
   /** Overridable in tests. */
   delayMs = HINT_DELAY_MS;
 
@@ -263,6 +283,7 @@ export class ArgHints {
       return null;
     }
     const match = this.matchEntry(target.flowId, target.entryId);
+    this.refineByMeaning(target.flowId, target.entryId);
     const settled = `${target.flowId}\u0001${target.entryId}`;
     if (!match) {
       // A file-only list open on this entry stays (a repaint is no reason
@@ -279,6 +300,32 @@ export class ArgHints {
     this.paintChip();
     this.lookupFiles(target.flowId, target.entryId, match);
     return match;
+  }
+
+  /** Ask for the entry's meaning scores (async); when they arrive and the
+   *  same entry is still selected, unchanged and not being edited, match
+   *  again with them. A stale answer is dropped. */
+  private refineByMeaning(flowId: string, entryId: string): void {
+    const meaning = argMeaning();
+    const text = this.host.store.entry(flowId, entryId)?.text;
+    if (!meaning || !text || meaning.peek(text) !== undefined) return;
+    const token = ++this.meaningToken;
+    void meaning.scores(text).then((scores) => {
+      if (!scores || this.destroyed || token !== this.meaningToken || !config.enabled) return;
+      const t = this.target;
+      if (!t || t.flowId !== flowId || t.entryId !== entryId || t.editing || this.timer) return;
+      if (this.host.store.entry(flowId, entryId)?.text !== text) return;
+      if (this.popover) return; // never reshuffle an open list
+      // Repaint only when meaning changes the match: a full refresh would
+      // also restart the "From your files" lookup.
+      const next = this.matchEntry(flowId, entryId);
+      const cur = this.shown && this.shown.entryId === entryId && this.shown.flowId === flowId ? this.shown.match : null;
+      if ((next?.pattern.id ?? null) === (cur?.pattern.id ?? null)) {
+        if (next && this.shown?.match) this.shown.match = next;
+        return;
+      }
+      this.refresh();
+    });
   }
 
   // ── from your files ──────────────────────────────────────────────────
@@ -349,15 +396,20 @@ export class ArgHints {
       parentId = parent.parentId;
     }
     const side = this.host.speechSide(flowId, entry.speech);
-    const key = `${flowId}\u0001${sheet.title}\u0001${side}\u0001${entry.text}\u0001${parents.join('\u0002')}`;
+    const meaning = argMeaning()?.peek(entry.text) ?? undefined;
+    const key = `${flowId}\u0001${sheet.title}\u0001${side}\u0001${entry.text}\u0001${parents.join('\u0002')}${meaning ? '\u0003m' : ''}`;
     if (this.cache.has(key)) return this.cache.get(key) ?? null;
-    const [best] = matchArguments(argIndex(), {
-      text: entry.text,
-      sheetName: sheet.title,
-      side,
-      parents,
-      sheetFamilies: this.sheetFamilies(flowId),
-    });
+    const [best] = matchArguments(
+      argIndex(),
+      {
+        text: entry.text,
+        sheetName: sheet.title,
+        side,
+        parents,
+        sheetFamilies: this.sheetFamilies(flowId),
+      },
+      meaning ? { meaning } : {},
+    );
     if (this.cache.size > 400) this.cache.clear();
     this.cache.set(key, best ?? null);
     return best ?? null;

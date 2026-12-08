@@ -167,6 +167,8 @@ function wirePort(port: PortLike): void {
         return core.importDone();
       case 'semantic':
         return core.configureSemantic({ enabled: a['enabled'] === true });
+      case 'embed':
+        return core.embed(a as never);
       default:
         throw new Error(`unknown op ${req.op}`);
     }
