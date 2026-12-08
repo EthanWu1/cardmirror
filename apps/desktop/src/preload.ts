@@ -454,6 +454,27 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('host:workspace-command', listener);
   },
 
+  /** Flow window: a question for the workspace window's speech-pane
+   *  service (main relays it; see speech-pane-protocol.ts). */
+  speechPaneRequest: (req: unknown): Promise<unknown> => ipcRenderer.invoke('host:speech-pane-request', req),
+  /** Workspace window: answer the speech-pane questions main relays. */
+  onSpeechPaneRequest(handler: (req: unknown) => Promise<unknown>): () => void {
+    const listener = (_evt: unknown, msg: { id: number; req: unknown }): void => {
+      void Promise.resolve()
+        .then(() => handler(msg.req))
+        .then(
+          (answer) => ipcRenderer.send('host:speech-pane-reply', { id: msg.id, answer }),
+          (err: unknown) =>
+            ipcRenderer.send('host:speech-pane-reply', {
+              id: msg.id,
+              answer: { ok: false, reason: 'unavailable', message: String(err) },
+            }),
+        );
+    };
+    ipcRenderer.on('host:speech-pane-request', listener);
+    return () => ipcRenderer.removeListener('host:speech-pane-request', listener);
+  },
+
   onExternalOpen(handler: (payload: { path: string }) => void): () => void {
     const listener = (_evt: unknown, payload: { path: string }): void => handler(payload);
     ipcRenderer.on('host:external-open', listener);

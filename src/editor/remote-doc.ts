@@ -359,6 +359,13 @@ export class RemoteDocView {
     return this.pending.length;
   }
 
+  /** The content steps still waiting for the host, in order, as they
+   *  apply on top of the last version this view applied. (The view's
+   *  document is that version plus these.) */
+  pendingSteps(): Step[] {
+    return this.pending.flatMap((p) => p.steps);
+  }
+
   get undoDepth(): number {
     return this.depths.undo;
   }

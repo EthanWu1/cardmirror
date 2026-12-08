@@ -18366,6 +18366,390 @@ body:has(#timer-panel:not([hidden])) #flow-toolbar .pmd-flow-toolbar-round > :no
   }
 }
 
+/* ---------------------------------------------- Flow window speech pane
+   The speech doc beside the Flow (flow/speech-split-pane.ts): just the
+   document under one quiet header line. The Flow keeps the rest of the
+   row; the pane's width is a share of the window (--speech-split-w),
+   or a thin strip at the edge when hidden. Motion is transform/opacity
+   only, 180 ms ease-out, and off under reduced motion. */
+#flow-toolbar .pmd-flow-toolbar-speechdoc {
+  color: var(--pmd-c-ribbon-text-secondary);
+}
+
+#flow-toolbar .pmd-flow-toolbar-speechdoc.is-on {
+  color: var(--pmd-c-ribbon-text);
+  background: color-mix(in srgb, var(--pmd-c-ribbon-text) 7%, transparent);
+}
+
+#flow-toolbar .pmd-flow-toolbar-speechdoc .pmd-icon {
+  font-size: 0.95em;
+}
+
+body.pmd-flow-active:not(.pmd-multi-doc) .pmd-editor-row.pmd-has-speech-split {
+  grid-template-columns: minmax(0, 1fr) var(--speech-split-w, 30%);
+}
+
+body.pmd-flow-active:not(.pmd-multi-doc) .pmd-editor-row.pmd-has-speech-split.is-speech-collapsed {
+  grid-template-columns: minmax(0, 1fr) 14px;
+}
+
+.pmd-speech-split {
+  display: none;
+}
+
+body.pmd-flow-active:not(.pmd-multi-doc) .pmd-speech-split {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  border-left: 1px solid var(--pmd-c-divider);
+  background: var(--pmd-c-doc-paper);
+}
+
+/* Dark chrome over a paper-white document: the pane's header line sits on
+   the paper, so it takes the paper's tokens (the values of the document
+   remap above), not the dark chrome's. */
+:root[data-theme="dark"]:not([data-theme-doc="dark"]) .pmd-speech-split {
+  color: #222;
+  --pmd-c-text: #222;
+  --pmd-c-text-muted: #666;
+  --pmd-c-text-faint: #888;
+  --pmd-c-divider: #e0e0e0;
+  --pmd-c-divider-faint: #ececec;
+  --pmd-c-border: #c8c8c8;
+  --pmd-c-chrome-text: #222;
+  --pmd-c-chrome-hover: #ebebeb;
+  --pmd-c-info-bg: #f1f5fb;
+}
+
+.pmd-speech-split [hidden] {
+  display: none !important;
+}
+
+/* The divider: a wide, invisible grab area over the border line. */
+.pmd-speech-split-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  z-index: 3;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.pmd-speech-split-divider::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: var(--pmd-c-accent);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.pmd-speech-split-divider:hover::after,
+.pmd-speech-split-divider:focus-visible::after,
+.pmd-speech-split.is-dragging .pmd-speech-split-divider::after {
+  opacity: 0.55;
+}
+
+.pmd-speech-split-divider:focus-visible {
+  outline: none;
+}
+
+.pmd-speech-split.is-dragging {
+  user-select: none;
+}
+
+.pmd-speech-split-panel {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 180ms ease-out;
+}
+
+.pmd-speech-split.is-entering .pmd-speech-split-panel {
+  transform: translateX(24px);
+  opacity: 0;
+  transition: none;
+}
+
+.pmd-speech-split.is-leaving .pmd-speech-split-panel {
+  transform: translateX(32px);
+  opacity: 0;
+}
+
+.pmd-speech-split.is-loading .pmd-speech-split-body {
+  opacity: 0.6;
+}
+
+/* ── the header line ─────────────────────────────────────────────── */
+.pmd-speech-split-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--pmd-space-3);
+  height: 26px;
+  padding: 0 var(--pmd-space-2) 0 var(--pmd-space-4);
+  border-bottom: 1px solid var(--pmd-c-divider-faint);
+  font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-text-muted);
+}
+
+.pmd-speech-split-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pmd-c-text-muted) 45%, transparent);
+  transition: background-color 150ms ease-out;
+}
+
+.pmd-speech-split.is-dirty .pmd-speech-split-dot {
+  background: var(--pmd-c-warning);
+}
+
+.pmd-speech-split-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 var(--pmd-space-2);
+  border: 0;
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: var(--pmd-c-chrome-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pmd-speech-split-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pmd-speech-split-caret {
+  flex: 0 0 auto;
+  font-size: 0.75em;
+  opacity: 0.55;
+}
+
+.pmd-speech-split-name:hover,
+.pmd-speech-split-name[aria-expanded='true'] {
+  background: var(--pmd-c-chrome-hover);
+}
+
+.pmd-speech-split-state {
+  flex: 0 0 auto;
+  font-size: 0.92em;
+  color: var(--pmd-c-text-faint);
+}
+
+.pmd-speech-split-collapse {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: var(--pmd-c-text-muted);
+  cursor: pointer;
+}
+
+.pmd-speech-split-collapse:hover {
+  background: var(--pmd-c-chrome-hover);
+  color: var(--pmd-c-chrome-text);
+}
+
+.pmd-speech-split :is(.pmd-speech-split-name, .pmd-speech-split-collapse, .pmd-speech-split-strip, .pmd-speech-split-menu-item, .pmd-speech-split-message-action):focus-visible {
+  outline: 2px solid var(--pmd-c-focus);
+  outline-offset: -2px;
+}
+
+.pmd-speech-split-note {
+  flex: 0 0 auto;
+  padding: 3px var(--pmd-space-4);
+  border-bottom: 1px solid var(--pmd-c-divider-faint);
+  background: var(--pmd-c-info-bg);
+  font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-xs, 0.75rem);
+  color: var(--pmd-c-text-muted);
+}
+
+/* ── the picker ──────────────────────────────────────────────────── */
+.pmd-speech-split-menu {
+  position: absolute;
+  top: 26px;
+  left: var(--pmd-space-3);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 14rem;
+  max-width: calc(100% - 2 * var(--pmd-space-3));
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--pmd-space-2);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-md);
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
+  box-shadow: var(--pmd-shadow-pop);
+  font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-sm);
+  transform-origin: 24px 0;
+  animation: flowbar-unfold 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pmd-speech-split-menu-head {
+  padding: var(--pmd-space-3) var(--pmd-space-4) var(--pmd-space-1);
+  font-size: 0.85em;
+  color: var(--pmd-c-dialog-muted);
+}
+
+.pmd-speech-split-menu-note {
+  padding: var(--pmd-space-2) var(--pmd-space-4);
+  color: var(--pmd-c-dialog-muted);
+}
+
+.pmd-speech-split-menu-sep {
+  height: 1px;
+  margin: var(--pmd-space-2) var(--pmd-space-3);
+  background: var(--pmd-c-dialog-border);
+}
+
+.pmd-speech-split-menu-item {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 5px var(--pmd-space-4);
+  border: 0;
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pmd-speech-split-menu-item:hover,
+.pmd-speech-split-menu-item:focus {
+  background: var(--pmd-c-dialog-hover);
+}
+
+.pmd-speech-split-menu-item[aria-checked='true'] {
+  font-weight: 600;
+}
+
+/* ── the document ────────────────────────────────────────────────── */
+.pmd-speech-split-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  transition: opacity 150ms ease-out;
+}
+
+.pmd-speech-split-editor.pmd-pane-editor {
+  height: auto;
+  min-height: 100%;
+  background: var(--pmd-c-doc-paper);
+}
+
+.pmd-speech-split-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pmd-space-4);
+  padding: var(--pmd-space-6, 1.5rem) var(--pmd-space-5);
+  font-family: var(--pmd-ui-font);
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-text-muted);
+}
+
+.pmd-speech-split-message-text {
+  margin: 0;
+}
+
+.pmd-speech-split-message-action {
+  padding: 4px var(--pmd-space-4);
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: var(--pmd-c-chrome-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pmd-speech-split-message-action:hover {
+  background: var(--pmd-c-chrome-hover);
+}
+
+/* ── hidden: a thin strip at the window's edge ───────────────────── */
+.pmd-speech-split-strip {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--pmd-c-text-muted) 5%, var(--pmd-c-doc-paper));
+  color: var(--pmd-c-text-faint);
+  cursor: pointer;
+  animation: speech-strip-in 180ms ease-out;
+}
+
+.pmd-speech-split-strip:hover {
+  background: var(--pmd-c-chrome-hover);
+  color: var(--pmd-c-chrome-text);
+}
+
+.pmd-speech-split-strip-label {
+  writing-mode: vertical-rl;
+  font-family: var(--pmd-ui-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+@keyframes speech-strip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pmd-speech-split-panel,
+  .pmd-speech-split-body,
+  .pmd-speech-split-dot,
+  .pmd-speech-split-divider::after {
+    transition: none;
+  }
+
+  .pmd-speech-split-menu,
+  .pmd-speech-split-strip {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------- Flow sheet tab menu */
 .cm-flow-menu {
   position: fixed;

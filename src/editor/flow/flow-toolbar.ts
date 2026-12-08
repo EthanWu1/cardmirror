@@ -102,6 +102,16 @@ export interface FlowToolbarDeps {
   /** Whether the strip is the window's bar right now (it owns Ctrl+F then).
    *  Defaults to "a single-pane Flow is mounted". */
   isActive?(): boolean;
+  /** The speech doc beside the Flow (a Flow window): the strip shows a
+   *  toggle for it. */
+  speechPane?: FlowSpeechPaneToggle;
+}
+
+export interface FlowSpeechPaneToggle {
+  isOpen(): boolean;
+  toggle(): void;
+  /** The toggle key, for the tooltip. */
+  keyLabel: string;
 }
 
 export interface FlowToolbar {
@@ -234,6 +244,14 @@ export function createFlowToolbar(deps: FlowToolbarDeps): FlowToolbar {
   const end = el('div', 'pmd-flow-toolbar-end');
   const find = iconButton('find', 'pmd-icon-search');
   find.dataset.command = 'flowFind';
+  // The speech doc beside the Flow: shown / hidden to the window's edge.
+  const speechDoc = button('speech-doc', 'pmd-flow-toolbar-speechdoc');
+  const speechDocGlyph = el('span', 'pmd-icon pmd-icon-mic');
+  speechDocGlyph.setAttribute('aria-hidden', 'true');
+  const speechDocLabel = el('span', 'pmd-flow-toolbar-speechdoc-label');
+  speechDocLabel.textContent = 'Speech doc';
+  speechDoc.append(speechDocGlyph, speechDocLabel);
+  speechDoc.hidden = !deps.speechPane;
   const more = button('more', 'pmd-flow-toolbar-more');
   more.textContent = '⋯';
   more.title = 'More Flow commands';
@@ -243,7 +261,7 @@ export function createFlowToolbar(deps: FlowToolbarDeps): FlowToolbar {
   const menu = buildMenu();
   const moreWrap = el('div', 'pmd-flow-toolbar-morewrap');
   moreWrap.append(more, menu);
-  end.append(find, moreWrap);
+  end.append(speechDoc, find, moreWrap);
 
   root.append(file, round, end);
 
@@ -350,6 +368,16 @@ export function createFlowToolbar(deps: FlowToolbarDeps): FlowToolbar {
       case 'density':
         ws?.toggleDensity();
         break;
+      case 'speech-doc': {
+        const pane = deps.speechPane;
+        if (!pane) break;
+        const wasOpen = pane.isOpen();
+        pane.toggle();
+        refresh();
+        // Hiding the pane hands the keyboard back to the sheet.
+        if (wasOpen) ws?.focus();
+        return;
+      }
     }
     refresh();
     // A row chosen in the menu hands the keyboard back to the sheet.
@@ -510,6 +538,12 @@ export function createFlowToolbar(deps: FlowToolbarDeps): FlowToolbar {
     }
     const findKey = deps.keyLabelFor?.('flowFind') || BUILT_IN_KEYS.flowFind;
     find.title = `Find in Flow (${findKey})`;
+    if (deps.speechPane) {
+      const shown = deps.speechPane.isOpen();
+      speechDoc.setAttribute('aria-pressed', shown ? 'true' : 'false');
+      speechDoc.classList.toggle('is-on', shown);
+      speechDoc.title = `${shown ? 'Hide' : 'Show'} the speech doc beside the Flow (${deps.speechPane.keyLabel})`;
+    }
     refreshSpeech();
   }
 

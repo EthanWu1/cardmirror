@@ -355,6 +355,11 @@ interface ElectronAPI {
   workspaceForward?(cmd: WorkspaceCommand): Promise<{ delivered: boolean }>;
   /** Workspace window: document work handed over by a Flow window. */
   onWorkspaceCommand?(handler: (cmd: WorkspaceCommand) => void): () => void;
+  /** Flow window: ask the workspace window something for the speech
+   *  pane (speech-pane-protocol.ts). Main relays and returns the answer. */
+  speechPaneRequest?(req: unknown): Promise<unknown>;
+  /** Workspace window: answer speech-pane requests. */
+  onSpeechPaneRequest?(handler: (req: unknown) => Promise<unknown>): () => void;
   journalAndCloseOtherWindows(): Promise<void>;
   closeSelf(): Promise<void>;
   /** Report that a close-request ended without closing (Cancel or a
@@ -629,6 +634,8 @@ interface ElectronAPI {
     handler: (note: { kind: 'seen' | 'unidentified'; appId?: string; when?: string }) => void,
   ): () => void;
 }
+
+import type { SpeechPaneAnswer, SpeechPaneRequest } from '../speech-pane-protocol.js';
 
 function api(): ElectronAPI {
   const x = (window as unknown as { electronAPI?: ElectronAPI }).electronAPI;
@@ -1177,6 +1184,22 @@ export class ElectronHost implements Host {
   onWorkspaceCommand(handler: (cmd: WorkspaceCommand) => void): () => void {
     const fn = api().onWorkspaceCommand;
     return typeof fn === 'function' ? fn(handler) : () => {};
+  }
+
+  /** Whether this build can relay speech-pane requests. */
+  get speechPaneSupported(): boolean {
+    return typeof api().speechPaneRequest === 'function';
+  }
+
+  async speechPaneRequest(req: SpeechPaneRequest): Promise<SpeechPaneAnswer> {
+    const fn = api().speechPaneRequest;
+    if (typeof fn !== 'function') return { ok: false, reason: 'no-workspace' };
+    return ((await fn(req)) as SpeechPaneAnswer | null) ?? { ok: false, reason: 'no-workspace' };
+  }
+
+  onSpeechPaneRequest(handler: (req: SpeechPaneRequest) => Promise<SpeechPaneAnswer>): () => void {
+    const fn = api().onSpeechPaneRequest;
+    return typeof fn === 'function' ? fn((req) => handler(req as SpeechPaneRequest)) : () => {};
   }
 
   /** Mode-switch helper. Asks main to broadcast a please-close

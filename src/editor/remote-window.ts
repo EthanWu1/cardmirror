@@ -50,6 +50,9 @@ export interface RemoteWindowDeps {
   /** The line to the host broke: this window keeps its document and
    *  goes back to standing alone. */
   onLost(reason: string): void;
+  /** The window that owns the document took it back (`gone`), or went
+   *  away. Defaults to `onLost`. */
+  onGone?(): void;
 }
 
 export class RemoteWindow {
@@ -61,6 +64,11 @@ export class RemoteWindow {
   private leftWaiters: Array<() => void> = [];
   /** False when the host could not rebuild the undo history. */
   historyKept = true;
+  /** This view may only follow (a co-edited document's copy). */
+  readOnly = false;
+  /** The first view when this one joined: the window that owns the
+   *  document (a three-pane workspace sharing it). */
+  private owner: string | null = null;
 
   private constructor(
     readonly doc: string,
@@ -146,8 +154,12 @@ export class RemoteWindow {
         if (reply.t === 'created') this.historyKept = reply.historyKept;
         else if (reply.t === 'attached') onAttached(reply);
         else if (reply.t === 'missing') onMissing();
-        else if (reply.t === 'views') {
+        else if (reply.t === 'gone') {
+          this.ended();
+          return;
+        } else if (reply.t === 'views') {
           this.views = reply.views;
+          this.owner ??= reply.views[0] ?? null;
           for (const w of this.countWaiters.splice(0)) w();
           this.deps.onViews();
         } else if (reply.t === 'left') for (const w of this.leftWaiters.splice(0)) w(); else if (reply.t === 'note') this.deps.onNote(reply.note, reply.from);
@@ -162,6 +174,21 @@ export class RemoteWindow {
         this.lost('This window fell out of step with the document.');
       }
     });
+  }
+
+  /** Whether the window that owned the document when this one joined
+   *  has left it. */
+  get ownerGone(): boolean {
+    return this.owner !== null && this.owner !== this.line.view && !this.views.includes(this.owner);
+  }
+
+  private ended(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.line.close();
+    for (const w of this.idleWaiters.splice(0)) w();
+    if (this.deps.onGone) this.deps.onGone();
+    else this.deps.onLost('The document was closed in its other window.');
   }
 
   private lost(reason: string): void {
@@ -224,6 +251,7 @@ export class RemoteWindow {
       win.listen(
         (reply) => {
           clearTimeout(timer);
+          win.readOnly = reply.readOnly === true;
           mount(remoteViewState(deps.schema, reply.snapshot, [win.historyPlugin(), ...deps.viewPlugins()]));
           win.makeLink(reply.snapshot.seq);
           win.link.adoptSnapshot(reply.snapshot);

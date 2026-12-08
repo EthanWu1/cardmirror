@@ -42,6 +42,14 @@ import { keymap } from 'prosemirror-keymap';
 import { redo, undo } from 'prosemirror-history';
 import { docRedoDepth } from './doc-views.js';
 import { RemoteWindow } from './remote-window.js';
+import type { SpeechPaneAnswer, SpeechPaneDoc, SpeechPaneRequest } from './speech-pane-protocol.js';
+import type { ShareNote } from './workspace-share.js';
+import {
+  createSpeechSplitPane,
+  type SpeechSplitEvents,
+  type SpeechSplitOpenResult,
+  type SpeechSplitPane,
+} from './flow/speech-split-pane.js';
 import { docHostAvailable } from './doc-host-client.js';
 import { editorHistory } from './history-plugin.js';
 import { repeatLastActionPlugin, repeatLastAction, noteCommandRun, type RepeatKey } from './repeat-last-action.js';
@@ -1299,6 +1307,9 @@ let multiDocActive = false;
 /** The slim Flow toolbar (single-pane Flow / Flow window); built on the
  *  first Flow mount, shown by CSS while `pmd-flow-active` is set. */
 let flowToolbar: FlowToolbar | null = null;
+/** Flow window: the speech doc beside the Flow (ensureSpeechSplit). */
+let speechSplit: SpeechSplitPane | null = null;
+const SPEECH_SPLIT_KEY_LABEL = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌘\\' : 'Ctrl+\\';
 let multiDocOnCreateFlow: (() => Promise<boolean> | boolean) | null = null;
 let multiDocOnFlowOpen: ((opened: OpenedFile) => Promise<boolean> | boolean) | null = null;
 let multiDocSaveFocusedFlow: (() => Promise<boolean | null> | boolean | null) | null = null;
@@ -1379,6 +1390,15 @@ let multiDocGetFocusedFilename: (() => string | null) | null = null;
 let multiDocGetFocusedHost: (() => DocumentHost | null) | null = null;
 let multiDocNewView: (() => Promise<void>) | null = null;
 let multiDocFocusedHasLinkedViews: (() => boolean) | null = null;
+/** The workspace's answers to a Flow window's speech pane. */
+export interface MultiDocSpeechPane {
+  list(): SpeechPaneDoc[];
+  mark(uid: string): boolean;
+  share(uid: string | null, createIfNone: boolean, onSaveRequest: (uid: string) => void): Promise<SpeechPaneAnswer>;
+  surface(uid: string): boolean;
+  createQuiet(): string;
+}
+let multiDocSpeechPane: MultiDocSpeechPane | null = null;
 let multiDocSetFocusedFilename: ((name: string) => void) | null = null;
 /** All-slots filename accessor. Used by `updateWindowTitle` so the
  *  OS window title in multi-pane mode shows EVERY open slot's
@@ -1511,6 +1531,8 @@ export function enableMultiDocMode(opts: {
   /** New Window: open another view of the focused pane's document. */
   newView?: () => Promise<void>;
   focusedHasLinkedViews?: () => boolean;
+  /** A Flow window's speech pane (speech-pane-protocol.ts). */
+  speechPane?: MultiDocSpeechPane;
   /** Views of the document with `uid`, when it has more than one. */
   speechViewsFor?: (uid: string) => Array<{ label: string; isSpeechView: boolean; select: () => void }> | null;
   /** Zoom the focused pane's body by a percentage delta (per-pane zoom). */
@@ -1616,6 +1638,7 @@ export function enableMultiDocMode(opts: {
   multiDocToggleAutosave = opts.toggleAutosave ?? null;
   multiDocNewView = opts.newView ?? null;
   multiDocFocusedHasLinkedViews = opts.focusedHasLinkedViews ?? null;
+  multiDocSpeechPane = opts.speechPane ?? null;
   setSpeechDocViewsResolver(opts.speechViewsFor ?? null);
   multiDocZoomBy = opts.zoomFocusedBy ?? null;
   multiDocZoomResetHook = opts.zoomFocusedReset ?? null;
@@ -8874,6 +8897,44 @@ function installWorkspaceCommandListener(): void {
   });
 }
 
+/** Workspace window: answer a Flow window's speech pane
+ *  (speech-pane-protocol.ts). The workspace keeps every document it
+ *  shares: the pane is a view of it, and saving happens here. */
+export async function answerSpeechPaneRequest(req: SpeechPaneRequest): Promise<SpeechPaneAnswer> {
+  const pane = multiDocSpeechPane;
+  if (!multiDocActive || !pane) return { ok: false, reason: 'no-workspace' };
+  // The pane's Save: surface the document here and run the normal Save
+  // (an untitled one asks where, in this window).
+  const saveFor = (uid: string): void => {
+    if (pane.surface(uid)) void runSaveFlow();
+  };
+  switch (req.kind) {
+    case 'list':
+      return { ok: true, kind: 'list', docs: pane.list() };
+    case 'mark':
+      return pane.mark(req.uid) ? { ok: true, kind: 'mark', uid: req.uid } : { ok: false, reason: 'not-open' };
+    case 'new':
+      return { ok: true, kind: 'new', uid: pane.createQuiet() };
+    case 'open': {
+      const before = new Set(pane.list().map((d) => d.uid));
+      const focusedBefore = activeDocIdentity().sessionUid;
+      if (req.path) await openFileByPath(req.path, req.path.replace(/^.*[\/]/, ''));
+      else await runOpenFlow();
+      // A new document, or (a file already open) the one Open focused.
+      const added = pane.list().find((d) => !before.has(d.uid))?.uid ?? null;
+      const focused = activeDocIdentity().sessionUid;
+      // A recent file already open is focused, not added: take the focused
+      // document only when it is that file (a failed open focuses nothing).
+      const focusedIsPath = !!req.path && multiDocGetFocusedFile?.()?.handle === req.path;
+      const uid = added ?? (focused !== focusedBefore || focusedIsPath ? focused : null);
+      if (uid && pane.mark(uid)) return { ok: true, kind: 'open', uid };
+      return { ok: true, kind: 'open', uid: null };
+    }
+    case 'share':
+      return pane.share(req.uid ?? null, req.createIfNone === true, saveFor);
+  }
+}
+
 /** Flow window: hand document work to the three-pane workspace window.
  *  False (do it here) outside a Flow window or when no workspace window is
  *  open — then the normal path opens a regular window, which becomes the
@@ -12158,6 +12219,7 @@ if (BOOT_MULTI_DOC_WORKSPACE) {
     void getElectronHost()?.registerMultipane(true);
     installExternalOpenListener();
     installWorkspaceCommandListener();
+    getElectronHost()?.onSpeechPaneRequest?.((req) => answerSpeechPaneRequest(req));
     // Roll the previous session's open set into the offerable
     // snapshot BEFORE anything mounts (the roll-over empties the live
     // map, so a doc reported first would be swept back out), then
@@ -13631,6 +13693,7 @@ function mountActiveFlowWorkspace(opts: {
   });
   document.body.classList.add('pmd-flow-active');
   ensureFlowToolbar();
+  ensureSpeechSplit();
   activeFlowSavedVersion = opts.clean ? activeFlowWorkspace.getVersion() : null;
   settings.set(
     'autosaveEnabled',
@@ -13680,9 +13743,246 @@ function ensureFlowToolbar(): void {
         : formatKeyForDisplay(primaryKeyFor(command as AnyCommandId, settings.get('ribbonKeyOverrides'))),
     // A Flow window closes with its Flow; Home lives in the workspace window.
     showHome: !BOOT_FLOW_WINDOW,
+    speechPane: BOOT_FLOW_WINDOW
+      ? {
+          isOpen: () => speechSplit?.isOpen() ?? false,
+          toggle: () => speechSplit?.toggle(),
+          keyLabel: SPEECH_SPLIT_KEY_LABEL,
+        }
+      : undefined,
   });
   ribbon.appendChild(flowToolbar.element);
   subscribeTimer(() => refreshFlowToolbar());
+}
+
+// ── Flow window: the speech doc beside the Flow (flow/speech-split-pane.ts)
+// The pane is a view of the document the three-pane workspace window
+// holds (workspace-share.ts): that window keeps the file and saves it.
+
+/** Flow window: build the speech pane once, beside the Flow. */
+function ensureSpeechSplit(): void {
+  if (!BOOT_FLOW_WINDOW || speechSplit) return;
+  const row = document.querySelector<HTMLElement>('.pmd-editor-row');
+  if (!row) return;
+  const electron = getElectronHost();
+  const remote = (): boolean => !!electron && electron.speechPaneSupported && docHostAvailable();
+  const resolver = getSpeechDocResolver();
+  speechSplit = createSpeechSplitPane(row, {
+    open: async (uid, events) => {
+      if (!remote()) return openLocalSpeechSession();
+      // Twice at most: a share that was on its way home as it was answered
+      // (the pane toggled off and on, a reload) is gone when joined.
+      for (let tries = 0; ; tries++) {
+        const answer = await electron!.speechPaneRequest({ kind: 'share', uid, createIfNone: uid === null });
+        if (!answer.ok) {
+          return { error: answer.reason === 'no-speech' ? 'unavailable' : answer.reason, message: answer.message };
+        }
+        if (answer.kind !== 'share') return { error: 'unavailable' };
+        const joined = await joinSpeechSession(answer, events);
+        if (!('error' in joined) || tries >= 1) return joined;
+        await new Promise((r) => setTimeout(r, 300));
+      }
+    },
+    list: async () => {
+      if (!remote()) return [];
+      const answer = await electron!.speechPaneRequest({ kind: 'list' });
+      return answer.ok && answer.kind === 'list' ? answer.docs : [];
+    },
+    recents: () =>
+      listRecents()
+        .filter((r) => typeof r.handle === 'string' && r.format !== 'cmflow')
+        .map((r) => ({ name: r.filename, path: r.handle as string })),
+    choose: async (choice) => {
+      if (!remote()) return null;
+      const req: SpeechPaneRequest =
+        'uid' in choice
+          ? { kind: 'mark', uid: choice.uid }
+          : 'path' in choice
+            ? { kind: 'open', path: choice.path }
+            : 'open' in choice
+              ? { kind: 'open' }
+              : { kind: 'new' };
+      const answer = await electron!.speechPaneRequest(req);
+      if (!answer.ok) {
+        showToast(answer.reason === 'no-workspace' ? 'Open the workspace window first.' : 'That document could not be opened.');
+        return null;
+      }
+      return answer.kind === 'mark' || answer.kind === 'open' || answer.kind === 'new' ? answer.uid : null;
+    },
+    speechUid: () => resolver.getSpeechUid(),
+    subscribeSpeech: (listener) => resolver.subscribe(listener),
+    keyLabel: SPEECH_SPLIT_KEY_LABEL,
+    storage: (() => {
+      try {
+        return localStorage;
+      } catch {
+        return null;
+      }
+    })(),
+    onToggle: () => flowToolbar?.refresh(),
+  });
+  // Ctrl+\ (⌘\): show or hide the pane. Opening puts the caret in the
+  // speech doc; hiding gives the keyboard back to the Flow.
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key !== '\\') return;
+      if (!speechSplit || !document.body.classList.contains('pmd-flow-active')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const wasOpen = speechSplit.isOpen();
+      speechSplit.toggle();
+      if (wasOpen) activeFlowWorkspace?.focus();
+    },
+    true,
+  );
+}
+
+/** The speech pane's editor: the shared document, through the document
+ *  host. */
+async function joinSpeechSession(
+  answer: Extract<SpeechPaneAnswer, { kind: 'share' }>,
+  events: SpeechSplitEvents,
+): Promise<SpeechSplitOpenResult> {
+  const host = document.createElement('div');
+  host.className = 'pmd-pane-editor pmd-speech-split-editor';
+  // This pane's own id (speech routing, plugins); the document is named by `linkDoc`.
+  const uid = newSessionDocUid();
+  let pv: EditorView | null = null;
+  let rw: RemoteWindow | null = null;
+  let name = answer.name;
+  let dirty = answer.dirty;
+  let ended = false;
+  const end = (rejoin: boolean): void => {
+    if (ended) return;
+    ended = true;
+    pv?.setProps({ editable: () => false });
+    events.onClosed(rejoin);
+  };
+  const deps: Parameters<typeof RemoteWindow.join>[1] = {
+    schema,
+    state: () => pv!.state,
+    apply: (tr) => pv!.dispatch(tr),
+    setState: (state) => pv!.updateState(state),
+    viewPlugins: () => buildEditorPlugins(uid, { history: false }),
+    onViews: () => {
+      // The workspace window went away: nothing would save what is typed
+      // here any more.
+      if (rw?.ownerGone) {
+        rw.leave();
+        end(false);
+      }
+    },
+    onHistory: () => {},
+    onNote: (raw) => {
+      const note = raw as ShareNote;
+      if (note.t === 'doc-state') {
+        name = note.name;
+        dirty = note.dirty;
+        events.onState();
+      } else if (note.t === 'release') {
+        // The workspace is closing (or reloading) the document: send what
+        // was typed here, then leave so it can take the document back.
+        const link = rw;
+        void (async () => {
+          if (link) {
+            await Promise.race([link.whenSettled(), new Promise((r) => setTimeout(r, 1500))]);
+            await link.leaveConfirmed();
+          }
+          end(note.rejoin === true);
+        })();
+      }
+    },
+    onLost: () => end(false),
+    // Taken back moments after joining: a hand-back already under way when
+    // the share was answered. Ask again (the pane reopens it).
+    onGone: () => end(Date.now() - joinedAt < 3000),
+  };
+  const joinedAt = Date.now();
+  rw = await RemoteWindow.join(answer.linkDoc, deps, (state) => {
+    pv = new EditorView(host, {
+      state,
+      nodeViews: editorNodeViews,
+      attributes: { spellcheck: 'false', class: 'pmd-speech-split-pm' },
+      editable: () => !answer.readOnly && !ended,
+      dispatchTransaction(this: EditorView, tx) {
+        if (this !== pv) return;
+        if (rw?.concerns(tx)) {
+          rw.dispatch(tx);
+          return;
+        }
+        pv.updateState(pv.state.apply(tx));
+      },
+    });
+  });
+  if (!rw) {
+    (pv as EditorView | null)?.destroy();
+    return { error: 'not-open' };
+  }
+  const link = rw;
+  // Ctrl+S here saves the speech doc (in the workspace window), not the Flow.
+  host.addEventListener(
+    'keydown',
+    (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        e.stopPropagation();
+        link.note({ t: 'please-save' } satisfies ShareNote);
+      }
+    },
+    true,
+  );
+  return {
+    element: host,
+    uid: answer.uid,
+    get name() {
+      return name;
+    },
+    get dirty() {
+      return dirty;
+    },
+    readOnly: answer.readOnly,
+    focus: () => pv?.focus(),
+    save: () => link.note({ t: 'please-save' } satisfies ShareNote),
+    destroy: () => {
+      ended = true;
+      // What was typed reaches the document before this view leaves.
+      void Promise.race([link.whenSettled(), new Promise((r) => setTimeout(r, 1500))]).then(() => link.leave());
+      pv?.destroy();
+      pv = null;
+    },
+  };
+}
+
+/** No workspace window to share with (the browser build): a scratch
+ *  document of this window's own. */
+function openLocalSpeechSession(): SpeechSplitOpenResult {
+  const host = document.createElement('div');
+  host.className = 'pmd-pane-editor pmd-speech-split-editor';
+  const uid = newSessionDocUid();
+  let edited = false;
+  const pv: EditorView = new EditorView(host, {
+    state: EditorState.create({ doc: makeBlankNewDoc(), schema, plugins: buildEditorPlugins(uid) }),
+    nodeViews: editorNodeViews,
+    attributes: { spellcheck: 'false', class: 'pmd-speech-split-pm' },
+    dispatchTransaction(tx) {
+      if (tx.docChanged) edited = true;
+      pv.updateState(pv.state.apply(tx));
+    },
+  });
+  return {
+    element: host,
+    uid: null,
+    name: 'Speech doc',
+    get dirty() {
+      return edited;
+    },
+    readOnly: false,
+    note: 'Not shared: open the speech doc in the desktop app to keep it in step.',
+    focus: () => pv.focus(),
+    save: () => showToast('Save the speech doc from its own window.'),
+    destroy: () => pv.destroy(),
+  };
 }
 
 /** Re-read file name / save state / zoom into the Flow toolbar. Runs from
