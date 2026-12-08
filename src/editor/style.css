@@ -1256,14 +1256,15 @@ button {
    the fixed-position ribbon or status bar. Without this, hitting
    Enter near the bottom of the viewport lands the caret under the
    status bar; the symmetric problem hides it behind the ribbon
-   when navigating up. `:has()` covers the speech-banner case
+   when navigating up. `html.pmd-speech-banner-visible` (set beside
+   the body class in refreshSpeechMarkBtn) covers the speech-banner case
    where an extra strip is pinned below the ribbon — the effective
    top occlusion grows by the banner's height. */
 html {
   scroll-padding-top: var(--ribbon-height);
   scroll-padding-bottom: var(--status-bar-height);
 }
-html:has(body.pmd-speech-banner-visible) {
+html.pmd-speech-banner-visible {
   scroll-padding-top: calc(var(--ribbon-height) + var(--speech-banner-height));
 }
 
@@ -17856,6 +17857,24 @@ body:not(.pmd-multi-doc) #app:hover,
 
 .pmd-nav-list:hover,
 .pmd-multi-nav-body:hover {
+  scrollbar-color: var(--pmd-c-scrollbar-chrome-hover) transparent;
+}
+
+/* `scrollbar-color` is INHERITED, so the hover rules above changed it for
+   every element inside the scroller: the mouse crossing into or out of a
+   pane (or the nav pane) re-styled the whole document, ~6,000 elements per
+   1000-page doc, on every pane switch. Pin the resting value on the
+   scrollers' children so the change stops there (zero specificity, so any
+   explicit rule still wins), and re-light the nested scrollers that used to
+   follow the ancestor's hover through inheritance. */
+:where(body:not(.pmd-multi-doc) #app, .pmd-pane-body, .pmd-nav-list, .pmd-multi-nav-body) > * {
+  scrollbar-color: transparent transparent;
+}
+body:not(.pmd-multi-doc) #app:hover :is(.tableWrapper, #comments-column),
+.pmd-pane-body:hover .tableWrapper {
+  scrollbar-color: var(--pmd-c-scrollbar-doc-hover) transparent;
+}
+.pmd-multi-nav-body:hover :is(.pmd-nav-pins, .pmd-nav-cites-list) {
   scrollbar-color: var(--pmd-c-scrollbar-chrome-hover) transparent;
 }
 

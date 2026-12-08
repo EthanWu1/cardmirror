@@ -66,6 +66,24 @@ describe('stylesheet', () => {
     const bad = css.split('\n').filter((l) => /^\s*(?::root[^{]*\s)?(?:html|body)[^{,]*:has\([^{]*\[hidden\]/.test(l));
     expect(bad).toEqual([]);
   });
+
+  it('stops the inherited hover scrollbar-color at the scrollers\' children', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/editor/style.css'), 'utf8');
+    // `.pmd-pane-body:hover { scrollbar-color }` alone re-styles every element
+    // of the document when the mouse crosses a pane edge (it is inherited).
+    const m = /:where\(([^)]*(?:\([^)]*\))?[^)]*)\) > \*\s*\{\s*scrollbar-color:/.exec(css);
+    expect(m).not.toBeNull();
+    for (const sel of ['#app', '.pmd-pane-body', '.pmd-nav-list', '.pmd-multi-nav-body']) expect(m![1]).toContain(sel);
+  });
+
+  it('has no html:has() / :root:has() rule', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/editor/style.css'), 'utf8');
+    // Matching `html:has(x)` walks every element in the document, and it is
+    // re-run on unrelated style changes; with large docs open that is ~10 ms
+    // per keystroke. Put a class on <html> instead.
+    const bad = css.split('\n').filter((l) => /^\s*(?:html|:root)[^{,\s]*:has\(/.test(l));
+    expect(bad).toEqual([]);
+  });
 });
 
 describe('paneVisibilityChanged', () => {

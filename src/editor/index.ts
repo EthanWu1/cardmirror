@@ -702,9 +702,16 @@ function refreshSpeechMarkBtn(): void {
   // Banner is only meaningful when this window IS the speech doc.
   // Multi-pane mode hides it via CSS (it uses per-pane chips); the
   // body class toggle here just controls the multi-window case.
+  // Runs on every focused-pane transaction: write only on a real change,
+  // so a keystroke doesn't dirty style for nothing. The class also goes on
+  // <html> for the scroll-padding rule (an `html:has(body.…)` selector
+  // there made Chromium walk the whole DOM on unrelated style changes).
   const banner = document.getElementById('speech-doc-banner');
-  if (banner) banner.hidden = !isSpeechDoc;
-  document.body.classList.toggle('pmd-speech-banner-visible', isSpeechDoc);
+  if (banner && banner.hidden !== !isSpeechDoc) banner.hidden = !isSpeechDoc;
+  if (document.body.classList.contains('pmd-speech-banner-visible') !== isSpeechDoc) {
+    document.body.classList.toggle('pmd-speech-banner-visible', isSpeechDoc);
+    document.documentElement.classList.toggle('pmd-speech-banner-visible', isSpeechDoc);
+  }
 }
 
 /** Single-doc mark-as-speech toggle. Routes through the resolver,
