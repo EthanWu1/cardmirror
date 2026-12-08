@@ -538,7 +538,7 @@ export interface Settings {
   prefixPresetSaveFilenames: boolean;
   /** Filename prefix for Send Doc saves when `prefixPresetSaveFilenames` is on.
    *  Default `SEND_`. Empty = no prefix for this type. */
-  /** openCaselist slug Prep Out / Import from Caselist open on (e.g.
+  /** openCaselist slug Scout / Import from Caselist open on (e.g.
    *  hspolicy25). Empty = the newest current caselist. Updated when the
    *  user picks another in the dialog. */
   caselistDefault: string;
@@ -3039,11 +3039,11 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'caselistDefault',
     label: 'Default caselist',
     description:
-      'The openCaselist caselist Prep Out and Import from Caselist open on, by its short name (for example hspolicy25). Leave empty for the newest current caselist. Picking another caselist in the dialog updates this.',
+      'The openCaselist caselist (topic) Scout and Import from Caselist open on, by its short name (for example hspolicy25). Leave empty for the newest current caselist. Picking another topic in the dialog updates this; when it is archived, the new season for the same event is used.',
     kind: 'text',
     category: 'caselist',
-    section: 'Prep Out',
-    aliases: ['opencaselist', 'season', 'prep out', 'wiki'],
+    section: 'Scout',
+    aliases: ['opencaselist', 'season', 'topic', 'scout', 'prep out', 'wiki'],
   },
   {
     key: 'sendDocPrefix',

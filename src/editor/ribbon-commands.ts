@@ -4905,8 +4905,9 @@ export type RibbonCommandId =
   | 'toggleMorphMode'
   // Open an earlier state of a co-edited document as its own unsaved
   // copy, from the session-history file. No default key.
-  // openCaselist: build a prep doc for an opponent / pull one open-source
-  // document. No default keys; bind via Settings.
+  // openCaselist: Scout a team or school into one doc (id kept from its
+  // old name, Prep Out, so existing bindings still work) / pull one
+  // open-source document. No default keys; bind via Settings.
   | 'prepOut'
   | 'importFromCaselist'
   | 'recoverPreviousVersion'
@@ -5451,7 +5452,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   switchWindow: 'Switch Window',
   openJournalsFolder: 'Open Crash-Recovery Journals Folder',
   toggleMorphMode: 'Toggle Morph Mode',
-  prepOut: 'Prep Out (from openCaselist)',
+  prepOut: 'Scout a Team or School (openCaselist)',
   importFromCaselist: 'Import from Caselist',
   recoverPreviousVersion: 'Recover Previous Version',
   cycleTheme: 'Cycle Theme (Light → Dark → System)',
@@ -5512,7 +5513,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   switchWindow: ['alt tab', 'go to window', 'jump to window', 'other window', 'window switcher', 'next window'],
   openJournalsFolder: ['crash', 'recovery', 'journal', 'restore', 'lost work', 'autosave folder'],
   toggleMorphMode: ['morph', 'sensel', 'control surface', 'jog wheel', 'overlay'],
-  prepOut: ['caselist', 'opencaselist', 'scout', 'opponent', 'disclosure', 'wiki', 'prep doc'],
+  prepOut: ['scout', 'caselist', 'opencaselist', 'opponent', 'disclosure', 'wiki', 'prep', 'prep out', 'prep doc', 'school', 'team'],
   importFromCaselist: ['opencaselist', 'open source', 'download', 'disclosure', 'wiki'],
   recoverPreviousVersion: ['history', 'version', 'restore', 'rollback', 'vandalism', 'session history'],
   collabStartSession: ['collaborate', 'coedit', 'co-edit', 'share session', 'live edit'],
@@ -6307,7 +6308,7 @@ export interface RibbonContext {
   /** Arm/disarm Morph mode (Sensel control-surface interpreter). */
   toggleMorphMode: () => void;
   /** Open an earlier state of a co-edited doc as its own unsaved copy. */
-  /** Prep Out: type an opponent, build a prep doc from their openCaselist disclosure. */
+  /** Scout: type a team or school, get their openCaselist disclosure as one doc. */
   prepOut: () => void;
   /** Pull one openCaselist open-source document into this doc or a new one. */
   importFromCaselist: () => void;

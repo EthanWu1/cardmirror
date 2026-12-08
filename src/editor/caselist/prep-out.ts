@@ -1,32 +1,48 @@
 /**
- * Prep Out: turn one team's openCaselist disclosure (rounds + cites) into
- * a CardMirror prep document. Pure — no network, no DOM — so the grouping
- * and the document shape are tested directly against fixture JSON.
+ * Grouping a team's (or a school's) openCaselist disclosure into
+ * positions, and turning cite text into document nodes. Pure — no
+ * network, no DOM — so it is tested directly against fixture JSON. The
+ * Scout document itself is built in scout-doc.ts.
  *
  * Grouping. A cite entry is titled by whoever disclosed it ("1AC - Heg",
  * "Spending DA", "1NC", "T - Subsets R4 vs Westminster"). Entries titled
- * with a bare speech name ("1NC", "2NR") usually hold several positions,
- * one per top-level markdown heading, so they are split at those headings.
- * Each piece is keyed by its title with the noise removed (speech prefix,
- * round, tournament, "vs ..."), so the same DA read at four tournaments
- * lands in one Hat. Identical text read again counts as another reading
- * of the same version; changed text becomes a new version.
- *
- * Document. A title and a summary table (position, type, times read, last
- * seen), the open-source documents as links, then a Pocket per side, a Hat
- * per position (newest version first), and a "Round reports" Hat of
- * analytics. Cites become tag + cite paragraphs.
+ * with a bare speech name ("1NC", "2AC", or nothing left once the round
+ * noise is gone) usually hold several positions, one per top-level
+ * markdown heading, so they are split at those headings. Each piece is
+ * keyed by its title with the noise removed (speech prefix or suffix,
+ * round, tournament, "vs ..."), so the same DA read at four tournaments —
+ * or by three teams from one school — lands in one position. Identical
+ * text read again counts as another reading of the same version; changed
+ * text becomes a new version.
  */
 
 import type { Node as PMNode, Mark } from 'prosemirror-model';
 import { schema } from '../../schema/index.js';
 import { newHeadingId } from '../../schema/ids.js';
-import { roundLabel, type CaselistCite, type CaselistRound, type Side } from './caselist-model.js';
+import type { CaselistCite, CaselistRound, Side } from './caselist-model.js';
 
-export type PositionKind = '1AC' | 'Aff' | 'T' | 'Theory' | 'K' | 'CP' | 'DA' | 'Case' | 'Other';
+export type PositionKind = 'Aff' | 'Add-on' | 'T' | 'Theory' | 'K' | 'CP' | 'DA' | 'Case' | 'Other';
+
+/** Hat order inside a side's Pocket. */
+export const KIND_ORDER: readonly PositionKind[] = ['Aff', 'Add-on', 'T', 'Theory', 'K', 'CP', 'DA', 'Case', 'Other'];
+
+/** Hat titles. */
+export const KIND_LABEL: Record<PositionKind, string> = {
+  Aff: 'Affs',
+  'Add-on': 'Add-ons',
+  T: 'T',
+  Theory: 'Theory',
+  K: 'K',
+  CP: 'CP',
+  DA: 'DA',
+  Case: 'Case',
+  Other: 'Other',
+};
 
 export interface PositionReading {
   round: CaselistRound;
+  /** Who read it ('' when only one team is in play). */
+  team: string;
   /** The section's text (markdown-ish), heading line removed. */
   text: string;
 }
@@ -42,6 +58,8 @@ export interface Position {
   name: string;
   side: Side;
   kind: PositionKind;
+  /** Teams that read it, most recent reader first ('' entries dropped). */
+  teams: string[];
   /** Newest first. */
   readings: PositionReading[];
   /** Newest first (by each version's newest reading). */
@@ -52,7 +70,14 @@ export interface Position {
 
 const SPEECH = '(?:[12]\\s*)?(?:ac|nc|ar|nr)';
 const GENERIC_SPEECH = new RegExp(`^${SPEECH}$`, 'i');
-const SPEECH_PREFIX = new RegExp(`^${SPEECH}\\s*[-–—:|/]+\\s*`, 'i');
+const SIDE_WORD = /^(?:aff|neg|affirmative|negative)$/i;
+// A speech name may be followed by just a space ("1NC Cap K"); "Aff" /
+// "Neg" only with a separator, so "Neg flex" keeps its first word.
+const LEAD_NOISE = new RegExp(`^(?:${SPEECH}\\b\\s*[-–—:|/]*|(?:aff|neg)\\s*[-–—:|/]+)\\s*`, 'i');
+const ANSWER_PREFIX = /^(?:a2|a\/t)\b\s*[-–—:|/]*\s*|^at\s*[-–—:|/]+\s*/i;
+const TRAIL_NOISE = new RegExp(`\\s*[-–—:|/(]*\\s*\\b${SPEECH}\\)?$`, 'i');
+const ELIMS =
+  /\b(?:doubles|octas|octos|octafinals|quarters|quarterfinals|semis|semifinals|finals|dubs|trips|triples|elims|partials)\b/gi;
 
 /** Newest first: disclosure time, then round id. */
 export function newestFirst(a: CaselistRound, b: CaselistRound): number {
@@ -64,59 +89,92 @@ function escapeRe(s: string): string {
 }
 
 /** A cite title with the per-round noise taken off: tournament name,
- *  round number, "vs Opponent", stray separators. Keeps a speech prefix. */
+ *  round number, elim names, "vs Opponent", stray separators. Keeps a
+ *  speech prefix. '' when nothing is left (a title like "Glenbrooks R1"). */
 export function cleanTitle(title: string, round?: Pick<CaselistRound, 'tournament' | 'opponent'>): string {
   let t = title.replace(/[*_`#]+/g, ' ').replace(/\s+/g, ' ').trim();
-  if (round?.tournament) t = t.replace(new RegExp(escapeRe(round.tournament), 'ig'), ' ');
+  if (round?.tournament) {
+    t = t.replace(new RegExp(`(?<![A-Za-z0-9])${escapeRe(round.tournament)}(?![A-Za-z0-9])`, 'ig'), ' ');
+  }
   t = t
-    .replace(/\b(?:vs?\.?|versus)\s+.*$/i, ' ')
+    .replace(/\(\s*(?:vs\.?|versus)\s[^)]*\)/gi, ' ')
+    .replace(/\b(?:vs\.?|versus)\s+.*$/i, ' ')
     .replace(/\b(?:round|rd|r)\s*\.?\s*\d+\b/gi, ' ')
-    .replace(/\b(?:doubles|octas|octos|octafinals|quarters|quarterfinals|semis|semifinals|finals|dubs|trips|triples)\b/gi, ' ')
-    .replace(/\s*[-–—:|/]+\s*$/g, '')
-    .replace(/^\s*[-–—:|/]+\s*/g, '')
+    .replace(ELIMS, ' ')
+    .replace(/\(\s*\)|\[\s*\]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  t = t.replace(/\s*[-–—:|/]+\s*$/g, '').trim();
-  return t || title.trim();
+  // Separators left dangling at either end, possibly several.
+  for (let i = 0; i < 3; i++) {
+    const next = t.replace(/\s*[-–—:|/,]+\s*$/g, '').replace(/^\s*[-–—:|/,]+\s*/g, '').trim();
+    if (next === t) break;
+    t = next;
+  }
+  return t;
 }
 
-/** Display name: the clean title without a speech prefix ("1NC - Cap K"
- *  → "Cap K"); a bare speech name stays ("1AC"). */
+/** Display name: the clean title without speech or side words at either
+ *  end ("1NC - Cap K" → "Cap K", "Cap K (2NR)" → "Cap K", "AT: Cap K" →
+ *  "Cap K"). A bare speech name stays ("1AC"). */
 export function displayName(clean: string): string {
-  const stripped = clean.replace(SPEECH_PREFIX, '').trim();
-  return stripped || clean.toUpperCase();
+  let s = clean.trim();
+  for (let i = 0; i < 3; i++) {
+    const next = s.replace(LEAD_NOISE, '').replace(ANSWER_PREFIX, '').trim();
+    if (next === s) break;
+    s = next;
+  }
+  s = s.replace(TRAIL_NOISE, '').replace(/\s*[-–—:|/,]+\s*$/, '').trim();
+  if (s && !SIDE_WORD.test(s)) return s;
+  const bare = clean.trim();
+  if (GENERIC_SPEECH.test(bare)) return bare.replace(/\s+/g, '').toUpperCase();
+  if (SIDE_WORD.test(bare)) return bare[0]!.toUpperCase() + bare.slice(1).toLowerCase();
+  return bare;
 }
 
-/** Grouping key: lowercased display name, punctuation folded. */
+/** Grouping key: lowercased display name, punctuation and synonyms folded. */
 export function positionKey(name: string): string {
   return name
     .toLowerCase()
     .replace(/[‘’'"“”.,;!?()[\]{}]/g, '')
     .replace(/[-–—:|/&+]+/g, ' ')
-    .replace(/\bdisad(?:vantage)?\b/g, 'da')
-    .replace(/\bcounter ?plan\b/g, 'cp')
+    .replace(/\bdisad(?:vantage)?s?\b/g, 'da')
+    .replace(/\bcounter ?plans?\b/g, 'cp')
     .replace(/\bkritik\b|\bcritique\b/g, 'k')
     .replace(/\btopicality\b/g, 't')
+    .replace(/\badvantage\b/g, 'adv')
+    // The usual short forms, so "Capitalism Kritik" meets "Cap K".
+    .replace(/\bcapitalism\b/g, 'cap')
+    .replace(/\bhegemony\b/g, 'heg')
+    .replace(/\beconomy\b/g, 'econ')
+    .replace(/\bconditionality\b/g, 'condo')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-export function classifyPosition(name: string, side: Side): PositionKind {
-  const n = name.toLowerCase();
-  if (side === 'A') {
-    if (/\b1ac\b|^aff\b|\baffirmative\b|\bplan\b|\badvantage\b|\badv\b/.test(n) || GENERIC_SPEECH.test(n)) return '1AC';
-    return 'Aff';
-  }
-  if (/^t\b|\btopicality\b|^t[-–—: ]/.test(n)) return 'T';
+function negKind(n: string): PositionKind | null {
+  if (/^t\b|\btopicality\b/.test(n)) return 'T';
   if (/\btheory\b|\bcondo\b|\bconditionality\b|\bpics? bad\b|\bvagueness\b|\bspec\b/.test(n)) return 'Theory';
   if (/\bk\b|\bkritik\b|\bcritique\b/.test(n)) return 'K';
-  if (/\bcp\b|\bcounter ?plan\b|\bpic\b/.test(n)) return 'CP';
-  if (/\bda\b|\bdisad/.test(n)) return 'DA';
-  if (/\bcase\b|\bsolvency\b|\badv(?:antage)?\b|\binherency\b/.test(n)) return 'Case';
-  return 'Other';
+  if (/\bcps?\b|\bcounter ?plans?\b|\bpic\b/.test(n)) return 'CP';
+  if (/\bdas?\b|\bdisad/.test(n)) return 'DA';
+  if (/\bcase\b|\bsolvency\b|\badv(?:antage)?s?\b|\binherency\b/.test(n)) return 'Case';
+  return null;
 }
 
-const KIND_ORDER: PositionKind[] = ['1AC', 'Aff', 'T', 'Theory', 'K', 'CP', 'DA', 'Case', 'Other'];
+/** The Hat a position goes under. On the Aff, the aff itself is "Aff"
+ *  (anything not obviously an answer to a neg position); add-ons are
+ *  their own; answers to T / K / CP / DA keep that type. */
+export function classifyPosition(name: string, side: Side): PositionKind {
+  const n = name.toLowerCase().trim();
+  if (side === 'A') {
+    if (/\badd[- ]?ons?\b/.test(n)) return 'Add-on';
+    if (/^(?:2\s*ac|[12]\s*ar)$/.test(n)) return 'Other';
+    if (/\b1ac\b|\baff(?:irmative)?\b|\bplan\b|\badv(?:antage)?s?\b/.test(n)) return 'Aff';
+    const k = negKind(n);
+    return k && k !== 'Case' ? k : 'Aff';
+  }
+  return negKind(n) ?? 'Other';
+}
 
 interface MdLine {
   level: number; // 0 = text, -1 = blank line
@@ -130,12 +188,14 @@ export function readMdLines(text: string): MdLine[] {
   for (const raw of text.split('\n')) {
     const m = /^\s*(#{1,6})\s*(.*)$/.exec(raw);
     const level = m ? m[1]!.length : 0;
-    // Capped first: the emphasis pattern below is not linear on a huge line.
+    // Emphasis patterns use negated classes, so a long card line (often
+    // 10k+ characters) is neither cut nor slow.
     const body = (m ? m[2]! : raw)
-      .slice(0, 5000)
       .replace(/<[^>]{1,200}>/g, '')
-      .replace(/(\*\*|__)(.+?)\1/g, '$2')
-      .replace(/(^|\s)[*_](\S.*?\S|\S)[*_](?=\s|$)/g, '$1$2')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1')
+      .replace(/(^|\s)\*([^*\s][^*]*)\*(?=\s|$)/g, '$1$2')
+      .replace(/(^|\s)_([^_\s][^_]*)_(?=\s|$)/g, '$1$2')
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')
       .replace(/&lt;/g, '<')
@@ -151,14 +211,21 @@ export function readMdLines(text: string): MdLine[] {
   return out;
 }
 
-/** The sections of one cite entry: a bare-speech title with top-level
- *  headings splits at them; anything else is one section. */
+/** The sections of one cite entry: a bare-speech title (or one with
+ *  nothing left but round noise) with top-level headings splits at them;
+ *  anything else is one section. A 1AC never splits — its headings are
+ *  advantages, not separate positions. */
 export function splitCite(cite: CaselistCite, round: CaselistRound): Array<{ title: string; text: string }> {
   const clean = cleanTitle(cite.title, round);
-  const generic = GENERIC_SPEECH.test(clean) && !/^1\s*ac$/i.test(clean);
-  if (generic) {
+  const fallback = clean || (round.side === 'A' ? '1AC' : '1NC');
+  const splittable = !clean
+    ? round.side === 'N'
+    : GENERIC_SPEECH.test(clean)
+      ? !/^1\s*ac$/i.test(clean)
+      : round.side === 'N' && SIDE_WORD.test(clean);
+  if (splittable) {
     const lines = cite.cites.split('\n');
-    const levels = lines.map((l) => /^\s*(#{1,6})\s*\S/.exec(l)?.[1]!.length ?? 0).filter((n) => n > 0);
+    const levels = lines.map((l) => /^\s*(#{1,6})\s*\S/.exec(l)?.[1]!.length ?? 0).filter((n) => n > 0 && n <= 3);
     if (levels.length > 0) {
       const top = Math.min(...levels);
       const sections: Array<{ title: string; lines: string[] }> = [];
@@ -173,35 +240,64 @@ export function splitCite(cite: CaselistCite, round: CaselistRound): Array<{ tit
         else lead.push(line);
       }
       const out: Array<{ title: string; text: string }> = [];
-      if (lead.join('').trim()) out.push({ title: clean, text: lead.join('\n') });
-      for (const s of sections) out.push({ title: s.title || clean, text: s.lines.join('\n') });
+      if (lead.join('').trim()) out.push({ title: fallback, text: lead.join('\n') });
+      for (const s of sections) out.push({ title: s.title || fallback, text: s.lines.join('\n') });
       if (out.length > 0) return out;
     }
   }
-  return [{ title: clean, text: cite.cites }];
+  return [{ title: fallback, text: cite.cites }];
 }
 
 const normText = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
-/** Group every cite section across rounds into positions, per side. */
-export function groupPositions(rounds: CaselistRound[], cites: CaselistCite[]): Record<Side, Position[]> {
-  const byId = new Map(rounds.map((r) => [r.id, r]));
+/** The Hat for a group: the display name says it best ("T - Subsets"
+ *  out of "2AC - T - Subsets"); the clean title may still carry "1AC".
+ *  The Aff default only applies when neither names a type. */
+function kindOfGroup(name: string, clean: string, side: Side): PositionKind {
+  const n = name.toLowerCase().trim();
+  const c = clean.toLowerCase().trim();
+  if (side === 'N') return negKind(n) ?? negKind(c) ?? 'Other';
+  const byName = classifyPosition(name, side);
+  if (byName !== 'Aff') return byName;
+  const k = negKind(n) ?? negKind(c);
+  return k && k !== 'Case' && !/\b1ac\b|\baff(?:irmative)?\b|\bplan\b|\badv(?:antage)?s?\b/.test(n) ? k : classifyPosition(clean, side);
+}
+
+/** One team's disclosure, as fed to the grouping. */
+export interface TeamDisclosure {
+  /** Short label shown in the doc ('' for a single-team scout). */
+  team: string;
+  rounds: CaselistRound[];
+  cites: CaselistCite[];
+}
+
+/** Group every cite section across rounds — and across teams, for a
+ *  school — into positions, per side. A bare speech name ("1AC", "1NC")
+ *  says nothing about what was read, so with several teams it stays
+ *  per team instead of merging different teams' speeches. */
+export function groupTeamPositions(teams: TeamDisclosure[]): Record<Side, Position[]> {
+  const multi = teams.filter((t) => t.cites.length > 0).length > 1;
   const groups = new Map<string, { side: Side; names: string[]; cleans: string[]; readings: PositionReading[] }>();
-  for (const cite of cites) {
-    const round = byId.get(cite.roundId);
-    if (!round) continue;
-    for (const section of splitCite(cite, round)) {
-      const clean = cleanTitle(section.title, round);
-      const name = displayName(clean);
-      const key = `${round.side}:${positionKey(name)}`;
-      let g = groups.get(key);
-      if (!g) {
-        g = { side: round.side, names: [], cleans: [], readings: [] };
-        groups.set(key, g);
+  for (const t of teams) {
+    const byId = new Map(t.rounds.map((r) => [r.id, r]));
+    for (const cite of t.cites) {
+      const round = byId.get(cite.roundId);
+      if (!round) continue;
+      for (const section of splitCite(cite, round)) {
+        const clean = cleanTitle(section.title, round) || section.title;
+        const base = displayName(clean);
+        const generic = GENERIC_SPEECH.test(base) || SIDE_WORD.test(base);
+        const name = generic && multi && t.team ? `${base} (${t.team})` : base;
+        const key = `${round.side}:${positionKey(name)}`;
+        let g = groups.get(key);
+        if (!g) {
+          g = { side: round.side, names: [], cleans: [], readings: [] };
+          groups.set(key, g);
+        }
+        g.names.push(name);
+        g.cleans.push(clean);
+        g.readings.push({ round, team: t.team, text: section.text });
       }
-      g.names.push(name);
-      g.cleans.push(clean);
-      g.readings.push({ round, text: section.text });
     }
   }
   const out: Record<Side, Position[]> = { A: [], N: [] };
@@ -218,11 +314,14 @@ export function groupPositions(rounds: CaselistRound[], cites: CaselistCite[]): 
       if (v) v.readings.push(reading);
       else versions.push({ text: reading.text, readings: [reading] });
     }
+    const teamsRead: string[] = [];
+    for (const r of readings) if (r.team && !teamsRead.includes(r.team)) teamsRead.push(r.team);
     out[g.side].push({
       key,
       name,
       side: g.side,
-      kind: classifyPosition(clean, g.side),
+      kind: kindOfGroup(name, clean, g.side),
+      teams: teamsRead,
       readings,
       versions,
       last: readings[0]!.round,
@@ -239,24 +338,17 @@ export function groupPositions(rounds: CaselistRound[], cites: CaselistCite[]): 
   return out;
 }
 
-// ─── Document ──────────────────────────────────────────────────────────
-
-export interface PrepDocInput {
-  teamLabel: string;
-  caselistName: string;
-  rounds: CaselistRound[];
-  cites: CaselistCite[];
-  /** Link target for an open-source path. */
-  downloadUrl: (path: string) => string;
-  now: Date;
+/** One team's positions per side. */
+export function groupPositions(rounds: CaselistRound[], cites: CaselistCite[]): Record<Side, Position[]> {
+  return groupTeamPositions([{ team: '', rounds, cites }]);
 }
+
+// ─── Cite text → nodes ────────────────────────────────────────────────
 
 const n = schema.nodes;
 const bold = (): Mark => schema.marks['bold']!.create();
 const text = (s: string, marks: Mark[] = []): PMNode[] => (s ? [schema.text(s, marks)] : []);
 const para = (s: string, marks: Mark[] = []): PMNode => n['paragraph']!.create(null, text(s, marks));
-const heading = (type: 'pocket' | 'hat' | 'block', s: string): PMNode =>
-  n[type]!.create({ id: newHeadingId() }, text(s));
 
 /** "Oct 4, 2025" in UTC (stable across machines). */
 export function shortDate(ms: number | null): string {
@@ -264,27 +356,25 @@ export function shortDate(ms: number | null): string {
   return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
-function roundLine(r: CaselistRound): string {
-  const parts = [roundLabel(r)];
-  if (r.opponent) parts.push(`vs ${r.opponent}`);
-  if (r.judge) parts.push(`judge ${r.judge}`);
-  return parts.join(' · ');
-}
-
-function sideWord(side: Side): string {
-  return side === 'A' ? 'Aff' : 'Neg';
-}
-
 /** A line that reads like a cite: "Smith 20", "Smith et al. '19", "NYT 2024". */
 export function looksLikeCite(line: string): boolean {
   return /^[A-Z][\w.&'’-]*(?:\s+(?:and|&)\s+[A-Z][\w'’-]*)?(?:\s+et\s+al\.?)?\s*,?\s*['’]?(?:\d{2}|\d{4})\b/.test(line);
 }
 
+export interface CiteNodeOptions {
+  /** What a `#`–`###` heading inside the text becomes: a Block (default)
+   *  or, under a position that is already a Block, a bold line. */
+  innerHeadings?: 'block' | 'bold';
+  /** Drop headings that just repeat the position's name. */
+  dropHeading?: (text: string) => boolean;
+}
+
 /** Cite text → document nodes. `####`+ headings (Verbatim tags) start a
- *  card; shallower headings become Blocks; text inside a card is a cite
- *  line when it reads like one, card text otherwise. Without tag
- *  headings, a line followed by a cite-like line is taken as its tag. */
-export function citeNodes(md: string): PMNode[] {
+ *  card; shallower headings become Blocks (or bold lines); text inside a
+ *  card is a cite line when it reads like one, card text otherwise.
+ *  Without tag headings, a line followed by a cite-like line is taken as
+ *  its tag. */
+export function citeNodes(md: string, opts: CiteNodeOptions = {}): PMNode[] {
   const lines = readMdLines(md);
   const out: PMNode[] = [];
   const hasTags = lines.some((l) => l.level >= 4);
@@ -302,7 +392,12 @@ export function citeNodes(md: string): PMNode[] {
     }
     if (line.level > 0 && line.level <= 3) {
       flush();
-      out.push(heading('block', line.text));
+      if (opts.dropHeading?.(line.text)) continue;
+      out.push(
+        opts.innerHeadings === 'bold'
+          ? para(line.text, [bold()])
+          : n['block']!.create({ id: newHeadingId() }, text(line.text)),
+      );
       continue;
     }
     if (line.level >= 4) {
@@ -323,138 +418,4 @@ export function citeNodes(md: string): PMNode[] {
   }
   flush();
   return out;
-}
-
-function analyticUnit(head: string, bodies: PMNode[][]): PMNode {
-  return n['analytic_unit']!.createChecked(null, [
-    n['analytic']!.create({ id: newHeadingId() }, text(head)),
-    ...bodies.map((content) => n['card_body']!.create(null, content)),
-  ]);
-}
-
-function cell(type: 'table_cell' | 'table_header', s: string): PMNode {
-  return n[type]!.create(null, [para(s, type === 'table_header' ? [bold()] : [])]);
-}
-
-function summaryTable(positions: Record<Side, Position[]>): PMNode | null {
-  const rows: PMNode[] = [
-    n['table_row']!.create(null, ['Side', 'Position', 'Type', 'Read', 'Last seen'].map((h) => cell('table_header', h))),
-  ];
-  for (const side of ['A', 'N'] as const) {
-    for (const p of positions[side]) {
-      rows.push(
-        n['table_row']!.create(null, [
-          cell('table_cell', sideWord(side)),
-          cell('table_cell', p.name),
-          cell('table_cell', p.kind),
-          cell('table_cell', `${p.readings.length}×`),
-          cell('table_cell', [roundLabel(p.last), shortDate(p.last.disclosedAt)].filter(Boolean).join(', ')),
-        ]),
-      );
-    }
-  }
-  return rows.length > 1 ? n['table']!.createChecked(null, rows) : null;
-}
-
-function openSourceLabel(r: CaselistRound): string {
-  return `${roundLabel(r)} (${sideWord(r.side)}${r.opponent ? ` vs ${r.opponent}` : ''})`;
-}
-
-function linkMark(href: string): Mark {
-  return schema.marks['link']!.create({ href });
-}
-
-function positionHat(p: Position): PMNode[] {
-  const out: PMNode[] = [heading('hat', p.name)];
-  const when = [roundLabel(p.last), shortDate(p.last.disclosedAt)].filter(Boolean).join(', ');
-  out.push(
-    analyticUnit(
-      `Read ${p.readings.length}× · last seen ${when}`,
-      p.readings.map((r) => text(roundLine(r.round))),
-    ),
-  );
-  const multi = p.versions.length > 1;
-  p.versions.forEach((v, i) => {
-    if (multi) {
-      const more = v.readings.length > 1 ? ` (+${v.readings.length - 1} more)` : '';
-      out.push(heading('block', `Version ${i + 1}: ${roundLabel(v.readings[0]!.round)}${more}`));
-    }
-    const body = citeNodes(v.text);
-    out.push(...(body.length > 0 ? body : [para('No cites disclosed.')]));
-  });
-  return out;
-}
-
-function reportsHat(rounds: CaselistRound[], downloadUrl: (path: string) => string): PMNode[] {
-  const out: PMNode[] = [heading('hat', 'Round reports')];
-  for (const r of rounds) {
-    const bodies: PMNode[][] = [];
-    const report = r.report.split('\n').map((l) => l.trim()).filter(Boolean);
-    if (report.length === 0) bodies.push(text('No round report.'));
-    else for (const l of report) bodies.push(text(l));
-    if (r.opensource) {
-      bodies.push([...text('Open source: '), ...text(basename(r.opensource), [linkMark(downloadUrl(r.opensource))])]);
-    }
-    const date = shortDate(r.disclosedAt);
-    out.push(analyticUnit(`${roundLine(r)}${date ? ` · ${date}` : ''}`, bodies));
-  }
-  return out;
-}
-
-function basename(path: string): string {
-  const parts = path.split(/[\\/]/).filter(Boolean);
-  return parts[parts.length - 1] ?? path;
-}
-
-/** Build the prep document. Throws only on a schema bug. */
-export function buildPrepDoc(input: PrepDocInput): PMNode {
-  const rounds = [...input.rounds].sort(newestFirst);
-  const positions = groupPositions(rounds, input.cites);
-  const aff = rounds.filter((r) => r.side === 'A');
-  const neg = rounds.filter((r) => r.side === 'N');
-  const blocks: PMNode[] = [];
-
-  blocks.push(para(`Prep Out: ${input.teamLabel}`, [bold()]));
-  const pulled = shortDate(input.now.getTime());
-  blocks.push(
-    para(
-      `${input.caselistName} on openCaselist · pulled ${pulled} · ${rounds.length} round${rounds.length === 1 ? '' : 's'} (${aff.length} Aff, ${neg.length} Neg)`,
-    ),
-  );
-  const table = summaryTable(positions);
-  if (table) blocks.push(table);
-  else blocks.push(para('No cites disclosed yet.'));
-
-  const docs = rounds.filter((r) => r.opensource);
-  if (docs.length > 0) {
-    blocks.push(para('Open-source documents', [bold()]));
-    blocks.push(para('Ctrl+click (Cmd+click on Mac) a document to download and open it.'));
-    for (const r of docs) {
-      blocks.push(
-        n['paragraph']!.create(null, [
-          ...text(`${openSourceLabel(r)}: `),
-          ...text(basename(r.opensource), [linkMark(input.downloadUrl(r.opensource))]),
-        ]),
-      );
-    }
-  }
-
-  for (const side of ['A', 'N'] as const) {
-    const sideRounds = side === 'A' ? aff : neg;
-    blocks.push(heading('pocket', side === 'A' ? 'AFF' : 'NEG'));
-    if (sideRounds.length === 0) {
-      blocks.push(para(`No ${sideWord(side)} rounds disclosed.`));
-      continue;
-    }
-    for (const p of positions[side]) blocks.push(...positionHat(p));
-    blocks.push(...reportsHat(sideRounds, input.downloadUrl));
-  }
-  blocks.push(n['paragraph']!.create());
-  return n['doc']!.createChecked(null, blocks);
-}
-
-/** "Prep - Greenhill JoLe.cmir", safe on every file system. */
-export function prepDocFilename(teamLabel: string): string {
-  const safe = teamLabel.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-  return `Prep - ${safe || 'Opponent'}.cmir`;
 }

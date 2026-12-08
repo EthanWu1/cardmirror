@@ -30,7 +30,7 @@ export const norm = (s: string): string =>
     .trim();
 
 /** 0 = no match, higher = better. Every query token must match. */
-function score(query: string, ...fields: string[]): number {
+export function score(query: string, ...fields: string[]): number {
   const tokens = norm(query).split(' ').filter(Boolean);
   if (tokens.length === 0) return 1;
   let best = 0;

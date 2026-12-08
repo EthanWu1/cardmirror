@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 /**
- * Prep Out / Import from Caselist dialogs against fixture JSON: the
- * type-ahead flow, building the doc, importing a file, and the calm
- * error paths (offline, 403, 429, sign-in expiring mid-dialog).
+ * Scout / Import from Caselist dialogs against fixture JSON: the
+ * type-ahead flow, building the Scout doc for a team or a school,
+ * stopping a school pull, importing a file, and the calm error paths
+ * (offline, 403, 429, sign-in expiring mid-dialog). Fake fetch only.
  */
 import { describe, expect, it, afterEach, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { __setCaselistClientForTests, caselistSignIn, isCaselistSignedIn } from '../../src/editor/caselist/caselist-session.js';
 import { openCaselistDialog, openCaselistLink, type CaselistAppDeps } from '../../src/editor/caselist/caselist-ui.js';
+import { openScoutDialog } from '../../src/editor/caselist/scout-ui.js';
 import { caselistMessage, type FetchLike } from '../../src/editor/caselist/caselist-api.js';
 import { parseNative } from '../../src/index.js';
 import { isRibbonCommandAvailable } from '../../src/editor/ribbon-availability.js';
@@ -21,7 +23,11 @@ const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 const BASE = '/caselists/hspolicy25/schools/Harborview/teams/AvBe';
+const CODA = '/caselists/hspolicy25/schools/Harborview/teams/CoDa';
+const EMFO = '/caselists/hspolicy25/schools/Harborview/teams/EmFo';
 let overrides: Record<string, () => Response> = {};
+/** A request held until its promise resolves (to test Stop mid-pull). */
+let gates: Record<string, Promise<void>> = {};
 let calls: string[] = [];
 
 const routes = (): Record<string, () => Response> => ({
@@ -31,6 +37,10 @@ const routes = (): Record<string, () => Response> => ({
   '/caselists/hspolicy25/schools/Harborview/teams': () => json(fixture('teams')),
   [`${BASE}/rounds`]: () => json(fixture('rounds')),
   [`${BASE}/cites`]: () => json(fixture('cites')),
+  [`${CODA}/rounds`]: () => json(fixture('rounds-coda')),
+  [`${CODA}/cites`]: () => json(fixture('cites-coda')),
+  [`${EMFO}/rounds`]: () => json([]),
+  [`${EMFO}/cites`]: () => json([]),
   '/download': () =>
     new Response(new Uint8Array([0x50, 0x4b, 3]), {
       status: 200,
@@ -42,6 +52,8 @@ const routes = (): Record<string, () => Response> => ({
 const fakeFetch: FetchLike = async (url) => {
   const path = url.replace('https://api.opencaselist.com/v1', '');
   calls.push(path);
+  const gate = gates[path];
+  if (gate) await gate;
   const table = routes();
   const hit = Object.keys(table).find((k) => path === k || path.startsWith(`${k}?`));
   return hit ? table[hit]!() : json({ message: 'Not found' }, 404);
@@ -97,7 +109,7 @@ async function pickTeam(): Promise<HTMLInputElement> {
   expect(options()).toEqual(['Harborview Academy']);
   key(input, 'Enter'); // pick the school
   await flush();
-  expect(options()).toEqual(['Harborview AvBe', 'Harborview CoDa']);
+  expect(options()).toEqual(['Harborview AvBe', 'Harborview CoDa', 'Harborview EmFo']);
   key(input, 'Enter'); // pick AvBe
   await flush();
   return input;
@@ -105,6 +117,7 @@ async function pickTeam(): Promise<HTMLInputElement> {
 
 beforeEach(async () => {
   overrides = {};
+  gates = {};
   calls = [];
   settings.set('caselistDefault', 'hspolicy25');
   __setCaselistClientForTests({ fetch: fakeFetch });
@@ -116,30 +129,115 @@ afterEach(() => {
   __setCaselistClientForTests(null);
 });
 
-describe('Prep Out dialog', () => {
-  it('types an opponent, previews their rounds, and opens a dirty prep doc', async () => {
+const button = (label: string): HTMLButtonElement =>
+  [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === label)!;
+const hints = (): string[] =>
+  [...document.querySelectorAll('.pmd-caselist-option .pmd-caselist-option-hint')].map((e) => e.textContent ?? '');
+
+async function search(text: string): Promise<HTMLInputElement> {
+  await flush();
+  const input = q<HTMLInputElement>('input[role="combobox"]');
+  type(input, text);
+  await flush();
+  return input;
+}
+
+describe('Scout dialog', () => {
+  it('finds a team by school + initials and opens one dirty doc for the side picked', async () => {
     const { deps, opened } = makeDeps();
-    openCaselistDialog('prep', deps);
-    expect(q('.pmd-prepout-dialog')).toBeTruthy();
-    await pickTeam();
+    openScoutDialog(deps);
+    expect(q('.pmd-scout-dialog')).toBeTruthy();
+    const input = await search('harborview ab');
+    // The school's teams load on their own, then rank.
+    expect(options()[0]).toBe('Harborview AvBe');
+    key(input, 'Enter');
+    await flush();
     expect(status()).toBe('4 rounds disclosed (2 Aff, 2 Neg). Latest: Blake Quarters, Dec 6, 2025.');
-    const build = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Build prep doc')!;
-    expect(build.disabled).toBe(false);
-    build.click();
+    button('Neg').click();
+    expect(button('Neg').getAttribute('aria-pressed')).toBe('true');
+    button('Scout').click();
     await flush();
     expect(opened).toHaveLength(1);
-    expect(opened[0]!.filename).toBe('Prep - Harborview AvBe.cmir');
+    expect(opened[0]!.filename).toBe('Scout - Harborview AvBe - Neg.cmir');
     expect(opened[0]!.dirty).toBe(true);
     const doc = parseNative(opened[0]!.bytes).doc;
-    expect(doc.firstChild!.textContent).toBe('Prep Out: Harborview AvBe');
+    expect(doc.firstChild!.textContent).toBe('Scout: Harborview AvBe – Neg – High School Policy 2025-26');
+    expect(doc.textContent).not.toContain('Heg is declining');
     expect(document.querySelector('.pmd-caselist-dialog')).toBeNull();
+    // The topic used is remembered for next time.
+    expect(settings.get('caselistDefault')).toBe('hspolicy25');
+  });
+
+  it('shows schools and teams together, labelled', async () => {
+    openScoutDialog(makeDeps().deps);
+    await search('Harborview');
+    expect(options()).toEqual(['Harborview Academy', 'Harborview AvBe', 'Harborview CoDa', 'Harborview EmFo']);
+    expect(hints()).toEqual(['School', 'Team', 'Team', 'Team']);
+  });
+
+  it('scouts a whole school one team at a time into one doc', async () => {
+    const { deps, opened } = makeDeps();
+    openScoutDialog(deps);
+    const input = await search('Harborview');
+    key(input, 'Enter'); // the school row is first
+    await flush();
+    expect(status()).toBe('Harborview Academy: 3 teams. Scout pulls them one at a time.');
+    // The side picked last time (Neg, above) is kept for the session.
+    expect(button('Neg').getAttribute('aria-pressed')).toBe('true');
+    button('Both').click();
+    calls = [];
+    button('Scout').click();
+    await flush(20);
+    // One request at a time; a team with no rounds costs no cites request.
+    expect(calls).toEqual([`${BASE}/rounds`, `${BASE}/cites`, `${CODA}/rounds`, `${CODA}/cites`, `${EMFO}/rounds`]);
+    expect(opened).toHaveLength(1);
+    expect(opened[0]!.filename).toBe('Scout - Harborview Academy - Both sides.cmir');
+    const doc = parseNative(opened[0]!.bytes).doc;
+    expect(doc.child(2).textContent).toBe('Teams: AvBe (4 rounds) · CoDa (3 rounds) · EmFo (no disclosure)');
+  });
+
+  it('Stop ends a school pull without opening anything', async () => {
+    let release = (): void => {};
+    gates[`${CODA}/rounds`] = new Promise<void>((r) => (release = r));
+    const { deps, opened } = makeDeps();
+    openScoutDialog(deps);
+    const input = await search('Harborview');
+    key(input, 'Enter');
+    await flush();
+    button('Scout').click();
+    await flush(10);
+    expect(status()).toBe('Loading CoDa: 2 of 3 teams…');
+    button('Stop').click();
+    expect(status()).toBe('Stopped. Nothing was opened.');
+    release();
+    await flush(10);
+    expect(opened).toHaveLength(0);
+    expect(button('Cancel')).toBeTruthy();
+    expect(button('Scout').disabled).toBe(false);
+  });
+
+  it('typing during a pull ends it and frees the buttons', async () => {
+    let release = (): void => {};
+    gates[`${CODA}/rounds`] = new Promise<void>((r) => (release = r));
+    const { deps, opened } = makeDeps();
+    openScoutDialog(deps);
+    const input = await search('Harborview');
+    key(input, 'Enter');
+    await flush();
+    button('Scout').click();
+    await flush(10);
+    expect(button('Stop')).toBeTruthy();
+    type(input, 'Lake');
+    expect(button('Cancel')).toBeTruthy();
+    release();
+    await flush(10);
+    expect(opened).toHaveLength(0);
   });
 
   it('shows the sign-in form when signed out, then continues', async () => {
     __setCaselistClientForTests({ fetch: fakeFetch });
     expect(isCaselistSignedIn()).toBe(false);
-    const { deps } = makeDeps();
-    openCaselistDialog('prep', deps);
+    openScoutDialog(makeDeps().deps);
     const form = q<HTMLFormElement>('.pmd-caselist-signin');
     expect(q<HTMLElement>('.pmd-caselist-main').hidden).toBe(true);
     const [email, pass] = [...form.querySelectorAll('input')] as HTMLInputElement[];
@@ -155,7 +253,7 @@ describe('Prep Out dialog', () => {
   it('a wrong password is one calm line', async () => {
     __setCaselistClientForTests({ fetch: fakeFetch });
     overrides['/login'] = () => json({ message: 'Invalid' }, 401);
-    openCaselistDialog('prep', makeDeps().deps);
+    openScoutDialog(makeDeps().deps);
     const form = q<HTMLFormElement>('.pmd-caselist-signin');
     const [email, pass] = [...form.querySelectorAll('input')] as HTMLInputElement[];
     email!.value = 'a@b.c';
@@ -167,12 +265,13 @@ describe('Prep Out dialog', () => {
 
   it('offline: says so and keeps the dialog open', async () => {
     const { deps, opened } = makeDeps();
-    openCaselistDialog('prep', deps);
-    await pickTeam();
+    openScoutDialog(deps);
+    key(await search('harborview avbe'), 'Enter');
+    await flush();
     overrides[`${BASE}/cites`] = () => {
       throw new TypeError('Failed to fetch');
     };
-    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Build prep doc')!.click();
+    button('Scout').click();
     await flush();
     expect(status()).toBe(caselistMessage('offline'));
     expect(q('.pmd-caselist-status-error')).toBeTruthy();
@@ -182,33 +281,36 @@ describe('Prep Out dialog', () => {
 
   it('403 and 429 each show their one line', async () => {
     overrides['/caselists/hspolicy25/schools'] = () => json({ message: 'Forbidden' }, 403);
-    openCaselistDialog('prep', makeDeps().deps);
+    openScoutDialog(makeDeps().deps);
     await flush();
     expect(status()).toBe(caselistMessage('forbidden'));
     key(document.body, 'Escape');
     overrides['/caselists/hspolicy25/schools'] = () => json({ message: 'slow down' }, 429);
-    openCaselistDialog('prep', makeDeps().deps);
+    openScoutDialog(makeDeps().deps);
     await flush();
     expect(status()).toBe(caselistMessage('rate-limit'));
   });
 
   it('an expired sign-in swaps to the sign-in form with a reason', async () => {
-    openCaselistDialog('prep', makeDeps().deps);
-    await pickTeam();
+    openScoutDialog(makeDeps().deps);
+    key(await search('harborview avbe'), 'Enter');
+    await flush();
     overrides[`${BASE}/cites`] = () => json({ message: 'Not Authorized' }, 401);
-    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Build prep doc')!.click();
+    button('Scout').click();
     await flush();
     expect(isCaselistSignedIn()).toBe(false);
     expect(q<HTMLElement>('.pmd-caselist-main').hidden).toBe(true);
     expect(q('.pmd-caselist-signin-host').textContent).toContain(caselistMessage('auth'));
   });
 
-  it('editing the opponent after a pick clears it', async () => {
-    openCaselistDialog('prep', makeDeps().deps);
-    const input = await pickTeam();
+  it('editing the search after a pick clears it', async () => {
+    openScoutDialog(makeDeps().deps);
+    const input = await search('harborview avbe');
+    key(input, 'Enter');
+    await flush();
+    expect(button('Scout').disabled).toBe(false);
     type(input, 'Harborview Av');
-    const build = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Build prep doc')!;
-    expect(build.disabled).toBe(true);
+    expect(button('Scout').disabled).toBe(true);
   });
 });
 

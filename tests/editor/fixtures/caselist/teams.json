@@ -4,5 +4,8 @@
     "debater3_first": null, "debater3_last": null, "debater4_first": null, "debater4_last": null, "school_created_by_id": 1 },
   { "archived": 0, "team_id": 3002, "school_id": 2002, "name": "CoDa", "display_name": "Harborview CoDa", "notes": null,
     "debater1_first": "Cole", "debater1_last": "Cohen", "debater2_first": "Dana", "debater2_last": "Davis",
+    "debater3_first": null, "debater3_last": null, "debater4_first": null, "debater4_last": null, "school_created_by_id": 1 },
+  { "archived": 0, "team_id": 3003, "school_id": 2002, "name": "EmFo", "display_name": "Harborview EmFo", "notes": null,
+    "debater1_first": "Emi", "debater1_last": "Ford", "debater2_first": "Finn", "debater2_last": "Fox",
     "debater3_first": null, "debater3_last": null, "debater4_first": null, "debater4_last": null, "school_created_by_id": 1 }
 ]

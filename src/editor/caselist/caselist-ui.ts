@@ -1,10 +1,10 @@
 /**
  * openCaselist UI: the sign-in form (Settings → Caselist, and inline in
- * the dialogs when signed out), the Prep Out dialog, and the Import from
- * Caselist dialog. One shared dialog does both commands: pick a caselist
- * and type an opponent (type-ahead over the caselist's schools, then the
- * chosen school's teams); Prep Out builds a prep doc, Import lists the
- * team's open-source documents to open or insert.
+ * the dialogs when signed out) and the Import from Caselist dialog: pick
+ * a caselist and type a team (type-ahead over the caselist's schools,
+ * then the chosen school's teams), then open or insert one of the team's
+ * open-source documents. Scout (scout-ui.ts) shares the caches, loaders
+ * and DOM helpers exported here.
  *
  * Every failure is one calm line in the dialog (see caselistMessage);
  * an expired sign-in swaps the dialog to the sign-in form and back.
@@ -15,11 +15,9 @@ import { isBackdropClick } from '../backdrop-click.js';
 import { armDialogFocus, captureFocusForDialog, installModalKeys } from '../text-prompt.js';
 import { settings } from '../settings.js';
 import { showToast } from '../toast.js';
-import { serializeNative } from '../../index.js';
 import { CaselistError, caselistMessage, downloadPathFromHref, toCaselistError } from './caselist-api.js';
 import {
   readCaselists,
-  readCites,
   readRounds,
   readSchools,
   readTeams,
@@ -37,7 +35,8 @@ import {
   onCaselistSessionChange,
 } from './caselist-session.js';
 import { matchOpponents, type OpponentSuggestion } from './opponent-match.js';
-import { buildPrepDoc, newestFirst, prepDocFilename, shortDate } from './prep-out.js';
+import { pickDefaultCaselist } from './scout-search.js';
+import { newestFirst, shortDate } from './prep-out.js';
 
 /** What the dialogs need from the app shell. */
 export interface CaselistAppDeps {
@@ -73,14 +72,14 @@ onCaselistSessionChange(() => {
 const teamKey = (slug: string, school: string): string => `${slug}\u0000${school}`;
 const roundsKey = (slug: string, school: string, team: string): string => `${slug}\u0000${school}\u0000${team}`;
 
-async function loadCaselists(): Promise<CaselistInfo[]> {
+export async function loadCaselists(): Promise<CaselistInfo[]> {
   if (caselistsCache) return caselistsCache;
   const epoch = sessionEpoch;
   const lists = readCaselists(await caselistClient().caselists());
   if (epoch === sessionEpoch) caselistsCache = lists;
   return lists;
 }
-async function loadSchools(slug: string): Promise<CaselistSchool[]> {
+export async function loadSchools(slug: string): Promise<CaselistSchool[]> {
   let s = schoolsCache.get(slug);
   if (!s) {
     const epoch = sessionEpoch;
@@ -89,17 +88,32 @@ async function loadSchools(slug: string): Promise<CaselistSchool[]> {
   }
   return s;
 }
-async function loadTeams(slug: string, school: string): Promise<CaselistTeam[]> {
-  const key = teamKey(slug, school);
-  let t = teamsCache.get(key);
-  if (!t) {
-    const epoch = sessionEpoch;
-    t = readTeams(await caselistClient().teams(slug, school));
-    if (epoch === sessionEpoch) teamsCache.set(key, t);
-  }
-  return t;
+/** A school's teams if already loaded this session (no request). */
+export function cachedTeams(slug: string, school: string): CaselistTeam[] | undefined {
+  return teamsCache.get(teamKey(slug, school));
 }
-async function loadRounds(slug: string, school: string, team: string): Promise<CaselistRound[]> {
+/** In-flight team requests, so repeated keystrokes share one request. */
+const teamsPending = new Map<string, Promise<CaselistTeam[]>>();
+export async function loadTeams(slug: string, school: string): Promise<CaselistTeam[]> {
+  const key = teamKey(slug, school);
+  const cached = teamsCache.get(key);
+  if (cached) return cached;
+  const pending = teamsPending.get(key);
+  if (pending) return pending;
+  const epoch = sessionEpoch;
+  const req = (async () => {
+    const t = readTeams(await caselistClient().teams(slug, school));
+    if (epoch === sessionEpoch) teamsCache.set(key, t);
+    return t;
+  })();
+  teamsPending.set(key, req);
+  try {
+    return await req;
+  } finally {
+    teamsPending.delete(key);
+  }
+}
+export async function loadRounds(slug: string, school: string, team: string): Promise<CaselistRound[]> {
   const key = roundsKey(slug, school, team);
   let r = roundsCache.get(key);
   if (!r) {
@@ -112,21 +126,21 @@ async function loadRounds(slug: string, school: string, team: string): Promise<C
 
 // ─── Small DOM helpers ────────────────────────────────────────────────
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   if (className) e.className = className;
   if (text != null) e.textContent = text;
   return e;
 }
 
-function button(label: string, primary = false): HTMLButtonElement {
+export function button(label: string, primary = false): HTMLButtonElement {
   const b = el('button', primary ? 'pmd-text-prompt-ok' : 'pmd-route-cancel', label);
   b.type = 'button';
   return b;
 }
 
 let idSeq = 0;
-const uid = (base: string): string => `${base}-${++idSeq}`;
+export const uid = (base: string): string => `${base}-${++idSeq}`;
 
 // ─── Sign-in form ─────────────────────────────────────────────────────
 
@@ -203,11 +217,11 @@ export function buildSignInForm(
   return form;
 }
 
-function focusForm(form: HTMLElement): void {
+export function focusForm(form: HTMLElement): void {
   (form as HTMLElement & { focusFirst?: () => void }).focusFirst?.();
 }
 
-function setStatus(status: HTMLElement, message: string, isError: boolean): void {
+export function setStatus(status: HTMLElement, message: string, isError: boolean): void {
   status.textContent = message;
   status.classList.toggle('pmd-caselist-status-error', isError && !!message);
 }
@@ -290,7 +304,7 @@ export function promptCaselistSignIn(): Promise<boolean> {
 
 /** Run the app-side step after a dialog has closed; a failure there is
  *  the app's (not openCaselist's), so it gets its own message. */
-async function handOff(run: () => Promise<void>): Promise<void> {
+export async function handOff(run: () => Promise<void>): Promise<void> {
   try {
     await run();
   } catch (err) {
@@ -301,7 +315,7 @@ async function handOff(run: () => Promise<void>): Promise<void> {
 
 // ─── Prep Out / Import dialog ─────────────────────────────────────────
 
-export type CaselistDialogMode = 'prep' | 'import';
+export type CaselistDialogMode = 'import';
 
 interface Picked {
   caselist: CaselistInfo;
@@ -311,21 +325,19 @@ interface Picked {
 
 let openDialog = false;
 
-export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDeps): void {
+export function openCaselistDialog(_mode: CaselistDialogMode, deps: CaselistAppDeps): void {
   if (openDialog) return;
   openDialog = true;
   const restoreFocus = captureFocusForDialog();
   const token = pushOverlay();
   const overlay = el('div', 'pmd-route-overlay');
-  const dialog = el('div', `pmd-route-dialog pmd-text-prompt-dialog pmd-caselist-dialog${mode === 'prep' ? ' pmd-prepout-dialog' : ''}`);
-  const title = mode === 'prep' ? 'Prep Out' : 'Import from Caselist';
+  const dialog = el('div', 'pmd-route-dialog pmd-text-prompt-dialog pmd-caselist-dialog');
+  const title = 'Import from Caselist';
   const header = el('div', 'pmd-route-header', title);
   const blurb = el(
     'p',
     'pmd-text-prompt-detail',
-    mode === 'prep'
-      ? 'Type an opponent to build a prep doc from their disclosed rounds, cites and round reports.'
-      : 'Type a team, then pick one of their open-source documents.',
+    'Type a team, then pick one of their open-source documents.',
   );
   const signInHost = el('div', 'pmd-caselist-signin-host');
   const main = el('div', 'pmd-caselist-main');
@@ -340,7 +352,7 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
   // Opponent combobox.
   const oppId = uid('pmd-caselist-opponent');
   const listId = uid('pmd-caselist-suggestions');
-  const oppLabel = el('label', 'pmd-caselist-label', mode === 'prep' ? 'Opponent' : 'Team');
+  const oppLabel = el('label', 'pmd-caselist-label', 'Team');
   oppLabel.htmlFor = oppId;
   const combo = el('div', 'pmd-caselist-combo');
   const input = el('input', 'pmd-text-prompt-input pmd-caselist-input');
@@ -373,16 +385,16 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
   docsList.hidden = true;
 
   main.append(caselistLabel, caselistSelect, oppLabel, combo, status);
-  if (mode === 'import') main.append(docsLabel, docsList);
+  main.append(docsLabel, docsList);
 
   const buttons = el('div', 'pmd-text-prompt-buttons');
   const cancel = button('Cancel');
-  const primary = button(mode === 'prep' ? 'Build prep doc' : 'Open as new doc', true);
+  const primary = button('Open as new doc', true);
   const insert = button('Insert into this doc');
   primary.disabled = true;
   insert.disabled = true;
   buttons.append(cancel);
-  if (mode === 'import') buttons.append(insert);
+  buttons.append(insert);
   buttons.append(primary);
   dialog.append(header, blurb, signInHost, main, buttons);
   overlay.appendChild(dialog);
@@ -405,12 +417,9 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
     return box ? (rounds.find((r) => String(r.id) === box.value) ?? null) : null;
   };
   const refreshButtons = (): void => {
-    if (mode === 'prep') primary.disabled = busy || !picked;
-    else {
-      const doc = selectedDoc();
-      primary.disabled = busy || !doc;
-      insert.disabled = busy || !doc || !deps.hasActiveDocument();
-    }
+    const doc = selectedDoc();
+    primary.disabled = busy || !doc;
+    insert.disabled = busy || !doc || !deps.hasActiveDocument();
   };
 
   const fail = (err: unknown): void => {
@@ -499,8 +508,8 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
           opt.value = c.slug;
           group!.appendChild(opt);
         }
-        const preferred = settings.get('caselistDefault').trim();
-        caselistSelect.value = caselists.some((c) => c.slug === preferred) ? preferred : (caselists[0]?.slug ?? '');
+        caselistSelect.value =
+          pickDefaultCaselist(caselists, settings.get('caselistDefault'))?.slug ?? '';
       }
       const season = currentCaselist();
       if (!season) {
@@ -536,7 +545,7 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
           false,
         );
       }
-      if (mode === 'import') renderDocs();
+      renderDocs();
     } catch (err) {
       if (gen === generation) {
         picked = null;
@@ -680,37 +689,6 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
   docsList.addEventListener('change', refreshButtons);
 
   // ── Actions ──
-  const buildPrep = async (): Promise<void> => {
-    const p = picked;
-    if (!p || busy) return;
-    busy = true;
-    refreshButtons();
-    const gen = generation;
-    setStatus(status, `Pulling ${p.team.displayName}’s cites…`, false);
-    try {
-      const cites = readCites(await caselistClient().cites(p.caselist.slug, p.school.name, p.team.name));
-      if (gen !== generation || settled) return;
-      const doc = buildPrepDoc({
-        teamLabel: p.team.displayName,
-        caselistName: p.caselist.name,
-        rounds,
-        cites,
-        downloadUrl: (path) => caselistClient().downloadUrl(path),
-        now: new Date(),
-      });
-      const bytes = serializeNative(doc);
-      close();
-      await handOff(() => deps.openDocument(prepDocFilename(p.team.displayName), bytes, { dirty: true }));
-    } catch (err) {
-      if (gen === generation && !settled) fail(err);
-    } finally {
-      if (gen === generation && !settled) {
-        busy = false;
-        refreshButtons();
-      }
-    }
-  };
-
   const fetchDoc = async (into: 'new' | 'current'): Promise<void> => {
     const r = selectedDoc();
     if (!r || busy) return;
@@ -737,7 +715,7 @@ export function openCaselistDialog(mode: CaselistDialogMode, deps: CaselistAppDe
   };
 
   cancel.addEventListener('click', close);
-  primary.addEventListener('click', () => void (mode === 'prep' ? buildPrep() : fetchDoc('new')));
+  primary.addEventListener('click', () => void fetchDoc('new'));
   insert.addEventListener('click', () => void fetchDoc('current'));
   overlay.addEventListener('click', (e) => {
     if (isBackdropClick(e, overlay)) close();
