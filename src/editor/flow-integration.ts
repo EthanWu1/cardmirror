@@ -26,7 +26,8 @@ import { showToast } from './toast.js';
 import { getHost } from './host/index.js';
 import { toDocx } from '../export/index.js';
 import { configureFlowAssist, parseShorthand } from './flow/flow-assist.js';
-import { configureArgHints, setArgHintsPersist } from './flow/flow-arg-hints.js';
+import { configureArgHints, setArgHintsPersist, setArgMeaningSource } from './flow/flow-arg-hints.js';
+import { existingEvidenceIndexClient } from './evidence-search-client.js';
 import { constructiveSeeds, headingAt, outlineOf, positionSheets } from './flow/flow-outline.js';
 import { setFlowSpeechListener, type FlowWorkspace } from './flow/flow-workspace.js';
 import { installIncomingFlowEntriesHandler } from './flow/flow-send.js';
@@ -215,6 +216,14 @@ export function installFlowIntegration(getActiveView: () => EditorView | null): 
   setArgHintsPersist((next) => {
     settings.set('flowArgHints', next.enabled);
     settings.set('flowArgHintsFullText', next.fullText);
+  });
+  // Recognise arguments by meaning too, when Meaning search is on and the
+  // service already runs (never started just for this).
+  setArgMeaningSource(async () => {
+    if (!settings.get('meaningSearch')) return null;
+    const client = await (existingEvidenceIndexClient() ?? Promise.resolve(null)).catch(() => null);
+    const embed = client?.embed;
+    return embed ? { embed: (params) => embed(params) } : null;
   });
   setFlowSpeechListener((focus) => {
     followFlowSpeech(focus);

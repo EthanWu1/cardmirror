@@ -31,6 +31,7 @@ import {
   type ArgMatchSide,
 } from './flow-arg-match.js';
 import type { FlowStore } from './flow-store.js';
+import { ArgMeaning, type ArgEmbedSource } from './flow-arg-meaning.js';
 
 // ── config ─────────────────────────────────────────────────────────────
 
@@ -81,6 +82,23 @@ export function argIndex(): ArgIndex {
 /** Match against another library (tests); null goes back to ARG_LIBRARY. */
 export function useArgLibrary(patterns: readonly ArgPattern[] | null): void {
   sharedIndex = patterns ? buildArgIndex(patterns) : null;
+  sharedMeaning = null;
+}
+
+// Recognition by meaning (flow-arg-meaning.ts): set by the app when the
+// evidence service can embed; absent or failing = keywords only.
+let meaningSource: (() => Promise<ArgEmbedSource | null> | ArgEmbedSource | null) | null = null;
+let sharedMeaning: ArgMeaning | null = null;
+
+export function setArgMeaningSource(fn: (() => Promise<ArgEmbedSource | null> | ArgEmbedSource | null) | null): void {
+  meaningSource = fn;
+  sharedMeaning = null;
+}
+
+function argMeaning(): ArgMeaning | null {
+  if (!meaningSource) return null;
+  sharedMeaning ??= new ArgMeaning(argIndex(), meaningSource);
+  return sharedMeaning;
 }
 
 // ── pure helpers ───────────────────────────────────────────────────────
@@ -155,6 +173,8 @@ export class ArgHints {
   private popover: { element: HTMLElement; list: HTMLElement; items: HTMLElement[]; index: number; shown: Shown } | null = null;
   private readonly offConfig: () => void;
   private destroyed = false;
+  /** Bumps per meaning request: only the latest one may repaint. */
+  private meaningToken = 0;
   /** Overridable in tests. */
   delayMs = HINT_DELAY_MS;
 
@@ -238,6 +258,7 @@ export class ArgHints {
       return null;
     }
     const match = this.matchEntry(target.flowId, target.entryId);
+    this.refineByMeaning(target.flowId, target.entryId);
     if (!match) {
       this.hide();
       return null;
@@ -245,6 +266,24 @@ export class ArgHints {
     this.shown = { flowId: target.flowId, entryId: target.entryId, match };
     this.paintChip();
     return match;
+  }
+
+  /** Ask for the entry's meaning scores (async); when they arrive and the
+   *  same entry is still selected, unchanged and not being edited, match
+   *  again with them. A stale answer is dropped. */
+  private refineByMeaning(flowId: string, entryId: string): void {
+    const meaning = argMeaning();
+    const text = this.host.store.entry(flowId, entryId)?.text;
+    if (!meaning || !text || meaning.peek(text) !== undefined) return;
+    const token = ++this.meaningToken;
+    void meaning.scores(text).then((scores) => {
+      if (!scores || this.destroyed || token !== this.meaningToken || !config.enabled) return;
+      const t = this.target;
+      if (!t || t.flowId !== flowId || t.entryId !== entryId || t.editing || this.timer) return;
+      if (this.host.store.entry(flowId, entryId)?.text !== text) return;
+      if (this.popover) return; // never reshuffle an open list
+      this.refresh();
+    });
   }
 
   /** Best match for an entry, or null (needs a next speech to answer in). */
@@ -263,15 +302,20 @@ export class ArgHints {
       parentId = parent.parentId;
     }
     const side = this.host.speechSide(flowId, entry.speech);
-    const key = `${flowId}\u0001${sheet.title}\u0001${side}\u0001${entry.text}\u0001${parents.join('\u0002')}`;
+    const meaning = argMeaning()?.peek(entry.text) ?? undefined;
+    const key = `${flowId}\u0001${sheet.title}\u0001${side}\u0001${entry.text}\u0001${parents.join('\u0002')}${meaning ? '\u0003m' : ''}`;
     if (this.cache.has(key)) return this.cache.get(key) ?? null;
-    const [best] = matchArguments(argIndex(), {
-      text: entry.text,
-      sheetName: sheet.title,
-      side,
-      parents,
-      sheetFamilies: this.sheetFamilies(flowId),
-    });
+    const [best] = matchArguments(
+      argIndex(),
+      {
+        text: entry.text,
+        sheetName: sheet.title,
+        side,
+        parents,
+        sheetFamilies: this.sheetFamilies(flowId),
+      },
+      meaning ? { meaning } : {},
+    );
     if (this.cache.size > 400) this.cache.clear();
     this.cache.set(key, best ?? null);
     return best ?? null;
