@@ -257,21 +257,32 @@ describe('home screen — one box for recents and folder files', () => {
     expect(document.querySelector('.pmd-home-search-status')!.textContent).toBe('No matches.');
   });
 
-  it('Down from the empty box steps into Recent, Up from the first row returns', () => {
+  it('Down from the empty box steps through the cards into Recent, and Up comes back the same way', () => {
     localStorage.clear();
     seed();
     document.body.innerHTML = '';
     homeScreen.mount(document.body, makeCallbacks());
     homeScreen.show();
     const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
+    const down = (el: Element): void => {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    };
+    const up = (el: Element): void => {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    };
     input.focus();
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    down(input);
+    const firstCard = document.querySelector<HTMLButtonElement>('.pmd-home-card')!;
+    expect(document.activeElement).toBe(firstCard);
+    down(firstCard);
     const rows = [...document.querySelectorAll<HTMLButtonElement>('.pmd-home-recent:not(:disabled)')];
     expect(document.activeElement).toBe(rows[0]);
-    rows[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    down(rows[0]!);
     expect(document.activeElement).toBe(rows[1]);
-    rows[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
-    rows[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    up(rows[1]!);
+    up(rows[0]!);
+    expect(document.activeElement).toBe(firstCard);
+    up(firstCard);
     expect(document.activeElement).toBe(input);
   });
 

@@ -1,118 +1,138 @@
 /**
- * Home outline preview loading: waits before reading, aborts the read for a
- * row the user has moved past, never shows a late answer for an old row,
- * and caches per file version.
+ * ThumbnailStore: the home cards' previews are cached per file version
+ * (path + mtime + size), a new batch or cancel aborts the old one and drops
+ * its answers, a failed read is not cached, and at most `concurrency` files
+ * are read at once.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { OutlineEntry } from '../../src/editor/home-outline.js';
-import { OutlinePreview, type PreviewTarget } from '../../src/editor/home-preview.js';
+import { describe, it, expect, vi } from 'vitest';
+import { ThumbnailStore, type FileStamp, type PreviewSource } from '../../src/editor/home-preview.js';
+import type { FilePreview } from '../../src/editor/home-thumbnail.js';
 
-const A: PreviewTarget = { path: 'C:\\a.docx', stamp: 1 };
-const B: PreviewTarget = { path: 'C:\\b.docx', stamp: 1 };
-const outline = (t: string): OutlineEntry[] => [{ level: 1, text: t }];
+const flush = async (): Promise<void> => {
+  for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
+};
 
-describe('OutlinePreview', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+const doc = (text: string): FilePreview => ({ kind: 'doc', blocks: [{ kind: 'tag', runs: [{ text }] }] });
 
-  it('reads only after the delay, so a quick sweep reads nothing', async () => {
-    const load = vi.fn(async (p: string) => outline(p));
-    const shown: Array<string | null> = [];
-    const preview = new OutlinePreview(load, (t, o) => shown.push(t && o ? o[0]!.text : null), 100);
-    preview.request(A);
-    vi.advanceTimersByTime(50);
-    preview.request(B);
-    vi.advanceTimersByTime(50);
-    expect(load).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(50);
-    expect(load).toHaveBeenCalledTimes(1);
-    expect(load.mock.calls[0]![0]).toBe(B.path);
-    await vi.runAllTimersAsync();
-    expect(shown.at(-1)).toBe(B.path);
-  });
+function source(stamps: Map<string, FileStamp | null> = new Map()) {
+  const stat = vi.fn(async (path: string) => (stamps.has(path) ? stamps.get(path)! : { mtimeMs: 1, size: 1 }));
+  const load = vi.fn(async (path: string, _stamp: FileStamp, _signal: AbortSignal): Promise<FilePreview | null> => doc(path));
+  return { stat, load, src: { stat, load } as PreviewSource };
+}
 
-  it('aborts the read for a row moved past and drops its late answer', async () => {
-    const resolvers = new Map<string, (o: OutlineEntry[]) => void>();
-    const signals = new Map<string, AbortSignal>();
-    const load = vi.fn(
-      (p: string, signal: AbortSignal) =>
-        new Promise<OutlineEntry[] | null>((resolve) => {
-          resolvers.set(p, resolve);
-          signals.set(p, signal);
-        }),
-    );
-    const onChange = vi.fn();
-    const preview = new OutlinePreview(load, onChange, 10);
-    preview.request(A);
-    vi.advanceTimersByTime(10);
-    preview.request(B);
-    expect(signals.get(A.path)!.aborted).toBe(true);
-    vi.advanceTimersByTime(10);
-    resolvers.get(A.path)!(outline('late A'));
-    resolvers.get(B.path)!(outline('B'));
-    await vi.runAllTimersAsync();
-    const shownTexts = onChange.mock.calls.filter(([, o]) => o).map(([, o]) => o[0].text);
-    expect(shownTexts).toEqual(['B']);
-  });
-
-  it('cancel aborts the read and clears; nothing shows afterwards', async () => {
-    let signal: AbortSignal | null = null;
-    let resolve: (o: OutlineEntry[]) => void = () => {};
-    const load = vi.fn((_p: string, s: AbortSignal) => {
-      signal = s;
-      return new Promise<OutlineEntry[] | null>((r) => (resolve = r));
-    });
-    const onChange = vi.fn();
-    const preview = new OutlinePreview(load, onChange, 0);
-    preview.request(A);
-    vi.advanceTimersByTime(0);
-    preview.cancel();
-    expect(signal!.aborted).toBe(true);
-    expect(onChange).toHaveBeenLastCalledWith(null, null);
-    resolve(outline('A'));
-    await vi.runAllTimersAsync();
-    expect(onChange).toHaveBeenLastCalledWith(null, null);
-  });
-
-  it('caches per file version and treats a failed read as no outline', async () => {
-    const load = vi
-      .fn<(p: string, s: AbortSignal) => Promise<OutlineEntry[] | null>>()
-      .mockResolvedValueOnce(outline('v1'))
-      .mockRejectedValueOnce(new Error('gone'))
-      .mockResolvedValueOnce(outline('v2'));
-    const onChange = vi.fn();
-    const preview = new OutlinePreview(load, onChange, 0);
-    preview.request(A);
-    await vi.runAllTimersAsync();
-    preview.request(B); // fails
-    await vi.runAllTimersAsync();
-    expect(onChange).toHaveBeenLastCalledWith(B, null);
-    preview.request(A); // cached: shown at once, no read
-    expect(onChange).toHaveBeenLastCalledWith(A, outline('v1'));
+describe('ThumbnailStore', () => {
+  it('reports each file once, and caches per path + mtime + size', async () => {
+    const stamps = new Map<string, FileStamp | null>();
+    const { load, src } = source(stamps);
+    const store = new ThumbnailStore(src);
+    const got: Array<[string, FilePreview | null]> = [];
+    store.load(['a', 'b'], (p, v) => got.push([p, v]));
+    await flush();
+    expect(got.map(([p]) => p).sort()).toEqual(['a', 'b']);
     expect(load).toHaveBeenCalledTimes(2);
-    preview.request({ ...A, stamp: 2 }); // reopened since: read again
-    await vi.runAllTimersAsync();
-    expect(load).toHaveBeenCalledTimes(3);
-    expect(onChange).toHaveBeenLastCalledWith({ ...A, stamp: 2 }, outline('v2'));
+    expect(store.peek('a')).toEqual(doc('a'));
+
+    // Same version: answered from the cache, nothing read.
+    got.length = 0;
+    store.load(['a', 'b'], (p, v) => got.push([p, v]));
+    await flush();
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(got).toHaveLength(2);
+
+    // A new mtime or a new size is a new version.
+    stamps.set('a', { mtimeMs: 2, size: 1 });
+    stamps.set('b', { mtimeMs: 1, size: 2 });
+    store.load(['a', 'b'], () => {});
+    await flush();
+    expect(load).toHaveBeenCalledTimes(4);
   });
 
-  it('a failed or timed-out read (null) is tried again; an empty outline is kept', async () => {
-    const load = vi
-      .fn<(p: string, s: AbortSignal) => Promise<OutlineEntry[] | null>>()
-      .mockResolvedValueOnce(null) // A: failed
-      .mockResolvedValueOnce([]) // B: no headings
-      .mockResolvedValueOnce(outline('later')); // A again
-    const preview = new OutlinePreview(load, vi.fn(), 0);
-    preview.request(A);
-    await vi.runAllTimersAsync();
-    preview.request(B);
-    await vi.runAllTimersAsync();
-    preview.request(A);
-    await vi.runAllTimersAsync();
-    expect(load).toHaveBeenCalledTimes(3); // A again; B got []
-    preview.request(B);
-    preview.request(A);
-    expect(load).toHaveBeenCalledTimes(3); // both cached now
+  it('a missing file reports null, is not read, and drops its old picture', async () => {
+    const stamps = new Map<string, FileStamp | null>();
+    const { load, src } = source(stamps);
+    const store = new ThumbnailStore(src);
+    store.load(['a'], () => {});
+    await flush();
+    expect(store.peek('a')).toBeDefined();
+    stamps.set('a', null);
+    const got: Array<FilePreview | null> = [];
+    store.load(['a'], (_p, v) => got.push(v));
+    await flush();
+    expect(got).toEqual([null]);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(store.peek('a')).toBeUndefined();
+  });
+
+  it('a failed read (null or a throw) is not cached and is tried again; none is kept', async () => {
+    const { load, src } = source();
+    load.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('locked')).mockResolvedValueOnce({ kind: 'none' });
+    const store = new ThumbnailStore(src, 1);
+    const got: Array<FilePreview | null> = [];
+    store.load(['a'], (_p, v) => got.push(v));
+    await flush();
+    store.load(['a'], (_p, v) => got.push(v));
+    await flush();
+    store.load(['a'], (_p, v) => got.push(v));
+    await flush();
+    store.load(['a'], (_p, v) => got.push(v));
+    await flush();
+    expect(got).toEqual([null, null, { kind: 'none' }, { kind: 'none' }]);
+    expect(load).toHaveBeenCalledTimes(3);
+  });
+
+  it('a new batch aborts the old one and drops its late answers', async () => {
+    const { load, src } = source();
+    const releases: Array<() => void> = [];
+    const signals: AbortSignal[] = [];
+    load.mockImplementation((path: string, _s: FileStamp, signal: AbortSignal) => {
+      signals.push(signal);
+      return new Promise((r) => releases.push(() => r(doc(path))));
+    });
+    const store = new ThumbnailStore(src);
+    const first: string[] = [];
+    store.load(['a'], (p) => first.push(p));
+    await flush();
+    const second: string[] = [];
+    store.load(['b'], (p) => second.push(p));
+    expect(signals[0]!.aborted).toBe(true);
+    await flush();
+    releases.forEach((r) => r());
+    await flush();
+    expect(first).toEqual([]);
+    expect(second).toEqual(['b']);
+    // The aborted answer was not cached either.
+    expect(store.peek('a')).toBeUndefined();
+  });
+
+  it('cancel stops everything; nothing is reported afterwards', async () => {
+    const { src } = source();
+    const store = new ThumbnailStore(src);
+    const got: string[] = [];
+    store.load(['a', 'b', 'c'], (p) => got.push(p));
+    expect(store.busy()).toBe(true);
+    store.cancel();
+    expect(store.busy()).toBe(false);
+    await flush();
+    expect(got).toEqual([]);
+  });
+
+  it('reads at most `concurrency` files at once', async () => {
+    const { load, src } = source();
+    let running = 0;
+    let most = 0;
+    load.mockImplementation(async (path: string) => {
+      running++;
+      most = Math.max(most, running);
+      await new Promise((r) => setTimeout(r, 5));
+      running--;
+      return doc(path);
+    });
+    const store = new ThumbnailStore(src, 2);
+    const got: string[] = [];
+    store.load(['a', 'b', 'c', 'd', 'e'], (p) => got.push(p));
+    await new Promise((r) => setTimeout(r, 80));
+    expect(got).toHaveLength(5);
+    expect(most).toBe(2);
   });
 });
