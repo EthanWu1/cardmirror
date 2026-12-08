@@ -16,6 +16,7 @@ import { parseNative } from '../../src/index.js';
 import { isRibbonCommandAvailable } from '../../src/editor/ribbon-availability.js';
 import { __setLiteForTests } from '../../src/editor/lite.js';
 import { settings } from '../../src/editor/settings.js';
+import { DownloadPacer, __setScoutPacerForTests } from '../../src/editor/caselist/scout-cards.js';
 
 const FIX = resolve(process.cwd(), 'tests/editor/fixtures/caselist');
 const fixture = (name: string): unknown => JSON.parse(readFileSync(resolve(FIX, `${name}.json`), 'utf8'));
@@ -121,12 +122,15 @@ beforeEach(async () => {
   calls = [];
   settings.set('caselistDefault', 'hspolicy25');
   __setCaselistClientForTests({ fetch: fakeFetch });
+  // Scout's open-source downloads: no waiting between them under test.
+  __setScoutPacerForTests(new DownloadPacer(100, 60_000, 0));
   await caselistSignIn('debater@example.com', 'pw');
 });
 afterEach(() => {
   key(document.body, 'Escape');
   document.body.innerHTML = '';
   __setCaselistClientForTests(null);
+  __setScoutPacerForTests(null);
 });
 
 const button = (label: string): HTMLButtonElement =>
@@ -189,11 +193,26 @@ describe('Scout dialog', () => {
     button('Scout').click();
     await flush(20);
     // One request at a time; a team with no rounds costs no cites request.
-    expect(calls).toEqual([`${BASE}/rounds`, `${BASE}/cites`, `${CODA}/rounds`, `${CODA}/cites`, `${EMFO}/rounds`]);
+    // Then the open-source documents, newest first, one at a time.
+    const dl = (team: string, rest: string): string =>
+      `/download?path=${encodeURIComponent(`hspolicy25/Harborview/${team}/hspolicy25-Harborview-${team}-${rest}.docx`)}`;
+    expect(calls).toEqual([
+      `${BASE}/rounds`,
+      `${BASE}/cites`,
+      `${CODA}/rounds`,
+      `${CODA}/cites`,
+      `${EMFO}/rounds`,
+      dl('AvBe', 'Aff-Blake-Round4'),
+      dl('CoDa', 'Neg-Glenbrooks-Round3'),
+      dl('AvBe', 'Neg-Glenbrooks-Round2'),
+      dl('AvBe', 'Aff-Glenbrooks-Round1'),
+    ]);
     expect(opened).toHaveLength(1);
     expect(opened[0]!.filename).toBe('Scout - Harborview Academy - Both sides.cmir');
     const doc = parseNative(opened[0]!.bytes).doc;
     expect(doc.child(2).textContent).toBe('Teams: AvBe (4 rounds) · CoDa (3 rounds) · EmFo (no disclosure)');
+    // The fake files are not Word documents: every round keeps its cite entries.
+    expect(doc.child(3).textContent).toMatch(/^Open-source documents: read 0 of 4 documents · not read: /);
   });
 
   it('Stop ends a school pull without opening anything', async () => {

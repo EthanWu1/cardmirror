@@ -30,6 +30,7 @@ import {
   KIND_ORDER,
   newestFirst,
   positionKey,
+  readMdLines,
   shortDate,
   type Position,
 } from './prep-out.js';
@@ -227,24 +228,28 @@ function positionBlock(p: Position, showTeams: boolean, ctx: CardContext | null)
     out.push(...placedCards(cards));
   }
   const covered = cards.length > 0 ? citeCardCovered(cards) : null;
-  const versions = p.versions
-    .map((v) => ({ v, body: remainingCiteNodes(citeNodes(v.text, { innerHeadings: 'bold', dropHeading }), covered) }))
-    .filter((x) => x.body !== null) as Array<{ v: Position['versions'][number]; body: PMNode[] }>;
+  const versions: Array<{ v: Position['versions'][number]; body: PMNode[]; failed: RoundDoc[] }> = [];
+  for (const v of p.versions) {
+    const failed = new Map<number, RoundDoc>();
+    for (const r of v.readings) {
+      const d = ctx?.docOf.get(r.round.id);
+      if (d?.status === 'failed') failed.set(d.round.id, d);
+    }
+    const body = remainingCiteNodes(citeNodes(v.text, { innerHeadings: 'bold', dropHeading }), covered, v.text);
+    // Fully shown above, and no round's document failed: nothing to add.
+    if (body === null && failed.size === 0) continue;
+    versions.push({ v, body: body ?? [para('Every card in this cite entry is shown above.')], failed: [...failed.values()] });
+  }
   if (cards.length > 0 && versions.length > 0) out.push(para('From the cite entries (cards not in their documents)', [bold()]));
   const multi = versions.length > 1;
-  versions.forEach(({ v, body }, i) => {
+  versions.forEach(({ v, body, failed }, i) => {
     if (multi) {
       const first = v.readings[0]!;
       const who = showTeams && p.teams.length > 1 && first.team ? `${first.team}, ` : '';
       const more = v.readings.length > 1 ? ` (+${v.readings.length - 1} more)` : '';
       out.push(para(`Version ${i + 1} of ${versions.length}: ${who}${roundLabel(first.round)}${more}`, [bold()]));
     }
-    const failed = new Map<number, RoundDoc>();
-    for (const r of v.readings) {
-      const d = ctx?.docOf.get(r.round.id);
-      if (d?.status === 'failed') failed.set(d.round.id, d);
-    }
-    for (const d of failed.values()) {
+    for (const d of failed) {
       out.push(para(`Cite entry only for ${roundName(d.round, d.team)}: its open-source document was not read (${d.reason ?? 'error'}).`, [italic()]));
     }
     out.push(...(body.length > 0 ? body : [para('No cites disclosed.')]));
@@ -253,15 +258,18 @@ function positionBlock(p: Position, showTeams: boolean, ctx: CardContext | null)
 }
 
 /** A version's cite nodes without the cards a real card already shows,
- *  and without bold heading lines left with no card under them. Null when
- *  it had cards and every one is shown (the version is dropped). */
-function remainingCiteNodes(nodes: PMNode[], covered: ((card: PMNode) => boolean) | null): PMNode[] | null {
+ *  and without its heading lines (`#`–`###` in `md`) left with no card
+ *  under them. Null when it had cards, every one is shown, and nothing
+ *  but headings is left. */
+function remainingCiteNodes(nodes: PMNode[], covered: ((card: PMNode) => boolean) | null, md: string): PMNode[] | null {
   if (!covered) return nodes;
+  const headings = new Set(readMdLines(md).filter((l) => l.level >= 1 && l.level <= 3).map((l) => l.text));
+  const isHead = (x: PMNode | undefined): boolean => !!x && x.type.name === 'paragraph' && headings.has(x.textContent);
   const hadCards = nodes.some((x) => x.type.name === 'card');
   const kept = nodes.filter((x) => x.type.name !== 'card' || !covered(x));
-  if (hadCards && !kept.some((x) => x.type.name === 'card')) return null;
-  const isHead = (x: PMNode | undefined): boolean => !!x && x.type.name === 'paragraph' && x.firstChild?.marks.some((m) => m.type.name === 'bold') === true;
-  return kept.filter((x, i) => !isHead(x) || (kept[i + 1] != null && !isHead(kept[i + 1])));
+  const pruned = kept.filter((x, i) => !isHead(x) || (kept[i + 1] != null && !isHead(kept[i + 1])));
+  if (hadCards && pruned.every((x) => isHead(x))) return null;
+  return pruned;
 }
 
 function reportsHat(rounds: Array<{ round: CaselistRound; team: string }>): PMNode[] {

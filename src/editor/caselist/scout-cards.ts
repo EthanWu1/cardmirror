@@ -132,7 +132,18 @@ export class DownloadPacer {
 }
 
 /** One pacer per window: every Scout shares the minute's budget. */
-const sharedPacer = new DownloadPacer();
+let sharedPacer = new DownloadPacer();
+
+/** Tests only: swap the shared pacer (null restores a fresh default). */
+export function __setScoutPacerForTests(pacer: DownloadPacer | null): void {
+  sharedPacer = pacer ?? new DownloadPacer();
+}
+
+/** Count a download made elsewhere (opening one document from the
+ *  dialog or a Ctrl+click on a link) against the same minute's budget. */
+export function noteDownload(): void {
+  sharedPacer.mark();
+}
 
 export interface RoundDoc {
   round: CaselistRound;
@@ -427,23 +438,32 @@ export function citeCardCovered(placed: PlacedCard[]): (citeCard: PMNode) => boo
     const body = words(p.card.body);
     if (body) bodies.push(body);
   }
+  // A generic tag ("Extinction outweighs") alone is not enough when the
+  // entry has a cite line; one author's article often gives several
+  // cards, so a cite alone is not enough when there is an "X AND Y" line.
   return (citeCard) => {
-    let covered = false;
+    let tagHit = false;
+    let hasCite = false;
+    let citeHit = false;
+    let hasAnd = false;
+    let andHit = false;
     citeCard.forEach((child) => {
-      if (covered) return;
       const t = child.textContent;
-      if (child.type.name === 'tag') covered = tags.has(words(t));
-      else if (child.type.name === 'cite_paragraph') covered = cites.has(authorYear(t));
-      else if (child.type.name === 'card_body') {
+      if (child.type.name === 'tag') tagHit = tags.has(words(t));
+      else if (child.type.name === 'cite_paragraph' && !hasCite) {
+        hasCite = true;
+        citeHit = cites.has(authorYear(t));
+      } else if (child.type.name === 'card_body' && !hasAnd) {
         const and = /^(.+?)\s+AND\s+(.+)$/.exec(t.trim());
         if (and) {
+          hasAnd = true;
           const first = words(and[1]!);
           const last = words(and[2]!);
-          covered = !!first && !!last && bodies.some((b) => b.startsWith(first) && b.endsWith(last));
+          andHit = !!first && !!last && bodies.some((b) => b.startsWith(first) && b.endsWith(last));
         }
       }
     });
-    return covered;
+    return andHit || (tagHit && (citeHit || !hasCite)) || (citeHit && !hasAnd);
   };
 }
 
