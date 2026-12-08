@@ -176,6 +176,28 @@ describe('Flow argument hints', () => {
     ]);
   });
 
+  it('turning suggestions off with the list open closes it and gives the keyboard back to the sheet', () => {
+    open([['Limits - their interp explodes the topic']]);
+    sink().focus();
+    rest();
+    key(sink(), ' ', { ctrlKey: true });
+    expect(document.activeElement).toBe(list());
+    configureArgHints({ enabled: false });
+    expect(pop()).toBeNull();
+    expect(document.activeElement).toBe(sink());
+  });
+
+  it('holding Space adds one answer, not one per repeat', () => {
+    open([['Limits - their interp explodes the topic']]);
+    sink().focus();
+    rest();
+    key(sink(), ' ', { ctrlKey: true });
+    key(list(), ' ');
+    key(list(), ' ', { repeat: true });
+    key(list(), ' ', { repeat: true });
+    expect(cells()).toHaveLength(2);
+  });
+
   it('clicking the chip opens the list; full-text setting inserts the full answer', () => {
     configureArgHints({ fullText: true });
     open([['Limits - their interp explodes the topic']]);

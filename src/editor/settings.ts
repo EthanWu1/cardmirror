@@ -3001,7 +3001,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'flowArgHints',
     label: 'Argument suggestions',
     description:
-      'When the selected Flow entry is a common argument (reasonability, condo, a perm...), a small chip offers analytic answers. Click it or press Ctrl+Space to pick answers; they go in the next speech as answers. Matching runs on your computer.',
+      'When the selected Flow entry is a common argument (reasonability, condo, a perm...), a small chip offers analytic answers. Click it or press Ctrl+Space to pick answers; they go in the next speech as answers. While you type an answer to one, its suggested answers appear as grey text (Right Arrow takes it), even with word completion off. Matching runs on your computer.',
     kind: 'toggle',
     category: 'files',
     section: 'New documents',

@@ -192,6 +192,10 @@ export class ArgHints {
     if (this.destroyed) return;
     const prev = this.target;
     this.target = target;
+    const pop = this.popover;
+    if (pop && (target.flowId !== pop.shown.flowId || target.entryId !== pop.shown.entryId || target.editing)) {
+      this.close(false);
+    }
     if (!config.enabled || target.editing || !target.entryId) {
       this.hide();
       return;
@@ -208,6 +212,7 @@ export class ArgHints {
 
   /** Text or structure changed: rematch the selected entry. */
   invalidate(): void {
+    if (this.destroyed) return;
     this.familyCache = null;
     if (this.target && !this.target.editing && this.target.entryId && config.enabled) {
       const shownId = this.shown?.entryId;
@@ -226,6 +231,7 @@ export class ArgHints {
 
   /** Match now (tests and the open key use this). */
   refresh(): ArgMatch | null {
+    if (this.destroyed) return null;
     const target = this.target;
     if (!target || !target.entryId || target.editing || !config.enabled) {
       this.hide();
@@ -348,6 +354,7 @@ export class ArgHints {
     this.chip.style.transform = slot
       ? `translate(${Math.round(box.x + box.w + 8)}px, ${Math.round(box.y + 4)}px)`
       : `translate(${Math.round(box.x + box.w - 6)}px, ${Math.round(box.y + box.h)}px)`;
+    if (this.popover) this.place();
   }
 
   private hideChip(): void {
@@ -370,7 +377,7 @@ export class ArgHints {
   /** Open the answer list for the selected entry. Returns false when
    *  there is nothing to offer (the key then does nothing). */
   open(): boolean {
-    if (!config.enabled) return false;
+    if (this.destroyed || !config.enabled) return false;
     if (this.popover) {
       this.close(true);
       return true;
@@ -438,6 +445,8 @@ export class ArgHints {
     foot.textContent = 'Enter adds and closes. Space adds another. Esc closes.';
     element.append(head, list, foot);
     element.addEventListener('keydown', (event) => this.onKey(event));
+    // Clicking the header or footer must not blur the list (and close it).
+    element.addEventListener('mousedown', (event) => event.preventDefault());
     element.addEventListener('focusout', (event) => {
       const next = event.relatedTarget as Node | null;
       if (this.popover && (!next || !element.contains(next))) this.close(false);
@@ -510,6 +519,12 @@ export class ArgHints {
     const pop = this.popover;
     if (!pop) return;
     const key = event.key;
+    if (event.repeat && (key === ' ' || key === 'Enter' || /^[1-9]$/.test(key))) {
+      // Holding a key must not add answer after answer.
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     let handled = true;
     if (key === 'ArrowDown') this.select(pop.index + 1);
     else if (key === 'ArrowUp') this.select(pop.index - 1);
@@ -543,9 +558,11 @@ export class ArgHints {
     const pop = this.popover;
     if (!pop) return;
     this.popover = null;
+    // Removing the focused list would drop focus to <body>: hand it back.
+    const hadFocus = pop.element.contains(document.activeElement);
     pop.element.remove();
     this.chip.classList.remove('is-open');
-    if (refocus) this.host.focusSheet();
+    if (refocus || hadFocus) this.host.focusSheet();
   }
 
   /** The sheet scrolled: a floating list would drift from its cell. */
