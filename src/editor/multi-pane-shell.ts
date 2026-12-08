@@ -75,6 +75,9 @@ import { getHost, getElectronHost, isSameOpenHandle, type OpenedFile } from './h
 import { isFileOpenInAnotherWindow } from './window-coordination.js';
 import { commentsKey, getCommentsState, loadThreads, type Thread } from './comments-plugin.js';
 import { LinkedViews, isFromHost, type ViewPort } from './doc-views.js';
+import { ReadOnlyFeed, WorkspaceShare, type ShareNote } from './workspace-share.js';
+import { openDocHostLine } from './doc-host-client.js';
+import type { SpeechPaneAnswer, SpeechPaneDoc } from './speech-pane-protocol.js';
 import { AUTOSAVE_DELAY_MS, DocumentHost, type DocIdentity, type DocumentHostDeps } from './document-host.js';
 import { awaitWithSaveWatchdog } from './save-watchdog.js';
 import { documentIo } from './document-io.js';
@@ -255,8 +258,16 @@ function pushPaneDocInfo(uid: string, filename: string | null): void {
  *  the shared document when it has several views, else the record's own
  *  editor. */
 function documentOf(record: DocRecord): { state: EditorState; dispatch: (tr: Transaction) => void } {
-  const group = record.group;
-  return group ? { state: group.links.state, dispatch: (tr) => group.links.dispatchHost(tr) } : record.view;
+  const links = record.group?.links ?? liveShareLinks(record);
+  return links ? { state: links.state, dispatch: (tr) => links.dispatchHost(tr) } : record.view;
+}
+
+/** The in-page LinkedViews of a document shared with another window
+ *  (workspace-share.ts) — for a document with one pane, the views
+ *  object it gets for the share; with several, the group's. */
+function liveShareLinks(record: DocRecord): LinkedViews | null {
+  const share = record.anchor.share;
+  return share?.kind === 'live' ? share.links : null;
 }
 
 /** What the co-editing open path (`connectOpenedDocToSession`) needs to
@@ -303,6 +314,14 @@ function refreshViewLabels(record: DocRecord): void {
 function startViewGroup(rec: DocRecord): ViewGroup {
   const uid = rec.host.uid;
   const group = { records: [rec], speechView: rec } as ViewGroup;
+  const shared = liveShareLinks(rec);
+  if (shared) {
+    // Shared with another window: the pane is already a view of the
+    // document's LinkedViews. The group uses the same one.
+    group.links = shared;
+    rec.group = group;
+    return group;
+  }
   group.links = linkedViewsFor(rec, rec.view.state);
   rec.view.updateState(
     group.links.viewState(buildEditorPlugins(uid, { history: false }), () => rec.port, rec.view.state),
@@ -353,12 +372,127 @@ function leaveViewGroup(rec: DocRecord): void {
   // The speech-doc target passes to the lowest-numbered view left.
   if (group.speechView === rec) makeSpeechView(first);
   if (group.records.length === 1) {
-    first.view.updateState(
-      group.links.release(buildEditorPlugins(first.host.uid), first.view.state.selection),
-    );
+    // While the document is shared with another window the last pane
+    // stays a view of it (it is folded back when the share ends).
+    if (!liveShareLinks(first)) {
+      first.view.updateState(
+        group.links.release(buildEditorPlugins(first.host.uid), first.view.state.selection),
+      );
+    }
     first.group = null;
   }
   refreshViewLabels(first);
+}
+
+// ── Sharing a document with another window (Flow window speech pane) ──
+// workspace-share.ts. The workspace keeps the file and does every save;
+// the other window's pane is a view of the document host.
+
+/** The document's state as the other window should show it. */
+function shareStateNote(rec: DocRecord): ShareNote {
+  return { t: 'doc-state', name: rec.anchor.record.host.displayName, dirty: rec.anchor.record.host.dirty };
+}
+
+/** Start sharing `rec`'s document (or return the share it already has).
+ *  `onSaveRequest` runs when the other window asks for a save. Null when
+ *  the document host is not available or the document could not be
+ *  packed. */
+async function startPaneShare(rec: DocRecord, onSaveRequest: (rec: DocRecord) => void): Promise<PaneShare | null> {
+  const anchor = rec.anchor;
+  if (anchor.share) return anchor.share;
+  const uid = rec.host.uid;
+  let lastNote = '';
+  const tick = (send: (n: ShareNote) => void): void => {
+    const note = shareStateNote(anchor.record);
+    const key = JSON.stringify(note);
+    if (key === lastNote) return;
+    lastNote = key;
+    send(note);
+  };
+  const onNote = (note: ShareNote): void => {
+    if (note.t === 'please-save') onSaveRequest(anchor.record);
+  };
+  if (collabCopresenceFor(uid) != null) {
+    // In a co-editing session: the binding owns this editor, so the
+    // other window gets a read-only copy fed from here.
+    const feed = await ReadOnlyFeed.start(uid, rec.view.state, () => {
+      if (anchor.share?.kind === 'feed' && anchor.share.feed === feed) {
+        clearInterval(anchor.share.ticker);
+        anchor.share = null;
+      }
+    }, onNote);
+    if (!feed) return null;
+    if (anchor.share) {
+      feed.end();
+      return anchor.share;
+    }
+    const share: PaneShare = { kind: 'feed', feed, ticker: setInterval(() => tick((n) => feed.note(n)), 700) };
+    anchor.share = share;
+    return share;
+  }
+  const line = await openDocHostLine();
+  if (!line) return null;
+  if (anchor.share) {
+    line.close();
+    return anchor.share;
+  }
+  // From here to the hand-over nothing awaits: no edit falls between.
+  // The document's in-page views: the group's when it has several panes,
+  // else one made for this pane alone.
+  let links = rec.group?.links ?? null;
+  let solo = false;
+  if (!links) {
+    links = linkedViewsFor(rec, rec.view.state);
+    rec.view.updateState(links.viewState(buildEditorPlugins(uid, { history: false }), () => rec.port, rec.view.state));
+    links.attach(rec.port);
+    solo = true;
+  }
+  const theLinks = links;
+  const out = WorkspaceShare.startOn(line, uid, {
+    schema,
+    links: theLinks,
+    followerPlugins: () => buildEditorPlugins(uid, { history: false }),
+    hostPlugins: () => buildEditorPlugins(uid),
+    onHistory: () => {
+      const v = getActiveView();
+      if (v) setActiveView(v);
+    },
+    onNote,
+    onReturned: (historyKept) => {
+      const share = anchor.share;
+      if (share?.kind === 'live') clearInterval(share.ticker);
+      anchor.share = null;
+      // One pane left: it is an ordinary editor again.
+      const first = anchor.record;
+      if (!first.group) {
+        first.view.updateState(theLinks.release(buildEditorPlugins(uid), first.view.state.selection));
+      }
+      if (!historyKept) showToast(`${first.host.displayName}: undo history starts over (it could not come back from the other window).`);
+      const v = getActiveView();
+      if (v) setActiveView(v);
+    },
+  });
+  if (!out) {
+    line.close();
+    if (solo) rec.view.updateState(theLinks.release(buildEditorPlugins(uid), rec.view.state.selection));
+    return null;
+  }
+  const share: PaneShare = { kind: 'live', links: theLinks, out, ticker: setInterval(() => tick((n) => out.note(n)), 700) };
+  anchor.share = share;
+  return share;
+}
+
+/** Stop sharing `rec`'s document: the other windows are asked to leave,
+ *  then the document (with everything they typed) comes home. */
+async function endPaneShare(rec: DocRecord, opts: { rejoin?: boolean } = {}): Promise<void> {
+  const share = rec.anchor.share;
+  if (!share) return;
+  if (share.kind === 'feed') {
+    share.feed.note({ t: 'release', ...(opts.rejoin ? { rejoin: true } : {}) });
+    share.feed.end();
+    return;
+  }
+  await share.out.handBack({ askFollowers: true, rejoin: opts.rejoin });
 }
 
 /** Re-arm the journal-write timer for `record` after a doc edit.
@@ -636,6 +770,13 @@ interface ViewGroup {
   speechView: DocRecord;
 }
 
+/** A document the workspace shares with another window (a Flow window's
+ *  speech pane): live through the document host, or a read-only copy fed
+ *  from a co-editing session. Held on the document's `anchor`. */
+type PaneShare =
+  | { kind: 'live'; links: LinkedViews; out: WorkspaceShare; ticker: ReturnType<typeof setInterval> }
+  | { kind: 'feed'; feed: ReadOnlyFeed; ticker: ReturnType<typeof setInterval> };
+
 interface DocRecord {
   kind: 'doc';
   /** Identity (uid, filename, handle, format, docId) lives on `host`. */
@@ -646,7 +787,7 @@ interface DocRecord {
   /** Which of the document's records its host works through (journal,
    *  autosave, save). The record itself unless that view was closed
    *  while others remained. */
-  anchor: { record: DocRecord };
+  anchor: { record: DocRecord; share?: PaneShare | null };
   /** How a view group reaches this record's editor. */
   port: ViewPort;
   view: EditorView;
@@ -1446,6 +1587,13 @@ class Slot {
     const idx = this.visibleIndex;
     if (idx < 0) return false;
     const closing = this.stack[idx]!;
+    // Shown in another window too (a Flow window's speech pane): closing
+    // the document's last pane here takes it back first, with what was
+    // typed there, so the prompts below see all of it.
+    if (isDocRecord(closing) && closing.anchor.share && !(closing.group && closing.group.records.length > 1)) {
+      await endPaneShare(closing);
+      if (this.stack[this.visibleIndex] !== closing) return false;
+    }
     // During a mode-switch reduce we suppress the session-aware close: the
     // toggle is a full reload that persists every session (resumable, and the
     // kept doc auto-resumes), so prompting per co-edited pane would be noise —
@@ -2128,6 +2276,11 @@ class Slot {
     }
     // One of several views of its document: close the view only.
     const extraView = rec.group !== null && rec.group.records.length > 1;
+    // Shown in another window too: take it back first (see closeVisible).
+    if (!extraView && isDocRecord(rec) && rec.anchor.share) {
+      await endPaneShare(rec);
+      if (!this.stack.includes(rec)) return true;
+    }
     if (!extraView && rec.host.dirty) {
       // Surface the doc so the user can see what they're being
       // asked about, AND so save commands route to it.
@@ -4134,7 +4287,8 @@ class MultiPaneShell {
 
   /** Whether the focused pane's document is open in more than one view. */
   focusedHasLinkedViews(): boolean {
-    return this.focusedSlot?.visible?.group != null;
+    const rec = this.focusedSlot?.visible;
+    return rec?.group != null || (isDocRecord(rec) && rec.anchor.share != null);
   }
 
   toggleFocusedAutosave(): void {
@@ -4491,6 +4645,9 @@ class MultiPaneShell {
       showToast(`Reload failed: ${err instanceof Error ? err.message : String(err)}`);
       return;
     }
+    // Shown in another window too: take it back first; that window
+    // follows the reloaded document again afterwards.
+    if (record.anchor.share) await endPaneShare(record, { rejoin: true });
     const group = record.group;
     if (group) {
       // Several views: the DOCUMENT is replaced under them. Every view
@@ -5335,6 +5492,92 @@ class MultiPaneShell {
     for (const id of SLOT_IDS) this.slots[id].paneEl.style.flex = '';
   }
 
+  // ── A Flow window's speech pane (speech-pane-protocol.ts) ────────────
+
+  /** Every open document, for the pane's picker. */
+  listForSpeechPane(): SpeechPaneDoc[] {
+    const speechUid = getSpeechDocResolver().getSpeechUid();
+    const out: SpeechPaneDoc[] = [];
+    const seen = new Set<string>();
+    for (const id of SLOT_IDS) {
+      for (const r of this.slots[id].stack) {
+        if (!isDocRecord(r) || seen.has(r.host.uid)) continue;
+        seen.add(r.host.uid);
+        out.push({ uid: r.host.uid, name: r.host.displayName, isSpeech: r.host.uid === speechUid });
+      }
+    }
+    return out;
+  }
+
+  /** Mark the open document `uid` as the speech doc. */
+  markSpeechByUid(uid: string): boolean {
+    const hit = this.findRecordByUid(uid);
+    if (!hit) return false;
+    const rec = hit.rec.group?.speechView ?? hit.rec;
+    getSpeechDocResolver().setSpeech(rec.view);
+    this.refreshSpeechChips();
+    return true;
+  }
+
+  /** A blank speech document for a Flow window's pane, made without any
+   *  prompt (the user is in the other window): it opens in the speech
+   *  slot, unfocused, named like a new speech doc, and is marked. Saving
+   *  it asks where, like any new document. */
+  createQuietSpeechDocument(): string {
+    const target = slotPlanForSpeech(settings.get('arrangeSpeechSide')).speechSlot;
+    const format = settings.get('defaultSpeechDocFormat');
+    const filename = formatSpeechFilename('Flow', format);
+    const slot = this.slots[target];
+    const record = buildDocRecord(filename, makeBlankDoc(), slot, { handle: null, format });
+    const focused = this.focusedSlot;
+    slot.push(record);
+    // `push` focuses the new pane; give the focus back.
+    const back = focused?.visible;
+    if (focused && focused !== slot && isDocRecord(back)) back.view.focus();
+    getSpeechDocResolver().setSpeech(record.view);
+    this.refreshSpeechChips();
+    return record.host.uid;
+  }
+
+  /** Share the document `uid` (none: the speech doc) with a Flow window.
+   *  `onSaveRequest` saves a document when that window asks. */
+  async shareForSpeechPane(
+    uid: string | null,
+    createIfNone: boolean,
+    onSaveRequest: (uid: string) => void,
+  ): Promise<SpeechPaneAnswer> {
+    let target = uid ?? getSpeechDocResolver().getSpeechUid();
+    if (!target || !this.findRecordByUid(target)) {
+      if (uid) return { ok: false, reason: 'not-open' };
+      if (!createIfNone) return { ok: false, reason: target ? 'not-open' : 'no-speech' };
+      target = this.createQuietSpeechDocument();
+    }
+    const hit = this.findRecordByUid(target);
+    if (!hit) return { ok: false, reason: 'not-open' };
+    const share = await startPaneShare(hit.rec, (rec) => onSaveRequest(rec.host.uid));
+    if (!share) return { ok: false, reason: 'unavailable', message: 'The document host is not available.' };
+    const doc = hit.rec.anchor.record;
+    return {
+      ok: true,
+      kind: 'share',
+      uid: target,
+      linkDoc: share.kind === 'live' ? share.out.doc : share.feed.doc,
+      name: doc.host.displayName,
+      dirty: doc.host.dirty,
+      readOnly: share.kind === 'feed',
+    };
+  }
+
+  /** Bring the document `uid` forward (its pane visible and focused), so
+   *  Save acts on it. */
+  surfaceUid(uid: string): boolean {
+    const hit = this.findRecordByUid(uid);
+    if (!hit) return false;
+    hit.slot.showRecord(hit.rec);
+    this.surfaceSlot(hit.slot);
+    return true;
+  }
+
   markFocusedAsSpeech(): void {
     const rec = this.focusedSlot?.visible;
     if (!isDocRecord(rec)) return;
@@ -5878,7 +6121,7 @@ function buildDocRecord(
       // One of several views of its document: a change that concerns the
       // document is not applied here. It goes to the shared document,
       // which sends every view (this one included) what resulted.
-      const links = record.group?.links;
+      const links = record.group?.links ?? liveShareLinks(record);
       if (links && links.concerns(tx)) {
         links.forward(record.port, tx);
         return;
@@ -5887,6 +6130,9 @@ function buildDocRecord(
       const prevDiverged = transclusionDivergenceKey.getState(prevState)?.diverged;
       const next = view.state.apply(tx);
       view.updateState(next);
+      // A co-edited document shown read-only in another window: feed it.
+      const feedShare = record.anchor.share;
+      if (tx.docChanged && feedShare?.kind === 'feed') feedShare.feed.feed(tx, next.doc);
       // A caret move or a scroll-into-view (typing, Go Back, Go to Card, an
       // outline click) means the user is going somewhere: a tab restore
       // still settling must not drag the pane back to the saved spot.
@@ -5904,7 +6150,7 @@ function buildDocRecord(
       // snapshot — must never reach disk or mark the record dirty).
       // (For a document with several views the group does this once per
       // change — see startViewGroup — not each view.)
-      if (tx.docChanged && !isBenchmarkActive() && !record.group) {
+      if (tx.docChanged && !isBenchmarkActive() && !record.group && !liveShareLinks(record)) {
         record.host.noteEdit();
         scheduleAutosaveForRecord(record);
         scheduleJournalForRecord(record);
@@ -6207,6 +6453,13 @@ export function mountMultiPaneShell(): void {
     toggleAutosave: () => shell!.toggleFocusedAutosave(),
     newView: () => shell!.openNewView(),
     focusedHasLinkedViews: () => shell!.focusedHasLinkedViews(),
+    speechPane: {
+      list: () => shell!.listForSpeechPane(),
+      mark: (uid) => shell!.markSpeechByUid(uid),
+      share: (uid, createIfNone, onSave) => shell!.shareForSpeechPane(uid, createIfNone, onSave),
+      surface: (uid) => shell!.surfaceUid(uid),
+      createQuiet: () => shell!.createQuietSpeechDocument(),
+    },
     speechViewsFor: (uid) => shell!.speechViewsFor(uid),
     zoomFocusedBy: (delta) => shell!.zoomFocusedBy(delta),
     zoomFocusedReset: () => shell!.zoomFocusedReset(),

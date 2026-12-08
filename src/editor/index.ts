@@ -42,6 +42,7 @@ import { keymap } from 'prosemirror-keymap';
 import { redo, undo } from 'prosemirror-history';
 import { docRedoDepth } from './doc-views.js';
 import { RemoteWindow } from './remote-window.js';
+import type { SpeechPaneAnswer, SpeechPaneDoc, SpeechPaneRequest } from './speech-pane-protocol.js';
 import { docHostAvailable } from './doc-host-client.js';
 import { editorHistory } from './history-plugin.js';
 import { repeatLastActionPlugin, repeatLastAction, noteCommandRun, type RepeatKey } from './repeat-last-action.js';
@@ -1379,6 +1380,15 @@ let multiDocGetFocusedFilename: (() => string | null) | null = null;
 let multiDocGetFocusedHost: (() => DocumentHost | null) | null = null;
 let multiDocNewView: (() => Promise<void>) | null = null;
 let multiDocFocusedHasLinkedViews: (() => boolean) | null = null;
+/** The workspace's answers to a Flow window's speech pane. */
+export interface MultiDocSpeechPane {
+  list(): SpeechPaneDoc[];
+  mark(uid: string): boolean;
+  share(uid: string | null, createIfNone: boolean, onSaveRequest: (uid: string) => void): Promise<SpeechPaneAnswer>;
+  surface(uid: string): boolean;
+  createQuiet(): string;
+}
+let multiDocSpeechPane: MultiDocSpeechPane | null = null;
 let multiDocSetFocusedFilename: ((name: string) => void) | null = null;
 /** All-slots filename accessor. Used by `updateWindowTitle` so the
  *  OS window title in multi-pane mode shows EVERY open slot's
@@ -1511,6 +1521,8 @@ export function enableMultiDocMode(opts: {
   /** New Window: open another view of the focused pane's document. */
   newView?: () => Promise<void>;
   focusedHasLinkedViews?: () => boolean;
+  /** A Flow window's speech pane (speech-pane-protocol.ts). */
+  speechPane?: MultiDocSpeechPane;
   /** Views of the document with `uid`, when it has more than one. */
   speechViewsFor?: (uid: string) => Array<{ label: string; isSpeechView: boolean; select: () => void }> | null;
   /** Zoom the focused pane's body by a percentage delta (per-pane zoom). */
@@ -1616,6 +1628,7 @@ export function enableMultiDocMode(opts: {
   multiDocToggleAutosave = opts.toggleAutosave ?? null;
   multiDocNewView = opts.newView ?? null;
   multiDocFocusedHasLinkedViews = opts.focusedHasLinkedViews ?? null;
+  multiDocSpeechPane = opts.speechPane ?? null;
   setSpeechDocViewsResolver(opts.speechViewsFor ?? null);
   multiDocZoomBy = opts.zoomFocusedBy ?? null;
   multiDocZoomResetHook = opts.zoomFocusedReset ?? null;
@@ -8874,6 +8887,41 @@ function installWorkspaceCommandListener(): void {
   });
 }
 
+/** Workspace window: answer a Flow window's speech pane
+ *  (speech-pane-protocol.ts). The workspace keeps every document it
+ *  shares: the pane is a view of it, and saving happens here. */
+export async function answerSpeechPaneRequest(req: SpeechPaneRequest): Promise<SpeechPaneAnswer> {
+  const pane = multiDocSpeechPane;
+  if (!multiDocActive || !pane) return { ok: false, reason: 'no-workspace' };
+  // The pane's Save: surface the document here and run the normal Save
+  // (an untitled one asks where, in this window).
+  const saveFor = (uid: string): void => {
+    if (pane.surface(uid)) void runSaveFlow();
+  };
+  switch (req.kind) {
+    case 'list':
+      return { ok: true, kind: 'list', docs: pane.list() };
+    case 'mark':
+      return pane.mark(req.uid) ? { ok: true, kind: 'mark', uid: req.uid } : { ok: false, reason: 'not-open' };
+    case 'new':
+      return { ok: true, kind: 'new', uid: pane.createQuiet() };
+    case 'open': {
+      const before = new Set(pane.list().map((d) => d.uid));
+      const focusedBefore = activeDocIdentity().sessionUid;
+      if (req.path) await openFileByPath(req.path, req.path.replace(/^.*[\/]/, ''));
+      else await runOpenFlow();
+      // A new document, or (a file already open) the one Open focused.
+      const added = pane.list().find((d) => !before.has(d.uid))?.uid ?? null;
+      const focused = activeDocIdentity().sessionUid;
+      const uid = added ?? (focused !== focusedBefore || req.path ? focused : null);
+      if (uid && pane.mark(uid)) return { ok: true, kind: 'open', uid };
+      return { ok: true, kind: 'open', uid: null };
+    }
+    case 'share':
+      return pane.share(req.uid ?? null, req.createIfNone === true, saveFor);
+  }
+}
+
 /** Flow window: hand document work to the three-pane workspace window.
  *  False (do it here) outside a Flow window or when no workspace window is
  *  open — then the normal path opens a regular window, which becomes the
@@ -12158,6 +12206,7 @@ if (BOOT_MULTI_DOC_WORKSPACE) {
     void getElectronHost()?.registerMultipane(true);
     installExternalOpenListener();
     installWorkspaceCommandListener();
+    getElectronHost()?.onSpeechPaneRequest?.((req) => answerSpeechPaneRequest(req));
     // Roll the previous session's open set into the offerable
     // snapshot BEFORE anything mounts (the roll-over empties the live
     // map, so a doc reported first would be swept back out), then

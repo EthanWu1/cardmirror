@@ -174,8 +174,33 @@ export interface LinkedViewsOptions {
   onHostChange?(docChanged: boolean): void;
 }
 
+/** A document whose authority is in ANOTHER process (the document host,
+ *  remote-doc.ts): what the in-page views ask for goes there, and what
+ *  it answers comes back through `LinkedViews` as host changes. The
+ *  object is the window's `RemoteDocView` (or a stand-in in tests). */
+export interface LinkedUpstream {
+  dispatch(tr: Transaction): void;
+  undo(): void;
+  redo(): void;
+  readonly undoDepth: number;
+  readonly redoDepth: number;
+}
+
+/** What an upstream drives: the in-page host state. */
+export interface UpstreamEditor {
+  readonly state: EditorState;
+  apply(tr: Transaction): void;
+}
+
 export class LinkedViews {
   private hostState: EditorState;
+  /** Set while the document lives in the document host (the three-pane
+   *  workspace shared it with another window). The host state is then a
+   *  follower of it: changes are asked for there and land here when it
+   *  answers (or at once, for this window's own edits). */
+  private upstream: LinkedUpstream | null = null;
+  /** The view whose edit is being handed upstream right now. */
+  private upstreamOrigin: { port: ViewPort; scroll: boolean } | null = null;
   private readonly ports = new Set<ViewPort>();
   private readonly documentMetaKeys: string[];
 
@@ -194,6 +219,40 @@ export class LinkedViews {
   /** The document. */
   get state(): EditorState {
     return this.hostState;
+  }
+
+  /** Whether the document currently lives in the document host. */
+  get remote(): boolean {
+    return this.upstream !== null;
+  }
+
+  /** Hand the document's authority to `make`'s upstream. The host state
+   *  becomes a follower under `followerPlugins` (no history: that moved
+   *  with the document; a guard first that admits only stamped changes).
+   *  Synchronous: nothing can fall between the state the caller packed
+   *  and the switch. */
+  goUpstream(followerPlugins: Plugin[], make: (editor: UpstreamEditor) => LinkedUpstream): void {
+    this.hostState = this.hostState.reconfigure({ plugins: followerPlugins });
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const links = this;
+    this.upstream = make({
+      get state() {
+        return links.hostState;
+      },
+      apply: (tr) => {
+        const origin = links.upstreamOrigin;
+        links.commit(tr, origin?.port ?? null, origin?.scroll ?? false);
+      },
+    });
+  }
+
+  /** The document is back from the document host: `state` (the full
+   *  plugin set, history restored) is the host again. Its document must
+   *  be the one every view shows. */
+  comeBack(state: EditorState): void {
+    this.upstream = null;
+    this.upstreamOrigin = null;
+    this.hostState = state;
   }
 
   get viewCount(): number {
@@ -261,6 +320,7 @@ export class LinkedViews {
    *  false when the host refused it (nothing changed anywhere). */
   forward(origin: ViewPort, tr: Transaction): boolean {
     if (!viewAdmits(origin.state, tr)) return false;
+    if (this.upstream) return this.forwardUpstream(origin, tr);
     // Stand where the originating view stands, so the undo history
     // records THAT view's cursor as the one to come back to.
     this.standAt(origin.state.selection);
@@ -276,27 +336,81 @@ export class LinkedViews {
     return this.commit(hostTr, origin, tr.scrolledIntoView);
   }
 
+  /** An edit from a view, while the document lives in the document
+   *  host: the upstream applies it here at once (through `commit`, as
+   *  coming from `origin`) and reconciles with the host later. */
+  private forwardUpstream(origin: ViewPort, tr: Transaction): boolean {
+    const upstream = this.upstream!;
+    if (this.broadcasting) {
+      // Asked for while the views are being told about an earlier
+      // change: send it once that is done (see `commit`).
+      this.deferred.push(() => {
+        const replay = this.hostState.tr;
+        try {
+          for (const step of tr.steps) replay.step(step);
+        } catch {
+          return;
+        }
+        copyMetas(replay, metasOf(tr));
+        this.sendUpstream(upstream, replay, origin, tr.scrolledIntoView);
+      });
+      return true;
+    }
+    const hostTr = this.hostState.tr;
+    for (const step of tr.steps) hostTr.step(step);
+    try {
+      hostTr.setSelection(Selection.fromJSON(hostTr.doc, tr.selection.toJSON()));
+    } catch {
+      /* keep the mapped selection */
+    }
+    if (tr.storedMarksSet) hostTr.setStoredMarks(tr.storedMarks);
+    copyMetas(hostTr, metasOf(tr));
+    this.sendUpstream(upstream, hostTr, origin, tr.scrolledIntoView);
+    return true;
+  }
+
+  private sendUpstream(upstream: LinkedUpstream, tr: Transaction, origin: ViewPort | null, scroll: boolean): void {
+    const outer = this.upstreamOrigin;
+    this.upstreamOrigin = origin ? { port: origin, scroll } : null;
+    try {
+      upstream.dispatch(tr);
+    } finally {
+      this.upstreamOrigin = outer;
+    }
+  }
+
   /** A change made by the document itself, not by any view (the
    *  save's comment-thread tidy, for instance). */
   dispatchHost(tr: Transaction): void {
-    this.commit(tr, null, false);
+    if (this.upstream) this.sendUpstream(this.upstream, tr, null, false);
+    else this.commit(tr, null, false);
   }
 
   /** Undo, asked for from `origin`. False when there was nothing to undo. */
   undo(origin: ViewPort): boolean {
+    if (this.upstream) {
+      if (this.upstream.undoDepth === 0) return false;
+      this.upstream.undo();
+      return true;
+    }
     return undo(this.hostState, (tr) => void this.commit(tr, origin, true));
   }
 
   redo(origin: ViewPort): boolean {
+    if (this.upstream) {
+      if (this.upstream.redoDepth === 0) return false;
+      this.upstream.redo();
+      return true;
+    }
     return redo(this.hostState, (tr) => void this.commit(tr, origin, true));
   }
 
   get undoDepth(): number {
-    return undoDepth(this.hostState) as number;
+    return this.upstream ? this.upstream.undoDepth : (undoDepth(this.hostState) as number);
   }
 
   get redoDepth(): number {
-    return redoDepth(this.hostState) as number;
+    return this.upstream ? this.upstream.redoDepth : (redoDepth(this.hostState) as number);
   }
 
   private standAt(selection: Selection): void {

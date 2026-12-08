@@ -19,9 +19,9 @@
 import { EditorState, Selection } from 'prosemirror-state';
 import type { Schema } from 'prosemirror-model';
 import { buildDocumentPlugins } from './document-plugins.js';
-import { loadThreads, type Thread } from './comments-plugin.js';
-import { restoreHistory, type HistoryJSON } from './history-plugin.js';
-import { coordinatorKey, type LeaseRecord } from './ai/edit-coordinator.js';
+import { getCommentsState, loadThreads, type Thread } from './comments-plugin.js';
+import { restoreHistory, serializeHistory, type HistoryJSON } from './history-plugin.js';
+import { coordinatorKey, leaseRecords, type LeaseRecord } from './ai/edit-coordinator.js';
 import { RemoteDocHost, type DocSnapshot, type ToHost, type ToView } from './remote-doc.js';
 
 /** A document as the window that had it hands it over. */
@@ -34,6 +34,10 @@ export interface DocHandoff {
   locks?: LeaseRecord[];
   /** Null when the window could not pack its history. */
   history: HistoryJSON | null;
+  /** Only the window that handed the document over may change it; every
+   *  other view is a read-only copy that follows it (a document in a
+   *  co-editing session: its owner feeds the host what the session does). */
+  readOnly?: boolean;
 }
 
 /** A window → the service. `doc` names the document (its uid). */
@@ -46,12 +50,17 @@ export type ServiceRequest =
   | { t: 'doc'; doc: string; msg: ToHost }
   /** Something for the document's OTHER windows ("I saved it", "it was
    *  renamed"). The service relays it and does not read it. */
-  | { t: 'note'; doc: string; note: unknown };
+  | { t: 'note'; doc: string; note: unknown }
+  /** Take the document back out of the host (the three-pane workspace
+   *  hands a pane's document over while another window shows it, and
+   *  takes it back when that window is gone). The sender gets
+   *  `reclaimed`; every other view gets `gone`; the document is removed. */
+  | { t: 'reclaim'; doc: string };
 
 /** The service → a window. */
 export type ServiceReply =
   | { t: 'created'; doc: string; historyKept: boolean }
-  | { t: 'attached'; doc: string; snapshot: DocSnapshot }
+  | { t: 'attached'; doc: string; snapshot: DocSnapshot; readOnly?: boolean }
   | { t: 'missing'; doc: string }
   /** The detach was processed: the sender is no longer a view. */
   | { t: 'left'; doc: string }
@@ -60,10 +69,16 @@ export type ServiceReply =
   /** The windows showing the document now, in the order they joined.
    *  A window's place in the list is its view number (Name:1, Name:2);
    *  the first does the document's file work. */
-  | { t: 'views'; doc: string; views: string[]; you: string };
+  | { t: 'views'; doc: string; views: string[]; you: string }
+  /** Answer to `reclaim`: the document as it stands at `seq` (every
+   *  commit up to it was sent to the reclaiming view first). */
+  | { t: 'reclaimed'; doc: string; seq: number; handoff: DocHandoff }
+  /** The document was taken back by the window that owns it: this view
+   *  no longer follows anything. */
+  | { t: 'gone'; doc: string };
 
 export class DocHostService {
-  private readonly docs = new Map<string, { host: RemoteDocHost; views: Set<string> }>();
+  private readonly docs = new Map<string, { host: RemoteDocHost; views: Set<string>; owner: string; readOnly: boolean }>();
 
   constructor(
     private readonly schema: Schema,
@@ -88,7 +103,7 @@ export class DocHostService {
     }
     if (req.t === 'attach') {
       entry.views.add(view);
-      this.send(view, { t: 'attached', doc: req.doc, snapshot: entry.host.attach(view) });
+      this.send(view, { t: 'attached', doc: req.doc, snapshot: entry.host.attach(view), ...(entry.readOnly && view !== entry.owner ? { readOnly: true } : {}) });
       this.announce(req.doc);
     } else if (req.t === 'detach') {
       this.drop(view, req.doc);
@@ -96,9 +111,16 @@ export class DocHostService {
     } else if (req.t === 'count') {
       this.send(view, { t: 'views', doc: req.doc, views: [...entry.views], you: view });
     } else if (!entry.views.has(view)) {
+      if (req.t === 'reclaim') this.send(view, { t: 'missing', doc: req.doc });
+      return;
+    } else if (req.t === 'reclaim') {
+      this.reclaim(view, req.doc);
       return;
     } else if (req.t === 'note') {
       for (const v of entry.views) if (v !== view) this.send(v, { t: 'note', doc: req.doc, from: view, note: req.note });
+    } else if (entry.readOnly && view !== entry.owner) {
+      if (req.msg.t !== 'edit' || req.msg.steps.length > 0) this.send(view, { t: 'doc', doc: req.doc, msg: { t: 'refused', id: req.msg.id } });
+      else this.send(view, { t: 'doc', doc: req.doc, msg: { t: 'noop', id: req.msg.id } });
     } else {
       entry.host.receive(view, req.msg);
     }
@@ -140,8 +162,23 @@ export class DocHostService {
       }
     }
     const host = new RemoteDocHost(state, (to, msg) => this.send(to, { t: 'doc', doc, msg }));
-    this.docs.set(doc, { host, views: new Set() });
+    this.docs.set(doc, { host, views: new Set(), owner: view, readOnly: handoff.readOnly === true });
     this.send(view, { t: 'created', doc, historyKept });
+  }
+
+  private reclaim(view: string, doc: string): void {
+    const entry = this.docs.get(doc)!;
+    const state = entry.host.state;
+    const handoff: DocHandoff = {
+      doc: state.doc.toJSON(),
+      threads: Array.from(getCommentsState(state).threads.values()),
+      selection: state.selection.toJSON(),
+      locks: leaseRecords(state),
+      history: serializeHistory(state),
+    };
+    this.docs.delete(doc);
+    this.send(view, { t: 'reclaimed', doc, seq: entry.host.seq, handoff: JSON.parse(JSON.stringify(handoff)) as DocHandoff });
+    for (const v of entry.views) if (v !== view) this.send(v, { t: 'gone', doc });
   }
 
   private drop(view: string, doc: string): void {

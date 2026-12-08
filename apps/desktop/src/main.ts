@@ -2348,6 +2348,57 @@ ipcMain.handle('host:workspace-forward', async (event, cmd: unknown) => {
   return { delivered: true };
 });
 
+// A Flow window's speech pane asks the workspace window to share a
+// document with it, list its documents, mark one as the speech doc...
+// (src/editor/speech-pane-protocol.ts). Main relays the question to the
+// workspace window and returns its answer; it reads neither.
+let speechPaneRequestCounter = 0;
+const speechPaneWaiting = new Map<number, { from: number; resolve: (answer: unknown) => void }>();
+ipcMain.on('host:speech-pane-reply', (event, msg: { id?: unknown; answer?: unknown } | null) => {
+  if (typeof msg?.id !== 'number') return;
+  const waiting = speechPaneWaiting.get(msg.id);
+  if (!waiting || waiting.from !== event.sender.id) return;
+  speechPaneWaiting.delete(msg.id);
+  waiting.resolve(msg.answer ?? null);
+});
+ipcMain.handle('host:speech-pane-request', async (event, req: unknown) => {
+  const kind = (req as { kind?: unknown } | null)?.kind;
+  if (kind !== 'share' && kind !== 'list' && kind !== 'mark' && kind !== 'open' && kind !== 'new') {
+    return { ok: false, reason: 'unavailable' };
+  }
+  const sender = BrowserWindow.fromWebContents(event.sender);
+  let target: BrowserWindow | null = null;
+  for (const id of multiPaneWindows) {
+    const w = BrowserWindow.fromId(id);
+    if (!w || w.isDestroyed()) {
+      multiPaneWindows.delete(id);
+      continue;
+    }
+    if (sender && w.id === sender.id) continue;
+    target = w;
+    break;
+  }
+  if (!target) return { ok: false, reason: 'no-workspace' };
+  const id = ++speechPaneRequestCounter;
+  const contents = target.webContents;
+  // Open waits on the user (the Open dialog, the slot picker).
+  const timeoutMs = kind === 'open' ? 10 * 60_000 : 20_000;
+  return await new Promise<unknown>((resolve) => {
+    const timer = setTimeout(() => {
+      speechPaneWaiting.delete(id);
+      resolve({ ok: false, reason: 'no-workspace' });
+    }, timeoutMs);
+    speechPaneWaiting.set(id, {
+      from: contents.id,
+      resolve: (answer) => {
+        clearTimeout(timer);
+        resolve(answer);
+      },
+    });
+    contents.send('host:speech-pane-request', { id, req: JSON.parse(JSON.stringify(req)) as unknown });
+  });
+});
+
 ipcMain.handle('host:get-initial-doc', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   if (!win) return null;
