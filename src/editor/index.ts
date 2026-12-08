@@ -8923,7 +8923,10 @@ export async function answerSpeechPaneRequest(req: SpeechPaneRequest): Promise<S
       // A new document, or (a file already open) the one Open focused.
       const added = pane.list().find((d) => !before.has(d.uid))?.uid ?? null;
       const focused = activeDocIdentity().sessionUid;
-      const uid = added ?? (focused !== focusedBefore || req.path ? focused : null);
+      // A recent file already open is focused, not added: take the focused
+      // document only when it is that file (a failed open focuses nothing).
+      const focusedIsPath = !!req.path && multiDocGetFocusedFile?.()?.handle === req.path;
+      const uid = added ?? (focused !== focusedBefore || focusedIsPath ? focused : null);
       if (uid && pane.mark(uid)) return { ok: true, kind: 'open', uid };
       return { ok: true, kind: 'open', uid: null };
     }
@@ -13767,12 +13770,18 @@ function ensureSpeechSplit(): void {
   speechSplit = createSpeechSplitPane(row, {
     open: async (uid, events) => {
       if (!remote()) return openLocalSpeechSession();
-      const answer = await electron!.speechPaneRequest({ kind: 'share', uid, createIfNone: uid === null });
-      if (!answer.ok) {
-        return { error: answer.reason === 'no-speech' ? 'unavailable' : answer.reason, message: answer.message };
+      // Twice at most: a share that was on its way home as it was answered
+      // (the pane toggled off and on, a reload) is gone when joined.
+      for (let tries = 0; ; tries++) {
+        const answer = await electron!.speechPaneRequest({ kind: 'share', uid, createIfNone: uid === null });
+        if (!answer.ok) {
+          return { error: answer.reason === 'no-speech' ? 'unavailable' : answer.reason, message: answer.message };
+        }
+        if (answer.kind !== 'share') return { error: 'unavailable' };
+        const joined = await joinSpeechSession(answer, events);
+        if (!('error' in joined) || tries >= 1) return joined;
+        await new Promise((r) => setTimeout(r, 300));
       }
-      if (answer.kind !== 'share') return { error: 'unavailable' };
-      return joinSpeechSession(answer, events);
     },
     list: async () => {
       if (!remote()) return [];
@@ -13885,8 +13894,11 @@ async function joinSpeechSession(
       }
     },
     onLost: () => end(false),
-    onGone: () => end(false),
+    // Taken back moments after joining: a hand-back already under way when
+    // the share was answered. Ask again (the pane reopens it).
+    onGone: () => end(Date.now() - joinedAt < 3000),
   };
+  const joinedAt = Date.now();
   rw = await RemoteWindow.join(answer.linkDoc, deps, (state) => {
     pv = new EditorView(host, {
       state,

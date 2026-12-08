@@ -275,7 +275,7 @@ describe('Flow bar (toolbar)', () => {
     // Strip (outside the menu): speech, clock, both preps, Find, More. No
     // sheet add / rename / delete (the sheet tabs have those), no export.
     const strip = [...el.querySelectorAll<HTMLButtonElement>('button')]
-      .filter((b) => !menu.contains(b))
+      .filter((b) => !menu.contains(b) && !b.hidden)
       .map((b) => b.dataset.action);
     expect(strip).toEqual(['speech', 'clock', 'prep-aff', 'prep-neg', 'find', 'more']);
     // Nothing from the document ribbon.

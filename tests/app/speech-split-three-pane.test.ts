@@ -261,4 +261,23 @@ describe('Speech pane share from the three-pane workspace', { timeout: 30_000 },
     await app.until(() => !isLinkedView(app.view().state), 'the document to come back');
     expect(text()).toContain('CRASH');
   });
+
+  it('a pane toggled off and straight back on gets a fresh share, not the one going home', async () => {
+    const first = await share();
+    pane = new Pane(first.linkDoc);
+    await app.until(() => pane.state !== undefined, 'the pane to attach');
+    // Leave and ask again at once: the hand-back is under way.
+    const leaving = pane.leave();
+    const again = share();
+    await leaving;
+    const answer = await again;
+    expect(answer.linkDoc).toBe(first.linkDoc);
+    pane = new Pane(answer.linkDoc);
+    await app.until(() => pane.state !== undefined || pane.gone, 'the pane to attach');
+    expect(pane.gone).toBe(false);
+    pane.type(' AGAIN');
+    await app.until(() => text().includes('AGAIN'), 'the edit after the re-share');
+    await pane.leave();
+    await app.until(() => !isLinkedView(app.view().state), 'the document to come back');
+  });
 });

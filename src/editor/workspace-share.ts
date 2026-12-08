@@ -52,9 +52,13 @@ export type ShareNote =
   | { t: 'please-save' };
 
 /** How long the owner waits for followers to leave before taking the
- *  document back anyway, and for the host to answer. */
-const RELEASE_WAIT_MS = 2000;
+ *  document back anyway, and for the host to answer. Well over a
+ *  follower's own wait for its edits to settle (1.5 s) plus its leave. */
+const RELEASE_WAIT_MS = 4000;
 const RECLAIM_WAIT_MS = 4000;
+/** After the last follower leaves, how long a new one may join before
+ *  the document is taken back. */
+const IDLE_GRACE_MS = 1500;
 /** A share nobody joined is taken back after this long. */
 const JOIN_WAIT_MS = 15_000;
 
@@ -74,8 +78,8 @@ export interface WorkspaceShareDeps {
   onNote?(note: ShareNote): void;
   /** The document is an in-page document again (`links` holds it with
    *  its full plugin set). `historyKept` is false when the undo history
-   *  could not come back. */
-  onReturned(historyKept: boolean): void;
+   *  could not come back. `warning`: what may be missing, for the user. */
+  onReturned(historyKept: boolean, warning?: string): void;
 }
 
 export class WorkspaceShare {
@@ -85,6 +89,7 @@ export class WorkspaceShare {
   private finished = false;
   private returning: Promise<void> | null = null;
   private joinTimer: ReturnType<typeof setTimeout> | null = null;
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
   private viewWaiters: Array<() => void> = [];
   private reclaimWaiter: ((reply: Extract<ServiceReply, { t: 'reclaimed' }> | null) => void) | null = null;
 
@@ -102,6 +107,12 @@ export class WorkspaceShare {
   /** Whether the document still lives in the host. */
   get active(): boolean {
     return !this.finished;
+  }
+
+  /** The document is on its way home (or home already): a new share has
+   *  to wait for `handBack()` and start afresh. */
+  get ending(): boolean {
+    return this.finished || this.returning !== null;
   }
 
   /** Hand the document to the host. Null when no line could be opened or
@@ -165,8 +176,16 @@ export class WorkspaceShare {
         const n = this.followers;
         if (n > 0) this.seenFollower = true;
         this.deps.onFollowers?.(n);
-        // The last other window left: the document comes home.
-        if (n === 0 && this.seenFollower) void this.handBack();
+        // The last other window left: the document comes home, after a
+        // moment in case it is back at once (the pane toggled off and on).
+        if (this.idleTimer) clearTimeout(this.idleTimer);
+        this.idleTimer = null;
+        if (n === 0 && this.seenFollower) {
+          this.idleTimer = setTimeout(() => {
+            this.idleTimer = null;
+            if (this.followers === 0) void this.handBack();
+          }, IDLE_GRACE_MS);
+        }
       } else if (reply.t === 'note') {
         this.deps.onNote?.(reply.note as ShareNote);
       } else if (reply.t === 'reclaimed') {
@@ -198,6 +217,8 @@ export class WorkspaceShare {
 
   private async runHandBack(opts: { askFollowers?: boolean; rejoin?: boolean }): Promise<void> {
     if (this.joinTimer) clearTimeout(this.joinTimer);
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.idleTimer = null;
     if (opts.askFollowers && this.followers > 0) {
       this.note({ t: 'release', ...(opts.rejoin ? { rejoin: true } : {}) });
       const deadline = Date.now() + RELEASE_WAIT_MS;
@@ -231,13 +252,28 @@ export class WorkspaceShare {
     const links = this.deps.links;
     const showing = links.state;
     let back: EditorState | null = null;
-    if (reply && reply.seq === this.link.appliedVersion) back = rebuild(this.deps, reply.handoff, this.link.pendingSteps());
     let historyKept = true;
-    if (!back || !back.doc.eq(showing.doc)) {
-      if (reply) console.warn('[cardmirror] workspace share: the document came back different; keeping this window\'s copy');
-      // Keep exactly what the panes show; the undo history starts over.
+    let warning: string | undefined;
+    if (reply) {
+      // The host's copy has everything either window typed. In step with
+      // it, this window's unsent edits go on top exactly; out of step
+      // (this window missed a commit), they go on where they still fit.
+      const exact = reply.seq === this.link.appliedVersion;
+      const pending = this.link.pendingSteps();
+      const rebuilt = rebuild(this.deps, reply.handoff, pending);
+      if (rebuilt) {
+        back = rebuilt.state;
+        historyKept = rebuilt.historyKept;
+        if (rebuilt.dropped > 0) warning = 'some of the last edits made here could not be kept.';
+        else if (!exact && pending.length > 0) warning = 'check the last edits made here; they were re-applied after a sync problem.';
+        if (!exact) console.warn('[cardmirror] workspace share: came back out of step; took the host\'s copy');
+      }
+    }
+    if (!back) {
+      // No answer from the host: keep exactly what the panes show.
       back = showing.reconfigure({ plugins: this.deps.hostPlugins() });
       historyKept = false;
+      if (this.seenFollower) warning = 'edits from the other window that had not arrived yet may be missing.';
     }
     try {
       back = back.apply(
@@ -248,29 +284,33 @@ export class WorkspaceShare {
     }
     links.comeBack(back);
     for (const w of this.viewWaiters.splice(0)) w();
-    this.deps.onReturned(historyKept);
+    this.deps.onReturned(historyKept, warning);
   }
 }
 
 /** The document as the host handed it back, with this window's own
- *  still-pending steps on top. Null when it cannot be rebuilt. */
-function rebuild(deps: WorkspaceShareDeps, handoff: DocHandoff, pending: Step[]): EditorState | null {
+ *  still-pending steps on top (those that no longer fit are counted as
+ *  `dropped`). Null when the host's copy cannot be read. */
+function rebuild(
+  deps: WorkspaceShareDeps,
+  handoff: DocHandoff,
+  pending: Step[],
+): { state: EditorState; historyKept: boolean; dropped: number } | null {
   try {
     let state = EditorState.create({ doc: deps.schema.nodeFromJSON(handoff.doc), plugins: deps.hostPlugins() });
     if (handoff.threads.length > 0) state = state.apply(loadThreads(state, handoff.threads));
     for (const lease of handoff.locks ?? []) {
       state = state.apply(state.tr.setMeta(coordinatorKey, { t: 'register', lease }).setMeta('addToHistory', false));
     }
-    if (!handoff.history) return null;
-    const restored = restoreHistory(state, handoff.history);
-    if (!restored) return null;
-    state = restored;
+    const restored = handoff.history ? restoreHistory(state, handoff.history) : null;
+    if (restored) state = restored;
+    let dropped = 0;
     if (pending.length > 0) {
       const tr = state.tr;
-      for (const step of pending) if (tr.maybeStep(step).failed) return null;
+      for (const step of pending) if (tr.maybeStep(step).failed) dropped++;
       state = state.apply(tr);
     }
-    return state;
+    return { state, historyKept: restored !== null, dropped };
   } catch (err) {
     console.warn('[cardmirror] workspace share: could not rebuild the document', err);
     return null;

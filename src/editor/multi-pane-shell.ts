@@ -397,7 +397,27 @@ function shareStateNote(rec: DocRecord): ShareNote {
  *  `onSaveRequest` runs when the other window asks for a save. Null when
  *  the document host is not available or the document could not be
  *  packed. */
+const shareStarts = new WeakMap<DocRecord['anchor'], Promise<PaneShare | null>>();
 async function startPaneShare(rec: DocRecord, onSaveRequest: (rec: DocRecord) => void): Promise<PaneShare | null> {
+  // One start at a time per document: two at once would hand it over
+  // twice (or, for a feed, the loser's clean-up would end the winner's).
+  const anchor = rec.anchor;
+  const running = shareStarts.get(anchor);
+  if (running) return running;
+  const started = (async () => {
+    const cur = anchor.share;
+    // A share on its way home cannot be joined: wait for it, then start
+    // afresh (pane toggled off and straight back on, a reload's rejoin).
+    if (cur?.kind === 'live' && cur.out.ending) await cur.out.handBack();
+    else if (cur?.kind === 'feed' && !cur.feed.active) anchor.share = null;
+    if (anchor.record.view.isDestroyed) return null;
+    return startPaneShareNow(anchor.record, onSaveRequest);
+  })().finally(() => shareStarts.delete(anchor));
+  shareStarts.set(anchor, started);
+  return started;
+}
+
+async function startPaneShareNow(rec: DocRecord, onSaveRequest: (rec: DocRecord) => void): Promise<PaneShare | null> {
   const anchor = rec.anchor;
   if (anchor.share) return anchor.share;
   const uid = rec.host.uid;
@@ -458,7 +478,7 @@ async function startPaneShare(rec: DocRecord, onSaveRequest: (rec: DocRecord) =>
       if (v) setActiveView(v);
     },
     onNote,
-    onReturned: (historyKept) => {
+    onReturned: (historyKept, warning) => {
       const share = anchor.share;
       if (share?.kind === 'live') clearInterval(share.ticker);
       anchor.share = null;
@@ -467,7 +487,8 @@ async function startPaneShare(rec: DocRecord, onSaveRequest: (rec: DocRecord) =>
       if (!first.group) {
         first.view.updateState(theLinks.release(buildEditorPlugins(uid), first.view.state.selection));
       }
-      if (!historyKept) showToast(`${first.host.displayName}: undo history starts over (it could not come back from the other window).`);
+      if (warning) showToast(`${first.host.displayName}: ${warning}`);
+      else if (!historyKept) showToast(`${first.host.displayName}: undo history starts over (it could not come back from the other window).`);
       const v = getActiveView();
       if (v) setActiveView(v);
     },
@@ -4679,6 +4700,9 @@ class MultiPaneShell {
       return;
     }
     record.host.setDirty(false); // discarding is the option's stated effect: close without prompting
+    // The fresh record is a new uid: keep the speech mark on it, so a Flow
+    // window's speech pane follows the reloaded document.
+    const wasSpeech = getSpeechDocResolver().getSpeechUid() === record.host.uid;
     await slot.closeRecord(record);
     const fresh = buildDocRecord(file.name, parsed.doc, slot, {
       handle: file.handle,
@@ -4689,6 +4713,10 @@ class MultiPaneShell {
     });
     slot.push(fresh);
     this.focusSlot(slot);
+    if (wasSpeech) {
+      getSpeechDocResolver().setSpeech(fresh.view);
+      this.refreshSpeechChips();
+    }
     noteReloaded(file.handle);
     // The fresh read is a new open: a shared .cmir reconnects to its room.
     void connectOpenedDocToSession(fresh.host.uid, sessionInfoOf(fresh));

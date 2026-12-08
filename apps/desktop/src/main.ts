@@ -2384,14 +2384,20 @@ ipcMain.handle('host:speech-pane-request', async (event, req: unknown) => {
   // Open waits on the user (the Open dialog, the slot picker).
   const timeoutMs = kind === 'open' ? 10 * 60_000 : 20_000;
   return await new Promise<unknown>((resolve) => {
-    const timer = setTimeout(() => {
+    const giveUp = (): void => {
       speechPaneWaiting.delete(id);
+      contents.removeListener('destroyed', giveUp);
+      clearTimeout(timer);
       resolve({ ok: false, reason: 'no-workspace' });
-    }, timeoutMs);
+    };
+    const timer = setTimeout(giveUp, timeoutMs);
+    // The workspace window closing mid-question answers it at once.
+    contents.once('destroyed', giveUp);
     speechPaneWaiting.set(id, {
       from: contents.id,
       resolve: (answer) => {
         clearTimeout(timer);
+        contents.removeListener('destroyed', giveUp);
         resolve(answer);
       },
     });
