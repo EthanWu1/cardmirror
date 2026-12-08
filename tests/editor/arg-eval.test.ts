@@ -1,7 +1,8 @@
 /**
  * Blind eval of Flow argument recognition. Prints dev and holdout metrics
- * for the current matcher. Assertions are deliberately loose: only the
- * fixture's integrity is checked. Tuners add metric thresholds later and
+ * for the current matcher, and guards against regressions (thresholds below
+ * were set from the reported numbers minus a small margin). The
+ * fixture integrity is checked too. Tuners
  * must not tune against holdout cases.
  */
 import { describe, expect, it } from 'vitest';
@@ -50,5 +51,15 @@ describe('arg eval set', () => {
       }
     }
     expect(report.all.cases).toBe(ARG_EVAL_CASES.length);
+    // Regression guard (keyword layer, chip threshold). Measured 2026-12-08:
+    // dev 95.7% precision / 96.1% recall / 2.5% false chips / 99.6% top-3;
+    // holdout 95.0% / 93.5% / 5.4% / 97.6%. Margins about 2 points.
+    expect(report.dev.precision).toBeGreaterThanOrEqual(0.935);
+    expect(report.dev.falseChipRate).toBeLessThanOrEqual(0.045);
+    expect(report.dev.recall).toBeGreaterThanOrEqual(0.94);
+    expect(report.holdout.precision).toBeGreaterThanOrEqual(0.93);
+    expect(report.holdout.falseChipRate).toBeLessThanOrEqual(0.0761);
+    expect(report.holdout.recall).toBeGreaterThanOrEqual(0.91);
+    expect(report.holdout.top3Recall).toBeGreaterThanOrEqual(0.95);
   });
 });
