@@ -5534,6 +5534,16 @@ html.pmd-undoredo-hidden #undo-redo-stack {
 .pmd-pill-tray > .pmd-dropzone-root {
   position: static;
 }
+/* flow-hides-pairing-pills: the Send / Receive pills (cross-machine card
+   sharing) act on a document, so they stay out of a Flow: a Flow window,
+   a single-pane Flow, and a three-pane workspace whose focused pane is a
+   Flow. Documents keep them; the dropzone stays. */
+body.pmd-flow-window .pmd-pill-tray > :is(.pmd-send-pill, .pmd-receive-pill),
+body.pmd-flow-active:not(.pmd-multi-doc) .pmd-pill-tray > :is(.pmd-send-pill, .pmd-receive-pill),
+body.pmd-multi-doc:has(.pmd-pane.pmd-pane-focused.pmd-pane-flow) .pmd-pill-tray > :is(.pmd-send-pill, .pmd-receive-pill) {
+  display: none;
+}
+/* end flow-hides-pairing-pills */
 /* Home screen's own dock for the receive pill (the pill node is
    re-parented here while home is visible — collab invites join a NEW
    doc, so they must not require one open). Bottom-centered strip on

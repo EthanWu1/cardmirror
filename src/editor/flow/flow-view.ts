@@ -659,8 +659,11 @@ export class FlowView {
       return;
     }
     const sheet = this.store.sheet(this.activeFlowId);
-    const col = this.cursorFor(this.activeFlowId).col;
+    const { col, row } = this.cursorFor(this.activeFlowId);
     const label = sheet?.columns[col]?.label ?? 'first speech';
+    // The hint sits under the cursor's row, so the active-cell ring never
+    // lands on it (a blank sheet's rows are all one height).
+    this.emptyEl.style.setProperty('--cm-flow-empty-row', String(Math.max(0, row)));
     const key = `${col}:${label}`;
     if (!this.emptyEl.hidden && this.emptyEl.dataset.key === key) return;
     this.emptyEl.dataset.key = key;

@@ -476,7 +476,9 @@
 .cm-flow-empty {
   position: absolute;
   z-index: 1;
-  top: calc(var(--cm-flow-row-min) + 14px);
+  /* Below the cursor's row (set by the view), clear of the active ring. */
+  top: calc(var(--cm-flow-row-min) * (var(--cm-flow-empty-row, 0) + 1) + 14px);
+  transition: top var(--cm-flow-glide) var(--cm-flow-ease);
   left: calc(100% / var(--cm-flow-cols) * var(--cm-flow-empty-col, 0) + 1px);
   width: calc(100% / var(--cm-flow-cols) - 2px);
   padding: 4px var(--cm-flow-pad-x) 8px;
@@ -1005,6 +1007,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cm-flow-ring,
+  .cm-flow-empty,
   .cm-flow-colwash,
   .cm-flow-head-ink,
   .cm-flow-tab,
