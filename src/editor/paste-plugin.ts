@@ -100,11 +100,15 @@ export function buildPlainTextSlice(text: string): Slice {
 /** A Flow range on the clipboard as plain paragraphs (one per non-empty
  *  cell, row by row), or null when the clipboard holds no Flow cells.
  *  Exported for unit tests. */
-export function flowClipSlice(data: DataTransfer | null | undefined): Slice | null {
+export function flowClipSlice(data: DataTransfer | null | undefined, parentTypeName = 'paragraph'): Slice | null {
   const clip = readClip(data);
   if (!clip) return null;
   const lines = clipToParagraphs(clip);
-  return lines.length > 0 ? buildPlainTextSlice(lines.join('\n')) : null;
+  if (lines.length === 0) return null;
+  // Single-line parents (tag, cite, …) take the cells as one line, so the
+  // paste never splits the card.
+  const text = normalizeClipboardTextForPaste(lines.join('\n'), parentTypeName);
+  return text ? buildPlainTextSlice(text) : null;
 }
 
 /** Block types that hold single-line / single-paragraph content
@@ -632,7 +636,7 @@ export function buildPastePlugin(ctx: PastePluginCtx): Plugin<PluginState> {
         }
 
         // Cells copied from the Flow: one paragraph per cell, not a table.
-        const flowSlice = flowClipSlice(cd);
+        const flowSlice = flowClipSlice(cd, view.state.selection.$from.parent.type.name);
         if (flowSlice) {
           event.preventDefault();
           let tr = tryPasteAsCardBodies(view.state, flowSlice);

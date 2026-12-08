@@ -1787,7 +1787,7 @@ export class FlowView {
       return;
     }
     this.autoScroll(event);
-    const at = this.cellFromPoint(event);
+    let at = this.cellFromPoint(event);
     if (!at) return;
     const same = at.row === drag.start.row && at.col === drag.start.col;
     if (drag.fromEditor) {
@@ -1795,14 +1795,34 @@ export class FlowView {
       // Leaving the edited cell: the edit ends (its text is saved) and the
       // drag becomes a cell range.
       drag.fromEditor = false;
+      const edited = this.edit?.entryId ?? null;
       if (this.edit) this.stopEdit(false);
       this.focusSink();
       globalThis.getSelection?.()?.removeAllRanges();
+      // Ending the edit can drop an empty entry and move rows up: anchor
+      // on where the edited entry is now, and read the cell under the
+      // pointer again from the re-placed rows.
+      const pos = edited ? this.entryPos(edited) : null;
+      if (pos) drag.start = pos;
+      else if (edited) {
+        const cursor = this.cursorFor(this.activeFlowId);
+        drag.start = { row: cursor.row, col: cursor.col };
+      }
+      const now = this.cellFromPoint(event);
+      if (now) at = now;
     }
     event.preventDefault();
     this.element.classList.add('is-range-dragging');
     this.setRange(drag.start, at);
   };
+
+  /** Where an entry of the sheet on screen sits now, or null. */
+  private entryPos(entryId: string): GridPoint | null {
+    const layout = this.store.layout(this.activeFlowId);
+    const row = layout.rowOf.get(entryId);
+    const col = layout.colOf.get(entryId);
+    return row === undefined || col === undefined ? null : { row, col };
+  }
 
   /** Dragging past the top or bottom edge scrolls the sheet a step. */
   private autoScroll(event: MouseEvent): void {
@@ -2417,16 +2437,40 @@ export class FlowView {
     const flowId = this.activeFlowId;
     let at: GridPoint;
     const rect = this.rangeRect();
+    // Blank lines the edit made (the entry being edited, lines passed
+    // over): kept while pasting, so the rows below do not shift up under
+    // the paste (it would write over the next line); any still empty
+    // afterwards go in the same undo step.
+    let blanks: string[] = [];
     if (this.edit) {
-      at = { row: this.edit.row, col: this.edit.col };
-      this.stopEdit(false);
+      const edit = this.edit;
+      blanks = [...this.pendingBlanks, ...(edit.entryId ? [edit.entryId] : [])];
+      this.pendingBlanks = [];
+      this.stopEdit(false, true);
+      const pos = edit.entryId ? this.entryPos(edit.entryId) : null;
+      at = pos ?? { row: edit.row, col: edit.col };
     } else if (rect) {
       at = { row: rect.top, col: rect.left };
     } else {
       const cursor = this.cursorFor(flowId);
       at = { row: cursor.row, col: cursor.col };
     }
-    const result = this.store.pasteRange(flowId, at.row, at.col, clip);
+    const result = this.store.transact(() => {
+      const pasted = this.store.pasteRange(flowId, at.row, at.col, clip);
+      const first = pasted?.entryIds[0];
+      const before = first ? this.store.layout(flowId).rowOf.get(first) : undefined;
+      for (const id of blanks) {
+        const entry = this.store.entry(flowId, id);
+        if (entry && !/\S/.test(entry.text) && this.store.children(flowId, id).length === 0) {
+          this.store.deleteEntry(flowId, id);
+        }
+      }
+      if (!pasted || !first || before === undefined) return pasted;
+      // A blank above the paste going moves it up: keep the selection on it.
+      const shift = (this.store.layout(flowId).rowOf.get(first) ?? before) - before;
+      const r = pasted.rect;
+      return { ...pasted, rect: { ...r, top: r.top + shift, bottom: r.bottom + shift } };
+    });
     this.clearRange();
     if (result) {
       if (!this.layout) this.relayout();

@@ -392,6 +392,35 @@ describe('Flow view ranges', () => {
     expect(visibleCells()).toEqual(['0,0:Other', '2,0:A', '2,1:a1', '3,1:a2', '4,0:B', '4,1:b1']);
   });
 
+  it('pasting a range while editing a new empty line pastes on that line, not over the next', () => {
+    open([['A'], ['C']]);
+    sink().focus();
+    key(sink(), 'F2');
+    key(editor()!, 'Enter'); // empty sibling under A, C pushed down
+    expect(editor()).not.toBeNull();
+    const clip: FlowClip = { v: 1, shape: 'range', cells: [[{ text: 'P' }, { text: 'p' }]] };
+    clipEvent('paste', { [FLOW_CLIP_MIME]: JSON.stringify(clip) });
+    expect(visibleCells()).toEqual(['0,0:A', '1,0:P', '1,1:p', '2,0:C']);
+    expect(wash().dataset.cols).toBe('2');
+  });
+
+  it('dragging out of an editor whose empty line goes anchors on the cursor row, not a phantom row', () => {
+    open([['A'], ['C']]);
+    sink().focus();
+    key(sink(), 'F2');
+    key(editor()!, 'Enter'); // empty line under A, C pushed to row 2
+    const area = editor()!;
+    expect(area.closest<HTMLElement>('.cm-flow-cell')!.dataset.row).toBe('1');
+    mouse(area, 'mousedown');
+    mouse(cellEl(2, 1), 'mousemove');
+    expect(editor()).toBeNull();
+    // The empty line went, so C is back on row 1; the range is rows 1-2.
+    expect(visibleCells()).toEqual(['0,0:A', '1,0:C']);
+    expect(wash().hidden).toBe(false);
+    expect(wash().dataset.rows).toBe('2');
+    expect(wash().dataset.cols).toBe('2');
+  });
+
   it('spreadsheet text still fills cells as entries', () => {
     open([['A']]);
     sink().focus();
@@ -410,6 +439,17 @@ describe('Flow cells pasted into a document', () => {
     headingMode: () => 'respect',
     smartPasteConversion: () => false,
   };
+
+  it('into a single-line block (tag, cite) the cells join on one line', () => {
+    const data = clipboard({ [FLOW_CLIP_MIME]: JSON.stringify(sample) });
+    for (const parent of ['tag', 'cite_paragraph']) {
+      const slice = flowClipSlice(data as unknown as DataTransfer, parent)!;
+      expect(slice.content.childCount).toBe(1);
+      expect(slice.content.textBetween(0, slice.content.size)).toBe(
+        'Util is the standard No — rights first Extinction <outweighs> & "more"',
+      );
+    }
+  });
 
   it('become one paragraph per cell, not a table or tab soup', () => {
     const data = clipboard({ [FLOW_CLIP_MIME]: JSON.stringify(sample), 'text/html': clipToHtml(sample) });
