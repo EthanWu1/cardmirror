@@ -214,6 +214,17 @@
   line-height: 1.4;
 }
 
+/* Library answers: the analytic itself leads, the flow form is a label. */
+.cm-flow-argpop-text {
+  line-height: 1.4;
+}
+
+.cm-flow-argpop-label {
+  color: var(--pmd-c-text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
 .cm-flow-argpop-item.is-added .cm-flow-argpop-num {
   color: var(--arghint-side);
   font-size: 0;

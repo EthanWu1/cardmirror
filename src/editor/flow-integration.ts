@@ -100,7 +100,7 @@ function applyAssistSettings(): void {
     next.shorthand = parseShorthand(text);
   }
   configureFlowAssist(next);
-  configureArgHints({ enabled: settings.get('flowArgHints'), fullText: settings.get('flowArgHintsFullText') });
+  configureArgHints({ enabled: settings.get('flowArgHints'), fullText: !settings.get('flowArgHintsShortForm') });
 }
 
 /** Load the speech's length when the user moves to its column (setting). */
@@ -215,7 +215,7 @@ export function installFlowIntegration(getActiveView: () => EditorView | null): 
   settings.subscribe(() => applyAssistSettings());
   setArgHintsPersist((next) => {
     settings.set('flowArgHints', next.enabled);
-    settings.set('flowArgHintsFullText', next.fullText);
+    settings.set('flowArgHintsShortForm', !next.fullText);
   });
   // Recognise arguments by meaning too, when Meaning search is on and the
   // service already runs (never started just for this).

@@ -50,7 +50,7 @@ export interface ArgHintsConfig {
   fullText: boolean;
 }
 
-let config: ArgHintsConfig = { enabled: true, fullText: false };
+let config: ArgHintsConfig = { enabled: true, fullText: true };
 const configListeners = new Set<() => void>();
 let persist: ((next: ArgHintsConfig) => void) | null = null;
 
@@ -582,15 +582,17 @@ export class ArgHints {
       num.setAttribute('aria-hidden', 'true');
       const body = document.createElement('span');
       body.className = 'cm-flow-argpop-body';
-      const short = document.createElement('span');
-      short.className = 'cm-flow-argpop-short';
-      short.textContent = answer.short ?? answer.text;
-      body.append(short);
+      // The full analytic leads (it is what goes in by default); the
+      // few-word flow form sits under it as a label.
+      const main = document.createElement('span');
+      main.className = 'cm-flow-argpop-text';
+      main.textContent = answer.text;
+      body.append(main);
       if (answer.short) {
-        const full = document.createElement('span');
-        full.className = 'cm-flow-argpop-full';
-        full.textContent = answer.text;
-        body.append(full);
+        const label = document.createElement('span');
+        label.className = 'cm-flow-argpop-label';
+        label.textContent = answer.short;
+        body.append(label);
       }
       item.append(num, body);
       item.addEventListener('mousedown', (event) => event.preventDefault());

@@ -1729,8 +1729,8 @@ export interface Settings {
   flowAutocomplete: boolean;
   /** Recognise common arguments on the Flow and offer answers (chip, Ctrl+Space). */
   flowArgHints: boolean;
-  /** Picking a suggested answer inserts its full text instead of the short form. */
-  flowArgHintsFullText: boolean;
+  /** Picking a suggested answer inserts its short flow form instead of the full analytic. */
+  flowArgHintsShortForm: boolean;
   /** Which UI shell the web edition uses on this device. `'auto'`
    *  picks the mobile shell on coarse-pointer screens narrower than
    *  1024px (resolved once per load — rotating mid-session doesn't
@@ -2201,7 +2201,7 @@ const DEFAULTS: Settings = {
   flowShorthand: DEFAULT_FLOW_SHORTHAND,
   flowAutocomplete: true,
   flowArgHints: true,
-  flowArgHintsFullText: false,
+  flowArgHintsShortForm: false,
   mobileLayout: 'auto',
   multiDocLayoutMode: 'compact',
   openReplacesUntitled: false,
@@ -3008,9 +3008,9 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['flow suggestions', 'argument hints', 'answers', 'analytics', 'blocks'],
   },
   {
-    key: 'flowArgHintsFullText',
-    label: 'Insert full suggested answers',
-    description: 'A picked answer goes in as its full sentence instead of the short flow form.',
+    key: 'flowArgHintsShortForm',
+    label: 'Insert short answers',
+    description: 'A picked answer goes in as its few-word flow form instead of the full analytic.',
     kind: 'toggle',
     category: 'files',
     section: 'New documents',
@@ -5725,7 +5725,7 @@ function sanitize(s: Settings): Settings {
     flowShorthand: typeof s.flowShorthand === 'string' ? s.flowShorthand.slice(0, 20000) : DEFAULT_FLOW_SHORTHAND,
     flowAutocomplete: s.flowAutocomplete === false ? false : true,
     flowArgHints: s.flowArgHints === false ? false : true,
-    flowArgHintsFullText: s.flowArgHintsFullText === true,
+    flowArgHintsShortForm: s.flowArgHintsShortForm === true,
     openReplacesUntitled: s.openReplacesUntitled === true,
     mobileLayout:
       s.mobileLayout === 'mobile' || s.mobileLayout === 'desktop'
