@@ -302,6 +302,64 @@ function scrollTabIntoView(tab: HTMLElement, container: HTMLElement): void {
 
 const METADATA_BY_KEY = new Map<string, SettingMeta>(SETTING_METADATA.map((m) => [m.key, m]));
 
+/** Descriptions longer than this show two lines plus a More / Less
+ *  toggle, so a row reads as a label and a short line, not a paragraph.
+ *  The full text stays in the DOM (search, screen readers). */
+const LONG_DESC_CHARS = 90;
+
+/** Clamp `desc` to two lines with a More / Less button after it. The
+ *  button sits inside the row's <label>, where a click on interactive
+ *  content does not reach the row's own control. */
+export function addDescToggle(desc: HTMLElement): HTMLElement {
+  desc.classList.add('pmd-settings-row-desc-clamp');
+  // A span, not a <button>: a <label> with no `for` labels its first
+  // labelable descendant, so a real button here would steal the row's
+  // label (clicking the title would toggle More, not the switch). Not a
+  // `button` either for refreshDependents, which disables those — the
+  // text explaining a greyed row must stay expandable.
+  const more = document.createElement('span');
+  more.className = 'pmd-settings-row-more';
+  more.setAttribute('role', 'button');
+  more.tabIndex = 0;
+  more.textContent = 'More';
+  more.setAttribute('aria-expanded', 'false');
+  const flip = (): void => {
+    const open = desc.classList.toggle('pmd-settings-row-desc-open');
+    more.textContent = open ? 'Less' : 'More';
+    more.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  more.addEventListener('click', (e) => {
+    // Inside the row's <label>: keep the click from reaching its control.
+    e.preventDefault();
+    e.stopPropagation();
+    flip();
+  });
+  more.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      flip();
+    }
+  });
+  desc.after(more);
+  return more;
+}
+
+/** Show each More button only where its clamped description really runs
+ *  past two lines. Runs after a panel becomes visible (hidden panels have
+ *  no layout); an opened description keeps its Less. */
+function syncDescToggles(root: HTMLElement): void {
+  requestAnimationFrame(() => {
+    for (const desc of root.querySelectorAll<HTMLElement>('.pmd-settings-row-desc-clamp')) {
+      const more = desc.nextElementSibling;
+      if (!(more instanceof HTMLElement) || !more.classList.contains('pmd-settings-row-more')) continue;
+      if (desc.classList.contains('pmd-settings-row-desc-open')) continue;
+      if (desc.offsetParent === null) continue; // not laid out (hidden panel / miss)
+      more.hidden = desc.scrollHeight <= desc.clientHeight + 1;
+    }
+  });
+}
+
 /** Hide the children of one settings panel that don't match a search, and
  *  the section headings left with nothing under them. Setting rows match on
  *  their label / section / aliases (same fields as the command palette's
@@ -563,14 +621,25 @@ class SettingsModal {
     search.addEventListener('input', () => this.applySearch(search.value));
     header.appendChild(search);
     this.searchInput = search;
+
+    // Two columns: the sidebar (title, search box, section list) on the
+    // chrome gray, and the main sheet (close button, the panels) on paper.
+    const side = document.createElement('aside');
+    side.className = 'pmd-settings-side';
+    side.appendChild(header);
+    this.dialog.appendChild(side);
+    const main = document.createElement('div');
+    main.className = 'pmd-settings-main';
+    this.dialog.appendChild(main);
+
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'pmd-settings-close';
     setIcon(closeBtn, 'close');
     closeBtn.title = 'Close';
+    closeBtn.setAttribute('aria-label', 'Close settings');
     closeBtn.addEventListener('click', () => this.close());
-    header.appendChild(closeBtn);
-    this.dialog.appendChild(header);
+    main.appendChild(closeBtn);
 
     // Tab strip + arrow scrollers. The bar wraps the nav so the
     // arrows sit flush against the divider line (it lives on the
@@ -599,7 +668,15 @@ class SettingsModal {
       btn.className = 'pmd-settings-tab';
       btn.setAttribute('role', 'tab');
       btn.textContent = label;
-      btn.addEventListener('click', () => this.setActiveCategory(id));
+      btn.addEventListener('click', () => {
+        // The section list stays in reach while searching: picking a
+        // section ends the search and opens that section.
+        if (this.searchInput?.value) {
+          this.searchInput.value = '';
+          this.applySearch('');
+        }
+        this.setActiveCategory(id);
+      });
       tabStrip.appendChild(btn);
       tabButtons[id] = btn;
     }
@@ -613,7 +690,7 @@ class SettingsModal {
     scrollRightBtn.hidden = true;
     tabsBar.appendChild(scrollRightBtn);
 
-    this.dialog.appendChild(tabsBar);
+    side.appendChild(tabsBar);
 
     const scrollTabsBy = (dir: -1 | 1): void => {
       const step = Math.max(60, tabStrip.clientWidth * 0.6);
@@ -746,7 +823,7 @@ class SettingsModal {
         panel.insertBefore(slot, searchHeading.nextSibling);
         void import('./caselist/caselist-ui.js').then((m) => slot.replaceWith(m.buildCaselistSettingsSection()));
       }
-      this.dialog.appendChild(panel);
+      main.appendChild(panel);
       panels[id] = panel;
     }
 
@@ -754,7 +831,7 @@ class SettingsModal {
     searchEmpty.className = 'pmd-settings-empty pmd-settings-search-empty';
     searchEmpty.textContent = 'No settings match your search.';
     searchEmpty.hidden = true;
-    this.dialog.appendChild(searchEmpty);
+    main.appendChild(searchEmpty);
 
     // Wire tab selection logic.
     const applyActive = (): void => {
@@ -774,6 +851,7 @@ class SettingsModal {
       // while not in view), nudge it into the visible band.
       const activeBtn = tabButtons[this.activeCategory];
       if (activeBtn) scrollTabIntoView(activeBtn, tabStrip);
+      syncDescToggles(main);
     };
     this.setActiveCategory = (id: SettingsCategory) => {
       this.activeCategory = id;
@@ -799,6 +877,7 @@ class SettingsModal {
         if (panel) anyPanel = filterPanelForSearch(panel, matches) || anyPanel;
       }
       searchEmpty.hidden = anyPanel;
+      syncDescToggles(main);
     };
   }
 
@@ -931,6 +1010,7 @@ class SettingsModal {
       desc.className = 'pmd-settings-row-desc';
       desc.textContent = descText;
       text.appendChild(desc);
+      if (descText.length > LONG_DESC_CHARS) addDescToggle(desc);
     }
     label.appendChild(text);
 

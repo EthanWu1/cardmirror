@@ -7140,87 +7140,129 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   z-index: 1350;
 }
 
+/* Two columns: a chrome-gray sidebar (title, search, section list) and a
+   paper sheet that scrolls the active section. A fixed height, so moving
+   between sections never makes the dialog jump. */
 .pmd-settings-dialog {
-  width: min(920px, calc(100vw - 40px));
-  min-height: min(640px, calc(100vh - 56px));
+  position: relative;
+  width: min(960px, calc(100vw - 40px));
+  height: min(680px, calc(100vh - 2 * var(--pmd-dialog-margin)));
+  min-height: min(420px, calc(100vh - 56px));
   display: grid;
-  grid-template-columns: 12.25rem minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
-  --pmd-dialog-max-w: 920px;
-  --pmd-dialog-max-h: 86vh;
+  --pmd-dialog-max-w: 960px;
+  --pmd-dialog-max-h: 680px;
+  /* Settings type and control metrics. */
+  --pmd-set-control-h: 1.75rem;
+  --pmd-set-radius: var(--pmd-radius-md);
+  --pmd-set-measure: 36rem;
+  --pmd-set-rule: color-mix(in srgb, var(--pmd-c-dialog-border) 55%, transparent);
+}
+
+.pmd-settings-side {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--pmd-c-dialog-bg-strong);
+  border-right: 1px solid var(--pmd-c-dialog-border);
 }
 
 .pmd-settings-header {
-  grid-column: 1 / -1;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.7rem var(--pmd-dialog-pad-x);
-  border-bottom: 1px solid var(--pmd-c-dialog-border);
-  background: var(--pmd-c-dialog-bg);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+  padding: 1rem 0.85rem 0.6rem;
   color: var(--pmd-c-dialog-text);
   flex: 0 0 auto;
 }
 
 .pmd-settings-header h2 {
-  margin: 0;
-  font-size: 1.1rem;
+  margin: 0 0 0 0.3rem;
+  font-size: 1.05rem;
   font-weight: 600;
+  letter-spacing: -0.005em;
 }
 
-/* Search box between the title and the close button. */
+/* Search box at the top of the sidebar. */
 .pmd-settings-search {
-  flex: 1 1 auto;
-  max-width: 18rem;
-  margin: 0 0.75rem 0 auto;
-  padding: 0.3rem 0.55rem;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--pmd-set-control-h);
+  padding: 0 0.6rem 0 1.85rem;
   font-family: inherit;
-  font-size: 0.9rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: var(--pmd-radius-sm);
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
+  font-size: var(--pmd-fs-md);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-set-radius);
+  /* Magnifier drawn with two gradients so it follows the theme. */
+  background:
+    radial-gradient(circle at 0.86rem 0.8rem, transparent 0.24rem, var(--pmd-c-dialog-muted) 0.25rem, var(--pmd-c-dialog-muted) 0.33rem, transparent 0.34rem) no-repeat,
+    linear-gradient(45deg, transparent 46%, var(--pmd-c-dialog-muted) 46%, var(--pmd-c-dialog-muted) 58%, transparent 58%) no-repeat 1.02rem 0.98rem / 0.3rem 0.3rem,
+    var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+}
+.pmd-settings-search::placeholder {
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-settings-search::-webkit-search-cancel-button {
+  cursor: pointer;
 }
 
-/* Search mode: the tab strip goes away and every tab's matching rows are
-   listed in one scroll, each tab's group under its name. The dialog becomes
-   the scroller (the panels stop scrolling individually) with the header
-   pinned so the search box stays in reach. */
-.pmd-settings-searching {
-  overflow-y: auto;
-}
-/* The tabbed dialog is a two-column grid that pins every panel to the
-   same cell (col 2 / row 2), so search mode — where every tab with a
-   match is shown — switches back to a single flex column; otherwise the
-   matching panels would paint on top of each other. */
-.pmd-settings-dialog.pmd-settings-searching {
+.pmd-settings-main {
+  grid-column: 2;
+  grid-row: 1;
+  position: static;
   display: flex;
   flex-direction: column;
-}
-.pmd-settings-searching .pmd-settings-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+  min-width: 0;
+  min-height: 0;
   background: var(--pmd-c-dialog-bg);
 }
-.pmd-settings-searching .pmd-settings-tabs-bar {
-  display: none;
+
+/* Search mode: every section's matching rows in one scroll, each group
+   under its section name. The sheet becomes the scroller (the panels
+   stop scrolling individually); the sidebar stays put, so the search
+   box and the section list stay in reach. */
+.pmd-settings-searching .pmd-settings-main {
+  overflow-y: auto;
+  padding-bottom: 1rem;
 }
 .pmd-settings-searching .pmd-settings-panel {
   flex: 0 0 auto;
   overflow: visible;
   padding-bottom: 0.25rem;
 }
+.pmd-settings-searching .pmd-settings-tab-active {
+  color: var(--pmd-c-dialog-muted);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 500;
+}
+.pmd-settings-searching .pmd-settings-tab-active::before {
+  opacity: 0;
+}
+/* The section name heads each panel: the page title normally, the group
+   name in search results. */
 .pmd-settings-search-category {
-  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 1.05rem 2.5rem 0.35rem 0;
+  background: var(--pmd-c-dialog-bg);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--pmd-c-dialog-text);
 }
 .pmd-settings-searching .pmd-settings-search-category {
-  display: block;
-  margin: 0.5rem 0 0.25rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--pmd-c-text-strong);
+  padding-top: 0.8rem;
+  font-size: 0.98rem;
 }
 .pmd-settings-search-miss {
   display: none !important;
@@ -7230,19 +7272,58 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 }
 
 .pmd-settings-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.85rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--pmd-radius-sm);
-  font-size: 1.35rem;
+  border-radius: var(--pmd-set-radius);
+  font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
   color: var(--pmd-c-dialog-muted);
-  padding: 0 0.35rem;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .pmd-settings-close:hover {
   color: var(--pmd-c-dialog-text);
   background: var(--pmd-c-dialog-hover);
+}
+.pmd-settings-close:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -1px;
+}
+
+/* Word Count (word-count-ui.ts) borrows the settings dialog's classes
+   but is a small one-column box: title row, then the table. */
+.pmd-settings-dialog.pmd-word-count {
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, calc(100vw - 40px));
+  height: auto;
+  min-height: 0;
+}
+.pmd-word-count > .pmd-settings-header {
+  flex-direction: row;
+  align-items: center;
+  padding: 0.9rem 1.25rem 0.5rem;
+}
+.pmd-word-count > .pmd-settings-header > h2 {
+  margin-left: 0;
+}
+.pmd-word-count > .pmd-settings-header > .pmd-settings-close {
+  position: static;
+  margin-left: auto;
+}
+.pmd-word-count > .pmd-settings-list {
+  padding: 0 1.25rem 1.1rem;
 }
 
 /* Tab bar below the header. The bar wraps the tab nav and a
@@ -7251,16 +7332,11 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
    indicated by color + a bottom border (the border lives on the bar
    so the active-tab border can overlay it). */
 .pmd-settings-tabs-bar {
-  grid-column: 1;
-  grid-row: 2;
   display: flex;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   flex-direction: column;
   align-items: stretch;
-  padding: 0.75rem 0.55rem;
-  border-right: 1px solid var(--pmd-c-dialog-border);
-  border-bottom: 0;
-  background: var(--pmd-c-dialog-bg-strong);
+  padding: 0.15rem 0.6rem 0.75rem;
   min-height: 0;
 }
 
@@ -7307,44 +7383,70 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   cursor: default;
 }
 
+/* Section list: quiet text rows; the open section is a paper chip with a
+   short accent ink at its left edge, the same language as the ribbon's
+   style chip and the Flow sheet tabs. */
 .pmd-settings-tab {
+  position: relative;
   appearance: none;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--pmd-radius-md);
-  color: var(--pmd-c-text-secondary);
+  border: 0;
+  border-radius: var(--pmd-set-radius);
+  color: var(--pmd-c-dialog-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.9rem;
-  padding: 0.52rem 0.62rem 0.52rem 0.75rem;
-  margin-bottom: 1px;
+  font-size: var(--pmd-fs-md);
+  font-weight: 500;
+  min-height: 1.9rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.9rem;
   text-align: left;
   white-space: nowrap;
-  transition: color 0.1s ease, background-color 0.1s ease, border-color 0.1s ease;
+  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+.pmd-settings-tab::before {
+  content: '';
+  position: absolute;
+  left: 0.3rem;
+  top: 50%;
+  width: 3px;
+  height: 0.95rem;
+  margin-top: -0.475rem;
+  border-radius: 2px;
+  background: var(--pmd-c-accent);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .pmd-settings-tab:hover {
-  color: var(--pmd-c-text);
-  background: var(--pmd-c-hover);
+  color: var(--pmd-c-dialog-text);
+  background: var(--pmd-c-dialog-hover);
+}
+.pmd-settings-tab:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -2px;
 }
 
-.pmd-settings-tab-active {
-  color: var(--pmd-c-accent);
-  background: var(--pmd-c-bg);
-  border-color: transparent;
+.pmd-settings-tab-active,
+.pmd-settings-tab-active:hover {
+  color: var(--pmd-c-dialog-text);
+  background: var(--pmd-c-dialog-bg);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--pmd-c-accent), 0 1px 2px var(--pmd-c-shadow-fade);
+  box-shadow: 0 0 0 1px var(--pmd-c-dialog-border), 0 1px 2px var(--pmd-c-shadow-fade);
+}
+.pmd-settings-tab-active::before {
+  opacity: 1;
+  transform: none;
 }
 
 .pmd-settings-list {
-  grid-column: 2;
-  grid-row: 2;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 1rem 1.35rem 1.25rem;
+  padding: 0 1.6rem 1.5rem;
   background: var(--pmd-c-dialog-bg);
   overflow-x: hidden;
+  scrollbar-gutter: stable;
 }
 
 .pmd-settings-panel[hidden] {
@@ -7360,14 +7462,14 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   /* Same vertical rhythm as a row boundary: the preceding row's
      0.75rem padding-bottom, the divider, then 0.75rem down to the
      header text. */
-  margin: 0 0 0.3rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--pmd-c-divider-faint);
-  font-size: 0.85rem;
+  margin: 1.1rem 0 0.1rem;
+  padding: 0.2rem 0 0.35rem;
+  border-top: none;
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
+  font-size: var(--pmd-fs-md);
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--pmd-c-text-muted);
+  letter-spacing: 0;
+  color: var(--pmd-c-accent);
 }
 /* Each panel starts with its (normally hidden) search-mode tab heading, so
    the panel's first section title is its second child. */
@@ -7750,8 +7852,17 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 }
 
 .pmd-settings-row {
-  padding: 0.78rem 0;
-  border-bottom: 1px solid var(--pmd-c-divider-faint);
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--pmd-set-rule, var(--pmd-c-divider-faint));
+}
+/* A row whose editor sits under its text (lists, pickers, segmented
+   choices): the text keeps the reading measure, the editor follows. */
+.pmd-settings-row > .pmd-settings-row-text {
+  max-width: var(--pmd-set-measure, 36rem);
+  margin-bottom: 0.5rem;
+}
+.pmd-settings-list .pmd-settings-section-title + .pmd-settings-row {
+  border-top: none;
 }
 
 .pmd-settings-row:last-child {
@@ -7796,48 +7907,225 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   cursor: not-allowed;
 }
 
+/* Label + one line of description on the left, the control on the right,
+   level with the label. */
 .pmd-settings-row-label {
   display: flex;
   align-items: flex-start;
-  gap: 0.85rem;
+  gap: 1.25rem;
   cursor: pointer;
+}
+.pmd-settings-row-label > :not(.pmd-settings-row-text) {
+  margin-left: auto;
 }
 
 .pmd-settings-row-text {
   flex: 1 1 auto;
+  min-width: 0;
+  max-width: var(--pmd-set-measure, 36rem);
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  align-items: flex-start;
+  gap: 0.12rem;
 }
 
 .pmd-settings-row-title {
   font-weight: 500;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--pmd-c-dialog-text);
 }
 
 .pmd-settings-row-desc {
-  font-size: 0.82rem;
-  color: var(--pmd-c-text-muted);
-  line-height: 1.4;
+  font-size: 0.8rem;
+  color: var(--pmd-c-dialog-muted);
+  line-height: 1.45;
+}
+/* Long descriptions: two lines, then More (addDescToggle). */
+.pmd-settings-row-desc-clamp:not(.pmd-settings-row-desc-open) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.pmd-settings-row-more {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pmd-c-accent);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.pmd-settings-row-more:hover {
+  text-decoration: underline;
+}
+.pmd-settings-row-more:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: 1px;
+  border-radius: 2px;
 }
 
+/* Switch: a checkbox drawn as a track and knob. Still a native checkbox
+   (keyboard, label click, `checked`, `change` all unchanged). */
 .pmd-settings-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
   flex: 0 0 auto;
-  margin-top: 0.2rem;
-  width: 1.1rem;
-  height: 1.1rem;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 1.125rem;
+  margin: 0.1rem 0 0;
+  border: 1px solid var(--pmd-c-dialog-button-border);
+  border-radius: var(--pmd-radius-pill);
+  background: var(--pmd-c-dialog-button-hover);
   cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.pmd-settings-toggle::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: calc(1.125rem - 4px);
+  height: calc(1.125rem - 4px);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pmd-settings-toggle:checked {
+  border-color: var(--pmd-c-accent);
+  background: var(--pmd-c-accent);
+}
+.pmd-settings-toggle:checked::after {
+  transform: translateX(calc(2rem - 1.125rem));
+}
+.pmd-settings-toggle:hover:not(:disabled):not(:checked) {
+  border-color: var(--pmd-c-dialog-muted);
+}
+.pmd-settings-toggle:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: 2px;
 }
 
 .pmd-settings-text {
   flex: 0 0 12rem;
-  padding: 0.3rem 0.45rem;
+  box-sizing: border-box;
+  min-height: var(--pmd-set-control-h, 1.75rem);
+  padding: 0.25rem 0.55rem;
   font-family: inherit;
-  font-size: 0.9rem;
-  border: 1px solid var(--pmd-c-border);
-  border-radius: var(--pmd-radius-sm);
-  background: var(--pmd-c-bg);
-  color: var(--pmd-c-text);
+  font-size: var(--pmd-fs-md);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-set-radius, var(--pmd-radius-md));
+  background: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+}
+
+/* Controls inside settings rows share one height, radius and surface. */
+.pmd-settings-list select,
+.pmd-settings-list input[type='number'] {
+  box-sizing: border-box;
+  min-height: var(--pmd-set-control-h);
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-set-radius);
+  background-color: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+  font: inherit;
+  font-size: var(--pmd-fs-md);
+}
+.pmd-settings-list input[type='number'] {
+  width: 5.5rem;
+  flex: 0 0 auto;
+  text-align: right;
+}
+.pmd-settings-list select {
+  max-width: 100%;
+  cursor: pointer;
+}
+.pmd-settings-list select:hover:not(:disabled),
+.pmd-settings-list input[type='number']:hover:not(:disabled),
+.pmd-settings-text:hover:not(:disabled) {
+  border-color: var(--pmd-c-dialog-button-border);
+}
+.pmd-settings-list select:focus-visible,
+.pmd-settings-list input[type='number']:focus {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -1px;
+}
+
+.pmd-settings-list input[type='checkbox']:not(.pmd-settings-toggle),
+.pmd-settings-list input[type='radio'] {
+  accent-color: var(--pmd-c-accent);
+}
+
+/* Settings buttons: the dialog's secondary button, at row-control size. */
+.pmd-settings-list :is(.pmd-settings-btn, .pmd-settings-backup-btn, .pmd-install-info-btn) {
+  box-sizing: border-box;
+  min-height: var(--pmd-set-control-h);
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--pmd-c-dialog-button-border);
+  border-radius: var(--pmd-set-radius);
+  background: var(--pmd-c-dialog-button);
+  color: var(--pmd-c-dialog-button-text);
+  font: inherit;
+  font-size: var(--pmd-fs-md);
+  font-weight: 500;
+  transition: background-color 120ms ease;
+}
+.pmd-settings-list :is(.pmd-settings-btn, .pmd-settings-backup-btn, .pmd-install-info-btn):hover:not(:disabled) {
+  background: var(--pmd-c-dialog-button-hover);
+}
+.pmd-settings-list :is(.pmd-settings-btn, .pmd-settings-backup-btn, .pmd-install-info-btn):focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: 1px;
+}
+.pmd-settings-list .pmd-settings-btn-danger {
+  border-color: var(--pmd-c-danger);
+  color: var(--pmd-c-danger);
+}
+
+/* Segmented choices (theme, speech doc side, …): a recessed track with
+   the chosen option as a raised paper chip. */
+.pmd-settings-list .pmd-theme-editor {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-set-radius);
+  background: var(--pmd-c-dialog-bg-strong);
+  overflow: visible;
+}
+.pmd-settings-list .pmd-theme-editor-btn {
+  min-height: calc(var(--pmd-set-control-h) - 6px);
+  padding: 0.15rem 0.75rem;
+  border: 0;
+  border-radius: calc(var(--pmd-set-radius) - 2px);
+  background: transparent;
+  color: var(--pmd-c-dialog-muted);
+  font: inherit;
+  font-size: var(--pmd-fs-md);
+  font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+.pmd-settings-list .pmd-theme-editor-btn:not([aria-pressed='true']):hover {
+  background: var(--pmd-c-dialog-hover);
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-settings-list .pmd-theme-editor-btn[aria-pressed='true'],
+.pmd-settings-list .pmd-theme-editor-btn[aria-pressed='true']:hover {
+  background: var(--pmd-c-dialog-bg);
+  color: var(--pmd-c-dialog-text);
+  box-shadow: 0 0 0 1px var(--pmd-c-dialog-border), 0 1px 2px var(--pmd-c-shadow-fade);
+}
+.pmd-settings-list .pmd-theme-editor-btn:focus-visible {
+  outline: 2px solid var(--pmd-c-accent);
+  outline-offset: -1px;
 }
 .pmd-speech-filename-editor {
   display: flex;
@@ -13637,6 +13925,88 @@ textarea.pmd-text-prompt-input {
 }
 .pmd-choice-prompt-prose {
   max-width: 30rem;
+}
+
+/* ---- Decision dialogs (promptSaveChanges, promptForRouteChoice,
+ * promptForChoice, alert / confirm) ----
+ * A short title, one plain line under it, then a single action row:
+ * the safe default in blue at the far right, Cancel beside it, and a
+ * destructive "Don't save" kept quiet and apart on the left. */
+.pmd-route-dialog > .pmd-route-header {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.pmd-route-dialog > .pmd-route-header + .pmd-choice-prompt-detail-inline {
+  margin-top: calc(var(--pmd-space-2, 0.25rem) - var(--pmd-dialog-gap));
+}
+.pmd-route-dialog .pmd-choice-prompt-detail-inline {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-md);
+}
+.pmd-route-dialog .pmd-choice-prompt-detail-inline.pmd-dialog-message {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-save-changes {
+  width: 26rem;
+  --pmd-dialog-max-w: 26rem;
+  padding: 1.1rem 1.25rem 1rem;
+}
+.pmd-dialog-actions {
+  justify-content: flex-end;
+  gap: var(--pmd-space-4);
+  margin-top: var(--pmd-space-2, 0.25rem);
+}
+.pmd-dialog-actions-rev {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+.pmd-dialog-actions .pmd-route-cancel {
+  align-self: center;
+}
+.pmd-dialog-actions .pmd-dialog-btn-quiet {
+  margin-right: auto;
+  min-width: 0;
+  padding-inline: 0.6rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-dialog-actions .pmd-dialog-btn-quiet:hover:not(:disabled) {
+  background: var(--pmd-c-dialog-hover);
+  color: var(--pmd-c-dialog-text);
+}
+/* promptForChoice: the non-default choices keep their class (tests and
+   callers find buttons by it) but read as secondary. */
+.pmd-text-prompt-ok.pmd-dialog-btn-secondary {
+  border-color: var(--pmd-c-dialog-button-border);
+  background: var(--pmd-c-dialog-button);
+  color: var(--pmd-c-dialog-button-text);
+}
+.pmd-text-prompt-ok.pmd-dialog-btn-secondary:hover:not(:disabled) {
+  border-color: var(--pmd-c-dialog-button-border);
+  background: var(--pmd-c-dialog-button-hover);
+  color: var(--pmd-c-dialog-button-text);
+}
+/* Enter: the scrim fades, the box settles up into place. Reduced motion
+   flattens both (see "Reduced motion"). */
+.pmd-route-overlay,
+.pmd-confirm-backdrop {
+  animation: pmd-scrim-in 140ms ease-out;
+}
+.pmd-route-overlay > .pmd-route-dialog,
+.pmd-confirm-backdrop > .pmd-confirm {
+  animation: pmd-dialog-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes pmd-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pmd-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
 }
 
 /* ---- Create-flashcard dialog (learn-create-ui) ----

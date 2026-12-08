@@ -35,7 +35,7 @@ class WordCountModal {
     this.overlay.style.display = 'none';
 
     this.dialog = document.createElement('div');
-    this.dialog.className = 'pmd-settings-dialog';
+    this.dialog.className = 'pmd-settings-dialog pmd-word-count';
     this.overlay.appendChild(this.dialog);
 
     this.overlay.addEventListener('click', (e) => {

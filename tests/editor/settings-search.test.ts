@@ -205,3 +205,99 @@ describe('settings dialog search', () => {
     expect(overlay.style.display).toBe('none');
   });
 });
+
+describe('settings dialog layout', () => {
+  it('puts the title, search box and section list in the sidebar, the panels in the main sheet', () => {
+    openSettings();
+    const side = document.querySelector('.pmd-settings-dialog > .pmd-settings-side')!;
+    expect(side.querySelector('.pmd-settings-search')).not.toBeNull();
+    expect(side.querySelector('.pmd-settings-tabs [role="tab"]')).not.toBeNull();
+    const main = document.querySelector('.pmd-settings-dialog > .pmd-settings-main')!;
+    expect(main.querySelector('.pmd-settings-close')).not.toBeNull();
+    expect(main.querySelectorAll(':scope > .pmd-settings-panel').length).toBeGreaterThan(3);
+  });
+
+  it('picking a section while searching ends the search and opens that section', () => {
+    openSettings();
+    search('ribbon');
+    const dialog = document.querySelector('.pmd-settings-dialog')!;
+    expect(dialog.classList.contains('pmd-settings-searching')).toBe(true);
+    const tab = [...document.querySelectorAll<HTMLButtonElement>('.pmd-settings-tab')].find(
+      (t) => t.textContent === 'Editing',
+    )!;
+    tab.click();
+    expect(document.querySelector<HTMLInputElement>('.pmd-settings-search')!.value).toBe('');
+    expect(dialog.classList.contains('pmd-settings-searching')).toBe(false);
+    expect(document.querySelectorAll('.pmd-settings-search-miss')).toHaveLength(0);
+    const shown = [...document.querySelectorAll<HTMLElement>('.pmd-settings-panel')].filter((p) => !p.hidden);
+    expect(shown.map((p) => p.dataset['tabLabel'])).toEqual(['Editing']);
+    expect(tab.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('the search matches a setting by words in any order and keeps its section heading', () => {
+    openSettings();
+    search('query last');
+    expect(visibleRowTitles()).toContain('Find: remember the last search query');
+    expect(visibleRowTitles().every((t) => /query|last/i.test(t) || t === '')).toBe(true);
+    const row = document.querySelector<HTMLElement>('.pmd-settings-row[data-setting-key="findRememberQuery"]')
+      ?? [...document.querySelectorAll<HTMLElement>('.pmd-settings-row')].find(
+        (r) => r.querySelector('.pmd-settings-row-title')?.textContent === 'Find: remember the last search query',
+      )!;
+    let heading = row.previousElementSibling;
+    while (heading && !heading.classList.contains('pmd-settings-section-title')) heading = heading.previousElementSibling;
+    expect(heading?.classList.contains('pmd-settings-search-miss')).toBe(false);
+  });
+
+  it('long descriptions clamp to two lines with a More / Less toggle that does not flip the switch', () => {
+    openSettings();
+    const row = document.querySelector<HTMLElement>('.pmd-settings-row[data-setting-key="multiDocMode"]')
+      ?? [...document.querySelectorAll<HTMLElement>('.pmd-settings-row')].find((r) =>
+        r.querySelector('.pmd-settings-row-more') && r.querySelector('.pmd-settings-toggle'),
+      )!;
+    const desc = row.querySelector<HTMLElement>('.pmd-settings-row-desc')!;
+    const more = row.querySelector<HTMLElement>('.pmd-settings-row-more')!;
+    const toggle = row.querySelector<HTMLInputElement>('.pmd-settings-toggle')!;
+    expect(desc.classList.contains('pmd-settings-row-desc-clamp')).toBe(true);
+    const before = toggle.checked;
+    more.click();
+    expect(desc.classList.contains('pmd-settings-row-desc-open')).toBe(true);
+    expect(more.textContent).toBe('Less');
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.checked).toBe(before);
+    more.click();
+    expect(desc.classList.contains('pmd-settings-row-desc-open')).toBe(false);
+    expect(more.textContent).toBe('More');
+  });
+
+  it('clicking a long row\'s title still flips its switch (More does not take over the label)', () => {
+    openSettings();
+    const row = [...document.querySelectorAll<HTMLElement>('.pmd-settings-row')].find(
+      (r) => r.querySelector('.pmd-settings-row-more') && r.querySelector('.pmd-settings-toggle:not(:disabled)'),
+    )!;
+    const label = row.querySelector<HTMLLabelElement>('.pmd-settings-row-label')!;
+    const toggle = row.querySelector<HTMLInputElement>('.pmd-settings-toggle')!;
+    expect(label.control).toBe(toggle);
+    const before = toggle.checked;
+    row.querySelector<HTMLElement>('.pmd-settings-row-title')!.click();
+    expect(toggle.checked).toBe(!before);
+    toggle.click(); // put it back
+  });
+
+  it('More opens with Enter / Space from the keyboard', () => {
+    openSettings();
+    const more = document.querySelector<HTMLElement>('.pmd-settings-row-more')!;
+    expect(more.getAttribute('role')).toBe('button');
+    expect(more.tabIndex).toBe(0);
+    more.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    more.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('boolean settings keep a real checkbox (drawn as a switch) wired to the setting', () => {
+    openSettings();
+    const toggles = document.querySelectorAll<HTMLInputElement>('.pmd-settings-row .pmd-settings-toggle');
+    expect(toggles.length).toBeGreaterThan(10);
+    for (const t of toggles) expect(t.type).toBe('checkbox');
+  });
+});
