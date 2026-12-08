@@ -4383,8 +4383,15 @@ html.pmd-home-active #speech-doc-banner {
 }
 .pmd-home-screen {
   /* The column width and the row height every list on home shares. */
-  --pmd-home-col: 640px;
-  --pmd-home-row: 36px;
+  --pmd-home-col: 620px;
+  --pmd-home-row: 34px;
+  /* Raised "paper" (the primary action, a hovered row, the preview) and
+     the recessed track the actions sit in, as in the Flow bar and the
+     sheet tabs. Dark: paper is a step lighter than the surface. */
+  --pmd-home-paper: var(--pmd-c-bg);
+  --pmd-home-paper-edge: color-mix(in srgb, var(--pmd-c-text) 9%, transparent);
+  --pmd-home-track: color-mix(in srgb, var(--pmd-c-text) 4%, var(--pmd-c-surface));
+  --pmd-home-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   position: fixed;
   inset: 0;
   z-index: 500;
@@ -4393,6 +4400,19 @@ html.pmd-home-active #speech-doc-banner {
   font-family: var(--pmd-ui-font);
   font-size: var(--pmd-fs-md);
   overflow: hidden;
+}
+:root[data-theme="dark"] .pmd-home-screen {
+  --pmd-home-paper: var(--pmd-c-surface-alt);
+  --pmd-home-paper-edge: color-mix(in srgb, var(--pmd-c-text) 10%, transparent);
+  --pmd-home-track: color-mix(in srgb, #000 22%, var(--pmd-c-surface));
+}
+/* A hub, not a page: no stray text selection on clicks and drags (the
+   pill dock, a sibling, keeps normal selection). */
+.pmd-home-inner {
+  user-select: none;
+}
+.pmd-home-inner input {
+  user-select: text;
 }
 .pmd-home-screen[hidden] { display: none; }
 .pmd-home-inner {
@@ -4507,7 +4527,7 @@ html.pmd-home-active #speech-doc-banner {
 }
 .pmd-home-column {
   width: min(var(--pmd-home-col), 100%);
-  margin: clamp(56px, 16vh, 150px) auto 0;
+  margin: clamp(48px, 14vh, 128px) auto 0;
 }
 
 /* The focal point: one white box. */
@@ -4522,27 +4542,40 @@ html.pmd-home-active #speech-doc-banner {
 }
 .pmd-home-file-search-icon {
   position: absolute;
-  left: 18px;
+  left: 15px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--pmd-c-text-faint);
-  font-size: 1.1rem;
+  font-size: 1rem;
   pointer-events: none;
 }
 .pmd-home-file-search-input {
   appearance: none;
   width: 100%;
-  height: 52px;
+  height: 44px;
   box-sizing: border-box;
   font: inherit;
-  font-size: var(--pmd-fs-xl);
+  font-size: var(--pmd-fs-lg);
   color: var(--pmd-c-text);
   background: var(--pmd-c-bg);
   border: 1px solid var(--pmd-c-border-soft);
   border-radius: var(--pmd-radius-lg);
-  padding: 0 16px 0 48px;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--pmd-c-text) 6%, transparent);
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  padding: 0 44px 0 42px;
+  box-shadow: 0 1px 1px color-mix(in srgb, var(--pmd-c-text) 5%, transparent);
+  transition: border-color 120ms ease, box-shadow 160ms var(--pmd-home-ease);
+}
+/* "/" keycap at the box's end while it is empty and unfocused. */
+.pmd-home-file-search-hint {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.pmd-home-file-search-input:placeholder-shown:not(:focus) + .pmd-home-file-search-hint {
+  opacity: 1;
 }
 .pmd-home-file-search-input:hover {
   border-color: var(--pmd-c-border);
@@ -4559,12 +4592,18 @@ html.pmd-home-active #speech-doc-banner {
   cursor: pointer;
 }
 
-/* Three plain actions under the box, aligned with its text. */
+/* Three actions under the box in one recessed track the width of the
+   box (the Flow bar's segmented look). New document is the raised paper
+   chip; the others lift to paper on hover. A press dips by a hair. */
 .pmd-home-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 6px;
-  margin: 10px 0 0 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  margin: 12px 0 0;
+  padding: 3px;
+  border-radius: var(--pmd-radius-lg);
+  background: var(--pmd-home-track);
+  box-shadow: inset 0 0 0 1px var(--pmd-home-paper-edge);
 }
 .pmd-home-action {
   appearance: none;
@@ -4573,34 +4612,51 @@ html.pmd-home-active #speech-doc-banner {
   background: transparent;
   border: none;
   border-radius: var(--pmd-radius-md);
-  padding: 0 8px 0 10px;
+  padding: 0 10px;
+  min-width: 0;
   min-height: 32px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   color: var(--pmd-c-text-secondary);
+  transition:
+    background-color 120ms ease,
+    box-shadow 160ms var(--pmd-home-ease),
+    transform 120ms var(--pmd-home-ease);
 }
-.pmd-home-action:hover {
-  background: var(--pmd-c-hover);
+.pmd-home-action:hover,
+.pmd-home-action-primary {
+  background: var(--pmd-home-paper);
   color: var(--pmd-c-text);
+  box-shadow: 0 0 0 1px var(--pmd-home-paper-edge), 0 1px 2px var(--pmd-home-paper-edge);
+}
+.pmd-home-action:active {
+  transform: scale(0.98);
 }
 .pmd-home-action:focus-visible {
   outline: 2px solid var(--pmd-c-accent);
-  outline-offset: -1px;
+  outline-offset: 1px;
 }
 .pmd-home-action-icon {
   color: var(--pmd-c-text-faint);
   font-size: 0.95rem;
 }
-.pmd-home-action:hover .pmd-home-action-icon {
+.pmd-home-action:hover .pmd-home-action-icon,
+.pmd-home-action-primary .pmd-home-action-icon {
   color: var(--pmd-c-accent);
 }
 .pmd-home-action-title {
   font-weight: 500;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-/* The number key that runs the action, as a small keycap. */
-.pmd-home-action-key {
+/* The number key that runs the action, as a small keycap (also the "/"
+   in the box and the keys in the first-run hint). */
+.pmd-home-action-key,
+.pmd-home-keycap,
+.pmd-home-file-search-hint {
   min-width: 1.4em;
   padding: 0 0.3em;
   box-sizing: border-box;
@@ -4669,12 +4725,26 @@ html.pmd-home-active #speech-doc-banner {
   flex-direction: column;
   gap: 1px;
 }
+/* First run: a title and one line of direction, left-aligned with the rows. */
 .pmd-home-recents-empty {
+  padding: 4px 10px;
+}
+.pmd-home-recents-empty-title {
+  margin: 0 0 4px;
+  font-size: var(--pmd-fs-lg);
+  font-weight: 600;
+  color: var(--pmd-c-text-secondary);
+}
+.pmd-home-recents-empty-hint {
   margin: 0;
-  padding: 18px 10px;
-  color: var(--pmd-c-text-faint);
+  max-width: 46ch;
   font-size: var(--pmd-fs-md);
-  text-align: center;
+  line-height: 1.6;
+  color: var(--pmd-c-text-muted);
+}
+.pmd-home-keycap {
+  display: inline-block;
+  margin: 0 1px;
 }
 
 /* Recent rows: [format] name, folder, when, then the pin toggle. */
@@ -4683,9 +4753,22 @@ html.pmd-home-active #speech-doc-banner {
   align-items: center;
   border-radius: var(--pmd-radius-md);
 }
+.pmd-home-recent-row {
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
 .pmd-home-recent-row:hover,
 .pmd-home-recent-row:focus-within {
-  background: var(--pmd-c-bg);
+  background: var(--pmd-home-paper);
+  box-shadow: 0 0 0 1px var(--pmd-home-paper-edge);
+}
+/* Hairline between the pinned files and the rest. */
+.pmd-home-recents-rule {
+  height: 1px;
+  margin: 5px 10px;
+  background: var(--pmd-c-divider);
+}
+:root[data-theme="dark"] .pmd-home-recents-rule {
+  background: var(--pmd-c-border-soft);
 }
 .pmd-home-recent,
 .pmd-home-search-result {
@@ -4701,7 +4784,7 @@ html.pmd-home-active #speech-doc-banner {
   min-height: var(--pmd-home-row);
   padding: 0 10px;
   display: grid;
-  grid-template-columns: 3.4em minmax(0, 1.1fr) minmax(0, 1fr) 5.2em;
+  grid-template-columns: 2.9em minmax(0, 1.1fr) minmax(0, 1fr) 5.2em;
   align-items: center;
   gap: 12px;
   color: var(--pmd-c-text);
@@ -4764,13 +4847,14 @@ html.pmd-home-active #speech-doc-banner {
 /* Search list: same row; the top row (what Enter opens) sits on the page
    color with a ↵ in place of the pin. */
 .pmd-home-search-result {
-  grid-template-columns: 3.4em minmax(0, 1.1fr) minmax(0, 1fr) 5.2em 18px;
+  grid-template-columns: 2.9em minmax(0, 1.1fr) minmax(0, 1fr) 5.2em 18px;
   padding-right: 8px;
 }
 .pmd-home-search-result:hover,
 .pmd-home-search-result:focus-visible,
 .pmd-home-search-top {
-  background: var(--pmd-c-bg);
+  background: var(--pmd-home-paper);
+  box-shadow: 0 0 0 1px var(--pmd-home-paper-edge);
 }
 .pmd-home-search-result:focus-visible {
   outline: 2px solid var(--pmd-c-accent);
@@ -4808,6 +4892,7 @@ html.pmd-home-active #speech-doc-banner {
    from the top row. */
 .pmd-home-search-results:focus-within .pmd-home-search-top:not(:focus-visible) {
   background: transparent;
+  box-shadow: none;
 }
 .pmd-home-search-results:focus-within .pmd-home-search-top:not(:focus-visible) .pmd-home-search-enter {
   visibility: hidden;
@@ -5060,6 +5145,119 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-text);
 }
 
+/* Format badges on home: quiet small caps text, one colour for documents,
+   the accent for flows (the one distinction that changes where a file
+   opens). The shared chip colours stay for the rejoin dialog. */
+.pmd-home-screen .pmd-home-recent-format:not(.pmd-home-session-role) {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  min-width: 0;
+  text-align: left;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--pmd-c-text-faint);
+}
+.pmd-home-screen .pmd-home-recent-format.pmd-home-recent-format-cmflow {
+  color: var(--pmd-c-accent);
+}
+.pmd-home-recent .pmd-home-recent-name,
+.pmd-home-search-name {
+  color: var(--pmd-c-text);
+}
+.pmd-home-recent .pmd-home-recent-path,
+.pmd-home-search-dir {
+  color: var(--pmd-c-text-faint);
+}
+
+/* Outline preview: a small sheet beside the list, at wide windows only.
+   Pocket / hat / block in the document's own hierarchy, like the nav pane. */
+.pmd-home-recents-section {
+  position: relative;
+}
+.pmd-home-preview {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 28px);
+  width: 252px;
+  max-height: max(100%, 300px);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 12px 14px 12px;
+  border-radius: var(--pmd-radius-lg);
+  background: var(--pmd-home-paper);
+  box-shadow: 0 0 0 1px var(--pmd-home-paper-edge), 0 2px 6px var(--pmd-home-paper-edge);
+  pointer-events: none;
+  animation: pmd-home-preview-in 160ms var(--pmd-home-ease);
+}
+.pmd-home-preview[hidden] { display: none; }
+@keyframes pmd-home-preview-in {
+  from { opacity: 0; transform: translateX(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.pmd-home-preview-title {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--pmd-c-divider);
+  font-size: var(--pmd-fs-sm);
+  font-weight: 600;
+  color: var(--pmd-c-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-theme="dark"] .pmd-home-preview-title {
+  border-bottom-color: var(--pmd-c-border-soft);
+}
+.pmd-home-preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pmd-home-preview-h {
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--pmd-c-text-secondary);
+}
+.pmd-home-preview-h1 {
+  font-size: var(--pmd-fs-md);
+  font-weight: 700;
+  color: var(--pmd-c-text);
+}
+.pmd-home-preview-h1:not(:first-child) {
+  margin-top: 6px;
+}
+.pmd-home-preview-h2 {
+  padding-left: 10px;
+  font-size: var(--pmd-fs-sm);
+  font-weight: 600;
+}
+.pmd-home-preview-h3 {
+  padding-left: 20px;
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-text-muted);
+}
+.pmd-home-preview-more {
+  margin: 6px 0 0;
+  font-size: var(--pmd-fs-xs);
+  color: var(--pmd-c-text-faint);
+}
+@media (max-width: 1179px) {
+  .pmd-home-preview { display: none; }
+}
+
+/* The one entrance: the column settles in on the first showing. */
+.pmd-home-enter {
+  animation: pmd-home-enter 220ms var(--pmd-home-ease) both;
+}
+@keyframes pmd-home-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* Narrow windows: drop the folder column; keys stay visible. */
 @media (max-width: 720px) {
   .pmd-home-main {
@@ -5070,10 +5268,10 @@ html.pmd-home-active #speech-doc-banner {
   }
   .pmd-home-recent,
   .pmd-home-search-result {
-    grid-template-columns: 3.4em minmax(0, 1fr) 4.8em;
+    grid-template-columns: 2.9em minmax(0, 1fr) 4.8em;
   }
   .pmd-home-search-result {
-    grid-template-columns: 3.4em minmax(0, 1fr) 4.8em 18px;
+    grid-template-columns: 2.9em minmax(0, 1fr) 4.8em 18px;
   }
   .pmd-home-recent > .pmd-home-recent-path,
   .pmd-home-search-dir {
@@ -5082,8 +5280,18 @@ html.pmd-home-active #speech-doc-banner {
 }
 @media (prefers-reduced-motion: reduce) {
   .pmd-home-file-search-input,
-  .pmd-home-recents-clear {
+  .pmd-home-file-search-hint,
+  .pmd-home-recents-clear,
+  .pmd-home-action,
+  .pmd-home-recent-row {
     transition: none;
+  }
+  .pmd-home-action:active {
+    transform: none;
+  }
+  .pmd-home-enter,
+  .pmd-home-preview {
+    animation: none;
   }
 }
 

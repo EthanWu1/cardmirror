@@ -8510,6 +8510,14 @@ const homeCallbacks: HomeScreenCallbacks = {
           if (multiDocActive) homeScreen.hide();
           void openFileByPath(path, name);
         },
+        // Home preview: a recent file's pocket / hat / block headings, read
+        // lazily and parsed in a small worker (home-outline.ts).
+        loadOutline: async (path: string, signal: AbortSignal) => {
+          const read = await getElectronHost()?.readOpenableFileAtPath(path);
+          if (!read || signal.aborted) return null;
+          const { extractOutlineOffThread } = await import('./home-outline.js');
+          return extractOutlineOffThread(read.bytes, read.format, signal);
+        },
         // Ranked by the file-index service (the palette's own ranking,
         // folder priority and exclusions), so the corpus never ships here.
         searchFiles: async (query: string) => {
