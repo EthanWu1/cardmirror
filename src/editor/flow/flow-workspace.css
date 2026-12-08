@@ -519,25 +519,39 @@
 
 /* ── bottom bar: sheet tabs, find status, row spacing, zoom ────────── */
 
+/* The same chrome as the Flow bar at the top: ribbon gray, one hairline,
+   small radius. Inactive sheets are quiet text with a side dot; the
+   shown sheet is a paper chip (the sheet it shows is paper) with its
+   side's ink along the bottom. The ink is one element that glides from
+   tab to tab. */
 .cm-flow-bar {
+  --cm-flow-tab-h: 24px;
+  --cm-flow-well: color-mix(in srgb, var(--pmd-c-ribbon-text, var(--pmd-c-text)) 6%, transparent);
+  --cm-flow-well-line: color-mix(in srgb, var(--pmd-c-ribbon-text, var(--pmd-c-text)) 11%, transparent);
   display: flex;
-  align-items: stretch;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
+  /* A grid item: without this it grows to fit every tab instead of
+     letting the strip scroll. */
+  min-width: 0;
   height: 32px;
-  padding: 0 8px 0 6px;
-  border-top: 1px solid var(--pmd-c-border-soft);
+  padding: 0 8px 0 4px;
+  border-top: 1px solid var(--pmd-c-ribbon-border, var(--pmd-c-border-soft));
   background: var(--pmd-c-ribbon, var(--pmd-c-surface));
-  font-size: 12.5px;
+  font-size: var(--pmd-fs-sm, 12.5px);
   color: var(--pmd-c-ribbon-text-secondary, var(--pmd-c-text-secondary));
   user-select: none;
 }
 
 .cm-flow-tabs {
+  position: relative;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 2px;
+  flex: 0 1 auto;
   min-width: 0;
-  flex: 1 1 auto;
+  height: 100%;
+  padding: 0 2px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -547,45 +561,56 @@
   display: none;
 }
 
-/* Sheet tabs hang from the sheet (Excel-style): the active one is paper,
-   joined to the sheet above, with its side's ink along the bottom. */
+/* Tabs cut off at an end fade out there. */
+.cm-flow-tabs.is-cut-start {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px);
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+
+.cm-flow-tabs.is-cut-end {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 28px);
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+
+.cm-flow-tabs.is-cut-start.is-cut-end {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
 .cm-flow-tab {
   --cm-flow-side: var(--pmd-c-aff);
   position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
-  flex: 0 1 auto;
-  min-width: 72px;
-  max-width: 220px;
-  margin-top: -1px;
-  padding: 0 4px 0 11px;
-  border: 1px solid transparent;
-  border-top: 0;
-  border-radius: 0 0 6px 6px;
-  color: var(--pmd-c-ribbon-text, var(--pmd-c-text));
+  gap: 6px;
+  flex: 0 0 auto;
+  max-width: 200px;
+  height: var(--cm-flow-tab-h);
+  padding: 0 10px 0 9px;
+  border-radius: var(--pmd-radius-sm, 4px);
+  color: var(--pmd-c-ribbon-text-secondary, var(--pmd-c-text-secondary));
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 120ms var(--cm-flow-ease, ease-out);
 }
 
 .cm-flow-tab.side-neg {
   --cm-flow-side: var(--pmd-c-neg);
 }
 
+/* The side, as a small dot in its colour. */
 .cm-flow-tab::before {
   content: '';
   flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--cm-flow-side);
-}
-
-.cm-flow-tab {
-  transition: background-color 120ms var(--cm-flow-ease, ease-out);
+  opacity: 0.7;
 }
 
 .cm-flow-tab:hover {
+  color: var(--pmd-c-ribbon-text, var(--pmd-c-text));
   background: var(--pmd-c-ribbon-hover, var(--pmd-c-hover));
 }
 
@@ -593,14 +618,18 @@
   font-weight: 600;
   color: var(--cm-flow-ink);
   background: var(--cm-flow-paper);
-  border-color: var(--pmd-c-ribbon-border, var(--pmd-c-border));
-  box-shadow: inset 0 -2px 0 var(--cm-flow-side);
+  box-shadow: 0 0 0 1px var(--cm-flow-well-line);
+}
+
+.cm-flow-tab[aria-selected='true']::before {
+  opacity: 1;
 }
 
 .cm-flow-tab.is-dragging {
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
+/* Where a dragged tab will land: a short accent bar at its left edge. */
 .cm-flow-tab.is-drop-target {
   box-shadow: inset 2px 0 0 var(--pmd-c-accent);
 }
@@ -610,75 +639,179 @@
   text-overflow: ellipsis;
 }
 
-.cm-flow-tab-close,
-.cm-flow-add,
-.cm-flow-tool {
-  font: inherit;
+/* The ink under the shown tab: 100px wide, scaled to the tab
+   (flow-tab-strip.ts), so it moves by transform alone. */
+.cm-flow-tab-ink {
+  position: absolute;
+  left: 0;
+  bottom: calc((100% - var(--cm-flow-tab-h)) / 2);
+  width: 100px;
+  height: 2px;
+  background: var(--cm-flow-aff);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  transition: transform 180ms var(--cm-flow-ease, ease-out);
+  will-change: transform;
+}
+
+.cm-flow-tab-ink[data-side='neg'] {
+  background: var(--cm-flow-neg);
+}
+
+.cm-flow-tab-ink[hidden] {
+  display: none;
+}
+
+.cm-flow-tab-ink.is-instant {
+  transition: none;
+}
+
+/* Close: on the shown tab, and on a tab under the pointer (over the end
+   of its name, which fades out for it, so no tab changes width). */
+.cm-flow-tab-close {
+  position: relative;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
   color: inherit;
   background: transparent;
-  border: 0;
-  border-radius: 4px;
   cursor: pointer;
-}
-
-.cm-flow-tab-close {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  font-size: 14px;
-  line-height: 18px;
   opacity: 0;
+  transition: opacity 120ms var(--cm-flow-ease, ease-out);
 }
 
-.cm-flow-tab:hover .cm-flow-tab-close,
-.cm-flow-tab[aria-selected='true'] .cm-flow-tab-close,
+.cm-flow-tab-close[hidden] {
+  display: none;
+}
+
+.cm-flow-tab-close::before,
+.cm-flow-tab-close::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 1.25px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.cm-flow-tab-close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.cm-flow-tab:not([aria-selected='true']) .cm-flow-tab-close {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  margin: -8px 0 0;
+}
+
+.cm-flow-tab:not([aria-selected='true']):hover .cm-flow-tab-label {
+  -webkit-mask-image: linear-gradient(to left, transparent 14px, #000 30px);
+  mask-image: linear-gradient(to left, transparent 14px, #000 30px);
+}
+
+.cm-flow-tab[aria-selected='true'] .cm-flow-tab-close {
+  opacity: 0.5;
+}
+
+.cm-flow-tab:hover .cm-flow-tab-close {
+  opacity: 0.7;
+}
+
+.cm-flow-tab-close:hover,
 .cm-flow-tab-close:focus-visible {
-  opacity: 0.6;
-}
-
-.cm-flow-tab-close:hover {
-  opacity: 1;
+  opacity: 1 !important;
   background: var(--pmd-c-hover-strong, var(--pmd-c-hover));
 }
 
-/* New sheet: one "+" with the two sides beside it. */
+/* All sheets: shown only while tabs are cut off. A caret and the count. */
+.cm-flow-sheets {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  height: var(--cm-flow-tab-h);
+  padding: 0 7px 0 8px;
+  border: 0;
+  border-radius: var(--pmd-radius-sm, 4px);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.cm-flow-sheets::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  margin-top: 3px;
+  border-top: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.cm-flow-sheets[hidden] {
+  display: none;
+}
+
+.cm-flow-sheets:hover {
+  color: var(--pmd-c-ribbon-text, var(--pmd-c-text));
+  background: var(--pmd-c-ribbon-hover, var(--pmd-c-hover));
+}
+
+.cm-flow-sheets[aria-expanded='true'] {
+  color: var(--pmd-c-ribbon-text, var(--pmd-c-text));
+  background: var(--pmd-c-button-active, var(--pmd-c-hover));
+}
+
+/* New sheet: "+ Aff" and "+ Neg" in one recessed well, like the round
+   clock in the Flow bar. */
 .cm-flow-adds {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   flex: 0 0 auto;
-  margin-left: 6px;
-  padding-left: 8px;
-  border-left: 1px solid var(--pmd-c-ribbon-border, var(--pmd-c-border-soft));
-}
-
-.cm-flow-adds::before {
-  content: '+';
-  margin-right: 2px;
-  font-size: 15px;
-  line-height: 1;
-  color: var(--pmd-c-text-muted);
+  margin-right: auto;
+  padding: 1px;
+  border-radius: calc(var(--pmd-radius-sm, 4px) + 1px);
+  background: var(--cm-flow-well);
+  box-shadow: inset 0 0 0 1px var(--cm-flow-well-line);
 }
 
 .cm-flow-add {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 8px;
-  white-space: nowrap;
+  gap: 3px;
+  height: calc(var(--cm-flow-tab-h) - 2px);
+  padding: 0 8px 0 6px;
+  border: 0;
+  border-radius: var(--pmd-radius-sm, 4px);
+  background: transparent;
+  font: inherit;
   font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms var(--cm-flow-ease, ease-out);
 }
 
 .cm-flow-add::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--pmd-c-aff);
+  content: '+';
+  font-weight: 500;
+  font-size: 1.15em;
+  line-height: 1;
+  color: var(--pmd-c-ribbon-text-secondary, var(--pmd-c-text-secondary));
 }
 
+/* Mixed with the chrome's text (not the sheet's), so they read on a dark
+   bar too. */
 .cm-flow-add.side-aff {
   color: color-mix(in srgb, var(--pmd-c-aff) 72%, var(--pmd-c-ribbon-text, var(--pmd-c-text)));
 }
@@ -687,11 +820,60 @@
   color: color-mix(in srgb, var(--pmd-c-neg) 72%, var(--pmd-c-ribbon-text, var(--pmd-c-text)));
 }
 
-.cm-flow-add.side-neg::before {
+.cm-flow-add:hover {
+  background: var(--pmd-c-ribbon, var(--pmd-c-surface));
+  box-shadow: 0 0 0 1px var(--cm-flow-well-line);
+}
+
+.cm-flow-add:active {
+  transform: scale(0.96);
+}
+
+/* The sheet list: each sheet with its side dot; the shown one checked. */
+.cm-flow-menu.is-sheet-list {
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+}
+
+.cm-flow-menu.is-sheet-list .cm-flow-menu-item {
+  gap: var(--pmd-space-4, 8px);
+}
+
+.cm-flow-menu.is-sheet-list .cm-flow-menu-item::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pmd-c-aff);
+}
+
+.cm-flow-menu.is-sheet-list .cm-flow-menu-item.side-neg::before {
   background: var(--pmd-c-neg);
 }
 
-.cm-flow-add:hover,
+.cm-flow-menu.is-sheet-list .cm-flow-menu-label {
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cm-flow-menu.is-sheet-list .cm-flow-menu-item[aria-checked='true'] {
+  font-weight: 600;
+}
+
+.cm-flow-tool {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--pmd-radius-sm, 4px);
+  cursor: pointer;
+}
+
 .cm-flow-tool:hover {
   background: var(--pmd-c-ribbon-hover, var(--pmd-c-hover));
 }
@@ -762,12 +944,21 @@
 
 .cm-flow-add:focus-visible,
 .cm-flow-tool:focus-visible,
+.cm-flow-sheets:focus-visible,
 .cm-flow-tab-close:focus-visible {
   outline: 2px solid var(--pmd-c-focus);
   outline-offset: -2px;
 }
 
 @media (forced-colors: active) {
+  .cm-flow-tab[aria-selected='true'] {
+    outline: 1px solid Highlight;
+  }
+
+  .cm-flow-tab-ink {
+    background: Highlight;
+  }
+
   .cm-flow-cell.is-editing {
     outline: 2px solid Highlight;
     outline-offset: -2px;
@@ -816,8 +1007,15 @@
   .cm-flow-ring,
   .cm-flow-colwash,
   .cm-flow-head-ink,
-  .cm-flow-tab {
+  .cm-flow-tab,
+  .cm-flow-tab-ink,
+  .cm-flow-tab-close,
+  .cm-flow-add {
     transition: none;
+  }
+
+  .cm-flow-add:active {
+    transform: none;
   }
 
   .cm-flow-menu {

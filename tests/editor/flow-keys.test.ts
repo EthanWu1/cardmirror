@@ -72,6 +72,11 @@ describe('Flowline-style keys', () => {
     expect(nav('+', { ctrlKey: true, shiftKey: true })).toEqual({ kind: 'zoom', delta: 10 });
     expect(edit('-', { metaKey: true })).toEqual({ kind: 'zoom', delta: -10 });
     expect(nav('0', { ctrlKey: true })).toEqual({ kind: 'zoom', delta: 0 });
+    // Sheets, as in Excel, in both modes; plain PageUp/Down still page.
+    expect(nav('PageDown', { ctrlKey: true })).toEqual({ kind: 'sheet', delta: 1 });
+    expect(edit('PageUp', { metaKey: true })).toEqual({ kind: 'sheet', delta: -1 });
+    expect(nav('PageDown', { ctrlKey: true, shiftKey: true })).toBeNull();
+    expect(nav('PageDown')).toEqual({ kind: 'move', dRow: 15, dCol: 0 });
     // Without the modifier they are just typing.
     expect(nav('-')).toEqual({ kind: 'type', text: '-' });
   });

@@ -14,6 +14,7 @@
  *   Ctrl+B Z Y     bold, undo, redo (Ctrl+Shift+Z redoes too)
  *   F3             next find match (Shift+F3 previous)
  *   Ctrl+= - 0     zoom the sheet in / out / back to 100%
+ *   Ctrl+PgDn/PgUp next / previous sheet tab
  *
  * Ctrl+C / X / V are left to the browser so copy / cut / paste events fire
  * with real clipboard access; the view handles those events.
@@ -50,7 +51,9 @@ export type FlowCommand =
   | { kind: 'clear' }
   | { kind: 'findNext'; delta: -1 | 1 }
   /** Zoom by `delta` percent; 0 resets to 100%. */
-  | { kind: 'zoom'; delta: number };
+  | { kind: 'zoom'; delta: number }
+  /** The next (1) or previous (-1) sheet tab, wrapping. */
+  | { kind: 'sheet'; delta: -1 | 1 };
 
 export interface FlowKeyContext {
   /** The cursor is on an entry (not an empty cell). */
@@ -72,6 +75,9 @@ export function commandForKey(input: FlowKeyInput, mode: FlowKeyMode, ctx: FlowK
     if (key === '=' || key === '+') return { kind: 'zoom', delta: 10 };
     if (key === '-' || key === '_') return { kind: 'zoom', delta: -10 };
     if (key === '0') return { kind: 'zoom', delta: 0 };
+    // Sheets, as in Excel: Ctrl+PageDown the next, Ctrl+PageUp the previous.
+    if (!shift && key === 'PageDown') return { kind: 'sheet', delta: 1 };
+    if (!shift && key === 'PageUp') return { kind: 'sheet', delta: -1 };
     if (mode === 'nav' && key === 'Home') return { kind: 'moveTo', row: 'first', col: 'first' };
     return null;
   }
