@@ -228,7 +228,7 @@ export const DISAD_ARGS: ArgPattern[] = [
       { text: 'No impact: their internal link from the bill to the terminal impact is a chain of speculative steps.', short: 'no impact - long chain' },
       { text: 'Intrinsicness: a policymaker could pass both, so the DA is not a reason to reject the plan.', short: 'intrinsic - pass both' },
     ],
-    relatedIds: ['da-pc-not-key', 'da-winners-win', 'da-not-top-of-docket', 'da-thumpers', 'da-bill-fails-anyway', 'da-vote-counts', 'theory-politics-intrinsic'],
+    relatedIds: ['da-pc-not-key', 'da-winners-win', 'da-not-top-of-docket', 'da-thumpers', 'da-bill-fails-anyway', 'da-vote-counts', 'theory-intrinsic-perm-bad'],
   }),
   da({
     id: 'da-pc-not-key',
@@ -462,7 +462,7 @@ export const DISAD_ARGS: ArgPattern[] = [
       { text: 'No ev the specific rider would attach to this plan; they assume worst-case process.', short: 'no specific ev' },
       { text: 'Riders attach to every bill, so the risk is non-unique.', short: 'n/u - riders everywhere' },
     ],
-    relatedIds: ['theory-fiat', 'da-politics'],
+    relatedIds: ['da-politics'],
   }),
   da({
     id: 'da-courts',

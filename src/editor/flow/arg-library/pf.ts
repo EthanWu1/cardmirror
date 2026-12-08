@@ -307,7 +307,7 @@ export const PF_ARGS: ArgPattern[] = [
       { text: 'Framework read in second constructive or later is too late; we had no time to contest it.', short: 'framework too late' },
       { text: 'Their framework has no weighing mechanism, so it cannot resolve clash between competing impacts.', short: 'no way to weigh' },
     ],
-    relatedIds: ['pf-k-in-pf', 'pf-outweighs', 'fw-rotb'],
+    relatedIds: ['pf-k-in-pf', 'pf-outweighs', 'fw-rob'],
   }),
   pf({
     id: 'pf-k-in-pf',
@@ -324,7 +324,7 @@ export const PF_ARGS: ArgPattern[] = [
       { text: 'Perm: the judge can endorse our policy and also reject the bad assumptions they identify.', short: 'perm - do both' },
       { text: 'Our impacts are material and certain; their critique of discourse cannot outweigh real lives.', short: 'material impacts first' },
     ],
-    relatedIds: ['pf-framework', 'k-perm', 'k-alt-fails'],
+    relatedIds: ['pf-framework', 'k-perm-do-both', 'k-alt-fails'],
   }),
   pf({
     id: 'pf-disclosure-theory',

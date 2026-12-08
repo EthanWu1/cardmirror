@@ -60,7 +60,7 @@ export const CASE_ARGS: ArgPattern[] = [
       { text: 'Compliance does not require penalties: industry and agencies follow clear mandates to avoid litigation.', short: 'clear mandate = compliance' },
       { text: 'Our solvency advocate accounts for enforcement and concludes the mechanism works.', short: 'advocate accounts for it' },
     ],
-    relatedIds: ['case-circumvention', 'case-implementation', 'theory-normal-means'],
+    relatedIds: ['case-circumvention', 'case-implementation'],
   }),
   c({
     id: 'case-funding',
@@ -76,7 +76,7 @@ export const CASE_ARGS: ArgPattern[] = [
       { text: 'Funding can come from reallocating existing agency budgets, which needs no new appropriation.', short: 'reallocation - no new $' },
       { text: 'Underfunding means slower solvency, not zero solvency; we still capture a risk of the advantage.', short: 'slower, not zero' },
     ],
-    relatedIds: ['case-implementation', 'da-spending', 'theory-normal-means'],
+    relatedIds: ['case-implementation', 'da-spending'],
   }),
   c({
     id: 'case-implementation',
@@ -545,7 +545,7 @@ export const CASE_ARGS: ArgPattern[] = [
       { text: 'Certain, ongoing harms to real people deserve weight that speculative futures cannot erase.', short: 'certain harms count' },
       { text: 'Extinction claims are rarely carded as extinction; their ev says catastrophe, not end of humanity.', short: 'ev says catastrophe, not end' },
     ],
-    relatedIds: ['case-probability-vs-magnitude', 'da-risk-calculus', 'k-util-bad'],
+    relatedIds: ['case-probability-vs-magnitude', 'da-risk-calculus', 'fw-util-bad'],
   }),
   c({
     id: 'case-probability-vs-magnitude',

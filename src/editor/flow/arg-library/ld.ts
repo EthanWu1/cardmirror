@@ -215,7 +215,7 @@ export const LD_ARGS: ArgPattern[] = [
       { text: 'Counter-interpretation: my practice is reciprocal and gives the aff ground; their interp is arbitrary.', short: 'CI - reciprocal' },
       { text: 'The abuse is not real: they still had a substantive response to the position, so no ground loss.', short: 'no in-round abuse' },
     ],
-    relatedIds: ['ld-rvi', 'ld-spikes', 'theory-reasonability', 'theory-competing-interps'],
+    relatedIds: ['ld-rvi', 'ld-spikes', 'theory-reasonability-theory', 'theory-competing-interps-theory'],
   }),
   ld({
     id: 'ld-rvi',
@@ -282,7 +282,7 @@ export const LD_ARGS: ArgPattern[] = [
       { text: 'Framework: the AC framework controls, and the K does not link under it.', short: 'AC FW - no link' },
       { text: 'The alt fails: rejection does nothing and does not solve the harms of the AC.', short: 'alt fails' },
     ],
-    relatedIds: ['k-perm', 'k-alt-fails', 'fw-rotb', 'ld-truth-testing'],
+    relatedIds: ['k-perm-do-both', 'k-alt-fails', 'fw-rob', 'ld-truth-testing'],
   }),
   ld({
     id: 'ld-hobbes',

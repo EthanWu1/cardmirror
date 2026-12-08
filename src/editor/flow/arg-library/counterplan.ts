@@ -25,7 +25,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Doing both creates mixed signals and implementation conflicts that tank the solvency of each mechanism.', short: 'mixed signals - solvency deficit' },
     ],
     extensions: ['Extend the link to the net benefit: the perm does the entire plan, so it gets every bit of the DA.'],
-    relatedIds: ['cp-links-to-nb', 'cp-perm-severance', 'cp-perm-intrinsic', 'cp-net-benefit-nonunique', 'theory-perms-bad'],
+    relatedIds: ['cp-links-to-nb', 'cp-perm-severance', 'cp-perm-intrinsic', 'cp-net-benefit-nonunique', 'theory-severance-perm-bad'],
   }),
   cp({
     id: 'cp-perm-do-the-cp',
@@ -42,7 +42,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'If the perm is legit, the plan was vague; vote neg on a lack of plan text specificity.', short: 'proves plan vague' },
       { text: 'Perm do the CP is a voting issue: it lets the aff spike out of every competitive CP after hearing it.', short: 'voter - spikes out of all CPs' },
     ],
-    relatedIds: ['cp-perm-severance', 'cp-perm-do-both', 'theory-perms-bad'],
+    relatedIds: ['cp-perm-severance', 'cp-perm-do-both', 'theory-severance-perm-bad'],
   }),
   cp({
     id: 'cp-perm-do-aff-then-cp',
@@ -76,7 +76,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Perms are tests of competition, not advocacies, so severance has no ground cost: we are not shifting.', short: 'test of comp - no shift' },
       { text: 'Some severance is inevitable against process CPs; a defined plan text is the only fair line.', short: 'plan text is the bright line' },
     ],
-    relatedIds: ['cp-perm-do-both', 'cp-perm-do-the-cp', 'cp-perm-intrinsic', 'theory-perms-bad'],
+    relatedIds: ['cp-perm-do-both', 'cp-perm-do-the-cp', 'cp-perm-intrinsic', 'theory-severance-perm-bad'],
   }),
   cp({
     id: 'cp-perm-intrinsic',
@@ -93,7 +93,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Their NB is not intrinsic to the plan either; if they get to fiat extra action, so do we.', short: 'NB not intrinsic either' },
       { text: 'Logical policymaking tests whether a decisionmaker could do both; real deliberation adds conditions all the time.', short: 'real policymakers add provisions' },
     ],
-    relatedIds: ['cp-perm-severance', 'cp-perm-do-aff-then-cp', 'theory-perms-bad'],
+    relatedIds: ['cp-perm-severance', 'cp-perm-do-aff-then-cp', 'theory-severance-perm-bad'],
   }),
   cp({
     id: 'cp-solvency-deficit',
@@ -181,7 +181,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Funding: states run balanced budgets, so in a downturn they cut the program the CP depends on.', short: 'state budgets - cuts' },
       { text: 'Perm do both: states and fed acting together cooperatively is the norm under cooperative federalism.', short: 'perm - cooperative federalism' },
     ],
-    relatedIds: ['cp-perm-do-both', 'da-federalism', 'theory-states-cp-bad', 'theory-object-fiat'],
+    relatedIds: ['cp-perm-do-both', 'da-federalism', 'theory-50-state-fiat-bad', 'theory-object-fiat-bad'],
   }),
   cp({
     id: 'cp-advantage-cp',
@@ -198,7 +198,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Multi-plank CPs with conditional planks are a voting issue: the neg can kick any plank, so we cannot weigh them.', short: 'condo planks bad' },
       { text: 'The CP is unlikely to happen as written; its planks lack a coherent actor or funding.', short: 'no coherent actor/funding' },
     ],
-    relatedIds: ['cp-solvency-deficit', 'cp-perm-do-both', 'theory-condo-bad', 'theory-multiplank-bad'],
+    relatedIds: ['cp-solvency-deficit', 'cp-perm-do-both', 'theory-condo-bad'],
   }),
   cp({
     id: 'cp-pic',
@@ -216,7 +216,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Perm do both: their NB card is about the whole policy area, not the excluded piece, so the perm avoids it.', short: 'perm - NB not about the part' },
       { text: 'Word PICs are worse: competing off our language rather than our policy is a voter and unpredictable.', short: 'word PIC - no policy diff' },
     ],
-    relatedIds: ['cp-perm-do-the-cp', 'cp-plan-minus', 'theory-pics-bad', 'k-word-pic'],
+    relatedIds: ['cp-perm-do-the-cp', 'cp-plan-minus', 'theory-pics-bad', 'theory-word-pic-bad'],
   }),
   cp({
     id: 'cp-consult',
@@ -234,7 +234,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Perm do both: consulting while doing the plan gets the relations NB without the delay.', short: 'perm - consult + plan' },
       { text: 'The relations NB is non-unique: the actor is consulted on many issues already.', short: 'NB n/u - consult all the time' },
     ],
-    relatedIds: ['cp-perm-do-the-cp', 'cp-perm-severance', 'theory-consult-bad'],
+    relatedIds: ['cp-perm-do-the-cp', 'cp-perm-severance', 'theory-consult-cp-bad'],
   }),
   cp({
     id: 'cp-conditions',
@@ -251,7 +251,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Conditions backfire: they signal distrust, which undermines the cooperation the plan needs.', short: 'conditions backfire' },
       { text: 'Delay deficit: negotiating the condition delays action past the 1AC brink.', short: 'delay deficit' },
     ],
-    relatedIds: ['cp-consult', 'cp-perm-do-the-cp', 'theory-conditions-bad'],
+    relatedIds: ['cp-consult', 'cp-perm-do-the-cp', 'theory-conditions-cp-bad'],
   }),
   cp({
     id: 'cp-delay',
@@ -268,7 +268,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'The NB is non-unique in the future: the same political fight happens whenever the plan passes.', short: 'NB n/u later' },
       { text: 'Perm do the CP: the plan never specified immediate action, so delay is a version of it.', short: 'perm do the CP' },
     ],
-    relatedIds: ['cp-perm-do-aff-then-cp', 'theory-delay-bad'],
+    relatedIds: ['cp-perm-do-aff-then-cp', 'theory-delay-cp-bad'],
   }),
   cp({
     id: 'cp-process',
@@ -285,7 +285,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Process takes time; slower action misses the 1AC timeframe.', short: 'delay deficit' },
       { text: 'Their NB is generic and not tied to the CP; there is no reason the process avoids the link.', short: 'NB not tied to process' },
     ],
-    relatedIds: ['cp-perm-do-the-cp', 'theory-process-cps-bad'],
+    relatedIds: ['cp-perm-do-the-cp', 'theory-process-cp-bad'],
   }),
   cp({
     id: 'cp-courts',
@@ -303,7 +303,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Fiating a ruling with no case in the pipeline is object fiat over an independent branch; reject it.', short: 'no case pending - bad fiat' },
       { text: 'Courts are slow and cannot design a program; they strike down policy, they cannot fund or build one.', short: 'cant fund/build - only strike' },
     ],
-    relatedIds: ['da-courts', 'cp-links-to-nb', 'cp-circumvention', 'theory-object-fiat'],
+    relatedIds: ['da-courts', 'cp-links-to-nb', 'cp-circumvention', 'theory-object-fiat-bad'],
   }),
   cp({
     id: 'cp-executive-order',
@@ -372,7 +372,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'No enforcement: private commitments are voluntary, so firms defect when costs rise.', short: 'voluntary - defection' },
       { text: 'Perm do both: government action crowds in private investment through partnerships and guarantees.', short: 'perm - crowds in' },
     ],
-    relatedIds: ['theory-object-fiat', 'cp-perm-do-both'],
+    relatedIds: ['theory-object-fiat-bad', 'cp-perm-do-both'],
   }),
   cp({
     id: 'cp-no-action',
@@ -423,7 +423,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'Not reciprocal: the aff cannot ask the judge to kick bad parts of the plan.', short: 'not reciprocal' },
       { text: 'Even with judge kick, the case outweighs the DA alone, so the status quo world still loses.', short: 'case > DA anyway' },
     ],
-    relatedIds: ['theory-judge-kick-bad', 'theory-condo-bad'],
+    relatedIds: ['theory-judge-kick', 'theory-condo-bad'],
   }),
   cp({
     id: 'cp-theory-answer',
@@ -440,7 +440,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
       { text: 'They have perms and solvency deficits to check abuse, which proves theory is unnecessary.', short: 'perms check abuse' },
       { text: 'Their interp kills neg flexibility on aff-specific topics where generic DAs barely link.', short: 'neg needs CP ground' },
     ],
-    relatedIds: ['theory-condo-bad', 'theory-pics-bad', 'theory-consult-bad', 'theory-process-cps-bad', 'cp-pic', 'cp-consult'],
+    relatedIds: ['theory-condo-bad', 'theory-pics-bad', 'theory-consult-cp-bad', 'theory-process-cp-bad', 'cp-pic', 'cp-consult'],
   }),
   cp({
     id: 'cp-presumption-flips-aff',
