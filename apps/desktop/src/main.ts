@@ -51,6 +51,7 @@ import { bundlePathFromExe, launchSwapHelper, macBundleSelfUpdatable } from './m
 import { registerVoiceIpc } from './voice/ipc';
 import { registerFlowIpc } from './flow-bridge.js';
 import { registerPairingIpc, relayUrl } from './pairing-ipc.js';
+import { fetchArticle } from './article-fetch.js';
 import { LITE_BUILD } from './lite-build.js';
 import {
   readAccessibilityTreeEnabled,
@@ -3075,6 +3076,9 @@ ipcMain.handle('host:flow-post', async (_event, appId: string, route: string, bo
 // never call it, and the absent handlers make any stray call reject
 // into the callers' existing catch paths.
 if (!LITE_BUILD) registerPairingIpc();
+// Card from URL: one page fetch for the card dialog (article-fetch.ts).
+// Lite never goes online, so the handler is absent there.
+if (!LITE_BUILD) ipcMain.handle('host:fetch-article', (_event, url: unknown) => fetchArticle(url));
 // The plugin installer's allowlist fetch rides the same relay (and the
 // same self-hosted override) as pairing — a getter, so a settings change
 // takes effect without a restart. The route itself is ungated.

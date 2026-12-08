@@ -121,6 +121,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  context-menu Paste) — same no-permission-UI rationale as
    *  clipboardReadText, plus the rich flavor Word round-trips. */
   clipboardReadHtml: () => ipcRenderer.invoke('host:clipboard-read-html'),
+  /** Card from URL: fetch one http(s) page (main checks, caps and times
+   *  it out; no cookies). Resolves { ok, html, finalUrl } or { ok: false, error }. */
+  fetchArticle: (url: string) => ipcRenderer.invoke('host:fetch-article', url),
   /** Write html+plain to the system clipboard from the MAIN process.
    *  Unlike navigator.clipboard.write, needs no renderer focus and
    *  tolerates Win32 clipboard-lock contention (Create Reference's

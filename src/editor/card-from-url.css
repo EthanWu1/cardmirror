@@ -1,0 +1,159 @@
+/* Card from URL / text dialog (card-from-url-ui.ts). Rides the shared
+   route-dialog surface, spacing and buttons from style.css; only the
+   form grid, cite preview and paragraph list are its own. Width is
+   narrowed through --pmd-dialog-max-w (the layout guard's contract). */
+.pmd-cfu-dialog {
+  --pmd-dialog-max-w: 46rem;
+  width: 46rem;
+}
+.pmd-cfu-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pmd-dialog-gap);
+  min-width: 0;
+}
+.pmd-cfu-step[hidden] {
+  display: none;
+}
+.pmd-cfu-dialog .pmd-text-prompt-detail {
+  margin: 0;
+  color: var(--pmd-c-dialog-muted);
+  line-height: 1.45;
+}
+textarea.pmd-cfu-source {
+  min-height: 9rem;
+  font-size: var(--pmd-fs-md);
+}
+.pmd-cfu-status {
+  min-height: 1.2em;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  line-height: 1.4;
+}
+.pmd-cfu-status:empty {
+  display: none;
+}
+.pmd-cfu-status-error {
+  color: var(--pmd-c-danger, #b3261e);
+}
+
+.pmd-cfu-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.45rem 0.75rem;
+  align-items: center;
+}
+.pmd-cfu-label {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  align-self: start;
+  padding-top: 0.45rem;
+}
+.pmd-cfu-dialog .pmd-text-prompt-input {
+  font-size: var(--pmd-fs-md);
+  padding: 0.3rem 0.5rem;
+}
+.pmd-cfu-dialog input.pmd-cfu-tag {
+  font-weight: 600;
+}
+.pmd-cfu-invalid {
+  border-color: var(--pmd-c-danger, #b3261e) !important;
+}
+.pmd-cfu-authors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.pmd-cfu-author {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+.pmd-cfu-icon-btn,
+.pmd-cfu-link-btn {
+  border: none;
+  background: none;
+  color: var(--pmd-c-dialog-muted);
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--pmd-radius-sm);
+}
+.pmd-cfu-icon-btn {
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.pmd-cfu-link-btn {
+  align-self: flex-start;
+  padding: 0.1rem 0.3rem;
+  color: var(--pmd-c-accent);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+:is(.pmd-cfu-icon-btn, .pmd-cfu-link-btn):hover {
+  background: var(--pmd-c-dialog-hover);
+}
+:is(.pmd-cfu-icon-btn, .pmd-cfu-link-btn):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pmd-c-accent);
+}
+
+.pmd-cfu-section-label {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  margin-right: auto;
+}
+.pmd-cfu-cite-preview {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--pmd-c-border-soft);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-bg-strong);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  margin-top: -0.4rem;
+}
+.pmd-cfu-cite-short {
+  font-weight: 700;
+}
+.pmd-cfu-paras-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: -0.4rem;
+}
+.pmd-cfu-paras {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--pmd-c-border-soft);
+  border-radius: var(--pmd-radius-sm);
+  max-height: 34vh;
+  overflow-y: auto;
+}
+.pmd-cfu-para {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.55rem;
+  padding: 0.45rem 0.65rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.pmd-cfu-para + .pmd-cfu-para {
+  border-top: 1px solid var(--pmd-c-border-soft);
+}
+.pmd-cfu-para input {
+  margin-top: 0.2rem;
+  accent-color: var(--pmd-c-accent);
+}
+.pmd-cfu-para-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pmd-cfu-para-off .pmd-cfu-para-text {
+  color: var(--pmd-c-dialog-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--pmd-c-border);
+}
