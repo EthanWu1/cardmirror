@@ -72,6 +72,15 @@ describe('cite line', () => {
   });
 });
 
+describe('a particle surname cite (the screenshot card)', () => {
+  it('passes Check Cites', () => {
+    const c = buildCite(fields({ authors: [{ name: 'Maria Gonzalez', qual: 'Energy Correspondent' }, { name: 'Peter van der Berg', qual: '' }], date: { year: 2024, month: 6, day: 12 } }), opts);
+    expect(c.text.slice(0, c.shortLength)).toBe('Gonzalez & van der Berg 24');
+    const card = buildCard('Tag', c, 'https://www.theatlantic.com/x', ['Body.']);
+    expect(checkCardLocal(card, { shortFormat: 'yy', requireUrl: true, now }).issues.map((i) => i.kind)).toEqual([]);
+  });
+});
+
 describe('card node', () => {
   const cite = buildCite(fields(), opts);
   const card = buildCard('  Courts check power  ', cite, 'https://www.theatlantic.com/x', ['First para.', '  ', 'Second para.']);
@@ -181,6 +190,6 @@ describe('command registration', () => {
     expect(RIBBON_COMMAND_IDS).toContain('cardFromUrl');
     expect(CARD_FROM_URL_LABELS.cardFromUrl).toBe('Card from URL / Text');
     for (const a of ['cut card', 'url', 'article', 'cite', 'new card']) expect(RIBBON_COMMAND_ALIASES.cardFromUrl).toContain(a);
-    expect(DEFAULT_RIBBON_KEYS.cardFromUrl).toBe('Mod-Alt-u');
+    expect(DEFAULT_RIBBON_KEYS.cardFromUrl).toBe('Mod-Alt-w');
   });
 });

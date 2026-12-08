@@ -17,8 +17,8 @@ export const CARD_FROM_URL_COMMANDS: Record<CardFromUrlCommandId, CardFromUrlCom
   cardFromUrl: {
     label: 'Card from URL / Text',
     aliases: ['card from url', 'cut card', 'url', 'article', 'cite', 'new card', 'web page', 'paste article', 'card from text'],
-    // U for URL. Free in every default keymap (default-keys-unique test).
-    key: 'Mod-Alt-u',
+    // W for web. Free in every default keymap (default-keys-unique test).
+    key: 'Mod-Alt-w',
   },
 };
 
