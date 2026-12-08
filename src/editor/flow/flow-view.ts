@@ -1875,6 +1875,15 @@ export class FlowView {
     if (
       leaving &&
       entry &&
+      this.store.children(flowId, leaving).length > 0 &&
+      this.store.isFreshEmpty(flowId, leaving)
+    ) {
+      // Typed into a cell inside another block, then erased: hand the
+      // answers back (no row moves, so the target cell is unchanged).
+      this.store.discardEmpty(flowId, leaving);
+    } else if (
+      leaving &&
+      entry &&
       !/\S/.test(entry.text) &&
       this.store.children(flowId, leaving).length === 0 &&
       !this.pendingBlanks.includes(leaving)
@@ -1962,6 +1971,15 @@ export class FlowView {
           // Editing an empty cell: give it an (empty) entry so the next
           // line is its sibling, as on paper.
           fromId = this.quietly(() => this.store.createAt(edit.flowId, edit.row, edit.col, ''));
+          if (fromId && this.store.children(flowId, fromId).length > 0) {
+            // The cell is inside another block: a blank entry there would
+            // take over that block's answers. Take it back and just go
+            // down a line, still editing.
+            this.quietly(() => this.store.discardEmpty(flowId, fromId!));
+            edit.entryId = null;
+            this.moveEditing(1, 0);
+            return;
+          }
         }
         if (!fromId) {
           if (this.edit) this.stopEdit();

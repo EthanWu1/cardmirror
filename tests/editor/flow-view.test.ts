@@ -364,6 +364,41 @@ describe('Flow typing into empty cells of earlier speeches', () => {
     expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,0:X', '2,2:b2', '4,0:C']);
   });
 
+  it('Enter with nothing typed there just goes down a line; leaving changes nothing', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'F2');
+    key(editor()!, 'Enter');
+    expect(editingAt()).toBe('2,0');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(base);
+    // a2 still answers A in the saved grid model.
+    const round = ws!.getRound();
+    const entries = round.argumentModel!.sheets[0]!.entries;
+    const a = entries.find((e) => e.text === 'A')!;
+    expect(entries.find((e) => e.text === 'a2')!.parentId).toBe(a.id);
+  });
+
+  it('typing there and erasing it hands the answers back (Escape or arrow away)', () => {
+    for (const leave of ['Escape', 'ArrowUp']) {
+      open(rows);
+      grid().focus();
+      key(grid(), 'ArrowDown');
+      key(grid(), 'x');
+      editor()!.value = '';
+      editor()!.dispatchEvent(new Event('input', { bubbles: true }));
+      key(editor()!, leave);
+      if (editor()) key(editor()!, 'Escape');
+      expect(visibleCells()).toEqual(base);
+      const entries = ws!.getRound().argumentModel!.sheets[0]!.entries;
+      expect(entries).toHaveLength(6);
+      ws!.destroy();
+      ws = null;
+      mount.remove();
+    }
+  });
+
   it('starting to edit and leaving with nothing typed changes nothing', () => {
     open(rows);
     grid().focus();

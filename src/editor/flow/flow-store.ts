@@ -332,15 +332,17 @@ export class FlowStore {
 
   /** A new entry typed at an empty grid position. Keeps it on that row
    *  when the row is free, without moving the entries below it. */
-  createAt(flowId: string, row: number, col: number, text = ''): string | null {
+  createAt(flowId: string, row: number, col: number, text = '', opts: { split?: boolean } = {}): string | null {
     const state = this.state(flowId);
     if (!state || col < 0 || col >= state.meta.columns.length || row < 0) return null;
     const layout = this.layout(flowId);
     const parentId = ownerForPosition(layout, row, col);
     const key = parentId ?? ROOT;
     const siblings = state.kids.get(key) ?? [];
-    const split = this.splitAt(state, layout, siblings, parentId, row, col, text);
-    if (split !== undefined) return split;
+    if (opts.split !== false) {
+      const split = this.splitAt(state, layout, siblings, parentId, row, col, text);
+      if (split !== undefined) return split;
+    }
     let index = siblings.length;
     for (let i = 0; i < siblings.length; i += 1) {
       const sibRow = layout.rowOf.get(siblings[i]!) ?? 0;
@@ -707,7 +709,9 @@ export class FlowStore {
       } else {
         // Same placement as typing at that spot.
         const first = miniRoots[0]!;
-        const id = this.createAt(flowId, anchor.row, first.speech, first.text);
+        // A single cell takes the row like typing does (even inside another
+        // block); a multi-cell block keeps its shape, placed as before.
+        const id = this.createAt(flowId, anchor.row, first.speech, first.text, { split: mini.length === 1 });
         if (!id) return [];
         this.copyStyle(state, first, id);
         created.push(id);
@@ -942,14 +946,18 @@ export class FlowStore {
   discardEmpty(flowId: string, entryId: string): boolean {
     const entry = this.entry(flowId, entryId);
     if (!entry || hasText(entry.text)) return false;
-    const last = this.undoStack[this.undoStack.length - 1];
-    if (last && last.insertedId === entryId) {
-      // Undoing the insertion also hands back any answers it adopted
-      // (typing into a cell inside another block, see splitAt).
-      this.undoStack.pop();
+    const depth = this.freshDepth(flowId, entryId);
+    if (depth > 0) {
+      // Undoing the insertion (and the entry's own typing above it, now
+      // erased) also hands back any answers it adopted (splitAt).
       this.sealed = true;
-      last.undo();
-      this.currentVersion = last.before;
+      let before = this.currentVersion;
+      for (let i = 0; i < depth; i += 1) {
+        const record = this.undoStack.pop()!;
+        record.undo();
+        before = record.before;
+      }
+      this.currentVersion = before;
       this.touch();
       return true;
     }
@@ -957,7 +965,28 @@ export class FlowStore {
     return this.deleteEntry(flowId, entryId);
   }
 
+  /** Whether `entryId` is empty and was just inserted: the top of the undo
+   *  stack is its insertion, under only its own text edits. Such an entry
+   *  can be discarded without a trace (discardEmpty), even if it adopted
+   *  answers when it was typed into another block. */
+  isFreshEmpty(flowId: string, entryId: string): boolean {
+    const entry = this.entry(flowId, entryId);
+    return !!entry && !hasText(entry.text) && this.freshDepth(flowId, entryId) > 0;
+  }
+
   // ── internals ────────────────────────────────────────────────────────
+
+  /** How many undo records to pop to take back `entryId`'s insertion
+   *  (its own text edits on top, then the insertion); 0 if not on top. */
+  private freshDepth(flowId: string, entryId: string): number {
+    const textKey = `text:${flowId}:${entryId}`;
+    for (let i = this.undoStack.length - 1; i >= 0; i -= 1) {
+      const record = this.undoStack[i]!;
+      if (record.insertedId === entryId) return this.undoStack.length - i;
+      if (record.mergeKey !== textKey) return 0;
+    }
+    return 0;
+  }
 
   private load(round: FlowRound): void {
     const normalized = round.flows.length > 0 ? round : normalizeRound(round);

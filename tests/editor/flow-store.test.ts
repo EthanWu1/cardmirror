@@ -349,3 +349,33 @@ describe('FlowStore: typing into empty cells inside another block', () => {
     expect(cells(reopened, flowId)).toEqual(cells(store, flowId));
   });
 });
+
+describe('FlowStore: multi-cell paste and erased entries', () => {
+  it('a multi-cell paste inside another block keeps its shape (placed below the block)', () => {
+    const { store, flowId } = setup();
+    const a = store.createAt(flowId, 0, 0, 'A')!;
+    const a1 = store.insertAnswer(flowId, a, 'a1')!;
+    store.insertSiblingAfter(flowId, a1, 'a2');
+    store.pasteTsv(flowId, { row: 1, col: 0, entryId: null }, 'P1\tP2\nQ1');
+    expect(cells(store, flowId)).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '2,0:P1', '2,1:P2', '3,0:Q1']);
+  });
+
+  it('discardEmpty takes back an entry typed and then erased, without a trace', () => {
+    const { store, flowId, tick } = setup();
+    const a = store.createAt(flowId, 0, 0, 'A')!;
+    store.insertAnswer(flowId, a, 'a1');
+    store.createAt(flowId, 3, 0, 'C');
+    const before = cells(store, flowId);
+    store.sealTyping();
+    const x = store.createAt(flowId, 1, 0, 'x')!;
+    tick(10);
+    store.setText(flowId, x, 'xy');
+    tick(10);
+    store.setText(flowId, x, '');
+    expect(store.isFreshEmpty(flowId, x)).toBe(true);
+    expect(store.discardEmpty(flowId, x)).toBe(true);
+    expect(cells(store, flowId)).toEqual(before);
+    store.undo();
+    expect(cells(store, flowId)).toEqual(['0,0:A', '0,1:a1']);
+  });
+});
