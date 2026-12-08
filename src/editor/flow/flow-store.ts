@@ -13,7 +13,8 @@
  */
 import { clampZoomPercent, createSheet, normalizeRound } from './flow-model.js';
 import type { FlowColumn, FlowRound, FlowSheet, FlowSide } from './flow-types.js';
-import { layoutTree, ownerForPosition, type FlowLayout, type FlowTree } from './flow-layout.js';
+import { layoutTree, MAX_LAYOUT_ROWS, ownerForPosition, type FlowLayout, type FlowTree } from './flow-layout.js';
+import { MAX_CLIP_ROWS, type CellRect, type FlowClip, type FlowClipCell } from './flow-range.js';
 import { attachModel, EntryTree, gridToModel, hasText, roundEntries } from './flow-migrate.js';
 import { createEntryId, type FlowEntry, type FlowEntryStatus } from './flow-schema.js';
 
@@ -739,6 +740,193 @@ export class FlowStore {
       this.endBatch();
     }
     return created;
+  }
+
+  // ── cell ranges ──────────────────────────────────────────────────────
+
+  /** The cells of a grid rectangle (inclusive), as a clip. */
+  clipRange(flowId: string, rect: CellRect, shape: FlowClip['shape'] = 'range'): FlowClip {
+    const state = this.state(flowId);
+    const cells: (FlowClipCell | null)[][] = [];
+    if (!state) return { v: 1, shape, cells: [[null]] };
+    const layout = this.layout(flowId);
+    for (let r = rect.top; r <= rect.bottom; r += 1) {
+      const row: (FlowClipCell | null)[] = [];
+      for (let c = rect.left; c <= rect.right; c += 1) {
+        const id = layout.at(r, c);
+        const entry = id ? state.entries.get(id) : undefined;
+        if (!entry) {
+          row.push(null);
+          continue;
+        }
+        const cell: FlowClipCell = { text: entry.text };
+        if (entry.bold) cell.bold = true;
+        if (entry.italic) cell.italic = true;
+        if (entry.underline) cell.underline = true;
+        if (entry.status) cell.status = entry.status;
+        row.push(cell);
+      }
+      cells.push(row);
+    }
+    return { v: 1, shape, cells };
+  }
+
+  /** An entry and its answers (its block of the grid), as a clip. */
+  clipBlock(flowId: string, entryId: string): FlowClip | null {
+    const layout = this.layout(flowId);
+    const row = layout.rowOf.get(entryId);
+    const col = layout.colOf.get(entryId);
+    if (row === undefined || col === undefined) return null;
+    const end = layout.blockEnd.get(entryId) ?? row + 1;
+    return this.clipRange(flowId, { top: row, left: col, bottom: end - 1, right: layout.colCount - 1 }, 'block');
+  }
+
+  /**
+   * Clear every cell in a rectangle, as one undo step. An entry goes when
+   * all its answers are in the rectangle too; one with answers outside it
+   * keeps them and only loses its text (as Delete does on one entry).
+   * Returns how many entries changed.
+   */
+  clearRange(flowId: string, rect: CellRect): number {
+    const state = this.state(flowId);
+    if (!state) return 0;
+    const layout = this.layout(flowId);
+    const inside = new Set<string>();
+    for (let r = rect.top; r <= rect.bottom; r += 1) {
+      for (let c = rect.left; c <= rect.right; c += 1) {
+        const id = layout.at(r, c);
+        if (id) inside.add(id);
+      }
+    }
+    if (inside.size === 0) return 0;
+    const allInside = (id: string): boolean =>
+      (state.kids.get(id) ?? []).every((kid) => inside.has(kid) && allInside(kid));
+    let changed = 0;
+    this.sealed = true;
+    this.transact(() => {
+      // Pre-order: a parent is seen before its answers.
+      for (const id of layout.order) {
+        if (!inside.has(id) || !state.entries.has(id)) continue;
+        if (allInside(id)) {
+          if (this.deleteEntry(flowId, id)) changed += 1;
+        } else if (state.entries.get(id)!.text !== '') {
+          this.setText(flowId, id, '');
+          changed += 1;
+        }
+      }
+    });
+    this.sealed = true;
+    return changed;
+  }
+
+  /**
+   * Paste a clip cell for cell, its top-left at (row, col), as one undo
+   * step. A cell with text writes over the entry at its position or makes
+   * one there the way typing does (rows grow as needed); empty cells leave
+   * the position alone. Columns past the sheet's last speech join the last
+   * one. Returns the rectangle written and the entries it touched.
+   */
+  pasteRange(flowId: string, row: number, col: number, clip: FlowClip): { rect: CellRect; entryIds: string[] } | null {
+    const state = this.state(flowId);
+    if (!state) return null;
+    const cols = state.meta.columns.length;
+    const startRow = Math.max(0, Math.trunc(row));
+    const startCol = Math.max(0, Math.min(cols - 1, Math.trunc(col)));
+    const room = cols - startCol;
+    const rows = clip.cells.slice(0, MAX_CLIP_ROWS).map((cells) => {
+      if (cells.length <= room) return cells;
+      const kept = cells.slice(0, room - 1);
+      const rest = cells.slice(room - 1).filter((c): c is FlowClipCell => Boolean(c && c.text));
+      kept.push(rest.length ? { ...rest[0]!, text: rest.map((c) => c.text).join(' ') } : null);
+      return kept;
+    });
+    const width = Math.max(1, ...rows.map((r) => r.length));
+    const entryIds: string[] = [];
+    this.sealed = true;
+    this.transact(() => {
+      rows.forEach((cells, i) => {
+        cells.forEach((cell, j) => {
+          if (!cell || !cell.text) return;
+          const r = startRow + i;
+          const c = startCol + j;
+          if (r > MAX_LAYOUT_ROWS) return;
+          const existing = this.layout(flowId).at(r, c);
+          let id: string | null = existing;
+          if (existing) {
+            this.setText(flowId, existing, cell.text);
+            this.setStyle(flowId, existing, cell);
+          } else {
+            id = this.createAt(flowId, r, c, cell.text);
+            const entry = id ? state.entries.get(id) : undefined;
+            if (entry) {
+              // Inserted in this step: undo takes the entry away whole.
+              if (cell.bold) entry.bold = true;
+              if (cell.italic) entry.italic = true;
+              if (cell.underline) entry.underline = true;
+              if (cell.status) entry.status = cell.status;
+              if (cell.status) state.layout = null;
+            }
+          }
+          if (id) entryIds.push(id);
+        });
+      });
+    });
+    this.sealed = true;
+    if (entryIds.length > 0) this.emit({ type: 'structure', flowId });
+    return {
+      rect: { top: startRow, left: startCol, bottom: startRow + rows.length - 1, right: startCol + width - 1 },
+      entryIds,
+    };
+  }
+
+  /** Set an entry's marks (bold, italic, underline, status) to a cell's, undoably. */
+  private setStyle(flowId: string, entryId: string, style: Omit<FlowClipCell, 'text'>): void {
+    const state = this.state(flowId);
+    const entry = state?.entries.get(entryId);
+    if (!state || !entry) return;
+    type Marks = Pick<FlowEntry, 'bold' | 'italic' | 'underline' | 'status'>;
+    const read = (): Marks => ({
+      bold: entry.bold,
+      italic: entry.italic,
+      underline: entry.underline,
+      status: entry.status,
+    });
+    const previous = read();
+    const next: Marks = {
+      bold: style.bold || undefined,
+      italic: style.italic || undefined,
+      underline: style.underline || undefined,
+      status: style.status,
+    };
+    if (
+      Boolean(previous.bold) === Boolean(next.bold) &&
+      Boolean(previous.italic) === Boolean(next.italic) &&
+      Boolean(previous.underline) === Boolean(next.underline) &&
+      previous.status === next.status
+    ) {
+      return;
+    }
+    const apply = (marks: Marks): void => {
+      for (const key of ['bold', 'italic', 'underline'] as const) {
+        if (marks[key]) entry[key] = true;
+        else delete entry[key];
+      }
+      if (marks.status) entry.status = marks.status;
+      else delete entry.status;
+      state.layout = null;
+      this.emitEntry(flowId, entryId);
+    };
+    apply(next);
+    this.commit({
+      undo: () => apply(previous),
+      redo: () => apply(next),
+      before: 0,
+      after: 0,
+      at: this.now(),
+      focusUndo: { flowId, entryId },
+      focusRedo: { flowId, entryId },
+    });
+    this.touch();
   }
 
   // ── sheets ───────────────────────────────────────────────────────────

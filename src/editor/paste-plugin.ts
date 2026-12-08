@@ -62,6 +62,7 @@ import { recallLinkedCopy } from './clipboard-link-cache.js';
 import { detectPasteDialect } from './paste-dialect.js';
 import { surfaceError } from './error-surface.js';
 import { convertWordHtml, convertHakuHtml } from '../import/html-paste.js';
+import { clipToParagraphs, readClip } from './flow/flow-range.js';
 import {
   FOLDABLE_SPACES_RE,
   STRIPPABLE_INVISIBLES_RE,
@@ -94,6 +95,20 @@ export function buildPlainTextSlice(text: string): Slice {
     schema.nodes['paragraph']!.create(null, line ? schema.text(line) : null),
   );
   return new Slice(Fragment.fromArray(paragraphs), 1, 1);
+}
+
+/** A Flow range on the clipboard as plain paragraphs (one per non-empty
+ *  cell, row by row), or null when the clipboard holds no Flow cells.
+ *  Exported for unit tests. */
+export function flowClipSlice(data: DataTransfer | null | undefined, parentTypeName = 'paragraph'): Slice | null {
+  const clip = readClip(data);
+  if (!clip) return null;
+  const lines = clipToParagraphs(clip);
+  if (lines.length === 0) return null;
+  // Single-line parents (tag, cite, …) take the cells as one line, so the
+  // paste never splits the card.
+  const text = normalizeClipboardTextForPaste(lines.join('\n'), parentTypeName);
+  return text ? buildPlainTextSlice(text) : null;
 }
 
 /** Block types that hold single-line / single-paragraph content
@@ -617,6 +632,16 @@ export function buildPastePlugin(ctx: PastePluginCtx): Plugin<PluginState> {
           tr.setStoredMarks([]);
           view.dispatch(tr.scrollIntoView().setMeta('uiEvent', 'paste'));
           if (ctx.condenseOnPaste()) condensePastedRange(view, pasteFrom, ctx);
+          return true;
+        }
+
+        // Cells copied from the Flow: one paragraph per cell, not a table.
+        const flowSlice = flowClipSlice(cd, view.state.selection.$from.parent.type.name);
+        if (flowSlice) {
+          event.preventDefault();
+          let tr = tryPasteAsCardBodies(view.state, flowSlice);
+          if (!tr) tr = view.state.tr.replaceSelection(flowSlice);
+          view.dispatch(tr.scrollIntoView().setMeta('uiEvent', 'paste'));
           return true;
         }
 
