@@ -61,6 +61,9 @@ export function matchTierLower(p: string, tokens: readonly string[], q: string, 
 /** Number of match tiers `matchTierLower` can return. */
 export const EVIDENCE_TIER_COUNT = 7;
 
+/** Longest snippet body (chars, before the "..." ends). */
+export const EVIDENCE_SNIPPET_MAX = 240;
+
 /** Preview window centered on the match. A row can qualify via a SECONDARY
  *  field (label/filename/folder) that isn't in `text` at all, so not every
  *  token is guaranteed to appear here — but when several ARE, the window
@@ -79,7 +82,9 @@ export function evidenceSnippet(text: string, query: string): string {
   const lastHit = hits.reduce((a, b) => (b.at > a.at ? b : a));
   const lastEnd = lastHit.at + Math.max(lastHit.tok.length, 1);
   const from = Math.max(0, firstAt - 52);
-  const to = Math.min(clean.length, Math.max(firstAt + 90, lastEnd + 20));
+  // Capped: hits far apart in a long card body would otherwise ship (and
+  // render) most of the body as the "snippet" on every keystroke.
+  const to = Math.min(clean.length, Math.max(firstAt + 90, lastEnd + 20), from + EVIDENCE_SNIPPET_MAX);
   const prefix = from > 0 ? '...' : '';
   const suffix = to < clean.length ? '...' : '';
   return `${prefix}${clean.slice(from, to)}${suffix}`;

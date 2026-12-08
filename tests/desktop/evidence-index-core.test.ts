@@ -21,7 +21,11 @@ import {
   readRecord,
   fileMeta,
 } from '../../apps/desktop/src/evidence-index/segment.js';
-import { runQuery, pageRefs } from '../../apps/desktop/src/evidence-index/query.js';
+import { runQuery, pageRefs, preparePage } from '../../apps/desktop/src/evidence-index/query.js';
+import type { Segment } from '../../apps/desktop/src/evidence-index/segment.js';
+import type { SemanticHook } from '../../apps/desktop/src/evidence-index/semantic/engine.js';
+import type { SemHit } from '../../apps/desktop/src/evidence-index/semantic/hybrid.js';
+import type { SemanticStatus } from '../../src/editor/evidence-index-protocol.js';
 import {
   evidenceRowTier,
   searchEvidenceRows,
@@ -575,5 +579,147 @@ describe('cancellation ordering', () => {
     // Explicit cancel drops the cached result.
     core.cancel('a', 3);
     expect((await core.page('a', { qid: 3, offset: 0, limit: 5 })).cancelled).toBe(true);
+  });
+});
+
+describe('cooperative first page (preparePage)', () => {
+  it('leaves pageRefs the same answer as a fresh synchronous run, also after being cut short', async () => {
+    // Big enough that 'the a' leaves more pending phrase rows than the
+    // best-first pass may pop (so the full classification runs too).
+    const files = makeCorpus(root, 60, 200, 5, 60);
+    load(files);
+    const core = makeCore();
+    await core.sync(files.map((f) => f.entry));
+    await core.idle();
+    await core.close();
+    const dir = path.join(tmp, 'evidence-index', 'v1');
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')) as { segments: Array<{ id: number }> };
+    const segs = manifest.segments.map((s) => loadSegment(dir, s.id));
+    const ctl = { aborted: () => false, yieldNow: async () => {} };
+    const k = (r: { seg: { id: number }; row: number; tier: number }): string => `${r.seg.id}:${r.row}@${r.tier}`;
+    let sawPending = false;
+    for (const q of ['the a', 'a the', 'of the', 'the i', 'war es', 'climate change']) {
+      for (const [offset, limit] of [[0, 50], [0, 5000], [50, 50]] as const) {
+        const fresh = await runQuery(segs, q, ctl);
+        const expected = pageRefs(fresh!, offset, limit).map(k);
+        const prepared = await runQuery(segs, q, ctl);
+        if (prepared!.pending) sawPending = true;
+        expect(await preparePage(prepared!, offset, limit, ctl)).toBe(true);
+        expect(prepared!.pending === null || prepared!.pending.done || prepared!.pending.heap !== null).toBe(true);
+        expect(pageRefs(prepared!, offset, limit).map(k), `${q} ${offset}+${limit}`).toEqual(expected);
+        // Cut short at points spread over the whole run (heap build, best-
+        // first pops, the full classification): the result stays usable
+        // and right.
+        let total = 0;
+        await preparePage((await runQuery(segs, q, ctl))!, offset, limit, { aborted: () => (total++, false), yieldNow: async () => {} });
+        for (const cutAfter of new Set([1, Math.ceil(total * 0.3), Math.ceil(total * 0.6), Math.max(1, total - 2)])) {
+          const cut = await runQuery(segs, q, ctl);
+          let checks = 0;
+          await preparePage(cut!, offset, limit, { aborted: () => ++checks > cutAfter, yieldNow: async () => {} });
+          expect(pageRefs(cut!, offset, limit).map(k), `${q} cut ${cutAfter}`).toEqual(expected);
+          expect(pageRefs(cut!, 0, 100_000).map(k)).toEqual(pageRefs((await runQuery(segs, q, ctl))!, 0, 100_000).map(k));
+        }
+      }
+    }
+    expect(sawPending).toBe(true);
+  });
+});
+
+/** A Meaning-search hook whose searches the test resolves by hand. */
+function manualSemantic(opts: { wants?: (q: string) => boolean } = {}) {
+  const calls: Array<{ query: string; aborted: () => boolean; resolve: (hits: SemHit[] | null) => void }> = [];
+  let getSegments: () => readonly Segment[] = () => [];
+  const status: SemanticStatus = { state: 'ready', enabled: true, downloadPct: 100, embedded: 1, cards: 1, indexPct: 100, modelMB: 1 };
+  const factory = (ctx: { getSegments(): readonly Segment[] }): SemanticHook => {
+    getSegments = ctx.getSegments;
+    return {
+      invalidate() {},
+      search: (query, aborted) => new Promise((resolve) => calls.push({ query, aborted, resolve })),
+      ...(opts.wants ? { wants: opts.wants } : {}),
+      status: () => status,
+      configure: async () => status,
+      idle: async () => {},
+      close: async () => {},
+    };
+  };
+  /** A semantic-only row: the last row of the first segment. */
+  const someRow = (): SemHit => {
+    const seg = getSegments()[0]!;
+    return { seg, row: seg.rowCount - 1, score: 0.9 };
+  };
+  return { calls, factory, someRow };
+}
+
+describe('Meaning search never holds up the keyword page', () => {
+  async function setup(sem: ReturnType<typeof manualSemantic>) {
+    const files = makeCorpus(root, 10, 60);
+    load(files);
+    const core = makeCore({ semantic: sem.factory, semanticDebounceMs: 30 });
+    await core.sync(files.map((f) => f.entry));
+    await core.idle();
+    return core;
+  }
+
+  it('answers with keywords at once, then fuses the meaning hits on request', async () => {
+    const sem = manualSemantic();
+    const core = await setup(sem);
+    const kw = await core.query('m', { qid: 10, query: 'climate change', limit: 50 });
+    expect(kw.cancelled).toBe(false);
+    expect(kw.semanticPending).toBe(true);
+    expect(kw.hits.every((h) => !h.semantic)).toBe(true);
+    // The keyword reply did not wait for the embedder: it has not even
+    // been asked yet (debounced).
+    expect(sem.calls).toHaveLength(0);
+    const fusing = core.fuse('m', { qid: 10, limit: 50 });
+    await new Promise((r) => setTimeout(r, 60));
+    expect(sem.calls.map((c) => c.query)).toEqual(['climate change']);
+    sem.calls[0]!.resolve([sem.someRow()]);
+    const fused = await fusing;
+    expect(fused.cancelled).toBe(false);
+    expect(fused.fused).toBe(true);
+    expect(fused.hits.some((h) => h.semantic === 'only')).toBe(true);
+    // Strong keyword rows keep their place at the top.
+    const strong = kw.hits.filter((h) => h.tier <= 3).map((h) => `${h.filePath}#${h.from}`);
+    expect(fused.hits.slice(0, strong.length).map((h) => `${h.filePath}#${h.from}`)).toEqual(strong);
+    // Paging continues the fused order.
+    const page = await core.page('m', { qid: 10, offset: 0, limit: 50 });
+    expect(page.hits.map((h) => `${h.filePath}#${h.from}`)).toEqual(fused.hits.map((h) => `${h.filePath}#${h.from}`));
+  });
+
+  it('never embeds a query that a newer keystroke replaced within the debounce', async () => {
+    const sem = manualSemantic();
+    const core = await setup(sem);
+    await core.query('m', { qid: 20, query: 'clim', limit: 10 });
+    await core.query('m', { qid: 21, query: 'climat', limit: 10 });
+    await core.query('m', { qid: 22, query: 'climate', limit: 10 });
+    await new Promise((r) => setTimeout(r, 80));
+    expect(sem.calls.map((c) => c.query)).toEqual(['climate']);
+    // An older query's refinement is refused.
+    expect((await core.fuse('m', { qid: 21, limit: 10 })).cancelled).toBe(true);
+    sem.calls[0]!.resolve([]);
+    const none = await core.fuse('m', { qid: 22, limit: 10 });
+    expect(none.cancelled).toBe(false);
+    expect(none.fused).toBe(false);
+  });
+
+  it('a newer query cancels a refinement still waiting on the embedder', async () => {
+    const sem = manualSemantic();
+    const core = await setup(sem);
+    await core.query('m', { qid: 30, query: 'climate', limit: 10 });
+    const fusing = core.fuse('m', { qid: 30, limit: 10 });
+    await new Promise((r) => setTimeout(r, 60));
+    expect(sem.calls).toHaveLength(1);
+    await core.query('m', { qid: 31, query: 'climate change', limit: 10 });
+    expect(sem.calls[0]!.aborted()).toBe(true);
+    sem.calls[0]!.resolve([sem.someRow()]);
+    expect((await fusing).cancelled).toBe(true);
+  });
+
+  it('does not promise a refinement the engine would not run', async () => {
+    const sem = manualSemantic({ wants: () => false });
+    const core = await setup(sem);
+    const kw = await core.query('m', { qid: 40, query: 'climate change', limit: 10 });
+    expect(kw.semanticPending).toBeUndefined();
+    expect((await core.fuse('m', { qid: 40, limit: 10 })).cancelled).toBe(true);
   });
 });

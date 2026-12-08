@@ -41,6 +41,7 @@ import {
 } from '../../../../src/editor/file-search.js';
 import type {
   EvidenceCorpusFile,
+  EvidenceFuseParams,
   EvidenceHit,
   EvidenceImportEntry,
   EvidenceIndexStatus,
@@ -66,7 +67,7 @@ import {
   type SegFileMeta,
   type Segment,
 } from './segment.js';
-import { pageRefs, runQuery, type QueryResult } from './query.js';
+import { pageRefs, preparePage, runQuery, type QueryResult } from './query.js';
 import { buildHybrid, pageHybrid, type HybridRef, type HybridResult, type SemHit } from './semantic/hybrid.js';
 import type { SemanticHook } from './semantic/engine.js';
 import type { SemanticConfig, SemanticStatus } from '../../../../src/editor/evidence-index-protocol.js';
@@ -78,9 +79,17 @@ export interface SemanticContext {
   onChanged(): void;
 }
 
-/** How long a query waits for its semantic half before answering with
- *  keywords alone. */
-export const SEMANTIC_QUERY_TIMEOUT_MS = 400;
+/** A query answers with keywords at once; its Meaning-search half starts
+ *  only once the text has been still this long (a newer keystroke cancels
+ *  it before anything is embedded), so typing never queues stale query
+ *  embeddings on the one embed worker. */
+export const SEMANTIC_DEBOUNCE_MS = 150;
+/** How long `fuse` waits for the semantic half before giving up (the
+ *  keyword page is already on screen). */
+export const SEMANTIC_QUERY_TIMEOUT_MS = 2500;
+/** Records kept decoded for re-materializing (typing a phrase shows the
+ *  same top rows keystroke after keystroke). */
+const RECORD_CACHE_MAX = 4000;
 
 /** Per-file extraction allowance for the service. The renderer index had
  *  to split a 200k-row budget across the whole corpus; the service keeps
@@ -121,6 +130,8 @@ export interface EvidenceIndexCoreOptions {
   semantic?(ctx: SemanticContext): SemanticHook;
   /** Default SEMANTIC_QUERY_TIMEOUT_MS. */
   semanticTimeoutMs?: number;
+  /** Default SEMANTIC_DEBOUNCE_MS. */
+  semanticDebounceMs?: number;
 }
 
 interface Manifest {
@@ -151,6 +162,9 @@ interface Session {
   cancelledUpTo: number;
   result: SessionResult | null;
   resultQid: number;
+  /** The Meaning-search half of query `qid`, running after its keyword
+   *  reply went out (collected by `fuse`). */
+  sem: { qid: number; hits: Promise<SemHit[] | null> } | null;
 }
 
 const PRIO_LOW = 0; // partial (imported) files: re-parse for full coverage
@@ -162,6 +176,8 @@ export interface EvidenceIndexCore {
   sync(files: EvidenceCorpusFile[]): Promise<EvidenceSyncResult>;
   notifySaved(paths: string[]): Promise<void>;
   query(session: string, params: EvidenceQueryParams): Promise<EvidenceQueryResult>;
+  /** The Meaning-search refinement of the session's latest query. */
+  fuse(session: string, params: EvidenceFuseParams): Promise<EvidenceQueryResult>;
   page(session: string, params: EvidencePageParams): Promise<EvidenceQueryResult>;
   cancel(session: string, qid: number): void;
   closeSession(session: string): void;
@@ -222,6 +238,22 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
   const retireTimers = new Set<ReturnType<typeof setTimeout>>();
   let statusTimer: ReturnType<typeof setTimeout> | null = null;
   const semanticTimeoutMs = opts.semanticTimeoutMs ?? SEMANTIC_QUERY_TIMEOUT_MS;
+  const semanticDebounceMs = opts.semanticDebounceMs ?? SEMANTIC_DEBOUNCE_MS;
+  /** Decoded records by segment id + row (an LRU; a retired segment's
+   *  entries just age out — ids are never reused). */
+  const recordCache = new Map<string, ReturnType<typeof readRecord>>();
+  function cachedRecord(seg: Segment, row: number): ReturnType<typeof readRecord> {
+    const key = `${seg.id}:${row}`;
+    let rec = recordCache.get(key);
+    if (rec) {
+      recordCache.delete(key);
+    } else {
+      rec = readRecord(seg, row);
+      if (recordCache.size >= RECORD_CACHE_MAX) recordCache.delete(recordCache.keys().next().value!);
+    }
+    recordCache.set(key, rec);
+    return rec;
+  }
   const semantic: SemanticHook | null =
     opts.semantic?.({
       getSegments: () => segments,
@@ -864,7 +896,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
   function sessionOf(id: string): Session {
     let s = sessions.get(id);
     if (!s) {
-      s = { latest: 0, cancelledUpTo: 0, result: null, resultQid: 0 };
+      s = { latest: 0, cancelledUpTo: 0, result: null, resultQid: 0, sem: null };
       sessions.set(id, s);
     }
     return s;
@@ -875,7 +907,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     const refs: HybridRef[] = res.hybrid ? pageHybrid(res.hybrid, offset, limit) : pageRefs(res.kw, offset, limit);
     for (const ref of refs) {
       const { seg, row } = ref;
-      const rec = readRecord(seg, row);
+      const rec = cachedRecord(seg, row);
       const f = seg.files[seg.rowFile[row]!]!;
       hits.push({
         kind: rowKindName(seg, row),
@@ -902,15 +934,19 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     return { qid, cancelled: true, total: 0, offset: 0, hits: [], status: status(), tookMs: performance.now() - t0 };
   }
 
-  /** The semantic half of a query, or null after `semanticTimeoutMs` (the
-   *  keyword answer never waits longer than that for it). */
+  /** The semantic half of a query: started once the text has been still
+   *  for `semanticDebounceMs` (null if a newer query came first), and null
+   *  after `semanticTimeoutMs`. Never awaited by the keyword reply. */
   function semanticHits(query: string, aborted: () => boolean): Promise<SemHit[] | null> {
     if (!semantic) return Promise.resolve(null);
     let timer: ReturnType<typeof setTimeout> | null = null;
+    const run = new Promise<void>((r) => setTimeout(r, semanticDebounceMs)).then(() =>
+      aborted() ? null : semantic.search(query, aborted),
+    );
     return Promise.race([
-      semantic.search(query, aborted).catch(() => null),
+      run.catch(() => null),
       new Promise<null>((r) => {
-        timer = setTimeout(() => r(null), semanticTimeoutMs);
+        timer = setTimeout(() => r(null), semanticDebounceMs + semanticTimeoutMs);
       }),
     ]).finally(() => {
       if (timer) clearTimeout(timer);
@@ -923,49 +959,103 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     const qid = params.qid;
     if (qid <= s.cancelledUpTo || qid < s.latest) return cancelledResult(qid, t0);
     s.latest = qid;
+    s.sem = null;
     await ready;
     const aborted = (): boolean => closed || s.latest !== qid || qid <= s.cancelledUpTo;
     if (aborted()) return cancelledResult(qid, t0);
-    // The query's embedding runs on the embed worker while the keyword
-    // half runs here.
-    const semP = semanticHits(params.query, aborted);
-    const kw = await runQuery(segments, params.query, { aborted, yieldNow: setImmediateP });
-    const sem = await semP;
-    if (!kw || aborted()) return cancelledResult(qid, t0);
-    let hybrid: HybridResult | null = null;
-    if (sem?.length) {
-      try {
-        hybrid = buildHybrid(kw, sem);
-      } catch {
-        hybrid = null; // a segment went away under the fusion: keywords only
-      }
+    // Keywords answer now; Meaning search (if it has anything to say about
+    // this text) runs behind, debounced, and is collected by `fuse`.
+    const wantsSem = !!semantic && (semantic.wants?.(params.query) ?? true);
+    if (wantsSem) {
+      const hits = semanticHits(params.query, aborted);
+      hits.catch(() => {}); // collected (or not) by fuse
+      s.sem = { qid, hits };
     }
-    const res: SessionResult = { kw, hybrid };
-    s.result = res;
-    s.resultQid = qid;
+    const ctl = { aborted, yieldNow: setImmediateP };
+    const kw = await runQuery(segments, params.query, ctl);
+    if (!kw || aborted()) return cancelledResult(qid, t0);
+    const limit = Math.max(0, params.limit | 0);
+    if (!(await preparePage(kw, 0, limit, ctl))) return cancelledResult(qid, t0);
+    const res: SessionResult = { kw, hybrid: null };
     let hits: EvidenceHit[];
     try {
-      hits = materialize(res, 0, Math.max(0, params.limit | 0));
+      hits = materialize(res, 0, limit);
     } catch {
       return cancelledResult(qid, t0); // a segment was retired under us
     }
-    return { qid, cancelled: false, total: totalOf(res), offset: 0, hits, status: status(), tookMs: performance.now() - t0 };
+    s.result = res;
+    s.resultQid = qid;
+    return {
+      qid,
+      cancelled: false,
+      total: totalOf(res),
+      offset: 0,
+      hits,
+      status: status(),
+      tookMs: performance.now() - t0,
+      ...(wantsSem ? { semanticPending: true } : {}),
+    };
+  }
+
+  async function fuse(session: string, params: EvidenceFuseParams): Promise<EvidenceQueryResult> {
+    const t0 = performance.now();
+    const s = sessionOf(session);
+    const qid = params.qid;
+    const pending = s.sem;
+    if (!pending || pending.qid !== qid) return cancelledResult(qid, t0);
+    const sem = await pending.hits.catch(() => null);
+    const res = s.result;
+    if (closed || s.latest !== qid || s.resultQid !== qid || !res) return cancelledResult(qid, t0);
+    if (s.sem === pending) s.sem = null;
+    const unchanged = (): EvidenceQueryResult => ({
+      qid,
+      cancelled: false,
+      fused: false,
+      total: totalOf(res),
+      offset: 0,
+      hits: [],
+      status: status(),
+      tookMs: performance.now() - t0,
+    });
+    if (!sem?.length || res.hybrid) return unchanged();
+    let hybrid: HybridResult | null;
+    try {
+      hybrid = buildHybrid(res.kw, sem);
+    } catch {
+      return unchanged(); // a segment went away under the fusion: keywords only
+    }
+    if (!hybrid) return unchanged(); // nothing to fuse (e.g. too many strong rows)
+    const fused: SessionResult = { kw: res.kw, hybrid };
+    let hits: EvidenceHit[];
+    try {
+      hits = materialize(fused, 0, Math.max(0, params.limit | 0));
+    } catch {
+      return unchanged();
+    }
+    s.result = fused;
+    return { qid, cancelled: false, fused: true, total: totalOf(fused), offset: 0, hits, status: status(), tookMs: performance.now() - t0 };
   }
 
   async function page(session: string, params: EvidencePageParams): Promise<EvidenceQueryResult> {
     const t0 = performance.now();
     const s = sessionOf(session);
-    if (!s.result || s.resultQid !== params.qid) return cancelledResult(params.qid, t0);
+    const result = s.result;
+    if (!result || s.resultQid !== params.qid) return cancelledResult(params.qid, t0);
+    const limit = Math.max(0, params.limit | 0);
+    if (!result.hybrid) {
+      const ctl = { aborted: () => closed || s.result !== result, yieldNow: setImmediateP };
+      if (!(await preparePage(result.kw, params.offset, limit, ctl))) return cancelledResult(params.qid, t0);
+    }
     let hits: EvidenceHit[];
     try {
-      hits = materialize(s.result, params.offset, Math.max(0, params.limit | 0));
+      hits = materialize(result, params.offset, limit);
     } catch {
       return cancelledResult(params.qid, t0);
     }
     return {
       qid: params.qid,
       cancelled: false,
-      total: totalOf(s.result),
+      total: totalOf(result),
       offset: params.offset,
       hits,
       status: status(),
@@ -976,6 +1066,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
   function cancel(session: string, qid: number): void {
     const s = sessionOf(session);
     s.cancelledUpTo = Math.max(s.cancelledUpTo, qid);
+    if (s.sem && s.sem.qid <= qid) s.sem = null;
     if (s.resultQid <= qid) {
       s.result = null;
       s.resultQid = 0;
@@ -987,6 +1078,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     sync,
     notifySaved,
     query,
+    fuse,
     page,
     cancel,
     closeSession: (id) => void sessions.delete(id),

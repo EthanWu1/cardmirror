@@ -149,6 +149,8 @@ function wirePort(port: PortLike): void {
         return core.notifySaved((a['paths'] as string[]) ?? []);
       case 'query':
         return core.query(session, a as never);
+      case 'fuse':
+        return core.fuse(session, a as never);
       case 'page':
         return core.page(session, a as never);
       case 'cancel':

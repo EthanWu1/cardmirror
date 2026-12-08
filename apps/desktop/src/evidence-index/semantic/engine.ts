@@ -45,6 +45,10 @@ export interface SemanticHook {
   invalidate(): void;
   /** Semantic hits for `query`, or null (not ready / not worth it / failed). */
   search(query: string, aborted: () => boolean): Promise<SemHit[] | null>;
+  /** Would `search` try this query now (engine up, query worth it)? The
+   *  core tells the client a refinement may follow only when it would.
+   *  Absent: assume yes. */
+  wants?(query: string): boolean;
   status(): SemanticStatus;
   configure(cfg: { enabled: boolean }): Promise<SemanticStatus>;
   /** Resolves when nothing is downloading, loading or waiting to embed. */
@@ -488,6 +492,8 @@ export function createSemanticEngine(opts: SemanticEngineOptions): SemanticHook 
       wake?.();
     },
     search,
+    wants: (query) =>
+      !!embedder && !!searcher && !!store && !remapping && (state === 'indexing' || state === 'ready') && wantsSemantic(query),
     status,
     async configure(cfg) {
       const want = !!cfg.enabled;
