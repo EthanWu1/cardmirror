@@ -152,7 +152,7 @@ export class EvidenceServiceSearch {
         }
         this.resultQid = qid;
         const interim = this.pending !== null;
-        this.hooks.onResults({
+        const keyword: EvidenceServiceResults = {
           query: next.query,
           qid,
           hits: res.hits,
@@ -162,7 +162,15 @@ export class EvidenceServiceSearch {
           interim,
           fused: false,
           tookMs: res.tookMs,
-        });
+        };
+        // A background re-run of the text already on screen (the index
+        // changed) that Meaning search will refine: show only the final,
+        // fused order, or the list would flip keyword -> fused every re-run.
+        if (next.background && !interim && res.semanticPending && this.client.fuse) {
+          this.fetchFused(qid, gen, next.query, limit, keyword);
+          return;
+        }
+        this.hooks.onResults(keyword);
         if (this.pending) this.flush();
         else if (res.semanticPending) this.fetchFused(qid, gen, next.query, limit);
       })
@@ -178,15 +186,23 @@ export class EvidenceServiceSearch {
   }
 
   /** The Meaning-search refinement of query `qid`, shown only if nothing
-   *  newer was asked meanwhile. A failure just keeps the keyword page. */
-  private fetchFused(qid: number, gen: number, query: string, limit: number): void {
+   *  newer was asked meanwhile. A failure just keeps the keyword page —
+   *  or shows `heldBack`, the keyword page a background re-run withheld. */
+  private fetchFused(qid: number, gen: number, query: string, limit: number, heldBack?: EvidenceServiceResults): void {
     if (!this.client.fuse) return;
     const stale = (): boolean =>
       this.disposed || gen !== this.gen || qid !== this.latestQid || this.inFlight !== null || this.pending !== null;
+    const fallback = (): void => {
+      if (heldBack && !stale()) this.hooks.onResults(heldBack);
+    };
     this.client
       .fuse({ qid, limit })
       .then((res) => {
-        if (stale() || res.cancelled || !res.fused) return;
+        if (stale()) return;
+        if (res.cancelled || !res.fused) {
+          fallback();
+          return;
+        }
         this.resultQid = qid;
         this.hooks.onResults({
           query,
@@ -201,7 +217,8 @@ export class EvidenceServiceSearch {
         });
       })
       .catch(() => {
-        /* an older service without `fuse`, or a dropped refinement */
+        // An older service without `fuse`, or a dropped refinement.
+        fallback();
       });
   }
 

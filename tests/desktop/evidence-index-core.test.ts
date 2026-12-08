@@ -715,6 +715,34 @@ describe('Meaning search never holds up the keyword page', () => {
     expect((await fusing).cancelled).toBe(true);
   });
 
+  it('a fuse landing while a deep page is still classifying never duplicates rows or mixes orders', async () => {
+    const files = makeCorpus(root, 60, 200, 5, 60);
+    load(files);
+    const sem = manualSemantic();
+    const core = makeCore({ semantic: sem.factory, semanticDebounceMs: 0 });
+    await core.sync(files.map((f) => f.entry));
+    await core.idle();
+    const kw = await core.query('m', { qid: 50, query: 'the a', limit: 20 });
+    expect(kw.semanticPending).toBe(true);
+    const fusing = core.fuse('m', { qid: 50, limit: 20 });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(sem.calls).toHaveLength(1);
+    // The meaning hits land, and in the same tick a deep page starts the
+    // full classification in yielding slices: fuse resumes at its first yield.
+    sem.calls[0]!.resolve([sem.someRow()]);
+    const deep = core.page('m', { qid: 50, offset: 0, limit: 1_000_000 });
+    const [page, fused] = await Promise.all([deep, fusing]);
+    expect(fused.cancelled).toBe(false);
+    // The deep page either finished on the keyword result before the fusion
+    // swapped it in, or was refused; never keyword rows under a fused list.
+    if (!page.cancelled) expect(page.hits.some((h) => h.semantic)).toBe(false);
+    const all = await core.page('m', { qid: 50, offset: 0, limit: 1_000_000 });
+    expect(all.cancelled).toBe(false);
+    const keys = all.hits.map((h) => `${h.filePath}#${h.from}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys.length).toBe(all.total);
+  });
+
   it('does not promise a refinement the engine would not run', async () => {
     const sem = manualSemantic({ wants: () => false });
     const core = await setup(sem);

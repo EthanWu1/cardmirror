@@ -236,6 +236,36 @@ describe('Search Evidence through the index service', () => {
     expect(document.querySelector('.pmd-qcs-row-active .pmd-qcs-row-name')!.textContent).toBe('Warming kills slowly');
   });
 
+  it('an index-change re-run shows only the fused order (no keyword -> fused flip)', async () => {
+    const fuses: Array<{ qid: number; resolve: (r: EvidenceQueryResult) => void }> = [];
+    fake.client.fuse = (params) => new Promise((resolve) => fuses.push({ qid: params.qid, resolve }));
+    open();
+    await settle();
+    type('warming kills');
+    await settle();
+    fake.queries[0]!.resolve({ qid: fake.queries[0]!.params.qid, cancelled: false, total: 1, offset: 0, hits: [hit('Shown row')], status: STATUS, tookMs: 1 });
+    await settle(0);
+    for (const h of fake.changed) h();
+    await settle(450);
+    const q1 = fake.queries[1]!;
+    q1.resolve({ qid: q1.params.qid, cancelled: false, total: 1, offset: 0, hits: [hit('Keyword order row')], status: STATUS, tookMs: 1, semanticPending: true });
+    await settle(0);
+    // Held back until the fusion answers.
+    expect(rowNames()).toEqual(['Shown row']);
+    fuses[0]!.resolve({ qid: q1.params.qid, cancelled: false, fused: true, total: 2, offset: 0, hits: [hit('Fused row'), hit('Keyword order row', 1)], status: STATUS, tookMs: 1 });
+    await settle(0);
+    expect(rowNames()).toEqual(['Fused row', 'Keyword order row']);
+    // Nothing to fuse on the next re-run: the keyword page shows after all.
+    for (const h of fake.changed) h();
+    await settle(450);
+    const q2 = fake.queries[2]!;
+    q2.resolve({ qid: q2.params.qid, cancelled: false, total: 1, offset: 0, hits: [hit('Plain row')], status: STATUS, tookMs: 1, semanticPending: true });
+    await settle(0);
+    fuses[1]!.resolve({ qid: q2.params.qid, cancelled: false, fused: false, total: 1, offset: 0, hits: [], status: STATUS, tookMs: 1 });
+    await settle(0);
+    expect(rowNames()).toEqual(['Plain row']);
+  });
+
   it('skips a Meaning-search refinement once the text moved on', async () => {
     const fuses: Array<{ qid: number; resolve: (r: EvidenceQueryResult) => void }> = [];
     fake.client.fuse = (params) => new Promise((resolve) => fuses.push({ qid: params.qid, resolve }));

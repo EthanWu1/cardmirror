@@ -242,6 +242,16 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
   /** Decoded records by segment id + row (an LRU; a retired segment's
    *  entries just age out — ids are never reused). */
   const recordCache = new Map<string, ReturnType<typeof readRecord>>();
+  /** One mutator at a time per keyword result: a page's sliced phrase
+   *  classification (preparePage) and fuse's buildHybrid both classify
+   *  the same pending rows, and must not interleave across a yield. */
+  const kwLocks = new WeakMap<QueryResult, Promise<unknown>>();
+  function exclusive<T>(kw: QueryResult, fn: () => Promise<T>): Promise<T> {
+    const prev = kwLocks.get(kw) ?? Promise.resolve();
+    const run = prev.then(fn, fn);
+    kwLocks.set(kw, run.catch(() => {}));
+    return run;
+  }
   function cachedRecord(seg: Segment, row: number): ReturnType<typeof readRecord> {
     const key = `${seg.id}:${row}`;
     let rec = recordCache.get(key);
@@ -1018,12 +1028,20 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
       tookMs: performance.now() - t0,
     });
     if (!sem?.length || res.hybrid) return unchanged();
-    let hybrid: HybridResult | null;
-    try {
-      hybrid = buildHybrid(res.kw, sem);
-    } catch {
-      return unchanged(); // a segment went away under the fusion: keywords only
-    }
+    // buildHybrid classifies pending phrase rows: never in the middle of a
+    // page's sliced classification of the same result.
+    let hybrid: HybridResult | null = null;
+    let failed = false;
+    await exclusive(res.kw, async () => {
+      if (closed || s.result !== res) return;
+      try {
+        hybrid = buildHybrid(res.kw, sem);
+      } catch {
+        failed = true; // a segment went away under the fusion: keywords only
+      }
+    });
+    if (closed || s.latest !== qid || s.result !== res) return cancelledResult(qid, t0);
+    if (failed) return unchanged();
     if (!hybrid) return unchanged(); // nothing to fuse (e.g. too many strong rows)
     const fused: SessionResult = { kw: res.kw, hybrid };
     let hits: EvidenceHit[];
@@ -1043,8 +1061,10 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     if (!result || s.resultQid !== params.qid) return cancelledResult(params.qid, t0);
     const limit = Math.max(0, params.limit | 0);
     if (!result.hybrid) {
-      const ctl = { aborted: () => closed || s.result !== result, yieldNow: setImmediateP };
-      if (!(await preparePage(result.kw, params.offset, limit, ctl))) return cancelledResult(params.qid, t0);
+      const ctl = { aborted: () => closed || s.resultQid !== params.qid, yieldNow: setImmediateP };
+      const ok = await exclusive(result.kw, () => preparePage(result.kw, params.offset, limit, ctl));
+      // Fused meanwhile: these would be keyword-order rows under a fused list.
+      if (!ok || s.result !== result) return cancelledResult(params.qid, t0);
     }
     let hits: EvidenceHit[];
     try {
