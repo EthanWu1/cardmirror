@@ -1,28 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="128.6 101.2 817.6 817.6" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="142.5 100.5 739.1 739.1" width="1024" height="1024">
+  <!-- CardMirror mark: a card and its mirror image, fanned; the overlap glows -->
   <defs>
-    <linearGradient id="front" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#3D68E6"/>
-      <stop offset="1" stop-color="#1A2F8A"/>
+    <linearGradient id="l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B8CFF"/>
+      <stop offset="1" stop-color="#2A3FD8"/>
     </linearGradient>
-    <linearGradient id="back" x1="1" y1="0" x2="0.6" y2="1">
-      <stop offset="0" stop-color="#B3C8FF"/>
-      <stop offset="1" stop-color="#7896F0"/>
+    <linearGradient id="r" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#43D3FF"/>
+      <stop offset="1" stop-color="#3A5CF0"/>
     </linearGradient>
   </defs>
-  <g id="mark">
-    <!-- the reflection: the same card mirrored across the center line -->
-    <g transform="translate(1024 0) scale(-1 1)">
-      <rect x="380" y="170" width="440" height="620" rx="60" transform="rotate(-12 600 480)" fill="url(#back)"/>
-    </g>
-    <!-- the card -->
-    <g transform="rotate(-12 600 540)">
-      <rect x="380" y="230" width="440" height="620" rx="60" fill="url(#front)"/>
-      <rect x="452" y="318" width="250" height="48" rx="24" fill="#FFFFFF"/>
-      <!-- highlighter swipe: chisel ends, runs past the card's edge -->
-      <path d="M418 456 L872 456 L852 556 L398 556 Z" fill="#FFD93D"/>
-      <rect x="452" y="490" width="300" height="32" rx="16" fill="#1A2F8A"/>
-      <rect x="452" y="626" width="300" height="30" rx="15" fill="#FFFFFF" opacity="0.5"/>
-      <rect x="452" y="712" width="190" height="30" rx="15" fill="#FFFFFF" opacity="0.5"/>
-    </g>
+  <g style="isolation:isolate">
+    <rect x="232" y="170" width="380" height="600" rx="96" transform="rotate(-16 422 470)" fill="url(#l)"/>
+    <rect x="412" y="170" width="380" height="600" rx="96" transform="rotate(16 602 470)" fill="url(#r)" style="mix-blend-mode:screen" opacity="0.92"/>
   </g>
 </svg>
