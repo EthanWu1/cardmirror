@@ -21,7 +21,7 @@
   padding: 0 8px 0 7px;
   border: 1px solid color-mix(in srgb, var(--arghint-side) 34%, var(--pmd-c-border-soft));
   border-left: 3px solid var(--arghint-side);
-  border-radius: 3px 9px 9px 3px;
+  border-radius: 0 0 9px 3px;
   background: var(--pmd-c-bg);
   color: var(--pmd-c-text);
   font: inherit;
@@ -30,10 +30,21 @@
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 1px 2px color-mix(in srgb, var(--pmd-c-text) 12%, transparent);
-  /* placed by transform; the tag's right end sits at the cell edge and it
-     straddles the bottom rule */
-  translate: -100% -50%;
-  transform-origin: 100% 50%;
+  /* placed by transform; the tag hangs just under the cell's bottom rule,
+     right-aligned, so it never covers the selected argument's own text */
+  translate: -100% -2px;
+  transform-origin: 100% 0;
+}
+
+/* In the empty answer slot: reads as a placeholder for the answer. */
+.cm-flow-arghint.is-slot {
+  translate: 0 0;
+  transform-origin: 0 50%;
+  border-style: dashed;
+  border-left-style: solid;
+  border-radius: 3px 9px 9px 3px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--arghint-side) 5%, var(--pmd-c-bg));
 }
 
 .cm-flow-arghint[hidden] {

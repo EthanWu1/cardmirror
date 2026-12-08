@@ -125,6 +125,8 @@ export interface ArgHintsHost {
   speechSide(flowId: string, col: number): ArgMatchSide;
   /** Hand the keyboard back to the sheet. */
   focusSheet(): void;
+  /** The active cell's box now (when the last update had none yet). */
+  locate?(): Pick<ArgHintTarget, 'box' | 'cell'> | null;
 }
 
 export interface ArgHintTarget {
@@ -330,9 +332,22 @@ export class ArgHints {
   }
 
   private placeChip(): void {
-    const box = this.target?.box;
-    if (!box || this.chip.hidden) return;
-    this.chip.style.transform = `translate(${Math.round(box.x + box.w - 6)}px, ${Math.round(box.y + box.h)}px)`;
+    const target = this.target;
+    if (target && (!target.box || !target.cell?.isConnected)) {
+      const found = this.host.locate?.();
+      if (found) Object.assign(target, found);
+    }
+    const box = target?.box;
+    const shown = this.shown;
+    if (!box || !shown || this.chip.hidden) return;
+    // Unanswered: the chip sits in the empty answer slot (next speech, same
+    // row), where its answers would land. Answered: it hangs under the cell.
+    const slot = this.host.store.children(shown.flowId, shown.entryId).length === 0;
+    this.chip.classList.toggle('is-slot', slot);
+    this.chip.style.maxWidth = `${Math.max(120, Math.round(box.w - 16))}px`;
+    this.chip.style.transform = slot
+      ? `translate(${Math.round(box.x + box.w + 8)}px, ${Math.round(box.y + 4)}px)`
+      : `translate(${Math.round(box.x + box.w - 6)}px, ${Math.round(box.y + box.h)}px)`;
   }
 
   private hideChip(): void {
@@ -428,7 +443,9 @@ export class ArgHints {
       if (this.popover && (!next || !element.contains(next))) this.close(false);
     });
 
-    document.body.appendChild(element);
+    // Inside the Flow, so it takes the sheet's own colours (a light "paper"
+    // sheet in a dark app stays light).
+    (this.host.layer.closest('.cm-flow') ?? document.body).appendChild(element);
     this.popover = { element, list, items, index: 0, shown };
     this.place();
     this.select(0);

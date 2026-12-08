@@ -138,6 +138,7 @@ describe('Flow argument hints', () => {
     open([['Limits - their interp explodes the topic']]);
     sink().focus();
     rest();
+    expect(chip()!.classList.contains('is-slot')).toBe(true);
     key(sink(), ' ', { ctrlKey: true });
     expect(pop()).not.toBeNull();
     expect(document.activeElement).toBe(list());
@@ -150,6 +151,8 @@ describe('Flow argument hints', () => {
     expect(pop()).toBeNull();
     expect(cells()).toEqual(['0,0:Limits - their interp explodes the topic', '0,1:overlimits']);
     expect(document.activeElement).toBe(sink());
+    // Answered now: the chip leaves the (filled) answer slot and hangs under the cell.
+    expect(chip()!.classList.contains('is-slot')).toBe(false);
     // The cursor stays on the argument: Ctrl+Space again works at once.
     key(sink(), ' ', { ctrlKey: true });
     expect(pop()).not.toBeNull();
