@@ -33,6 +33,17 @@ import {
   shortDate,
   type Position,
 } from './prep-out.js';
+import {
+  citeCardCovered,
+  matchCards,
+  placeableCard,
+  roundName,
+  sourceLine,
+  type CardMatch,
+  type OpenSourcePull,
+  type PlacedCard,
+  type RoundDoc,
+} from './scout-cards.js';
 
 export type ScoutSide = Side | 'both';
 
@@ -57,6 +68,9 @@ export interface ScoutDocInput {
   /** Link target for an open-source path. */
   downloadUrl: (path: string) => string;
   now: Date;
+  /** The open-source documents read for this search (scout-cards.ts);
+   *  absent when none were downloaded. */
+  openSource?: OpenSourcePull | null;
 }
 
 export const sideLabel = (side: ScoutSide): string => (side === 'A' ? 'Aff' : side === 'N' ? 'Neg' : 'Both sides');
@@ -175,7 +189,25 @@ function summaryTable(positions: Position[], showSide: boolean, showTeams: boole
   return n['table']!.createChecked(null, rows);
 }
 
-function positionBlock(p: Position, showTeams: boolean): PMNode[] {
+const italic = (): Mark => schema.marks['italic']!.create();
+
+/** What the open-source documents gave this search, for the doc builder. */
+interface CardContext {
+  match: CardMatch;
+  /** Round id → its document's outcome. */
+  docOf: Map<number, RoundDoc>;
+}
+
+function placedCards(cards: PlacedCard[]): PMNode[] {
+  const out: PMNode[] = [];
+  for (const placed of cards) {
+    out.push(placeableCard(placed.card.node));
+    out.push(para(sourceLine(placed), [italic()]));
+  }
+  return out;
+}
+
+function positionBlock(p: Position, showTeams: boolean, ctx: CardContext | null): PMNode[] {
   const out: PMNode[] = [heading('block', p.name)];
   const by = showTeams && p.teams.length > 0 ? ` · by ${p.teams.join(', ')}` : '';
   out.push(
@@ -186,18 +218,50 @@ function positionBlock(p: Position, showTeams: boolean): PMNode[] {
   );
   const key = positionKey(p.name);
   const dropHeading = (h: string): boolean => positionKey(h) === key;
-  const multi = p.versions.length > 1;
-  p.versions.forEach((v, i) => {
+  // Real cards first; then, from the cite entries, only the cards no real
+  // card already shows (a round with no document, a document that could
+  // not be read, or a card the documents did not have).
+  const cards = ctx?.match.byPosition.get(p.key) ?? [];
+  if (cards.length > 0) {
+    out.push(para(`From their open-source documents (${plural(cards.length, 'card')})`, [bold()]));
+    out.push(...placedCards(cards));
+  }
+  const covered = cards.length > 0 ? citeCardCovered(cards) : null;
+  const versions = p.versions
+    .map((v) => ({ v, body: remainingCiteNodes(citeNodes(v.text, { innerHeadings: 'bold', dropHeading }), covered) }))
+    .filter((x) => x.body !== null) as Array<{ v: Position['versions'][number]; body: PMNode[] }>;
+  if (cards.length > 0 && versions.length > 0) out.push(para('From the cite entries (cards not in their documents)', [bold()]));
+  const multi = versions.length > 1;
+  versions.forEach(({ v, body }, i) => {
     if (multi) {
       const first = v.readings[0]!;
       const who = showTeams && p.teams.length > 1 && first.team ? `${first.team}, ` : '';
       const more = v.readings.length > 1 ? ` (+${v.readings.length - 1} more)` : '';
-      out.push(para(`Version ${i + 1} of ${p.versions.length}: ${who}${roundLabel(first.round)}${more}`, [bold()]));
+      out.push(para(`Version ${i + 1} of ${versions.length}: ${who}${roundLabel(first.round)}${more}`, [bold()]));
     }
-    const body = citeNodes(v.text, { innerHeadings: 'bold', dropHeading });
+    const failed = new Map<number, RoundDoc>();
+    for (const r of v.readings) {
+      const d = ctx?.docOf.get(r.round.id);
+      if (d?.status === 'failed') failed.set(d.round.id, d);
+    }
+    for (const d of failed.values()) {
+      out.push(para(`Cite entry only for ${roundName(d.round, d.team)}: its open-source document was not read (${d.reason ?? 'error'}).`, [italic()]));
+    }
     out.push(...(body.length > 0 ? body : [para('No cites disclosed.')]));
   });
   return out;
+}
+
+/** A version's cite nodes without the cards a real card already shows,
+ *  and without bold heading lines left with no card under them. Null when
+ *  it had cards and every one is shown (the version is dropped). */
+function remainingCiteNodes(nodes: PMNode[], covered: ((card: PMNode) => boolean) | null): PMNode[] | null {
+  if (!covered) return nodes;
+  const hadCards = nodes.some((x) => x.type.name === 'card');
+  const kept = nodes.filter((x) => x.type.name !== 'card' || !covered(x));
+  if (hadCards && !kept.some((x) => x.type.name === 'card')) return null;
+  const isHead = (x: PMNode | undefined): boolean => !!x && x.type.name === 'paragraph' && x.firstChild?.marks.some((m) => m.type.name === 'bold') === true;
+  return kept.filter((x, i) => !isHead(x) || (kept[i + 1] != null && !isHead(kept[i + 1])));
 }
 
 function reportsHat(rounds: Array<{ round: CaselistRound; team: string }>): PMNode[] {
@@ -231,6 +295,33 @@ function teamStatus(t: ScoutTeamResult, side: ScoutSide): string {
   return `${t.label} (${plural(t.rounds.length, 'round')})`;
 }
 
+/** One line on what the open-source documents gave: how many were read,
+ *  which could not be, how many the per-search cap left out, and where
+ *  the cards went. Counted per file (one file can serve several rounds). */
+function openSourceSummary(docs: RoundDoc[], maxDocs: number, match: CardMatch): string {
+  const byPath = new Map<string, RoundDoc>();
+  for (const d of docs) if (!byPath.has(d.round.opensource)) byPath.set(d.round.opensource, d);
+  const files = [...byPath.values()];
+  const ok = files.filter((d) => d.status === 'ok').length;
+  const failed = files.filter((d) => d.status === 'failed');
+  const skipped = files.filter((d) => d.status === 'skipped').length;
+  const parts = [`Open-source documents: read ${ok} of ${plural(files.length, 'document')}`];
+  if (failed.length > 0) {
+    parts.push(
+      `not read: ${failed.map((d) => `${roundName(d.round, d.team)} (${d.reason ?? 'error'})`).join(', ')}, so those rounds show their cite entries`,
+    );
+  }
+  if (skipped > 0) parts.push(`${skipped} not downloaded (Scout reads at most ${maxDocs} per search, newest first; all are linked at the end)`);
+  let placed = 0;
+  for (const list of match.byPosition.values()) placed += list.length;
+  if (ok > 0) {
+    parts.push(
+      `${plural(placed, 'card')} placed under their positions${match.other.length > 0 ? `, ${match.other.length} more under Other cards` : ''}`,
+    );
+  }
+  return parts.join(' · ');
+}
+
 /** Build the Scout document. Throws only on a schema bug. */
 export function buildScoutDoc(input: ScoutDocInput): PMNode {
   const sides = sidesOf(input.side);
@@ -258,6 +349,17 @@ export function buildScoutDoc(input: ScoutDocInput): PMNode {
   }
 
   const all = sides.flatMap((s) => grouped[s]);
+  const pull = input.openSource ?? null;
+  const pulledDocs = pull ? pull.docs.filter((d) => sides.includes(d.round.side)) : [];
+  const ctx: CardContext | null =
+    pull && pulledDocs.length > 0
+      ? {
+          match: matchCards(all, { ...pull, docs: pulledDocs }),
+          docOf: new Map(pulledDocs.map((d) => [d.round.id, d])),
+        }
+      : null;
+  if (pull && ctx) blocks.push(para(openSourceSummary(pulledDocs, pull.maxDocs, ctx.match)));
+
   const table = summaryTable(all, sides.length > 1, showTeams);
   if (table) blocks.push(table);
   else if (rounds.length > 0) blocks.push(para('Rounds are disclosed, but no cites yet.'));
@@ -276,7 +378,7 @@ export function buildScoutDoc(input: ScoutDocInput): PMNode {
       const ofKind = positions.filter((p) => p.kind === kind);
       if (ofKind.length === 0) continue;
       blocks.push(heading('hat', KIND_LABEL[kind]));
-      for (const p of ofKind) blocks.push(...positionBlock(p, showTeams));
+      for (const p of ofKind) blocks.push(...positionBlock(p, showTeams, ctx));
     }
     blocks.push(...reports);
   }
@@ -287,12 +389,33 @@ export function buildScoutDoc(input: ScoutDocInput): PMNode {
     blocks.push(para('Ctrl+click (Cmd+click on Mac) a document to download and open it.'));
     for (const { round, team } of docs) {
       const label = `${[team, roundLabel(round)].filter(Boolean).join(' ')} (${sideWord(round.side)}${round.opponent ? ` vs ${round.opponent}` : ''}): `;
+      const d = ctx?.docOf.get(round.id);
+      const note = d?.status === 'failed' ? ` (not read: ${d.reason ?? 'error'})` : d?.status === 'skipped' ? ' (not downloaded)' : '';
       blocks.push(
         n['paragraph']!.create(null, [
           ...text(label),
           ...text(basename(round.opensource), [linkMark(input.downloadUrl(round.opensource))]),
+          ...text(note),
         ]),
       );
+    }
+  }
+
+  if (ctx && ctx.match.other.length > 0) {
+    blocks.push(heading('pocket', 'Other cards from their documents'));
+    blocks.push(para('Cards from their open-source documents that match no disclosed position, under the headings they had in the document.'));
+    const groups = new Map<string, PlacedCard[]>();
+    for (const placed of ctx.match.other) {
+      const first = placed.readIn[0]!;
+      const where = placed.card.headings.join(' › ') || 'No heading';
+      const label = `${sides.length > 1 ? `${sideWord(first.round.side)}: ` : ''}${where}`;
+      const list = groups.get(label) ?? [];
+      list.push(placed);
+      groups.set(label, list);
+    }
+    for (const [label, cards] of groups) {
+      blocks.push(heading('hat', label));
+      blocks.push(...placedCards(cards));
     }
   }
   blocks.push(n['paragraph']!.create());
