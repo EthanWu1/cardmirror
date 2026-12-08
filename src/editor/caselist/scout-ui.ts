@@ -36,6 +36,7 @@ import { newestFirst, shortDate } from './prep-out.js';
 import { buildScoutDoc, gatherSchool, gatherTeam, scoutDocFilename, sidesOf, type ScoutLoaders, type ScoutSide, type ScoutTeamResult } from './scout-doc.js';
 import { pullOpenSourceDocs, type OpenSourcePull } from './scout-cards.js';
 import { openDocxOffThread } from '../docx-open.js';
+import { assertSafeDocxSize } from './scout-cards.js';
 import { pickDefaultCaselist, scoutSearch, shortTeamLabel, type ScoutSuggestion } from './scout-search.js';
 
 type Target = { kind: 'team'; school: CaselistSchool; team: CaselistTeam } | { kind: 'school'; school: CaselistSchool };
@@ -444,7 +445,10 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
       if (withDocs.length > 0) {
         openSource = await pullOpenSourceDocs(withDocs, {
           download: (path) => client.download(path),
-          parse: async (bytes) => (await openDocxOffThread(bytes)).doc,
+          parse: async (bytes) => {
+            assertSafeDocxSize(bytes);
+            return (await openDocxOffThread(bytes)).doc;
+          },
           cancelled: stale,
           onProgress: (done, total, waitingMs) => {
             if (stale() || done >= total) return;

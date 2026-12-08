@@ -21,11 +21,36 @@
  */
 
 import type { Node as PMNode, Mark } from 'prosemirror-model';
+import { unzipSync } from 'fflate';
 import { schema } from '../../schema/index.js';
 import { newHeadingId } from '../../schema/ids.js';
 import { CaselistError, type DownloadedFile } from './caselist-api.js';
 import { roundLabel, type CaselistRound, type Side } from './caselist-model.js';
 import { cleanTitle, displayName, looksLikeCite, positionKey, readMdLines, type Position } from './prep-out.js';
+
+/** A downloaded document may unzip to at most this many bytes. */
+export const MAX_DOCX_UNZIPPED_BYTES = 200 * 1024 * 1024;
+/** ...and hold at most this many files. */
+export const MAX_DOCX_ENTRIES = 5000;
+
+/** Throws before parsing when a downloaded .docx would unzip too large
+ *  (a zip bomb from someone else's upload). Reads only the zip's file
+ *  list: the filter declines every entry, so nothing is inflated. */
+export function assertSafeDocxSize(bytes: Uint8Array | ArrayBuffer): void {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let total = 0;
+  let count = 0;
+  unzipSync(u8, {
+    filter: (f) => {
+      total += f.originalSize;
+      count += 1;
+      return false;
+    },
+  });
+  if (total > MAX_DOCX_UNZIPPED_BYTES || count > MAX_DOCX_ENTRIES) {
+    throw new Error('Document too large to read safely');
+  }
+}
 
 /** Documents read per search, at most (the newest rounds first). */
 export const DEFAULT_MAX_DOCS = 8;
