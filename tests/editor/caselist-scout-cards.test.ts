@@ -23,6 +23,7 @@ import {
   authorYear,
   DownloadPacer,
   extractCards,
+  openSourceNote,
   pullOpenSourceDocs,
   type OpenSourcePull,
 } from '../../src/editor/caselist/scout-cards.js';
@@ -34,7 +35,6 @@ const loaders: ScoutLoaders = {
   rounds: async () => readRounds(fixture('rounds')),
   cites: async () => readCites(fixture('cites')),
 };
-const NOW = new Date('2026-12-08T12:00:00Z');
 const P1 = 'hspolicy25/Harborview/AvBe/hspolicy25-Harborview-AvBe-Aff-Glenbrooks-Round1.docx';
 const P2 = 'hspolicy25/Harborview/AvBe/hspolicy25-Harborview-AvBe-Neg-Glenbrooks-Round2.docx';
 const P4 = 'hspolicy25/Harborview/AvBe/hspolicy25-Harborview-AvBe-Aff-Blake-Round4.docx';
@@ -122,16 +122,7 @@ async function scout(side: ScoutSide, files: Record<string, Uint8Array | 'boom' 
     pacer: noWait(),
     ...(maxDocs != null ? { maxDocs } : {}),
   }))!;
-  const doc = buildScoutDoc({
-    kind: 'team',
-    subject: 'Harborview AvBe',
-    side,
-    caselistName: 'HS Policy',
-    teams: [team],
-    downloadUrl: (p) => client.downloadUrl(p),
-    now: NOW,
-    openSource: pull,
-  });
+  const doc = buildScoutDoc({ kind: 'team', side, teams: [team], openSource: pull });
   return { doc, pull, fetched: mock.paths };
 }
 
@@ -157,14 +148,26 @@ function dump(doc: PMNode): string[] {
   return out;
 }
 
-/** Lines from the Block named `name` up to the next heading of any kind. */
+/** Lines from the Block named `name` up to the next heading (or the end). */
 function section(doc: PMNode, name: string): string[] {
   const lines = dump(doc);
   const i = lines.indexOf(`block: ${name}`);
   if (i < 0) return [];
   const rest = lines.slice(i + 1);
-  const end = rest.findIndex((l) => /^(pocket|hat|block):/.test(l));
+  const end = rest.findIndex((l) => /^(pocket|hat|block):|^paragraph: $/.test(l));
   return end < 0 ? rest : rest.slice(0, end);
+}
+
+/** Only the table, headings, cards and the trailing empty paragraph. */
+function expectClean(doc: PMNode): void {
+  expect(doc.firstChild!.type.name).toBe('table');
+  doc.forEach((node, _o, i) => {
+    if (i === 0) return;
+    if (i === doc.childCount - 1) expect(node.type.name).toBe('paragraph');
+    else expect(['pocket', 'hat', 'block', 'card']).toContain(node.type.name);
+  });
+  const text = dump(doc).join('\n');
+  for (const s of ['Read in', 'From ', 'Other cards', 'Open-source', 'Round reports', 'Cite entry', 'judge', '.docx']) expect(text).not.toContain(s);
 }
 
 function marksOn(doc: PMNode, phrase: string): string[] {
@@ -186,7 +189,7 @@ afterEach(() => {
 describe('reading a document', () => {
   it('extracts cards with their headings, tag, cite and body', async () => {
     const cards = extractCards(await fromDocx(await affDoc()));
-    expect(cards.map((c) => [c.headings.join(' › '), c.tag, c.cite.split(" (")[0]])).toEqual([
+    expect(cards.map((c) => [c.headings.join(' › '), c.tag, c.cite.split(' (')[0]])).toEqual([
       ['1AC › Advantage 1 - Heg', 'Hegemony is declining now', 'Carter 25'],
       ['1AC › Advantage 1 - Heg', 'US alliances hold the line', 'Okafor 24'],
       ['1AC › Extensions', 'Diplomacy fills the gap', 'Diaz 21'],
@@ -203,7 +206,7 @@ describe('reading a document', () => {
 });
 
 describe('cards in the Scout doc', () => {
-  it('puts real cards under their position with underline, emphasis and highlight kept', async () => {
+  it('puts only the real cards under their position, formatting kept', async () => {
     const aff = await affDoc();
     const { doc, fetched } = await scout('A', { [P1]: aff, [P4]: aff });
     // Formatting survives download → import → Scout doc → .cmir and back.
@@ -216,66 +219,46 @@ describe('cards in the Scout doc', () => {
     }
     // Same bytes under two paths: both fetched (distinct paths), read once.
     expect(fetched).toEqual([P4, P1]);
-
-    const heg = section(doc, 'Heg');
-    expect(heg).toContain('paragraph: From their open-source documents (2 cards)');
-    expect(heg).toContain('  tag: Hegemony is declining now');
-    expect(heg).toContain('  cite_paragraph: Carter 25 (Lena Carter, Professor of Security Studies, 3-4-2025)');
-    // Matched on "Alliance credibility AND restores deterrence" despite a different tag.
-    expect(heg).toContain('  tag: US alliances hold the line');
-    // Each card once, read in both rounds.
-    expect(heg.filter((l) => l === '  tag: Hegemony is declining now')).toHaveLength(1);
-    expect(heg).toContain('paragraph: Read in 2 rounds: Blake R4, Glenbrooks R1');
-    // Cite-entry cards the documents already show are not repeated; the
-    // add-on card was not in the documents, so it stays as cite text.
-    const cite = heg.indexOf('paragraph: From the cite entries (cards not in their documents)');
-    expect(cite).toBeGreaterThan(heg.indexOf('  tag: US alliances hold the line'));
-    expect(heg.slice(cite)).toEqual([
-      'paragraph: From the cite entries (cards not in their documents)',
-      'paragraph: Advantage 1 - Heg',
-      '  tag: Add-on: Space',
-      '  cite_paragraph: Nguyen 25 (Mai Nguyen, Analyst, "Orbital Deterrence," 9-9-2025)',
-      '  card_body: Space assets AND war',
+    // Each card once (read in both rounds); "Plan solves" matched on its
+    // "Alliance credibility AND restores deterrence" despite another tag.
+    // No cite-entry cards beside real ones, no labels, no source lines.
+    expect(section(doc, 'Heg')).toEqual([
+      '  tag: Hegemony is declining now',
+      '  cite_paragraph: Carter 25 (Lena Carter, Professor of Security Studies, 3-4-2025)',
+      '  card_body: First words of the card show that primacy is fading fast — read to the last words of the card',
+      '  tag: US alliances hold the line',
+      '  cite_paragraph: Okafor 24 (Daniel Okafor, Senior Fellow, 6-1-2024)',
+      '  card_body: Alliance credibility is the key variable and it restores deterrence',
     ]);
-    // The unmatched card goes to Other cards, under its doc headings.
-    const lines = dump(doc);
-    const other = lines.indexOf('pocket: Other cards from their documents');
-    expect(other).toBeGreaterThan(lines.indexOf('pocket: Open-source documents'));
-    expect(lines.slice(other)).toContain('hat: 1AC › Extensions');
-    expect(lines.slice(other)).toContain('  tag: Diplomacy fills the gap');
-    expect(lines[2]).toBe(
-      'paragraph: Open-source documents: read 2 of 2 documents · 2 cards placed under their positions, 1 more under Other cards',
-    );
-    // Summary table and round reports are still there.
-    expect(lines.some((l) => l.startsWith('| Position | Type | Times read | Last seen |'))).toBe(true);
-    expect(lines).toContain('hat: Round reports');
+    expect(dump(doc)).toEqual(expect.arrayContaining(['pocket: AFF', 'hat: 1AC', 'block: Heg']));
+    // The unmatched card is left out entirely.
+    expect(dump(doc).join('\n')).not.toContain('Diplomacy fills the gap');
+    expectClean(doc);
   });
 
   it('matches by the document heading when tag and cite differ', async () => {
     const { doc } = await scout('N', { [P2]: await negDoc() });
-    const da = section(doc, 'Spending DA');
-    expect(da).toContain('  tag: Budget fights block new programs');
-    expect(da).toContain('paragraph: From Glenbrooks R2');
-    // Blake Quarters read it with no document: its cite entry stays.
-    expect(da).toContain('paragraph: From the cite entries (cards not in their documents)');
-    expect(da).toContain('  cite_paragraph: Baker 25 (Ruth Baker, Budget Analyst, 10-2-2025)');
+    expect(section(doc, 'Spending DA')).toEqual([
+      '  tag: Budget fights block new programs',
+      '  cite_paragraph: Zed 19 (Pat Zed, 2019)',
+      '  card_body: Congress will not pay',
+    ]);
     expect(marksOn(doc, 'will not pay')).toEqual(['highlight', 'underline_mark']);
+    expectClean(doc);
   });
 
-  it('falls back to the cite entries when a file is not a Word document', async () => {
+  it('uses the cite-entry cards when a file is not a Word document, and says so only in the note', async () => {
     const { doc, pull } = await scout('N', { [P2]: new TextEncoder().encode('%PDF-1.4 not a docx') });
     expect(pull.docs[0]).toMatchObject({ status: 'failed', reason: 'not a Word (.docx) document' });
-    const lines = dump(doc);
-    expect(lines[2]).toBe(
-      'paragraph: Open-source documents: read 0 of 1 document · not read: Glenbrooks R2 (not a Word (.docx) document), so those rounds show their cite entries',
+    expect(section(doc, 'Cap K')).toEqual([
+      '  tag: Capitalism is the root cause',
+      '  cite_paragraph: Hollis 23 (Kai Hollis, Theorist, 2023)',
+      '  card_body: Accumulation AND violence',
+    ]);
+    expectClean(doc);
+    expect(openSourceNote(pull)).toBe(
+      '1 open-source document could not be read (Glenbrooks R2: not a Word (.docx) document), so its round shows cite-entry cards',
     );
-    const capk = section(doc, 'Cap K');
-    expect(capk).toContain(
-      'paragraph: Cite entry only for Glenbrooks R2: its open-source document was not read (not a Word (.docx) document).',
-    );
-    expect(capk).toContain('  tag: Capitalism is the root cause');
-    expect(lines.some((l) => l.endsWith('Round2.docx (not read: not a Word (.docx) document)'))).toBe(true);
-    expect(lines).not.toContain('pocket: Other cards from their documents');
   });
 
   it('a broken zip and a server error fall back too', async () => {
@@ -287,28 +270,23 @@ describe('cards in the Scout doc', () => {
     ]);
   });
 
-  it('notes documents past the cap and keeps their cite text', async () => {
+  it('caps downloads per search and notes the rest in the dialog note', async () => {
     const carterOnly = await toDocx(N['doc']!.create(null, [head('pocket', '1AC'), carter()]));
     const { doc, fetched, pull } = await scout('A', { [P1]: await affDoc(), [P4]: carterOnly }, 1);
     expect(fetched).toEqual([P4]);
     expect(pull.docs.map((d) => d.status)).toEqual(['ok', 'skipped']);
-    const lines = dump(doc);
-    expect(lines[2]).toContain('1 not downloaded (Scout reads at most 1 per search, newest first; all are linked at the end)');
-    expect(lines.some((l) => l.endsWith('Round1.docx (not downloaded)'))).toBe(true);
-    // Glenbrooks R1 was not downloaded: its "Plan solves" card stays as
-    // cite text; its Carter card is the real one already shown.
-    const heg = section(doc, 'Heg');
-    expect(heg).toContain('paragraph: From the cite entries (cards not in their documents)');
-    expect(heg).toContain('  tag: Plan solves');
-    expect(heg.filter((l) => l.startsWith('  tag: Hegemony is declining now'))).toHaveLength(1);
+    expect(openSourceNote(pull)).toBe('1 older document was not downloaded (at most 1 per search)');
+    expect(section(doc, 'Heg').filter((l) => l.startsWith('  tag:'))).toEqual(['  tag: Hegemony is declining now']);
+    expectClean(doc);
   });
 
-  it('without open-source documents the doc is as before', async () => {
+  it('without open-source documents the doc is the cite-entry cards', async () => {
     const team = await gatherTeam({ name: 'AvBe', label: 'Harborview AvBe' }, 'A', loaders);
-    const base = { kind: 'team' as const, subject: 'X', side: 'A' as const, caselistName: 'HS Policy', teams: [team], downloadUrl: (p: string) => p, now: NOW };
+    const base = { kind: 'team' as const, side: 'A' as const, teams: [team] };
     const plain = dump(buildScoutDoc(base));
     expect(dump(buildScoutDoc({ ...base, openSource: { docs: [], maxDocs: 8 } }))).toEqual(plain);
     expect(dump(buildScoutDoc({ ...base, openSource: null }))).toEqual(plain);
+    expect(openSourceNote({ docs: [], maxDocs: 8 })).toBe('');
   });
 });
 
@@ -349,23 +327,27 @@ describe('a school-wide scout', () => {
       pacer: noWait(),
       ...(maxDocs != null ? { maxDocs } : {}),
     }))!;
-    const doc = buildScoutDoc({ kind: 'school', subject: 'Harborview Academy', side: 'N', caselistName: 'HS Policy', teams, downloadUrl: (p) => p, now: NOW, openSource: pull });
-    return { doc, fetched: mock.paths };
+    const doc = buildScoutDoc({ kind: 'school', side: 'N', teams, openSource: pull });
+    return { doc, pull, fetched: mock.paths };
   }
 
-  it('merges the same card read by two teams and labels the teams', async () => {
+  it('merges the same card read by two teams into one', async () => {
     const { doc, fetched } = await schoolScout();
     expect(fetched).toEqual([P3, P2]);
-    const da = section(doc, 'Spending DA');
-    expect(da.filter((l) => l === '  tag: Spending is on track now')).toHaveLength(1);
-    expect(da).toContain('paragraph: Read in 2 rounds: CoDa Glenbrooks R3, AvBe Glenbrooks R2');
+    expect(section(doc, 'Spending DA')).toEqual([
+      '  tag: Spending is on track now',
+      '  cite_paragraph: Baker 25 (Ruth Baker, Budget Analyst, 10-2-2025)',
+      '  card_body: Deficit numbers are shrinking',
+    ]);
     expect(marksOn(doc, 'shrinking')).toEqual(['highlight', 'underline_mark']);
+    expect(dump(doc).filter((l) => l.startsWith('pocket'))).toEqual(['pocket: NEG']);
+    expectClean(doc);
   });
 
   it('applies the download cap across the whole school', async () => {
-    const { doc, fetched } = await schoolScout(1);
+    const { fetched, pull } = await schoolScout(1);
     expect(fetched).toEqual([P3]);
-    expect(dump(doc)[3]).toContain('1 not downloaded (Scout reads at most 1 per search');
+    expect(openSourceNote(pull)).toBe('1 older document was not downloaded (at most 1 per search)');
   });
 });
 

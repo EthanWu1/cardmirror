@@ -165,7 +165,8 @@ describe('Scout dialog', () => {
     expect(opened[0]!.filename).toBe('Scout - Harborview AvBe - Neg.cmir');
     expect(opened[0]!.dirty).toBe(true);
     const doc = parseNative(opened[0]!.bytes).doc;
-    expect(doc.firstChild!.textContent).toBe('Scout: Harborview AvBe – Neg – High School Policy 2025-26');
+    expect(doc.firstChild!.type.name).toBe('table'); // the table straight away, no title lines
+    expect(doc.textContent).not.toContain('Scout:');
     expect(doc.textContent).not.toContain('Heg is declining');
     expect(document.querySelector('.pmd-caselist-dialog')).toBeNull();
     // The topic used is remembered for next time.
@@ -210,9 +211,12 @@ describe('Scout dialog', () => {
     expect(opened).toHaveLength(1);
     expect(opened[0]!.filename).toBe('Scout - Harborview Academy - Both sides.cmir');
     const doc = parseNative(opened[0]!.bytes).doc;
-    expect(doc.child(2).textContent).toBe('Teams: AvBe (4 rounds) · CoDa (3 rounds) · EmFo (no disclosure)');
-    // The fake files are not Word documents: every round keeps its cite entries.
-    expect(doc.child(3).textContent).toMatch(/^Open-source documents: read 0 of 4 documents · not read: /);
+    expect(doc.firstChild!.type.name).toBe('table');
+    expect(doc.textContent).not.toContain('Teams:');
+    // The fake files are not Word documents: every round keeps its cite-entry
+    // cards, and the note goes to a toast, not the document.
+    expect(doc.textContent).not.toContain('Open-source');
+    expect(document.querySelector('.pmd-toast')?.textContent).toMatch(/^Scout: 4 open-source documents could not be read \(/);
   });
 
   it('Stop ends a school pull without opening anything', async () => {

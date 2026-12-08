@@ -13,6 +13,7 @@ import { pushOverlay, popOverlay } from '../overlay-stack.js';
 import { isBackdropClick } from '../backdrop-click.js';
 import { armDialogFocus, captureFocusForDialog, installModalKeys } from '../text-prompt.js';
 import { settings } from '../settings.js';
+import { showToast } from '../toast.js';
 import { serializeNative } from '../../index.js';
 import { CaselistError, caselistMessage } from './caselist-api.js';
 import { readCites, roundLabel, type CaselistInfo, type CaselistSchool, type CaselistTeam } from './caselist-model.js';
@@ -34,7 +35,7 @@ import {
 } from './caselist-ui.js';
 import { newestFirst, shortDate } from './prep-out.js';
 import { buildScoutDoc, gatherSchool, gatherTeam, scoutDocFilename, sidesOf, type ScoutLoaders, type ScoutSide, type ScoutTeamResult } from './scout-doc.js';
-import { pullOpenSourceDocs, type OpenSourcePull } from './scout-cards.js';
+import { openSourceNote, pullOpenSourceDocs, type OpenSourcePull } from './scout-cards.js';
 import { openDocxOffThread } from '../docx-open.js';
 import { assertSafeDocxSize } from './scout-cards.js';
 import { pickDefaultCaselist, scoutSearch, shortTeamLabel, type ScoutSuggestion } from './scout-search.js';
@@ -464,19 +465,17 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
         if (!openSource || stale()) return;
       }
       const subject = targetLabel(t);
-      const doc = buildScoutDoc({
-        kind: t.kind,
-        subject,
-        side: chosenSide,
-        caselistName: season.name,
-        teams,
-        downloadUrl: (path) => client.downloadUrl(path),
-        now: new Date(),
-        openSource,
-      });
+      const doc = buildScoutDoc({ kind: t.kind, side: chosenSide, teams, openSource });
       const bytes = serializeNative(doc);
+      // Notes stay out of the document: what could not be read or loaded
+      // is said once, as the dialog closes.
+      const notes = [
+        ...teams.filter((tm) => tm.status === 'error').map((tm) => `${tm.label} could not be loaded`),
+        ...(openSource ? [openSourceNote(openSource)] : []),
+      ].filter(Boolean);
       close();
       await handOff(() => deps.openDocument(scoutDocFilename(subject, chosenSide), bytes, { dirty: true }));
+      if (notes.length > 0) showToast(`Scout: ${notes.join('. ')}.`);
     } catch (err) {
       if (!stale()) fail(err);
     } finally {

@@ -16,8 +16,7 @@
  * cite entries: a cite entry's "first words AND last words" line against
  * the card body's ends, its tags against the card's tag, its author-year
  * cite line against the card's cite. The same card read in several rounds
- * is kept once ("read in N rounds"). Cards that match nothing go to an
- * "Other cards" section, grouped by the document's headings.
+ * is kept once. Cards that match no position are left out of the doc.
  */
 
 import type { Node as PMNode, Mark } from 'prosemirror-model';
@@ -447,59 +446,29 @@ export function matchCards(positions: Position[], pull: OpenSourcePull): CardMat
 }
 
 /**
- * Whether a card built from cite-entry text (a tag, a cite line, a "X AND
- * Y" line) is one of the real cards already placed: the same tag, the
- * same author-year cite, or a body whose ends match its "X AND Y".
+ * One short sentence for the dialog about documents that gave no cards:
+ * which could not be read and how many the cap left out. '' when every
+ * document was read. Counted per file.
  */
-export function citeCardCovered(placed: PlacedCard[]): (citeCard: PMNode) => boolean {
-  const tags = new Set<string>();
-  const cites = new Set<string>();
-  const bodies: string[] = [];
-  for (const p of placed) {
-    const tag = words(p.card.tag);
-    if (tag) tags.add(tag);
-    const ay = authorYear(p.card.cite);
-    if (ay) cites.add(ay);
-    const body = words(p.card.body);
-    if (body) bodies.push(body);
+export function openSourceNote(pull: OpenSourcePull): string {
+  const byPath = new Map<string, RoundDoc>();
+  for (const d of pull.docs) if (!byPath.has(d.round.opensource)) byPath.set(d.round.opensource, d);
+  const files = [...byPath.values()];
+  const failed = files.filter((d) => d.status === 'failed');
+  const skipped = files.filter((d) => d.status === 'skipped').length;
+  const parts: string[] = [];
+  if (failed.length > 0) {
+    parts.push(
+      `${failed.length} open-source document${failed.length === 1 ? '' : 's'} could not be read (${failed
+        .map((d) => `${roundName(d.round, d.team)}: ${d.reason ?? 'error'}`)
+        .join('; ')}), so ${failed.length === 1 ? 'its round shows' : 'those rounds show'} cite-entry cards`,
+    );
   }
-  // A generic tag ("Extinction outweighs") alone is not enough when the
-  // entry has a cite line; one author's article often gives several
-  // cards, so a cite alone is not enough when there is an "X AND Y" line.
-  return (citeCard) => {
-    let tagHit = false;
-    let hasCite = false;
-    let citeHit = false;
-    let hasAnd = false;
-    let andHit = false;
-    citeCard.forEach((child) => {
-      const t = child.textContent;
-      if (child.type.name === 'tag') tagHit = tags.has(words(t));
-      else if (child.type.name === 'cite_paragraph' && !hasCite) {
-        hasCite = true;
-        citeHit = cites.has(authorYear(t));
-      } else if (child.type.name === 'card_body' && !hasAnd) {
-        const and = /^(.+?)\s+AND\s+(.+)$/.exec(t.trim());
-        if (and) {
-          hasAnd = true;
-          const first = words(and[1]!);
-          const last = words(and[2]!);
-          andHit = !!first && !!last && bodies.some((b) => b.startsWith(first) && b.endsWith(last));
-        }
-      }
-    });
-    return andHit || (tagHit && (citeHit || !hasCite)) || (citeHit && !hasAnd);
-  };
+  if (skipped > 0) parts.push(`${skipped} older document${skipped === 1 ? ' was' : 's were'} not downloaded (at most ${pull.maxDocs} per search)`);
+  return parts.join('. ');
 }
 
-/** "Glenbrooks R1" / "AvBe Glenbrooks R1", for source lines. */
+/** "Glenbrooks R1" / "AvBe Glenbrooks R1", for notes. */
 export function roundName(round: CaselistRound, team: string): string {
   return [team, roundLabel(round)].filter(Boolean).join(' ');
-}
-
-/** The line under a placed card: where it was read. */
-export function sourceLine(placed: PlacedCard): string {
-  const names = placed.readIn.map((x) => roundName(x.round, x.team));
-  if (names.length === 1) return `From ${names[0]}`;
-  return `Read in ${names.length} rounds: ${names.join(', ')}`;
 }
