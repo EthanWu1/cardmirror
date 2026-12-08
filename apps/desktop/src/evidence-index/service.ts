@@ -156,6 +156,8 @@ function wirePort(port: PortLike): void {
       case 'cancel':
         core.cancel(session, Number(a['qid']) || 0);
         return null;
+      case 'headings':
+        return core.headings(session, a as never);
       case 'status':
         await core.ready;
         return core.status();

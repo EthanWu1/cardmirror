@@ -51,6 +51,7 @@ import type {
   EvidenceSyncResult,
 } from '../../../../src/editor/evidence-index-protocol.js';
 import {
+  EVIDENCE_KINDS,
   SegmentBuilder,
   closeSegment,
   fileMeta,
@@ -67,7 +68,15 @@ import {
   type SegFileMeta,
   type Segment,
 } from './segment.js';
-import { pageRefs, preparePage, runQuery, type QueryResult } from './query.js';
+import { pageRefs, preparePage, runQuery, topRefsByKind, type QueryResult } from './query.js';
+import {
+  HEADINGS_MAX_PER_QUERY,
+  HEADINGS_MAX_QUERIES,
+  type EvidenceHeadingHit,
+  type EvidenceHeadingsParams,
+  type EvidenceHeadingsResult,
+} from '../../../../src/editor/evidence-headings-protocol.js';
+import { tokenizeQuery } from '../../../../src/editor/evidence-tier.js';
 import { buildHybrid, pageHybrid, type HybridRef, type HybridResult, type SemHit } from './semantic/hybrid.js';
 import type { SemanticHook } from './semantic/engine.js';
 import type { SemanticConfig, SemanticStatus } from '../../../../src/editor/evidence-index-protocol.js';
@@ -180,6 +189,9 @@ export interface EvidenceIndexCore {
   fuse(session: string, params: EvidenceFuseParams): Promise<EvidenceQueryResult>;
   page(session: string, params: EvidencePageParams): Promise<EvidenceQueryResult>;
   cancel(session: string, qid: number): void;
+  /** Heading / tag / analytic rows only (Flow's "From your files"); a
+   *  separate qid line per session, so it never cancels `query`. */
+  headings(session: string, params: EvidenceHeadingsParams): Promise<EvidenceHeadingsResult>;
   closeSession(session: string): void;
   status(): EvidenceIndexStatus;
   importEntries(entries: EvidenceImportEntry[]): Promise<{ accepted: number }>;
@@ -1093,6 +1105,97 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     }
   }
 
+  // ── headings (Flow's "From your files") ──────────────────────────────
+
+  /** Latest headings qid per session: its own line, so a Flow lookup never
+   *  cancels the Search Evidence query of the same window. */
+  const headingLatest = new Map<string, number>();
+  const HEADING_KINDS = new Set(['pocket', 'hat', 'block', 'tag', 'analytic']);
+  const BLOCK_KINDS = new Set(['pocket', 'hat', 'block']);
+  /** How far back to look for a tag's block heading. */
+  const PARENT_LOOKBACK = 400;
+
+  function headingParent(seg: Segment, row: number): string | undefined {
+    const file = seg.rowFile[row]!;
+    for (let r = row - 1, n = 0; r >= 0 && n < PARENT_LOOKBACK; r--, n++) {
+      if (seg.rowFile[r] !== file) return undefined;
+      if (BLOCK_KINDS.has(rowKindName(seg, r))) return trimText(cachedRecord(seg, r).text);
+    }
+    return undefined;
+  }
+
+  async function headings(session: string, params: EvidenceHeadingsParams): Promise<EvidenceHeadingsResult> {
+    const t0 = performance.now();
+    const qid = params.qid;
+    const latest = headingLatest.get(session) ?? 0;
+    const cancelled = (): EvidenceHeadingsResult => ({
+      qid,
+      cancelled: true,
+      hits: [],
+      rows: 0,
+      tookMs: performance.now() - t0,
+    });
+    if (qid <= latest) return cancelled();
+    headingLatest.set(session, qid);
+    await ready;
+    const aborted = (): boolean => closed || headingLatest.get(session) !== qid;
+    if (aborted()) return cancelled();
+    let rows = 0;
+    for (const s of segments) rows += liveRowCount(s);
+    const queries = (Array.isArray(params.queries) ? params.queries : [])
+      .filter((q): q is string => typeof q === 'string' && q.trim() !== '')
+      .slice(0, HEADINGS_MAX_QUERIES);
+    const limit = Math.max(0, Math.min(HEADINGS_MAX_PER_QUERY, params.limit | 0));
+    const hits: EvidenceHeadingHit[] = [];
+    if (rows === 0 || limit === 0) return { qid, cancelled: false, hits, rows, tookMs: performance.now() - t0 };
+    const kindOk = (code: number): boolean => HEADING_KINDS.has(EVIDENCE_KINDS[code] ?? '');
+    const seen = new Set<string>();
+    const ctl = { aborted, yieldNow: setImmediateP };
+    for (let qi = 0; qi < queries.length; qi++) {
+      const kw = await runQuery(segments, queries[qi]!, ctl);
+      if (!kw || aborted()) return cancelled();
+      const tokens = tokenizeQuery(queries[qi]!);
+      // Over-fetch: rows that matched only through the file name or folder
+      // are dropped below.
+      const refs = topRefsByKind(kw, kindOk, limit * 3);
+      let kept = 0;
+      try {
+        for (const ref of refs) {
+          if (kept >= limit) break;
+          const { seg, row } = ref;
+          const key = `${seg.id}:${row}`;
+          if (seen.has(key)) continue;
+          const rec = cachedRecord(seg, row);
+          const own = `${rec.text}\n${rec.label}`.toLowerCase();
+          if (!tokens.every((t) => own.includes(t))) continue;
+          seen.add(key);
+          kept++;
+          const kind = rowKindName(seg, row);
+          const f = seg.files[seg.rowFile[row]!]!;
+          const parent = BLOCK_KINDS.has(kind) ? undefined : headingParent(seg, row);
+          hits.push({
+            kind,
+            filePath: f.path,
+            fileName: f.fileName,
+            relPath: f.relPath,
+            label: trimText(rec.label),
+            text: trimText(rec.text),
+            anchor: rec.anchor,
+            from: seg.rowFrom[row]!,
+            to: seg.rowTo[row]!,
+            query: qi,
+            ...(parent ? { parent } : {}),
+          });
+        }
+      } catch {
+        return cancelled(); // a segment was retired under us
+      }
+      await setImmediateP();
+      if (aborted()) return cancelled();
+    }
+    return { qid, cancelled: false, hits, rows, tookMs: performance.now() - t0 };
+  }
+
   return {
     ready,
     sync,
@@ -1101,7 +1204,11 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
     fuse,
     page,
     cancel,
-    closeSession: (id) => void sessions.delete(id),
+    headings,
+    closeSession: (id) => {
+      sessions.delete(id);
+      headingLatest.delete(id);
+    },
     status,
     importEntries,
     importDone,

@@ -26,6 +26,7 @@ import type {
   SemanticConfig,
   SemanticStatus,
 } from './evidence-index-protocol.js';
+import type { EvidenceHeadingsParams, EvidenceHeadingsResult } from './evidence-headings-protocol.js';
 
 export interface EvidenceIndexClient {
   /** Replace the service's view of the corpus listing. */
@@ -38,6 +39,9 @@ export interface EvidenceIndexClient {
   /** The Meaning-search refinement of a query that answered with
    *  `semanticPending` (absent on test fakes = no refinement). */
   fuse?(params: EvidenceFuseParams): Promise<EvidenceQueryResult>;
+  /** Heading / tag / analytic rows only, on their own qid line (Flow's
+   *  "From your files"). Absent on test fakes. */
+  headings?(params: EvidenceHeadingsParams): Promise<EvidenceHeadingsResult>;
   /** Fire-and-forget: stop a query and drop its cached result. */
   cancel(qid: number): void;
   status(): Promise<EvidenceIndexStatus>;
@@ -187,6 +191,7 @@ export function wrapEvidencePort(port: MessagePort, onDead: () => void = () => {
     query: (params) => request('query', params),
     page: (params) => request('page', params),
     fuse: (params) => request('fuse', params),
+    headings: (params) => request('headings', params),
     cancel: (qid) => {
       void request('cancel', { qid }).catch(() => {});
     },
