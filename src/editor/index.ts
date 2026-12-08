@@ -458,7 +458,7 @@ import { startEvidenceWarmup } from './evidence-warmup.js';
 import { startMeaningSearch } from './meaning-search.js';
 import { getFileIndexClient, type FileIndexClient } from './file-search-client.js';
 import { isBackdropClick } from './backdrop-click.js';
-import { installBodyVisibilityClasses } from './visibility-classes.js';
+import { installBodyVisibilityClasses, paneVisibilityChanged } from './visibility-classes.js';
 
 // Install the last-resort error hooks before ANY app wiring — an exception
 // during boot or in a fire-and-forget flow must never be invisible again.
@@ -12219,9 +12219,16 @@ if (BOOT_MULTI_DOC_WORKSPACE) {
       if (typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(() => positionDropzone()).observe(row);
       }
-      new MutationObserver(() => positionDropzone()).observe(row, {
+      // Only a PANE's visibility can move the anchor. The subtree also holds
+      // chips and footers whose `hidden` is rewritten on every tab or pane
+      // switch; reacting to those forced a layout (getBoundingClientRect)
+      // in the middle of each switch.
+      new MutationObserver((list) => {
+        if (paneVisibilityChanged(list)) positionDropzone();
+      }).observe(row, {
         attributes: true,
         attributeFilter: ['hidden'],
+        attributeOldValue: true,
         subtree: true,
       });
     }

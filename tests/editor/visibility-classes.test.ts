@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { installBodyVisibilityClasses, mirrorHiddenToBodyClass } from '../../src/editor/visibility-classes.js';
+import { installBodyVisibilityClasses, mirrorHiddenToBodyClass, paneVisibilityChanged } from '../../src/editor/visibility-classes.js';
 
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
@@ -65,5 +65,33 @@ describe('stylesheet', () => {
     // whole document's style on every hidden write. Use a body class instead.
     const bad = css.split('\n').filter((l) => /^\s*(?::root[^{]*\s)?(?:html|body)[^{,]*:has\([^{]*\[hidden\]/.test(l));
     expect(bad).toEqual([]);
+  });
+});
+
+describe('paneVisibilityChanged', () => {
+  async function batch(setup: string, act: (row: HTMLElement) => void): Promise<boolean> {
+    document.body.innerHTML = setup;
+    const row = document.querySelector<HTMLElement>('.row')!;
+    let result: boolean | null = null;
+    const mo = new MutationObserver((list) => { result = paneVisibilityChanged(list); });
+    mo.observe(row, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true, subtree: true });
+    act(row);
+    await flush();
+    mo.disconnect();
+    return result ?? false;
+  }
+  const PANE = '<div class="row"><div class="pmd-pane" hidden><button class="chip"></button></div></div>';
+
+  it('ignores chips inside a pane', async () => {
+    expect(await batch(PANE, (r) => { r.querySelector<HTMLElement>('.chip')!.hidden = true; })).toBe(false);
+  });
+  it('ignores a pane rewritten to the same state', async () => {
+    expect(await batch(PANE, (r) => { r.querySelector('.pmd-pane')!.setAttribute('hidden', ''); })).toBe(false);
+  });
+  it('fires when a pane shows', async () => {
+    expect(await batch(PANE, (r) => { r.querySelector<HTMLElement>('.pmd-pane')!.hidden = false; })).toBe(true);
+  });
+  it('ignores a show and hide that cancel out in one batch', async () => {
+    expect(await batch(PANE, (r) => { const p = r.querySelector<HTMLElement>('.pmd-pane')!; p.hidden = false; p.hidden = true; })).toBe(false);
   });
 });

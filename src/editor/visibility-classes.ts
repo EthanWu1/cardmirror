@@ -44,3 +44,21 @@ export function installBodyVisibilityClasses(): void {
     mirrorHiddenToBodyClass(el, cls);
   }
 }
+
+/** True when a batch of `hidden` attribute mutations left some three-pane
+ *  `.pmd-pane` shown or hidden differently than before the batch. Chips
+ *  and footers inside a pane, and rewrites of the same state, don't count.
+ *  Needs a MutationObserver with `attributeOldValue`. */
+export function paneVisibilityChanged(
+  list: ReadonlyArray<Pick<MutationRecord, 'type' | 'attributeName' | 'target' | 'oldValue'>>,
+): boolean {
+  const before = new Map<Element, boolean>();
+  for (const m of list) {
+    if (m.type !== 'attributes' || m.attributeName !== 'hidden') continue;
+    const el = m.target as Element;
+    if (!el.classList?.contains('pmd-pane') || before.has(el)) continue;
+    before.set(el, m.oldValue !== null);
+  }
+  for (const [el, wasHidden] of before) if (wasHidden !== el.hasAttribute('hidden')) return true;
+  return false;
+}
