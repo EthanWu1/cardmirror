@@ -353,7 +353,7 @@ export const FRAMEWORK_ARGS: ArgPattern[] = [
     name: 'Weigh the aff',
     family: 'framework',
     side: 'aff',
-    summary: 'The aff should get to weigh its plan\'s consequences against the K, or 8 minutes of offense is mooted.',
+    summary: 'The aff should get to weigh its plan\'s consequences against the K, or the whole 1AC\'s offense is mooted.',
     sheetHints: ['fw', 'framework', 'k'],
     triggers: ['weigh the aff', 'weigh the plan', 'aff gets to weigh', 'moots 1ac', 'weigh our impacts'],
     examples: ['weigh the aff - 8 min of offense', 'k moots 1ac if no weighing', 'weigh plan vs alt', 'aff gets to weigh'],

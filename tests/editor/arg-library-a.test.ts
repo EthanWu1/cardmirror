@@ -4,6 +4,7 @@ import { THEORY_ARGS } from '../../src/editor/flow/arg-library/theory.js';
 import { TOPICALITY_ARGS } from '../../src/editor/flow/arg-library/topicality.js';
 import { FRAMEWORK_ARGS } from '../../src/editor/flow/arg-library/framework.js';
 import { KRITIK_ARGS } from '../../src/editor/flow/arg-library/kritik.js';
+import { fillerIn } from './arg-library-rules.js';
 
 const FAMILIES: Array<[string, ArgFamily, string, ArgPattern[]]> = [
   ['theory', 'theory', 'theory-', THEORY_ARGS],
@@ -69,15 +70,15 @@ describe('arg library A (theory, topicality, framework, kritik)', () => {
     }
   });
 
-  it('has 4 to 8 distinct answers of 8 to 30 words, each with a short under 40 chars', () => {
+  it('has 3 to 5 distinct answers of 10 to 30 words, each with a short under 40 chars', () => {
     for (const arg of ALL) {
-      expect(arg.answers.length, arg.id).toBeGreaterThanOrEqual(4);
-      expect(arg.answers.length, arg.id).toBeLessThanOrEqual(8);
+      expect(arg.answers.length, arg.id).toBeGreaterThanOrEqual(3);
+      expect(arg.answers.length, arg.id).toBeLessThanOrEqual(5);
       const texts = new Set<string>();
       const shorts = new Set<string>();
       for (const ans of arg.answers) {
         const n = words(ans.text);
-        expect(n, `${arg.id}: "${ans.text}" has ${n} words`).toBeGreaterThanOrEqual(8);
+        expect(n, `${arg.id}: "${ans.text}" has ${n} words`).toBeGreaterThanOrEqual(10);
         expect(n, `${arg.id}: "${ans.text}" has ${n} words`).toBeLessThanOrEqual(30);
         expect(ans.short, `${arg.id}: missing short`).toBeTruthy();
         const short = ans.short ?? '';
@@ -87,6 +88,14 @@ describe('arg library A (theory, topicality, framework, kritik)', () => {
       }
       expect(texts.size, `${arg.id} repeats an answer`).toBe(arg.answers.length);
       expect(shorts.size, `${arg.id} repeats a short`).toBe(arg.answers.length);
+    }
+  });
+
+  it('answers avoid generic filler that fits any argument', () => {
+    for (const arg of ALL) {
+      for (const ans of arg.answers) {
+        expect(fillerIn(ans.text, ans.short), `${arg.id}: "${ans.text}"`).toBe(null);
+      }
     }
   });
 

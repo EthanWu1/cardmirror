@@ -23,7 +23,7 @@ export const PF_ARGS: ArgPattern[] = [
     answers: [
       { text: 'Our link is more direct: even if they link in, we access the impact far more strongly than they do.', short: 'Our link stronger' },
       { text: 'The link-in came too late: it first appeared in summary, so it is new and should not be evaluated.', short: 'New in summary' },
-      { text: 'We outweigh the link-in: even if both sides access the impact, our scenario is more probable and faster.', short: 'We o/w the link-in' },
+      { text: 'If both sides reach the same impact, it washes, so the round turns on the other impacts, where we are ahead.', short: 'Impact washes - weigh others' },
     ],
     relatedIds: ['pf-strength-of-link', 'pf-prereq', 'pf-outweighs'],
   }),

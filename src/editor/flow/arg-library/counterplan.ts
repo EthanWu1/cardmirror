@@ -128,7 +128,7 @@ export const COUNTERPLAN_ARGS: ArgPattern[] = [
     answers: [
       { text: 'Uniqueness holds: our evidence says the DA\'s internal link is intact now, and their thumpers are about different issues.', short: 'UQ holds - thumpers different' },
       { text: 'Any risk of the net benefit outweighs: the CP solves the case, so there is no deficit to weigh against it.', short: 'Any risk NB - no deficit' },
-      { text: 'Weigh the deficit: it is a small slice of one advantage, so even a modest net benefit outweighs it.', short: 'Deficit tiny - small NB o/w' },
+      { text: 'Link uniqueness: the plan\'s action is a new trigger that nothing in the status quo replicates, so the DA is unique to the plan.', short: 'Link UQ - plan = new trigger' },
     ],
     relatedIds: ['da-non-unique', 'da-uq-overwhelms-link', 'cp-solvency-deficit', 'cp-links-to-nb'],
   }),

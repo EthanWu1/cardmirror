@@ -152,7 +152,7 @@ export const KRITIK_ARGS: ArgPattern[] = [
     examples: ['cap is root cause of war', 'root cause - aff can\'t solve', 'k turns case - root', 'root cause > proximate'],
     answers: [
       a('Multiple causes: wars and harms have many causes, so the plan addressing a proximate cause still solves.', 'Multiple causes'),
-      a('Even if the K names a root cause, the plan still solves the proximate harms, which saves lives now.', 'Plan solves proximate harms'),
+      a('The alt does not reach the root cause either: rejecting the aff leaves the structure intact, so the plan\'s partial fix is better.', 'Alt can\'t solve root cause either'),
       a('Root cause claims are unfalsifiable: they reduce complex events to one explanation that no evidence could disprove.', 'Monocausal - unfalsifiable'),
     ],
     relatedIds: ['k-alt-no-solve-link', 'k-case-outweighs'],
@@ -232,7 +232,7 @@ export const KRITIK_ARGS: ArgPattern[] = [
     examples: ['cap k - aff props up capitalism', 'cap is root cause of war', 'alt: historical materialism', 'cap = environmental collapse'],
     answers: [
       a('Cap good: markets lifted billions out of extreme poverty and fund the innovation that solves environmental harms.', 'Cap good - poverty + tech'),
-      a('The plan regulates rather than expands markets, so it constrains capital instead of reinforcing it.', 'Plan regulates markets'),
+      a('No link if the plan regulates: constraining corporate behavior limits capital rather than reinforcing it.', 'No link - plan regulates capital'),
       a('Transition impossible: capitalism is global and entrenched, and the alt gives no path to replace it.', 'Transition impossible'),
       a('Perm: reforms within capitalism reduce harm now while movements push for larger change.', 'Perm - reform + movement'),
     ],

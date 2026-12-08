@@ -761,7 +761,7 @@ export const THEORY_ARGS: ArgPattern[] = [
     examples: ['cp is plan plus - not competitive', 'plan-plus cps bad', 'perm do both solves', 'plan + x cp'],
     answers: [
       a('The CP changes the plan\'s mechanism instead of adding to it, so perm do both still links to the net benefit.', 'Changes mechanism - not plan+'),
-      a('Perm do both still links: doing the plan alongside the CP triggers the net benefit through the plan itself.', 'Perm still links to NB'),
+      a('Competition is decided by the perm: if doing both still links to the net benefit, the CP competes whatever its label.', 'Label irrelevant - perm decides'),
       a('At worst a non-competitive CP loses to the perm, which is the only remedy; it is not a reason to reject the team.', 'Not competitive ≠ voter'),
     ],
     relatedIds: ['theory-consult-cp-bad', 'theory-conditions-cp-bad', 'k-perm-do-both'],

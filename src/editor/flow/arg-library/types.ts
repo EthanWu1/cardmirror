@@ -5,10 +5,12 @@
  *
  * Writing rules for entries (quality is the whole point):
  *  - Answers are analytics a debater can read as-is: one claim plus its
- *    warrant, 8 to 30 words, plain flow language (common abbreviations are
- *    fine: CP, DA, K, alt, perm, T, condo, ev, uq). No filler, no hedging.
- *  - Each answer must be distinct (a different reason), and the best ones
- *    come first. 4 to 8 answers per argument.
+ *    warrant, 10 to 30 words, plain flow language (common abbreviations are
+ *    fine: CP, DA, K, alt, perm, T, condo, ev, uq). Each names the specific
+ *    mechanism, warrant or comparison; nothing that would fit any argument
+ *    ("no warrant", "cross-apply", "they don't prove it").
+ *  - Answers come from the side opposite `side`. 3 to 5 per argument, each
+ *    a distinct real line of response, strongest first.
  *  - `short` is how it would be written on a flow cell (under 40 chars).
  *  - Triggers are lowercase words, phrases and abbreviations a debater
  *    would actually write on the flow for this argument.
