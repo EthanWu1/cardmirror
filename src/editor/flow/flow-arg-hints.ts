@@ -170,6 +170,8 @@ export class ArgHints {
   private popover: { element: HTMLElement; list: HTMLElement; items: HTMLElement[]; index: number; shown: Shown; title: string } | null = null;
   /** Bumped to drop a "From your files" lookup that no longer applies. */
   private filesToken = 0;
+  /** flowId + entryId last matched (and looked up), until hidden. */
+  private settled: string | null = null;
   private readonly offConfig: () => void;
   private destroyed = false;
   /** Overridable in tests. */
@@ -222,6 +224,9 @@ export class ArgHints {
       this.placeChip();
       return;
     }
+    // Already matched (and looked up) with nothing to show: a cursor or
+    // ring repaint must not restart the lookup.
+    if (same && !this.timer && this.settled === `${target.flowId}\u0001${target.entryId}`) return;
     if (same && this.timer) return;
     this.hideChip();
     this.dropFiles();
@@ -234,6 +239,8 @@ export class ArgHints {
     this.familyCache = null;
     if (this.target && !this.target.editing && this.target.entryId && config.enabled) {
       const shownId = this.shown?.entryId;
+      // The text may have changed: an answer for the old text is stale.
+      this.dropFiles();
       this.schedule();
       if (shownId !== this.target.entryId) this.hideChip();
     }
@@ -256,12 +263,19 @@ export class ArgHints {
       return null;
     }
     const match = this.matchEntry(target.flowId, target.entryId);
+    const settled = `${target.flowId}\u0001${target.entryId}`;
     if (!match) {
-      this.hide();
-      this.lookupFiles(target.flowId, target.entryId, null);
+      // A file-only list open on this entry stays (a repaint is no reason
+      // to close it); anything else goes.
+      const pop = this.popover;
+      const keep = pop && !pop.shown.match && pop.shown.flowId === target.flowId && pop.shown.entryId === target.entryId;
+      if (!keep) this.hide();
+      this.settled = settled;
+      if (!keep) this.lookupFiles(target.flowId, target.entryId, null);
       return null;
     }
     this.shown = { flowId: target.flowId, entryId: target.entryId, match, files: [] };
+    this.settled = settled;
     this.paintChip();
     this.lookupFiles(target.flowId, target.entryId, match);
     return match;
@@ -299,6 +313,10 @@ export class ArgHints {
   }
 
   private showFiles(flowId: string, entryId: string, answers: FileAnswer[]): void {
+    const pop = this.popover;
+    // Rows already on screen are what Enter / numbers / Ctrl+Enter act on:
+    // never swap them under the user.
+    if (pop && pop.shown.flowId === flowId && pop.shown.entryId === entryId && pop.shown.files.length > 0) return;
     const shown = this.shown;
     if (shown && shown.flowId === flowId && shown.entryId === entryId) {
       shown.files = answers;
@@ -309,11 +327,10 @@ export class ArgHints {
       this.shown = { flowId, entryId, match: null, files: strong };
     } else return;
     this.paintChip();
-    const pop = this.popover;
-    if (pop && pop.shown.flowId === flowId && pop.shown.entryId === entryId && pop.shown !== this.shown) {
-      pop.shown.files = this.shown!.files;
+    if (pop && pop.shown.flowId === flowId && pop.shown.entryId === entryId) {
+      if (pop.shown !== this.shown) pop.shown.files = this.shown!.files;
+      this.appendFileItems();
     }
-    if (pop && pop.shown.entryId === entryId) this.appendFileItems();
   }
 
   /** Best match for an entry, or null (needs a next speech to answer in). */
@@ -454,6 +471,7 @@ export class ArgHints {
       this.timer = null;
     }
     this.shown = null;
+    this.settled = null;
     this.hideChip();
     this.dropFiles();
     if (this.popover) this.close(false);
@@ -617,7 +635,7 @@ export class ArgHints {
       pop.items.push(item);
     });
     const foot = pop.element.querySelector('.cm-flow-argpop-foot');
-    if (foot && files.some(canOpenFileAnswer)) foot.textContent = `${FOOT_TEXT} Ctrl+Enter opens a block.`;
+    if (foot && files.some(canOpenFileAnswer)) foot.textContent = `${FOOT_TEXT} Ctrl+Enter opens it in the document.`;
     if (pop.items.length === files.length && libraryCount === 0) this.select(pop.index);
     this.place();
   }

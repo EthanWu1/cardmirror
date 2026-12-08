@@ -1113,7 +1113,7 @@ export function createEvidenceIndexCore(opts: EvidenceIndexCoreOptions): Evidenc
   const HEADING_KINDS = new Set(['pocket', 'hat', 'block', 'tag', 'analytic']);
   const BLOCK_KINDS = new Set(['pocket', 'hat', 'block']);
   /** How far back to look for a tag's block heading. */
-  const PARENT_LOOKBACK = 400;
+  const PARENT_LOOKBACK = 3000;
 
   function headingParent(seg: Segment, row: number): string | undefined {
     const file = seg.rowFile[row]!;

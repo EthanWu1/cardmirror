@@ -34,7 +34,8 @@ import { existingEvidenceIndexClient, type EvidenceIndexClient } from '../eviden
 
 /** One spelling per idea, so "Conditionality" meets "condo" and "CPs"
  *  meets "counterplan". Applied to both the argument and the heading. */
-const ALIASES: Record<string, string> = {
+// Prototype-free: a word like "constructor" must not find Object.prototype.
+const ALIASES: Record<string, string | undefined> = {
   conditionality: 'condo',
   conditional: 'condo',
   conditionally: 'condo',
@@ -71,7 +72,7 @@ const ALIASES: Record<string, string> = {
 /** Short forms worth sending to the index alongside the canonical token
  *  (the index matches substrings, so "conditional" also finds
  *  "conditionality"). */
-const SURFACES: Record<string, string[]> = {
+const SURFACES: Record<string, string[] | undefined> = {
   condo: ['condo', 'conditional'],
   perm: ['perm'],
   cp: ['cp', 'counterplan'],
@@ -88,6 +89,10 @@ const SURFACES: Record<string, string[]> = {
   nu: ['non-unique', 'nonunique'],
   ci: ['competing'],
 };
+
+// Own keys only: a word like "constructor" must not find Object.prototype.
+const aliasOf = (w: string): string | undefined => (Object.hasOwn(ALIASES, w) ? ALIASES[w] : undefined);
+const surfacesOf = (w: string): string[] | undefined => (Object.hasOwn(SURFACES, w) ? SURFACES[w] : undefined);
 
 const STOP = new Set([
   'a', 'an', 'the', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'is', 'are', 'was', 'be', 'it', 'its',
@@ -139,8 +144,8 @@ export function fileWords(text: string): string[] {
     .replace(/\bi\s*\/\s*t\b/g, ' impact turn ');
   for (const raw of lower.split(/[^a-z0-9]+/)) {
     if (!raw) continue;
-    const base = ALIASES[raw] ?? raw;
-    out.push(ALIASES[stem(base)] ?? stem(base));
+    const base = aliasOf(raw) ?? raw;
+    out.push(aliasOf(stem(base)) ?? stem(base));
   }
   return out;
 }
@@ -240,9 +245,9 @@ const PER_QUERY = 20;
 function surfaceQueries(phrase: readonly string[]): string[] {
   // Index tokens of 1-2 letters match nearly everything: query the long
   // ones (the ranker re-checks the whole phrase on what comes back).
-  const longest = phrase.filter((w) => w.length >= 3 || SURFACES[w]);
+  const longest = phrase.filter((w) => w.length >= 3 || surfacesOf(w));
   if (longest.length === 0) return [];
-  const options = longest.slice(0, 3).map((w) => (SURFACES[w] ?? [w]).filter((s) => s.length >= 3 || /\d/.test(s)));
+  const options = longest.slice(0, 3).map((w) => (surfacesOf(w) ?? [w]).filter((s) => s.length >= 3 || /\d/.test(s)));
   if (options.some((o) => o.length === 0)) return [];
   let out: string[][] = [[]];
   for (const o of options) out = out.flatMap((prefix) => o.slice(0, 2).map((s) => [...prefix, s]));
@@ -307,7 +312,7 @@ export function planFileQuery(input: {
     const byLength = subject.phrases[0]!
       .filter((w) => !FAMILY.has(w))
       .sort((a, b) => b.length - a.length)
-      .map((w) => SURFACES[w]?.[0] ?? w);
+      .map((w) => surfacesOf(w)?.[0] ?? w);
     add(byLength.slice(0, 3).join(' '));
     add(byLength.slice(0, 2).join(' '));
   }
@@ -549,7 +554,10 @@ type ClientSource = () => Promise<EvidenceIndexClient | null> | null;
 
 class FileLookup {
   private qid = 0;
-  private inFlight = false;
+  /** qid of the request on the wire (0 = none). */
+  private inFlight = 0;
+  /** Bumped by every index change: a lookup that straddles one is not cached. */
+  private generation = 0;
   private readonly cache = new Map<string, FileAnswer[]>();
   /** Live rows in the index; null = not known yet. */
   private rows: number | null = null;
@@ -568,28 +576,33 @@ class FileLookup {
     if (!client?.headings || qid !== this.qid) return null;
     this.wire(client);
     if (this.rows === 0) return null; // nothing indexed: no work
-    this.inFlight = true;
+    const generation = this.generation;
+    this.inFlight = qid;
     try {
       const res = await client.headings({ qid, queries: plan.queries, limit: PER_QUERY });
       if (res.cancelled || qid !== this.qid) return null;
       this.rows = res.rows;
       const answers = rankFileAnswers(plan, res.hits.map(rowOf));
-      if (this.cache.size > 200) this.cache.clear();
-      this.cache.set(plan.key, answers);
+      // The index changed while this ran: show it, but do not keep it.
+      if (generation === this.generation) {
+        if (this.cache.size > 200) this.cache.clear();
+        this.cache.set(plan.key, answers);
+      }
       return answers;
     } catch (err) {
       if (err instanceof Error && /unknown op/.test(err.message)) this.unsupported = true;
       return null;
     } finally {
-      if (qid === this.qid) this.inFlight = false;
+      if (this.inFlight === qid) this.inFlight = 0;
     }
   }
 
   /** Drop any lookup in flight (the cursor moved, editing started). */
   cancel(): void {
+    const running = this.inFlight !== 0 && this.inFlight === this.qid;
     const qid = ++this.qid;
-    if (!this.inFlight) return;
-    this.inFlight = false;
+    if (!running) return;
+    this.inFlight = 0;
     // A newer qid stops the old one on the service side.
     const pending = this.source();
     void pending
@@ -603,18 +616,20 @@ class FileLookup {
     this.rows = null;
     this.cache.clear();
     client.onChanged(() => {
+      this.generation++;
       this.cache.clear();
       this.rows = null;
     });
+    // Only the empty-index gate reads this; 'changed' handles the cache.
     client.onStatus((status) => {
-      if (this.rows !== status.rows) this.cache.clear();
       this.rows = status.rows;
     });
   }
 
   reset(): void {
     this.qid++;
-    this.inFlight = false;
+    this.generation++;
+    this.inFlight = 0;
     this.cache.clear();
     this.rows = null;
     this.unsupported = false;

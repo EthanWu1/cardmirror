@@ -210,7 +210,7 @@ describe('From your files', () => {
     await flush();
     key(sink(), ' ', { ctrlKey: true });
     expect(pop()!.querySelector('.cm-flow-argpop-open')).not.toBeNull();
-    expect(pop()!.querySelector('.cm-flow-argpop-foot')!.textContent).toContain('Ctrl+Enter opens a block');
+    expect(pop()!.querySelector('.cm-flow-argpop-foot')!.textContent).toContain('Ctrl+Enter opens it in the document');
     key(list(), 'Enter', { ctrlKey: true });
     expect(opened).toHaveBeenCalledWith('/fake/Politics Answers.docx', 'Politics Answers', expect.objectContaining({ quote: '2AC - Politics DA' }));
     expect(pop()).toBeNull();

@@ -57,6 +57,8 @@ export interface EvidenceIndexClient {
 const PORT_TIMEOUT_MS = 5000;
 const REQUEST_TIMEOUT_MS = 30_000;
 const SYNC_TIMEOUT_MS = 2 * 60_000;
+/** Flow's From your files gives up quietly after this. */
+const HEADINGS_TIMEOUT_MS = 5000;
 const PORT_MESSAGE = 'cardmirror:evidence-index-port';
 
 let clientPromise: Promise<EvidenceIndexClient | null> | null = null;
@@ -165,12 +167,14 @@ export function wrapEvidencePort(port: MessagePort, onDead: () => void = () => {
     else p.reject(new Error(msg.error ?? 'evidence-index error'));
   };
 
-  function request<T>(op: string, args: unknown, timeoutMs = REQUEST_TIMEOUT_MS): Promise<T> {
+  /** `soft`: a timeout only rejects this request (an optional extra like
+   *  Flow's headings lookup must never take the window's search down). */
+  function request<T>(op: string, args: unknown, timeoutMs = REQUEST_TIMEOUT_MS, soft = false): Promise<T> {
     return new Promise<T>((resolve, reject) => {
       const id = nextId++;
       const timer = setTimeout(() => {
         pending.delete(id);
-        fail('evidence-index request timeout');
+        if (!soft) fail('evidence-index request timeout');
         reject(new Error('evidence-index request timeout'));
       }, timeoutMs);
       pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer });
@@ -191,7 +195,7 @@ export function wrapEvidencePort(port: MessagePort, onDead: () => void = () => {
     query: (params) => request('query', params),
     page: (params) => request('page', params),
     fuse: (params) => request('fuse', params),
-    headings: (params) => request('headings', params),
+    headings: (params) => request('headings', params, HEADINGS_TIMEOUT_MS, true),
     cancel: (qid) => {
       void request('cancel', { qid }).catch(() => {});
     },
