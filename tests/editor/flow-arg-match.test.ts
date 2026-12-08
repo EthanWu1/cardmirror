@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { ARG_LIBRARY } from '../../src/editor/flow/arg-library/index.js';
 import type { ArgPattern } from '../../src/editor/flow/arg-library/types.js';
+import { ARG_ALIASES } from '../../src/editor/flow/arg-library/aliases.js';
 import {
   ARG_GHOST_THRESHOLD,
   ARG_SHOW_THRESHOLD,
   argTokens,
   buildArgIndex,
+  hasCite,
   matchArguments,
   sheetFamilyCounts,
+  sheetKinds,
+  stripCite,
   type ArgMatchContext,
 } from '../../src/editor/flow/flow-arg-match.js';
 
@@ -249,5 +253,64 @@ describe('the real library', () => {
     for (let i = 0; i < n; i += 1) matchArguments(real, { text: texts[i % texts.length]!, sheetName: 'T - Subs', side: 'aff' });
     const per = (performance.now() - t0) / n;
     expect(per).toBeLessThan(0.5);
+  });
+});
+
+describe('shorthand layer (real library + aliases)', () => {
+  const real = buildArgIndex(ARG_LIBRARY);
+  const best = (text: string, sheetName?: string, side?: 'aff' | 'neg', parents?: string[]): string | null =>
+    matchArguments(real, { text, sheetName, side, parents })[0]?.pattern.id ?? null;
+
+  it('normalises cites, arrows, slashes and key-to', () => {
+    expect(stripCite('Econ decline causes war – Royal 10')).toBe('Econ decline causes war');
+    expect(stripCite('bill passes now - Politico 3/4')).toBe('bill passes now');
+    expect(stripCite('Royal 10')).toBe('Royal 10');
+    expect(hasCite('PC is finite (Kriner 19)')).toBe(true);
+    expect(argTokens('condo -> strat skew')).toEqual(['condo', 'strat', 'skew']);
+    expect(argTokens('N/L, L/T')).toEqual(['no', 'link', 'link', 'turn']);
+    expect(argTokens('limits k2 prep')).toEqual(['limit', 'key', 'to', 'prep']);
+    expect(argTokens('T-Subs')).toEqual(['t', 'sub']);
+  });
+
+  it('reads the kind of sheet', () => {
+    expect([...sheetKinds('T - Subsets')]).toEqual(['topicality']);
+    expect(sheetKinds('Framework').has('framework')).toBe(true);
+    expect([...sheetKinds('Econ DA')]).toEqual(['disad']);
+    expect([...sheetKinds('Adv 1 - Econ')]).toEqual(['case']);
+    expect(sheetKinds('States CP').has('counterplan')).toBe(true);
+  });
+
+  it('TVA follows the sheet: framework vs topicality', () => {
+    expect(best('TVA', 'Framework', 'neg')).toBe('fw-tva');
+    expect(best('TVA solves', 'FW', 'neg')).toBe('fw-tva');
+    expect(best('TVA', 'T - Subs', 'neg')).toBe('t-tva');
+  });
+
+  it('recognises terse flow shorthand', () => {
+    expect(best('condo bad', 'Condo', 'aff')).toBe('theory-condo-bad');
+    expect(best('reas > CI', 'T - Subs', 'aff')).toBe('t-reasonability');
+    expect(best('pdcp', 'States CP', 'aff')).toBe('cp-perm-do-the-cp');
+    expect(best('N/U', 'Politics DA', 'aff')).toBe('da-non-unique');
+    expect(best('L/T - plan boosts growth', 'Econ DA', 'aff')).toBe('da-link-turn');
+    expect(best('w/m', 'T - Subs', 'aff')).toBe('t-we-meet');
+    expect(best('fw: util', 'Cap K', 'aff')).toBe('fw-util-good');
+    expect(best('condtionality bad', 'Condo', 'aff')).toBe('theory-condo-bad');
+  });
+
+  it('a CP is not the theory argument about that kind of CP', () => {
+    expect(best('consult NATO', 'Consult CP', 'neg')).not.toBe('theory-consult-cp-bad');
+    expect(best('consult CPs bad - steal the aff', 'Consult CP', 'aff')).toBe('theory-consult-cp-bad');
+  });
+
+  it('card tags and round notes do not get chips', () => {
+    expect(best('PC is finite – Kriner 19', 'Politics DA', 'neg')).toBeNull();
+    expect(best('2AC only read 2 args on this', 'Condo', 'neg')).toBeNull();
+    expect(best('Rising seas displace millions – Kim 21', 'Adv 2 - Warming', 'aff')).toBeNull();
+    expect(best('the 2NR conceded the perm', 'States CP', 'aff')).toBeNull();
+  });
+
+  it('every alias id is in the library', () => {
+    const ids = new Set(ARG_LIBRARY.map((p) => p.id));
+    expect(Object.keys(ARG_ALIASES).filter((id) => !ids.has(id))).toEqual([]);
   });
 });
