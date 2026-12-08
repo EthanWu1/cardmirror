@@ -8512,10 +8512,17 @@ const homeCallbacks: HomeScreenCallbacks = {
         },
         // Home preview: a recent file's pocket / hat / block headings, read
         // lazily and parsed in a small worker (home-outline.ts).
+        // A file over the cap is skipped before it is read at all; [] (no
+        // headings) is a real answer, null a failed read.
         loadOutline: async (path: string, signal: AbortSignal) => {
-          const read = await getElectronHost()?.readOpenableFileAtPath(path);
+          const electron = getElectronHost();
+          if (!electron) return null;
+          const { extractOutlineOffThread, OUTLINE_MAX_BYTES } = await import('./home-outline.js');
+          const stat = await electron.statFile(path);
+          if (!stat || signal.aborted) return null;
+          if (stat.size > OUTLINE_MAX_BYTES) return [];
+          const read = await electron.readOpenableFileAtPath(path);
           if (!read || signal.aborted) return null;
-          const { extractOutlineOffThread } = await import('./home-outline.js');
           return extractOutlineOffThread(read.bytes, read.format, signal);
         },
         // Ranked by the file-index service (the palette's own ranking,

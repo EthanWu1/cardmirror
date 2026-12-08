@@ -12,6 +12,8 @@
 
 import type { OutlineEntry } from './home-outline.js';
 
+/** Resolves the file's headings ([] when it has none), or null when it could
+ *  not be read this time (not cached; a rejection counts as null). */
 export type OutlineLoader = (path: string, signal: AbortSignal) => Promise<OutlineEntry[] | null>;
 
 export interface PreviewTarget {
@@ -29,7 +31,7 @@ export type PreviewListener = (target: PreviewTarget | null, outline: OutlineEnt
 const CACHE_MAX = 24;
 
 export class OutlinePreview {
-  private cache = new Map<string, OutlineEntry[] | null>();
+  private cache = new Map<string, OutlineEntry[]>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private inflight: AbortController | null = null;
   private currentKey: string | null = null;
@@ -72,7 +74,9 @@ export class OutlinePreview {
         .then((outline) => {
           if (ctrl.signal.aborted || this.currentKey !== key) return;
           this.inflight = null;
-          this.remember(key, outline);
+          // Only a real answer is kept ([] included). null is a failed or
+          // timed-out read (a busy disk, a locked file): try again next time.
+          if (outline) this.remember(key, outline);
           this.onChange(target, outline);
         });
     }, this.delayMs);
@@ -96,7 +100,7 @@ export class OutlinePreview {
     this.inflight = null;
   }
 
-  private remember(key: string, outline: OutlineEntry[] | null): void {
+  private remember(key: string, outline: OutlineEntry[]): void {
     this.cache.delete(key);
     this.cache.set(key, outline);
     while (this.cache.size > CACHE_MAX) {

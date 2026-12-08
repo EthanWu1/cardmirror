@@ -190,6 +190,8 @@ class HomeScreen {
   /** The recent row under the pointer / with keyboard focus (preview source). */
   private hoverRecent: RecentFile | null = null;
   private focusRecent: RecentFile | null = null;
+  /** Whether the pointer (true) or the keyboard moved last. */
+  private previewByHover = false;
 
   /** Bottom-centered strip on the home overlay that hosts the receive
    *  pill while home is visible (the pill is re-parented in, so its
@@ -468,14 +470,23 @@ class HomeScreen {
     this.root.hidden = false;
     document.documentElement.classList.add('pmd-home-active');
     document.addEventListener('keydown', this.onKeyDown);
-    // One quiet entrance, on the first showing only (CSS drops it under
-    // reduced motion). Later showings appear at once.
+    // One quiet entrance, on the first showing only, and none under reduced
+    // motion. Later showings appear at once.
     if (!this.entered) {
       this.entered = true;
-      this.columnEl.classList.add('pmd-home-enter');
-      this.columnEl.addEventListener('animationend', () => this.columnEl.classList.remove('pmd-home-enter'), {
-        once: true,
-      });
+      const reduced =
+        typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) {
+        const column = this.columnEl;
+        column.classList.add('pmd-home-enter');
+        const done = (e: Event): void => {
+          // animationend bubbles: a child's animation must not end it early.
+          if (e.target !== column) return;
+          column.classList.remove('pmd-home-enter');
+          column.removeEventListener('animationend', done);
+        };
+        column.addEventListener('animationend', done);
+      }
     }
     this.resetSearch();
     // Recents, the last workspace and sessions may have changed since last
@@ -844,11 +855,14 @@ class HomeScreen {
     return typeof window.matchMedia !== 'function' || window.matchMedia(`(min-width: ${PREVIEW_MIN_WIDTH}px)`).matches;
   }
 
-  /** Point the preview at the hovered row, else the focused one. */
+  /** Point the preview at whichever of the hovered / focused rows moved
+   *  last, else the other. */
   private updatePreview(): void {
     const previewer = this.previewer();
     if (!previewer) return;
-    const recent = this.hoverRecent ?? this.focusRecent;
+    const recent = this.previewByHover
+      ? (this.hoverRecent ?? this.focusRecent)
+      : (this.focusRecent ?? this.hoverRecent);
     if (!this.visible || !recent || recent.handle == null || recent.format === 'cmflow' || !this.previewHasRoom()) {
       previewer.request(null);
       return;
@@ -935,14 +949,20 @@ class HomeScreen {
     when.title = new Date(recent.lastOpenedAt).toLocaleString();
     row.appendChild(when);
 
+    // Every row moves the preview: one that can't be reopened clears it
+    // rather than leaving the previous file's outline beside it.
+    wrap.addEventListener('mouseenter', () => {
+      this.hoverRecent = recent; // no path: updatePreview shows nothing
+      this.previewByHover = true;
+      this.updatePreview();
+    });
     if (reopenable) {
       row.addEventListener('click', () => this.callbacks?.openRecent(recent));
-      wrap.addEventListener('mouseenter', () => {
-        this.hoverRecent = recent;
-        this.updatePreview();
-      });
       row.addEventListener('focus', () => {
         this.focusRecent = recent;
+        // The latest move wins: arrowing with the pointer resting on the
+        // list follows the keyboard.
+        this.previewByHover = false;
         this.updatePreview();
       });
       row.addEventListener('blur', () => {

@@ -91,6 +91,22 @@ describe('home screen — outline preview', () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
+  it('arrowing with the pointer resting on the list follows the keyboard', async () => {
+    rowNamed('States CP').parentElement!.dispatchEvent(new MouseEvent('mouseenter'));
+    await settle();
+    rowNamed('1AC').focus();
+    await settle();
+    expect(preview().querySelector('.pmd-home-preview-title')!.textContent).toBe('1AC');
+  });
+
+  it('hovering a row with no outline clears the preview instead of keeping the last one', async () => {
+    rowNamed('1AC').parentElement!.dispatchEvent(new MouseEvent('mouseenter'));
+    await settle();
+    expect(preview().hidden).toBe(false);
+    rowNamed('R3').parentElement!.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(preview().hidden).toBe(true);
+  });
+
   it('reads nothing for a flow, and nothing while searching or once hidden', async () => {
     rowNamed('R3').focus();
     await settle();

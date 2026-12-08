@@ -96,4 +96,23 @@ describe('OutlinePreview', () => {
     expect(load).toHaveBeenCalledTimes(3);
     expect(onChange).toHaveBeenLastCalledWith({ ...A, stamp: 2 }, outline('v2'));
   });
+
+  it('a failed or timed-out read (null) is tried again; an empty outline is kept', async () => {
+    const load = vi
+      .fn<(p: string, s: AbortSignal) => Promise<OutlineEntry[] | null>>()
+      .mockResolvedValueOnce(null) // A: failed
+      .mockResolvedValueOnce([]) // B: no headings
+      .mockResolvedValueOnce(outline('later')); // A again
+    const preview = new OutlinePreview(load, vi.fn(), 0);
+    preview.request(A);
+    await vi.runAllTimersAsync();
+    preview.request(B);
+    await vi.runAllTimersAsync();
+    preview.request(A);
+    await vi.runAllTimersAsync();
+    expect(load).toHaveBeenCalledTimes(3); // A again; B got []
+    preview.request(B);
+    preview.request(A);
+    expect(load).toHaveBeenCalledTimes(3); // both cached now
+  });
 });

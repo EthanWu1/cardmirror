@@ -4,14 +4,17 @@
  * broken files give none, and nothing throws.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { gzipSync, strToU8, zipSync } from 'fflate';
 import {
   extractOutline,
   extractOutlineOffThread,
+  gunzipCapped,
   outlineFromDocJson,
   outlineFromDocumentXml,
+  readDocumentXml,
   OUTLINE_MAX,
+  OUTLINE_MAX_INFLATED,
 } from '../../src/editor/home-outline.js';
 
 const para = (style: string | null, ...runs: string[]): string =>
@@ -102,5 +105,118 @@ describe('extractOutline', () => {
     const ctrl = new AbortController();
     ctrl.abort();
     expect(await extractOutlineOffThread(bytes, 'cmir', ctrl.signal)).toBeNull();
+    // A file with no outline to give is a real (cacheable) empty answer.
+    expect(await extractOutlineOffThread(strToU8('not a zip'), 'docx')).toEqual([]);
+  });
+});
+
+describe('decompression caps', () => {
+  // 3 MB of zeros compresses to a few KB: a stand-in for a zip bomb, with a
+  // cap of 1 MB so the test stays fast.
+  const big = new Uint8Array(3 * 1024 * 1024);
+
+  it('stops inflating document.xml once it passes the cap', () => {
+    const zip = zipSync({ 'word/document.xml': big });
+    expect(zip.byteLength).toBeLessThan(64 * 1024);
+    expect(readDocumentXml(zip, 1024 * 1024)).toBeNull();
+    expect(readDocumentXml(zip, 4 * 1024 * 1024)?.byteLength).toBe(big.byteLength);
+  });
+
+  it('does not trust a header that understates the size', () => {
+    const zip = zipSync({ 'word/document.xml': big });
+    // Patch the central-directory and local "uncompressed size" fields to 1.
+    const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+    view.setUint32(22, 1, true); // local file header
+    const cd = zip.length - 22 - (46 + 'word/document.xml'.length);
+    view.setUint32(cd + 24, 1, true); // central directory entry
+    expect(readDocumentXml(zip, 1024 * 1024)).toBeNull();
+  });
+
+  it('stops a gzip stream once it passes the cap', () => {
+    const gz = gzipSync(big);
+    expect(gunzipCapped(gz, 1024 * 1024)).toBeNull();
+    expect(gunzipCapped(gz, 4 * 1024 * 1024)?.byteLength).toBe(big.byteLength);
+  });
+
+  it('a crafted .cmir or .docx over the real cap gives no outline', () => {
+    const huge = new Uint8Array(OUTLINE_MAX_INFLATED + 1024);
+    expect(extractOutline(gzipSync(huge, { level: 9 }), 'cmir')).toBeNull();
+    expect(extractOutline(zipSync({ 'word/document.xml': huge }, { level: 9 }), 'docx')).toBeNull();
+  });
+});
+
+describe('docx scan edge cases', () => {
+  it('an out-of-range character reference does not drop the outline', () => {
+    const xml = documentXml(para('Heading1', 'Bad &#x110000; ref') + para('Heading2', 'Fine'));
+    expect(outlineFromDocumentXml(xml)).toEqual([
+      { level: 1, text: 'Bad &#x110000; ref' },
+      { level: 2, text: 'Fine' },
+    ]);
+  });
+
+  it("accepts single-quoted styles and ignores a tracked change's old style", () => {
+    const xml = documentXml(
+      `<w:p><w:pPr><w:pStyle w:val='Heading1'/></w:pPr><w:r><w:t>Single</w:t></w:r></w:p>` +
+        `<w:p><w:pPr><w:pPrChange w:id="1"><w:pPr><w:pStyle w:val="Heading2"/></w:pPr></w:pPrChange></w:pPr><w:r><w:t>Now normal</w:t></w:r></w:p>` +
+        para('Heading3', 'Block'),
+    );
+    expect(outlineFromDocumentXml(xml)).toEqual([
+      { level: 1, text: 'Single' },
+      { level: 3, text: 'Block' },
+    ]);
+  });
+});
+
+describe('outline worker client', () => {
+  class FakeWorker {
+    static all: FakeWorker[] = [];
+    static failOnStart = false;
+    onmessage: ((e: MessageEvent) => void) | null = null;
+    onerror: (() => void) | null = null;
+    onmessageerror: (() => void) | null = null;
+    posted: Array<{ id: number }> = [];
+    terminated = false;
+    constructor() {
+      FakeWorker.all.push(this);
+      if (FakeWorker.failOnStart) queueMicrotask(() => this.onerror?.());
+    }
+    postMessage(msg: { id: number }): void {
+      this.posted.push(msg);
+    }
+    terminate(): void {
+      this.terminated = true;
+    }
+    reply(id: number, outline: unknown): void {
+      this.onmessage?.({ data: { id, outline } } as MessageEvent);
+    }
+  }
+
+  beforeEach(() => {
+    vi.resetModules();
+    FakeWorker.all = [];
+    FakeWorker.failOnStart = false;
+    vi.stubGlobal('Worker', FakeWorker);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('aborting the request the worker is on stops that worker; the next gets a fresh one', async () => {
+    const m = await import('../../src/editor/home-outline.js');
+    const ctrl = new AbortController();
+    const first = m.extractOutlineOffThread(new Uint8Array([1, 2, 3]), 'docx', ctrl.signal);
+    ctrl.abort();
+    expect(await first).toBeNull();
+    expect(FakeWorker.all[0]!.terminated).toBe(true);
+    const second = m.extractOutlineOffThread(new Uint8Array([4]), 'docx');
+    const w = FakeWorker.all[1]!;
+    w.reply(w.posted[0]!.id, [{ level: 1, text: 'X' }]);
+    expect(await second).toEqual([{ level: 1, text: 'X' }]);
+  });
+
+  it('a worker that fails to load is not respawned on every request', async () => {
+    FakeWorker.failOnStart = true;
+    const m = await import('../../src/editor/home-outline.js');
+    expect(await m.extractOutlineOffThread(new Uint8Array([1]), 'docx')).toBeNull();
+    expect(await m.extractOutlineOffThread(new Uint8Array([1]), 'docx')).toBeNull();
+    expect(FakeWorker.all).toHaveLength(1);
   });
 });
