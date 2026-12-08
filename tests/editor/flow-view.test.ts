@@ -337,15 +337,29 @@ describe('Flow typing into empty cells of earlier speeches', () => {
     expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,1:a3', '2,2:b2', '4,0:C']);
   });
 
-  it('Enter on an empty cell starts writing there', () => {
+  it('Enter after typing there gives a line below the new entry (later arguments move down one, as any new line does)', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'ArrowDown'); // row 2, 1AC: empty
+    key(grid(), 'X');
+    expect(editingAt()).toBe('2,0');
+    key(editor()!, 'Enter');
+    expect(editingAt()).toBe('3,0');
+    type('Y');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,0:X', '2,2:b2', '3,0:Y', '5,0:C']);
+  });
+
+  it('Enter on an empty cell starts writing there, and the text stays there', () => {
     open(rows);
     grid().focus();
     key(grid(), 'ArrowDown');
     key(grid(), 'ArrowDown'); // row 2, 1AC: empty
     key(grid(), 'Enter');
-    expect(editor()).not.toBeNull();
     expect(editingAt()).toBe('2,0');
     type('X');
+    expect(editingAt()).toBe('2,0');
     key(editor()!, 'Escape');
     expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,0:X', '2,2:b2', '4,0:C']);
   });
