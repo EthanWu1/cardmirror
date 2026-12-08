@@ -235,6 +235,7 @@ import {
   runStartFlowHost,
 } from './flow-port.js';
 import { runSendToFlowAnywhere } from './flow/flow-send.js';
+import { setArgFileOpener } from './flow/flow-arg-files.js';
 import {
   flowClock,
   flowSourceView,
@@ -11613,6 +11614,8 @@ installIncomingSpeechSliceHandler();
 // Flow integrations: native Send to Flow from other windows, timer follows
 // the Flow, shorthand / completion settings, the last document focused.
 installFlowIntegration(() => view);
+// Flow "From your files": Ctrl+Enter opens the block like Search Evidence.
+setArgFileOpener((path, name, anchor) => void openFileByPathAtDescriptor(path, name, anchor));
 // Persistent web cross-window coordination: tracks live peer windows and answers
 // mode-switch please-close (journal our doc(s), report, self-close) + same-file
 // queries (is this file already open here?). No-op on Electron (coordinates

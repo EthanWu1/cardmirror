@@ -225,6 +225,67 @@
   font-weight: 700;
 }
 
+.cm-flow-arghint-files {
+  color: var(--pmd-c-text-muted);
+}
+
+/* ── from your files ──────────────────────────────────────────────── */
+
+.cm-flow-argpop-section {
+  margin: 6px 6px 2px;
+  padding-top: 7px;
+  border-top: 1px solid var(--pmd-c-border-soft);
+  color: var(--pmd-c-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cm-flow-argpop-item.is-file {
+  grid-template-columns: 18px 1fr auto;
+  align-items: start;
+}
+
+.cm-flow-argpop-item.is-file[data-kind='card'] .cm-flow-argpop-short {
+  font-weight: 500;
+}
+
+.cm-flow-argpop-file {
+  overflow: hidden;
+  color: var(--pmd-c-text-muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cm-flow-argpop-open {
+  width: 22px;
+  height: 22px;
+  margin: -2px -2px 0 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--pmd-c-text-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.cm-flow-argpop-item.is-current .cm-flow-argpop-open,
+.cm-flow-argpop-item:hover .cm-flow-argpop-open {
+  opacity: 1;
+}
+
+.cm-flow-argpop-open:hover {
+  border-color: var(--pmd-c-border);
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+}
+
 .cm-flow-argpop-foot {
   padding: 6px 12px 7px;
   border-top: 1px solid var(--pmd-c-border-soft);
@@ -236,5 +297,9 @@
   .cm-flow-arghint.is-in,
   .cm-flow-argpop {
     animation: none;
+  }
+
+  .cm-flow-argpop-open {
+    transition: none;
   }
 }

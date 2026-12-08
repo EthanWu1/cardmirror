@@ -5,6 +5,7 @@ import { DISAD_ARGS } from '../../src/editor/flow/arg-library/disad.js';
 import { CASE_ARGS } from '../../src/editor/flow/arg-library/case.js';
 import { LD_ARGS } from '../../src/editor/flow/arg-library/ld.js';
 import { PF_ARGS } from '../../src/editor/flow/arg-library/pf.js';
+import { fillerIn } from './arg-library-rules.js';
 
 const FAMILIES: Array<[string, ArgPattern[], string, string]> = [
   ['counterplan', COUNTERPLAN_ARGS, 'cp-', 'counterplan'],
@@ -62,18 +63,22 @@ describe('arg library (cp, da, case, ld, pf)', () => {
           expect(p.examples.length).toBeGreaterThanOrEqual(3);
           expect(p.examples.length).toBeLessThanOrEqual(6);
 
-          expect(p.answers.length).toBeGreaterThanOrEqual(4);
-          expect(p.answers.length).toBeLessThanOrEqual(8);
+          expect(p.answers.length).toBeGreaterThanOrEqual(3);
+          expect(p.answers.length).toBeLessThanOrEqual(5);
           const texts = new Set<string>();
+          const shorts = new Set<string>();
           for (const a of p.answers) {
             const n = wordCount(a.text);
-            expect(n, `${p.id}: "${a.text}" has ${n} words`).toBeGreaterThanOrEqual(8);
+            expect(n, `${p.id}: "${a.text}" has ${n} words`).toBeGreaterThanOrEqual(10);
             expect(n, `${p.id}: "${a.text}" has ${n} words`).toBeLessThanOrEqual(30);
             expect(a.short, `${p.id}: missing short`).toBeTruthy();
             expect(a.short!.length, `${p.id}: short "${a.short}"`).toBeLessThan(40);
-            texts.add(a.text);
+            expect(fillerIn(a.text, a.short), `${p.id}: "${a.text}"`).toBe(null);
+            texts.add(a.text.toLowerCase());
+            shorts.add(a.short!.toLowerCase());
           }
-          expect(texts.size).toBe(p.answers.length);
+          expect(texts.size, `${p.id} repeats an answer`).toBe(p.answers.length);
+          expect(shorts.size, `${p.id} repeats a short`).toBe(p.answers.length);
 
           for (const r of p.relatedIds ?? []) {
             const ok = IDS.has(r) || OTHER_PREFIXES.some((x) => r.startsWith(x));

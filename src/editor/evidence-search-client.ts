@@ -28,6 +28,7 @@ import type {
   SemanticConfig,
   SemanticStatus,
 } from './evidence-index-protocol.js';
+import type { EvidenceHeadingsParams, EvidenceHeadingsResult } from './evidence-headings-protocol.js';
 
 export interface EvidenceIndexClient {
   /** Replace the service's view of the corpus listing. */
@@ -40,6 +41,9 @@ export interface EvidenceIndexClient {
   /** The Meaning-search refinement of a query that answered with
    *  `semanticPending` (absent on test fakes = no refinement). */
   fuse?(params: EvidenceFuseParams): Promise<EvidenceQueryResult>;
+  /** Heading / tag / analytic rows only, on their own qid line (Flow's
+   *  "From your files"). Absent on test fakes. */
+  headings?(params: EvidenceHeadingsParams): Promise<EvidenceHeadingsResult>;
   /** Fire-and-forget: stop a query and drop its cached result. */
   cancel(qid: number): void;
   status(): Promise<EvidenceIndexStatus>;
@@ -61,6 +65,8 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const SYNC_TIMEOUT_MS = 2 * 60_000;
 /** A whole library embedded while indexing competes for the model. */
 const EMBED_TIMEOUT_MS = 5 * 60_000;
+/** Flow's From your files gives up quietly after this. */
+const HEADINGS_TIMEOUT_MS = 5000;
 const PORT_MESSAGE = 'cardmirror:evidence-index-port';
 
 let clientPromise: Promise<EvidenceIndexClient | null> | null = null;
@@ -169,13 +175,14 @@ export function wrapEvidencePort(port: MessagePort, onDead: () => void = () => {
     else p.reject(new Error(msg.error ?? 'evidence-index error'));
   };
 
-  /** `optional`: a timeout fails only this request, not the connection. */
-  function request<T>(op: string, args: unknown, timeoutMs = REQUEST_TIMEOUT_MS, optional = false): Promise<T> {
+  /** `soft`: a timeout only rejects this request (an optional extra like
+   *  Flow's headings lookup must never take the window's search down). */
+  function request<T>(op: string, args: unknown, timeoutMs = REQUEST_TIMEOUT_MS, soft = false): Promise<T> {
     return new Promise<T>((resolve, reject) => {
       const id = nextId++;
       const timer = setTimeout(() => {
         pending.delete(id);
-        if (!optional) fail('evidence-index request timeout');
+        if (!soft) fail('evidence-index request timeout');
         reject(new Error('evidence-index request timeout'));
       }, timeoutMs);
       pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer });
@@ -196,6 +203,7 @@ export function wrapEvidencePort(port: MessagePort, onDead: () => void = () => {
     query: (params) => request('query', params),
     page: (params) => request('page', params),
     fuse: (params) => request('fuse', params),
+    headings: (params) => request('headings', params, HEADINGS_TIMEOUT_MS, true),
     cancel: (qid) => {
       void request('cancel', { qid }).catch(() => {});
     },

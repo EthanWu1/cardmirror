@@ -812,3 +812,23 @@ export function rowMatchesTokens(seg: Segment, r: number, tokens: readonly strin
   for (const t of tokens) if (!verifyToken(seg, r, t, false, out)) return false;
   return true;
 }
+
+/** The best `max` rows of a result whose kind passes `kindOk`, by score
+ *  (tiers ignored: the caller re-ranks). Reads every bucket, the pending
+ *  phrase rows included, without classifying or sorting the rest — a
+ *  heading-only lookup must not pay for ordering 10k body rows. */
+export function topRefsByKind(res: QueryResult, kindOk: (kindCode: number) => boolean, max: number): QueryRef[] {
+  const picked: QueryRef[] = [];
+  const buckets: Array<{ b: TierBucket; tier: number }> = res.tiers.map((b, tier) => ({ b, tier }));
+  if (res.pending && !res.pending.done) buckets.push({ b: res.pending.bucket, tier: -1 });
+  for (const { b, tier } of buckets) {
+    for (let i = 0; i < b.size; i++) {
+      const seg = res.segments[b.segIdx[i]!]!;
+      const row = b.row[i]!;
+      if (!kindOk(seg.rowKind[row]!)) continue;
+      picked.push({ seg, row, tier: tier < 0 ? b.aux[i]! : tier, score: b.score[i]! });
+    }
+  }
+  picked.sort((x, y) => y.score - x.score || x.tier - y.tier);
+  return picked.slice(0, Math.max(0, max));
+}
