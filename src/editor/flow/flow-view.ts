@@ -27,6 +27,7 @@ import {
   type Vocabulary,
 } from './flow-assist.js';
 import { ArgHints, isArgHintKey } from './flow-arg-hints.js';
+import { clampRect, readClip, rectOf, rectSize, stepPoint, writeClip, type CellRect, type GridPoint } from './flow-range.js';
 
 export type FlowDensity = 'compact' | 'comfortable';
 
@@ -176,6 +177,15 @@ export class FlowView {
   private quietStructure = false;
   /** Argument suggestions chip + answer list (flow-arg-hints.ts). */
   readonly argHints: ArgHints;
+  /** A selected rectangle of cells (drag, Shift+click, Shift+arrows). The
+   *  cursor stays on the anchor; the head is the end that moves. */
+  private range: { flowId: string; anchor: GridPoint; head: GridPoint } | null = null;
+  /** One calm wash over the selected rectangle. */
+  private readonly rangeEl: HTMLElement;
+  private rangeKey = '';
+  /** A mouse drag in progress: where it started, and whether it began in
+   *  the open editor (text selection until it leaves the cell). */
+  private drag: { flowId: string; start: GridPoint; fromEditor: boolean } | null = null;
 
   constructor(opts: FlowViewOptions) {
     this.opts = opts;
@@ -203,7 +213,11 @@ export class FlowView {
     this.ring = el('div', 'cm-flow-ring');
     this.ring.setAttribute('aria-hidden', 'true');
     this.ring.hidden = true;
-    this.body.append(this.ring);
+    this.rangeEl = el('div', 'cm-flow-range');
+    this.rangeEl.setAttribute('aria-hidden', 'true');
+    this.rangeEl.hidden = true;
+    this.body.append(this.rangeEl, this.ring);
+    this.grid.setAttribute('aria-multiselectable', 'true');
     this.argHints = new ArgHints({
       store: this.store,
       layer: this.body,
@@ -497,6 +511,7 @@ export class FlowView {
     document.removeEventListener('copy', this.onDocCopy);
     document.removeEventListener('cut', this.onDocCut);
     document.removeEventListener('paste', this.onDocPaste);
+    this.endDrag();
     this.element.remove();
     this.element.replaceChildren();
     this.rendered.clear();
@@ -568,6 +583,7 @@ export class FlowView {
         return;
       case 'reset':
         this.edit = null;
+        this.range = null;
         this.pendingBlanks = [];
         this.cursors.clear();
         this.labelEntry.clear();
@@ -587,6 +603,8 @@ export class FlowView {
     this.layout = null;
     this.ringPlaced = false;
     this.colPlaced = false;
+    this.range = null;
+    this.endDrag();
     for (const row of this.rendered.values()) this.recycleRow(row);
     this.rendered.clear();
     this.cellByEntry.clear();
@@ -1507,6 +1525,7 @@ export class FlowView {
    *  cell; it jumps after a sheet switch, a zoom or a resize, and steps
    *  aside while the cell is being edited (the editing card has its own). */
   private placeRing(): void {
+    this.placeRange();
     const ring = this.ring;
     const cell = this.activeCellEl;
     const editing = Boolean(this.edit && this.edit.flowId === this.activeFlowId);
@@ -1657,10 +1676,148 @@ export class FlowView {
     this.renderWindow();
   }
 
+  // ── cell range ───────────────────────────────────────────────────────
+
+  /** The selected rectangle on the sheet on screen, kept inside the grid. */
+  rangeRect(): CellRect | null {
+    const range = this.range;
+    const layout = this.layout;
+    if (!range || !layout || range.flowId !== this.activeFlowId) return null;
+    return clampRect(rectOf(range.anchor, range.head), this.totalRows(), layout.colCount);
+  }
+
+  /** Select from `anchor` to `head`. One cell is no range: it clears. */
+  private setRange(anchor: GridPoint, head: GridPoint): void {
+    if (anchor.row === head.row && anchor.col === head.col) {
+      this.clearRange();
+      return;
+    }
+    this.range = { flowId: this.activeFlowId, anchor: { ...anchor }, head: { ...head } };
+    this.element.classList.add('has-range');
+    this.placeRange();
+  }
+
+  private clearRange(): void {
+    if (!this.range) return;
+    this.range = null;
+    this.element.classList.remove('has-range');
+    this.placeRange();
+  }
+
+  /** Shift+arrow: grow or shrink the range from the cursor. */
+  private extendRange(dRow: number, dCol: number): void {
+    const layout = this.layout;
+    if (!layout) return;
+    const cursor = this.cursorFor(this.activeFlowId);
+    const anchor = this.range?.flowId === this.activeFlowId ? this.range.anchor : { row: cursor.row, col: cursor.col };
+    const from = this.range?.flowId === this.activeFlowId ? this.range.head : anchor;
+    const head = stepPoint(from, dRow, dCol, this.totalRows(), layout.colCount);
+    this.setRange(anchor, head);
+    this.reveal(head.row, head.col);
+  }
+
+  /** Lay the wash over the range: column edges from the header cells,
+   *  row edges from the row offsets, so rows out of view still count. */
+  private placeRange(): void {
+    const wash = this.rangeEl;
+    const rect = this.rangeRect();
+    const left = rect ? (this.head.children[rect.left] as HTMLElement | undefined) : undefined;
+    const right = rect ? (this.head.children[rect.right] as HTMLElement | undefined) : undefined;
+    if (!rect || !left || !right) {
+      if (!wash.hidden) wash.hidden = true;
+      this.rangeKey = '';
+      return;
+    }
+    this.ensureOffsets();
+    const y = this.offsets[rect.top] ?? 0;
+    const h = (this.offsets[rect.bottom + 1] ?? y + this.rowHeight(rect.bottom)) - y;
+    const x = left.offsetLeft;
+    const w = right.offsetLeft + right.offsetWidth - x;
+    const key = `${x}|${y}|${w}|${h}`;
+    if (key === this.rangeKey && !wash.hidden) return;
+    this.rangeKey = key;
+    wash.style.transform = `translate(${x}px, ${y}px)`;
+    wash.style.width = `${w}px`;
+    wash.style.height = `${h}px`;
+    const size = rectSize(rect);
+    wash.dataset.rows = String(size.rows);
+    wash.dataset.cols = String(size.cols);
+    wash.hidden = false;
+  }
+
+  /** The grid cell under a pointer, or null. */
+  private cellFromPoint(event: MouseEvent): GridPoint | null {
+    const hit =
+      typeof document.elementFromPoint === 'function' ? document.elementFromPoint(event.clientX, event.clientY) : null;
+    const node = (hit ?? event.target) as Element | null;
+    const cell = node instanceof Element ? node.closest<HTMLElement>('.cm-flow-cell') : null;
+    if (!cell || !this.body.contains(cell)) return null;
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
+    return Number.isFinite(row) && Number.isFinite(col) ? { row, col } : null;
+  }
+
+  private beginDrag(start: GridPoint, fromEditor: boolean): void {
+    this.endDrag();
+    this.drag = { flowId: this.activeFlowId, start, fromEditor };
+    document.addEventListener('mousemove', this.onDragMove);
+    document.addEventListener('mouseup', this.onDragEnd);
+    window.addEventListener('blur', this.onDragEnd);
+  }
+
+  private endDrag(): void {
+    if (this.drag) this.element.classList.remove('is-range-dragging');
+    this.drag = null;
+    document.removeEventListener('mousemove', this.onDragMove);
+    document.removeEventListener('mouseup', this.onDragEnd);
+    window.removeEventListener('blur', this.onDragEnd);
+  }
+
+  private readonly onDragEnd = (): void => {
+    this.endDrag();
+  };
+
+  /** A drag that stays in its cell is left alone (text selection in the
+   *  editor); once it reaches another cell it selects a range of cells. */
+  private readonly onDragMove = (event: MouseEvent): void => {
+    const drag = this.drag;
+    if (!drag || this.destroyed) return;
+    if ((event.buttons & 1) === 0 || drag.flowId !== this.activeFlowId) {
+      this.endDrag();
+      return;
+    }
+    this.autoScroll(event);
+    const at = this.cellFromPoint(event);
+    if (!at) return;
+    const same = at.row === drag.start.row && at.col === drag.start.col;
+    if (drag.fromEditor) {
+      if (same) return;
+      // Leaving the edited cell: the edit ends (its text is saved) and the
+      // drag becomes a cell range.
+      drag.fromEditor = false;
+      if (this.edit) this.stopEdit(false);
+      this.focusSink();
+      globalThis.getSelection?.()?.removeAllRanges();
+    }
+    event.preventDefault();
+    this.element.classList.add('is-range-dragging');
+    this.setRange(drag.start, at);
+  };
+
+  /** Dragging past the top or bottom edge scrolls the sheet a step. */
+  private autoScroll(event: MouseEvent): void {
+    const box = this.scroller.getBoundingClientRect();
+    if (!box.height) return;
+    const edge = 24;
+    if (event.clientY > box.bottom - edge) this.scroller.scrollTop += 20;
+    else if (event.clientY < box.top + (this.head.offsetHeight || 0) + edge / 2) this.scroller.scrollTop -= 20;
+  }
+
   // ── editing ──────────────────────────────────────────────────────────
 
   private startEdit(initialText?: string, caretAt: 'start' | 'end' = 'end'): void {
     if (this.destroyed) return;
+    this.clearRange();
     const cursor = this.cursorFor(this.activeFlowId);
     let entryId = cursor.entryId;
     this.store.sealTyping();
@@ -2205,15 +2362,30 @@ export class FlowView {
 
   private onCopy(event: ClipboardEvent, cut: boolean): void {
     if (this.edit) return; // the textarea handles its own text
-    const cursor = this.cursorFor(this.activeFlowId);
+    const flowId = this.activeFlowId;
+    const rect = this.rangeRect();
+    if (rect) {
+      // A range: every cell in it, in its shape.
+      event.preventDefault();
+      writeClip(event.clipboardData, this.store.clipRange(flowId, rect));
+      if (cut) {
+        this.store.clearRange(flowId, rect);
+        this.clearRange();
+      }
+      return;
+    }
+    const cursor = this.cursorFor(flowId);
     if (!cursor.entryId) return;
-    const tsv = this.store.copyAsTsv(this.activeFlowId, cursor.entryId);
+    const clip = this.store.clipBlock(flowId, cursor.entryId);
+    if (!clip) return;
     event.preventDefault();
-    event.clipboardData?.setData('text/plain', tsv);
-    if (cut) this.store.deleteEntry(this.activeFlowId, cursor.entryId);
+    writeClip(event.clipboardData, clip);
+    if (cut) this.store.deleteEntry(flowId, cursor.entryId);
   }
 
   private onPaste(event: ClipboardEvent): void {
+    const clip = readClip(event.clipboardData);
+    if (clip && clip.shape === 'range' && this.pasteClip(event, clip)) return;
     const text = event.clipboardData?.getData('text/plain') ?? '';
     if (!text) return;
     if (this.edit && !isStructuredPaste(text)) return; // plain text into the textarea
@@ -2235,6 +2407,36 @@ export class FlowView {
     this.focusSink();
   }
 
+  /** Paste a copied range cell for cell from the cursor (or the selected
+   *  range's top-left), keeping its shape; the pasted cells end up
+   *  selected. False when the paste is left to the open editor. */
+  private pasteClip(event: ClipboardEvent, clip: Parameters<FlowStore['pasteRange']>[3]): boolean {
+    const single = clip.cells.length === 1 && (clip.cells[0]?.length ?? 0) <= 1;
+    if (this.edit && single) return false; // one cell's text goes into the textarea
+    event.preventDefault();
+    const flowId = this.activeFlowId;
+    let at: GridPoint;
+    const rect = this.rangeRect();
+    if (this.edit) {
+      at = { row: this.edit.row, col: this.edit.col };
+      this.stopEdit(false);
+    } else if (rect) {
+      at = { row: rect.top, col: rect.left };
+    } else {
+      const cursor = this.cursorFor(flowId);
+      at = { row: cursor.row, col: cursor.col };
+    }
+    const result = this.store.pasteRange(flowId, at.row, at.col, clip);
+    this.clearRange();
+    if (result) {
+      if (!this.layout) this.relayout();
+      this.setCursor(result.rect.top, result.rect.left);
+      this.setRange({ row: result.rect.top, col: result.rect.left }, { row: result.rect.bottom, col: result.rect.right });
+    }
+    this.focusSink();
+    return true;
+  }
+
   // ── events ───────────────────────────────────────────────────────────
 
   private bindEvents(tools: HTMLElement): void {
@@ -2249,16 +2451,31 @@ export class FlowView {
 
     this.grid.addEventListener('mousedown', (event) => {
       const target = event.target as HTMLElement;
-      if (target === this.editor) return;
+      if (target === this.editor) {
+        // Text selection inside the cell stays the textarea's; a drag out
+        // of the cell turns into a cell range (onDragMove).
+        if (event.button === 0 && this.edit) this.beginDrag({ row: this.edit.row, col: this.edit.col }, true);
+        return;
+      }
       const cell = target.closest<HTMLElement>('.cm-flow-cell');
       if (!cell || event.button !== 0) return;
       event.preventDefault();
       const row = Number(cell.dataset.row);
       const col = Number(cell.dataset.col);
       if (this.edit) this.stopEdit(false);
+      if (event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        // Shift+click: a range from the cursor (or the range's anchor).
+        const cursor = this.cursorFor(this.activeFlowId);
+        const anchor = this.range?.flowId === this.activeFlowId ? this.range.anchor : { row: cursor.row, col: cursor.col };
+        this.setRange(anchor, { row, col });
+        this.focusSink();
+        return;
+      }
+      this.clearRange();
       this.setCursor(row, col, { reveal: false });
       this.focusSink();
       this.notifySpeech();
+      this.beginDrag({ row, col }, false);
     });
     this.grid.addEventListener('dblclick', (event) => {
       const target = event.target as HTMLElement;
@@ -2476,6 +2693,11 @@ export class FlowView {
       this.openSheetMenu(this.activeFlowId);
       return;
     }
+    if (!editing && this.onRangeKey(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const cursor = this.cursorFor(this.activeFlowId);
     const hasEntry = Boolean(editing ? this.edit?.entryId : cursor.entryId);
     // Caret edges are measured only for a plain arrow while editing.
@@ -2487,10 +2709,42 @@ export class FlowView {
     if (!command) return;
     event.preventDefault();
     event.stopPropagation();
+    // Any other command acts on the cursor alone: the range goes.
+    if (command.kind !== 'save' && command.kind !== 'zoom') this.clearRange();
     this.run(command);
     if (command.kind === 'move' || command.kind === 'editMove' || command.kind === 'moveTo' || command.kind === 'answer' || command.kind === 'parent') {
       this.notifySpeech();
     }
+  }
+
+  /** Range keys (not editing): Shift+arrows grow the range from the
+   *  cursor; with a range, Escape drops it and Delete / Backspace clear
+   *  its cells (one undo step). True when the key was used. */
+  private onRangeKey(event: KeyboardEvent): boolean {
+    const plainShift = event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
+    const step: Record<string, [number, number]> = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    };
+    const delta = step[event.key];
+    if (plainShift && delta) {
+      this.extendRange(delta[0], delta[1]);
+      return true;
+    }
+    const rect = this.rangeRect();
+    if (!rect || event.ctrlKey || event.metaKey || event.altKey) return false;
+    if (event.key === 'Escape') {
+      this.clearRange();
+      return true;
+    }
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      this.store.clearRange(this.activeFlowId, rect);
+      this.clearRange();
+      return true;
+    }
+    return false;
   }
 
   /** Tell the host which speech the cursor is in, when that changed. */

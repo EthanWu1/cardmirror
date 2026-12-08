@@ -382,6 +382,33 @@
   box-shadow: inset 0 0 0 1.5px var(--pmd-c-border);
 }
 
+/* Selected cells (drag, Shift+click, Shift+arrows): one quiet wash with a
+   thin edge, under the ring; gray when the sheet does not have the keyboard. */
+.cm-flow-range {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--cm-flow-ring) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cm-flow-ring) 55%, transparent);
+  pointer-events: none;
+}
+
+.cm-flow-range[hidden] {
+  display: none;
+}
+
+.cm-flow:not(:focus-within) .cm-flow-range {
+  background: color-mix(in srgb, var(--pmd-c-text) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--pmd-c-border);
+}
+
+.cm-flow.is-range-dragging .cm-flow-body {
+  user-select: none;
+  cursor: cell;
+}
+
 .cm-flow-cell.is-active {
   z-index: 1;
 }
@@ -943,6 +970,10 @@
 
   .cm-flow-ring {
     border: 2px solid Highlight;
+  }
+
+  .cm-flow-range {
+    border: 1px dashed Highlight;
   }
 
   .cm-flow-head-cell.is-current {
