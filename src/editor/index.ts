@@ -8458,20 +8458,22 @@ const homeCallbacks: HomeScreenCallbacks = {
           if (multiDocActive) homeScreen.hide();
           void openFileByPath(path, name);
         },
-        // Home preview: a recent file's pocket / hat / block headings, read
-        // lazily and parsed in a small worker (home-outline.ts).
-        // A file over the cap is skipped before it is read at all; [] (no
-        // headings) is a real answer, null a failed read.
-        loadOutline: async (path: string, signal: AbortSignal) => {
-          const electron = getElectronHost();
-          if (!electron) return null;
-          const { extractOutlineOffThread, OUTLINE_MAX_BYTES } = await import('./home-outline.js');
-          const stat = await electron.statFile(path);
-          if (!stat || signal.aborted) return null;
-          if (stat.size > OUTLINE_MAX_BYTES) return [];
-          const read = await electron.readOpenableFileAtPath(path);
-          if (!read || signal.aborted) return null;
-          return extractOutlineOffThread(read.bytes, read.format, signal);
+        // Home preview cards: the start of a recent file, read lazily and
+        // parsed in a small worker (home-thumbnail.ts); home caches it per
+        // file version (path + mtime + size). A file over the cap is skipped
+        // before it is read at all; null is a failed read.
+        previewSource: {
+          stat: async (path: string) => (await getElectronHost()?.statFile(path).catch(() => null)) ?? null,
+          load: async (path: string, stamp: { size: number }, signal: AbortSignal) => {
+            const electron = getElectronHost();
+            if (!electron) return null;
+            const { extractPreviewOffThread } = await import('./home-thumbnail.js');
+            const { OUTLINE_MAX_BYTES } = await import('./home-outline.js');
+            if (stamp.size > OUTLINE_MAX_BYTES) return { kind: 'none' as const };
+            const read = await electron.readOpenableFileAtPath(path).catch(() => null);
+            if (!read || signal.aborted) return null;
+            return extractPreviewOffThread(read.bytes, read.format, signal);
+          },
         },
         // Ranked by the file-index service (the palette's own ranking,
         // folder priority and exclusions), so the corpus never ships here.

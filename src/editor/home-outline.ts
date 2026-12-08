@@ -54,7 +54,7 @@ function nodeText(node: JsonNode): string {
   return out;
 }
 
-function clean(text: string): string {
+export function clean(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
@@ -76,7 +76,7 @@ export function outlineFromDocJson(doc: unknown, max = OUTLINE_MAX): OutlineEntr
 
 const XML_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
-function decodeXml(s: string): string {
+export function decodeXml(s: string): string {
   return s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, e: string) => {
     if (e[0] === '#') {
       const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
@@ -180,6 +180,51 @@ export function readDocumentXml(bytes: Uint8Array, cap = OUTLINE_MAX_INFLATED): 
   return found && done && !sink.over && !failed ? sink.bytes() : null;
 }
 
+/** The first `head` bytes of `word/document.xml` (all of it when shorter),
+ *  or null when the zip has none or is broken. Inflating stops as soon as
+ *  `head` bytes are out, so the rest of the document is never inflated;
+ *  sizes claimed by the zip headers are not consulted at all. */
+export function readDocumentXmlHead(bytes: Uint8Array, head: number): Uint8Array | null {
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  let found = false;
+  let done = false;
+  let full = false;
+  let failed = false;
+  const unzip = new Unzip((file) => {
+    if (found || file.name !== 'word/document.xml') return;
+    found = true;
+    file.ondata = (err, chunk, final) => {
+      if (err) {
+        failed = true;
+        return;
+      }
+      if (full) return;
+      const take = Math.min(chunk.byteLength, head - total);
+      if (take > 0) {
+        chunks.push(take === chunk.byteLength ? chunk : chunk.subarray(0, take));
+        total += take;
+      }
+      if (total >= head) {
+        full = true;
+        file.terminate();
+      }
+      if (final) done = true;
+    };
+    file.start();
+  });
+  unzip.register(UnzipInflate);
+  feed(bytes, (c, f) => unzip.push(c, f), () => full || failed || done);
+  if (!found || failed || !(done || full)) return null;
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out;
+}
+
 /** A gzip stream inflated under the cap, or null. */
 export function gunzipCapped(bytes: Uint8Array, cap = OUTLINE_MAX_INFLATED): Uint8Array | null {
   const sink = new CappedSink(cap);
@@ -217,14 +262,17 @@ export function extractOutline(bytes: Uint8Array, format: string): OutlineEntry[
 
 // ---- Off-thread client -----------------------------------------------------
 
-type Reply = { id: number; outline: OutlineEntry[] | null };
+/** What the worker is asked to do with the bytes. */
+export type WorkerJob = 'outline' | 'preview';
+/** Worker reply: `outline` for an outline job, `preview` for a preview job. */
+export type WorkerReply = { id: number; outline?: unknown; preview?: unknown };
 
 let worker: Worker | null | undefined;
 /** Set when the worker failed to load or crashed: no more spawning (the
  *  preview just shows nothing) rather than a new failing worker per hover. */
 let workerBroken = false;
 let nextId = 1;
-const waiting = new Map<number, (outline: OutlineEntry[] | null) => void>();
+const waiting = new Map<number, (reply: WorkerReply | null) => void>();
 /** A worker that does not answer in this long is retired; the caller gets null. */
 const WORKER_TIMEOUT_MS = 10_000;
 
@@ -235,11 +283,11 @@ function getWorker(): Worker | null {
     if (typeof Worker === 'undefined') throw new Error('no Worker');
     worker = new Worker(new URL('./home-outline-worker.ts', import.meta.url), { type: 'module' });
     worker.onmessage = (e: MessageEvent): void => {
-      const msg = e.data as Reply;
+      const msg = e.data as WorkerReply;
       const done = waiting.get(msg?.id);
       if (!done) return;
       waiting.delete(msg.id);
-      done(Array.isArray(msg.outline) ? msg.outline : []);
+      done(msg);
     };
     worker.onerror = (): void => {
       workerBroken = true;
@@ -267,33 +315,34 @@ export function outlineRunsInline(): boolean {
   return typeof Worker === 'undefined';
 }
 
-/** `extractOutline` in the worker when the host has one, inline where the
- *  host has no Worker at all (tests). Resolves null on abort, timeout or a
- *  broken worker (worth retrying later); a file that cannot give an outline
- *  (broken, oversized, inflates past the cap) gives []. Never rejects.
- *  Aborting a request the worker is still on stops that worker, so a queue of abandoned files never
- *  delays the next one. The bytes are transferred, not copied: the caller
- *  must not reuse them. */
-export function extractOutlineOffThread(
+/** Run one job on the home worker. Resolves `read(reply)`, or null on
+ *  abort, timeout or a broken worker. Hosts with no Worker at all (tests)
+ *  run `inline` instead. Aborting a request the worker is still on stops
+ *  that worker, so a queue of abandoned files never delays the next one.
+ *  The bytes are transferred when the view owns its whole buffer: the
+ *  caller must not reuse them. Never rejects. */
+export function runHomeJob<T>(
+  job: WorkerJob,
   bytes: Uint8Array,
   format: string,
-  signal?: AbortSignal,
-): Promise<OutlineEntry[] | null> {
+  signal: AbortSignal | undefined,
+  inline: () => T,
+  read: (reply: WorkerReply) => T,
+): Promise<T | null> {
   if (signal?.aborted) return Promise.resolve(null);
-  if (bytes.byteLength === 0 || bytes.byteLength > OUTLINE_MAX_BYTES) return Promise.resolve([]);
-  if (outlineRunsInline()) return Promise.resolve(extractOutline(bytes, format) ?? []);
+  if (outlineRunsInline()) return Promise.resolve(inline());
   const w = getWorker();
   if (!w) return Promise.resolve(null);
   return new Promise((resolve) => {
     const id = nextId++;
     let settled = false;
-    const finish = (outline: OutlineEntry[] | null): void => {
+    const finish = (reply: WorkerReply | null): void => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       signal?.removeEventListener('abort', onAbort);
       waiting.delete(id);
-      resolve(signal?.aborted ? null : outline);
+      resolve(signal?.aborted || !reply ? null : read(reply));
     };
     const onAbort = (): void => {
       const busy = waiting.has(id);
@@ -308,6 +357,27 @@ export function extractOutlineOffThread(
     waiting.set(id, finish);
     // Transfer when the view owns its whole buffer; else send a copy.
     const own = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? bytes : bytes.slice();
-    w.postMessage({ id, bytes: own, format }, [own.buffer]);
+    w.postMessage({ id, job, bytes: own, format }, [own.buffer]);
   });
+}
+
+/** `extractOutline` in the worker when the host has one, inline where the
+ *  host has no Worker at all (tests). Resolves null on abort, timeout or a
+ *  broken worker (worth retrying later); a file that cannot give an outline
+ *  (broken, oversized, inflates past the cap) gives []. Never rejects. */
+export function extractOutlineOffThread(
+  bytes: Uint8Array,
+  format: string,
+  signal?: AbortSignal,
+): Promise<OutlineEntry[] | null> {
+  if (signal?.aborted) return Promise.resolve(null);
+  if (bytes.byteLength === 0 || bytes.byteLength > OUTLINE_MAX_BYTES) return Promise.resolve([]);
+  return runHomeJob<OutlineEntry[]>(
+    'outline',
+    bytes,
+    format,
+    signal,
+    () => extractOutline(bytes, format) ?? [],
+    (reply) => (Array.isArray(reply.outline) ? (reply.outline as OutlineEntry[]) : []),
+  );
 }

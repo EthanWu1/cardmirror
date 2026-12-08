@@ -14,12 +14,15 @@
  *     anywhere on home starts a search (digits stay shortcuts).
  *   - Under it, three actions in one track: New document (raised, the
  *     primary), New flow, Open…
+ *   - Then a shelf of preview cards for the most recent files (pinned
+ *     first, up to four, fewer when narrow): a miniature of each file's
+ *     first page in its debate styles, or a mini grid for a flow, read
+ *     lazily via `previewSource` (home-preview.ts). A card shows a quiet
+ *     skeleton until its picture is ready. The arrow keys move between the
+ *     box, the cards (left / right) and the list.
  *   - ONE list: Recent, pinned first (a hairline sets them apart);
  *     documents and flows together, the format badge tells them apart. A
  *     pin appears on hover. First run shows how to start instead.
- *   - At wide windows, the outline (pocket / hat / block) of the row under
- *     the pointer or the keyboard appears beside the list, read lazily via
- *     `loadOutline` (home-preview.ts); nothing shows until it is ready.
  *   - The column settles in once, on the first showing.
  *   - Everything else is quiet and appears only when it applies: a
  *     "Reopen last workspace (n)" link (with a Choose… checklist) and the
@@ -71,13 +74,17 @@ import {
 import { endRoomOnRelay } from './collab/collab-relay.js';
 import { promptForRouteChoice } from './text-prompt.js';
 import { showToast } from './toast.js';
-import { OUTLINE_MAX, type OutlineEntry } from './home-outline.js';
-import { OutlinePreview, type OutlineLoader, type PreviewTarget } from './home-preview.js';
+import { ThumbnailStore, type PreviewSource } from './home-preview.js';
+import type { FilePreview, PreviewBlock, PreviewRun } from './home-thumbnail.js';
 
-/** Outline lines the preview shows before "n more". */
-const PREVIEW_LINES = 14;
-/** The preview sits beside the column; narrower windows have no room. */
-const PREVIEW_MIN_WIDTH = 1180;
+/** Most preview cards on the shelf, and the narrowest a card may get. */
+const SHELF_MAX = 4;
+const CARD_MIN_WIDTH = 124;
+const CARD_GAP = 14;
+/** Width of the page drawn inside a thumbnail, before scaling to fit. */
+const THUMB_PAGE_WIDTH = 520;
+/** Paragraphs drawn on a thumbnail (more than ever fit). */
+const THUMB_BLOCKS = 18;
 
 export interface HomeSearchListing {
   path: string;
@@ -133,11 +140,10 @@ export interface HomeScreenCallbacks {
   /** Resume a persisted collaboration session in this window (M3).
    *  Only consulted while the collab gate is open. */
   resumeSession?: (roomId: string) => void;
-  /** Read a recent file's pocket / hat / block headings for the preview
-   *  beside the list (desktop). Called lazily for the row under the pointer
-   *  or the keyboard, aborted when that changes; resolve null for none.
-   *  Omitted: no preview. */
-  loadOutline?: OutlineLoader;
+  /** Stat and read recent files for the preview cards (desktop). Called
+   *  lazily for the few files on the shelf; answers are cached per file
+   *  version. Omitted: the cards show a plain page for each file. */
+  previewSource?: PreviewSource;
 }
 
 /** One row of the search list: a recent file or a search-folder file. */
@@ -185,13 +191,12 @@ class HomeScreen {
   private columnEl!: HTMLDivElement;
   /** The one entrance plays on the first showing only. */
   private entered = false;
-  private previewEl!: HTMLElement;
-  private preview: OutlinePreview | null = null;
-  /** The recent row under the pointer / with keyboard focus (preview source). */
-  private hoverRecent: RecentFile | null = null;
-  private focusRecent: RecentFile | null = null;
-  /** Whether the pointer (true) or the keyboard moved last. */
-  private previewByHover = false;
+  /** The preview cards (most recent files) between the actions and the list. */
+  private shelfEl!: HTMLElement;
+  private thumbs: ThumbnailStore | null = null;
+  private shelfObserver: ResizeObserver | null = null;
+  /** The card that last had focus, so Up from the list returns to it. */
+  private lastCardPath: string | null = null;
 
   /** Bottom-centered strip on the home overlay that hosts the receive
    *  pill while home is visible (the pill is re-parented in, so its
@@ -338,6 +343,19 @@ class HomeScreen {
     actions.appendChild(this.actionButton('Open…', 'pmd-icon-open', '1', this.actionRunners[0]!));
     column.appendChild(actions);
 
+    // Preview cards for the most recent files (see renderShelf).
+    this.shelfEl = document.createElement('section');
+    this.shelfEl.className = 'pmd-home-shelf';
+    this.shelfEl.setAttribute('aria-label', 'Latest files');
+    this.shelfEl.hidden = true;
+    this.shelfEl.addEventListener('keydown', (e) => this.onShelfKey(e));
+    column.appendChild(this.shelfEl);
+    this.thumbs?.cancel();
+    this.thumbs = callbacks.previewSource ? new ThumbnailStore(callbacks.previewSource) : null;
+    this.shelfObserver?.disconnect();
+    this.shelfObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => this.fitShelf()) : null;
+    this.shelfObserver?.observe(this.shelfEl);
+
     // Search list: replaces Recent while the box holds a query.
     const results = document.createElement('section');
     results.className = 'pmd-home-results-section';
@@ -383,19 +401,7 @@ class HomeScreen {
     this.recentsEl = document.createElement('div');
     this.recentsEl.className = 'pmd-home-recents';
     this.recentsEl.addEventListener('keydown', (e) => this.onListKey(e, this.recentsEl));
-    this.recentsEl.addEventListener('mouseleave', () => {
-      this.hoverRecent = null;
-      this.updatePreview();
-    });
     this.recentsSection.appendChild(this.recentsEl);
-
-    // Outline of the row under the pointer / keyboard, beside the list.
-    this.previewEl = document.createElement('aside');
-    this.previewEl.className = 'pmd-home-preview';
-    this.previewEl.hidden = true;
-    this.recentsSection.appendChild(this.previewEl);
-    this.preview?.cancel();
-    this.preview = null; // made on first use (see previewer)
 
     // Quiet extras under the list, each only when it applies.
     this.workspaceSection = document.createElement('section');
@@ -500,9 +506,7 @@ class HomeScreen {
   hide(): void {
     if (!this.visible) return;
     this.visible = false;
-    this.hoverRecent = null;
-    this.focusRecent = null;
-    this.preview?.cancel();
+    this.thumbs?.cancel();
     this.root.hidden = true;
     document.documentElement.classList.remove('pmd-home-active');
     document.removeEventListener('keydown', this.onKeyDown);
@@ -583,7 +587,8 @@ class HomeScreen {
       const first =
         this.query() !== ''
           ? rows()[0]
-          : this.recentsEl.querySelector<HTMLButtonElement>('.pmd-home-recent:not(:disabled)');
+          : (this.visibleCards()[0] ??
+            this.recentsEl.querySelector<HTMLButtonElement>('.pmd-home-recent:not(:disabled)'));
       if (first) {
         e.preventDefault();
         first.focus();
@@ -610,7 +615,10 @@ class HomeScreen {
     const i = rows.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
     e.preventDefault();
-    const next = e.key === 'ArrowDown' ? rows[i + 1] : i === 0 ? this.searchInput : rows[i - 1];
+    // Up from the first Recent row goes to the cards above it (the one last
+    // used), then the box.
+    const above = list === this.recentsEl ? this.cardToReturnTo() : null;
+    const next = e.key === 'ArrowDown' ? rows[i + 1] : i === 0 ? (above ?? this.searchInput) : rows[i - 1];
     next?.focus();
   }
 
@@ -684,11 +692,9 @@ class HomeScreen {
     const searching = query !== '';
     this.root?.classList.toggle('pmd-home-searching', searching);
     if (this.recentsSection) this.recentsSection.hidden = searching;
+    if (this.shelfEl) this.shelfEl.classList.toggle('pmd-home-shelf-off', searching);
     (this.searchResultsEl.parentElement as HTMLElement).hidden = !searching;
     if (!searching) return;
-    this.hoverRecent = null;
-    this.focusRecent = null;
-    this.preview?.cancel();
 
     const hits: SearchHit[] = this.recentMatches(query).map((recent) => ({ kind: 'recent', recent }));
     const seen = new Set(hits.map((h) => (h.kind === 'recent' ? h.recent.handle : '')));
@@ -808,10 +814,7 @@ class HomeScreen {
     this.recentsClearBtn.hidden = !recents.some((r) => !r.pinned);
     this.recentsHeader.hidden = recents.length === 0;
     this.recentsEl.classList.toggle('pmd-home-recents-is-empty', recents.length === 0);
-    // The rows were rebuilt: what was under the pointer / focus is gone.
-    this.hoverRecent = null;
-    this.focusRecent = null;
-    this.preview?.cancel();
+    this.renderShelf(recents);
     if (recents.length === 0) {
       // First run: say what will appear here and how to start.
       const empty = document.createElement('div');
@@ -842,66 +845,178 @@ class HomeScreen {
     }
   }
 
-  // ---- Outline preview ---------------------------------------------------
+  // ---- Preview cards -------------------------------------------------------
 
-  private previewer(): OutlinePreview | null {
-    const load = this.callbacks?.loadOutline;
-    if (!load) return null;
-    this.preview ??= new OutlinePreview(load, (target, outline) => this.renderPreview(target, outline));
-    return this.preview;
+  /** The cards on the shelf that fit (the rest are hidden). */
+  private visibleCards(): HTMLButtonElement[] {
+    if (!this.shelfEl || this.shelfEl.hidden || this.shelfEl.classList.contains('pmd-home-shelf-off')) return [];
+    return Array.from(this.shelfEl.querySelectorAll<HTMLButtonElement>('.pmd-home-card:not([hidden])'));
   }
 
-  private previewHasRoom(): boolean {
-    return typeof window.matchMedia !== 'function' || window.matchMedia(`(min-width: ${PREVIEW_MIN_WIDTH}px)`).matches;
+  private cardToReturnTo(): HTMLButtonElement | null {
+    const cards = this.visibleCards();
+    return cards.find((c) => c.dataset.path === this.lastCardPath) ?? cards[0] ?? null;
   }
 
-  /** Point the preview at whichever of the hovered / focused rows moved
-   *  last, else the other. */
-  private updatePreview(): void {
-    const previewer = this.previewer();
-    if (!previewer) return;
-    const recent = this.previewByHover
-      ? (this.hoverRecent ?? this.focusRecent)
-      : (this.focusRecent ?? this.hoverRecent);
-    if (!this.visible || !recent || recent.handle == null || recent.format === 'cmflow' || !this.previewHasRoom()) {
-      previewer.request(null);
+  /** Left / Right between cards, Down to the list, Up to the box. */
+  private onShelfKey(e: KeyboardEvent): void {
+    const cards = this.visibleCards();
+    const i = cards.indexOf(document.activeElement as HTMLButtonElement);
+    if (i < 0) return;
+    let next: HTMLElement | null | undefined = null;
+    if (e.key === 'ArrowRight') next = cards[i + 1];
+    else if (e.key === 'ArrowLeft') next = cards[i - 1];
+    else if (e.key === 'Home') next = cards[0];
+    else if (e.key === 'End') next = cards[cards.length - 1];
+    else if (e.key === 'ArrowUp') next = this.searchInput;
+    else if (e.key === 'ArrowDown') next = this.recentsEl.querySelector<HTMLButtonElement>('.pmd-home-recent:not(:disabled)');
+    else return;
+    e.preventDefault();
+    next?.focus();
+  }
+
+  /** How many cards fit the shelf's width, and the thumbnail scale. */
+  private fitShelf(): void {
+    const shelf = this.shelfEl;
+    if (!shelf) return;
+    const width = shelf.clientWidth;
+    if (width <= 0) return;
+    const fit = Math.max(1, Math.min(SHELF_MAX, Math.floor((width + CARD_GAP) / (CARD_MIN_WIDTH + CARD_GAP))));
+    // Cards keep one size whatever their number: a lone file gets one
+    // column of `fit`, not the whole width.
+    const all = Array.from(shelf.querySelectorAll<HTMLButtonElement>('.pmd-home-card'));
+    const focusLost = all.findIndex((c) => c === document.activeElement) >= fit;
+    all.forEach((c, i) => (c.hidden = i >= fit));
+    // The focused card was squeezed out: move focus to the last one left.
+    if (focusLost) all[Math.min(fit, all.length) - 1]?.focus();
+    shelf.style.setProperty('--pmd-home-cards', String(fit));
+    const cardWidth = (width - CARD_GAP * (fit - 1)) / fit;
+    shelf.style.setProperty('--pmd-home-thumb-scale', (cardWidth / THUMB_PAGE_WIDTH).toFixed(4));
+  }
+
+  /** Rebuild the cards for the first few reopenable recents (pinned first)
+   *  and ask for their previews. A card paints at once from the last
+   *  preview read, else shows a skeleton until its answer lands. */
+  private renderShelf(recents: RecentFile[]): void {
+    const shelf = this.shelfEl;
+    if (!shelf) return;
+    const picks = recents.filter((r) => r.handle != null).slice(0, SHELF_MAX);
+    // A card with focus is about to be rebuilt (a missing file was dropped,
+    // a pin moved it, another window changed the list): keep focus on the
+    // shelf, on the same file when it is still there.
+    const active = document.activeElement as HTMLElement | null;
+    const hadFocus = !!active && shelf.contains(active) ? (active.dataset.path ?? '') : null;
+    shelf.replaceChildren();
+    shelf.hidden = picks.length === 0;
+    this.thumbs?.cancel();
+    if (picks.length === 0) {
+      if (hadFocus !== null) this.searchInput.focus();
       return;
     }
-    previewer.request({ path: recent.handle, stamp: recent.lastOpenedAt, name: stripKnownExt(recent.filename) });
-  }
-
-  private renderPreview(target: PreviewTarget | null, outline: OutlineEntry[] | null): void {
-    const el = this.previewEl;
-    if (!el) return;
-    el.replaceChildren();
-    if (!target || !outline || outline.length === 0) {
-      el.hidden = true;
-      el.removeAttribute('aria-label');
+    const cards = new Map<string, HTMLButtonElement>();
+    for (const r of picks) {
+      const card = this.card(r);
+      cards.set(r.handle!, card);
+      shelf.appendChild(card);
+    }
+    this.fitShelf();
+    if (hadFocus !== null) {
+      const visible = this.visibleCards();
+      (visible.find((c) => c.dataset.path === hadFocus) ?? visible[0] ?? this.searchInput).focus();
+    }
+    const store = this.thumbs;
+    if (!store) {
+      // No way to read files here: a plain page per file, no skeletons.
+      for (const r of picks) this.paintThumb(cards.get(r.handle!)!, r, null, false);
       return;
     }
-    const name = target.name ?? baseName(target.path);
-    el.setAttribute('aria-label', `Outline of ${name}`);
-    const title = document.createElement('p');
-    title.className = 'pmd-home-preview-title';
-    title.textContent = name;
-    el.appendChild(title);
-    const list = document.createElement('ol');
-    list.className = 'pmd-home-preview-list';
-    for (const entry of outline.slice(0, PREVIEW_LINES)) {
-      const li = document.createElement('li');
-      li.className = `pmd-home-preview-h pmd-home-preview-h${entry.level}`;
-      li.textContent = entry.text;
-      list.appendChild(li);
+    // What each card shows now, so an answer equal to it changes nothing.
+    const drawn = new Map<string, FilePreview>();
+    for (const r of picks) {
+      const known = store.peek(r.handle!);
+      if (!known) continue;
+      this.paintThumb(cards.get(r.handle!)!, r, known, false);
+      drawn.set(r.handle!, known);
     }
-    el.appendChild(list);
-    const more = outline.length - PREVIEW_LINES;
-    if (more > 0) {
-      const tail = document.createElement('p');
-      tail.className = 'pmd-home-preview-more';
-      tail.textContent = `${more}${outline.length >= OUTLINE_MAX ? '+' : ''} more`;
-      el.appendChild(tail);
+    if (!this.visible) return;
+    const byPath = new Map(picks.map((r) => [r.handle!, r]));
+    store.load([...byPath.keys()], (path, preview) => {
+      const card = cards.get(path);
+      const recent = byPath.get(path);
+      if (!card || !recent || !card.isConnected) return;
+      if (preview && drawn.get(path) === preview) return;
+      this.paintThumb(card, recent, preview, true);
+    });
+  }
+
+  /** One card: the thumbnail (a skeleton for now), the name, format and time. */
+  private card(recent: RecentFile): HTMLButtonElement {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'pmd-home-card';
+    card.dataset.path = recent.handle!;
+    card.title = recent.handle!;
+    const name = stripKnownExt(recent.filename);
+    card.setAttribute('aria-label', `${name}, ${formatName(recent.format)}, opened ${relativeTime(recent.lastOpenedAt)}${recent.pinned ? ', pinned' : ''}`);
+
+    const thumb = document.createElement('span');
+    thumb.className = 'pmd-home-thumb pmd-home-thumb-loading';
+    thumb.setAttribute('aria-hidden', 'true');
+    card.appendChild(thumb);
+
+    const label = document.createElement('span');
+    label.className = 'pmd-home-card-name';
+    label.textContent = name;
+    card.appendChild(label);
+
+    const meta = document.createElement('span');
+    meta.className = 'pmd-home-card-meta';
+    meta.appendChild(formatBadge(recent.format ?? 'unknown'));
+    const when = document.createElement('span');
+    when.className = 'pmd-home-card-when';
+    when.textContent = relativeTime(recent.lastOpenedAt);
+    meta.appendChild(when);
+    if (recent.pinned) {
+      const pin = document.createElement('span');
+      pin.className = 'pmd-icon pmd-icon-pin pmd-home-card-pin';
+      pin.setAttribute('aria-hidden', 'true');
+      meta.appendChild(pin);
     }
-    el.hidden = false;
+    card.appendChild(meta);
+
+    card.addEventListener('click', () => this.callbacks?.openRecent(recent));
+    card.addEventListener('focus', () => {
+      this.lastCardPath = recent.handle;
+    });
+    return card;
+  }
+
+  /** Draw a card's thumbnail: the miniature page, the mini flow grid, or a
+   *  quiet placeholder (missing / unreadable / nothing to read with). */
+  private paintThumb(card: HTMLButtonElement, recent: RecentFile, preview: FilePreview | null, fade: boolean): void {
+    const thumb = card.querySelector<HTMLElement>('.pmd-home-thumb');
+    if (!thumb) return;
+    const page = document.createElement('span');
+    page.className = 'pmd-home-thumb-page';
+    let kind = 'empty';
+    if (preview?.kind === 'doc' && preview.blocks.length > 0) {
+      kind = 'doc';
+      for (const block of preview.blocks.slice(0, THUMB_BLOCKS)) page.appendChild(thumbBlock(block));
+    } else if (preview?.kind === 'flow') {
+      kind = 'flow';
+      page.appendChild(thumbFlow(preview));
+    } else if (preview?.kind === 'doc') {
+      kind = 'blank'; // a real, empty document: a blank page
+    }
+    if (kind === 'empty') {
+      const icon = document.createElement('span');
+      icon.className = `pmd-icon ${recent.format === 'cmflow' ? 'pmd-icon-grid' : 'pmd-icon-new'} pmd-home-thumb-icon`;
+      thumb.replaceChildren(icon);
+    } else {
+      thumb.replaceChildren(page);
+    }
+    thumb.className = `pmd-home-thumb pmd-home-thumb-${kind}`;
+    if (fade) thumb.classList.add('pmd-home-thumb-in');
   }
 
   /** A recent-file row: the open button (format, name, folder, when)
@@ -949,26 +1064,8 @@ class HomeScreen {
     when.title = new Date(recent.lastOpenedAt).toLocaleString();
     row.appendChild(when);
 
-    // Every row moves the preview: one that can't be reopened clears it
-    // rather than leaving the previous file's outline beside it.
-    wrap.addEventListener('mouseenter', () => {
-      this.hoverRecent = recent; // no path: updatePreview shows nothing
-      this.previewByHover = true;
-      this.updatePreview();
-    });
     if (reopenable) {
       row.addEventListener('click', () => this.callbacks?.openRecent(recent));
-      row.addEventListener('focus', () => {
-        this.focusRecent = recent;
-        // The latest move wins: arrowing with the pointer resting on the
-        // list follows the keyboard.
-        this.previewByHover = false;
-        this.updatePreview();
-      });
-      row.addEventListener('blur', () => {
-        if (this.focusRecent === recent) this.focusRecent = null;
-        this.updatePreview();
-      });
     }
     wrap.appendChild(row);
 
@@ -1275,6 +1372,65 @@ function formatBadge(format: string): HTMLSpanElement {
   fmt.className = `pmd-home-recent-format pmd-home-recent-format-${format}`;
   fmt.textContent = format === 'cmflow' ? 'FLOW' : format === 'unknown' ? '?' : format.toUpperCase();
   return fmt;
+}
+
+/** Spoken name of a format, for a card's label. */
+function formatName(format: string | null | undefined): string {
+  if (format === 'cmflow') return 'flow';
+  if (format === 'docx') return 'Word document';
+  if (format === 'cmir') return 'CardMirror document';
+  return 'file';
+}
+
+/** One paragraph of a thumbnail, in its debate style. */
+function thumbBlock(block: PreviewBlock): HTMLElement {
+  const p = document.createElement('span');
+  p.className = `pmd-home-tb pmd-home-tb-${block.kind}`;
+  for (const run of block.runs) p.appendChild(thumbRun(run));
+  return p;
+}
+
+function thumbRun(run: PreviewRun): Node {
+  if (!run.cite && !run.u && !run.em && !run.b && !run.hl) return document.createTextNode(run.text);
+  const span = document.createElement('span');
+  const cls: string[] = [];
+  if (run.cite) cls.push('pmd-home-tr-cite');
+  if (run.u) cls.push('pmd-home-tr-u');
+  if (run.em) cls.push('pmd-home-tr-em');
+  if (run.b) cls.push('pmd-home-tr-b');
+  if (run.hl) {
+    // The editor's own highlight colors (Word's named set).
+    cls.push('pmd-highlight');
+    span.dataset.highlight = run.hl;
+  }
+  span.className = cls.join(' ');
+  span.textContent = run.text;
+  return span;
+}
+
+/** A flow's first columns as a small grid: speech names over a few entries. */
+function thumbFlow(flow: Extract<FilePreview, { kind: 'flow' }>): HTMLElement {
+  const grid = document.createElement('span');
+  grid.className = 'pmd-home-tf';
+  if (flow.side) grid.dataset.side = flow.side;
+  const cols = flow.columns.length > 0 ? flow.columns : [{ label: '', entries: [] }];
+  grid.style.setProperty('--pmd-home-tf-cols', String(cols.length));
+  for (const col of cols) {
+    const c = document.createElement('span');
+    c.className = 'pmd-home-tf-col';
+    const head = document.createElement('span');
+    head.className = 'pmd-home-tf-head';
+    head.textContent = col.label || ' ';
+    c.appendChild(head);
+    for (const entry of col.entries) {
+      const cell = document.createElement('span');
+      cell.className = 'pmd-home-tf-cell';
+      cell.textContent = entry;
+      c.appendChild(cell);
+    }
+    grid.appendChild(c);
+  }
+  return grid;
 }
 
 /** Compact "3m ago" / "2h ago" / "5d ago"; a date past a month. */

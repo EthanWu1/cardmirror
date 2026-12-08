@@ -5172,82 +5172,257 @@ html.pmd-home-active #speech-doc-banner {
   color: var(--pmd-c-text-faint);
 }
 
-/* Outline preview: a small sheet beside the list, at wide windows only.
-   Pocket / hat / block in the document's own hierarchy, like the nav pane. */
-.pmd-home-recents-section {
-  position: relative;
+/* Preview cards: the latest files as miniature pages, between the actions
+   and the list. The page inside a thumbnail is laid out at a fixed width
+   (THUMB_PAGE_WIDTH in home-screen.ts) and scaled to the card by
+   --pmd-home-thumb-scale, so it wraps like a real page. */
+.pmd-home-shelf {
+  --pmd-home-cards: 4;
+  --pmd-home-thumb-scale: 0.27;
+  --pmd-home-thumb-paper: var(--pmd-c-bg);
+  --pmd-home-skeleton: color-mix(in srgb, var(--pmd-c-text) 8%, transparent);
+  display: grid;
+  grid-template-columns: repeat(var(--pmd-home-cards), minmax(0, 1fr));
+  gap: 14px;
+  margin: 26px 0 0;
 }
-.pmd-home-preview {
+.pmd-home-shelf[hidden],
+.pmd-home-shelf.pmd-home-shelf-off {
+  display: none;
+}
+.pmd-home-card {
+  appearance: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--pmd-c-text);
+  background: transparent;
+  border: none;
+  border-radius: var(--pmd-radius-md);
+  cursor: pointer;
+}
+.pmd-home-card[hidden] { display: none; }
+.pmd-home-card:focus-visible { outline: none; }
+.pmd-home-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border-radius: var(--pmd-radius-md);
+  background: var(--pmd-home-thumb-paper);
+  box-shadow: 0 0 0 1px var(--pmd-home-paper-edge), 0 1px 2px var(--pmd-home-paper-edge);
+  transition: transform 160ms var(--pmd-home-ease), box-shadow 160ms var(--pmd-home-ease);
+}
+:root[data-theme="dark"] .pmd-home-thumb {
+  box-shadow: 0 0 0 1px var(--pmd-c-border-soft), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pmd-home-card:hover .pmd-home-thumb {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--pmd-home-paper-edge),
+    0 8px 16px -8px color-mix(in srgb, var(--pmd-c-text) 30%, transparent);
+}
+.pmd-home-card:focus-visible .pmd-home-thumb {
+  box-shadow: 0 0 0 2px var(--pmd-c-accent);
+}
+/* Fading out the bottom edge says "the page goes on". */
+.pmd-home-thumb-doc::after,
+.pmd-home-thumb-flow::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(transparent, var(--pmd-home-thumb-paper));
+  pointer-events: none;
+}
+.pmd-home-thumb-page {
   position: absolute;
   top: 0;
-  left: calc(100% + 28px);
-  width: 252px;
-  max-height: max(100%, 300px);
+  left: 0;
+  width: 520px;
   box-sizing: border-box;
-  overflow: hidden;
-  padding: 12px 14px 12px;
-  border-radius: var(--pmd-radius-lg);
-  background: var(--pmd-home-paper);
-  box-shadow: 0 0 0 1px var(--pmd-home-paper-edge), 0 2px 6px var(--pmd-home-paper-edge);
-  pointer-events: none;
-  animation: pmd-home-preview-in 160ms var(--pmd-home-ease);
-}
-.pmd-home-preview[hidden] { display: none; }
-@keyframes pmd-home-preview-in {
-  from { opacity: 0; transform: translateX(-4px); }
-  to { opacity: 1; transform: none; }
-}
-.pmd-home-preview-title {
-  margin: 0 0 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--pmd-c-divider);
-  font-size: var(--pmd-fs-sm);
-  font-weight: 600;
-  color: var(--pmd-c-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-:root[data-theme="dark"] .pmd-home-preview-title {
-  border-bottom-color: var(--pmd-c-border-soft);
-}
-.pmd-home-preview-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.pmd-home-preview-h {
-  line-height: 1.5;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--pmd-c-text-secondary);
-}
-.pmd-home-preview-h1 {
-  font-size: var(--pmd-fs-md);
-  font-weight: 700;
+  padding: 30px 38px;
+  transform: scale(var(--pmd-home-thumb-scale));
+  transform-origin: 0 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11pt;
+  line-height: 1.3;
   color: var(--pmd-c-text);
+  pointer-events: none;
 }
-.pmd-home-preview-h1:not(:first-child) {
-  margin-top: 6px;
+.pmd-home-thumb-in .pmd-home-thumb-page,
+.pmd-home-thumb-in .pmd-home-thumb-icon {
+  animation: pmd-home-thumb-in 200ms ease-out both;
 }
-.pmd-home-preview-h2 {
-  padding-left: 10px;
-  font-size: var(--pmd-fs-sm);
-  font-weight: 600;
+@keyframes pmd-home-thumb-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.pmd-home-preview-h3 {
-  padding-left: 20px;
-  font-size: var(--pmd-fs-sm);
+/* Waiting for the read: a few still grey bars, no shimmer. */
+.pmd-home-thumb-loading::before {
+  content: '';
+  position: absolute;
+  inset: 14% 12% auto;
+  height: 56%;
+  background:
+    linear-gradient(var(--pmd-home-skeleton) 0 0) 50% 0 / 62% 14% no-repeat,
+    linear-gradient(var(--pmd-home-skeleton) 0 0) 0 40% / 72% 8% no-repeat,
+    linear-gradient(var(--pmd-home-skeleton) 0 0) 0 62% / 100% 8% no-repeat,
+    linear-gradient(var(--pmd-home-skeleton) 0 0) 0 84% / 88% 8% no-repeat;
+}
+/* Missing, unreadable, or nothing to read with: the file's kind, quietly. */
+.pmd-home-thumb-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--pmd-c-text-faint);
+  opacity: 0.55;
+}
+
+/* The page, in the debate styles (Verbatim's default sizes). */
+.pmd-home-tb {
+  display: block;
+  margin: 0 0 5px;
+}
+.pmd-home-tb-pocket {
+  margin: 0 0 14px;
+  padding: 6px 12px;
+  border: 3px solid currentColor;
+  font-size: 26pt;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+.pmd-home-tb-hat {
+  margin: 14px 0 8px;
+  font-size: 22pt;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: underline double;
+}
+.pmd-home-tb-block {
+  margin: 12px 0 6px;
+  font-size: 16pt;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: underline;
+}
+.pmd-home-tb-pocket:first-child,
+.pmd-home-tb-hat:first-child,
+.pmd-home-tb-block:first-child {
+  margin-top: 0;
+}
+.pmd-home-tb-tag,
+.pmd-home-tb-analytic {
+  margin: 12px 0 3px;
+  font-size: 13pt;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.pmd-home-tb-analytic {
+  color: var(--pmd-color-analytic);
+}
+.pmd-home-tb-undertag {
+  font-size: 12pt;
   color: var(--pmd-c-text-muted);
 }
-.pmd-home-preview-more {
-  margin: 6px 0 0;
-  font-size: var(--pmd-fs-xs);
-  color: var(--pmd-c-text-faint);
+.pmd-home-tb-cite {
+  margin-bottom: 4px;
 }
-@media (max-width: 1179px) {
-  .pmd-home-preview { display: none; }
+.pmd-home-tr-cite {
+  font-size: 13pt;
+  font-weight: 700;
+}
+.pmd-home-tr-u {
+  text-decoration: underline;
+}
+.pmd-home-tr-em {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.pmd-home-tr-b {
+  font-weight: 700;
+}
+
+/* A flow: its first columns, speech names over a few entries. */
+.pmd-home-tf {
+  display: grid;
+  grid-template-columns: repeat(var(--pmd-home-tf-cols, 4), minmax(0, 1fr));
+  margin: -12px -20px 0;
+  border: 1px solid var(--pmd-c-border-soft);
+  font-family: var(--pmd-ui-font);
+  font-size: 15px;
+  line-height: 1.3;
+}
+.pmd-home-tf-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 420px;
+  border-left: 1px solid var(--pmd-c-border-soft);
+}
+.pmd-home-tf-col:first-child { border-left: none; }
+.pmd-home-tf-head {
+  padding: 8px 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--pmd-c-text-secondary);
+  background: color-mix(in srgb, var(--pmd-c-text) 5%, transparent);
+  border-bottom: 1px solid var(--pmd-c-border-soft);
+}
+.pmd-home-tf[data-side="aff"] .pmd-home-tf-col:nth-child(odd) .pmd-home-tf-head,
+.pmd-home-tf[data-side="neg"] .pmd-home-tf-col:nth-child(even) .pmd-home-tf-head {
+  color: var(--pmd-c-accent);
+}
+.pmd-home-tf-cell {
+  margin: 8px 10px 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Under the thumbnail: name, then format and time. */
+.pmd-home-card-name {
+  display: block;
+  margin: 9px 2px 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmd-home-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 2px 0;
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-text-faint);
+  white-space: nowrap;
+}
+.pmd-home-card-meta .pmd-home-recent-format {
+  width: auto;
+}
+.pmd-home-card-pin {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--pmd-c-accent);
+}
+.pmd-home-shelf + .pmd-home-results-section + .pmd-home-recents-section {
+  margin-top: 26px;
+}
+/* The cards make the column taller: start it higher so the list still fits. */
+.pmd-home-column:has(> .pmd-home-shelf:not([hidden])) {
+  margin-top: clamp(32px, 8vh, 112px);
 }
 
 /* The one entrance: the column settles in on the first showing. */
@@ -5284,14 +5459,17 @@ html.pmd-home-active #speech-doc-banner {
   .pmd-home-file-search-hint,
   .pmd-home-recents-clear,
   .pmd-home-action,
-  .pmd-home-recent-row {
+  .pmd-home-recent-row,
+  .pmd-home-thumb {
     transition: none;
   }
-  .pmd-home-action:active {
+  .pmd-home-action:active,
+  .pmd-home-card:hover .pmd-home-thumb {
     transform: none;
   }
   .pmd-home-enter,
-  .pmd-home-preview {
+  .pmd-home-thumb-in .pmd-home-thumb-page,
+  .pmd-home-thumb-in .pmd-home-thumb-icon {
     animation: none;
   }
 }

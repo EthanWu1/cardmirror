@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 /**
- * Home screen polish: the outline preview follows the focused / hovered
- * recent row (never for flows or while searching), the pinned files are set
- * apart by a rule, first run says how to start, and the entrance plays on
- * the first showing only.
+ * Home screen polish: preview cards for the latest files (pinned first,
+ * skeleton until the picture lands, cached per file version, quiet when a
+ * file is missing, arrow keys together with the box and the list), the
+ * pinned files set apart by a rule, first run says how to start, and the
+ * entrance plays on the first showing only.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { homeScreen, type HomeScreenCallbacks } from '../../src/editor/home-screen.js';
-import type { OutlineEntry } from '../../src/editor/home-outline.js';
+import type { FileStamp, PreviewSource } from '../../src/editor/home-preview.js';
+import type { FilePreview } from '../../src/editor/home-thumbnail.js';
 
 function seed(): void {
   const now = Date.now();
@@ -18,6 +20,22 @@ function seed(): void {
       { handle: 'C:\\Cases\\Aff\\1AC.docx', filename: '1AC.docx', format: 'docx', lastOpenedAt: now - 60e3 },
       { handle: 'C:\\Cases\\Neg\\States CP.cmir', filename: 'States CP.cmir', format: 'cmir', lastOpenedAt: now - 120e3, pinned: true },
       { handle: 'C:\\Flows\\R3.cmflow', filename: 'R3.cmflow', format: 'cmflow', lastOpenedAt: now - 180e3 },
+    ]),
+  );
+}
+
+/** More files than the shelf holds, one of them opened in a browser (no path). */
+function seedMany(): void {
+  const now = Date.now();
+  localStorage.setItem(
+    'pmd-recent-files',
+    JSON.stringify([
+      { handle: 'C:\\A\\One.docx', filename: 'One.docx', format: 'docx', lastOpenedAt: now - 1e3 },
+      { handle: null, filename: 'Web.docx', format: 'docx', lastOpenedAt: now - 2e3 },
+      { handle: 'C:\\A\\Two.cmir', filename: 'Two.cmir', format: 'cmir', lastOpenedAt: now - 3e3 },
+      { handle: 'C:\\A\\Three.docx', filename: 'Three.docx', format: 'docx', lastOpenedAt: now - 4e3 },
+      { handle: 'C:\\A\\Four.docx', filename: 'Four.docx', format: 'docx', lastOpenedAt: now - 5e3 },
+      { handle: 'C:\\A\\Pinned.docx', filename: 'Pinned.docx', format: 'docx', lastOpenedAt: now - 6e3, pinned: true },
     ]),
   );
 }
@@ -39,100 +57,219 @@ const rowNamed = (name: string): HTMLButtonElement =>
     (b) => b.querySelector('.pmd-home-recent-name')!.textContent === name,
   )!;
 
-const settle = async (): Promise<void> => {
-  await vi.advanceTimersByTimeAsync(400);
+const cards = (): HTMLButtonElement[] => [...document.querySelectorAll<HTMLButtonElement>('.pmd-home-card')];
+const cardNamed = (name: string): HTMLButtonElement =>
+  cards().find((c) => c.querySelector('.pmd-home-card-name')!.textContent === name)!;
+const thumbOf = (name: string): HTMLElement => cardNamed(name).querySelector<HTMLElement>('.pmd-home-thumb')!;
+
+const flush = async (): Promise<void> => {
+  for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
 };
 
-describe('home screen — outline preview', () => {
+const DOC: FilePreview = {
+  kind: 'doc',
+  blocks: [
+    { kind: 'pocket', runs: [{ text: '1AC' }] },
+    { kind: 'tag', runs: [{ text: 'Warming is real' }] },
+    { kind: 'cite', runs: [{ text: 'Smith 24', cite: true }, { text: ' — Nature' }] },
+    { kind: 'body', runs: [{ text: 'It is ' }, { text: 'very hot', u: true, hl: 'yellow' }] },
+  ],
+};
+const FLOW: FilePreview = {
+  kind: 'flow',
+  title: 'Aff',
+  side: 'aff',
+  columns: [
+    { label: '1AC', entries: ['Adv 1', 'Plan'] },
+    { label: '1NC', entries: ['T'] },
+  ],
+};
+
+describe('home screen — preview cards', () => {
+  let stamps: Map<string, FileStamp | null>;
+  let stat: ReturnType<typeof vi.fn>;
   let load: ReturnType<typeof vi.fn>;
+  let openRecent: ReturnType<typeof vi.fn>;
+
+  const mount = (extra: Partial<HomeScreenCallbacks> = {}): void => {
+    document.body.innerHTML = '';
+    const source: PreviewSource = { stat: stat as PreviewSource['stat'], load: load as PreviewSource['load'] };
+    homeScreen.mount(document.body, callbacks({ previewSource: source, openRecent: openRecent as HomeScreenCallbacks['openRecent'], ...extra }));
+    homeScreen.show();
+  };
 
   beforeEach(() => {
-    vi.useFakeTimers();
     localStorage.clear();
     seed();
-    document.body.innerHTML = '';
-    load = vi.fn(async (path: string): Promise<OutlineEntry[]> =>
-      Array.from({ length: 16 }, (_, i) => ({ level: ((i % 3) + 1) as 1 | 2 | 3, text: `${path} h${i}` })),
-    );
-    homeScreen.mount(document.body, callbacks({ loadOutline: load as HomeScreenCallbacks['loadOutline'] }));
-    homeScreen.show();
+    stamps = new Map();
+    stat = vi.fn(async (path: string) => (stamps.has(path) ? stamps.get(path)! : { mtimeMs: 1, size: 10 }));
+    load = vi.fn(async (path: string) => (path.endsWith('.cmflow') ? FLOW : DOC));
+    openRecent = vi.fn();
   });
 
-  afterEach(() => {
+  afterEach(() => homeScreen.hide());
+
+  it('shows a card per reopenable recent file, pinned first, at most four', () => {
+    localStorage.clear();
+    seedMany();
+    mount();
+    expect(cards().map((c) => c.querySelector('.pmd-home-card-name')!.textContent)).toEqual([
+      'Pinned',
+      'One',
+      'Two',
+      'Three',
+    ]);
+    const pinned = cardNamed('Pinned');
+    expect(pinned.querySelector('.pmd-home-card-pin')).not.toBeNull();
+    expect(pinned.querySelector('.pmd-home-recent-format')!.textContent).toBe('DOCX');
+    expect(pinned.getAttribute('aria-label')).toMatch(/^Pinned, Word document, opened .+, pinned$/);
+    // The cards sit between the actions and the list.
+    const column = document.querySelector('.pmd-home-column')!;
+    const order = [...column.children].map((el) => el.className.split(' ')[0]);
+    expect(order.indexOf('pmd-home-shelf')).toBe(order.indexOf('pmd-home-actions') + 1);
+  });
+
+  it('shows a skeleton, then the miniature page in its debate styles, with one fade', async () => {
+    mount();
+    expect(thumbOf('1AC').classList.contains('pmd-home-thumb-loading')).toBe(true);
+    await flush();
+    const thumb = thumbOf('1AC');
+    expect(thumb.classList.contains('pmd-home-thumb-loading')).toBe(false);
+    expect(thumb.classList.contains('pmd-home-thumb-doc')).toBe(true);
+    expect(thumb.classList.contains('pmd-home-thumb-in')).toBe(true);
+    const kinds = [...thumb.querySelectorAll('.pmd-home-tb')].map((b) => b.className.replace('pmd-home-tb pmd-home-tb-', ''));
+    expect(kinds).toEqual(['pocket', 'tag', 'cite', 'body']);
+    expect(thumb.querySelector('.pmd-home-tr-cite')!.textContent).toBe('Smith 24');
+    const hl = thumb.querySelector<HTMLElement>('.pmd-highlight')!;
+    expect(hl.textContent).toBe('very hot');
+    expect(hl.dataset.highlight).toBe('yellow');
+    expect(hl.classList.contains('pmd-home-tr-u')).toBe(true);
+    expect(load).toHaveBeenCalledTimes(3);
+  });
+
+  it('a flow gets a mini grid of its first columns', async () => {
+    mount();
+    await flush();
+    const thumb = thumbOf('R3');
+    expect(thumb.classList.contains('pmd-home-thumb-flow')).toBe(true);
+    expect([...thumb.querySelectorAll('.pmd-home-tf-head')].map((h) => h.textContent)).toEqual(['1AC', '1NC']);
+    expect([...thumb.querySelectorAll('.pmd-home-tf-cell')].map((h) => h.textContent)).toEqual(['Adv 1', 'Plan', 'T']);
+  });
+
+  it('a missing or unreadable file gets a quiet placeholder and is not read', async () => {
+    stamps.set('C:\\Cases\\Aff\\1AC.docx', null);
+    load.mockImplementation(async (path: string) => (path.endsWith('.cmir') ? { kind: 'none' } : DOC));
+    mount();
+    await flush();
+    expect(thumbOf('1AC').classList.contains('pmd-home-thumb-empty')).toBe(true);
+    expect(thumbOf('1AC').querySelector('.pmd-home-thumb-icon')).not.toBeNull();
+    expect(thumbOf('States CP').classList.contains('pmd-home-thumb-empty')).toBe(true);
+    expect(load.mock.calls.map((c) => c[0])).not.toContain('C:\\Cases\\Aff\\1AC.docx');
+  });
+
+  it('showing again paints at once from the cache and reads only a changed file', async () => {
+    mount();
+    await flush();
+    expect(load).toHaveBeenCalledTimes(3);
     homeScreen.hide();
-    vi.useRealTimers();
+    stamps.set('C:\\Flows\\R3.cmflow', { mtimeMs: 2, size: 10 });
+    homeScreen.show();
+    // No skeleton: the last picture is drawn right away, without a fade.
+    expect(thumbOf('1AC').classList.contains('pmd-home-thumb-doc')).toBe(true);
+    expect(thumbOf('1AC').classList.contains('pmd-home-thumb-in')).toBe(false);
+    await flush();
+    expect(load).toHaveBeenCalledTimes(4);
+    expect(load.mock.calls[3]![0]).toBe('C:\\Flows\\R3.cmflow');
+    expect(thumbOf('1AC').classList.contains('pmd-home-thumb-in')).toBe(false);
   });
 
-  const preview = (): HTMLElement => document.querySelector<HTMLElement>('.pmd-home-preview')!;
-
-  it('shows the focused row\'s headings beside the list, capped with "n more"', async () => {
-    expect(preview().hidden).toBe(true);
-    rowNamed('1AC').focus();
-    await settle();
-    expect(load).toHaveBeenCalledTimes(1);
-    expect(load.mock.calls[0]![0]).toBe('C:\\Cases\\Aff\\1AC.docx');
-    expect(preview().hidden).toBe(false);
-    expect(preview().getAttribute('aria-label')).toBe('Outline of 1AC');
-    expect(preview().querySelector('.pmd-home-preview-title')!.textContent).toBe('1AC');
-    expect(preview().querySelectorAll('.pmd-home-preview-h')).toHaveLength(14);
-    expect(preview().querySelector('.pmd-home-preview-h1')).not.toBeNull();
-    expect(preview().querySelector('.pmd-home-preview-more')!.textContent).toBe('2 more');
+  it('hiding home aborts a read in flight and drops its late answer', async () => {
+    let release: (p: FilePreview) => void = () => {};
+    load.mockImplementation((_path: string, _stamp: FileStamp, signal: AbortSignal) => {
+      const p = new Promise<FilePreview>((r) => (release = r));
+      (load as unknown as { lastSignal: AbortSignal }).lastSignal = signal;
+      return p;
+    });
+    mount();
+    await flush();
+    const signal = (load as unknown as { lastSignal: AbortSignal }).lastSignal;
+    homeScreen.hide();
+    expect(signal.aborted).toBe(true);
+    release(DOC);
+    await flush();
+    expect(document.querySelectorAll('.pmd-home-thumb-doc')).toHaveLength(0);
   });
 
-  it('hover wins over focus, and leaving the list returns to the focused row', async () => {
-    rowNamed('1AC').focus();
-    await settle();
-    rowNamed('States CP').parentElement!.dispatchEvent(new MouseEvent('mouseenter'));
-    await settle();
-    expect(preview().querySelector('.pmd-home-preview-title')!.textContent).toBe('States CP');
-    document.querySelector('.pmd-home-recents')!.dispatchEvent(new MouseEvent('mouseleave'));
-    expect(preview().querySelector('.pmd-home-preview-title')!.textContent).toBe('1AC');
-    // Both outlines came from one read each (the return was cached).
-    expect(load).toHaveBeenCalledTimes(2);
+  it('clicking a card (Enter on the button) opens the file', () => {
+    mount();
+    cardNamed('1AC').click();
+    expect(openRecent).toHaveBeenCalledTimes(1);
+    expect(openRecent.mock.calls[0]![0].handle).toBe('C:\\Cases\\Aff\\1AC.docx');
   });
 
-  it('arrowing with the pointer resting on the list follows the keyboard', async () => {
-    rowNamed('States CP').parentElement!.dispatchEvent(new MouseEvent('mouseenter'));
-    await settle();
-    rowNamed('1AC').focus();
-    await settle();
-    expect(preview().querySelector('.pmd-home-preview-title')!.textContent).toBe('1AC');
+  it('the arrow keys move between the box, the cards and the list', () => {
+    mount();
+    const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
+    const key = (el: Element, k: string): void => {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    };
+    input.focus();
+    key(input, 'ArrowDown');
+    expect(document.activeElement).toBe(cardNamed('States CP'));
+    key(document.activeElement!, 'ArrowLeft'); // first card: stays
+    expect(document.activeElement).toBe(cardNamed('States CP'));
+    key(document.activeElement!, 'ArrowRight');
+    expect(document.activeElement).toBe(cardNamed('1AC'));
+    key(document.activeElement!, 'End');
+    expect(document.activeElement).toBe(cardNamed('R3'));
+    key(document.activeElement!, 'ArrowLeft');
+    expect(document.activeElement).toBe(cardNamed('1AC'));
+    key(document.activeElement!, 'ArrowDown');
+    expect(document.activeElement).toBe(rowNamed('States CP'));
+    key(document.activeElement!, 'ArrowDown');
+    expect(document.activeElement).toBe(rowNamed('1AC'));
+    key(document.activeElement!, 'ArrowUp');
+    key(document.activeElement!, 'ArrowUp'); // first row: back to the card last used
+    expect(document.activeElement).toBe(cardNamed('1AC'));
+    key(document.activeElement!, 'ArrowUp');
+    expect(document.activeElement).toBe(input);
   });
 
-  it('hovering a row with no outline clears the preview instead of keeping the last one', async () => {
-    rowNamed('1AC').parentElement!.dispatchEvent(new MouseEvent('mouseenter'));
-    await settle();
-    expect(preview().hidden).toBe(false);
-    rowNamed('R3').parentElement!.dispatchEvent(new MouseEvent('mouseenter'));
-    expect(preview().hidden).toBe(true);
+  it('focus stays on the shelf when the cards are rebuilt under it', async () => {
+    mount();
+    const { removeRecent, setRecentPinned } = await import('../../src/editor/recents-store.js');
+    cardNamed('R3').focus();
+    setRecentPinned('C:\\Flows\\R3.cmflow', true); // moves the card: same file keeps focus
+    expect(document.activeElement).toBe(cardNamed('R3'));
+    removeRecent('C:\\Flows\\R3.cmflow'); // the file is gone: another card takes focus
+    expect(document.activeElement!.classList.contains('pmd-home-card')).toBe(true);
   });
 
-  it('reads nothing for a flow, and nothing while searching or once hidden', async () => {
-    rowNamed('R3').focus();
-    await settle();
-    expect(load).not.toHaveBeenCalled();
-    expect(preview().hidden).toBe(true);
-
-    rowNamed('1AC').focus();
+  it('the cards step aside while searching', () => {
+    mount();
+    const shelf = document.querySelector<HTMLElement>('.pmd-home-shelf')!;
     const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
     input.value = '1ac';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    await settle();
-    expect(load).not.toHaveBeenCalled();
-    expect(preview().hidden).toBe(true);
+    expect(shelf.classList.contains('pmd-home-shelf-off')).toBe(true);
+    input.focus();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    expect(document.activeElement!.classList.contains('pmd-home-search-result')).toBe(true);
   });
 
-  it('a read still running when home hides is dropped', async () => {
-    let release: (o: OutlineEntry[]) => void = () => {};
-    load.mockImplementationOnce(() => new Promise((r) => (release = r)));
-    rowNamed('1AC').focus();
-    await settle();
-    const signal = load.mock.calls[0]![1] as AbortSignal;
-    homeScreen.hide();
-    expect(signal.aborted).toBe(true);
-    release([{ level: 1, text: 'late' }]);
-    await settle();
-    expect(preview().hidden).toBe(true);
+  it('without a way to read files the cards show plain placeholders, no skeletons', () => {
+    document.body.innerHTML = '';
+    homeScreen.mount(document.body, callbacks());
+    homeScreen.show();
+    expect(cards()).toHaveLength(3);
+    expect(document.querySelectorAll('.pmd-home-thumb-loading')).toHaveLength(0);
+    expect(document.querySelectorAll('.pmd-home-thumb-empty')).toHaveLength(3);
+  });
+
+  it('no cards on first run or when no recent file has a path', () => {
+    localStorage.clear();
+    mount();
+    expect(document.querySelector<HTMLElement>('.pmd-home-shelf')!.hidden).toBe(true);
   });
 });
 
