@@ -541,6 +541,85 @@ describe('Sheet tabs: rename and the right-click menu', () => {
     expect(item('move-right').disabled).toBe(true);
   });
 
+  it('Ctrl+PageDown / PageUp step through the sheets, wrapping', () => {
+    open();
+    const sink = mount.querySelector<HTMLTextAreaElement>('.cm-flow-sink')!;
+    const selected = () => tabs().findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    const press = (k: string) =>
+      sink.dispatchEvent(new KeyboardEvent('keydown', { key: k, ctrlKey: true, bubbles: true, cancelable: true }));
+    expect(selected()).toBe(0);
+    press('PageDown');
+    expect(selected()).toBe(1);
+    press('PageDown');
+    expect(selected()).toBe(0);
+    press('PageUp');
+    expect(selected()).toBe(1);
+    expect(document.activeElement).toBe(sink);
+  });
+
+  it('the first key typed on a sheet just switched to is kept', () => {
+    open();
+    const sink = () => mount.querySelector<HTMLTextAreaElement>('.cm-flow-sink')!;
+    const press = (t: HTMLElement, k: string) =>
+      t.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    press(sink(), 'P');
+    const editor = () => mount.querySelector<HTMLTextAreaElement>('.cm-flow-editor')!;
+    expect(editor().value).toBe('P');
+    press(editor(), 'Escape');
+    tabs()[1]!.click();
+    press(sink(), 'S');
+    expect(editor().value).toBe('S');
+    press(editor(), 'Escape');
+    expect(labels()).toEqual(['P', 'S']);
+  });
+
+  it('the strip holds only the tabs; new-sheet buttons sit beside it; the last sheet has no close', async () => {
+    open();
+    const strip = mount.querySelector<HTMLElement>('[role="tablist"]')!;
+    expect([...strip.children].filter((c) => !c.classList.contains('cm-flow-tab-ink')).every((c) => c.getAttribute('role') === 'tab')).toBe(true);
+    const adds = mount.querySelector<HTMLElement>('.cm-flow-adds')!;
+    expect(strip.contains(adds)).toBe(false);
+    expect(adds.getAttribute('role')).toBe('group');
+    expect([...adds.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual(['New Aff sheet', 'New Neg sheet']);
+    expect(tabs().every((t) => !t.querySelector<HTMLElement>('.cm-flow-tab-close')!.hidden)).toBe(true);
+    rightClick(tabs()[1]!);
+    item('delete').click();
+    await vi.waitFor(() => expect(tabs()).toHaveLength(1));
+    expect(tabs()[0]!.querySelector<HTMLElement>('.cm-flow-tab-close')!.hidden).toBe(true);
+  });
+
+  it('when tabs are cut off the ends fade and the sheet list shows; picking a sheet shows it', () => {
+    open();
+    const strip = mount.querySelector<HTMLElement>('.cm-flow-tabs')!;
+    const listBtn = mount.querySelector<HTMLButtonElement>('.cm-flow-sheets')!;
+    // jsdom has no layout: everything fits.
+    expect(listBtn.hidden).toBe(true);
+    Object.defineProperty(strip, 'clientWidth', { configurable: true, value: 300 });
+    Object.defineProperty(strip, 'scrollWidth', { configurable: true, value: 900 });
+    strip.dispatchEvent(new Event('scroll'));
+    expect(strip.classList.contains('is-cut-end')).toBe(true);
+    expect(strip.classList.contains('is-cut-start')).toBe(false);
+    expect(listBtn.hidden).toBe(false);
+    expect(listBtn.textContent).toBe('2');
+
+    listBtn.click();
+    expect(listBtn.getAttribute('aria-expanded')).toBe('true');
+    const rows = [...menu()!.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')];
+    expect(rows.map((r) => r.querySelector('.cm-flow-menu-label')!.textContent)).toEqual(labels());
+    expect(rows.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    expect(document.activeElement).toBe(rows[0]);
+    rows[1]!.click();
+    expect(menu()).toBeNull();
+    expect(listBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(tabs()[1]!.getAttribute('aria-selected')).toBe('true');
+    // Clicking the button again with the list open closes it.
+    listBtn.click();
+    expect(menu()).not.toBeNull();
+    listBtn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    listBtn.click();
+    expect(menu()).toBeNull();
+  });
+
   it('Shift+F10 on the sheet opens the active tab menu; clicking outside closes it', () => {
     open();
     const sink = mount.querySelector<HTMLTextAreaElement>('.cm-flow-sink')!;

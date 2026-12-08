@@ -176,6 +176,17 @@ describe('Speech pane share from the three-pane workspace', { timeout: 30_000 },
     );
   });
 
+  it('the pane asks for a Send Doc copy and the workspace saves it from that document', async () => {
+    const before = app.called('saveSendDoc');
+    // The bridge call that writes a preset copy beside the source file.
+    pane.line.send({ t: 'note', doc: pane.doc, note: { t: 'please-export', what: 'send-doc' } });
+    await app.until(() => app.called('saveSendDoc') === before + 1, 'the Send Doc copy to be saved');
+    // Anything else (Read doc is the pane's own view setting) does nothing.
+    pane.line.send({ t: 'note', doc: pane.doc, note: { t: 'please-export', what: 'read-doc' } });
+    await pause();
+    expect(app.called('saveSendDoc')).toBe(before + 1);
+  });
+
   it('undo is one history: from the workspace it reverts what the pane typed', async () => {
     await pause();
     pane.type(' UNDOME');

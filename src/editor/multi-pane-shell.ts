@@ -75,9 +75,9 @@ import { getHost, getElectronHost, isSameOpenHandle, type OpenedFile } from './h
 import { isFileOpenInAnotherWindow } from './window-coordination.js';
 import { commentsKey, getCommentsState, loadThreads, type Thread } from './comments-plugin.js';
 import { LinkedViews, isFromHost, type ViewPort } from './doc-views.js';
-import { ReadOnlyFeed, WorkspaceShare, type ShareNote } from './workspace-share.js';
+import { ReadOnlyFeed, WorkspaceShare, shareNoteAsk, type ShareNote } from './workspace-share.js';
 import { openDocHostLine } from './doc-host-client.js';
-import type { SpeechPaneAnswer, SpeechPaneDoc } from './speech-pane-protocol.js';
+import type { SpeechPaneAnswer, SpeechPaneAsk, SpeechPaneDoc } from './speech-pane-protocol.js';
 import { AUTOSAVE_DELAY_MS, DocumentHost, type DocIdentity, type DocumentHostDeps } from './document-host.js';
 import { awaitWithSaveWatchdog } from './save-watchdog.js';
 import { documentIo } from './document-io.js';
@@ -394,11 +394,11 @@ function shareStateNote(rec: DocRecord): ShareNote {
 }
 
 /** Start sharing `rec`'s document (or return the share it already has).
- *  `onSaveRequest` runs when the other window asks for a save. Null when
- *  the document host is not available or the document could not be
- *  packed. */
+ *  `onAsk` runs when the other window asks for something (a save, a
+ *  Read Doc or Send Doc copy). Null when the document host is not
+ *  available or the document could not be packed. */
 const shareStarts = new WeakMap<DocRecord['anchor'], Promise<PaneShare | null>>();
-async function startPaneShare(rec: DocRecord, onSaveRequest: (rec: DocRecord) => void): Promise<PaneShare | null> {
+async function startPaneShare(rec: DocRecord, onAsk: (rec: DocRecord, ask: SpeechPaneAsk) => void): Promise<PaneShare | null> {
   // One start at a time per document: two at once would hand it over
   // twice (or, for a feed, the loser's clean-up would end the winner's).
   const anchor = rec.anchor;
@@ -411,13 +411,13 @@ async function startPaneShare(rec: DocRecord, onSaveRequest: (rec: DocRecord) =>
     if (cur?.kind === 'live' && cur.out.ending) await cur.out.handBack();
     else if (cur?.kind === 'feed' && !cur.feed.active) anchor.share = null;
     if (anchor.record.view.isDestroyed) return null;
-    return startPaneShareNow(anchor.record, onSaveRequest);
+    return startPaneShareNow(anchor.record, onAsk);
   })().finally(() => shareStarts.delete(anchor));
   shareStarts.set(anchor, started);
   return started;
 }
 
-async function startPaneShareNow(rec: DocRecord, onSaveRequest: (rec: DocRecord) => void): Promise<PaneShare | null> {
+async function startPaneShareNow(rec: DocRecord, onAsk: (rec: DocRecord, ask: SpeechPaneAsk) => void): Promise<PaneShare | null> {
   const anchor = rec.anchor;
   if (anchor.share) return anchor.share;
   const uid = rec.host.uid;
@@ -430,7 +430,8 @@ async function startPaneShareNow(rec: DocRecord, onSaveRequest: (rec: DocRecord)
     send(note);
   };
   const onNote = (note: ShareNote): void => {
-    if (note.t === 'please-save') onSaveRequest(anchor.record);
+    const ask = shareNoteAsk(note);
+    if (ask) onAsk(anchor.record, ask);
   };
   if (collabCopresenceFor(uid) != null) {
     // In a co-editing session: the binding owns this editor, so the
@@ -5568,11 +5569,12 @@ class MultiPaneShell {
   }
 
   /** Share the document `uid` (none: the speech doc) with a Flow window.
-   *  `onSaveRequest` saves a document when that window asks. */
+   *  `onAsk` runs what that window asks for (a save, a Read Doc or Send
+   *  Doc copy) on a document. */
   async shareForSpeechPane(
     uid: string | null,
     createIfNone: boolean,
-    onSaveRequest: (uid: string) => void,
+    onAsk: (uid: string, ask: SpeechPaneAsk) => void,
   ): Promise<SpeechPaneAnswer> {
     let target = uid ?? getSpeechDocResolver().getSpeechUid();
     if (!target || !this.findRecordByUid(target)) {
@@ -5582,7 +5584,7 @@ class MultiPaneShell {
     }
     const hit = this.findRecordByUid(target);
     if (!hit) return { ok: false, reason: 'not-open' };
-    const share = await startPaneShare(hit.rec, (rec) => onSaveRequest(rec.host.uid));
+    const share = await startPaneShare(hit.rec, (rec, ask) => onAsk(rec.host.uid, ask));
     if (!share) return { ok: false, reason: 'unavailable', message: 'The document host is not available.' };
     const doc = hit.rec.anchor.record;
     return {
@@ -6484,7 +6486,7 @@ export function mountMultiPaneShell(): void {
     speechPane: {
       list: () => shell!.listForSpeechPane(),
       mark: (uid) => shell!.markSpeechByUid(uid),
-      share: (uid, createIfNone, onSave) => shell!.shareForSpeechPane(uid, createIfNone, onSave),
+      share: (uid, createIfNone, onAsk) => shell!.shareForSpeechPane(uid, createIfNone, onAsk),
       surface: (uid) => shell!.surfaceUid(uid),
       createQuiet: () => shell!.createQuietSpeechDocument(),
     },

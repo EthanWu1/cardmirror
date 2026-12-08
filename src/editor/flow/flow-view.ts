@@ -12,6 +12,7 @@
  * - All pointer and key handling is delegated to a few root listeners.
  */
 import { commandForKey, type FlowCommand } from './flow-keys.js';
+import { revealScrollLeft, stepSheet, tabInkTransform, tabStripEdges } from './flow-tab-strip.js';
 import { FLOW_STATUS_LABEL, type FlowEntry } from './flow-schema.js';
 import { isStructuredPaste, type FlowFocus, type FlowStore, type FlowStoreEvent } from './flow-store.js';
 import type { FlowLayout } from './flow-layout.js';
@@ -93,6 +94,15 @@ export class FlowView {
   private readonly head: HTMLElement;
   private readonly body: HTMLElement;
   private readonly tabsEl: HTMLElement;
+  /** The active sheet's ink: one line that glides between tabs. */
+  private readonly tabInk: HTMLElement;
+  private readonly sheetsBtn: HTMLButtonElement;
+  private readonly addsEl: HTMLElement;
+  private readonly tabsObserver: ResizeObserver | null;
+  private observedTab: HTMLElement | null = null;
+  private revealedKey = '';
+  private inkKey = '';
+  private inkPlaced = false;
   private readonly findEl: HTMLElement;
   private readonly zoomLabel: HTMLElement;
   private readonly densityBtn: HTMLButtonElement;
@@ -198,6 +208,26 @@ export class FlowView {
     this.tabsEl = el('div', 'cm-flow-tabs');
     this.tabsEl.setAttribute('role', 'tablist');
     this.tabsEl.setAttribute('aria-label', 'Flow sheets');
+    this.tabInk = el('div', 'cm-flow-tab-ink');
+    this.tabInk.setAttribute('aria-hidden', 'true');
+    this.tabInk.hidden = true;
+    // Shown when the tabs do not all fit: every sheet in one list.
+    this.sheetsBtn = button('cm-flow-sheets', '', 'sheet-list');
+    this.sheetsBtn.setAttribute('aria-haspopup', 'menu');
+    this.sheetsBtn.setAttribute('aria-expanded', 'false');
+    this.sheetsBtn.setAttribute('aria-label', 'All sheets');
+    this.sheetsBtn.title = 'All sheets';
+    this.sheetsBtn.hidden = true;
+    this.addsEl = el('div', 'cm-flow-adds');
+    this.addsEl.setAttribute('role', 'group');
+    this.addsEl.setAttribute('aria-label', 'New sheet');
+    const addAff = button('cm-flow-add side-aff', 'Aff', 'add-aff');
+    addAff.title = 'New Aff sheet';
+    addAff.setAttribute('aria-label', 'New Aff sheet');
+    const addNeg = button('cm-flow-add side-neg', 'Neg', 'add-neg');
+    addNeg.title = 'New Neg sheet';
+    addNeg.setAttribute('aria-label', 'New Neg sheet');
+    this.addsEl.append(addAff, addNeg);
     this.findEl = el('div', 'cm-flow-find');
     this.findEl.setAttribute('role', 'status');
     this.findEl.setAttribute('aria-live', 'polite');
@@ -216,7 +246,7 @@ export class FlowView {
     zoom.setAttribute('aria-label', 'Zoom');
     zoom.append(zoomOut, this.zoomLabel, zoomIn);
     tools.append(this.densityBtn, zoom);
-    bar.append(this.tabsEl, this.findEl, tools);
+    bar.append(this.tabsEl, this.sheetsBtn, this.addsEl, this.findEl, tools);
     root.append(this.scroller, bar);
 
     this.editor = document.createElement('textarea');
@@ -254,6 +284,22 @@ export class FlowView {
           })
         : null;
     this.paneObserver?.observe(this.scroller);
+
+    // The strip (window width) or a tab (its name) changed size: move the
+    // ink and recheck which ends hide tabs.
+    this.tabsObserver =
+      typeof ResizeObserver === 'function'
+        ? new ResizeObserver(() => {
+            if (this.destroyed) return;
+            // First laid out (the Flow was built off screen): show the
+            // active tab too.
+            const first = !this.inkPlaced;
+            this.placeTabInk();
+            this.paintTabOverflow();
+            if (first && this.inkPlaced) this.revealActiveTab(true);
+          })
+        : null;
+    this.tabsObserver?.observe(this.tabsEl);
 
     this.bindEvents(tools);
     this.unsubscribe = this.store.subscribe((event) => this.onStoreEvent(event));
@@ -427,6 +473,7 @@ export class FlowView {
     this.unsubscribe();
     this.resizeObserver?.disconnect();
     this.paneObserver?.disconnect();
+    this.tabsObserver?.disconnect();
     document.removeEventListener('copy', this.onDocCopy);
     document.removeEventListener('cut', this.onDocCut);
     document.removeEventListener('paste', this.onDocPaste);
@@ -510,6 +557,11 @@ export class FlowView {
   }
 
   private resetSheetView(): void {
+    // The old sheet's layout must not answer for the new one: the header
+    // asks for the new sheet's cursor before relayout(), and a cursor made
+    // from the old layout pointed at the old sheet's first entry, so the
+    // first key typed there was lost.
+    this.layout = null;
     this.ringPlaced = false;
     this.colPlaced = false;
     for (const row of this.rendered.values()) this.recycleRow(row);
@@ -873,20 +925,25 @@ export class FlowView {
   }
 
   private renderTabs(): void {
-    const tabs = this.store.sheets().map((sheet) => {
+    const sheets = this.store.sheets();
+    const tabs = sheets.map((sheet) => {
+      const active = sheet.id === this.activeFlowId;
       const tab = el('div', `cm-flow-tab side-${sheet.side}`);
       tab.setAttribute('role', 'tab');
       tab.tabIndex = -1;
       tab.draggable = true;
       tab.dataset.flowId = sheet.id;
-      tab.setAttribute('aria-selected', sheet.id === this.activeFlowId ? 'true' : 'false');
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
       tab.title = 'Double-click to rename, right-click for more';
       const label = el('span', 'cm-flow-tab-label');
       label.textContent = this.sheetLabel(sheet.id);
-      const close = button('cm-flow-tab-close', '\u00d7', 'close-sheet');
-      close.setAttribute('aria-label', `Delete ${label.textContent} flow`);
-      close.title = 'Delete flow';
+      // Drawn in CSS (two strokes), so it sits on the text's centre.
+      const close = button('cm-flow-tab-close', '', 'close-sheet');
+      close.setAttribute('aria-label', `Delete ${label.textContent} sheet`);
+      close.title = 'Delete sheet';
       close.tabIndex = -1;
+      // The last sheet cannot go.
+      close.hidden = sheets.length <= 1;
       // A rename in progress survives a re-render (its input moves over).
       if (this.renaming?.flowId === sheet.id) {
         tab.draggable = false;
@@ -897,20 +954,107 @@ export class FlowView {
       }
       return tab;
     });
-    const addAff = button('cm-flow-add side-aff', 'Aff', 'add-aff');
-    addAff.title = 'New Aff flow';
-    addAff.setAttribute('aria-label', 'New Aff flow');
-    const addNeg = button('cm-flow-add side-neg', 'Neg', 'add-neg');
-    addNeg.title = 'New Neg flow';
-    addNeg.setAttribute('aria-label', 'New Neg flow');
-    const adds = el('div', 'cm-flow-adds');
-    adds.append(addAff, addNeg);
-    this.tabsEl.replaceChildren(...tabs, adds);
+    this.tabsEl.replaceChildren(...tabs, this.tabInk);
+    this.inkKey = '';
+    this.placeTabInk();
+    this.paintTabOverflow();
+    // Only when the shown sheet (or the set of sheets) changed: a re-render
+    // for another reason leaves where the user scrolled the strip alone.
+    const revealKey = `${this.activeFlowId}|${sheets.length}`;
+    if (revealKey !== this.revealedKey) {
+      this.revealedKey = revealKey;
+      this.revealActiveTab();
+    }
     if (this.renaming) {
       // The sheet went away (undo, delete): drop the rename.
       if (!this.renaming.input.isConnected) this.renaming = null;
       else if (document.activeElement !== this.renaming.input) focusNoScroll(this.renaming.input);
     }
+  }
+
+  private activeTab(): HTMLElement | null {
+    return this.tabsEl.querySelector<HTMLElement>('.cm-flow-tab[aria-selected="true"]');
+  }
+
+  /** Put the ink under the active tab: it glides there from the last one
+   *  (transform only), and jumps the first time and with reduced motion. */
+  private placeTabInk(): void {
+    const tab = this.activeTab();
+    const ink = this.tabInk;
+    if (tab !== this.observedTab) {
+      // Its own size changes too (a font arriving, a rename): watch it.
+      if (this.observedTab) this.tabsObserver?.unobserve(this.observedTab);
+      if (tab) this.tabsObserver?.observe(tab);
+      this.observedTab = tab;
+    }
+    if (!tab || tab.offsetWidth === 0) {
+      ink.hidden = true;
+      this.inkKey = '';
+      this.inkPlaced = false;
+      return;
+    }
+    const side = tab.classList.contains('side-neg') ? 'neg' : 'aff';
+    const transform = tabInkTransform(tab.offsetLeft, tab.offsetWidth);
+    const key = `${transform}|${side}`;
+    if (key === this.inkKey && !ink.hidden) return;
+    this.inkKey = key;
+    const glide = this.inkPlaced && !ink.hidden && this.motionOK();
+    ink.classList.toggle('is-instant', !glide);
+    ink.dataset.side = side;
+    ink.style.transform = transform;
+    ink.hidden = false;
+    this.inkPlaced = true;
+    if (!glide) requestFrame(() => ink.classList.remove('is-instant'));
+  }
+
+  /** Fade the strip's ends where tabs are cut off; the sheet list shows
+   *  while any are. */
+  private paintTabOverflow(): void {
+    const strip = this.tabsEl;
+    const edges = tabStripEdges(strip.scrollLeft, strip.scrollWidth, strip.clientWidth);
+    strip.classList.toggle('is-cut-start', edges.start);
+    strip.classList.toggle('is-cut-end', edges.end);
+    const hidden = !(edges.start || edges.end);
+    if (this.sheetsBtn.hidden !== hidden) this.sheetsBtn.hidden = hidden;
+    this.sheetsBtn.textContent = String(this.store.sheets().length);
+  }
+
+  /** Scroll the strip so the active tab is whole and clear of the fades. */
+  private revealActiveTab(instant = false): void {
+    const tab = this.activeTab();
+    const strip = this.tabsEl;
+    if (!tab || strip.scrollWidth <= strip.clientWidth) return;
+    const next = revealScrollLeft(
+      { left: tab.offsetLeft, width: tab.offsetWidth },
+      { scrollLeft: strip.scrollLeft, clientWidth: strip.clientWidth, scrollWidth: strip.scrollWidth },
+    );
+    if (next === Math.round(strip.scrollLeft)) return;
+    if (!instant && this.motionOK() && typeof strip.scrollTo === 'function') strip.scrollTo({ left: next, behavior: 'smooth' });
+    else strip.scrollLeft = next;
+  }
+
+  /** Show the sheet `delta` tabs away (Ctrl+PageDown / PageUp). */
+  private stepSheet(delta: -1 | 1): void {
+    const id = stepSheet(
+      this.store.sheets().map((s) => s.id),
+      this.activeFlowId,
+      delta,
+    );
+    if (!id) return;
+    this.switchSheet(id);
+  }
+
+  /** Show a sheet from its tab, the list or a key: the keyboard stays on
+   *  the sheet. */
+  private switchSheet(flowId: string): void {
+    if (flowId === this.activeFlowId) {
+      this.focusSink();
+      return;
+    }
+    this.setActiveSheet(flowId);
+    this.renderTabs();
+    this.focusSink();
+    this.notifySpeech();
   }
 
   // ── sheet tab rename + menu ──────────────────────────────────────────
@@ -1020,29 +1164,79 @@ export class FlowView {
       if (!row || row.disabled) return;
       this.runSheetMenu(flowId, row.dataset.action ?? '');
     });
-    menu.addEventListener('keydown', (event) => {
-      const rows = [...menu.querySelectorAll<HTMLButtonElement>('.cm-flow-menu-item')].filter((r) => !r.disabled);
-      const at = rows.indexOf(document.activeElement as HTMLButtonElement);
-      if (event.key === 'Escape' || event.key === 'Tab') {
-        event.preventDefault();
-        event.stopPropagation();
-        this.closeSheetMenu(true);
-      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        event.stopPropagation();
-        const step = event.key === 'ArrowDown' ? 1 : -1;
-        rows[(at + step + rows.length) % rows.length]?.focus();
-      } else if (event.key === 'Home' || event.key === 'End') {
-        event.preventDefault();
-        event.stopPropagation();
-        rows[event.key === 'Home' ? 0 : rows.length - 1]?.focus();
-      }
-    });
-    this.element.appendChild(menu);
-    // Place it at the pointer (or under the tab), kept inside the window.
+    menu.addEventListener('keydown', (event) => this.menuKeys(menu, event));
     const tab = this.tabsEl.querySelector<HTMLElement>(`.cm-flow-tab[data-flow-id="${cssEscape(flowId)}"]`);
+    this.presentMenu(menu, tab, at);
+    tab?.classList.add('has-menu');
+    menu.querySelector<HTMLButtonElement>('.cm-flow-menu-item:not(:disabled)')?.focus();
+  }
+
+  /** Every sheet in one menu (the strip's list button, when tabs are cut
+   *  off). Picking one shows it. */
+  openSheetList(): void {
+    if (this.destroyed) return;
+    const wasOpen = this.sheetMenu?.element.classList.contains('is-sheet-list') ?? false;
+    this.closeSheetMenu(false);
+    if (wasOpen) {
+      this.focusSink();
+      return;
+    }
+    this.finishRename(true, false);
+    const menu = el('div', 'cm-flow-menu is-sheet-list');
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', 'Sheets');
+    for (const sheet of this.store.sheets()) {
+      const row = button(`cm-flow-menu-item side-${sheet.side}`, '', 'show-sheet');
+      row.setAttribute('role', 'menuitemradio');
+      row.setAttribute('aria-checked', sheet.id === this.activeFlowId ? 'true' : 'false');
+      row.tabIndex = -1;
+      row.dataset.flowId = sheet.id;
+      const name = el('span', 'cm-flow-menu-label');
+      name.textContent = this.sheetLabel(sheet.id);
+      const side = el('span', 'cm-flow-menu-hint');
+      side.textContent = sheet.side === 'aff' ? 'Aff' : 'Neg';
+      row.append(name, side);
+      menu.append(row);
+    }
+    menu.addEventListener('mousedown', (event) => event.preventDefault());
+    menu.addEventListener('click', (event) => {
+      const id = (event.target as HTMLElement).closest<HTMLElement>('.cm-flow-menu-item')?.dataset.flowId;
+      if (!id) return;
+      this.closeSheetMenu(false);
+      this.switchSheet(id);
+    });
+    menu.addEventListener('keydown', (event) => this.menuKeys(menu, event));
+    this.sheetsBtn.setAttribute('aria-expanded', 'true');
+    this.presentMenu(menu, this.sheetsBtn);
+    menu.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+  }
+
+  /** Arrow keys, Home / End, Escape and Tab in a strip menu. */
+  private menuKeys(menu: HTMLElement, event: KeyboardEvent): void {
+    const rows = [...menu.querySelectorAll<HTMLButtonElement>('.cm-flow-menu-item')].filter((r) => !r.disabled);
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeSheetMenu(true);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      event.stopPropagation();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      rows[(at + step + rows.length) % rows.length]?.focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      event.stopPropagation();
+      rows[event.key === 'Home' ? 0 : rows.length - 1]?.focus();
+    }
+  }
+
+  /** Show a strip menu at the pointer (or over `owner`), kept inside the
+   *  window; it opens upward since the strip is at the bottom. */
+  private presentMenu(menu: HTMLElement, owner: HTMLElement | null, at?: { x: number; y: number }): void {
+    this.element.appendChild(menu);
     const anchor = at ?? (() => {
-      const r = tab?.getBoundingClientRect();
+      const r = owner?.getBoundingClientRect();
       return r ? { x: r.left, y: r.top } : { x: 8, y: 8 };
     })();
     const width = menu.offsetWidth || 200;
@@ -1057,8 +1251,9 @@ export class FlowView {
     menu.style.top = `${y}px`;
     // It unfolds from the point it was opened at.
     menu.style.transformOrigin = `${Math.round(anchor.x - x)}px ${up ? '100%' : '0'}`;
-    tab?.classList.add('has-menu');
     const onOutside = (event: Event): void => {
+      // The list button toggles its own menu on click.
+      if (owner === this.sheetsBtn && this.sheetsBtn.contains(event.target as Node)) return;
       if (!menu.contains(event.target as Node)) this.closeSheetMenu(false);
     };
     const onBlur = (): void => this.closeSheetMenu(false);
@@ -1072,10 +1267,10 @@ export class FlowView {
         window.removeEventListener('blur', onBlur);
         window.removeEventListener('resize', onBlur);
         this.tabsEl.querySelector('.has-menu')?.classList.remove('has-menu');
+        this.sheetsBtn.setAttribute('aria-expanded', 'false');
         menu.remove();
       },
     };
-    menu.querySelector<HTMLButtonElement>('.cm-flow-menu-item:not(:disabled)')?.focus();
   }
 
   /** Whether a sheet tab menu is open. */
@@ -1159,7 +1354,12 @@ export class FlowView {
   private updateTabLabel(flowId: string): void {
     const tab = this.tabsEl.querySelector<HTMLElement>(`.cm-flow-tab[data-flow-id="${cssEscape(flowId)}"] .cm-flow-tab-label`);
     const label = this.sheetLabel(flowId);
-    if (tab && tab.textContent !== label) tab.textContent = label;
+    if (tab && tab.textContent !== label) {
+      tab.textContent = label;
+      // A longer or shorter name moves the ink (no ResizeObserver: tests).
+      this.placeTabInk();
+      this.paintTabOverflow();
+    }
   }
 
   // ── scale ────────────────────────────────────────────────────────────
@@ -1745,6 +1945,11 @@ export class FlowView {
       case 'zoom':
         this.store.setZoom(command.delta === 0 ? 100 : this.store.zoomPercent + command.delta);
         return;
+      case 'sheet':
+        this.closeSheetMenu(false);
+        this.finishRename(true, false);
+        this.stepSheet(command.delta);
+        return;
     }
   }
 
@@ -1904,13 +2109,29 @@ export class FlowView {
       { passive: false },
     );
 
+    this.addsEl.addEventListener('click', (event) => {
+      const action = (event.target as HTMLElement).closest<HTMLElement>('[data-action]')?.dataset.action;
+      if (action === 'add-aff' || action === 'add-neg') this.addSheet(action === 'add-aff' ? 'aff' : 'neg');
+    });
+    this.sheetsBtn.addEventListener('click', () => this.openSheetList());
+    // Tabs that do not fit scroll sideways: the wheel scrolls them too, and
+    // the faded ends follow.
+    this.tabsEl.addEventListener('scroll', () => this.paintTabOverflow(), { passive: true });
+    this.tabsEl.addEventListener(
+      'wheel',
+      (event) => {
+        if (event.ctrlKey || event.metaKey || this.tabsEl.scrollWidth <= this.tabsEl.clientWidth) return;
+        const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        if (!delta) return;
+        event.preventDefault();
+        this.tabsEl.scrollLeft += delta;
+      },
+      { passive: false },
+    );
+
     this.tabsEl.addEventListener('click', (event) => {
       const target = event.target as HTMLElement;
       const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
-      if (action === 'add-aff' || action === 'add-neg') {
-        this.addSheet(action === 'add-aff' ? 'aff' : 'neg');
-        return;
-      }
       const tab = target.closest<HTMLElement>('.cm-flow-tab');
       const flowId = tab?.dataset.flowId;
       if (!flowId) return;
@@ -1920,15 +2141,9 @@ export class FlowView {
         return;
       }
       if (target.closest('input')) return;
-      if (flowId === this.activeFlowId) {
-        // Keep the tab's node, so a second click can make a double-click.
-        this.focusSink();
-        return;
-      }
-      this.setActiveSheet(flowId);
-      this.renderTabs();
-      this.focusSink();
-      this.notifySpeech();
+      // The active tab keeps its node, so a second click can make a
+      // double-click.
+      this.switchSheet(flowId);
     });
     this.tabsEl.addEventListener('dragstart', (event) => {
       const tab = (event.target as HTMLElement).closest<HTMLElement>('.cm-flow-tab');
@@ -1985,6 +2200,8 @@ export class FlowView {
     };
     tools.addEventListener('mousedown', keepFocus);
     this.tabsEl.addEventListener('mousedown', keepFocus);
+    this.addsEl.addEventListener('mousedown', keepFocus);
+    this.sheetsBtn.addEventListener('mousedown', keepFocus);
     tools.addEventListener('click', (event) => {
       const action = (event.target as HTMLElement).closest<HTMLElement>('[data-action]')?.dataset.action;
       if (action && !this.edit && !this.hasFocus()) this.focusSink();
