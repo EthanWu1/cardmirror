@@ -140,6 +140,21 @@ function makeCore(
   };
 }
 
+/** First directory called `name` under `root`. */
+function findDir(root: string, name: string): string {
+  for (const e of fs.readdirSync(root, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const p = path.join(root, e.name);
+    if (e.name === name) return p;
+    try {
+      return findDir(p, name);
+    } catch {
+      // not under this one
+    }
+  }
+  throw new Error(`no ${name} dir`);
+}
+
 function corpus(): EvidenceCorpusFile[] {
   return [
     writeFile('Aff.cmir', [
@@ -430,6 +445,19 @@ describe('Meaning search in the evidence core', () => {
     expect(await m.core.embed({ texts: ['a'], cache: '../x' })).toBeNull();
     expect(await m.core.embed({ texts: new Array(5000).fill('x') })).toBeNull();
     expect(await m.core.embed({ texts: [] })).toBeNull();
+  });
+
+  it('a new library hash replaces the old cache file; other families stay', async () => {
+    const m = makeCore();
+    await m.core.sync(corpus());
+    await m.core.configureSemantic({ enabled: true });
+    await m.settle();
+    await m.core.embed({ texts: ['a', 'b'], cache: 'arg-lib-1111' });
+    await m.core.embed({ texts: ['a'], cache: 'other-2222' });
+    const dir = findDir(tmp, 'texts');
+    expect(fs.readdirSync(dir).sort()).toEqual(['arg-lib-1111-2.f32', 'other-2222-1.f32']);
+    await m.core.embed({ texts: ['a', 'b', 'c'], cache: 'arg-lib-3333' });
+    expect(fs.readdirSync(dir).sort()).toEqual(['arg-lib-3333-3.f32', 'other-2222-1.f32']);
   });
 
   it('short or symbol-only queries skip the semantic half', async () => {

@@ -314,3 +314,23 @@ describe('shorthand layer (real library + aliases)', () => {
     expect(Object.keys(ARG_ALIASES).filter((id) => !ids.has(id))).toEqual([]);
   });
 });
+
+describe('long and odd input stays fast', () => {
+  const real = buildArgIndex(ARG_LIBRARY);
+
+  it('stripCite is linear on long whitespace runs', () => {
+    const t0 = performance.now();
+    expect(stripCite(`limits${' '.repeat(32_000)}x`)).toBe(`limits${' '.repeat(32_000)}x`);
+    expect(stripCite(`no link${' '.repeat(32_000)}`)).toBe(`no link${' '.repeat(32_000)}`);
+    expect(stripCite(`no link – Smith 19${' '.repeat(5000)}`)).toBe('no link');
+    expect(performance.now() - t0).toBeLessThan(100);
+  });
+
+  it('matching a long pasted text with many unknown words stays well under a frame', () => {
+    const words = Array.from({ length: 3000 }, (_x, i) => `zqxword${i}abc`).join(' ');
+    const t0 = performance.now();
+    matchArguments(real, { text: `condo bad ${words}`, sheetName: 'Condo', side: 'aff' });
+    matchArguments(real, { text: Array.from({ length: 40 }, (_x, i) => `qqunknown${i}`).join(' ') });
+    expect(performance.now() - t0).toBeLessThan(300);
+  });
+});

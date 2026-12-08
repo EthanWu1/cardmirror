@@ -253,12 +253,20 @@ const CITE_TAIL =
   /(?:\s*[-–—:,(]\s*|\s+)[A-Z][A-Za-z'’.]+(?:\s+(?:et\s+al\.?|and|&)\s*(?:[A-Z][A-Za-z'’.]+)?)?\s*,?\s*(?:['’]?(?:19|20)?\d{2}|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\)?\s*$/;
 
 /** The entry text without a trailing card cite. */
+const CITE_SCAN = 120;
+
 export function stripCite(text: string): string {
   const s = String(text ?? '');
-  const m = CITE_TAIL.exec(s);
+  // Only the last CITE_SCAN chars can hold a cite: scanning a bounded tail
+  // keeps the regex linear on long whitespace runs.
+  const end = s.trimEnd();
+  const from = Math.max(0, end.length - CITE_SCAN);
+  const m = CITE_TAIL.exec(end.slice(from));
+  if (!m) return s;
+  const at = from + m.index;
   // Keep a bare "Smith 19" entry (a cite alone has nothing else to match).
-  if (!m || m.index === 0 || !/[A-Za-z]/.test(s.slice(0, m.index))) return s;
-  return s.slice(0, m.index);
+  if (at === 0 || !/[A-Za-z]/.test(s.slice(0, at))) return s;
+  return s.slice(0, at);
 }
 
 /** The entry ends in a card cite: it is a card's tag (their own evidence),
@@ -542,8 +550,15 @@ function fixSpelling(index: ArgIndex, token: string): string {
 
 /** argTokens plus spelling fixes against the library's words. */
 export function entryTokens(index: ArgIndex, text: string): string[] {
-  return argTokens(text).map((t) => canonical(fixSpelling(index, t)));
+  const tokens = argTokens(text);
+  // Spelling fixes scan the vocabulary: only for flow-sized entries, and
+  // only their first SPELL_MAX_TOKENS words.
+  if (String(text ?? '').length > SPELL_MAX_CHARS) return tokens;
+  return tokens.map((t, i) => (i < SPELL_MAX_TOKENS ? canonical(fixSpelling(index, t)) : t));
 }
+
+const SPELL_MAX_CHARS = 600;
+const SPELL_MAX_TOKENS = 80;
 
 // ── scoring ─────────────────────────────────────────────────────────────
 
