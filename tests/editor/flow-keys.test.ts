@@ -34,6 +34,27 @@ describe('Flowline-style keys', () => {
     expect(edit('a')).toBeNull();
   });
 
+  it('while editing, arrows past the edge of the text go on to the neighbouring cell', () => {
+    const at = (caret: Partial<Record<'atStart' | 'atEnd' | 'firstLine' | 'lastLine', boolean>>) => ({
+      hasEntry: true,
+      caret: { atStart: false, atEnd: false, firstLine: false, lastLine: false, ...caret },
+    });
+    const ed = (key: string, ctx: ReturnType<typeof at>, mods: Record<string, boolean> = {}) =>
+      commandForKey({ key, ...mods }, 'edit', ctx);
+    // Mid-text: the caret moves, no command.
+    expect(ed('ArrowLeft', at({}))).toBeNull();
+    expect(ed('ArrowRight', at({ atStart: true }))).toBeNull();
+    expect(ed('ArrowUp', at({ lastLine: true }))).toBeNull();
+    expect(ed('ArrowDown', at({ firstLine: true }))).toBeNull();
+    // At the edge: on to the next cell.
+    expect(ed('ArrowLeft', at({ atStart: true }))).toEqual({ kind: 'editMove', dRow: 0, dCol: -1 });
+    expect(ed('ArrowRight', at({ atEnd: true }))).toEqual({ kind: 'editMove', dRow: 0, dCol: 1 });
+    expect(ed('ArrowUp', at({ firstLine: true }))).toEqual({ kind: 'editMove', dRow: -1, dCol: 0 });
+    expect(ed('ArrowDown', at({ lastLine: true }))).toEqual({ kind: 'editMove', dRow: 1, dCol: 0 });
+    // Shift+arrow selects text instead.
+    expect(ed('ArrowRight', at({ atEnd: true }), { shiftKey: true })).toBeNull();
+  });
+
   it('F2 and typing edit; Escape stops editing', () => {
     expect(nav('F2')).toEqual({ kind: 'edit' });
     expect(nav('x', {}, false)).toEqual({ kind: 'type', text: 'x' });

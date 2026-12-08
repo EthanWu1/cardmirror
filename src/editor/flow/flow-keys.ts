@@ -2,11 +2,13 @@
  * Flowline-style key map. Pure: maps a key press to a command so the view
  * stays a thin dispatcher and the bindings are unit-tested.
  *
- *   Enter          new argument below (same speech, answers the same thing)
+ *   Enter          new argument below (same speech, answers the same thing);
+ *                  again on an empty one gives another line below
  *   Tab            answer it in the next speech
  *   Shift+Tab      back to what it answers
  *   Alt+Up/Down    move it among its siblings
- *   Arrows         move the cell cursor (not while editing)
+ *   Arrows         move the cell cursor; while editing they move the caret,
+ *                  and past the text's edge go on editing the next cell
  *   F2 / typing    edit (typing replaces, like a spreadsheet)
  *   Escape         stop editing
  *   Alt+Enter      line break inside an entry
@@ -33,6 +35,8 @@ export interface FlowKeyInput {
 
 export type FlowCommand =
   | { kind: 'move'; dRow: number; dCol: number }
+  /** While editing: go on editing the neighbouring cell. */
+  | { kind: 'editMove'; dRow: number; dCol: number }
   | { kind: 'moveTo'; row: 'first' | 'keep'; col: 'first' | 'last' | 'keep' }
   | { kind: 'sibling' }
   | { kind: 'answer' }
@@ -58,6 +62,18 @@ export type FlowCommand =
 export interface FlowKeyContext {
   /** The cursor is on an entry (not an empty cell). */
   hasEntry: boolean;
+  /** While editing with a collapsed selection: where the caret is. Only
+   *  needed for arrow keys; the caret moves inside the text unless it is
+   *  already at the edge it is moving towards. */
+  caret?: FlowCaretEdges;
+}
+
+export interface FlowCaretEdges {
+  atStart: boolean;
+  atEnd: boolean;
+  /** On the first / last visual line (wrapped lines count). */
+  firstLine: boolean;
+  lastLine: boolean;
 }
 
 export function commandForKey(input: FlowKeyInput, mode: FlowKeyMode, ctx: FlowKeyContext): FlowCommand | null {
@@ -96,6 +112,13 @@ export function commandForKey(input: FlowKeyInput, mode: FlowKeyMode, ctx: FlowK
     if (key === 'Escape') return { kind: 'stopEdit' };
     if (key === 'Enter') return shift ? { kind: 'move', dRow: -1, dCol: 0 } : { kind: 'sibling' };
     if (key === 'Tab') return shift ? { kind: 'parent' } : { kind: 'answer' };
+    const caret = shift ? undefined : ctx.caret;
+    if (caret) {
+      if (key === 'ArrowLeft' && caret.atStart) return { kind: 'editMove', dRow: 0, dCol: -1 };
+      if (key === 'ArrowRight' && caret.atEnd) return { kind: 'editMove', dRow: 0, dCol: 1 };
+      if (key === 'ArrowUp' && caret.firstLine) return { kind: 'editMove', dRow: -1, dCol: 0 };
+      if (key === 'ArrowDown' && caret.lastLine) return { kind: 'editMove', dRow: 1, dCol: 0 };
+    }
     return null;
   }
 
