@@ -53,6 +53,7 @@ describe('words and headings', () => {
     expect(fileWords('A2: CPs bad')).toEqual(['at', 'cp', 'bad']);
     expect(fileWords("Perm doesn't solve")).toEqual(['perm', 'doesnt', 'solve']);
     expect(fileWords('N/U - non-unique')).toEqual(['nu', 'nu']);
+    expect(fileWords('Alternate causes')).toEqual(fileWords('Alt Causes'));
     // Object.prototype names are plain words, not aliases.
     expect(fileWords('constructor toString')).toEqual(['constructor', 'tostring']);
     expect(planFileQuery({ pattern: null, text: 'constructor valueOf hasOwnProperty', side: 'aff' })!.queries[0]).toBe(

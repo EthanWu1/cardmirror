@@ -67,6 +67,8 @@ const ALIASES: Record<string, string | undefined> = {
   interp: 'interpretation',
   interps: 'interpretation',
   ptx: 'politics',
+  alternate: 'alt',
+  alternative: 'alt',
 };
 
 /** Short forms worth sending to the index alongside the canonical token
