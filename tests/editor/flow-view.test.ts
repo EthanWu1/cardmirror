@@ -289,3 +289,190 @@ describe('Flow view', () => {
     }
   });
 });
+
+describe('Flow typing: Enter for lines, arrows in text mode', () => {
+  const at = () => {
+    const cell = editor()?.closest<HTMLElement>('.cm-flow-cell');
+    return cell ? `${cell.dataset.row},${cell.dataset.col}` : null;
+  };
+  const caret = () => editor()!.selectionStart;
+  const putCaret = (pos: number) => editor()!.setSelectionRange(pos, pos);
+
+  it('typing on a selected entry or an empty cell edits it with that first key', () => {
+    open([['A']]);
+    grid().focus();
+    key(grid(), 'h');
+    expect(editor()!.value).toBe('h');
+    type('ello');
+    key(editor()!, 'Escape');
+    key(grid(), 'ArrowDown');
+    key(grid(), 'X');
+    expect(editor()!.value).toBe('X');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:hello', '1,0:X']);
+  });
+
+  it('Enter on an empty new line still goes to another line below, and keeps editing', () => {
+    open();
+    grid().focus();
+    key(grid(), 'A');
+    type('lpha');
+    key(editor()!, 'Enter');
+    expect(at()).toBe('1,0');
+    key(editor()!, 'Enter');
+    expect(editor()).not.toBeNull();
+    expect(at()).toBe('2,0');
+    key(editor()!, 'Enter');
+    expect(at()).toBe('3,0');
+    type('Beta');
+    key(editor()!, 'Escape');
+    // Blank lines between text stay, like spacing on a paper flow.
+    expect(visibleCells()).toEqual(['0,0:Alpha', '1,0:', '2,0:', '3,0:Beta']);
+    const blank = mount.querySelector<HTMLElement>('.cm-flow-cell[data-row="1"][data-col="0"]')!;
+    expect(blank.classList.contains('is-unanswered')).toBe(false);
+    const rows = ws!.getRound().flows[0]!.rows;
+    expect(rows[3]![0]!.text).toBe('Beta');
+  });
+
+  it('a run of Enters with nothing typed after leaves no empty tail', () => {
+    open();
+    grid().focus();
+    key(grid(), 'A');
+    key(editor()!, 'Enter');
+    key(editor()!, 'Enter');
+    key(editor()!, 'Enter');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A']);
+    // Nothing empty to undo back into: one undo takes the typing away.
+    key(grid(), 'z', { ctrlKey: true });
+    expect(visibleCells()).toEqual([]);
+  });
+
+  it('Enter while editing an empty cell starts a line below it', () => {
+    open([['A']]);
+    grid().focus();
+    key(grid(), 'ArrowRight');
+    key(grid(), 'F2');
+    expect(at()).toBe('0,1');
+    key(editor()!, 'Enter');
+    expect(at()).toBe('1,1');
+    type('answer two');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:', '1,1:answer two']);
+  });
+
+  it('Enter in an answer column stays in that column at the same level; Tab still answers', () => {
+    open([['A', 'a1']]);
+    grid().focus();
+    key(grid(), 'ArrowRight');
+    key(grid(), 'F2');
+    key(editor()!, 'Enter');
+    type('a2');
+    key(editor()!, 'Enter');
+    key(editor()!, 'Enter');
+    type('a4');
+    key(editor()!, 'Tab');
+    expect(at()).toBe('3,2');
+    type('extend');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '2,1:', '3,1:a4', '3,2:extend']);
+  });
+
+  it('Left/Right move to the neighbouring cell only from the edge of the text', () => {
+    open([['Alpha', 'Bee'], ['Cat']]);
+    grid().focus();
+    key(grid(), 'F2');
+    expect(caret()).toBe(5);
+    key(editor()!, 'ArrowRight');
+    expect(at()).toBe('0,1');
+    expect(caret()).toBe(0);
+    putCaret(1);
+    key(editor()!, 'ArrowLeft'); // mid-text: the caret's, not a cell move
+    expect(at()).toBe('0,1');
+    putCaret(0);
+    key(editor()!, 'ArrowLeft');
+    expect(at()).toBe('0,0');
+    expect(caret()).toBe(5);
+    putCaret(0);
+    key(editor()!, 'ArrowLeft'); // first column: nowhere to go
+    expect(at()).toBe('0,0');
+  });
+
+  it('Up/Down move between lines of an entry, then to the cell above or below', () => {
+    open([['one\ntwo'], ['Cat']]);
+    grid().focus();
+    key(grid(), 'F2');
+    expect(caret()).toBe(7); // end of the second line
+    key(editor()!, 'ArrowUp'); // not on the first line: stays
+    expect(at()).toBe('0,0');
+    putCaret(1);
+    key(editor()!, 'ArrowDown'); // not on the last line: stays
+    expect(at()).toBe('0,0');
+    putCaret(6);
+    key(editor()!, 'ArrowDown');
+    expect(at()).toBe('1,0');
+    expect(editor()!.value).toBe('Cat');
+    expect(caret()).toBe(0);
+    key(editor()!, 'ArrowUp');
+    expect(at()).toBe('0,0');
+    expect(caret()).toBe(7);
+    type('!');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:one\ntwo!', '1,0:Cat']);
+  });
+
+  it('text typed below blank lines and then deleted leaves no empty tail', () => {
+    open();
+    grid().focus();
+    key(grid(), 'A');
+    key(editor()!, 'Enter');
+    key(editor()!, 'Enter');
+    type('B');
+    const area = editor()!;
+    area.value = '';
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A']);
+  });
+
+  it('arrowing up off an empty new line drops it at once, so undo is not cluttered', () => {
+    open([['A']]);
+    grid().focus();
+    key(grid(), 'F2');
+    key(editor()!, 'Enter');
+    key(editor()!, 'ArrowUp');
+    expect(at()).toBe('0,0');
+    expect(visibleCells()).toEqual(['0,0:A']);
+    type('!');
+    key(editor()!, 'Escape');
+    key(grid(), 'z', { ctrlKey: true });
+    expect(visibleCells()).toEqual(['0,0:A']);
+  });
+
+  it('Tab on an empty new line keeps the keyboard', () => {
+    open([['A']]);
+    grid().focus();
+    key(grid(), 'F2');
+    key(editor()!, 'Enter');
+    key(editor()!, 'Enter');
+    key(editor()!, 'Tab');
+    expect(visibleCells()).toEqual(['0,0:A']);
+    expect(document.activeElement).toBe(grid());
+    key(grid(), 'X');
+    expect(editor()!.value).toBe('X');
+  });
+
+  it('arrowing sideways off an empty new line keeps it until the edit ends, then drops it', () => {
+    open([['A', 'x']]);
+    grid().focus();
+    key(grid(), 'F2');
+    key(editor()!, 'Enter');
+    expect(at()).toBe('1,0');
+    key(editor()!, 'ArrowRight'); // into an empty cell: the row must stay put
+    expect(at()).toBe('1,1');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:x', '1,0:']);
+    key(editor()!, 'Escape');
+    expect(editor()).toBeNull();
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:x']);
+  });
+});

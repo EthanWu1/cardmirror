@@ -11,7 +11,7 @@
  *   height with no measuring on the keystroke path.
  * - All pointer and key handling is delegated to a few root listeners.
  */
-import { commandForKey, type FlowCommand } from './flow-keys.js';
+import { commandForKey, type FlowCaretEdges, type FlowCommand } from './flow-keys.js';
 import { revealScrollLeft, stepSheet, tabInkTransform, tabStripEdges } from './flow-tab-strip.js';
 import { FLOW_STATUS_LABEL, type FlowEntry } from './flow-schema.js';
 import { isStructuredPaste, type FlowFocus, type FlowStore, type FlowStoreEvent } from './flow-store.js';
@@ -118,6 +118,11 @@ export class FlowView {
   private activeFlowId: string;
   private cursors = new Map<string, Cursor>();
   private edit: EditState | null = null;
+  /** Empty entries passed over while editing (Enter on an empty entry, or
+   *  an arrow out of one). They stay as blank lines while the edit goes
+   *  on; text typed below one in its column keeps it as a gap, and ending
+   *  the edit drops the rest, so a run of Enters leaves no empty tail. */
+  private pendingBlanks: string[] = [];
   private density: FlowDensity;
   private destroyed = false;
 
@@ -497,6 +502,7 @@ export class FlowView {
         const entry = this.store.entry(event.flowId, event.entryId);
         if (cell && entry) {
           setCellText(cell, entry.text);
+          cell.classList.toggle('is-unanswered', this.isUnanswered(entry));
           if (this.findQuery) this.patchFindClass(cell, entry);
         }
         if (this.edit?.entryId === event.entryId && entry && this.editor.value !== entry.text) {
@@ -546,6 +552,7 @@ export class FlowView {
         return;
       case 'reset':
         this.edit = null;
+        this.pendingBlanks = [];
         this.cursors.clear();
         this.labelEntry.clear();
         if (!this.store.sheet(this.activeFlowId)) this.activeFlowId = this.store.sheets()[0]?.id ?? '';
@@ -834,6 +841,12 @@ export class FlowView {
     }
   }
 
+  /** A blank line (an entry with no text) is spacing, not an argument
+   *  left unanswered. */
+  private isUnanswered(entry: FlowEntry | undefined): boolean {
+    return Boolean(entry && /\S/.test(entry.text) && this.layout?.unanswered.has(entry.id));
+  }
+
   private patchCell(cell: HTMLElement, entryId: string | null): void {
     const previous = cell.dataset.entry || null;
     if (previous && previous !== entryId && this.cellByEntry.get(previous) === cell) this.cellByEntry.delete(previous);
@@ -851,7 +864,7 @@ export class FlowView {
     cls.toggle('is-bold', Boolean(entry?.bold));
     cls.toggle('is-italic', Boolean(entry?.italic));
     cls.toggle('is-underline', Boolean(entry?.underline));
-    cls.toggle('is-unanswered', Boolean(entry && this.layout?.unanswered.has(entry.id)));
+    cls.toggle('is-unanswered', this.isUnanswered(entry));
     const link = entry ? this.linkShape.get(entry.id) : undefined;
     if (link) cell.dataset.link = link;
     else delete cell.dataset.link;
@@ -1625,7 +1638,7 @@ export class FlowView {
 
   // ── editing ──────────────────────────────────────────────────────────
 
-  private startEdit(initialText?: string): void {
+  private startEdit(initialText?: string, caretAt: 'start' | 'end' = 'end'): void {
     if (this.destroyed) return;
     const cursor = this.cursorFor(this.activeFlowId);
     let entryId = cursor.entryId;
@@ -1642,8 +1655,8 @@ export class FlowView {
     this.renderWindow();
     this.placeEditor();
     focusNoScroll(this.editor);
-    const end = this.editor.value.length;
-    this.editor.setSelectionRange(end, end);
+    const at = caretAt === 'start' ? 0 : this.editor.value.length;
+    this.editor.setSelectionRange(at, at);
     this.element.classList.add('is-editing');
     this.placeRing();
     this.vocab = null;
@@ -1789,8 +1802,118 @@ export class FlowView {
     }
   }
 
-  /** Leave edit mode. An entry left empty is removed. */
-  private stopEdit(refocus = true): void {
+  /** Whether an entry with text sits below `entryId` in its column. */
+  private hasTextBelow(flowId: string, entryId: string): boolean {
+    const layout = flowId === this.activeFlowId && this.layout ? this.layout : this.store.layout(flowId);
+    const row = layout.rowOf.get(entryId);
+    const col = layout.colOf.get(entryId);
+    if (row === undefined || col === undefined) return false;
+    for (let r = row + 1; r < layout.rowCount; r += 1) {
+      const id = layout.at(r, col);
+      const below = id ? this.store.entry(flowId, id) : undefined;
+      if (below && /\S/.test(below.text)) return true;
+    }
+    return false;
+  }
+
+  /** Where the caret sits in the editor, for arrow keys; null with a
+   *  selection (the browser collapses it first). Visual lines come from
+   *  the cell's own text under the editor (same font, width and wrap),
+   *  measured only on an arrow press; without layout (tests) the text's
+   *  line breaks stand in. */
+  private caretEdges(): FlowCaretEdges | null {
+    const area = this.editor;
+    const value = area.value;
+    const start = area.selectionStart ?? value.length;
+    const end = area.selectionEnd ?? start;
+    if (start !== end) return null;
+    const edges: FlowCaretEdges = {
+      atStart: start === 0,
+      atEnd: start === value.length,
+      firstLine: !value.slice(0, start).includes('\n'),
+      lastLine: !value.slice(start).includes('\n'),
+    };
+    if (!edges.firstLine && !edges.lastLine) return edges;
+    const node = area.parentElement?.querySelector('.cm-flow-text')?.firstChild;
+    if (!node || node.nodeType !== Node.TEXT_NODE || (node as Text).data !== value || value.length === 0) return edges;
+    const text = node as Text;
+    const range = document.createRange();
+    const lineTop = (offset: number): number | null => {
+      // The caret's line is the line of the character after it (a soft
+      // wrap puts the caret at the start of the next line); at the very
+      // end, the last character's line.
+      const from = offset < value.length ? offset : offset - 1;
+      range.setStart(text, from);
+      range.setEnd(text, from + 1);
+      const rect = typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect() : null;
+      return rect && rect.height > 0 ? rect.top : null;
+    };
+    const here = start === value.length && value.endsWith('\n') ? null : lineTop(start);
+    if (here === null) return edges;
+    const first = lineTop(0);
+    const last = value.endsWith('\n') ? null : lineTop(value.length);
+    if (first === null) return edges;
+    const half = 2;
+    if (edges.firstLine) edges.firstLine = here <= first + half;
+    if (edges.lastLine && last !== null) edges.lastLine = here >= last - half;
+    return edges;
+  }
+
+  /** Arrow past the edge of the text: go on editing the neighbouring cell,
+   *  the caret on the side it came in from. An empty entry left behind
+   *  stays as a blank line until the edit ends. */
+  private moveEditing(dRow: number, dCol: number): void {
+    const edit = this.edit;
+    const layout = this.layout;
+    if (!edit || !layout) return;
+    const row = edit.row + dRow;
+    const col = edit.col + dCol;
+    if (row < 0 || col < 0 || col >= layout.colCount || row >= this.totalRows()) return;
+    const flowId = edit.flowId;
+    const leaving = edit.entryId;
+    const entry = leaving ? this.store.entry(flowId, leaving) : undefined;
+    const targetId = layout.at(row, col);
+    this.stopEdit(false, true);
+    if (
+      leaving &&
+      entry &&
+      !/\S/.test(entry.text) &&
+      this.store.children(flowId, leaving).length === 0 &&
+      !this.pendingBlanks.includes(leaving)
+    ) {
+      // An empty line with nothing below it goes now, while it is still
+      // the last undo step, when the move's target survives its removal
+      // (the cell above, or an entry found again by id). Otherwise it
+      // waits as a blank line until the edit ends.
+      if (!this.hasTextBelow(flowId, leaving) && (dRow < 0 || targetId) && this.store.discardEmpty(flowId, leaving)) {
+        if (targetId) this.selectEntry(targetId);
+        else this.setCursor(row, col);
+        this.startEdit(undefined, dRow > 0 || dCol > 0 ? 'start' : 'end');
+        return;
+      }
+      this.pendingBlanks.push(leaving);
+    }
+    this.setCursor(row, col);
+    this.startEdit(undefined, dRow > 0 || dCol > 0 ? 'start' : 'end');
+  }
+
+  /** The edit is over: blank lines with text below them in their column
+   *  stay as spacing; the empty tail of a run of Enters goes. Runs once
+   *  per edit, not per keystroke. */
+  private dropPendingBlanks(flowId: string): void {
+    const blanks = this.pendingBlanks;
+    this.pendingBlanks = [];
+    // Newest first, so each is still the top of the undo stack.
+    for (let i = blanks.length - 1; i >= 0; i -= 1) {
+      const id = blanks[i]!;
+      if (!this.hasTextBelow(flowId, id)) this.store.discardEmpty(flowId, id);
+    }
+  }
+
+  /** Leave edit mode. An entry left empty is removed, with any blank lines
+   *  passed over on the way (`keepBlanks` keeps them all: the edit is only
+   *  moving to another cell). */
+  private stopEdit(refocus = true, keepBlanks = false): void {
     const edit = this.edit;
     if (!edit) return;
     this.edit = null;
@@ -1803,8 +1926,11 @@ export class FlowView {
     this.ghostSuffix = null;
     this.lastExpansion = null;
     this.element.classList.remove('is-editing');
-    if (edit.entryId) this.store.discardEmpty(edit.flowId, edit.entryId);
-    else if (cell) setCellText(cell, '');
+    if (!keepBlanks) {
+      if (edit.entryId && !this.pendingBlanks.includes(edit.entryId)) this.store.discardEmpty(edit.flowId, edit.entryId);
+      if (this.pendingBlanks.length > 0) this.dropPendingBlanks(edit.flowId);
+    }
+    if (!edit.entryId && cell) setCellText(cell, '');
     this.updateEmpty();
     this.placeRing();
     if (refocus && hadFocus) this.focusSink();
@@ -1832,25 +1958,42 @@ export class FlowView {
         return;
       }
       case 'sibling': {
-        if (!entryId) {
+        const edit = this.edit;
+        let fromId = entryId;
+        if (edit && !fromId) {
+          // Editing an empty cell: give it an (empty) entry so the next
+          // line is its sibling, as on paper.
+          fromId = this.quietly(() => this.store.createAt(edit.flowId, edit.row, edit.col, ''));
+        }
+        if (!fromId) {
           if (this.edit) this.stopEdit();
           this.run({ kind: 'move', dRow: 1, dCol: 0 });
           return;
         }
-        const entry = this.store.entry(flowId, entryId);
-        if (this.edit && entry && !/\S/.test(entry.text)) {
-          // Enter on an empty new entry: done, like leaving a list.
-          this.stopEdit();
-          return;
+        if (edit) {
+          // Enter while editing always gives a new line below, even from an
+          // empty one: that one stays a blank line while the edit goes on.
+          const entry = this.store.entry(flowId, fromId);
+          this.stopEdit(false, true);
+          if (entry && !/\S/.test(entry.text) && this.store.children(flowId, fromId).length === 0) {
+            if (!this.pendingBlanks.includes(fromId)) this.pendingBlanks.push(fromId);
+          }
+        } else {
+          this.stopEdit(false);
         }
-        this.stopEdit(false);
-        const id = this.store.insertSiblingAfter(flowId, entryId);
+        const id = this.store.insertSiblingAfter(flowId, fromId);
         if (id) {
           this.selectEntry(id);
           this.startEdit();
+        } else if (this.pendingBlanks.length > 0) {
+          this.dropPendingBlanks(flowId);
+          this.focusSink();
         }
         return;
       }
+      case 'editMove':
+        this.moveEditing(command.dRow, command.dCol);
+        return;
       case 'answer': {
         if (!entryId) {
           if (this.edit) this.stopEdit();
@@ -1859,7 +2002,11 @@ export class FlowView {
         }
         this.stopEdit(false);
         const exists = this.store.entry(flowId, entryId);
-        if (!exists) return;
+        if (!exists) {
+          // Tab on an empty new line: the line is dropped, keep the keyboard.
+          this.focusSink();
+          return;
+        }
         const id = this.store.insertAnswer(flowId, entryId);
         if (id) {
           this.selectEntry(id);
@@ -1910,6 +2057,8 @@ export class FlowView {
       case 'undo':
       case 'redo': {
         const wasEditing = Boolean(this.edit);
+        // Undo walks the inserts back itself; blanks it leaves are kept.
+        this.pendingBlanks = [];
         if (this.edit) {
           this.edit = null;
           this.editor.parentElement?.classList.remove('is-editing');
@@ -2272,12 +2421,17 @@ export class FlowView {
     }
     const cursor = this.cursorFor(this.activeFlowId);
     const hasEntry = Boolean(editing ? this.edit?.entryId : cursor.entryId);
-    const command = commandForKey(event, editing ? 'edit' : 'nav', { hasEntry });
+    // Caret edges are measured only for a plain arrow while editing.
+    const caret =
+      editing && event.key.startsWith('Arrow') && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey
+        ? this.caretEdges() ?? undefined
+        : undefined;
+    const command = commandForKey(event, editing ? 'edit' : 'nav', caret ? { hasEntry, caret } : { hasEntry });
     if (!command) return;
     event.preventDefault();
     event.stopPropagation();
     this.run(command);
-    if (command.kind === 'move' || command.kind === 'moveTo' || command.kind === 'answer' || command.kind === 'parent') {
+    if (command.kind === 'move' || command.kind === 'editMove' || command.kind === 'moveTo' || command.kind === 'answer' || command.kind === 'parent') {
       this.notifySpeech();
     }
   }
