@@ -36,7 +36,7 @@ export const CATEGORY_TABS: {
   // Plugins are installed/loaded by the Electron main process, so the whole
   // tab is desktop-only (hidden on web rather than shown empty).
   { id: 'plugins', label: 'Plugins', electronOnly: true },
-  // openCaselist sign-in and Prep Out defaults. Works on web too (the API
+  // openCaselist sign-in and Scout defaults. Works on web too (the API
   // allows browser requests); gone in Lite, which never goes online.
   { id: 'caselist', label: 'Caselist' },
   // Accessibility intentionally lives at the far right — its

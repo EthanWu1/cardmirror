@@ -92,15 +92,26 @@ export async function loadSchools(slug: string): Promise<CaselistSchool[]> {
 export function cachedTeams(slug: string, school: string): CaselistTeam[] | undefined {
   return teamsCache.get(teamKey(slug, school));
 }
+/** In-flight team requests, so repeated keystrokes share one request. */
+const teamsPending = new Map<string, Promise<CaselistTeam[]>>();
 export async function loadTeams(slug: string, school: string): Promise<CaselistTeam[]> {
   const key = teamKey(slug, school);
-  let t = teamsCache.get(key);
-  if (!t) {
-    const epoch = sessionEpoch;
-    t = readTeams(await caselistClient().teams(slug, school));
+  const cached = teamsCache.get(key);
+  if (cached) return cached;
+  const pending = teamsPending.get(key);
+  if (pending) return pending;
+  const epoch = sessionEpoch;
+  const req = (async () => {
+    const t = readTeams(await caselistClient().teams(slug, school));
     if (epoch === sessionEpoch) teamsCache.set(key, t);
+    return t;
+  })();
+  teamsPending.set(key, req);
+  try {
+    return await req;
+  } finally {
+    teamsPending.delete(key);
   }
-  return t;
 }
 export async function loadRounds(slug: string, school: string, team: string): Promise<CaselistRound[]> {
   const key = roundsKey(slug, school, team);

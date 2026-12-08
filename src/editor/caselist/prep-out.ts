@@ -71,7 +71,9 @@ export interface Position {
 const SPEECH = '(?:[12]\\s*)?(?:ac|nc|ar|nr)';
 const GENERIC_SPEECH = new RegExp(`^${SPEECH}$`, 'i');
 const SIDE_WORD = /^(?:aff|neg|affirmative|negative)$/i;
-const LEAD_NOISE = new RegExp(`^(?:${SPEECH}|aff|neg)\\b\\s*[-–—:|/]*\\s*`, 'i');
+// A speech name may be followed by just a space ("1NC Cap K"); "Aff" /
+// "Neg" only with a separator, so "Neg flex" keeps its first word.
+const LEAD_NOISE = new RegExp(`^(?:${SPEECH}\\b\\s*[-–—:|/]*|(?:aff|neg)\\s*[-–—:|/]+)\\s*`, 'i');
 const ANSWER_PREFIX = /^(?:a2|a\/t)\b\s*[-–—:|/]*\s*|^at\s*[-–—:|/]+\s*/i;
 const TRAIL_NOISE = new RegExp(`\\s*[-–—:|/(]*\\s*\\b${SPEECH}\\)?$`, 'i');
 const ELIMS =
@@ -91,10 +93,12 @@ function escapeRe(s: string): string {
  *  speech prefix. '' when nothing is left (a title like "Glenbrooks R1"). */
 export function cleanTitle(title: string, round?: Pick<CaselistRound, 'tournament' | 'opponent'>): string {
   let t = title.replace(/[*_`#]+/g, ' ').replace(/\s+/g, ' ').trim();
-  if (round?.tournament) t = t.replace(new RegExp(escapeRe(round.tournament), 'ig'), ' ');
+  if (round?.tournament) {
+    t = t.replace(new RegExp(`(?<![A-Za-z0-9])${escapeRe(round.tournament)}(?![A-Za-z0-9])`, 'ig'), ' ');
+  }
   t = t
-    .replace(/\(\s*(?:vs?\.?|versus)\s[^)]*\)/gi, ' ')
-    .replace(/\b(?:vs?\.?|versus)\s+.*$/i, ' ')
+    .replace(/\(\s*(?:vs\.?|versus)\s[^)]*\)/gi, ' ')
+    .replace(/\b(?:vs\.?|versus)\s+.*$/i, ' ')
     .replace(/\b(?:round|rd|r)\s*\.?\s*\d+\b/gi, ' ')
     .replace(ELIMS, ' ')
     .replace(/\(\s*\)|\[\s*\]/g, ' ')
@@ -120,7 +124,7 @@ export function displayName(clean: string): string {
     s = next;
   }
   s = s.replace(TRAIL_NOISE, '').replace(/\s*[-–—:|/,]+\s*$/, '').trim();
-  if (s) return s;
+  if (s && !SIDE_WORD.test(s)) return s;
   const bare = clean.trim();
   if (GENERIC_SPEECH.test(bare)) return bare.replace(/\s+/g, '').toUpperCase();
   if (SIDE_WORD.test(bare)) return bare[0]!.toUpperCase() + bare.slice(1).toLowerCase();
@@ -184,12 +188,14 @@ export function readMdLines(text: string): MdLine[] {
   for (const raw of text.split('\n')) {
     const m = /^\s*(#{1,6})\s*(.*)$/.exec(raw);
     const level = m ? m[1]!.length : 0;
-    // Capped first: the emphasis pattern below is not linear on a huge line.
+    // Emphasis patterns use negated classes, so a long card line (often
+    // 10k+ characters) is neither cut nor slow.
     const body = (m ? m[2]! : raw)
-      .slice(0, 5000)
       .replace(/<[^>]{1,200}>/g, '')
-      .replace(/(\*\*|__)(.+?)\1/g, '$2')
-      .replace(/(^|\s)[*_](\S.*?\S|\S)[*_](?=\s|$)/g, '$1$2')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1')
+      .replace(/(^|\s)\*([^*\s][^*]*)\*(?=\s|$)/g, '$1$2')
+      .replace(/(^|\s)_([^_\s][^_]*)_(?=\s|$)/g, '$1$2')
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')
       .replace(/&lt;/g, '<')
@@ -244,6 +250,19 @@ export function splitCite(cite: CaselistCite, round: CaselistRound): Array<{ tit
 
 const normText = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
+/** The Hat for a group: the display name says it best ("T - Subsets"
+ *  out of "2AC - T - Subsets"); the clean title may still carry "1AC".
+ *  The Aff default only applies when neither names a type. */
+function kindOfGroup(name: string, clean: string, side: Side): PositionKind {
+  const n = name.toLowerCase().trim();
+  const c = clean.toLowerCase().trim();
+  if (side === 'N') return negKind(n) ?? negKind(c) ?? 'Other';
+  const byName = classifyPosition(name, side);
+  if (byName !== 'Aff') return byName;
+  const k = negKind(n) ?? negKind(c);
+  return k && k !== 'Case' && !/\b1ac\b|\baff(?:irmative)?\b|\bplan\b|\badv(?:antage)?s?\b/.test(n) ? k : classifyPosition(clean, side);
+}
+
 /** One team's disclosure, as fed to the grouping. */
 export interface TeamDisclosure {
   /** Short label shown in the doc ('' for a single-team scout). */
@@ -297,13 +316,11 @@ export function groupTeamPositions(teams: TeamDisclosure[]): Record<Side, Positi
     }
     const teamsRead: string[] = [];
     for (const r of readings) if (r.team && !teamsRead.includes(r.team)) teamsRead.push(r.team);
-    // Classify on the clean title (it may carry "1AC" / "2AC") or the name.
-    const kindFromClean = classifyPosition(clean, g.side);
     out[g.side].push({
       key,
       name,
       side: g.side,
-      kind: kindFromClean === 'Other' ? classifyPosition(name, g.side) : kindFromClean,
+      kind: kindOfGroup(name, clean, g.side),
       teams: teamsRead,
       readings,
       versions,

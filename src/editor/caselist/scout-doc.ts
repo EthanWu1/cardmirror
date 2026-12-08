@@ -242,7 +242,7 @@ export function buildScoutDoc(input: ScoutDocInput): PMNode {
   const grouped = groupTeamPositions(
     teams.filter((t) => t.status === 'ok').map((t) => ({ team: school ? t.label : '', rounds: t.rounds, cites: t.cites })),
   );
-  const showTeams = school && teams.filter((t) => t.status === 'ok').length > 1;
+  const showTeams = school && teams.filter((t) => t.status === 'ok' && t.cites.length > 0).length > 1;
   const blocks: PMNode[] = [];
 
   blocks.push(para(`Scout: ${input.subject} – ${sideLabel(input.side)} – ${input.caselistName}`, [bold()]));

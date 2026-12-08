@@ -55,6 +55,27 @@ describe('titles', () => {
     expect(positionKey('Heg Advantage')).toBe(positionKey('Heg Adv'));
   });
 
+  it('keeps real words that look like noise', () => {
+    expect(displayName('Neg flex')).toBe('Neg flex');
+    expect(displayName('Aff - Heg')).toBe('Heg');
+    expect(cleanTitle('Plessy v. Ferguson K')).toBe('Plessy v. Ferguson K');
+    expect(cleanTitle('Ukraine DA UK R2', { tournament: 'UK', opponent: '' })).toBe('Ukraine DA');
+  });
+
+  it('files aff answers under the type they answer', () => {
+    const round = { ...rounds.find((r) => r.side === 'A')! };
+    const g = groupPositions([round], [{ id: 1, roundId: round.id, title: '2AC - T - Subsets', cites: '#### We meet\nSmith 20 (x)\nText' }]);
+    expect(g.A.map((p) => `${p.kind}:${p.name}`)).toEqual(['T:T - Subsets']);
+  });
+
+  it('does not cut long card lines', () => {
+    const long = `${'word '.repeat(4000)}end **bold** *it*`;
+    const nodes = citeNodes(`#### Tag\nSmith 20 (x)\n${long}`);
+    const body = nodes[0]!.child(2).textContent;
+    expect(body.endsWith('end bold it')).toBe(true);
+    expect(body.length).toBeGreaterThan(19000);
+  });
+
   it('classifies aff-side positions', () => {
     expect(classifyPosition('Heg', 'A')).toBe('Aff');
     expect(classifyPosition('Space Mining Aff', 'A')).toBe('Aff');

@@ -1087,7 +1087,7 @@ async function runNewSpeechDocumentSingleDoc(): Promise<void> {
   }
 }
 
-// ─── openCaselist (Prep Out / Import from Caselist) ────────────────
+// ─── openCaselist (Scout / Import from Caselist) ───────────────────
 
 /** Open bytes fetched from openCaselist (a built prep doc or a downloaded
  *  open-source file) as a new, unsaved document wherever New would put

@@ -146,6 +146,19 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
   let generation = 0; // drops answers to superseded picks and runs
   let seasonGen = 0; // drops answers to superseded topic / school loads
   let settled = false;
+  /** Schools whose teams the type-ahead already asked for. */
+  const prefetched = new Set<string>();
+
+  /** Drop whatever pick or run is in flight; a run that was going is
+   *  over, so the buttons go back to Cancel / Scout. */
+  const supersede = (): number => {
+    generation++;
+    if (running) {
+      running = false;
+      refreshButtons();
+    }
+    return generation;
+  };
 
   const currentCaselist = (): CaselistInfo | null => caselists.find((c) => c.slug === topicSelect.value) ?? null;
   const refreshButtons = (): void => {
@@ -252,7 +265,7 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
   const preview = async (t: Target): Promise<void> => {
     const season = currentCaselist();
     if (!season) return;
-    const gen = ++generation;
+    const gen = supersede();
     setStatus(status, `Loading ${targetLabel(t)}…`, false);
     try {
       if (t.kind === 'team') {
@@ -323,15 +336,21 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
     active = suggestions.length > 0 ? 0 : -1;
     renderSuggestions();
     const season = currentCaselist();
+    // Background prefetch: each school at most once per dialog, and a
+    // failure only stops prefetching it (picking the school still loads
+    // its teams and reports any error then). Signed out is the exception.
     if (match.wantTeamsOf && season) {
       const school = match.wantTeamsOf;
+      const key = `${season.slug}\u0000${school.name}`;
+      if (prefetched.has(key)) return;
+      prefetched.add(key);
       const gen = seasonGen;
       void loadTeams(season.slug, school.name)
         .then(() => {
           if (gen === seasonGen && !settled) refreshSuggestions();
         })
         .catch((err: unknown) => {
-          if (gen === seasonGen && !settled) fail(err);
+          if (gen === seasonGen && !settled && err instanceof CaselistError && err.kind === 'auth') fail(err);
         });
     }
   };
@@ -350,7 +369,7 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
   const clearPick = (): void => {
     if (!target) return;
     target = null;
-    generation++;
+    supersede();
     setStatus(status, '', false);
     refreshButtons();
   };

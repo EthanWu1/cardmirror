@@ -216,6 +216,24 @@ describe('Scout dialog', () => {
     expect(button('Scout').disabled).toBe(false);
   });
 
+  it('typing during a pull ends it and frees the buttons', async () => {
+    let release = (): void => {};
+    gates[`${CODA}/rounds`] = new Promise<void>((r) => (release = r));
+    const { deps, opened } = makeDeps();
+    openScoutDialog(deps);
+    const input = await search('Harborview');
+    key(input, 'Enter');
+    await flush();
+    button('Scout').click();
+    await flush(10);
+    expect(button('Stop')).toBeTruthy();
+    type(input, 'Lake');
+    expect(button('Cancel')).toBeTruthy();
+    release();
+    await flush(10);
+    expect(opened).toHaveLength(0);
+  });
+
   it('shows the sign-in form when signed out, then continues', async () => {
     __setCaselistClientForTests({ fetch: fakeFetch });
     expect(isCaselistSignedIn()).toBe(false);
