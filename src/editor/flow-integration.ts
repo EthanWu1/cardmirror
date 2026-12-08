@@ -26,6 +26,7 @@ import { showToast } from './toast.js';
 import { getHost } from './host/index.js';
 import { toDocx } from '../export/index.js';
 import { configureFlowAssist, parseShorthand } from './flow/flow-assist.js';
+import { configureArgHints, setArgHintsPersist } from './flow/flow-arg-hints.js';
 import { constructiveSeeds, headingAt, outlineOf, positionSheets } from './flow/flow-outline.js';
 import { setFlowSpeechListener, type FlowWorkspace } from './flow/flow-workspace.js';
 import { installIncomingFlowEntriesHandler } from './flow/flow-send.js';
@@ -98,6 +99,7 @@ function applyAssistSettings(): void {
     next.shorthand = parseShorthand(text);
   }
   configureFlowAssist(next);
+  configureArgHints({ enabled: settings.get('flowArgHints'), fullText: settings.get('flowArgHintsFullText') });
 }
 
 /** Load the speech's length when the user moves to its column (setting). */
@@ -210,6 +212,10 @@ export function installFlowIntegration(getActiveView: () => EditorView | null): 
   installIncomingFlowEntriesHandler();
   applyAssistSettings();
   settings.subscribe(() => applyAssistSettings());
+  setArgHintsPersist((next) => {
+    settings.set('flowArgHints', next.enabled);
+    settings.set('flowArgHintsFullText', next.fullText);
+  });
   setFlowSpeechListener((focus) => {
     followFlowSpeech(focus);
   });

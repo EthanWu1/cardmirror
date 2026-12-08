@@ -1727,6 +1727,10 @@ export interface Settings {
   flowShorthand: string;
   /** Ghost-text completion in Flow entries (Right Arrow takes it). */
   flowAutocomplete: boolean;
+  /** Recognise common arguments on the Flow and offer answers (chip, Ctrl+Space). */
+  flowArgHints: boolean;
+  /** Picking a suggested answer inserts its full text instead of the short form. */
+  flowArgHintsFullText: boolean;
   /** Which UI shell the web edition uses on this device. `'auto'`
    *  picks the mobile shell on coarse-pointer screens narrower than
    *  1024px (resolved once per load — rotating mid-session doesn't
@@ -2196,6 +2200,8 @@ const DEFAULTS: Settings = {
   flowShorthandEnabled: true,
   flowShorthand: DEFAULT_FLOW_SHORTHAND,
   flowAutocomplete: true,
+  flowArgHints: true,
+  flowArgHintsFullText: false,
   mobileLayout: 'auto',
   multiDocLayoutMode: 'compact',
   openReplacesUntitled: false,
@@ -2990,6 +2996,26 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'files',
     section: 'New documents',
     aliases: ['flow autocomplete', 'ghost text', 'completion'],
+  },
+  {
+    key: 'flowArgHints',
+    label: 'Argument suggestions',
+    description:
+      'When the selected Flow entry is a common argument (reasonability, condo, a perm...), a small chip offers analytic answers. Click it or press Ctrl+Space to pick answers; they go in the next speech as answers. Matching runs on your computer.',
+    kind: 'toggle',
+    category: 'files',
+    section: 'New documents',
+    aliases: ['flow suggestions', 'argument hints', 'answers', 'analytics', 'blocks'],
+  },
+  {
+    key: 'flowArgHintsFullText',
+    label: 'Insert full suggested answers',
+    description: 'A picked answer goes in as its full sentence instead of the short flow form.',
+    kind: 'toggle',
+    category: 'files',
+    section: 'New documents',
+    dependsOn: 'flowArgHints',
+    aliases: ['full answers', 'answer text'],
   },
   {
     key: 'includeSpeechDocPocket',
@@ -5698,6 +5724,8 @@ function sanitize(s: Settings): Settings {
     flowShorthandEnabled: s.flowShorthandEnabled === false ? false : true,
     flowShorthand: typeof s.flowShorthand === 'string' ? s.flowShorthand.slice(0, 20000) : DEFAULT_FLOW_SHORTHAND,
     flowAutocomplete: s.flowAutocomplete === false ? false : true,
+    flowArgHints: s.flowArgHints === false ? false : true,
+    flowArgHintsFullText: s.flowArgHintsFullText === true,
     openReplacesUntitled: s.openReplacesUntitled === true,
     mobileLayout:
       s.mobileLayout === 'mobile' || s.mobileLayout === 'desktop'

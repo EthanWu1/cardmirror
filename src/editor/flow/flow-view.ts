@@ -26,6 +26,7 @@ import {
   suggestCompletion,
   type Vocabulary,
 } from './flow-assist.js';
+import { ArgHints, isArgHintKey } from './flow-arg-hints.js';
 
 export type FlowDensity = 'compact' | 'comfortable';
 
@@ -175,6 +176,8 @@ export class FlowView {
   private colPlaced = false;
   /** Entries made by typing into a blank cell: no grow-in. */
   private quietStructure = false;
+  /** Argument suggestions chip + answer list (flow-arg-hints.ts). */
+  readonly argHints: ArgHints;
 
   constructor(opts: FlowViewOptions) {
     this.opts = opts;
@@ -205,6 +208,15 @@ export class FlowView {
     this.ring.setAttribute('aria-hidden', 'true');
     this.ring.hidden = true;
     this.body.append(this.colWash, this.ring);
+    this.argHints = new ArgHints({
+      store: this.store,
+      layer: this.body,
+      speechSide: (flowId, col) => {
+        const sheet = this.store.sheet(flowId);
+        return speechSide(sheet?.columns[col]?.label ?? '', col, sheet?.side ?? 'aff');
+      },
+      focusSheet: () => this.focusSink(),
+    });
     this.headInk = el('div', 'cm-flow-head-ink');
     this.headInk.setAttribute('aria-hidden', 'true');
     this.scroller.append(this.grid);
@@ -475,6 +487,7 @@ export class FlowView {
     if (this.focusRetry) cancelFrame(this.focusRetry);
     this.closeSheetMenu(false);
     this.renaming = null;
+    this.argHints.destroy();
     this.unsubscribe();
     this.resizeObserver?.disconnect();
     this.paneObserver?.disconnect();
@@ -509,6 +522,7 @@ export class FlowView {
           // Undo / redo while editing: show the store's text.
           this.editor.value = entry.text;
         }
+        if (!this.edit) this.argHints.invalidate();
         this.maybeUpdateLabel(event.flowId, event.entryId);
         return;
       }
@@ -1495,9 +1509,11 @@ export class FlowView {
     const ring = this.ring;
     const cell = this.activeCellEl;
     const editing = Boolean(this.edit && this.edit.flowId === this.activeFlowId);
+    const entryId = this.cursors.get(this.activeFlowId)?.entryId ?? null;
     if (!cell || !cell.isConnected || editing) {
       if (!ring.hidden) ring.hidden = true;
       this.ringKey = '';
+      this.argHints.update({ flowId: this.activeFlowId, entryId, editing, box: null, cell: null });
       return;
     }
     const row = Number(cell.dataset.row);
@@ -1505,6 +1521,7 @@ export class FlowView {
     const h = this.rowHeight(row);
     const x = cell.offsetLeft;
     const w = cell.offsetWidth;
+    this.argHints.update({ flowId: this.activeFlowId, entryId, editing, box: { x, y, w, h }, cell });
     const key = `${x}|${y}|${w}|${h}`;
     if (key === this.ringKey && !ring.hidden) return;
     this.ringKey = key;
@@ -1692,7 +1709,11 @@ export class FlowView {
     const value = area.value;
     const atEnd = area.selectionStart === value.length && area.selectionEnd === value.length;
     let suffix: string | null = null;
-    if (this.edit && config.autocomplete && atEnd && value && !/\s$/.test(value)) {
+    if (this.edit && atEnd && value) {
+      // An answer to a recognised argument: offer the library's answer first.
+      suffix = this.argHints.ghostFor(this.edit.flowId, this.edit.entryId, null, value);
+    }
+    if (!suffix && this.edit && config.autocomplete && atEnd && value && !/\s$/.test(value)) {
       suffix = suggestCompletion(value, this.vocabulary(), config.headingPhrases());
     }
     this.ghostSuffix = suffix || null;
@@ -2198,7 +2219,14 @@ export class FlowView {
   // ── events ───────────────────────────────────────────────────────────
 
   private bindEvents(tools: HTMLElement): void {
-    this.scroller.addEventListener('scroll', () => this.scheduleRender(), { passive: true });
+    this.scroller.addEventListener(
+      'scroll',
+      () => {
+        this.scheduleRender();
+        this.argHints.onScroll();
+      },
+      { passive: true },
+    );
 
     this.grid.addEventListener('mousedown', (event) => {
       const target = event.target as HTMLElement;
@@ -2414,6 +2442,13 @@ export class FlowView {
         event.stopPropagation();
         return;
       }
+    }
+    if (!editing && isArgHintKey(event)) {
+      // Ctrl+Space: suggested answers for the selected argument.
+      event.preventDefault();
+      event.stopPropagation();
+      this.argHints.open();
+      return;
     }
     if (!editing && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
       // The keyboard way to the sheet tab menu.
