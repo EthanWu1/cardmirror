@@ -401,6 +401,7 @@ import {
   unregisterRibbonTooltip,
   reapplyAllRibbonTooltips,
 } from './ribbon-tooltips.js';
+import { createRibbonGlider, pulseRibbonForCommand, type RibbonGlider } from './ribbon-motion.js';
 import { availableRibbonCommandIds } from './ribbon-availability.js';
 import { WINDOW_PLACE_COMMANDS, isWindowPlaceCommandId } from './window-placement-commands.js';
 import { ROUND_NAV_COMMANDS, isRoundNavCommandId } from './round-nav-commands.js';
@@ -3196,6 +3197,9 @@ function recordCommandRun(id: string, cmd: Command): Command {
     } finally {
       noteCommandRun(id, 'end', v, v.state.doc !== before);
     }
+    // The ribbon button for this command (F4–F12 styles, highlight, …)
+    // answers with a short press, so a key press shows where it landed.
+    if (ran) pulseRibbonForCommand(id);
     return ran;
   };
 }
@@ -3908,6 +3912,11 @@ for (const [id, btnId] of Object.entries(FORMATTING_PANEL_BUTTONS) as [Formattin
   formattingPanelBtnRefs.push({ id, btn });
   registerRibbonTooltip({ el: btn, commandId: id });
 }
+// The active-style indicator: one gliding chip per style panel, moved
+// (by transform) to the pressed button when the cursor's style changes.
+const ribbonStyleGliders: RibbonGlider[] = [formattingPanelEl, citePanelEl]
+  .filter((el): el is HTMLElement => !!el)
+  .map((el) => createRibbonGlider(el));
 
 function applyFormattingPanel(
   mode: FormattingPanelMode,
@@ -5705,8 +5714,11 @@ function refreshFormattingPanelButtonStates(chrome?: SelectionChrome | null): vo
           : wantMarks.some((m) => isMarkActiveInSelection(state, m));
       }
     }
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    const next = active ? 'true' : 'false';
+    // Write only on change, so an unchanged style costs no style recalc.
+    if (btn.getAttribute('aria-pressed') !== next) btn.setAttribute('aria-pressed', next);
   }
+  for (const glider of ribbonStyleGliders) glider.update();
 }
 
 function refreshFontSizeDisplay(chrome?: SelectionChrome | null): void {
