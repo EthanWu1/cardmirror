@@ -31,6 +31,15 @@ import {
   type ArgMatchSide,
 } from './flow-arg-match.js';
 import type { FlowStore } from './flow-store.js';
+import {
+  canOpenFileAnswer,
+  fileAnswerCount,
+  fileLookup,
+  openFileAnswer,
+  planFileQuery,
+  strongFileAnswers,
+  type FileAnswer,
+} from './flow-arg-files.js';
 
 // ── config ─────────────────────────────────────────────────────────────
 
@@ -117,6 +126,8 @@ export function answerCompletion(value: string, answers: readonly ArgAnswer[], u
 
 export const HINT_DELAY_MS = 140;
 
+const FOOT_TEXT = 'Enter adds and closes. Space adds another. Esc closes.';
+
 export interface ArgHintsHost {
   store: FlowStore;
   /** Layer that scrolls with the cells (cell boxes are relative to it). */
@@ -141,7 +152,11 @@ export interface ArgHintTarget {
 interface Shown {
   flowId: string;
   entryId: string;
-  match: ArgMatch;
+  /** The recognised argument; null when only the user's files answer it. */
+  match: ArgMatch | null;
+  /** "From your files" (flow-arg-files.ts): filled in when the lookup
+   *  answers, after the library answers are already on screen. */
+  files: FileAnswer[];
 }
 
 export class ArgHints {
@@ -152,7 +167,9 @@ export class ArgHints {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly cache = new Map<string, ArgMatch | null>();
   private familyCache: { key: string; counts: Map<ArgFamily, number> } | null = null;
-  private popover: { element: HTMLElement; list: HTMLElement; items: HTMLElement[]; index: number; shown: Shown } | null = null;
+  private popover: { element: HTMLElement; list: HTMLElement; items: HTMLElement[]; index: number; shown: Shown; title: string } | null = null;
+  /** Bumped to drop a "From your files" lookup that no longer applies. */
+  private filesToken = 0;
   private readonly offConfig: () => void;
   private destroyed = false;
   /** Overridable in tests. */
@@ -207,6 +224,7 @@ export class ArgHints {
     }
     if (same && this.timer) return;
     this.hideChip();
+    this.dropFiles();
     this.schedule();
   }
 
@@ -240,11 +258,62 @@ export class ArgHints {
     const match = this.matchEntry(target.flowId, target.entryId);
     if (!match) {
       this.hide();
+      this.lookupFiles(target.flowId, target.entryId, null);
       return null;
     }
-    this.shown = { flowId: target.flowId, entryId: target.entryId, match };
+    this.shown = { flowId: target.flowId, entryId: target.entryId, match, files: [] };
     this.paintChip();
+    this.lookupFiles(target.flowId, target.entryId, match);
     return match;
+  }
+
+  // ── from your files ──────────────────────────────────────────────────
+
+  private dropFiles(): void {
+    this.filesToken += 1;
+    fileLookup.cancel();
+  }
+
+  /** Ask the evidence index for the user's own answer blocks. Runs after
+   *  the rest delay (from refresh), never while editing; the library
+   *  answers are already shown and the files fill in when they arrive. */
+  private lookupFiles(flowId: string, entryId: string, match: ArgMatch | null): void {
+    const token = ++this.filesToken;
+    const store = this.host.store;
+    const sheet = store.sheet(flowId);
+    const entry = store.entry(flowId, entryId);
+    if (!sheet || !entry || entry.speech + 1 >= sheet.columns.length) return;
+    const plan = planFileQuery({
+      pattern: match?.pattern ?? null,
+      text: entry.text,
+      side: this.host.speechSide(flowId, entry.speech),
+      sheetName: sheet.title,
+    });
+    if (!plan) return;
+    void fileLookup.lookup(plan).then((answers) => {
+      if (token !== this.filesToken || this.destroyed || !config.enabled || !answers?.length) return;
+      const target = this.target;
+      if (!target || target.editing || target.flowId !== flowId || target.entryId !== entryId) return;
+      this.showFiles(flowId, entryId, answers);
+    });
+  }
+
+  private showFiles(flowId: string, entryId: string, answers: FileAnswer[]): void {
+    const shown = this.shown;
+    if (shown && shown.flowId === flowId && shown.entryId === entryId) {
+      shown.files = answers;
+    } else if (!shown) {
+      // No library match: a chip only for answer blocks we are sure of.
+      const strong = strongFileAnswers(answers);
+      if (strong.length === 0) return;
+      this.shown = { flowId, entryId, match: null, files: strong };
+    } else return;
+    this.paintChip();
+    const pop = this.popover;
+    if (pop && pop.shown.flowId === flowId && pop.shown.entryId === entryId && pop.shown !== this.shown) {
+      pop.shown.files = this.shown!.files;
+    }
+    if (pop && pop.shown.entryId === entryId) this.appendFileItems();
   }
 
   /** Best match for an entry, or null (needs a next speech to answer in). */
@@ -313,19 +382,36 @@ export class ArgHints {
   private paintChip(): void {
     const shown = this.shown;
     if (!shown) return;
-    const { pattern } = shown.match;
-    const count = pattern.answers.length;
     const answerSide = this.host.speechSide(shown.flowId, (this.host.store.entry(shown.flowId, shown.entryId)?.speech ?? 0) + 1);
     const name = document.createElement('span');
     name.className = 'cm-flow-arghint-name';
-    name.textContent = pattern.name;
-    const meta = document.createElement('span');
-    meta.className = 'cm-flow-arghint-count';
-    meta.textContent = `${count} answer${count === 1 ? '' : 's'}`;
-    this.chip.replaceChildren(name, meta);
+    const files = shown.files.length;
+    if (shown.match) {
+      const { pattern } = shown.match;
+      const count = pattern.answers.length;
+      name.textContent = pattern.name;
+      const meta = document.createElement('span');
+      meta.className = 'cm-flow-arghint-count';
+      meta.textContent = `${count} answer${count === 1 ? '' : 's'}`;
+      this.chip.replaceChildren(name, meta);
+      if (files) {
+        const more = document.createElement('span');
+        more.className = 'cm-flow-arghint-files';
+        more.textContent = `+${files} in files`;
+        this.chip.append(more);
+      }
+      this.chip.title = `${pattern.summary}\nClick or Ctrl+Space for answers`;
+      this.chip.setAttribute(
+        'aria-label',
+        `${pattern.name}: ${count} suggested answers${files ? `, ${files} from your files` : ''}. Ctrl+Space to open.`,
+      );
+    } else {
+      name.textContent = `${fileAnswerCount(shown.files)} in your files`;
+      this.chip.replaceChildren(name);
+      this.chip.title = 'Your own blocks that answer this\nClick or Ctrl+Space to see them';
+      this.chip.setAttribute('aria-label', `${fileAnswerCount(shown.files)} in your files answer this. Ctrl+Space to open.`);
+    }
     this.chip.dataset.side = answerSide;
-    this.chip.title = `${pattern.summary}\nClick or Ctrl+Space for answers`;
-    this.chip.setAttribute('aria-label', `${pattern.name}: ${count} suggested answers. Ctrl+Space to open.`);
     if (this.chip.parentElement !== this.host.layer) this.host.layer.appendChild(this.chip);
     const wasHidden = this.chip.hidden;
     this.chip.hidden = false;
@@ -369,6 +455,7 @@ export class ArgHints {
     }
     this.shown = null;
     this.hideChip();
+    this.dropFiles();
     if (this.popover) this.close(false);
   }
 
@@ -385,7 +472,7 @@ export class ArgHints {
     if (!this.shown || this.timer) this.refresh();
     const shown = this.shown;
     if (!shown) return false;
-    const { pattern } = shown.match;
+    const pattern = shown.match?.pattern ?? null;
 
     const element = document.createElement('div');
     element.className = 'cm-flow-argpop';
@@ -395,10 +482,10 @@ export class ArgHints {
     const title = document.createElement('div');
     title.className = 'cm-flow-argpop-title';
     title.id = `cm-argpop-${Math.random().toString(36).slice(2, 8)}`;
-    title.textContent = pattern.name;
+    title.textContent = pattern ? pattern.name : 'From your files';
     const summary = document.createElement('div');
     summary.className = 'cm-flow-argpop-summary';
-    summary.textContent = pattern.summary;
+    summary.textContent = pattern ? pattern.summary : 'Your own blocks and cards that answer this.';
     head.append(title, summary);
 
     const list = document.createElement('div');
@@ -407,7 +494,7 @@ export class ArgHints {
     list.setAttribute('aria-labelledby', title.id);
     list.setAttribute('aria-multiselectable', 'true');
     list.tabIndex = -1;
-    const items = pattern.answers.map((answer, i) => {
+    const items = (pattern?.answers ?? []).map((answer, i) => {
       const item = document.createElement('div');
       item.className = 'cm-flow-argpop-item';
       item.setAttribute('role', 'option');
@@ -442,7 +529,7 @@ export class ArgHints {
     });
     const foot = document.createElement('div');
     foot.className = 'cm-flow-argpop-foot';
-    foot.textContent = 'Enter adds and closes. Space adds another. Esc closes.';
+    foot.textContent = FOOT_TEXT;
     element.append(head, list, foot);
     element.addEventListener('keydown', (event) => this.onKey(event));
     // Clicking the header or footer must not blur the list (and close it).
@@ -455,11 +542,93 @@ export class ArgHints {
     // Inside the Flow, so it takes the sheet's own colours (a light "paper"
     // sheet in a dark app stays light).
     (this.host.layer.closest('.cm-flow') ?? document.body).appendChild(element);
-    this.popover = { element, list, items, index: 0, shown };
+    this.popover = { element, list, items, index: 0, shown, title: title.id };
+    this.appendFileItems();
     this.place();
     this.select(0);
     list.focus({ preventScroll: true });
     this.chip.classList.add('is-open');
+    return true;
+  }
+
+  /** Add the "From your files" rows the open list does not have yet:
+   *  one list, numbered on from the library answers. */
+  private appendFileItems(): void {
+    const pop = this.popover;
+    if (!pop) return;
+    const libraryCount = pop.shown.match?.pattern.answers.length ?? 0;
+    const files = pop.shown.files;
+    const have = pop.items.length - libraryCount;
+    if (files.length <= have) return;
+    if (have === 0 && libraryCount > 0) {
+      const section = document.createElement('div');
+      section.className = 'cm-flow-argpop-section';
+      section.setAttribute('role', 'presentation');
+      section.textContent = 'From your files';
+      pop.list.append(section);
+    }
+    files.slice(have).forEach((answer, k) => {
+      const i = libraryCount + have + k;
+      const item = document.createElement('div');
+      item.className = 'cm-flow-argpop-item is-file';
+      item.dataset.kind = answer.block ? 'block' : 'card';
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', 'false');
+      item.id = `${pop.title}-${i}`;
+      const num = document.createElement('span');
+      num.className = 'cm-flow-argpop-num';
+      num.textContent = i < 9 ? String(i + 1) : '';
+      num.setAttribute('aria-hidden', 'true');
+      const body = document.createElement('span');
+      body.className = 'cm-flow-argpop-body';
+      const head = document.createElement('span');
+      head.className = 'cm-flow-argpop-short';
+      head.textContent = answer.text;
+      const where = document.createElement('span');
+      where.className = 'cm-flow-argpop-file';
+      where.textContent = answer.block ? answer.fileName : `Card · ${answer.fileName}`;
+      body.append(head, where);
+      item.append(num, body);
+      if (canOpenFileAnswer(answer)) {
+        const go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'cm-flow-argpop-open';
+        go.tabIndex = -1;
+        go.title = 'Open in the document (Ctrl+Enter)';
+        go.setAttribute('aria-label', `Open ${answer.text} in ${answer.fileName}`);
+        go.textContent = '↗';
+        go.addEventListener('mousedown', (event) => event.preventDefault());
+        go.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          this.openFile(i);
+        });
+        item.append(go);
+      }
+      item.setAttribute('aria-label', `${answer.text}, ${answer.block ? 'block' : 'card'} in ${answer.fileName}`);
+      item.addEventListener('mousedown', (event) => event.preventDefault());
+      item.addEventListener('click', (event) => {
+        this.select(i);
+        this.add(i);
+        if (!event.shiftKey) this.close(true);
+      });
+      item.addEventListener('mousemove', () => this.select(i));
+      pop.list.append(item);
+      pop.items.push(item);
+    });
+    const foot = pop.element.querySelector('.cm-flow-argpop-foot');
+    if (foot && files.some(canOpenFileAnswer)) foot.textContent = `${FOOT_TEXT} Ctrl+Enter opens a block.`;
+    if (pop.items.length === files.length && libraryCount === 0) this.select(pop.index);
+    this.place();
+  }
+
+  /** Open file answer `index` (list numbering) in the document. */
+  private openFile(index: number): boolean {
+    const pop = this.popover;
+    if (!pop) return false;
+    const answer = pop.shown.files[index - (pop.shown.match?.pattern.answers.length ?? 0)];
+    if (!answer || !openFileAnswer(answer)) return false;
+    this.close(false);
     return true;
   }
 
@@ -501,11 +670,13 @@ export class ArgHints {
     const pop = this.popover;
     const shown = pop?.shown ?? this.shown;
     if (!shown) return null;
-    const answer = shown.match.pattern.answers[index];
-    if (!answer) return null;
+    const answers = shown.match?.pattern.answers ?? [];
+    const answer = answers[index];
+    const text = answer ? answerInsertText(answer, config.fullText) : shown.files[index - answers.length]?.text;
+    if (!text) return null;
     const store = this.host.store;
     store.sealTyping();
-    const id = store.insertAnswer(shown.flowId, shown.entryId, answerInsertText(answer, config.fullText));
+    const id = store.insertAnswer(shown.flowId, shown.entryId, text);
     store.sealTyping();
     const item = pop?.items[index];
     if (item && id) {
@@ -530,7 +701,10 @@ export class ArgHints {
     else if (key === 'ArrowUp') this.select(pop.index - 1);
     else if (key === 'Home') this.select(0);
     else if (key === 'End') this.select(pop.items.length - 1);
-    else if (key === 'Enter' && !event.shiftKey) {
+    else if (key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.shiftKey) {
+      // Open a block from the user's files in the document.
+      this.openFile(pop.index);
+    } else if (key === 'Enter' && !event.shiftKey) {
       this.add(pop.index);
       this.close(true);
     } else if (key === ' ' || (key === 'Enter' && event.shiftKey)) {
