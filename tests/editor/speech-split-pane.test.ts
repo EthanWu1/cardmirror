@@ -14,6 +14,21 @@ import {
   type SpeechSplitSession,
 } from '../../src/editor/flow/speech-split-pane.js';
 import { createFlowToolbar, type FlowToolbar } from '../../src/editor/flow/flow-toolbar.js';
+import { shareNoteAsk } from '../../src/editor/workspace-share.js';
+
+describe('shareNoteAsk (what the pane asks of the workspace)', () => {
+  it('reads save and the Send Doc copy; anything else is nothing', () => {
+    expect(shareNoteAsk({ t: 'please-save' })).toBe('save');
+    expect(shareNoteAsk({ t: 'please-export', what: 'send-doc' })).toBe('send-doc');
+    // Read doc is the pane's own view setting, never an ask.
+    expect(shareNoteAsk({ t: 'please-export', what: 'read-doc' })).toBeNull();
+    expect(shareNoteAsk({ t: 'please-export', what: 'marked-cards' })).toBeNull();
+    expect(shareNoteAsk({ t: 'please-export' })).toBeNull();
+    expect(shareNoteAsk({ t: 'doc-state', name: 'x', dirty: false })).toBeNull();
+    expect(shareNoteAsk(null)).toBeNull();
+    expect(shareNoteAsk('please-save')).toBeNull();
+  });
+});
 
 const KEY = 'cardmirror.speechSplit';
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
@@ -32,7 +47,9 @@ interface Fake {
   setSpeech(uid: string | null): void;
 }
 
-function fake(opts: { stored?: Record<string, string>; open?: SpeechSplitDeps['open']; speech?: string | null } = {}): Fake {
+function fake(
+  opts: { stored?: Record<string, string>; open?: SpeechSplitDeps['open']; speech?: string | null; windowStorage?: ReturnType<typeof memoryStorage> } = {},
+): Fake {
   const storage = memoryStorage(opts.stored);
   let speech: string | null = opts.speech === undefined ? 'doc-a' : opts.speech;
   const listeners = new Set<() => void>();
@@ -48,6 +65,7 @@ function fake(opts: { stored?: Record<string, string>; open?: SpeechSplitDeps['o
     deps: {
       keyLabel: 'Ctrl+\\',
       storage,
+      windowStorage: opts.windowStorage ?? null,
       open:
         opts.open ??
         (async (uid, events) => {
@@ -66,6 +84,8 @@ function fake(opts: { stored?: Record<string, string>; open?: SpeechSplitDeps['o
             destroyed: false,
             focus: vi.fn(),
             save: vi.fn(),
+            sendDoc: vi.fn(),
+            setReadMode: vi.fn(),
             destroy() {
               s.destroyed = true;
             },
@@ -272,6 +292,87 @@ describe('Speech pane', () => {
     expect(q('.pmd-speech-split-state').textContent).toBe('Read-only');
     expect(q('.pmd-speech-split-note').hidden).toBe(false);
     expect(q('.pmd-speech-split-note').textContent).toBe('Read-only while co-editing. Edit in the main window.');
+  });
+
+  it('Read doc toggles read mode in the pane, pressed while on, and keeps it for this window', async () => {
+    const win = memoryStorage();
+    const f = fake({ windowStorage: win });
+    mount(f);
+    const read = q<HTMLButtonElement>('[data-action="read-doc"]');
+    expect(read.textContent).toBe('Read doc');
+    // Nothing shown yet: off, saying why.
+    expect(read.getAttribute('aria-disabled')).toBe('true');
+    expect(read.getAttribute('aria-pressed')).toBe('false');
+    await flush();
+    const s = f.sessions[0]!;
+    expect(read.getAttribute('aria-disabled')).toBe('false');
+    expect(s.setReadMode).not.toHaveBeenCalled();
+    read.click();
+    expect(s.setReadMode).toHaveBeenLastCalledWith(true);
+    expect(read.getAttribute('aria-pressed')).toBe('true');
+    expect(win.data.get('cardmirror.speechSplit.readDoc')).toBe('1');
+    // No ask goes to the workspace: it is this view's setting.
+    expect(s.save).not.toHaveBeenCalled();
+    expect(s.sendDoc).not.toHaveBeenCalled();
+    // Read-only (co-editing) too.
+    (s as { readOnly: boolean }).readOnly = true;
+    f.events[0]!.onState();
+    read.click();
+    expect(s.setReadMode).toHaveBeenLastCalledWith(false);
+    expect(read.getAttribute('aria-pressed')).toBe('false');
+    read.click();
+    // Another doc in the pane opens in read mode too.
+    f.setSpeech('doc-b');
+    await flush();
+    expect(f.sessions[1]!.setReadMode).toHaveBeenCalledWith(true);
+  });
+
+  it('a reload of the Flow window opens the pane in read mode when it was on', async () => {
+    const f = fake({ windowStorage: memoryStorage({ 'cardmirror.speechSplit.readDoc': '1' }) });
+    mount(f);
+    expect(q('[data-action="read-doc"]').getAttribute('aria-pressed')).toBe('true');
+    await flush();
+    expect(f.sessions[0]!.setReadMode).toHaveBeenCalledWith(true);
+  });
+
+  it('Send doc asks the workspace for a Send Doc copy, read-only pane included', async () => {
+    const f = fake();
+    mount(f);
+    const send = q<HTMLButtonElement>('[data-action="send-doc"]');
+    expect(send.getAttribute('aria-disabled')).toBe('true');
+    expect(send.title).toContain('no speech doc is shown');
+    await flush();
+    const s = f.sessions[0]!;
+    expect(send.getAttribute('aria-disabled')).toBe('false');
+    expect(send.title).toBe('Save a Send Doc copy of doc-a.cmir');
+    send.click();
+    expect(s.sendDoc).toHaveBeenCalledTimes(1);
+    (s as { readOnly: boolean }).readOnly = true;
+    f.events[0]!.onState();
+    send.click();
+    expect(s.sendDoc).toHaveBeenCalledTimes(2);
+    // The keyboard still reaches it (aria-disabled, not disabled).
+    expect(send.disabled).toBe(false);
+  });
+
+  it('Send doc is off for a speech doc no workspace window owns; Read doc still works', async () => {
+    const save = vi.fn();
+    const setReadMode = vi.fn();
+    const f = fake({
+      open: async () => {
+        const element = document.createElement('div');
+        return { element, uid: null, name: 'Speech doc', dirty: false, readOnly: false, note: 'Not shared', focus: vi.fn(), save, setReadMode, destroy: vi.fn() };
+      },
+    });
+    mount(f);
+    await flush();
+    const send = q<HTMLButtonElement>('[data-action="send-doc"]');
+    expect(send.getAttribute('aria-disabled')).toBe('true');
+    expect(send.title).toBe('Send doc is off: this speech doc is not shared with the workspace window (open it in the desktop app)');
+    send.click(); // nothing to call, nothing thrown
+    expect(save).not.toHaveBeenCalled();
+    q('[data-action="read-doc"]').click();
+    expect(setReadMode).toHaveBeenCalledWith(true);
   });
 
   it('says what to do when there is no workspace window, and Try again retries', async () => {

@@ -18,6 +18,11 @@ export type SpeechPaneRequest =
   /** A new blank speech doc, marked. */
   | { kind: 'new' };
 
+/** What the pane can ask the workspace to do with a shared document:
+ *  save it, or save a Send Doc copy of it (ribbon-commands.ts
+ *  `saveSendDoc`). */
+export type SpeechPaneAsk = 'save' | 'send-doc';
+
 export interface SpeechPaneDoc {
   uid: string;
   name: string;

@@ -39,6 +39,7 @@ import type { LinkedViews } from './doc-views.js';
 import { RemoteDocView, remoteViewGuardPlugin } from './remote-doc.js';
 import { openDocHostLine, type DocHostLine } from './doc-host-client.js';
 import type { DocHandoff, ServiceReply } from './doc-host-service.js';
+import type { SpeechPaneAsk } from './speech-pane-protocol.js';
 
 /** Notes between the workspace (owner) and the windows following a
  *  shared document. Relayed by the host as is. */
@@ -49,7 +50,20 @@ export type ShareNote =
    *  document, or replacing it from disk — then `rejoin`). */
   | { t: 'release'; rejoin?: boolean }
   /** Follower → owner: save the document. */
-  | { t: 'please-save' };
+  | { t: 'please-save' }
+  /** Follower → owner: save a Send Doc copy of it (the owner's Save Send
+   *  Doc, run on this document). */
+  | { t: 'please-export'; what: 'send-doc' };
+
+/** What a follower's note asks of the owner; null for other notes and
+ *  anything malformed (notes cross windows). */
+export function shareNoteAsk(note: unknown): SpeechPaneAsk | null {
+  const n = note as { t?: unknown; what?: unknown } | null;
+  if (!n || typeof n !== 'object') return null;
+  if (n.t === 'please-save') return 'save';
+  if (n.t === 'please-export' && n.what === 'send-doc') return 'send-doc';
+  return null;
+}
 
 /** How long the owner waits for followers to leave before taking the
  *  document back anyway, and for the host to answer. Well over a

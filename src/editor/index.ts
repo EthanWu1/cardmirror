@@ -42,7 +42,7 @@ import { keymap } from 'prosemirror-keymap';
 import { redo, undo } from 'prosemirror-history';
 import { docRedoDepth } from './doc-views.js';
 import { RemoteWindow } from './remote-window.js';
-import type { SpeechPaneAnswer, SpeechPaneDoc, SpeechPaneRequest } from './speech-pane-protocol.js';
+import type { SpeechPaneAnswer, SpeechPaneAsk, SpeechPaneDoc, SpeechPaneRequest } from './speech-pane-protocol.js';
 import type { ShareNote } from './workspace-share.js';
 import {
   createSpeechSplitPane,
@@ -1395,7 +1395,7 @@ let multiDocFocusedHasLinkedViews: (() => boolean) | null = null;
 export interface MultiDocSpeechPane {
   list(): SpeechPaneDoc[];
   mark(uid: string): boolean;
-  share(uid: string | null, createIfNone: boolean, onSaveRequest: (uid: string) => void): Promise<SpeechPaneAnswer>;
+  share(uid: string | null, createIfNone: boolean, onAsk: (uid: string, ask: SpeechPaneAsk) => void): Promise<SpeechPaneAnswer>;
   surface(uid: string): boolean;
   createQuiet(): string;
 }
@@ -8915,10 +8915,13 @@ function installWorkspaceCommandListener(): void {
 export async function answerSpeechPaneRequest(req: SpeechPaneRequest): Promise<SpeechPaneAnswer> {
   const pane = multiDocSpeechPane;
   if (!multiDocActive || !pane) return { ok: false, reason: 'no-workspace' };
-  // The pane's Save: surface the document here and run the normal Save
-  // (an untitled one asks where, in this window).
-  const saveFor = (uid: string): void => {
-    if (pane.surface(uid)) void runSaveFlow();
+  // The pane's Save and Send doc: surface the document here and run the
+  // normal command on it (an untitled one asks where, in this window).
+  // They act on the focused document, so surfacing comes first.
+  const askFor = (uid: string, ask: SpeechPaneAsk): void => {
+    if (!pane.surface(uid)) return;
+    if (ask === 'save') void runSaveFlow();
+    else void runSaveSendDocFlow();
   };
   switch (req.kind) {
     case 'list':
@@ -8943,7 +8946,7 @@ export async function answerSpeechPaneRequest(req: SpeechPaneRequest): Promise<S
       return { ok: true, kind: 'open', uid: null };
     }
     case 'share':
-      return pane.share(req.uid ?? null, req.createIfNone === true, saveFor);
+      return pane.share(req.uid ?? null, req.createIfNone === true, askFor);
   }
 }
 
@@ -13831,6 +13834,13 @@ function ensureSpeechSplit(): void {
         return null;
       }
     })(),
+    windowStorage: (() => {
+      try {
+        return sessionStorage;
+      } catch {
+        return null;
+      }
+    })(),
     onToggle: () => flowToolbar?.refresh(),
   });
   // Ctrl+\ (⌘\): show or hide the pane. Opening puts the caret in the
@@ -13956,6 +13966,18 @@ async function joinSpeechSession(
     readOnly: answer.readOnly,
     focus: () => pv?.focus(),
     save: () => link.note({ t: 'please-save' } satisfies ShareNote),
+    // Send doc: the workspace saves the copy (it holds the file, so the
+    // copy lands beside it). What was typed here reaches it first.
+    // Read-only (co-editing) too: a copy changes nothing.
+    sendDoc: () => {
+      void Promise.race([link.whenSettled(), new Promise((r) => setTimeout(r, 1500))]).then(() => {
+        if (!ended) link.note({ t: 'please-export', what: 'send-doc' } satisfies ShareNote);
+      });
+    },
+    // Read doc: this view only (the workspace's views are untouched).
+    setReadMode: (on) => {
+      if (pv) setSpeechPaneReadMode(host, pv, on);
+    },
     destroy: () => {
       ended = true;
       // What was typed reaches the document before this view leaves.
@@ -13993,8 +14015,25 @@ function openLocalSpeechSession(): SpeechSplitOpenResult {
     note: 'Not shared: open the speech doc in the desktop app to keep it in step.',
     focus: () => pv.focus(),
     save: () => showToast('Save the speech doc from its own window.'),
+    setReadMode: (on) => setSpeechPaneReadMode(host, pv, on),
     destroy: () => pv.destroy(),
   };
+}
+
+/** The speech pane's Read doc: read mode for the pane's own view — the
+ *  read-mode plugin's decorations (a no-op meta transaction, so the
+ *  document and the workspace's views are untouched) and the host classes
+ *  for the CSS half. Unlike `applyReadModeToTarget` it leaves `editable`
+ *  alone, so a read-only (co-editing) pane stays read-only. */
+function setSpeechPaneReadMode(host: HTMLElement, pv: EditorView, on: boolean): void {
+  if (pv.isDestroyed) return;
+  host.classList.toggle('pmd-read-mode', on);
+  host.classList.toggle('pmd-rm-no-emphasis-borders', on && settings.get('hideEmphasisBordersInReadMode'));
+  host.classList.toggle('pmd-rm-para-integrity', on && settings.get('readModeParagraphIntegrity'));
+  host.classList.toggle('pmd-rm-show-undertags', on && settings.get('readModeShowUndertags'));
+  if ((readModePlugin.getState(pv.state)?.on ?? false) !== on) {
+    pv.dispatch(pv.state.tr.setMeta(PMD_READ_MODE_TOGGLE, on));
+  }
 }
 
 /** Re-read file name / save state / zoom into the Flow toolbar. Runs from

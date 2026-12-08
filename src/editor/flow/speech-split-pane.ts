@@ -3,7 +3,12 @@
  * of the Flow. It is a real second view of the document the three-pane
  * workspace window holds (that window keeps the file and saves it; see
  * workspace-share.ts) — so the pane is just the document: no ribbon, one
- * quiet header line (save dot, the document's name as a picker, collapse).
+ * quiet header line (save dot, the document's name as a picker, Read doc,
+ * Send doc, collapse).
+ *
+ *   - Read doc is a toggle: read mode (only the text read aloud) in this
+ *     pane's view alone, kept per Flow window. Send doc asks the workspace
+ *     window to save a Send Doc copy.
  *
  *   - Open by default. The Flow bar's Speech button and Ctrl+\ (⌘\) hide
  *     it to a thin strip at the window's edge and bring it back; the
@@ -33,6 +38,13 @@ export interface SpeechSplitSession {
   focus(): void;
   /** Ask the window that owns the document to save it. */
   save(): void;
+  /** Ask the window that owns the document to save a Send Doc copy of it.
+   *  Absent when no window owns it (a local scratch doc): the header's
+   *  Send doc is off then. */
+  sendDoc?(): void;
+  /** Read doc: show only the text read aloud (read mode) in this view;
+   *  the document and other windows' views are unchanged. */
+  setReadMode?(on: boolean): void;
   /** Stop showing it (the document stays open where it lives). */
   destroy(): void;
 }
@@ -70,6 +82,9 @@ export interface SpeechSplitDeps {
   keyLabel: string;
   /** Where the width and collapsed state are kept. */
   storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
+  /** Where this window's own choices are kept (Read doc): the window's
+   *  sessionStorage, so each Flow window has its own and a reload keeps it. */
+  windowStorage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   /** Visibility changed (the Flow bar's button follows). */
   onToggle?(open: boolean): void;
 }
@@ -114,6 +129,24 @@ function readStored(storage: SpeechSplitDeps['storage']): Stored {
   return { fraction: DEFAULT_FRACTION, collapsed: false };
 }
 
+const READ_KEY = 'cardmirror.speechSplit.readDoc';
+
+function readReadMode(storage: SpeechSplitDeps['windowStorage']): boolean {
+  try {
+    return storage?.getItem(READ_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeReadMode(storage: SpeechSplitDeps['windowStorage'], on: boolean): void {
+  try {
+    storage?.setItem(READ_KEY, on ? '1' : '0');
+  } catch {
+    /* not kept */
+  }
+}
+
 /** The pane's width for `fraction` of a `total`-px window, clamped so both
  *  the pane and the Flow stay usable. */
 export function speechSplitWidth(fraction: number, total: number): number {
@@ -137,6 +170,8 @@ export function createSpeechSplitPane(row: HTMLElement, deps: SpeechSplitDeps): 
   let attempt = 0;
   let shownUid: string | null = null;
   let destroyed = false;
+  /** Read doc (read mode in the pane), kept for this Flow window. */
+  let readOn = readReadMode(deps.windowStorage);
 
   const root = el('aside', 'pmd-speech-split');
   root.setAttribute('aria-label', 'Speech document');
@@ -168,7 +203,38 @@ export function createSpeechSplitPane(row: HTMLElement, deps: SpeechSplitDeps): 
   collapseBtn.setAttribute('aria-label', 'Hide speech document');
   collapseBtn.title = `Hide speech doc (${deps.keyLabel})`;
   collapseBtn.innerHTML = '<span class="pmd-icon pmd-icon-chevron-right" aria-hidden="true"></span>';
-  head.append(dot, nameBtn, stateText, collapseBtn);
+  // Read doc: a toggle that shows only the text read aloud (read mode, in
+  // this pane's view only). Send doc: the workspace window saves a Send
+  // Doc copy (it holds the file). Quiet text buttons.
+  const actionBtn = (action: string, label: string): HTMLButtonElement => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pmd-speech-split-action';
+    b.dataset.action = action;
+    b.textContent = label;
+    return b;
+  };
+  const readBtn = actionBtn('read-doc', 'Read doc');
+  readBtn.setAttribute('aria-pressed', readOn ? 'true' : 'false');
+  const sendBtn = actionBtn('send-doc', 'Send doc');
+  readBtn.addEventListener('click', () => {
+    const s = current;
+    if (!s?.setReadMode || readBtn.getAttribute('aria-disabled') === 'true') return;
+    readOn = !readOn;
+    writeReadMode(deps.windowStorage, readOn);
+    s.setReadMode(readOn);
+    paintActions(s);
+  });
+  sendBtn.addEventListener('click', () => {
+    const s = current;
+    if (!s?.sendDoc || sendBtn.getAttribute('aria-disabled') === 'true') return;
+    s.sendDoc();
+  });
+  const actions = el('div', 'pmd-speech-split-actions');
+  actions.setAttribute('role', 'group');
+  actions.setAttribute('aria-label', 'Speech doc');
+  actions.append(readBtn, sendBtn);
+  head.append(dot, nameBtn, stateText, actions, collapseBtn);
   const menu = el('div', 'pmd-speech-split-menu');
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', 'Choose speech doc');
@@ -255,6 +321,29 @@ export function createSpeechSplitPane(row: HTMLElement, deps: SpeechSplitDeps): 
     const line = s?.readOnly ? 'Read-only while co-editing. Edit in the main window.' : (s?.note ?? '');
     note.hidden = !line;
     note.textContent = line;
+    paintActions(s);
+  }
+
+  /** Read doc works on any shown document (it is this view's setting);
+   *  Send doc needs the workspace window to own it. Off buttons stay
+   *  visible and say why; aria-disabled (not disabled) keeps the reason
+   *  reachable by hover and keyboard. */
+  function paintActions(s: SpeechSplitSession | null): void {
+    const readOff = !s || !s.setReadMode;
+    readBtn.setAttribute('aria-disabled', readOff ? 'true' : 'false');
+    readBtn.setAttribute('aria-pressed', readOn ? 'true' : 'false');
+    readBtn.title = readOff
+      ? 'Read doc is off: no speech doc is shown'
+      : readOn
+        ? 'Showing only what is read aloud. Click to show everything'
+        : 'Show only what is read aloud (here only)';
+    const sendWhy = !s
+      ? 'no speech doc is shown'
+      : !s.sendDoc
+        ? 'this speech doc is not shared with the workspace window (open it in the desktop app)'
+        : '';
+    sendBtn.setAttribute('aria-disabled', sendWhy ? 'true' : 'false');
+    sendBtn.title = sendWhy ? `Send doc is off: ${sendWhy}` : `Save a Send Doc copy of ${s!.name}`;
   }
 
   function message(text: string, action?: { label: string; run: () => void }): void {
@@ -333,6 +422,8 @@ export function createSpeechSplitPane(row: HTMLElement, deps: SpeechSplitDeps): 
     current = result;
     shownUid = result.uid;
     body.replaceChildren(result.element);
+    // Read doc carries over to whatever the pane shows next.
+    if (readOn) result.setReadMode?.(true);
     paintHeader();
   }
 

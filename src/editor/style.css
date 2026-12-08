@@ -18688,7 +18688,78 @@ body.pmd-flow-active:not(.pmd-multi-doc) .pmd-speech-split {
   color: var(--pmd-c-chrome-text);
 }
 
-.pmd-speech-split :is(.pmd-speech-split-name, .pmd-speech-split-collapse, .pmd-speech-split-strip, .pmd-speech-split-menu-item, .pmd-speech-split-message-action):focus-visible {
+/* Read doc / Send doc: quiet text buttons at the right, set off from the
+   collapse chevron by a hairline. Off (no shared doc): faint, with the
+   reason in the tooltip. */
+.pmd-speech-split-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 1px;
+  margin-left: auto;
+  padding-right: var(--pmd-space-2);
+  border-right: 1px solid var(--pmd-c-divider-faint);
+}
+
+.pmd-speech-split-actions + .pmd-speech-split-collapse {
+  margin-left: 0;
+}
+
+.pmd-speech-split-action {
+  height: 20px;
+  padding: 0 var(--pmd-space-3);
+  border: 0;
+  border-radius: var(--pmd-radius-sm);
+  background: transparent;
+  color: var(--pmd-c-text-muted);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+
+.pmd-speech-split-action:hover:not([aria-disabled='true']) {
+  background: var(--pmd-c-chrome-hover);
+  color: var(--pmd-c-chrome-text);
+}
+
+.pmd-speech-split-action:active:not([aria-disabled='true']) {
+  transform: scale(0.96);
+}
+
+/* Read doc on: pressed, in the accent, like a ribbon toggle. */
+.pmd-speech-split-action[aria-pressed='true'] {
+  background: var(--pmd-c-accent-soft, var(--pmd-c-button-active));
+  color: var(--pmd-c-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pmd-c-accent) 35%, transparent);
+}
+
+.pmd-speech-split-action[aria-pressed='true']:hover:not([aria-disabled='true']) {
+  background: var(--pmd-c-accent-soft, var(--pmd-c-button-active));
+  color: var(--pmd-c-accent);
+}
+
+.pmd-speech-split-action[aria-disabled='true'] {
+  color: var(--pmd-c-text-faint);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pmd-speech-split-action {
+    transition: none;
+  }
+
+  .pmd-speech-split-action:active:not([aria-disabled='true']) {
+    transform: none;
+  }
+}
+
+/* In a narrow pane the doc name shrinks (ellipsis) before the buttons. */
+.pmd-speech-split-name {
+  flex: 0 1 auto;
+}
+
+.pmd-speech-split :is(.pmd-speech-split-name, .pmd-speech-split-collapse, .pmd-speech-split-action, .pmd-speech-split-strip, .pmd-speech-split-menu-item, .pmd-speech-split-message-action):focus-visible {
   outline: 2px solid var(--pmd-c-focus);
   outline-offset: -2px;
 }
