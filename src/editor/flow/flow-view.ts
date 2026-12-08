@@ -1964,8 +1964,13 @@ export class FlowView {
           fromId = this.quietly(() => this.store.createAt(edit.flowId, edit.row, edit.col, ''));
         }
         if (!fromId) {
-          if (this.edit) this.stopEdit();
-          this.run({ kind: 'move', dRow: 1, dCol: 0 });
+          if (this.edit) {
+            this.stopEdit();
+            this.run({ kind: 'move', dRow: 1, dCol: 0 });
+            return;
+          }
+          // Enter on an empty cell writes there, like F2 or typing.
+          this.startEdit();
           return;
         }
         if (edit) {

@@ -300,6 +300,76 @@ describe('Flow view', () => {
   });
 });
 
+describe('Flow typing into empty cells of earlier speeches', () => {
+  // A 1AC argument with two 1NC answers; the second has two 1AR answers.
+  const rows = [['A', 'a1'], ['', 'a2', 'b1'], ['', '', 'b2'], [], ['C']];
+  const base = ['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,2:b2', '4,0:C'];
+  const editingAt = () => {
+    const cell = editor()!.parentElement as HTMLElement;
+    return `${cell.dataset.row},${cell.dataset.col}`;
+  };
+
+  it('typing in a 1AC cell beside a 1NC answer writes there; no row moves', () => {
+    open(rows);
+    grid().focus();
+    expect(visibleCells()).toEqual(base);
+    key(grid(), 'ArrowDown'); // row 1, 1AC: empty
+    key(grid(), 'N');
+    expect(editor()).not.toBeNull();
+    expect(editingAt()).toBe('1,0');
+    type('ew arg');
+    expect(editingAt()).toBe('1,0');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,0:New arg', '1,1:a2', '1,2:b1', '2,2:b2', '4,0:C']);
+  });
+
+  it('F2 in a 1NC cell left of a 1AR answer, then typing, keeps the text in that cell', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'ArrowDown');
+    key(grid(), 'ArrowRight'); // row 2, 1NC: empty
+    key(grid(), 'F2');
+    expect(editingAt()).toBe('2,1');
+    type('a3');
+    expect(editingAt()).toBe('2,1');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,1:a3', '2,2:b2', '4,0:C']);
+  });
+
+  it('Enter on an empty cell starts writing there', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'ArrowDown'); // row 2, 1AC: empty
+    key(grid(), 'Enter');
+    expect(editor()).not.toBeNull();
+    expect(editingAt()).toBe('2,0');
+    type('X');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,1:a2', '1,2:b1', '2,0:X', '2,2:b2', '4,0:C']);
+  });
+
+  it('starting to edit and leaving with nothing typed changes nothing', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    key(grid(), 'F2');
+    key(editor()!, 'Escape');
+    expect(visibleCells()).toEqual(base);
+  });
+
+  it('paste into such a cell lands on that row', () => {
+    open(rows);
+    grid().focus();
+    key(grid(), 'ArrowDown');
+    const paste = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => 'P1' } });
+    document.dispatchEvent(paste);
+    expect(visibleCells()).toEqual(['0,0:A', '0,1:a1', '1,0:P1', '1,1:a2', '1,2:b1', '2,2:b2', '4,0:C']);
+  });
+});
+
 describe('Flow typing: Enter for lines, arrows in text mode', () => {
   const at = () => {
     const cell = editor()?.closest<HTMLElement>('.cm-flow-cell');

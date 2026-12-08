@@ -339,6 +339,8 @@ export class FlowStore {
     const parentId = ownerForPosition(layout, row, col);
     const key = parentId ?? ROOT;
     const siblings = state.kids.get(key) ?? [];
+    const split = this.splitAt(state, layout, siblings, parentId, row, col, text);
+    if (split !== undefined) return split;
     let index = siblings.length;
     for (let i = 0; i < siblings.length; i += 1) {
       const sibRow = layout.rowOf.get(siblings[i]!) ?? 0;
@@ -368,6 +370,150 @@ export class FlowStore {
     } finally {
       this.endBatch();
     }
+  }
+
+  /**
+   * Typing into an empty cell that lies inside another entry's block (a
+   * 1AC cell beside a 1NC answer, a 1NC cell left of a 2AR line): the
+   * tree has no free slot there, so a plain insert would land below the
+   * block and the text would jump. Instead the new entry takes that row
+   * and adopts what sits at or below it in later speeches, the way a grid
+   * reads (a cell answers the nearest cell to its left, at or above it):
+   *
+   * - a sibling starting on this row in a later speech becomes the new
+   *   entry's answer;
+   * - a sibling that started above keeps its rows above; its answers on
+   *   this row and below now answer the new entry.
+   *
+   * Gaps are recomputed so every existing entry keeps its row. One undo
+   * step, one structure event. Returns undefined when the row is free
+   * (the caller's plain insert keeps it in place).
+   */
+  private splitAt(
+    state: SheetState,
+    layout: FlowLayout,
+    siblings: readonly string[],
+    parentId: string | null,
+    row: number,
+    col: number,
+    text: string,
+  ): string | null | undefined {
+    const coverIndex = siblings.findIndex((id) => {
+      const r = layout.rowOf.get(id);
+      const end = layout.blockEnd.get(id);
+      return r !== undefined && end !== undefined && r <= row && row < end;
+    });
+    if (coverIndex < 0) return undefined;
+    const coverId = siblings[coverIndex]!;
+    const cover = state.entries.get(coverId);
+    const coverRow = layout.rowOf.get(coverId) ?? 0;
+    if (!cover || cover.speech < col || (coverRow === row && cover.speech === col)) return undefined;
+
+    const entry: FlowEntry = { id: createEntryId(), speech: col, parentId, order: 0, text };
+    const adopt: Array<{ id: string; gap: number }> = [];
+    let index: number;
+    let gap: number;
+    let next: { id: string; gap: number } | null = null;
+    if (coverRow === row) {
+      // The new entry takes the sibling's slot; the sibling answers it.
+      index = coverIndex;
+      gap = cover.gapBefore ?? 0;
+      adopt.push({ id: coverId, gap: 0 });
+    } else {
+      // Cut the sibling's block at `row`: answers starting there or below
+      // move to the new entry (pre-order is row order).
+      const moved: string[] = [];
+      const cut = (id: string): number => {
+        let end = (layout.rowOf.get(id) ?? 0) + 1;
+        for (const childId of state.kids.get(id) ?? []) {
+          const r = layout.rowOf.get(childId);
+          if (r === undefined) continue;
+          if (r >= row) {
+            moved.push(childId);
+            continue;
+          }
+          const childEnd = layout.blockEnd.get(childId) ?? r + 1;
+          end = Math.max(end, childEnd > row ? cut(childId) : childEnd);
+        }
+        return end;
+      };
+      const coverEnd = cut(coverId);
+      index = coverIndex + 1;
+      gap = Math.max(0, row - coverEnd);
+      let cursor = row;
+      for (const id of moved) {
+        const r = layout.rowOf.get(id) ?? cursor;
+        adopt.push({ id, gap: Math.max(0, r - cursor) });
+        cursor = layout.blockEnd.get(id) ?? r + 1;
+      }
+      const newEnd = Math.max(row + 1, cursor);
+      const nextId = siblings[coverIndex + 1];
+      if (nextId) {
+        const nextGap = Math.max(0, (layout.rowOf.get(nextId) ?? newEnd) - newEnd);
+        if (nextGap !== (state.entries.get(nextId)?.gapBefore ?? 0)) next = { id: nextId, gap: nextGap };
+      }
+    }
+    if (gap > 0) entry.gapBefore = gap;
+
+    const key = parentId ?? ROOT;
+    const undoMoves: Array<{ id: string; key: string; index: number; parentId: string | null; gap: number }> = [];
+    const nextOldGap = next ? state.entries.get(next.id)?.gapBefore ?? 0 : 0;
+    const setGap = (e: FlowEntry | undefined, value: number): void => {
+      if (!e) return;
+      if (value > 0) e.gapBefore = value;
+      else delete e.gapBefore;
+    };
+    const apply = (): void => {
+      this.attach(state, entry, key, index);
+      const own = state.kids.get(entry.id) ?? [];
+      undoMoves.length = 0;
+      for (const move of adopt) {
+        const e = state.entries.get(move.id);
+        if (!e) continue;
+        const fromKey = e.parentId ?? ROOT;
+        const list = state.kids.get(fromKey) ?? [];
+        const at = list.indexOf(move.id);
+        if (at >= 0) list.splice(at, 1);
+        undoMoves.push({ id: move.id, key: fromKey, index: at, parentId: e.parentId, gap: e.gapBefore ?? 0 });
+        own.push(move.id);
+        e.parentId = entry.id;
+        setGap(e, move.gap);
+      }
+      state.kids.set(entry.id, own);
+      if (next) setGap(state.entries.get(next.id), next.gap);
+      this.structureChanged(state);
+    };
+    const revert = (): void => {
+      if (next) setGap(state.entries.get(next.id), nextOldGap);
+      for (let i = undoMoves.length - 1; i >= 0; i -= 1) {
+        const move = undoMoves[i]!;
+        const e = state.entries.get(move.id);
+        if (!e) continue;
+        const list = state.kids.get(move.key) ?? [];
+        if (move.index >= 0) list.splice(clampIndex(move.index, list.length), 0, move.id);
+        state.kids.set(move.key, list);
+        e.parentId = move.parentId;
+        setGap(e, move.gap);
+      }
+      state.kids.delete(entry.id);
+      this.detach(state, entry.id);
+      this.structureChanged(state);
+    };
+    const focusBefore = this.neighbourFocus(state, key, index);
+    this.sealed = true;
+    apply();
+    this.commit({
+      undo: revert,
+      redo: apply,
+      before: 0,
+      after: 0,
+      at: this.now(),
+      focusUndo: focusBefore,
+      focusRedo: { flowId: state.meta.id, entryId: entry.id },
+      insertedId: entry.id,
+    });
+    this.touch();
+    return entry.id;
   }
 
   /** Delete an entry and its answers. */
@@ -795,9 +941,11 @@ export class FlowStore {
    */
   discardEmpty(flowId: string, entryId: string): boolean {
     const entry = this.entry(flowId, entryId);
-    if (!entry || hasText(entry.text) || this.children(flowId, entryId).length > 0) return false;
+    if (!entry || hasText(entry.text)) return false;
     const last = this.undoStack[this.undoStack.length - 1];
     if (last && last.insertedId === entryId) {
+      // Undoing the insertion also hands back any answers it adopted
+      // (typing into a cell inside another block, see splitAt).
       this.undoStack.pop();
       this.sealed = true;
       last.undo();
@@ -805,6 +953,7 @@ export class FlowStore {
       this.touch();
       return true;
     }
+    if (this.children(flowId, entryId).length > 0) return false;
     return this.deleteEntry(flowId, entryId);
   }
 
