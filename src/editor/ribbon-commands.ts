@@ -76,6 +76,15 @@ import {
 } from './cite-help-commands.js';
 import { checkCitesIn, fixAllCites, fixCiteAtCursor } from './cite-help.js';
 import {
+  CARD_FROM_URL_ALIASES,
+  CARD_FROM_URL_COMMAND_IDS,
+  CARD_FROM_URL_DEFAULT_KEYS,
+  CARD_FROM_URL_LABELS,
+  isCardFromUrlCommandId,
+  type CardFromUrlCommandId,
+} from './card-from-url-commands.js';
+import { openCardFromUrl } from './card-from-url-ui.js';
+import {
   isPluginCommandId,
   pluginCommandIds,
   pluginCommandLabel,
@@ -4726,6 +4735,7 @@ export type RibbonCommandId =
   | WindowPlaceCommandId
   | RoundNavCommandId
   | CiteHelpCommandId
+  | CardFromUrlCommandId
   | 'toggleCommentsVisible'
   | 'addCommentToSelection'
   | 'addNoteToSelection'
@@ -5042,6 +5052,7 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   ...WINDOW_PLACE_COMMAND_IDS,
   ...ROUND_NAV_COMMAND_IDS,
   ...CITE_HELP_COMMAND_IDS,
+  ...CARD_FROM_URL_COMMAND_IDS,
   'toggleCommentsVisible',
   'addCommentToSelection',
   'addNoteToSelection',
@@ -5298,6 +5309,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   ...WINDOW_PLACE_LABELS,
   ...ROUND_NAV_LABELS,
   ...CITE_HELP_LABELS,
+  ...CARD_FROM_URL_LABELS,
   toggleCommentsVisible: 'Show / Hide Comments',
   addCommentToSelection: 'Add Comment to Selection',
   addNoteToSelection: 'Add Note to Selection',
@@ -5562,6 +5574,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   ...WINDOW_PLACE_ALIASES,
   ...ROUND_NAV_ALIASES,
   ...CITE_HELP_ALIASES,
+  ...CARD_FROM_URL_ALIASES,
   toggleAutosave: ['enable autosave', 'disable autosave', 'turn on autosave', 'turn off autosave'],
   newWindow: ['new view', 'second view', 'split view', 'open another view of this document', 'duplicate window'],
   markActiveAsSpeech: ['toggle speech doc', 'set speech document'],
@@ -5773,6 +5786,7 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   ...WINDOW_PLACE_DEFAULT_KEYS,
   ...ROUND_NAV_DEFAULT_KEYS,
   ...CITE_HELP_DEFAULT_KEYS,
+  ...CARD_FROM_URL_DEFAULT_KEYS,
   toggleCommentsVisible: '',
   addCommentToSelection: '',
   addNoteToSelection: 'Mod-Shift-n',
@@ -6517,6 +6531,15 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
   // The 23 Move / Snap Window commands share one hook; the table says
   // which request each sends. Resolved here so the switch below stays
   // exhaustive over the hand-written ids.
+  // Card from URL / text: opens its dialog over the view it was run in.
+  if (isCardFromUrlCommandId(id)) {
+    return (_state, dispatch, view) => {
+      if (!dispatch) return true;
+      if (!view) return false;
+      openCardFromUrl(view);
+      return true;
+    };
+  }
   // Smart Cite Help (cite-help.ts). The fixes are plain commands; Check
   // Cites also brings the nav pane forward, where its list lives.
   if (isCiteHelpCommandId(id)) {

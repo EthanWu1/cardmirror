@@ -129,6 +129,7 @@ const DIALOGS: Record<string, Entry> = {
   'pmd-send-custom-dialog': { extends: 'pmd-route-dialog' },
   'pmd-caselist-dialog': { extends: 'pmd-route-dialog' },
   'pmd-prepout-dialog': { extends: 'pmd-route-dialog' },
+  'pmd-cfu-dialog': { extends: 'pmd-route-dialog' },
   'pmd-learn-create-dialog': { extends: 'pmd-route-dialog' },
   'pmd-morph-dialog': { extends: 'pmd-route-dialog' },
   'pmd-pane-route-dialog': { extends: 'pmd-route-dialog' },
