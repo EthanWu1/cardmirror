@@ -129,13 +129,17 @@ const SHELL_START: Partial<Record<BlockKind, string>> = { DA: 'Uniqueness', CP: 
 
 // ─── Names ────────────────────────────────────────────────────────────
 
+// The team formatting guide: headers are not abbreviated, except the
+// standard type labels (T, K, DA, CP) and "Perm". Common shorthand is
+// written out so the same argument still reads one way.
 const SHORT: Record<string, string> = {
-  hegemony: 'Heg',
-  heg: 'Heg',
-  economy: 'Econ',
-  econ: 'Econ',
-  capitalism: 'Cap',
-  conditionality: 'Condo',
+  hegemony: 'Hegemony',
+  heg: 'Hegemony',
+  economy: 'Economy',
+  econ: 'Economy',
+  capitalism: 'Capitalism',
+  conditionality: 'Conditionality',
+  condo: 'Conditionality',
   topicality: 'T',
   kritik: 'K',
   disadvantage: 'DA',
@@ -143,7 +147,7 @@ const SHORT: Record<string, string> = {
   permutation: 'Perm',
 };
 
-/** An argument name, written one way: "hegemony" → "Heg", "climate
+/** An argument name, written one way: "heg" → "Hegemony", "climate
  *  change" → "Climate Change", "AI" and "CP" kept. At most 40 letters. */
 export function displayArg(s: string): string {
   const words = s

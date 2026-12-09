@@ -193,7 +193,7 @@ describe('side filter', () => {
     expect(t.rounds.every((r) => r.side === 'A')).toBe(true);
     expect(t.cites.map((c) => c.id).sort()).toEqual([6001, 6002]);
     const doc = buildScoutDoc({ kind: 'team', side: 'A', teams: [t] });
-    expect(headings(doc)).toEqual(['pocket: AFF', 'hat: 1AC', 'block: Heg']);
+    expect(headings(doc)).toEqual(['pocket: AFF', 'hat: 1AC', 'block: Hegemony']);
     expectClean(doc);
   });
 
@@ -249,7 +249,7 @@ describe('team doc', () => {
     expect(doc.firstChild!.type.name).toBe('table');
     expect(lines.slice(0, 2)).toEqual([
       '| Side | Position | Type | Times read | Last seen |',
-      '| Aff | Heg | 1AC | 2 | Blake R4, Dec 5, 2025 |',
+      '| Aff | Hegemony | 1AC | 2 | Blake R4, Dec 5, 2025 |',
     ]);
     // Table names are the block names.
     expect(lines).toContain('| Neg | Subsets T | T | 1 | Glenbrooks R2, Nov 22, 2025 |');
@@ -265,7 +265,7 @@ describe('team doc', () => {
       '  card_body: Deficit AND shrinking',
     ]);
     expect(lines.filter((l) => l === '  tag: Hegemony is declining now')).toHaveLength(1);
-    expect(section(lines, 'Heg')).toEqual([
+    expect(section(lines, 'Hegemony')).toEqual([
       '  tag: Hegemony is declining now',
       '  cite_paragraph: Carter 25 (Lena Carter, Professor of Security Studies, "The End of Primacy," Foreign Policy Review, 3-4-2025)',
       '  card_body: First words of the card AND last words of the card',
@@ -374,15 +374,15 @@ describe('school doc', () => {
     expect(headings(doc)).toEqual([
       'pocket: AFF',
       'hat: 1AC',
-      'block: Heg',
+      'block: Hegemony',
       'block: 1AC (CoDa)',
       'pocket: NEG',
       'hat: T',
       'block: Subsets T',
       'hat: Theory',
-      'block: Condo Bad',
+      'block: Conditionality Bad',
       'hat: K',
-      'block: Cap K',
+      'block: Capitalism K',
       'hat: CP',
       'block: States CP',
       'hat: DA',
@@ -392,8 +392,8 @@ describe('school doc', () => {
     ]);
     // "Cap K" (AvBe) and "Capitalism Kritik" (CoDa) are one K with both
     // cards, named the one Scout way.
-    expect(lines).toContain('| Neg | Cap K | K | CoDa, AvBe | 2 | Blake R2, Dec 4, 2025 |');
-    expect(section(lines, 'Cap K').filter((l) => l.startsWith('  tag:'))).toEqual([
+    expect(lines).toContain('| Neg | Capitalism K | K | CoDa, AvBe | 2 | Blake R2, Dec 4, 2025 |');
+    expect(section(lines, 'Capitalism K').filter((l) => l.startsWith('  tag:'))).toEqual([
       "  tag: Cap causes the aff's harms",
       '  tag: Capitalism is the root cause',
     ]);

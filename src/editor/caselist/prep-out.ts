@@ -360,7 +360,11 @@ export function shortDate(ms: number | null): string {
 
 /** A line that reads like a cite: "Smith 20", "Smith et al. '19", "NYT 2024". */
 export function looksLikeCite(line: string): boolean {
-  return /^[A-Z][\w.&'’-]*(?:\s+(?:and|&)\s+[A-Z][\w'’-]*)?(?:\s+et\s+al\.?)?\s*,?\s*['’]?(?:\d{2}|\d{4})\b/.test(line);
+  return (
+    /^[A-Z][\w.&'’-]*(?:\s+(?:and|&)\s+[A-Z][\w'’-]*)?(?:\s+et\s+al\.?)?\s*,?\s*['’]?(?:\d{2}|\d{4})\b/.test(line) ||
+    // CME (team formatting guide): "Lena Carter ’25. Quals…", "Lena Carter ’5-9. …".
+    /^\p{Lu}[\p{L}.'’-]*(?:\s+[\p{L}.'’-]+){0,3}\s+’(?:\d{2}|\d{1,2}-\d{1,2})\.(?:\s|$)/u.test(line)
+  );
 }
 
 export interface CiteNodeOptions {

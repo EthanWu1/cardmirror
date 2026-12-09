@@ -423,11 +423,14 @@ const words = (s: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
-/** "Carter 25 (Lena Carter…" → "carter25"; '' when it is not a cite. */
+/** "Carter 25 (Lena Carter…" → "carter25"; a CME cite "Lena Carter ’25.
+ *  Quals…" (first name first) → "carter25" too; '' when it is not a cite. */
 export function authorYear(cite: string): string {
-  const m = /^\s*([A-Z][\p{L}'’-]*)[^\d\n]{0,40}?['’]?(\d{4}|\d{2})\b/u.exec(cite);
+  const m = /^\s*([A-Z][\p{L}'’-]*)([^\d\n]{0,40}?)['’]?(\d{4}|\d{2})\b/u.exec(cite);
   if (!m) return '';
-  return `${words(m[1]!).replace(/\s+/g, '')}${m[2]!.slice(-2)}`;
+  // "First Last ’25": only capitalised name words between → the last one.
+  const more = /^(?:\s+[A-Z][\p{L}.'’-]*){1,3}\s*$/u.test(m[2]!) ? m[2]!.trim().split(/\s+/).pop()! : '';
+  return `${words(more || m[1]!).replace(/\s+/g, '')}${m[3]!.slice(-2)}`;
 }
 
 interface PositionSig {
