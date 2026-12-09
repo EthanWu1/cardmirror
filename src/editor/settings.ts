@@ -543,6 +543,10 @@ export interface Settings {
    *  hspolicy25). Empty = the newest current caselist. Updated when the
    *  user picks another in the dialog. */
   caselistDefault: string;
+  /** Research panel: the user's library sign-in link (an EZproxy-style
+   *  prefix such as https://login.proxy.example.edu/login?url=). Paywalled
+   *  results open as this + the paper's address. Empty = off. */
+  researchLibraryPrefix: string;
   /** Scout: the user's names for topic periods ("Space col"), keyed
    *  "<caselist>:<period>". Set by renaming a period in the Scout dialog. */
   scoutTopicNames: Record<string, string>;
@@ -1971,6 +1975,7 @@ const DEFAULTS: Settings = {
   defaultSaveFormat: 'docx',
   prefixPresetSaveFilenames: true,
   caselistDefault: '',
+  researchLibraryPrefix: '',
   scoutTopicNames: {},
   sendDocPrefix: 'SEND_',
   readDocPrefix: 'READ_',
@@ -4076,6 +4081,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['short cite', 'lastname yy', 'cite year', 'author date', 'smart cite help'],
   },
   {
+    key: 'researchLibraryPrefix',
+    label: 'Library sign-in link',
+    description:
+      'Used by Research for paywalled papers. Many school and public libraries let you read journals through a sign-in link: you sign in with your library card, and the library opens the paper for you. Paste the start of that link here, ending in "url=". Example: https://login.proxy.example.edu/login?url= . Research then adds an "Open through library" button that opens the paper in your browser through your library. Ask your librarian for the link, or look for "off-campus access" or "EZproxy" on the library website. Leave empty if you do not have one.',
+    kind: 'text',
+    category: 'editing',
+    section: 'Research',
+    aliases: ['ezproxy', 'proxy', 'library', 'paywall', 'off-campus access', 'research', 'journal access'],
+  },
+  {
     key: 'citeDateFormat',
     label: 'Cite date format',
     description:
@@ -5295,6 +5310,10 @@ function sanitize(s: Settings): Settings {
     // filename prefixes (survives upgrades from before this existed).
     prefixPresetSaveFilenames: s.prefixPresetSaveFilenames === false ? false : true,
     caselistDefault: typeof s.caselistDefault === 'string' && /^[A-Za-z0-9_-]{0,32}$/.test(s.caselistDefault.trim()) ? s.caselistDefault.trim() : '',
+    researchLibraryPrefix:
+      typeof s.researchLibraryPrefix === 'string' && /^https?:\/\/[^\s<>"]+$/i.test(s.researchLibraryPrefix.trim()) && s.researchLibraryPrefix.trim().length <= 500
+        ? s.researchLibraryPrefix.trim()
+        : '',
     scoutTopicNames: sanitizeScoutTopicNames(s.scoutTopicNames),
     sendDocPrefix: typeof s.sendDocPrefix === 'string' ? s.sendDocPrefix : 'SEND_',
     readDocPrefix: typeof s.readDocPrefix === 'string' ? s.readDocPrefix : 'READ_',

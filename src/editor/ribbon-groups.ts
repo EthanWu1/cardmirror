@@ -145,6 +145,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'copyCurrentHeading',
       'copyCardsWithMatchingCite',
       'cardFromUrl',
+      'research',
       'checkCites',
       'fixCiteAtCursor',
       'fixAllCites',
