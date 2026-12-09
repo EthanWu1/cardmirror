@@ -37,6 +37,8 @@ export function tidyDoi(raw: string): string {
   d = d.replace(/[?#].*$/, '');
   // Path segments publishers append after the DOI.
   d = d.replace(/\/(?:full|abstract|pdf|epdf|fulltext|html|meta|references|figures|suppl|summary)(?:\/.*)?$/i, '');
+  // A file extension from a PDF / HTML link (link.springer.com/content/pdf/10.1007/x.pdf).
+  d = d.replace(/\.(?:pdf|html?|xml|epub)$/i, '');
   // A ")" that closes a "(" inside the DOI stays: 10.1016/s0140-6736(20)30183-5.
   for (;;) {
     const before = d;
@@ -52,7 +54,8 @@ export function findDoi(s: string): string | null {
   const m = DOI_CORE.exec(s);
   if (!m) return null;
   const doi = tidyDoi(m[0]);
-  return /^10\.\d{4,9}\/\S+$/.test(doi) ? doi : null;
+  // No "." / ".." path segments: the DOI goes into API URL paths.
+  return /^10\.\d{4,9}\/\S+$/.test(doi) && !/(?:^|\/)\.{1,2}(?:\/|$)/.test(doi) ? doi : null;
 }
 
 const ARXIV_NEW = /^(\d{4}\.\d{4,5})(v\d+)?$/;
@@ -81,7 +84,12 @@ function asUrl(s: string): URL | null {
 /** Ids a known scholarly URL carries. */
 function fromUrl(u: URL): SourceId {
   const host = u.hostname.toLowerCase().replace(/^www\./, '');
-  const path = decodeURIComponent(u.pathname);
+  let path = u.pathname;
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    /* a literal "%" ("50%-off"): keep the raw path */
+  }
   if (host === 'doi.org' || host === 'dx.doi.org') {
     const doi = findDoi(path.slice(1));
     if (doi) return { kind: 'doi', doi };
@@ -139,7 +147,7 @@ export function identifySource(input: string): SourceId {
     const bare = one.replace(/^(?:doi|DOI)\s*[:=]?\s*/, '');
     if (/^10\.\d{4,9}\/\S+$/.test(bare)) return { kind: 'doi', doi: tidyDoi(bare) };
     const ax = parseArxivId(one);
-    if (ax && (/^arxiv/i.test(one) || ARXIV_NEW.test(one))) return { kind: 'arxiv', id: ax };
+    if (ax) return { kind: 'arxiv', id: ax };
     const pmid = /^PMID\s*:?\s*(\d{1,9})$/i.exec(one);
     if (pmid) return { kind: 'pmid', id: pmid[1]! };
     const pmc = /^(?:PMCID\s*:?\s*)?(PMC\d{3,9})$/i.exec(one);

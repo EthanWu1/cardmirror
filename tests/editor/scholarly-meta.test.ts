@@ -43,6 +43,10 @@ describe('Crossref', () => {
     const q = 'Smith 2021 Nuclear Deterrence and Crisis Stability: Evidence from Fifty Years of Standoffs';
     expect(fromCrossrefSearch(fx('crossref-search.json'), q)?.doi).toBe('10.1234/jss.2021.0042');
     expect(fromCrossrefSearch(fx('crossref-search.json'), 'the economy grew faster than expected last year')).toBeNull();
+    // A short title inside a long sentence is chance, not a match.
+    const short = JSON.stringify({ message: { items: [{ DOI: '10.1111/cc', title: ['Climate change'] }] } });
+    expect(fromCrossrefSearch(short, 'Climate change is accelerating faster than most models expected this decade')).toBeNull();
+    expect(fromCrossrefSearch(short, 'Climate change')?.doi).toBe('10.1111/cc');
   });
 });
 

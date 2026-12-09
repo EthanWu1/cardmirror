@@ -35,6 +35,12 @@ describe('DOI forms', () => {
     expect(findDoi('no doi here')).toBeNull();
   });
 
+  it('drops file extensions, refuses dot segments, survives a literal % in a URL', () => {
+    expect(identifySource('https://link.springer.com/content/pdf/10.1007/s11192-020-03.pdf')).toMatchObject({ kind: 'doi', doi: '10.1007/s11192-020-03' });
+    expect(findDoi('10.1234/../../x')).toBeNull();
+    expect(identifySource('https://shop.example/50%-off')).toEqual({ kind: 'url', url: 'https://shop.example/50%-off' });
+  });
+
   it('maps SSRN and JSTOR pages to their DOIs', () => {
     expect(identifySource('https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3456789')).toMatchObject({ kind: 'doi', doi: '10.2139/ssrn.3456789' });
     expect(identifySource('https://www.jstor.org/stable/26867890')).toMatchObject({ kind: 'doi', doi: '10.2307/26867890' });
@@ -46,6 +52,7 @@ describe('paper ids', () => {
     expect(parseArxivId('arXiv:2301.01234v2')).toBe('2301.01234v2');
     expect(parseArxivId('hep-th/9901001')).toBe('hep-th/9901001');
     expect(identifySource('2301.01234')).toEqual({ kind: 'arxiv', id: '2301.01234' });
+    expect(identifySource('hep-th/9901001')).toEqual({ kind: 'arxiv', id: 'hep-th/9901001' });
     expect(identifySource('arXiv:2301.01234v2')).toEqual({ kind: 'arxiv', id: '2301.01234v2' });
     expect(identifySource('https://arxiv.org/abs/2301.01234')).toEqual({ kind: 'arxiv', id: '2301.01234' });
     expect(identifySource('https://arxiv.org/pdf/2301.01234v3.pdf')).toEqual({ kind: 'arxiv', id: '2301.01234v3' });

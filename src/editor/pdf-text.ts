@@ -145,7 +145,9 @@ function readingGroups(page: PdfPageText): PdfTextItem[][] {
   const twoCol = lc / total >= 0.2 && rc / total >= 0.2 && fc / total < 0.25 && left.length >= 8 && right.length >= 8;
   if (!twoCol) return [page.items];
   // Full-width lines above the columns (title block) first, the rest after.
-  const colTop = Math.max(...left.map((i) => i.y), ...right.map((i) => i.y));
+  let colTop = -Infinity;
+  for (const i of left) if (i.y > colTop) colTop = i.y;
+  for (const i of right) if (i.y > colTop) colTop = i.y;
   const top = full.filter((i) => i.y > colTop);
   const bottom = full.filter((i) => i.y <= colTop);
   return [top, left, right, bottom].filter((g) => g.length > 0);
@@ -249,6 +251,8 @@ interface PdfDocLike {
 }
 
 export const MAX_PDF_PAGES = 300;
+/** The whole read (load + every page) gets this long. */
+export const PDF_READ_MS = 60_000;
 const MAX_ITEMS = 400_000;
 
 let pdfjsPromise: Promise<PdfJsLike> | null = null;
@@ -271,7 +275,7 @@ export function loadPdfJs(): Promise<PdfJsLike> {
 const str = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 400) : '');
 
 /** Read a PDF's text. Throws a plain-language Error when it cannot be read. */
-export async function extractPdfText(bytes: Uint8Array, opts: { pdfjs?: PdfJsLike } = {}): Promise<PdfExtract> {
+export async function extractPdfText(bytes: Uint8Array, opts: { pdfjs?: PdfJsLike; timeoutMs?: number } = {}): Promise<PdfExtract> {
   const lib = opts.pdfjs ?? (await loadPdfJs());
   // pdf.js may transfer (detach) the buffer it is given: pass a copy.
   const task = lib.getDocument({
@@ -286,11 +290,22 @@ export async function extractPdfText(bytes: Uint8Array, opts: { pdfjs?: PdfJsLik
     stopAtErrors: false,
     verbosity: 0,
   });
+  // A pathological file must not leave the dialog busy forever.
+  const deadline = Date.now() + (opts.timeoutMs ?? PDF_READ_MS);
+  const tooLong = new Error('Reading this PDF took too long. Open it, copy the text, and paste it here.');
+  const within = <T>(p: Promise<T>): Promise<T> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = new Promise<never>((_r, rej) => {
+      timer = setTimeout(() => rej(tooLong), Math.max(0, deadline - Date.now()));
+    });
+    return Promise.race([p, stop]).finally(() => clearTimeout(timer));
+  };
   let doc: PdfDocLike;
   try {
-    doc = await task.promise;
+    doc = await within(task.promise);
   } catch (err) {
     void Promise.resolve(task.destroy?.()).catch(() => {});
+    if (err === tooLong) throw err;
     const name = (err as { name?: string } | null)?.name ?? '';
     if (name === 'PasswordException') throw new Error('This PDF is password-protected. Open it, copy the text, and paste it here.');
     throw new Error('This file could not be read as a PDF.');
@@ -300,9 +315,9 @@ export async function extractPdfText(bytes: Uint8Array, opts: { pdfjs?: PdfJsLik
     let items = 0;
     const n = Math.min(doc.numPages, MAX_PDF_PAGES);
     for (let i = 1; i <= n && items < MAX_ITEMS; i++) {
-      const page = await doc.getPage(i);
+      const page = await within(doc.getPage(i));
       const vp = page.getViewport({ scale: 1 });
-      const content = await page.getTextContent();
+      const content = await within(page.getTextContent());
       const out: PdfTextItem[] = [];
       for (const raw of content.items) {
         const it = raw as { str?: unknown; transform?: unknown; width?: unknown; height?: unknown };

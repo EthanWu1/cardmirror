@@ -168,7 +168,11 @@ export function fromCrossrefSearch(text: string, query: string): ScholarRecord |
     const rec = crossrefWork(it);
     if (!rec.title) continue;
     const cov = titleCoverage(rec.title, query);
-    if (cov >= 0.8 && words(rec.title).length >= 2 && (!best || cov > best.cov)) best = { rec, cov };
+    // Both ways: most of the title is in the query, and the title is a real
+    // share of the query (a two-word title inside a long sentence is chance).
+    const back = titleCoverage(query, rec.title);
+    const ok = cov >= 0.8 && ((words(rec.title).length >= 4 && back >= 0.3) || back >= 0.6);
+    if (ok && (!best || cov > best.cov)) best = { rec, cov };
   }
   return best?.rec ?? null;
 }

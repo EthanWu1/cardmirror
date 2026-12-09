@@ -239,6 +239,33 @@ describe('titles, plain URLs and PDFs', () => {
   });
 });
 
+describe('review fixes', () => {
+  it('a short scholarly page with no abstract and no open copy keeps its own text', async () => {
+    const url = 'https://journal.example/news-and-views/1';
+    const body = `<html><head><meta name="citation_doi" content="${DOI}"></head><body><article><p>A short commentary paragraph that makes one point clearly and well.</p><p>A second paragraph that closes the commentary with a thought.</p></article></body></html>`;
+    const bare = JSON.parse(fx('crossref-work.json'));
+    delete bare.message.abstract;
+    const fetch = fakeFetch({ [url]: html(body, url), [CR]: json(JSON.stringify(bare)) });
+    const r = (await resolveSource(identifySource(url), { fetch, pdfText, now }))!;
+    expect(r.origin).toEqual({ kind: 'page', label: 'Text from the web page', note: '' });
+    expect(r.article.paragraphs).toHaveLength(2);
+    expect(r.article.meta.authors[0]!.name).toBe('Ann Smith');
+  });
+
+  it('a title whose DOI then fails to resolve is treated as text, not an error', async () => {
+    const q = 'Nuclear Deterrence and Crisis Stability: Evidence from Fifty Years of Standoffs';
+    const search = `https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(q)}&rows=5`;
+    expect(await resolveSource(identifySource(q), { fetch: fakeFetch({ [search]: json(fx('crossref-search.json')) }), pdfText, now })).toBeNull();
+  });
+
+  it('a PDF: a DOI from the URL that resolves nothing falls back to the DOI printed in the PDF', async () => {
+    const url = `https://link.example/content/pdf/10.7777/missing.pdf`;
+    const fetch = fakeFetch({ [url]: pdf('withdoi', url), [CR]: json(fx('crossref-work.json')) });
+    const r = (await resolveSource(identifySource(url), { fetch, pdfText, now }))!;
+    expect(r.article.meta.url).toBe(`https://doi.org/${DOI}`);
+  });
+});
+
 describe('SSRF through the real main-process fetch', () => {
   it('an open-access link pointing at a private address is refused before connecting; the abstract is used', async () => {
     const hostile = JSON.parse(fx('openalex-paywalled.json'));

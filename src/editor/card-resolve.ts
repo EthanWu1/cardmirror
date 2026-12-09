@@ -286,6 +286,8 @@ async function findText(deps: ResolveDeps, rec: ScholarRecord, hint: PageHint | 
   // 3. The abstract.
   const abstract = rec.abstract.length > 0 ? rec.abstract : pageAbstract;
   if (abstract.length > 0) return { text: { paragraphs: abstract, unchecked: [], origin: origin('abstract', 'Abstract only', ABSTRACT_NOTE) }, hint };
+  // A short piece (commentary, news-and-views) whose page text is all there is.
+  if (hint && hint.paragraphs.length > 0) return { text: { paragraphs: hint.paragraphs, unchecked: [], origin: origin('page', 'Text from the web page') }, hint };
   return { text: { paragraphs: [], unchecked: [], origin: origin('none', 'No free text found', NO_TEXT_NOTE) }, hint };
 }
 
@@ -359,7 +361,13 @@ async function resolveReference(deps: ResolveDeps, query: string, now: Date): Pr
   const t = await api(deps, `https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(query.slice(0, 400))}&rows=5`);
   const hit = t ? fromCrossrefSearch(t, query) : null;
   if (!hit?.doi) return null;
-  return resolveDoi(deps, hit.doi, undefined, now);
+  try {
+    return await resolveDoi(deps, hit.doi, undefined, now);
+  } catch (err) {
+    // The user typed a title, not a DOI: a failed follow-up lookup means "treat it as text".
+    if (err instanceof ResolveError) return null;
+    throw err;
+  }
 }
 
 /** A PDF (fetched or a local file): its text, and a cite from its DOI / arXiv id when it names one. */
@@ -373,12 +381,18 @@ export async function resolvePdfBytes(deps: ResolveDeps, bytes: Uint8Array, url:
     }
   })();
   const label = url ? 'Text from the PDF' : 'Text from the PDF file';
-  const doi = knownDoi ?? findDoi(x.headText);
+  // The paper's own DOI: one labelled "doi" / doi.org, else one near the top of
+  // page 1 (a DOI further down is more likely a cited reference).
+  const labelled = /(?:\bdoi\b\s*[:.]?\s*|doi\.org\/)(10\.\d{4,9}\/\S+)/i.exec(x.headText)?.[1];
+  const pageDoi = (labelled && findDoi(labelled)) || findDoi(x.headText.slice(0, 1500));
   const axId = /arxiv\s*:\s*([\w./-]+?)(?:\s|\[|$)/i.exec(x.headText)?.[1];
   const arxivId = axId ? parseArxivId(axId) : null;
   let rec: ScholarRecord | null = null;
   try {
-    rec = doi ? await lookupDoi(deps, doi) : arxivId ? await arxiv(deps, arxivId) : null;
+    for (const doi of [knownDoi, pageDoi]) {
+      if (!rec && doi) rec = await lookupDoi(deps, doi);
+    }
+    if (!rec && arxivId) rec = await arxiv(deps, arxivId);
   } catch {
     rec = null;
   }

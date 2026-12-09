@@ -122,6 +122,8 @@ export function openCardFromUrl(view: EditorView): void {
   let rememberedUrl = '';
   /** The cite from the last lookup: kept when the user then pastes the full text. */
   let lookedUp: ArticleMeta | null = null;
+  /** Set only by "Paste the full text…": the next pasted text keeps that cite. */
+  let keepLookup = false;
   let busy = false;
   let insert: (() => void) | null = null;
 
@@ -144,7 +146,7 @@ export function openCardFromUrl(view: EditorView): void {
     const html = e.clipboardData?.getData('text/html') ?? '';
     const text = e.clipboardData?.getData('text/plain') ?? '';
     const wasEmpty = !source.value.trim();
-    if (html && html.length <= MAX_PASTE_HTML && identifySource(text).kind === 'text') {
+    if (html && html.length <= MAX_PASTE_HTML && ['text', 'reference'].includes(identifySource(text).kind)) {
       e.preventDefault();
       pastedHtml = html;
       pastedText = text;
@@ -153,7 +155,7 @@ export function openCardFromUrl(view: EditorView): void {
       pastedHtml = null;
     }
     // A paste into an empty box is the whole source: go straight on.
-    if (wasEmpty && (text.trim() || html)) setTimeout(() => void advance(), 0);
+    if (wasEmpty && (text.trim() || html) && identifySource(text).kind !== 'reference') setTimeout(() => void advance(), 0);
   });
   source.addEventListener('input', () => {
     if (pastedHtml !== null && source.value !== pastedText) pastedHtml = null;
@@ -167,7 +169,8 @@ export function openCardFromUrl(view: EditorView): void {
       setStatus('Paste a web address or the article first.', 'error');
       return;
     }
-    const id = pastedHtml ? ({ kind: 'text' } as const) : identifySource(value);
+    const sniffed = identifySource(value);
+    const id = pastedHtml && sniffed.kind !== 'reference' ? ({ kind: 'text' } as const) : sniffed;
     if (id.kind !== 'text') {
       if (!fetcher) {
         if (id.kind === 'url') {
@@ -192,19 +195,18 @@ export function openCardFromUrl(view: EditorView): void {
         }
       } else {
         const resolved = await runResolve(() => resolveSource(id, { fetch: fetcher, progress: (m) => setStatus(m), now }));
+        if (!open) return;
         if (resolved === 'failed') {
           if (id.kind === 'url') source.value = '';
           source.focus();
           return;
         }
         if (resolved) {
-          if (id.kind === 'url') rememberedUrl = resolved.article.meta.url;
           lookedUp = resolved.origin.kind === 'page' ? null : resolved.article.meta;
           setStatus('');
           showPreview(resolved.article, resolved.origin);
           return;
         }
-        if (!open) return;
         // A title / reference that matched nothing: it is text after all.
       }
     }
@@ -214,7 +216,7 @@ export function openCardFromUrl(view: EditorView): void {
       return;
     }
     let origin: SourceOrigin = { kind: 'pasted', label: '', note: '' };
-    if (lookedUp) {
+    if (lookedUp && keepLookup) {
       // Full text pasted after a lookup: the looked-up cite stands.
       article.meta = { ...lookedUp, authors: lookedUp.authors.map((a) => ({ ...a })) };
       article.unchecked = [];
@@ -426,6 +428,7 @@ export function openCardFromUrl(view: EditorView): void {
       pasteBtn.type = 'button';
       pasteBtn.addEventListener('click', () => {
         back();
+        keepLookup = true;
         source.value = '';
         pastedHtml = null;
         setStatus('Paste the article text; the cite from the lookup is kept.');
@@ -457,6 +460,7 @@ export function openCardFromUrl(view: EditorView): void {
   }
 
   const back = (): void => {
+    keepLookup = false;
     insert = null;
     previewStep.hidden = true;
     sourceStep.hidden = false;
