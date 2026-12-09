@@ -30,7 +30,7 @@ import { omitFigureCaption } from './article-text.js';
 import './card-from-url.css';
 
 /** The desktop page fetcher, or null (web edition, Lite, older shell). */
-function desktopFetcher(): Fetcher | null {
+export function desktopFetcher(): Fetcher | null {
   if (isLiteBuild()) return null;
   const api = (window as unknown as { electronAPI?: { fetchArticle?: Fetcher } }).electronAPI;
   const fn = api?.fetchArticle;
@@ -63,7 +63,12 @@ function input(cls: string, value: string, placeholder: string, label: string): 
 
 let open = false;
 
-export function openCardFromUrl(view: EditorView): void {
+export interface CardFromUrlOptions {
+  /** Put this in the source box and look it up straight away (the Research panel's "Cut a card"). */
+  source?: string;
+}
+
+export function openCardFromUrl(view: EditorView, opts: CardFromUrlOptions = {}): void {
   if (open) return;
   open = true;
   const now = new Date();
@@ -526,5 +531,11 @@ export function openCardFromUrl(view: EditorView): void {
 
   document.body.appendChild(overlay);
   armDialogFocus(dialog, 'dialog', 'Card from URL or text');
-  setTimeout(() => source.focus(), 0);
+  const prefill = opts.source?.trim() ?? '';
+  if (prefill) {
+    source.value = prefill;
+    setTimeout(() => void advance(), 0);
+  } else {
+    setTimeout(() => source.focus(), 0);
+  }
 }

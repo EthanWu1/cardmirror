@@ -3382,6 +3382,7 @@ if (cardMenuBtn) {
         title: 'Create',
         items: [
           { label: 'Card from URL / Text…', commandId: 'cardFromUrl', run: () => runRibbon('cardFromUrl') },
+          { label: 'Research…', commandId: 'research', run: () => runRibbon('research') },
         ],
       },
       {

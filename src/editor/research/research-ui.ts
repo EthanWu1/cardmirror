@@ -1,0 +1,421 @@
+/**
+ * The Research panel: one search box over OpenAlex, Semantic Scholar,
+ * Crossref and arXiv, with date / type / free-text filters. Each result
+ * says why it ranks where it does, whether a free legal copy exists, and
+ * offers: Cut a card (the Card from URL dialog, pre-filled), Copy cite,
+ * References, Cited by, Ask the author (a mailto: draft with no address),
+ * and, for paywalled papers with a library sign-in link set, Open through
+ * library.
+ *
+ * Network: the desktop's vetted main-process fetch only (the same path as
+ * Card from URL). The web edition cannot reach these services (the browser
+ * blocks it), so it shows a plain note instead. No model is called.
+ */
+
+import type { EditorView } from 'prosemirror-view';
+import { pushOverlay, popOverlay } from '../overlay-stack.js';
+import { isBackdropClick } from '../backdrop-click.js';
+import { armDialogFocus, captureFocusForDialog, installModalKeys } from '../text-prompt.js';
+import { settings } from '../settings.js';
+import { isLiteBuild } from '../lite.js';
+import { showToast } from '../toast.js';
+import { getElectronHost } from '../host/index.js';
+import { writeClipboardText, CLIPBOARD_BUSY_MESSAGE } from '../clipboard-write.js';
+import { buildCite } from '../card-from-url.js';
+import { desktopFetcher, openCardFromUrl } from '../card-from-url-ui.js';
+import type { Fetcher } from '../card-resolve.js';
+import {
+  Cancelled,
+  RateLimiter,
+  addAuthorStats,
+  askAuthorMailto,
+  bestFreeCopy,
+  cardSource,
+  citeFieldsOf,
+  citeUrl,
+  follow,
+  libraryUrl,
+  newHandle,
+  scoreBreakdown,
+  searchAll,
+  type DatePreset,
+  type FollowKind,
+  type RankedWork,
+  type SearchFilters,
+  type SearchHandle,
+  type TypeFilter,
+} from './research-api.js';
+import './research.css';
+
+export interface ResearchDeps {
+  /** Overrides the desktop fetcher (tests). */
+  fetch?: Fetcher | null;
+  limiter?: RateLimiter;
+  /** Overrides how links and mail drafts are opened (tests). */
+  openExternal?: (url: string) => void;
+}
+
+/** One limiter per window: the services' rate limits hold across searches. */
+const sharedLimiter = new RateLimiter();
+
+let open = false;
+/** The last search, kept for this window's session so reopening shows it again. */
+let lastQuery = '';
+let lastFilters: SearchFilters = { date: 'any', type: 'any', freeOnly: false };
+let lastResults: RankedWork[] = [];
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function btn(cls: string, text: string, onClick: () => void, title?: string): HTMLButtonElement {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  if (title) b.title = title;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function defaultOpenExternal(url: string): void {
+  if (!/^(https?:|mailto:)/i.test(url)) return;
+  const host = getElectronHost();
+  if (host) {
+    void host.openExternal(url).catch(() => showToast('Could not open the link.'));
+    return;
+  }
+  if (url.startsWith('mailto:')) {
+    window.location.href = url;
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function select<T extends string>(label: string, options: ReadonlyArray<readonly [T, string]>, value: T, id: string): { wrap: HTMLElement; sel: HTMLSelectElement } {
+  const wrap = el('div', 'pmd-research-filter');
+  const l = el('label', 'pmd-research-filter-label', label);
+  l.htmlFor = id;
+  const sel = el('select', 'pmd-research-select');
+  sel.id = id;
+  for (const [v, t] of options) {
+    const o = el('option', undefined, t);
+    o.value = v;
+    sel.appendChild(o);
+  }
+  sel.value = value;
+  wrap.append(l, sel);
+  return { wrap, sel };
+}
+
+const authorLine = (r: RankedWork): string => {
+  const names = r.work.authors.map((a) => a.name);
+  if (names.length === 0) return 'No author listed';
+  return names.length > 3 ? `${names.slice(0, 3).join(', ')} et al.` : names.join(', ');
+};
+
+export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
+  if (open) return;
+  open = true;
+  const fetcher = deps.fetch === undefined ? desktopFetcher() : deps.fetch;
+  const limiter = deps.limiter ?? sharedLimiter;
+  const openExternal = deps.openExternal ?? defaultOpenExternal;
+  const restoreFocus = captureFocusForDialog();
+  const overlayToken = pushOverlay();
+
+  const overlay = el('div', 'pmd-route-overlay');
+  const dialog = el('div', 'pmd-route-dialog pmd-text-prompt-dialog pmd-research-dialog');
+  const header = el('div', 'pmd-route-header', 'Research');
+  const blurb = el(
+    'p',
+    'pmd-text-prompt-detail pmd-research-blurb',
+    'Search OpenAlex, Semantic Scholar, Crossref and arXiv at once. Each result says why it ranks where it does and where a free, legal copy is.',
+  );
+
+  // ---- search row
+  const form = el('form', 'pmd-research-form');
+  form.setAttribute('role', 'search');
+  const input = el('input', 'pmd-text-prompt-input pmd-research-input');
+  input.type = 'search';
+  input.placeholder = 'e.g. carbon tax economic effects';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.setAttribute('aria-label', 'Search papers');
+  input.value = lastQuery;
+  const searchBtn = el('button', 'pmd-text-prompt-ok pmd-research-search-btn', 'Search');
+  searchBtn.type = 'submit';
+  form.append(input, searchBtn);
+
+  // ---- filters
+  const filters = el('div', 'pmd-research-filters');
+  const date = select<DatePreset>(
+    'Published',
+    [
+      ['any', 'Any time'],
+      ['6m', 'Past 6 months'],
+      ['1y', 'Past year'],
+      ['3y', 'Past 3 years'],
+    ],
+    lastFilters.date,
+    'pmd-research-date',
+  );
+  const type = select<TypeFilter>(
+    'Type',
+    [
+      ['any', 'Any type'],
+      ['article', 'Journal article'],
+      ['preprint', 'Preprint'],
+      ['report', 'Report'],
+      ['chapter', 'Book chapter'],
+    ],
+    lastFilters.type,
+    'pmd-research-type',
+  );
+  const freeLabel = el('label', 'pmd-research-free');
+  const freeCb = el('input');
+  freeCb.type = 'checkbox';
+  freeCb.checked = lastFilters.freeOnly;
+  freeLabel.append(freeCb, document.createTextNode(' Free full text only'));
+  filters.append(date.wrap, type.wrap, freeLabel);
+
+  const status = el('div', 'pmd-research-status');
+  status.setAttribute('aria-live', 'polite');
+  const notes = el('div', 'pmd-research-notes');
+  const crumb = el('div', 'pmd-research-crumb');
+  crumb.hidden = true;
+  const list = el('ol', 'pmd-research-results');
+  list.setAttribute('aria-label', 'Results');
+  const foot = el('div', 'pmd-research-foot');
+
+  const buttons = el('div', 'pmd-text-prompt-buttons');
+  const closeBtn = btn('pmd-route-cancel', 'Close', () => close());
+  buttons.append(closeBtn);
+
+  dialog.append(header, blurb, form, filters, status, notes, crumb, list, foot, buttons);
+  overlay.appendChild(dialog);
+
+  let handle: SearchHandle | null = null;
+  /** The search results, kept while a References / Cited by list is shown. */
+  let searchResults: RankedWork[] = [];
+
+  let removeKeys = (): void => {};
+  const close = (): void => {
+    if (!open) return;
+    open = false;
+    handle?.cancel();
+    popOverlay(overlayToken);
+    overlay.remove();
+    removeKeys();
+    restoreFocus();
+  };
+
+  const setStatus = (msg: string, tone: 'info' | 'error' = 'info'): void => {
+    status.textContent = msg;
+    status.classList.toggle('pmd-research-status-error', tone === 'error');
+  };
+  const setNotes = (lines: readonly string[]): void => {
+    notes.replaceChildren(...lines.map((l) => el('div', 'pmd-research-note', l)));
+  };
+
+  const libraryHint = (): void => {
+    foot.replaceChildren();
+    if (settings.get('researchLibraryPrefix').trim()) return;
+    const anyPaywalled = list.querySelector('.pmd-research-paywalled');
+    if (!anyPaywalled) return;
+    foot.append(
+      document.createTextNode('Paywalled papers: if your school or library has a sign-in link, add it in '),
+      btn('pmd-research-link', 'Settings', () => {
+        void import('../settings-ui.js').then((m) => m.openSettings({ settingKey: 'researchLibraryPrefix' }));
+      }),
+      document.createTextNode(' to open them through your library.'),
+    );
+  };
+
+  function copyCite(r: RankedWork): void {
+    const cite = buildCite(citeFieldsOf(r.work), {
+      shortFormat: settings.get('citeShortFormat'),
+      dateFormat: settings.get('citeDateFormat'),
+      now: new Date(),
+      style: settings.get('citeStyle'),
+      format: settings.get('citeFormat'),
+    });
+    void writeClipboardText(cite.text).then((ok) => showToast(ok ? 'Cite copied.' : CLIPBOARD_BUSY_MESSAGE));
+  }
+
+  function renderResult(r: RankedWork): HTMLElement {
+    const w = r.work;
+    const li = el('li', 'pmd-research-result');
+    const title = el('div', 'pmd-research-title', w.title);
+    const authors = el('div', 'pmd-research-authors', authorLine(r));
+    const why = el('div', 'pmd-research-why', r.why);
+    why.title = `Why it ranks here: ${scoreBreakdown(r.parts)}`;
+
+    const access = el('div', 'pmd-research-access');
+    const free = bestFreeCopy(w);
+    if (free) {
+      const badge = el('span', 'pmd-research-badge pmd-research-badge-free', 'Free full text');
+      access.append(badge, btn('pmd-research-link', free.pdf ? `Open PDF (${free.via})` : `Open (${free.via})`, () => openExternal(free.url), free.url));
+    } else {
+      access.classList.add('pmd-research-paywalled');
+      access.append(el('span', 'pmd-research-badge pmd-research-badge-paywalled', 'Paywalled'));
+      const page = citeUrl(w);
+      const lib = page ? libraryUrl(settings.get('researchLibraryPrefix'), page) : null;
+      if (lib) access.append(btn('pmd-research-link', 'Open through library', () => openExternal(lib), 'Opens the paper through your library sign-in link'));
+      access.append(btn('pmd-research-link', 'Ask the author', () => openExternal(askAuthorMailto(w)), 'Drafts an email asking the author for a copy (you add the address)'));
+    }
+    const page = citeUrl(w);
+    if (page && page !== free?.url) access.append(btn('pmd-research-link', 'Publisher page', () => openExternal(page), page));
+
+    const actions = el('div', 'pmd-research-actions');
+    actions.append(
+      btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: cardSource(w) }), 'Opens Card from URL with this paper'),
+      btn('pmd-research-action', 'Copy cite', () => copyCite(r)),
+      btn('pmd-research-action', 'References', () => void showFollow(r, 'references')),
+      btn('pmd-research-action', 'Cited by', () => void showFollow(r, 'citedBy')),
+    );
+
+    li.append(title, authors, why, access);
+    if (w.abstract) {
+      const det = el('details', 'pmd-research-abstract');
+      det.append(el('summary', undefined, 'Abstract'), el('p', undefined, w.abstract));
+      li.append(det);
+    }
+    li.append(actions);
+    return li;
+  }
+
+  function renderList(results: readonly RankedWork[]): void {
+    list.replaceChildren(...results.slice(0, 60).map(renderResult));
+    libraryHint();
+  }
+
+  const readFilters = (): SearchFilters => ({ date: date.sel.value as DatePreset, type: type.sel.value as TypeFilter, freeOnly: freeCb.checked });
+
+  async function runSearch(): Promise<void> {
+    const q = input.value.trim();
+    if (!fetcher) return;
+    if (!q) {
+      setStatus('Type what you are looking for first.', 'error');
+      input.focus();
+      return;
+    }
+    handle?.cancel();
+    const h = newHandle();
+    handle = h;
+    const f = readFilters();
+    lastQuery = q;
+    lastFilters = f;
+    crumb.hidden = true;
+    setNotes([]);
+    list.replaceChildren();
+    foot.replaceChildren();
+    setStatus('Searching…');
+    try {
+      const out = await searchAll(q, f, { fetch: fetcher, limiter }, h, (partial) => {
+        if (h.cancelled || !open) return;
+        renderList(partial.results);
+        setNotes(partial.notes);
+      });
+      if (h.cancelled || !open) return;
+      searchResults = out.results;
+      lastResults = out.results;
+      renderList(out.results);
+      setNotes(out.notes);
+      const answered = Object.values(out.status).some((s) => s === 'ok');
+      if (!answered) setStatus('None of the services answered. Check your connection and try again.', 'error');
+      else setStatus(out.results.length ? `${out.results.length} result${out.results.length === 1 ? '' : 's'}` : 'Nothing found. Try fewer words or wider filters.');
+      // Lead authors' h-index, one extra request, then re-rank.
+      if (out.results.length) {
+        const ranked = await addAuthorStats(out.results, f, { fetch: fetcher, limiter }, h);
+        if (h.cancelled || !open) return;
+        searchResults = ranked;
+        lastResults = ranked;
+        renderList(ranked);
+      }
+    } catch (err) {
+      if (err instanceof Cancelled || !open) return;
+      setStatus(`The search failed (${err instanceof Error ? err.message : String(err)}).`, 'error');
+    }
+  }
+
+  async function showFollow(r: RankedWork, kind: FollowKind): Promise<void> {
+    if (!fetcher) return;
+    handle?.cancel();
+    const h = newHandle();
+    handle = h;
+    const what = kind === 'references' ? 'References of' : 'Papers citing';
+    crumb.replaceChildren(
+      btn('pmd-research-link pmd-research-back', '← Back to results', () => {
+        h.cancel();
+        crumb.hidden = true;
+        setNotes([]);
+        renderList(searchResults);
+        setStatus(searchResults.length ? `${searchResults.length} result${searchResults.length === 1 ? '' : 's'}` : '');
+      }),
+      el('span', 'pmd-research-crumb-text', `${what} “${r.work.title}”`),
+    );
+    crumb.hidden = false;
+    list.replaceChildren();
+    setNotes([]);
+    foot.replaceChildren();
+    setStatus('Loading…');
+    try {
+      const results = await follow(r.work, kind, { fetch: fetcher, limiter }, h);
+      if (h.cancelled || !open) return;
+      renderList(results);
+      setStatus(results.length ? `${results.length} paper${results.length === 1 ? '' : 's'}` : kind === 'references' ? 'OpenAlex lists no references for this paper.' : 'OpenAlex knows of no papers citing this one yet.');
+    } catch (err) {
+      if (err instanceof Cancelled || !open) return;
+      setStatus(err instanceof Error ? err.message : String(err), 'error');
+    }
+    (crumb.querySelector('button') as HTMLButtonElement | null)?.focus();
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    void runSearch();
+  });
+
+  if (!fetcher) {
+    input.disabled = true;
+    searchBtn.disabled = true;
+    date.sel.disabled = true;
+    type.sel.disabled = true;
+    freeCb.disabled = true;
+    setStatus(
+      isLiteBuild()
+        ? 'Research needs the internet, and this edition does not go online. It is available in the full desktop app.'
+        : 'Research is available in the desktop app. The web edition cannot reach the paper indexes (the browser blocks it).',
+    );
+  } else if (lastResults.length > 0) {
+    // Reopened after a search this session: show it again without asking the services again.
+    searchResults = lastResults;
+    renderList(searchResults);
+    setStatus(`${searchResults.length} result${searchResults.length === 1 ? '' : 's'}`);
+  }
+
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => {
+    if (isBackdropClick(e, overlay)) close();
+  });
+  removeKeys = installModalKeys(dialog, overlayToken, (e) => {
+    if (e.key === 'Escape') {
+      close();
+      return true;
+    }
+    return false;
+  });
+
+  document.body.appendChild(overlay);
+  armDialogFocus(dialog, 'dialog', 'Research');
+  setTimeout(() => (fetcher ? input.focus() : closeBtn.focus()), 0);
+}
+
+/** Test hook: forget this session's last search. */
+export function __resetResearchForTests(): void {
+  open = false;
+  lastQuery = '';
+  lastFilters = { date: 'any', type: 'any', freeOnly: false };
+  lastResults = [];
+}
