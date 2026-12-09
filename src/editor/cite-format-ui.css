@@ -1,0 +1,110 @@
+/* Settings → Cites → Cite format (cite-format-ui.ts). */
+.pmd-citefmt {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  max-width: 640px;
+}
+.pmd-citefmt-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pmd-citefmt-top .pmd-citefmt-row {
+  flex: 1 1 320px;
+}
+.pmd-citefmt-preset {
+  max-width: 100%;
+}
+.pmd-citefmt-reset {
+  padding: 4px 10px;
+  border: 1px solid var(--pmd-border, #c8c8cc);
+  border-radius: 6px;
+  background: var(--pmd-surface, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pmd-citefmt-reset:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pmd-citefmt-preview {
+  padding: 8px 10px;
+  border: 1px solid var(--pmd-border, #c8c8cc);
+  border-radius: 6px;
+  background: var(--pmd-surface-2, rgba(0, 0, 0, 0.03));
+  font-family: Calibri, 'Segoe UI', sans-serif;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pmd-citefmt-preview strong {
+  font-weight: 700;
+}
+.pmd-citefmt-note {
+  margin: 0;
+  font-size: 0.92em;
+  opacity: 0.8;
+}
+.pmd-citefmt-heading {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.pmd-citefmt-elements {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pmd-citefmt-element {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pmd-citefmt-element .pmd-citefmt-label {
+  flex: 1;
+}
+.pmd-citefmt-move {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--pmd-border, #c8c8cc);
+  border-radius: 4px;
+  background: var(--pmd-surface, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+.pmd-citefmt-move:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pmd-citefmt-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 6px 16px;
+}
+.pmd-citefmt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pmd-citefmt-row > .pmd-citefmt-label {
+  flex: 0 1 auto;
+}
+.pmd-citefmt-row:not(.pmd-citefmt-check) > .pmd-citefmt-label {
+  min-width: 9em;
+}
+.pmd-citefmt-select,
+.pmd-citefmt-text,
+.pmd-citefmt-number {
+  min-width: 0;
+  font: inherit;
+}
+.pmd-citefmt-number {
+  width: 5em;
+}
+.pmd-citefmt-text {
+  width: 8em;
+}

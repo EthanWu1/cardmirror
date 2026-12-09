@@ -33,6 +33,8 @@ import { AiActivity } from './ai-activity.js';
 import { claimRegion } from './edit-coordinator.js';
 import { showToast } from '../toast.js';
 import { foldForTokenMatch, markCiteTokensInText } from '../cite-token-match.js';
+import { sanitizeUrlsInText } from '../cite-url.js';
+import { CITE_ELEMENT_LABELS, buildStandardCite, defaultCiteFormat, sameCiteFormat, type CiteFields, type CiteFormat } from '../cite-format.js';
 
 export { foldForTokenMatch };
 
@@ -105,6 +107,129 @@ The TOKENS section lists every substring that should be highlighted with the F8 
 
 For the two-author case, the first token ends with "& " (ampersand + trailing space) and the second token starts with the second lastname — the firstname between them stays unmarked. For "et al." cases the whole "Lastname et al. Date" is one contiguous token. Each token MUST be a verbatim substring of the cite so the editor can locate it.`;
 
+/**
+ * The built-in prompt for the standard style (the team formatting guide).
+ * Examples are invented; the delimited-block reply format is the same as
+ * the classic prompt's, so the parser and token marking are shared.
+ */
+export const STANDARD_AI_CITE_PROMPT = `Today's date is ${DATE_PLACEHOLDER}.
+
+You format debate citations. Reformat the given citation into this exact template (each element ends with a period):
+
+First Last ’YY. Qualifications. “Title.” Publication. Date. URL.
+
+Rules:
+1. Oral cite: the first author's full name, a space, a right single quotation mark (’, U+2019) and the two-digit year: "Dana Okafor ’24". If the source is dated within the two months before today, use month-day instead of the year, separated by a hyphen: "Dana Okafor ’5-9".
+2. Qualifications: succinct — the one or two roles that matter in a round, not a list of publications. End with a period.
+3. More authors: after the first author's qualifications, list each next author as "First Last. Qualifications." At most three authors; if there are more, write "et. al." after the third author's qualifications.
+4. Title in curly double quotes with the period inside: “Title.” (a ? or ! replaces the period).
+5. Publication: the outlet. Journals: "Journal Name, vol. 12, no. 3" (add "p. 45–67" when pages are known). Books: the chapter is the quoted title and the book title (or the publisher) is the publication.
+6. Date: "April 28, 2025." — or "March 2021." or "2023." when that is all that is known.
+7. URL last, followed by a period. Remove tracking parameters (utm_*, mod, share, fbclid, gclid, ref, smid and similar) and text fragments (#:~:text=...). For journals prefer the https://doi.org/ link. For books, replace the URL with "Ch. 4." or "p. 65-67." when known.
+8. Court cases: the judge who wrote the opinion is the author (the court if no judge), then the case name without quotes, then "reporter, court" as the publication: "Rosa Lindqvist ’19. Judge of the Court of Appeals. Avery v. Morrow. 912 F.3d 220, Court of Appeals for the Ninth Circuit. 2019."
+9. Leave out any element that is unknown — never write placeholders like "n.d." or "No title".
+10. Nothing in the cite is bold, underlined or highlighted; fix all-caps names and titles to normal capitalization; translate non-English titles and qualifications to English.
+
+Examples (invented):
+
+Dana Okafor ’24. Senior Fellow at the Halvorsen Institute. “Grid Storage Is Outrunning Forecasts.” Meridian Review. June 3, 2024. https://meridianreview.example/grid-storage.
+
+Lena Carter ’23. Professor of Ecology at Westbrook University. Tomas Reyes. Research Scientist at the Coastal Lab. “Reef Recovery After Bleaching.” Journal of Marine Systems, vol. 41, no. 2, p. 112–130. 2023. https://doi.org/10.5555/jms.2023.0412.
+
+Priya Natarajan ’21. Professor of Law at Eastvale Law School. “The Treaty Clause in Practice.” Eastvale University Press. 2021. Ch. 4.
+
+Important:
+- Do not remove any information from the citation that was included in the submission except tracking parts of URLs and extra qualifications.
+- Do not add any information that was not included in the submission.
+
+Respond using the delimited block format below — no JSON, no quoting, no escaping. Quotes inside the cite just appear literally; the parser splits on the markers, not the punctuation.
+
+[[CITE]]
+<the full reformatted citation>
+[[TOKENS]]
+<one token per line>
+[[END]]
+
+TOKENS lists the substring that gets the Cite style: ONLY the first author's LAST NAME plus the date token — "Okafor ’24" or "Okafor ’5-9". First names, other authors and everything else stay unmarked. When there is no author, the token is the publication (or court) plus the date token. The token MUST be a verbatim substring of the cite.`;
+
+/** The built-in cite prompt for the style and format in Settings → Cites. */
+export function builtInCitePrompt(): string {
+  if (settings.get('citeStyle') === 'classic') return DEFAULT_AI_CITE_PROMPT;
+  const fmt = settings.get('citeFormat');
+  return sameCiteFormat(fmt, defaultCiteFormat()) ? STANDARD_AI_CITE_PROMPT : customCitePrompt(fmt);
+}
+
+/** Invented sources the custom-format prompt shows in the user format. */
+const PROMPT_EXAMPLES: CiteFields[] = [
+  { authors: [{ name: 'Dana Okafor', qual: 'Senior Fellow at the Halvorsen Institute' }], date: { year: 2024, month: 6, day: 3 }, title: 'Grid Storage Is Outrunning Forecasts', publication: 'Meridian Review', url: 'https://meridianreview.example/grid-storage' },
+  {
+    kind: 'journal',
+    authors: [
+      { name: 'Lena Carter', qual: 'Professor of Ecology at Westbrook University' },
+      { name: 'Tomas Reyes', qual: 'Research Scientist at the Coastal Lab' },
+    ],
+    date: { year: 2023, month: null, day: null },
+    title: 'Reef Recovery After Bleaching',
+    publication: 'Journal of Marine Systems',
+    volume: '41',
+    issue: '2',
+    url: '',
+    doi: '10.5555/jms.2023.0412',
+  },
+]
+
+/**
+ * The cite prompt for a format the user changed in Settings → Cites:
+ * the parts in their order, each option spelled out, and the invented
+ * examples written by the same builder Card from URL uses, so the AI
+ * copies exactly what the app writes.
+ */
+export function customCitePrompt(fmt: CiteFormat, now: Date = new Date()): string {
+  const on = fmt.elements.filter((e) => e.on).map((e) => CITE_ELEMENT_LABELS[e.key].replace(/ \(.*\)$/, ''));
+  const sep = fmt.separator === 'comma' ? 'a comma (the last one ends with a period)' : 'a period';
+  const year = fmt.yearForm === 'yyyy' || fmt.markScope === 'last-fullyear' ? 'the four-digit year (2024)' : fmt.yearForm === 'yy' ? 'the two-digit year with no apostrophe (24)' : 'a right single quotation mark (’, U+2019) and the two-digit year (’24)';
+  const examples = PROMPT_EXAMPLES.map((f) => buildStandardCite(f, now, fmt));
+  const tokens = examples.map((c) => c.text.slice(c.markFrom, c.markTo));
+  const dateForm = { long: '"April 28, 2025"', 'mdy-dash': '"4-28-2025"', iso: '"2025-04-28"', year: 'the year only' }[fmt.dateForm];
+  const quotes = { curly: 'in curly double quotes (“Title.”)', straight: 'in straight double quotes ("Title.")', none: 'with no quotes' }[fmt.titleQuotes];
+  const rules = [
+    `Oral cite first: ${fmt.firstName ? "the first author's full name" : "the first author's last name"}${fmt.coauthors === 'short' ? ` (two authors: "Last & Last"; more: "Last ${fmt.etAl}")` : ''}, a space, and ${year}.${fmt.monthDay ? ` If the source is dated within the ${fmt.monthDayWindow} month(s) before today, write month-day instead: ’5-9.` : ''}`,
+    `Then, in this order, only these parts: ${on.join(', ') || '(nothing else)'}. Each part ends with ${sep}.`,
+    fmt.coauthors === 'listed' ? `More authors follow the first author's qualifications as "First Last" and their qualifications, at most ${fmt.maxAuthors} authors, then "${fmt.etAl}".` : `Co-authors appear only in the oral cite.`,
+    `Title ${quotes}.`,
+    `Dates as ${dateForm}.`,
+    fmt.qualMax > 0 ? `Qualifications succinct: at most ${fmt.qualMax} characters.` : 'Qualifications as given.',
+    fmt.sanitizeUrls ? 'Remove tracking parameters (utm_*, fbclid, gclid, ref and similar) and #:~:text= fragments from URLs; prefer https://doi.org/ links for journals.' : 'Keep URLs exactly as given.',
+    'Leave out any element that is unknown; never write placeholders.',
+    'Nothing in the cite is bold, underlined or highlighted; fix all-caps names and titles to normal capitalization.',
+  ];
+  return [
+    `Today's date is ${DATE_PLACEHOLDER}.`,
+    '',
+    'You format debate citations. Reformat the given citation into exactly this format.',
+    '',
+    'Rules:',
+    ...rules.map((r, i) => `${i + 1}. ${r}`),
+    '',
+    'Examples (invented):',
+    '',
+    ...examples.flatMap((c) => [c.text, '']),
+    'Important:',
+    '- Do not remove any information from the citation that was included in the submission except what the rules above leave out.',
+    '- Do not add any information that was not included in the submission.',
+    '',
+    'Respond using the delimited block format below — no JSON, no quoting, no escaping.',
+    '',
+    '[[CITE]]',
+    '<the full reformatted citation>',
+    '[[TOKENS]]',
+    '<one token per line>',
+    '[[END]]',
+    '',
+    `TOKENS lists the substring that gets the Cite style, as in the examples: ${tokens.map((t) => `"${t}"`).join(' and ')}. When there is no author, the token is the publication plus the date token. The token MUST be a verbatim substring of the cite.`,
+  ].join('\n');
+}
+
 export interface AiCiteResult {
   cite: string;
   tokens: string[];
@@ -149,11 +274,16 @@ export function parseCiteResponse(text: string): AiCiteResult {
   // actually renders. (The whitespace collapse also fixes wrapped /
   // multi-space cites, which `white-space: pre-wrap` would otherwise
   // show as broken lines.)
-  const citeBody = sanitizeCiteText(
-    text
-      .slice(citeIdx, tokensIdx)
-      .replace(/^[^\n]*\n/, ''), // drop the [[CITE]] header line itself
-  ).trim();
+  // URLs lose their tracking parameters and text fragments (cite-url.ts)
+  // — tokens are names and dates, so their offsets are unaffected.
+  const keepUrls = settings.get('citeStyle') === 'standard' && !settings.get('citeFormat').sanitizeUrls;
+  const citeBody = (keepUrls ? (t: string) => t : sanitizeUrlsInText)(
+    sanitizeCiteText(
+      text
+        .slice(citeIdx, tokensIdx)
+        .replace(/^[^\n]*\n/, ''), // drop the [[CITE]] header line itself
+    ).trim(),
+  );
   if (!citeBody) {
     throw new Error('Cite response had an empty cite section.');
   }
@@ -394,7 +524,7 @@ export function runAiCreateCite(view: EditorView): void {
     return;
   }
 
-  const promptTemplate = settings.get('aiCitePrompt').trim() || DEFAULT_AI_CITE_PROMPT;
+  const promptTemplate = settings.get('aiCitePrompt').trim() || builtInCitePrompt();
   const systemPrompt = resolveCitePrompt(promptTemplate);
 
   // Lease the selection so the cite lands where the user selected even if

@@ -21,6 +21,7 @@
 
 import { extractArticle, splitNames, type ArticleMeta, type ExtractedArticle } from './article-extract.js';
 import { outletFromUrl } from './cite-fix.js';
+import { journalPublication } from './cite-format.js';
 import { extractPdfText, type PdfExtract } from './pdf-text.js';
 import {
   fromArxiv,
@@ -135,7 +136,8 @@ function recordMeta(rec: ScholarRecord, fallback: ArticleMeta | null, url: strin
     authors: rec.authors.length > 0 ? rec.authors.map((a) => ({ ...a })) : (fallback?.authors ?? []).map((a) => ({ ...a })),
     date: rec.date ?? fallback?.date ?? null,
     title: rec.title || fallback?.title || '',
-    publication: rec.journal || rec.publisher || fallback?.publication || '',
+    // A journal carries its place: "Journal, vol. 35, no. 2, p. 324–333".
+    publication: rec.journal ? journalPublication(rec.journal, rec.volume, rec.issue, rec.pages) : rec.publisher || fallback?.publication || '',
     url,
   };
 }

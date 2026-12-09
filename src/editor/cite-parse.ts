@@ -45,6 +45,10 @@ export interface ShortCite extends CiteSpan {
   year: number | null;
   /** What the cite mark covers by convention: last name(s) + date. */
   markRanges: Array<[number, number]>;
+  /** Another accepted mark: a one-name inline short ("The Lantern ’25",
+   *  "Grid Readiness ’25") may be an outlet named as the oral
+   *  cite, marked whole. */
+  altMarkRanges?: Array<[number, number]>;
 }
 
 export interface ParsedCite {
@@ -86,7 +90,8 @@ const NAME = `(?:${PARTICLE}\\s+){0,2}${WORD}(?:\\s+(?:${PARTICLE}\\s+){0,2}${WO
 const MAX_NAME_SEGMENT = 120;
 const CONNECT = "(?:\\s*,\\s*(?:and\\s+|&\\s*)?|\\s*&\\s*|\\s+and\\s+)";
 const ETAL = "\\s+et\\.?\\s*al\\.?";
-const DATE_TOKEN = "(?:['’]\\d{2}(?!\\d)|\\d{1,2}\\/\\d{1,2}(?:\\/(?:\\d{4}|\\d{2}))?(?![\\d/])|\\d{4}(?!\\d)|\\d{2}(?![\\d/])|\\d(?![\\d/])|n\\.\\s?d\\.?)";
+// "’5-9" (the standard style's time-sensitive month-day) is tried before "’25".
+const DATE_TOKEN = "(?:['’](?:1[0-2]|0?[1-9])-(?:3[01]|[12]\\d|0?[1-9])(?![\\d\\-/])|['’]\\d{2}(?!\\d)|\\d{1,2}\\/\\d{1,2}(?:\\/(?:\\d{4}|\\d{2}))?(?![\\d/])|\\d{4}(?!\\d)|\\d{2}(?![\\d/])|\\d(?![\\d/])|n\\.\\s?d\\.?)";
 const AFTER_DATE = "(?=$|[\\s,;:\\[\\]()\\-–—.])";
 
 const LEAD_RE = new RegExp(
@@ -279,6 +284,8 @@ function splitNameBlock(block: string): NameBlock {
 export function readDateToken(token: string, nowYear: number): { year: number | null; month: number | null; day: number | null } {
   const t = token.replace(/^['’]/, '');
   if (/^n\.\s?d\.?$/i.test(t)) return { year: null, month: null, day: null };
+  const dash = /^(\d{1,2})-(\d{1,2})$/.exec(t);
+  if (dash && token !== t && +dash[1]! >= 1 && +dash[1]! <= 12) return { year: null, month: +dash[1]!, day: +dash[2]! };
   const md = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(t);
   if (md) {
     const y = md[3] ? (md[3].length === 4 ? +md[3] : expandTwoDigitYear(+md[3], nowYear)) : null;
@@ -335,6 +342,9 @@ function shortFromMatch(text: string, m: RegExpExecArray, nowYear: number): Shor
     date: { from: dateFrom, to: dateTo, text: token },
     year: d.year,
     markRanges,
+    // An outlet named as the oral cite ("The Lantern ’25", "Readiness
+    // Weekly ’25") is marked whole; a person's first name never is.
+    ...(inline && names.length === 1 && (/^The\s/.test(block) || PUB_RE.test(block)) ? { altMarkRanges: [[namesFrom, dateTo] as [number, number]] } : {}),
   };
 }
 
@@ -459,6 +469,12 @@ export function parseCite(text: string, opts: ParseOptions = {}): ParsedCite {
     }
   }
   if (!author && short) author = short.authors.join(' & ');
+  if (!author && !short) {
+    // A standard cite still waiting for its oral cite: "Mara Quill. Student at…".
+    const firstEl = citeElements(text, 0)[0];
+    const name = firstEl && firstEl.text.length <= MAX_NAME_SEGMENT ? firstEl.text.replace(/\.$/, '') : '';
+    if (name && PERSON_SEGMENT_RE.test(name) && !/\d/.test(name) && !STOP_FIRST.has(name.split(/\s+/)[0]!)) author = name;
+  }
 
   // Title: the first quoted run outside URLs.
   let title: CiteSpan | null = null;
@@ -497,6 +513,22 @@ export function parseCite(text: string, opts: ParseOptions = {}): ParsedCite {
     const pub = segments.find((s) => usable(s) && PUB_RE.test(s.text) && s.text !== author);
     if (pub) source = pub.text;
   }
+  // standard cites are period-separated elements, not comma segments: the
+  // publication is the element after the title; a court case's title is
+  // its "X v. Y" element and its publication the reporter element.
+  if (short && isStandardShort(text, short)) {
+    const els = citeElements(text, short.to);
+    if (title) {
+      const i = els.findIndex((e) => e.from >= title!.to - 1);
+      const next = i >= 0 ? els[i] : undefined;
+      if (next && usable(next) && !/^(?:https?:|www\.|doi:)/i.test(next.text)) source = next.text.replace(/\.$/, '');
+    } else {
+      const caseAt = els.findIndex((e) => /\sv\.\s|^ex parte\b|^in re\b/i.test(e.text));
+      if (caseAt >= 0) title = { from: els[caseAt]!.from, to: els[caseAt]!.to, text: els[caseAt]!.text.replace(/\.$/, '') };
+      const rep = els.find((e) => REPORTER_RE.test(e.text));
+      if (rep) source = rep.text.replace(/\.$/, '');
+    }
+  }
 
   const lastNames = short ? short.authors.map(lastWordOf) : author ? authorLastNames(author) : [];
 
@@ -507,6 +539,58 @@ export function parseCite(text: string, opts: ParseOptions = {}): ParsedCite {
   const urlOnly = urls.length > 0 && rest.replace(/[\s[\]().,;:<>\-–—|]/g, '').replace(new RegExp(OBJ, 'g'), '') === '';
 
   return { text, short, longFrom, long, author, lastNames, title, source, dates, pubDate, noDate, urls, accessDate, signature, urlOnly };
+}
+
+/** A court reporter citation: "351 U.S. 570", "512 So. 2d 880", "5 F.4th 12". */
+export const REPORTER_RE = /\b\d{1,4}\s+(?:U\.\s?S\.|S\.\s?Ct\.|L\.\s?Ed\.(?:\s?2d)?|F\.(?:\s?Supp\.)?(?:\s?\d(?:d|th))?|So\.(?:\s?\d(?:d|th))?|[A-Z][A-Za-z]*\.(?:\s?[A-Z][A-Za-z]*\.)+(?:\s?\d(?:d|th))?|[A-Z][A-Za-z]*\.\s?\d(?:d|th))\s+\d{1,5}\b/;
+
+/**
+ * A standard-shaped short cite: the oral cite's year written with an
+ * apostrophe ("’25", "’5-9") and the cite going on with a period
+ * ("Mara Quill ’25. Undergraduate student…"), not a bracket or comma.
+ */
+export function isStandardShort(text: string, s: ShortCite): boolean {
+  // A four-digit year is standard too when two digits would misread it
+  // ("John Smith 1920. Professor…", see oralDateToken).
+  return (/^['’]/.test(s.date.text) || (s.inline && /^\d{4}$/.test(s.date.text))) && /^\.(?:\s|$)/.test(text.slice(s.to));
+}
+
+/** Whether a parsed cite is in the standard style shape (see `isStandardShort`). */
+export function isStandardCite(p: ParsedCite): boolean {
+  return !!p.short && isStandardShort(p.text, p.short);
+}
+
+/** Abbreviations a standard element may contain before a space ("vol. 35",
+ *  "Case v. Name", "U.S.", "J. Smith"). */
+const ELEMENT_ABBR = /\b(?:vol|no|nos|pp?|ch|v|vs|et|al|mr|mrs|ms|dr|jr|sr|st|inc|co|corp|ltd|ed|eds|dept|univ|u\.s|so|supp|ct|cir|app|mach)\.$/i;
+/** A single capital initial ("J.", "U.S."), case-sensitive. */
+const ELEMENT_INITIAL = /(?:^|[\s.])\p{Lu}\.$/u;
+
+/** The period-separated elements of a standard cite after `from`. */
+export function citeElements(text: string, from: number): CiteSpan[] {
+  const out: CiteSpan[] = [];
+  let start = from;
+  while (start < text.length && /[\s.]/.test(text[start]!)) start++;
+  let inQuote = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i]!;
+    let closing = false;
+    if (c === '“') inQuote = true;
+    else if (c === '”') (inQuote = false), (closing = true);
+    else if (c === '"') (closing = inQuote), (inQuote = !inQuote);
+    if (inQuote || !(/[.?!]/.test(c) || closing)) continue;
+    const next = text[i + 1];
+    if (next !== undefined && next !== ' ') continue;
+    // (A URL's own dots are never followed by a space.)
+    const tail = text.slice(Math.max(start, i - 6), i + 1);
+    if (c === '.' && (ELEMENT_ABBR.test(tail) || ELEMENT_INITIAL.test(tail))) continue;
+    out.push(trimSpan(text, start, i + 1, 0));
+    start = i + 1;
+    while (start < text.length && text[start] === ' ') start++;
+    i = start - 1;
+  }
+  if (start < text.length) out.push(trimSpan(text, start, text.length, 0));
+  return out.filter((e) => e.text.length > 0);
 }
 
 const QUAL_RE = /\b(?:professor|prof\.|fellow|director|ph\.?d|j\.?d|is a|was a|at the|lecturer|researcher|analyst|editor|reporter|author|chair|president|senior|associate|assistant|student|candidate|dean|scholar|correspondent|columnist|former)\b/i;
@@ -534,7 +618,9 @@ export function foldName(s: string): string {
 
 // ---------------------------------------------------------------- formatting
 
-export type ShortCiteFormat = 'yy' | 'yyyy' | 'apos';
+/** 'standard' is the team guide's curly-apostrophe year ("’25"); the setting
+ *  offers the other three for classic cites. */
+export type ShortCiteFormat = 'yy' | 'yyyy' | 'apos' | 'standard';
 export type CiteDateFormat = 'mdy-dash' | 'mdy-slash' | 'iso' | 'long';
 
 /** The year as the short cite should show it. Two-digit forms fall back to
@@ -545,7 +631,7 @@ export function formatShortYear(year: number, fmt: ShortCiteFormat, nowYear: num
   // and 1910 (a century back) keep four digits.
   if (expandTwoDigitYear(year % 100, nowYear) !== year) return String(year);
   const yy = String(year % 100).padStart(2, '0');
-  return fmt === 'apos' ? `'${yy}` : yy;
+  return fmt === 'apos' ? `'${yy}` : fmt === 'standard' ? `’${yy}` : yy;
 }
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

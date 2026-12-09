@@ -44,7 +44,7 @@ import { getElectronHost } from '../host/index.js';
 import { showToast } from '../toast.js';
 import { postNotice } from '../status-notices.js';
 import {
-  DEFAULT_AI_CITE_PROMPT,
+  builtInCitePrompt,
   buildCiteTransaction,
   citeLeftUnstyled,
   parseCiteResponse,
@@ -219,7 +219,7 @@ export async function runReformatAllCites(view: EditorView): Promise<void> {
     }
 
     const systemPrompt = resolveCitePrompt(
-      settings.get('aiCitePrompt').trim() || DEFAULT_AI_CITE_PROMPT,
+      settings.get('aiCitePrompt').trim() || builtInCitePrompt(),
     );
 
     // The confirm is inside the guard: the dialog is the longest window

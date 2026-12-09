@@ -293,7 +293,7 @@ describe('one heading vocabulary across three teams', () => {
     expect(sections(block(doc, 'Elections DA'))).toEqual(['Uniqueness', 'Link', 'Internal Link', 'Impact', 'AT: No Link']);
     expect(sections(block(doc, 'Politics DA'))).toEqual(['Overview', 'Uniqueness', 'Link', 'Impact']);
     // Three 1ACs.
-    expect(sections(block(doc, 'Heg'))).toEqual(['Plan', 'Inherency', 'Advantage 1: Heg', 'Solvency', 'Framing']);
+    expect(sections(block(doc, 'Hegemony'))).toEqual(['Plan', 'Inherency', 'Advantage 1: Hegemony', 'Solvency', 'Framing']);
     expect(sections(block(doc, 'Space Col'))).toEqual(['Plan', 'Advantage 1: Extinction', 'Advantage 2: Warming', 'Solvency', 'Add-ons']);
     expect(sections(block(doc, 'Climate'))).toEqual(['Plan', 'Advantage 1: Warming', 'Solvency', 'Framing']);
     // K, CP, T.
@@ -319,12 +319,12 @@ describe('one heading vocabulary across three teams', () => {
       '    Carbon tax works',
       '  # Framing',
       '    Util is the standard',
-      'block: Heg',
+      'block: Hegemony',
       '  # Plan',
       '    > Plan: The United States federal government should increase NATO cooperation.',
       '  # Inherency',
       '    No cooperation now',
-      '  # Advantage 1: Heg',
+      '  # Advantage 1: Hegemony',
       '    Heg is declining now',
       '    Heg decline causes war',
       '  # Solvency',
@@ -428,7 +428,7 @@ describe('one heading vocabulary across three teams', () => {
     ]);
     // No raw team headings, no noise, nothing empty or repeated.
     const text = doc.textBetween(doc.firstChild!.nodeSize, doc.content.size, '\n');
-    for (const s of ['Marked', 'Card ends here', 'Timer', 'Lexington', 'Hegemony', 'Misc thoughts', 'Random stuff', 'UQ Wall', '2NC Impact Ext', 'I/L', 'SOLV', 'Underview', 'Links']) {
+    for (const s of ['Marked', 'Card ends here', 'Timer', 'Lexington', 'Misc thoughts', 'Random stuff', 'UQ Wall', '2NC Impact Ext', 'I/L', 'SOLV', 'Underview', 'Links']) {
       expect(text, s).not.toContain(s);
     }
     const lines = outline(doc);
@@ -464,9 +464,9 @@ describe('one heading vocabulary across three teams', () => {
 
 describe('heading helpers', () => {
   it('maps team headings into the vocabulary', () => {
-    expect(parseAdvantage('Adv 1 - Heg')).toEqual({ num: 1, name: 'Heg' });
-    expect(parseAdvantage('Advantage One: Hegemony')).toEqual({ num: 1, name: 'Heg' });
-    expect(parseAdvantage('Heg Adv')).toEqual({ num: null, name: 'Heg' });
+    expect(parseAdvantage('Adv 1 - Heg')).toEqual({ num: 1, name: 'Hegemony' });
+    expect(parseAdvantage('Advantage One: Hegemony')).toEqual({ num: 1, name: 'Hegemony' });
+    expect(parseAdvantage('Heg Adv')).toEqual({ num: null, name: 'Hegemony' });
     expect(parseAdvantage('Contention 2 – Warming')).toEqual({ num: 2, name: 'Warming' });
     expect(parseAdvantage('Add-on – Disease')).toBeNull();
     expect(sectionOfHeading('L - econ', 'DA')?.name).toBe('Link');
@@ -476,7 +476,7 @@ describe('heading helpers', () => {
     expect(sectionOfHeading('Severance bad', 'answers')).toBeNull();
     expect(atName('perm do both')).toBe('Perm');
     expect(atName('link turns')).toBe('Link Turn');
-    expect(displayArg('capitalism')).toBe('Cap');
+    expect(displayArg('capitalism')).toBe('Capitalism');
     expect(displayArg('climate change')).toBe('Climate Change');
     expect(displayArg('NATO cooperation')).toBe('NATO Cooperation');
   });
@@ -493,15 +493,15 @@ describe('heading helpers', () => {
     expect(sectionOfHeading('Contention 1: Inherency', 'aff')?.name).toBe('Inherency');
     expect(sectionOfHeading('Contention 3 - Solvency', 'aff')?.name).toBe('Solvency');
     expect(sectionOfHeading('Contention One: Framing', 'aff')?.name).toBe('Framing');
-    expect(sectionOfHeading('Contention 1: Heg', 'aff')?.key).toBe('adv:heg');
+    expect(sectionOfHeading('Contention 1: Heg', 'aff')?.key).toBe('adv:hegemony');
     const items = [
       { heads: ['Advantage 1'], text: 'Heg is declining', shell: false },
       { heads: ['Advantage 1 - Heg'], text: 'Decline causes war', shell: false },
       { heads: ['Advantage 2'], text: 'Warming is real', shell: false },
     ];
     const refs = classifyAll(items, 'aff', () => false);
-    expect(refs[0]!.key).toBe('adv:heg');
-    expect(refs[1]!.key).toBe('adv:heg');
+    expect(refs[0]!.key).toBe('adv:hegemony');
+    expect(refs[1]!.key).toBe('adv:hegemony');
     expect(refs[2]!.key).toBe('adv#2');
   });
 

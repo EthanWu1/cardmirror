@@ -85,6 +85,7 @@ import { launchBenchmarkOverlay } from './benchmark-ui.js';
 import { resetTimer } from './timer-state.js';
 import { applyTimerProfile } from './timer-profile.js';
 import { showToast } from './toast.js';
+import { buildCiteFormatEditor } from './cite-format-ui.js';
 import { setIcon, CUSTOM_BUTTON_ICONS, type IconName } from './icons';
 import { availableRibbonCommandIds } from './ribbon-availability.js';
 import { commandLabelFor, RIBBON_COMMAND_LABELS, type RibbonCommandId, ribbonKeyStringFor, formatKeyForDisplay } from './ribbon-commands.js';
@@ -1303,6 +1304,10 @@ class SettingsModal {
           { value: 'yyyy', label: 'Smith 2020' },
         ]),
       );
+      return row;
+    } else if (meta.kind === 'citeStyle') {
+      row.appendChild(text);
+      row.appendChild(buildCiteFormatEditor());
       return row;
     } else if (meta.kind === 'citeDateFormat') {
       row.appendChild(text);

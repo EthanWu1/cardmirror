@@ -224,7 +224,7 @@ describe('cards in the Scout doc', () => {
     // Each card once (read in both rounds); "Plan solves" matched on its
     // "Alliance credibility AND restores deterrence" despite another tag.
     // No cite-entry cards beside real ones, no labels, no source lines.
-    expect(section(doc, 'Heg')).toEqual([
+    expect(section(doc, 'Hegemony')).toEqual([
       '  tag: Hegemony is declining now',
       '  cite_paragraph: Carter 25 (Lena Carter, Professor of Security Studies, 3-4-2025)',
       '  card_body: First words of the card show that primacy is fading fast — read to the last words of the card',
@@ -232,7 +232,7 @@ describe('cards in the Scout doc', () => {
       '  cite_paragraph: Okafor 24 (Daniel Okafor, Senior Fellow, 6-1-2024)',
       '  card_body: Alliance credibility is the key variable and it restores deterrence',
     ]);
-    expect(dump(doc)).toEqual(expect.arrayContaining(['pocket: AFF', 'hat: 1AC', 'block: Heg']));
+    expect(dump(doc)).toEqual(expect.arrayContaining(['pocket: AFF', 'hat: 1AC', 'block: Hegemony']));
     // The unmatched card is left out entirely.
     expect(dump(doc).join('\n')).not.toContain('Diplomacy fills the gap');
     expectClean(doc);
@@ -278,7 +278,7 @@ describe('cards in the Scout doc', () => {
     expect(fetched).toEqual([P4]);
     expect(pull.docs.map((d) => d.status)).toEqual(['ok', 'skipped']);
     expect(openSourceNote(pull)).toBe('1 older document was skipped (a school search reads the newest 1)');
-    expect(section(doc, 'Heg').filter((l) => l.startsWith('  tag:'))).toEqual(['  tag: Hegemony is declining now']);
+    expect(section(doc, 'Hegemony').filter((l) => l.startsWith('  tag:'))).toEqual(['  tag: Hegemony is declining now']);
     expectClean(doc);
   });
 
