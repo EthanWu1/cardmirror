@@ -47,7 +47,11 @@ const SPEECH_NAME = /\b([12])\s*(ac|nc|ar|nr)\b|^(block)s?(?:$|\s*[-–—:|/])/
  *  left. */
 export function cleanHeading(h: string, round?: RoundLike): string {
   let t = cleanTitleAll(h, round);
-  for (let i = 0; i < 2; i++) t = t.replace(SPEECH_LEAD, '').replace(SPEECH_TRAIL, '').trim();
+  // Speech labels sit at the ends of short headings; skip the strip on
+  // long text so the unanchored-start trail regex stays cheap.
+  if (t.length <= 200) {
+    for (let i = 0; i < 2; i++) t = t.replace(SPEECH_LEAD, '').replace(SPEECH_TRAIL, '').trim();
+  }
   if (!t || isNoiseLine(t)) return '';
   return t;
 }

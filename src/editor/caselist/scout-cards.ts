@@ -93,6 +93,9 @@ export interface DocContent {
  * analytics and card text.
  */
 export function isNoiseLine(s: string): boolean {
+  // Noise notes are short; a long line is never one, and capping the
+  // length keeps the trim regex below linear on hostile document text.
+  if (s.length > 80) return false;
   const t = s
     .replace(/[\s ]+/g, ' ')
     .replace(/^[\s[(*<-]+|[\s\])*>.!:;-]+$/g, '')
