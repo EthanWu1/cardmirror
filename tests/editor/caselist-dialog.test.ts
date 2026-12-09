@@ -335,6 +335,66 @@ describe('Scout dialog', () => {
     type(input, 'Harborview Av');
     expect(button('Scout').disabled).toBe(true);
   });
+
+  it('policy has one topic a year: no Topic choice, and the season picker says Season', async () => {
+    openScoutDialog(makeDeps().deps);
+    const input = await search('harborview avbe');
+    key(input, 'Enter');
+    await flush(10);
+    const labels = [...document.querySelectorAll('.pmd-scout-dialog .pmd-caselist-label')].map((l) => l.textContent);
+    expect(labels).toContain('Season');
+    expect(q<HTMLElement>('.pmd-scout-period').hidden).toBe(true);
+  });
+
+  it('LD: offers the topic periods, keeps a name, and scouts only the chosen period', async () => {
+    const LD = '/caselists/hsld25/schools/Westfield/teams/JoLe';
+    overrides['/caselists/hsld25/schools'] = () => json(fixture('ld-schools'));
+    overrides['/caselists/hsld25/schools/Westfield/teams'] = () => json(fixture('ld-teams'));
+    overrides[`${LD}/rounds`] = () => json(fixture('ld-rounds'));
+    overrides[`${LD}/cites`] = () => json(fixture('ld-cites'));
+    settings.set('caselistDefault', 'hsld25');
+    settings.set('scoutTopicNames', {});
+    const { deps, opened } = makeDeps();
+    openScoutDialog(deps);
+    const input = await search('westfield jole');
+    key(input, 'Enter');
+    await flush(12);
+    const group = q<HTMLElement>('.pmd-scout-period');
+    expect(group.hidden).toBe(false);
+    const select = q<HTMLSelectElement>('.pmd-scout-period select');
+    const opts = (): string[] => [...select.options].map((o) => o.textContent ?? '');
+    expect(opts()).toEqual(['Jan–Feb · Space Col · Harvard, Emory', 'Sep–Oct · De-Ext · Grapevine, Valley', 'All topics']);
+    expect(select.value).toBe('2025-3'); // newest by default
+
+    // Rename the older period; the name is kept per caselist + period.
+    select.value = '2025-1';
+    select.dispatchEvent(new Event('change'));
+    button('Rename').click();
+    const name = q<HTMLInputElement>('.pmd-scout-period input');
+    expect(name.hidden).toBe(false);
+    name.value = 'De-ext';
+    key(name, 'Enter');
+    expect(name.hidden).toBe(true);
+    expect(settings.get('scoutTopicNames')).toEqual({ 'hsld25:2025-1': 'De-ext' });
+    expect(opts()[1]).toBe('De-ext (Sep–Oct) · Grapevine, Valley');
+    expect(opened).toHaveLength(0); // Enter in the name box does not scout
+
+    // Scout the newest period: only its rounds' positions.
+    select.value = '2025-3';
+    select.dispatchEvent(new Event('change'));
+    calls = [];
+    button('Scout').click();
+    await flush(12);
+    expect(calls).toEqual([]); // already gathered for the topic choice
+    expect(opened).toHaveLength(1);
+    const doc = parseNative(opened[0]!.bytes).doc;
+    const blocks: string[] = [];
+    doc.forEach((n) => {
+      if (n.type.name === 'block') blocks.push(n.textContent);
+    });
+    expect(blocks).toEqual(['Space Col', 'Set Col K']);
+    expect(doc.textContent).not.toContain('De-extinction');
+  });
 });
 
 describe('Import from Caselist dialog', () => {
