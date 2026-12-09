@@ -4,10 +4,11 @@ import {
   ExtBridge,
   MAX_BODY_BYTES,
   RateLimiter,
+  hexEqual,
   isExtensionOrigin,
   isLoopbackHost,
-  sha256,
-  tokenMatches,
+  pairingCodeDisplay,
+  requestSignature,
   validateCardsPayload,
   validateDuplicateBody,
   validatePairBody,
@@ -18,6 +19,7 @@ import {
 
 const EXT = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
 const OTHER_EXT = 'chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba';
+const T0 = 1_800_000_000_000;
 
 function payload(): CardsPayload {
   return {
@@ -47,7 +49,7 @@ function setup(opts: { stored?: StoredPairing | null; now?: () => number } = {})
     deliver: (p) => delivered.push(p),
     duplicateCheck: async (q) => ({ duplicate: q.url.includes('seen'), where: q.url.includes('seen') ? 'inbox' : '' }),
     randomCode: () => '123456',
-    ...(opts.now ? { now: opts.now } : {}),
+    now: opts.now ?? (() => T0),
   });
   return { bridge, delivered, stored: () => stored };
 }
@@ -59,11 +61,32 @@ const req = (over: Partial<BridgeRequest> & { json?: unknown } = {}): BridgeRequ
   body: over.body !== undefined ? over.body : JSON.stringify(over.json ?? {}),
 });
 
+let nonceN = 0;
+/** A request signed the way the extension signs it (port 0: not listening). */
+function signed(key: string, method: string, path: string, json?: unknown, o: { ts?: number; nonce?: string; origin?: string; body?: string } = {}): BridgeRequest {
+  const body = o.body ?? (json === undefined ? '' : JSON.stringify(json));
+  const ts = String(o.ts ?? T0);
+  const nonce = o.nonce ?? `nonce-${String(++nonceN).padStart(20, '0')}`;
+  return {
+    method,
+    path,
+    headers: {
+      origin: o.origin ?? EXT,
+      'content-type': 'application/json',
+      'x-cm-ts': ts,
+      'x-cm-nonce': nonce,
+      'x-cm-sig': requestSignature(key, method, path, 0, ts, nonce, json === undefined ? '' : JSON.stringify(json)),
+    },
+    body,
+  };
+}
+
 async function pairOk(bridge: ExtBridge): Promise<string> {
   bridge.newCode();
   const r = await bridge.handle(req({ json: { code: '123456' } }));
   expect(r.status).toBe(200);
-  return String(r.body['token']);
+  expect(r.body['token']).toBeUndefined();
+  return String(r.body['proofKey']);
 }
 
 describe('payload schema', () => {
@@ -110,7 +133,7 @@ describe('payload schema', () => {
   });
 });
 
-describe('origin, host and token checks', () => {
+describe('origin and host checks', () => {
   it('only extension origins pass', () => {
     expect(isExtensionOrigin(EXT)).toBe(true);
     expect(isExtensionOrigin('extension://abc123')).toBe(true);
@@ -125,34 +148,33 @@ describe('origin, host and token checks', () => {
     expect(isLoopbackHost('evil.example:47821', 47821)).toBe(false);
     expect(isLoopbackHost('127.0.0.1:47822', 47821)).toBe(false);
   });
-  it('token compare uses the stored hash', () => {
-    const hash = sha256('tok').toString('hex');
-    expect(tokenMatches('tok', hash)).toBe(true);
-    expect(tokenMatches('tok2', hash)).toBe(false);
-    expect(tokenMatches('tok', 'not-hex')).toBe(false);
+  it('hex digests compare only when both are well formed', () => {
+    expect(hexEqual('a'.repeat(64), 'a'.repeat(64))).toBe(true);
+    expect(hexEqual('a'.repeat(64), 'b'.repeat(64))).toBe(false);
+    expect(hexEqual('a'.repeat(63), 'a'.repeat(63))).toBe(false);
   });
   it('refuses a web page origin before anything else', async () => {
     const { bridge } = setup();
     const r = await bridge.handle(req({ headers: { origin: 'https://evil.example' } }));
     expect(r.status).toBe(403);
   });
+  it('the pairing code names the port', () => {
+    expect(pairingCodeDisplay('123456', 2)).toBe('123-456-2');
+  });
 });
 
-describe('pairing flow', () => {
-  it('pairs once with the code, then the token works', async () => {
+describe('pairing and signed requests', () => {
+  it('pairs once with the code; signed requests then work', async () => {
     const { bridge, delivered, stored } = setup();
-    const token = await pairOk(bridge);
-    expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect(stored()?.tokenHash).toBe(sha256(token).toString('hex'));
-    expect(JSON.stringify(stored())).not.toContain(token);
+    const key = await pairOk(bridge);
+    expect(key).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(stored()?.proofKey).toBe(key);
     // The code is single use.
-    const again = await bridge.handle(req({ json: { code: '123456' } }));
-    expect(again.status).toBe(403);
-    const auth = { authorization: `Bearer ${token}` };
-    const st = await bridge.handle(req({ method: 'GET', path: '/status', headers: auth, body: '' }));
+    expect((await bridge.handle(req({ json: { code: '123456' } }))).status).toBe(403);
+    const st = await bridge.handle(signed(key, 'GET', '/status'));
     expect(st.status).toBe(200);
     expect(st.body['version']).toBe('9.9.9');
-    const cards = await bridge.handle(req({ path: '/cards', headers: auth, json: payload() }));
+    const cards = await bridge.handle(signed(key, 'POST', '/cards', payload()));
     expect(cards.status).toBe(200);
     expect(delivered).toHaveLength(1);
   });
@@ -164,48 +186,74 @@ describe('pairing flow', () => {
     expect((await bridge.handle(req({ json: { code: '123456' } }))).body['error']).toBe('no-code');
   });
   it('codes expire', async () => {
-    let t = 1_000_000;
+    let t = T0;
     const { bridge } = setup({ now: () => t });
     bridge.newCode();
     t += 11 * 60 * 1000;
     expect((await bridge.handle(req({ json: { code: '123456' } }))).body['error']).toBe('no-code');
   });
-  it('a missing or wrong token, or another extension, gets 401', async () => {
+  it('a replayed request is rejected', async () => {
     const { bridge, delivered } = setup();
-    const token = await pairOk(bridge);
-    expect((await bridge.handle(req({ path: '/cards', json: payload() }))).status).toBe(401);
-    expect((await bridge.handle(req({ path: '/cards', headers: { authorization: `Bearer ${'A'.repeat(43)}` }, json: payload() }))).status).toBe(401);
-    expect((await bridge.handle(req({ path: '/cards', headers: { origin: OTHER_EXT, authorization: `Bearer ${token}` }, json: payload() }))).status).toBe(401);
+    const key = await pairOk(bridge);
+    const r = signed(key, 'POST', '/cards', payload());
+    expect((await bridge.handle(r)).status).toBe(200);
+    const again = await bridge.handle(r);
+    expect(again.status).toBe(401);
+    expect(again.body['error']).toBe('replayed');
+    expect(delivered).toHaveLength(1);
+  });
+  it('a tampered body is rejected', async () => {
+    const { bridge, delivered } = setup();
+    const key = await pairOk(bridge);
+    const evil = { ...payload(), target: 'document' as const };
+    const r = signed(key, 'POST', '/cards', payload(), { body: JSON.stringify(evil) });
+    const res = await bridge.handle(r);
+    expect(res.status).toBe(401);
+    expect(res.body['error']).toBe('bad-signature');
     expect(delivered).toHaveLength(0);
   });
-  it('revoke stops the token at once', async () => {
+  it('a stale or future timestamp is rejected', async () => {
     const { bridge } = setup();
-    const token = await pairOk(bridge);
+    const key = await pairOk(bridge);
+    expect((await bridge.handle(signed(key, 'GET', '/status', undefined, { ts: T0 - 61_000 }))).body['error']).toBe('stale');
+    expect((await bridge.handle(signed(key, 'GET', '/status', undefined, { ts: T0 + 61_000 }))).body['error']).toBe('stale');
+    expect((await bridge.handle(signed(key, 'GET', '/status', undefined, { ts: T0 - 59_000 }))).status).toBe(200);
+  });
+  it('another path, a wrong key, no signature, or another extension: 401', async () => {
+    const { bridge, delivered } = setup();
+    const key = await pairOk(bridge);
+    const forStatus = signed(key, 'GET', '/status');
+    expect((await bridge.handle({ ...forStatus, method: 'POST', path: '/duplicate-check', body: '{}' })).status).toBe(401);
+    expect((await bridge.handle(signed(Buffer.alloc(32, 1).toString('base64url'), 'POST', '/cards', payload()))).status).toBe(401);
+    expect((await bridge.handle(req({ path: '/cards', json: payload() }))).body['error']).toBe('unsigned');
+    expect((await bridge.handle(signed(key, 'POST', '/cards', payload(), { origin: OTHER_EXT }))).status).toBe(401);
+    expect(delivered).toHaveLength(0);
+  });
+  it('revoke stops the key at once', async () => {
+    const { bridge } = setup();
+    const key = await pairOk(bridge);
     bridge.revoke();
-    const r = await bridge.handle(req({ method: 'GET', path: '/status', headers: { authorization: `Bearer ${token}` }, body: '' }));
-    expect(r.status).toBe(401);
+    expect((await bridge.handle(signed(key, 'GET', '/status'))).status).toBe(401);
   });
 });
 
 describe('request shape', () => {
   it('JSON only, size capped, unknown routes 404', async () => {
     const { bridge } = setup();
-    const token = await pairOk(bridge);
-    const auth = { authorization: `Bearer ${token}` };
-    expect((await bridge.handle(req({ path: '/cards', headers: { ...auth, 'content-type': 'text/plain' }, json: payload() }))).status).toBe(415);
-    expect((await bridge.handle(req({ path: '/cards', headers: auth, body: '{not json' }))).status).toBe(400);
-    expect((await bridge.handle(req({ path: '/cards', headers: auth, body: null }))).status).toBe(413);
-    expect((await bridge.handle(req({ method: 'GET', path: '/files', headers: auth, body: '' }))).status).toBe(404);
-    const bad = await bridge.handle(req({ path: '/cards', headers: auth, json: { ...payload(), extra: true } }));
-    expect(bad.status).toBe(400);
+    const key = await pairOk(bridge);
+    const s = signed(key, 'POST', '/cards', payload());
+    expect((await bridge.handle({ ...s, headers: { ...s.headers, 'content-type': 'text/plain' } })).status).toBe(415);
+    expect((await bridge.handle({ ...s, body: '{not json' })).status).toBe(400);
+    expect((await bridge.handle({ ...s, body: null })).status).toBe(413);
+    expect((await bridge.handle(signed(key, 'GET', '/files'))).status).toBe(404);
+    expect((await bridge.handle(signed(key, 'POST', '/cards', { ...payload(), extra: true }))).status).toBe(400);
   });
   it('duplicate check answers from the app', async () => {
     const { bridge } = setup();
-    const token = await pairOk(bridge);
-    const auth = { authorization: `Bearer ${token}` };
-    const yes = await bridge.handle(req({ path: '/duplicate-check', headers: auth, json: { url: 'https://seen.example/a', doi: '' } }));
+    const key = await pairOk(bridge);
+    const yes = await bridge.handle(signed(key, 'POST', '/duplicate-check', { url: 'https://seen.example/a', doi: '' }));
     expect(yes.body).toEqual({ duplicate: true, where: 'inbox' });
-    const no = await bridge.handle(req({ path: '/duplicate-check', headers: auth, json: { url: 'https://new.example/a', doi: '' } }));
+    const no = await bridge.handle(signed(key, 'POST', '/duplicate-check', { url: 'https://new.example/a', doi: '' }));
     expect(no.body['duplicate']).toBe(false);
   });
 });
@@ -245,7 +293,7 @@ describe('the server', () => {
   }
 
   it('listens on loopback, checks Host, echoes only the extension origin, caps bodies', async () => {
-    const { bridge } = setup();
+    const { bridge } = setup({ now: Date.now });
     const port = await bridge.start([0]);
     expect(port).toBeGreaterThan(0);
     try {
@@ -271,7 +319,7 @@ describe('the server', () => {
     }
     expect(bridge.status().running).toBe(false);
   });
-  it('falls back to the next port when the first is taken', async () => {
+  it('falls back to the next port when the first is taken, and the code names it', async () => {
     const blocker = http.createServer();
     await new Promise<void>((r) => blocker.listen(0, '127.0.0.1', () => r()));
     const taken = (blocker.address() as { port: number }).port;
@@ -280,6 +328,8 @@ describe('the server', () => {
       const port = await bridge.start([taken, 0]);
       expect(port).not.toBe(taken);
       expect(port).toBeGreaterThan(0);
+      bridge.newCode();
+      expect(bridge.status().codeDisplay).toBe('123-456-1');
     } finally {
       await bridge.stop();
       await new Promise<void>((r) => blocker.close(() => r()));

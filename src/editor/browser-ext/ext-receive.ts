@@ -29,6 +29,8 @@ export interface ExtBridgeStatus {
   pairedAt: number | null;
   code: string | null;
   codeExpiresAt: number | null;
+  /** "123-456-2": the code plus the port's place in the port list. */
+  codeDisplay: string | null;
   folder: string;
   folderExists: boolean;
 }

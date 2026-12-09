@@ -1,7 +1,7 @@
 /* The toolbar popup: pairing status and pairing, where cards go, a page
    number, batch mode, cut now, the duplicate warning, and "Open through
    library". */
-import { duplicateCheck, findBridge, loadStored, pair } from './bridge-client.js';
+import { duplicateCheck, findBridge, loadStored, pair, PAIR_MESSAGES } from './bridge-client.js';
 import { LIBRARY_PREFIX_KEY, libraryUrl, validLibraryPrefix } from './library.js';
 import { pageFromUrl } from './collect.js';
 
@@ -85,18 +85,10 @@ async function init(): Promise<void> {
 }
 
 pairBtn.addEventListener('click', async () => {
-  const code = codeIn.value.replace(/\s+/g, '');
-  if (!/^\d{6}$/.test(code)) {
-    say('Type the six digits shown in CardMirror.', false);
-    return;
-  }
-  const st = await findBridge(await loadStored());
-  if (st.kind === 'offline') {
-    say('CardMirror is not reachable.', false);
-    return;
-  }
-  const r = await pair(st.port, code);
-  say(r === 'ok' ? 'Paired.' : r === 'bad-code' ? 'That code is wrong or expired. Get a new one in CardMirror.' : 'Pairing failed.', r === 'ok');
+  pairBtn.disabled = true;
+  const r = await pair(codeIn.value);
+  pairBtn.disabled = false;
+  say(PAIR_MESSAGES[r], r === 'ok');
   if (r === 'ok') codeIn.value = '';
   void refreshStatus();
 });

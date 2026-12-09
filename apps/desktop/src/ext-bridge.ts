@@ -8,17 +8,23 @@
  *   - the Host header must name 127.0.0.1 / localhost on that port (no DNS
  *     rebinding), and the Origin must be a browser extension's
  *     (chrome-extension://…, which Edge uses too);
- *   - pairing: the app shows a 6-digit code, the extension sends it once and
- *     gets back a random 256-bit token; only the token's SHA-256 is stored.
- *     Every later request carries the token (compared in constant time) and
- *     must come from the extension origin that paired;
+ *   - pairing: the app shows a code like "123-456-2" (six digits, then the
+ *     listening port's place in the port list, so the extension pairs with
+ *     this port only); the extension sends the six digits once and gets back
+ *     a random 256-bit signing key. There is no bearer token;
+ *   - the extension checks the app first: POST /hello with a nonce, answered
+ *     with HMAC-SHA256(key, "nonce:port");
+ *   - every other request is signed: X-CM-Ts, X-CM-Nonce and X-CM-Sig =
+ *     HMAC-SHA256(key, method, path, port, ts, nonce, SHA-256 of the body),
+ *     compared in constant time; ts within 60 s; each nonce accepted once
+ *     (a bounded replay cache); and it must come from the origin that paired;
  *   - bodies are JSON only, capped at 2 MB, and checked against a strict
  *     schema (unknown fields are refused);
  *   - requests are rate limited; there is no CORS wildcard and no endpoint
  *     that reads anything from disk.
  *
  * Endpoints: POST /pair, POST /hello (challenge), GET /status, POST /cards,
- * POST /duplicate-check. The token is returned once, by /pair, and is never
+ * POST /duplicate-check. The key is returned once, by /pair, and is never
  * echoed or logged after that.
  *
  * This file has no Electron import, so it is tested directly
@@ -200,6 +206,11 @@ export function helloProof(proofKeyB64: string, nonce: string, port: number): st
   return createHmac('sha256', Buffer.from(proofKeyB64, 'base64url')).update(`${nonce}:${port}`, 'utf8').digest('hex');
 }
 
+/** "123-456-2": the code, then the port's index in the port list (0 when unknown). */
+export function pairingCodeDisplay(code: string, portIndex: number): string {
+  return `${code.slice(0, 3)}-${code.slice(3)}-${Math.max(0, portIndex)}`;
+}
+
 export function validateDuplicateBody(raw: unknown): Check<DuplicateQuery> {
   if (!isObj(raw)) return err('body: not an object');
   const k = onlyKeys(raw, ['url', 'doi'], 'body');
@@ -228,12 +239,25 @@ export function isLoopbackHost(host: string | undefined, port: number): boolean 
 
 export const sha256 = (s: string): Buffer => createHash('sha256').update(s, 'utf8').digest();
 
-/** Constant-time: the presented token against the stored SHA-256 (hex). */
-export function tokenMatches(presented: string, storedHashHex: string): boolean {
-  if (!/^[0-9a-f]{64}$/.test(storedHashHex)) return false;
-  const a = sha256(presented);
-  const b = Buffer.from(storedHashHex, 'hex');
-  return a.length === b.length && timingSafeEqual(a, b);
+/** How far a signed request's timestamp may be from now. */
+export const SIGNATURE_WINDOW_MS = 60_000;
+export const MAX_SEEN_NONCES = 5000;
+
+/** What a request signature covers: method, path, port, time, nonce and
+ *  the body's SHA-256. */
+export function signingString(method: string, path: string, port: number, ts: string, nonce: string, body: string): string {
+  return [method.toUpperCase(), path, String(port), ts, nonce, sha256(body).toString('hex')].join('\n');
+}
+
+/** HMAC-SHA256(proofKey, signingString), hex. */
+export function requestSignature(proofKeyB64: string, method: string, path: string, port: number, ts: string, nonce: string, body: string): string {
+  return createHmac('sha256', Buffer.from(proofKeyB64, 'base64url')).update(signingString(method, path, port, ts, nonce, body), 'utf8').digest('hex');
+}
+
+/** Constant-time compare of two hex digests. */
+export function hexEqual(a: string, b: string): boolean {
+  if (!/^[0-9a-f]{64}$/.test(a) || !/^[0-9a-f]{64}$/.test(b)) return false;
+  return timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 }
 
 /** A sliding one-minute window. */
@@ -255,12 +279,12 @@ export class RateLimiter {
 // ---------------------------------------------------------------- the bridge
 
 export interface StoredPairing {
-  /** SHA-256 of the token, hex. */
-  tokenHash: string;
-  /** The pairing's proof key (base64url, 32 bytes), separate from the token:
-   *  the app answers a /hello challenge with HMAC-SHA256(proofKey, nonce:port)
-   *  so the extension can tell the paired app from any other local server
-   *  before it sends the token anywhere. */
+  /** The pairing key (base64url, 32 bytes), given to the extension once at
+   *  pairing. No bearer token exists: the extension signs every request
+   *  with HMAC-SHA256(key, method, path, port, time, nonce, body hash), and
+   *  the app answers a /hello challenge with HMAC-SHA256(key, nonce:port) so
+   *  the extension can tell the paired app from any other local server
+   *  before sending anything. */
   proofKey: string;
   /** The extension origin that paired. */
   origin: string;
@@ -300,6 +324,9 @@ export interface BridgeStatus {
   pairedAt: number | null;
   code: string | null;
   codeExpiresAt: number | null;
+  /** The code as the user types it: six digits and the port's place in the
+   *  port list ("123-456-2"), so the extension pairs only with this port. */
+  codeDisplay: string | null;
 }
 
 const json = (status: number, body: Record<string, unknown>): BridgeResponse => ({ status, body });
@@ -309,6 +336,10 @@ export class ExtBridge {
   private port: number | null = null;
   private pairing: StoredPairing | null;
   private code: { code: string; expiresAt: number; attempts: number } | null = null;
+  /** The listening port's place in the port list (the code's last digit). */
+  private portIndex = 0;
+  /** Nonces of accepted signed requests, with when they were seen. */
+  private readonly seen = new Map<string, number>();
   private readonly limiter: RateLimiter;
   private readonly pairLimiter: RateLimiter;
   private readonly now: () => number;
@@ -329,10 +360,11 @@ export class ExtBridge {
       pairedAt: this.pairing?.pairedAt ?? null,
       code: code?.code ?? null,
       codeExpiresAt: code?.expiresAt ?? null,
+      codeDisplay: code && this.port !== null ? pairingCodeDisplay(code.code, this.portIndex) : null,
     };
   }
 
-  /** A fresh 6-digit pairing code (valid 10 minutes, 5 tries). */
+  /** A fresh pairing code: six digits, valid 10 minutes, 5 tries. */
   newCode(): { code: string; expiresAt: number } {
     const code = this.deps.randomCode ? this.deps.randomCode() : String(randomInt(0, 1_000_000)).padStart(6, '0');
     this.code = { code, expiresAt: this.now() + CODE_TTL_MS, attempts: 0 };
@@ -340,7 +372,7 @@ export class ExtBridge {
     return { code, expiresAt: this.code.expiresAt };
   }
 
-  /** Forget the paired extension (its token stops working at once). */
+  /** Forget the paired extension (its key stops working at once). */
   revoke(): void {
     this.pairing = null;
     this.deps.savePairing(null);
@@ -373,11 +405,9 @@ export class ExtBridge {
     if (route === 'POST /pair') return this.pair(parsed, origin!);
     if (route === 'POST /hello') return this.hello(parsed, origin!);
 
-    // Everything else needs the token, from the origin that paired.
-    const auth = req.headers['authorization'] ?? '';
-    const m = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(auth);
-    const authed = !!m && !!this.pairing && tokenMatches(m[1]!, this.pairing.tokenHash) && this.pairing.origin === origin;
-    if (!authed) return json(401, { error: 'unpaired', app: 'CardMirror', paired: false });
+    // Everything else must be signed with the pairing key, from the origin that paired.
+    const auth = this.checkSignature(req, origin!);
+    if (auth !== 'ok') return json(401, { error: auth, app: 'CardMirror', paired: !!this.pairing });
 
     if (route === 'GET /status') return json(200, { app: 'CardMirror', version: this.deps.version, paired: true });
     if (route === 'POST /cards') {
@@ -411,15 +441,34 @@ export class ExtBridge {
       this.deps.onChange?.();
       return json(403, { error: 'bad-code' });
     }
-    // One use: the code is spent, the token replaces any earlier pairing.
+    // One use: the code is spent, the new key replaces any earlier pairing.
     this.code = null;
-    const rnd = this.deps.randomBytes ?? nodeRandomBytes;
-    const token = rnd(32).toString('base64url');
-    const proofKey = rnd(32).toString('base64url');
-    this.pairing = { tokenHash: sha256(token).toString('hex'), proofKey, origin, pairedAt: this.now() };
+    const proofKey = (this.deps.randomBytes ?? nodeRandomBytes)(32).toString('base64url');
+    this.pairing = { proofKey, origin, pairedAt: this.now() };
+    this.seen.clear();
     this.deps.savePairing(this.pairing);
     this.deps.onChange?.();
-    return json(200, { token, proofKey, app: 'CardMirror', version: this.deps.version });
+    return json(200, { proofKey, app: 'CardMirror', version: this.deps.version });
+  }
+
+  /** ts within the window, a fresh nonce, and the HMAC over the request. */
+  private checkSignature(req: BridgeRequest, origin: string): string {
+    const p = this.pairing;
+    if (!p || p.origin !== origin) return 'unpaired';
+    const ts = req.headers['x-cm-ts'] ?? '';
+    const nonce = req.headers['x-cm-nonce'] ?? '';
+    const sig = (req.headers['x-cm-sig'] ?? '').toLowerCase();
+    if (!/^\d{10,16}$/.test(ts) || !/^[A-Za-z0-9_-]{22,86}$/.test(nonce) || !/^[0-9a-f]{64}$/.test(sig)) return 'unsigned';
+    const now = this.now();
+    if (Math.abs(now - Number(ts)) > SIGNATURE_WINDOW_MS) return 'stale';
+    const want = requestSignature(p.proofKey, req.method, req.path, this.port ?? 0, ts, nonce, req.body ?? '');
+    if (!hexEqual(want, sig)) return 'bad-signature';
+    // Replay: each nonce once within the window (the cache is pruned and bounded).
+    for (const [n, at] of this.seen) if (now - at > 2 * SIGNATURE_WINDOW_MS) this.seen.delete(n);
+    if (this.seen.has(nonce)) return 'replayed';
+    if (this.seen.size >= MAX_SEEN_NONCES) return 'busy';
+    this.seen.set(nonce, now);
+    return 'ok';
   }
 
   /** The challenge: no credentials in, a proof out. The proof is empty
@@ -435,7 +484,7 @@ export class ExtBridge {
   /** Listen on the first free port of `ports`, on 127.0.0.1 only. */
   async start(ports: readonly number[] = BRIDGE_PORTS): Promise<number | null> {
     if (this.server) return this.port;
-    for (const p of ports) {
+    for (const [i, p] of ports.entries()) {
       const server = http.createServer((req, res) => void this.serve(req, res));
       server.headersTimeout = 10_000;
       server.requestTimeout = 15_000;
@@ -447,6 +496,7 @@ export class ExtBridge {
         this.server = server;
         const addr = server.address();
         this.port = typeof addr === 'object' && addr ? addr.port : p;
+        this.portIndex = i;
         this.deps.onChange?.();
         return this.port;
       }
@@ -490,7 +540,7 @@ export class ExtBridge {
       res.writeHead(204, {
         'Access-Control-Allow-Origin': origin!,
         'Access-Control-Allow-Methods': 'GET, POST',
-        'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+        'Access-Control-Allow-Headers': 'Content-Type, X-CM-Ts, X-CM-Nonce, X-CM-Sig',
         'Access-Control-Allow-Private-Network': 'true',
         'Access-Control-Max-Age': '600',
         Vary: 'Origin',

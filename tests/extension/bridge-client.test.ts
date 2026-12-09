@@ -1,9 +1,10 @@
-/** Cut to CardMirror extension: the token goes only to a port that proves
- *  it is the paired app (HMAC challenge), never to whatever answers first. */
+/** Cut to CardMirror extension: pairing goes only to the port the code
+ *  names, and nothing signed goes to a port that has not proved it is the
+ *  paired app. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as http from 'node:http';
-import { ExtBridge, helloProof, type StoredPairing } from '../../apps/desktop/src/ext-bridge';
-import { findBridge, pair, verifyProof, type Stored } from '../../apps/extension/src/bridge-client';
+import { ExtBridge, helloProof, requestSignature, type StoredPairing } from '../../apps/desktop/src/ext-bridge';
+import { findBridge, pair, parsePairingCode, signRequest, verifyProof, type Stored } from '../../apps/extension/src/bridge-client';
 
 const EXT = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
 
@@ -24,14 +25,15 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = ((url: string, init: RequestInit = {}) =>
   realFetch(url, { ...init, headers: { ...(init.headers as Record<string, string>), Origin: EXT } })) as typeof fetch;
 
-/** A local impostor that claims to be CardMirror and records every Authorization header it sees. */
-function impostor(seen: string[]): http.Server {
+/** A local impostor that claims to be CardMirror and records every request it sees. */
+function impostor(seen: { path: string; headers: http.IncomingHttpHeaders; body: string }[]): http.Server {
   return http.createServer((req, res) => {
-    if (req.headers.authorization) seen.push(String(req.headers.authorization));
-    req.resume();
+    let body = '';
+    req.on('data', (c: Buffer) => (body += c.toString('utf8')));
     req.on('end', () => {
+      seen.push({ path: req.url ?? '', headers: req.headers, body });
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ app: 'CardMirror', proof: 'a'.repeat(64), paired: true, version: 'fake' }));
+      res.end(JSON.stringify({ app: 'CardMirror', proof: 'a'.repeat(64), paired: true, version: 'fake', proofKey: 'A'.repeat(43) }));
     });
   });
 }
@@ -40,24 +42,27 @@ const listen = (s: http.Server): Promise<number> =>
   new Promise((r) => s.listen(0, '127.0.0.1', () => r((s.address() as { port: number }).port)));
 
 let stored: StoredPairing | null = null;
+const delivered: unknown[] = [];
 const bridge = new ExtBridge({
   version: '9.9.9',
   loadPairing: () => stored,
   savePairing: (p) => {
     stored = p;
   },
-  deliver: () => {},
+  deliver: (p) => delivered.push(p),
   duplicateCheck: async () => ({ duplicate: false, where: '' }),
   randomCode: () => '654321',
 });
-const seen: string[] = [];
+const seen: { path: string; headers: http.IncomingHttpHeaders; body: string }[] = [];
 const fake = impostor(seen);
 let realPort = 0;
 let fakePort = 0;
+let ports: number[] = [];
 
 beforeAll(async () => {
   fakePort = await listen(fake);
   realPort = (await bridge.start([0]))!;
+  ports = [fakePort, realPort];
 });
 afterAll(async () => {
   await bridge.stop();
@@ -65,8 +70,10 @@ afterAll(async () => {
   globalThis.fetch = realFetch;
 });
 
-describe('challenge before the token', () => {
-  it('the proof is an HMAC the extension can verify; a wrong one fails', async () => {
+const signedHeaders = (h: http.IncomingHttpHeaders): boolean => !!(h['x-cm-sig'] || h['authorization']);
+
+describe('crypto agrees on both sides', () => {
+  it('the /hello proof verifies; a wrong one or another port fails', async () => {
     const key = Buffer.alloc(32, 7).toString('base64url');
     const nonce = 'n'.repeat(43);
     expect(await verifyProof(key, nonce, 47821, helloProof(key, nonce, 47821))).toBe(true);
@@ -74,43 +81,55 @@ describe('challenge before the token', () => {
     expect(await verifyProof(key, nonce, 47821, 'a'.repeat(64))).toBe(false);
     expect(await verifyProof(key, nonce, 47821, undefined)).toBe(false);
   });
+  it('the extension signs a request exactly as the app checks it', async () => {
+    const key = Buffer.alloc(32, 9).toString('base64url');
+    const h = await signRequest(key, 'POST', '/cards', 47821, '{"a":1}', 1_800_000_000_000, 'n'.repeat(43));
+    expect(h['X-CM-Sig']).toBe(requestSignature(key, 'POST', '/cards', 47821, '1800000000000', 'n'.repeat(43), '{"a":1}'));
+  });
+  it('the code names its port', () => {
+    expect(parsePairingCode('654-321-1', [10, 20])).toEqual({ code: '654321', port: 20 });
+    expect(parsePairingCode('654 321 1', [10, 20])).toEqual({ code: '654321', port: 20 });
+    expect(parsePairingCode('654321', [10, 20])).toBeNull();
+    expect(parsePairingCode('654-321-7', [10, 20])).toBeNull();
+  });
+});
 
-  it('pairs, then finds the real app past an impostor on an earlier port, and the impostor never sees the token', async () => {
+describe('pairing and sending', () => {
+  it('a code for a port with nothing CardMirror on it says so', async () => {
+    const closed = http.createServer();
+    const p = await listen(closed);
+    await new Promise<void>((r) => closed.close(() => r()));
+    expect(await pair('654-321-0', [p])).toBe('wrong-port');
+  });
+
+  it('pairs with the real app on its port; the impostor sees nothing; signed sends work', async () => {
     bridge.newCode();
-    expect(await pair(realPort, '654321')).toBe('ok');
-    expect(typeof mem['token']).toBe('string');
+    expect(await pair('654-321-1', ports)).toBe('ok');
     expect(typeof mem['proofKey']).toBe('string');
-    expect(mem['proofKey']).not.toBe(mem['token']);
-    delete mem['port'];
-
-    const st = await findBridge(mem as Stored, [fakePort, realPort]);
-    expect(st).toEqual({ kind: 'paired', port: realPort, version: '9.9.9' });
-    expect(seen).toEqual([]);
     expect(mem['port']).toBe(realPort);
+    expect(seen).toEqual([]);
+
+    delete mem['port'];
+    const st = await findBridge(mem as Stored, ports);
+    expect(st).toEqual({ kind: 'paired', port: realPort, version: '9.9.9' });
+    // The impostor got only an unsigned /hello with a nonce.
+    expect(seen.every((s) => s.path === '/hello' && !signedHeaders(s.headers))).toBe(true);
+    expect(seen.some((s) => s.body.includes(String(mem['proofKey'])))).toBe(false);
 
     // Even with the impostor's port remembered as the last good one.
     mem['port'] = fakePort;
-    const again = await findBridge(mem as Stored, [fakePort, realPort]);
-    expect(again.kind).toBe('paired');
-    expect(seen).toEqual([]);
+    expect((await findBridge(mem as Stored, ports)).kind).toBe('paired');
+    expect(seen.every((s) => s.path === '/hello' && !signedHeaders(s.headers))).toBe(true);
   });
 
-  it('with only the impostor around, nothing is sent and the extension is not "paired"', async () => {
+  it('with only the impostor around, nothing signed is sent', async () => {
     mem['port'] = fakePort;
-    const st = await findBridge(mem as Stored, [fakePort]);
-    expect(st.kind).toBe('unpaired');
-    expect(seen).toEqual([]);
+    expect((await findBridge(mem as Stored, [fakePort])).kind).toBe('unpaired');
+    expect(seen.every((s) => s.path === '/hello' && !signedHeaders(s.headers))).toBe(true);
   });
 
-  it('the app answers no proof to another extension, or once unpaired', async () => {
-    const res = await realFetch(`http://127.0.0.1:${realPort}/hello`, {
-      method: 'POST',
-      headers: { Origin: 'chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nonce: 'n'.repeat(43) }),
-    });
-    expect((await res.json()).proof).toBe('');
+  it('once the app forgets the pairing, the extension is unpaired', async () => {
     bridge.revoke();
-    const st = await findBridge(mem as Stored, [realPort]);
-    expect(st.kind).toBe('unpaired');
+    expect((await findBridge(mem as Stored, [realPort])).kind).toBe('unpaired');
   });
 });

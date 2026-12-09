@@ -1,6 +1,6 @@
 /**
  * Settings > General > Browser extension: turn the bridge on, see the port
- * and pairing state, the 6-digit pairing code, re-pair, and the plain
+ * and pairing state, the pairing code (which names the port), re-pair, and the plain
  * install steps with a button that shows the extension folder.
  */
 
@@ -102,7 +102,7 @@ export function buildBrowserExtensionEditor(row: HTMLElement): HTMLElement {
       statusLine.className = 'pmd-bx-status';
     }
     if (st?.code && st.codeExpiresAt) {
-      code.textContent = `${st.code.slice(0, 3)} ${st.code.slice(3)}`;
+      code.textContent = st.codeDisplay ?? st.code;
       const mins = Math.max(1, Math.ceil((st.codeExpiresAt - Date.now()) / 60000));
       codeNote.textContent = `Type this in the extension’s popup. It works once and expires in ${mins} min.`;
     } else {
