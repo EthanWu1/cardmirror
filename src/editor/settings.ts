@@ -976,6 +976,13 @@ export interface Settings {
   /** Card from URL: start the body with "<<Title>> Title of Article."
    *  (the guide's way to put the title in the card). Off by default. */
   cardFromUrlTitleLine: boolean;
+  /** Desktop: the "Cut to CardMirror" browser extension's local bridge
+   *  (a 127.0.0.1-only server, ext-bridge.ts). Off by default; nothing
+   *  listens until this is on. */
+  browserExtensionEnabled: boolean;
+  /** Browser extension: ask the Wayback Machine to save each page a card
+   *  is cut from (the app makes the request). Off by default. */
+  researchWaybackSave: boolean;
   /** The standard style's layout (Settings → Cites → Cite format): element
    *  order and presence, year and date forms, separator, quotes, authors,
    *  what the Cite mark covers, URL sanitizing, qualifications limit. Used
@@ -1956,6 +1963,8 @@ const DEFAULTS: Settings = {
   citeShortFormat: 'yy',
   citeStyle: 'standard',
   cardFromUrlTitleLine: false,
+  browserExtensionEnabled: false,
+  researchWaybackSave: false,
   citeFormat: defaultCiteFormat(),
   citeDateFormat: 'mdy-dash',
   citeRequireUrl: true,
@@ -2445,7 +2454,8 @@ export interface SettingMeta {
     | 'pairingPartners'
     | 'pairingGroups'
     | 'pairingBlocked'
-    | 'pairingReceiveFlash';
+    | 'pairingReceiveFlash'
+    | 'browserExtension';
   /** Which tab this setting lives under in the settings dialog. */
   category: SettingsCategory;
   /** When set, this row is greyed out and its controls disabled unless
@@ -4156,6 +4166,30 @@ export const SETTING_METADATA: SettingMeta[] = [
   },
 
   {
+    key: 'browserExtensionEnabled',
+    label: 'Cut to CardMirror (browser extension)',
+    description:
+      'Send a selection from Chrome or Edge straight into CardMirror as a card: the cite is filled in from the page, the text is exactly what you selected. The app listens only on this computer (127.0.0.1) while this is on, and only for the extension you pair with the code below.',
+    kind: 'browserExtension',
+    category: 'general',
+    section: 'Browser extension',
+    electronOnly: true,
+    aliases: ['browser extension', 'chrome', 'edge', 'cut to cardmirror', 'research inbox', 'extension', 'pair extension'],
+  },
+  {
+    key: 'researchWaybackSave',
+    label: 'Save a Wayback Machine copy of pages you cut from',
+    description:
+      'When a card arrives, CardMirror asks web.archive.org to save the page and keeps the archive link with the card in the Research inbox. Your cite format has no archive-link part, so the link is not written into the cite.',
+    kind: 'toggle',
+    category: 'general',
+    section: 'Browser extension',
+    electronOnly: true,
+    revealWhen: 'browserExtensionEnabled',
+    aliases: ['wayback', 'archive', 'internet archive', 'archive.org'],
+  },
+
+  {
     key: 'headingMode',
     label: 'Condense: heading handling',
     description:
@@ -5434,6 +5468,8 @@ function sanitize(s: Settings): Settings {
     citeShortFormat: s.citeShortFormat === 'yyyy' || s.citeShortFormat === 'apos' ? s.citeShortFormat : 'yy',
     citeStyle: s.citeStyle === 'classic' ? 'classic' : 'standard',
     cardFromUrlTitleLine: s.cardFromUrlTitleLine === true,
+    browserExtensionEnabled: !isLiteBuild() && s.browserExtensionEnabled === true,
+    researchWaybackSave: s.researchWaybackSave === true,
     citeFormat: sanitizeCiteFormat(s.citeFormat),
     citeDateFormat: s.citeDateFormat === 'mdy-slash' || s.citeDateFormat === 'iso' || s.citeDateFormat === 'long' ? s.citeDateFormat : 'mdy-dash',
     citeRequireUrl: s.citeRequireUrl !== false,
