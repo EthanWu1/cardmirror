@@ -481,13 +481,19 @@ export interface CardCiteReport {
   worst: CiteSeverity | null;
 }
 
+/** The option set a cached finding depends on, as a string. */
+export function citeCacheSig(opts: CiteCheckOptions): string {
+  const now = opts.now;
+  return `${opts.shortFormat}|${opts.requireUrl}|${opts.format ? JSON.stringify(opts.format) : ''}|${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+}
+
 /** Remembers per-card findings by node identity, per option set. */
 export class CiteCheckCache {
   private sig = '';
   private map = new WeakMap<PMNode, CardLocal>();
-  get(card: PMNode, opts: CiteCheckOptions): CardLocal {
-    const now = opts.now;
-    const sig = `${opts.shortFormat}|${opts.requireUrl}|${opts.format ? JSON.stringify(opts.format) : ''}|${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  /** `sig` is `citeCacheSig(opts)`; a caller looking up many cards with
+   *  the same options computes it once and passes it in. */
+  get(card: PMNode, opts: CiteCheckOptions, sig: string = citeCacheSig(opts)): CardLocal {
     if (sig !== this.sig) {
       this.sig = sig;
       this.map = new WeakMap();
@@ -519,9 +525,10 @@ export function checkCites(
   range?: { from: number; to: number },
 ): CardCiteReport[] {
   const cards: Array<{ pos: number; node: PMNode; local: CardLocal }> = [];
+  const sig = citeCacheSig(opts);
   doc.forEach((node, pos) => {
     if (node.type.name !== 'card') return;
-    cards.push({ pos, node, local: cache.get(node, opts) });
+    cards.push({ pos, node, local: cache.get(node, opts, sig) });
   });
 
   const seenCards = new Set<string>();

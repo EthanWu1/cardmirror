@@ -106,6 +106,40 @@ describe('cite check plugin', () => {
     expect(flags(view)).toEqual(['error:Missing cite']);
   });
 
+  it('a cold background check runs in short idle slices, then lands whole', () => {
+    const cards: PMNode[] = [];
+    for (let i = 0; i < 1500; i++) {
+      cards.push(card(tag(`Card ${i}`), citeP(`Smith${i} 20`, GOOD_REST), body('Evidence.')));
+    }
+    const big = schema.nodes['doc']!.createChecked(null, cards);
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const queued: Array<(d: { timeRemaining(): number }) => void> = [];
+    const w = window as unknown as Record<string, unknown>;
+    w['requestIdleCallback'] = (cb: (d: { timeRemaining(): number }) => void) => queued.push(cb);
+    w['cancelIdleCallback'] = () => {};
+    vi.useFakeTimers();
+    const v = new EditorView(el, { state: EditorState.create({ doc: big, plugins: [citeCheckPlugin()] }) });
+    try {
+      settings.set('citeLiveMarkers', true);
+      vi.advanceTimersByTime(CITE_CHECK_DELAY_MS + 10);
+      let slices = 0;
+      while (queued.length > 0 && slices < 10_000) {
+        slices++;
+        // A timed-out callback: no idle time left, still makes progress.
+        queued.shift()!({ timeRemaining: () => 0 });
+      }
+      expect(slices).toBeGreaterThan(1);
+      const st = citeCheckState(v.state)!;
+      expect(st.stale).toBe(false);
+      expect(st.reports).toHaveLength(1500);
+    } finally {
+      v.destroy();
+      delete w['requestIdleCallback'];
+      delete w['cancelIdleCallback'];
+    }
+  });
+
   it('check results add no undo step', () => {
     openCiteCheck(view);
     expect(undo(view.state)).toBe(false);

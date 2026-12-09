@@ -19,7 +19,7 @@
 import { Plugin, PluginKey, type EditorState, type Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import type { Node as PMNode } from 'prosemirror-model';
-import { CiteCheckCache, checkCites, type CardCiteReport } from './cite-check.js';
+import { CiteCheckCache, checkCites, citeCacheSig, type CardCiteReport } from './cite-check.js';
 import { settings } from './settings.js';
 import type { CiteFixOptions } from './cite-fix.js';
 
@@ -163,8 +163,12 @@ function cacheFor(view: EditorView): CiteCheckCache {
 /** Quiet time after the last edit before the background re-check. */
 export const CITE_CHECK_DELAY_MS = 600;
 
+interface IdleDeadlineLike {
+  timeRemaining(): number;
+}
+
 type IdleWindow = Window & {
-  requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  requestIdleCallback?: (cb: (deadline: IdleDeadlineLike) => void, opts?: { timeout: number }) => number;
   cancelIdleCallback?: (id: number) => void;
 };
 
@@ -215,6 +219,49 @@ export function citeCheckPlugin(): Plugin<CiteCheckState> {
         if (idle !== null) win?.cancelIdleCallback?.(idle);
         idle = null;
       };
+      /** Next slice in idle time (a 0 ms timer where there's no idle API). */
+      const queue = (fn: (deadline?: IdleDeadlineLike) => void): void => {
+        if (win?.requestIdleCallback) idle = win.requestIdleCallback(fn, { timeout: 1500 });
+        else timer = setTimeout(() => {
+          timer = null;
+          fn();
+        }, 0);
+      };
+      // Warm the per-card cache a slice at a time, so a cold check (first
+      // run on a big doc: every card parsed) never holds the main thread
+      // for more than a few ms; the full check then only reads the cache.
+      // Progress survives edits: the cache is keyed by card node, so a
+      // restart after an edit skips every card that didn't change.
+      let warmDoc: PMNode | null = null;
+      let warmIndex = 0;
+      const warm = (deadline?: IdleDeadlineLike): void => {
+        idle = null;
+        if (view.isDestroyed) return;
+        const st = citeCheckKey.getState(view.state);
+        if (!st || !st.stale || !markersOn(st)) return;
+        const doc = view.state.doc;
+        if (doc !== warmDoc) {
+          warmDoc = doc;
+          warmIndex = 0;
+        }
+        const opts = citeOptions();
+        const sig = citeCacheSig(opts);
+        const cache = cacheFor(view);
+        // A timed-out idle callback reports 0 ms left; still do a slice.
+        const sliceMs = Math.min(12, Math.max(4, deadline?.timeRemaining() ?? 8));
+        const end = performance.now() + sliceMs;
+        try {
+          while (warmIndex < doc.childCount && performance.now() < end) {
+            const node = doc.child(warmIndex++);
+            if (node.type.name === 'card') cache.get(node, opts, sig);
+          }
+        } catch (err) {
+          console.warn('[cite-check] check failed:', err);
+          return;
+        }
+        if (warmIndex < doc.childCount) queue(warm);
+        else run();
+      };
       const run = (): void => {
         idle = null;
         if (view.isDestroyed) return;
@@ -234,8 +281,7 @@ export function citeCheckPlugin(): Plugin<CiteCheckState> {
         cancel();
         timer = setTimeout(() => {
           timer = null;
-          if (win?.requestIdleCallback) idle = win.requestIdleCallback(run, { timeout: 1500 });
-          else run();
+          queue(warm);
         }, CITE_CHECK_DELAY_MS);
       };
       const consider = (): void => {
