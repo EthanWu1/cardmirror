@@ -14,8 +14,12 @@
  *   - redirects followed by hand, at most MAX_REDIRECTS;
  *   - a TIMEOUT_MS budget for the whole exchange and a MAX_BYTES cap on
  *     the (decompressed) body, read as a stream and abandoned past the cap;
- *   - HTML (and XHTML) only. A PDF gets a clear "paste the text" answer:
- *     there is no PDF text extractor among the dependencies.
+ *   - two modes. 'page' (the default) takes HTML / XHTML, or a PDF (bytes,
+ *     for the renderer's pdf.js text extraction; its own MAX_PDF_BYTES cap).
+ *     'api' takes JSON or XML from the free scholarly metadata services
+ *     (Crossref, OpenAlex, arXiv, NCBI, Semantic Scholar) and sends only
+ *     APP_USER_AGENT, which names the app and nothing about the user.
+ *     Both modes use the same URL checks, DNS vetting and pinning.
  *
  * The DNS lookup and the transport are injectable, so tests drive it with
  * fakes. main.ts registers the `host:fetch-article` handler (not in Lite).
@@ -29,14 +33,24 @@ import * as zlib from 'node:zlib';
 import type { Readable } from 'node:stream';
 
 export const TIMEOUT_MS = 15_000;
+/** Once the answer is known to be a PDF, its (larger) body gets this long in all. */
+export const PDF_TIMEOUT_MS = 45_000;
 export const MAX_BYTES = 5 * 1024 * 1024;
+/** PDFs (papers, reports) run larger than pages. */
+export const MAX_PDF_BYTES = 25 * 1024 * 1024;
 export const MAX_REDIRECTS = 5;
 export const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+/** Sent to the metadata APIs (their polite-use rules ask clients to name themselves). */
+export const APP_USER_AGENT = 'CardMirror';
+
+export type FetchMode = 'page' | 'api';
 
 export type FetchArticleResult =
-  | { ok: true; html: string; finalUrl: string }
-  | { ok: false; error: string; pdf?: boolean };
+  | { ok: true; kind: 'html'; html: string; finalUrl: string }
+  | { ok: true; kind: 'pdf'; bytes: Uint8Array; finalUrl: string }
+  | { ok: true; kind: 'json' | 'xml'; text: string; finalUrl: string }
+  | { ok: false; error: string; status?: number };
 
 export interface ResolvedAddress {
   address: string;
@@ -308,20 +322,36 @@ function decode(bytes: Uint8Array, contentType: string): string {
 
 export async function fetchArticle(
   url: unknown,
-  opts: { transport?: TransportFn; lookup?: LookupFn; timeoutMs?: number; maxBytes?: number } = {},
+  opts: { transport?: TransportFn; lookup?: LookupFn; timeoutMs?: number; maxBytes?: number; maxPdfBytes?: number; mode?: FetchMode } = {},
 ): Promise<FetchArticleResult> {
   if (typeof url !== 'string' || url.length > 4096) return { ok: false, error: 'That is not a web address.' };
   const bad = checkUrl(url.trim());
   if (bad) return { ok: false, error: bad };
+  const mode: FetchMode = opts.mode === 'api' ? 'api' : 'page';
   const transport = opts.transport ?? nodeTransport;
   const lookup = opts.lookup ?? defaultLookup;
   const maxBytes = opts.maxBytes ?? MAX_BYTES;
+  const maxPdfBytes = opts.maxPdfBytes ?? MAX_PDF_BYTES;
   const controller = new AbortController();
   let timedOut = false;
-  const timer = setTimeout(() => {
+  const onTimeout = (): void => {
     timedOut = true;
     controller.abort();
-  }, opts.timeoutMs ?? TIMEOUT_MS);
+  };
+  let timer = setTimeout(onTimeout, opts.timeoutMs ?? TIMEOUT_MS);
+  const headers: Record<string, string> =
+    mode === 'api'
+      ? {
+          'User-Agent': APP_USER_AGENT,
+          Accept: 'application/json, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8',
+          'Accept-Encoding': 'gzip, deflate, br',
+        }
+      : {
+          'User-Agent': USER_AGENT,
+          Accept: 'text/html,application/xhtml+xml;q=0.9,application/pdf;q=0.8,*/*;q=0.5',
+          'Accept-Language': 'en-US,en;q=0.9',
+          'Accept-Encoding': 'gzip, deflate, br',
+        };
   const race = <T>(p: Promise<T>): Promise<T> =>
     Promise.race([
       p,
@@ -338,15 +368,7 @@ export async function fetchArticle(
         return { ok: false, error: hop === 0 ? pinned : `The page redirected somewhere that cannot be fetched. ${pinned}` };
       }
       const res = await race(
-        transport(current, pinned, {
-          signal: controller.signal,
-          headers: {
-            'User-Agent': USER_AGENT,
-            Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
-            'Accept-Language': 'en-US,en;q=0.9',
-            'Accept-Encoding': 'gzip, deflate, br',
-          },
-        }),
+        transport(current, pinned, { signal: controller.signal, headers: { ...headers } }),
       );
       const location = res.headers['location'];
       if (res.status >= 300 && res.status < 400 && location) {
@@ -360,12 +382,34 @@ export async function fetchArticle(
       }
       if (res.status < 200 || res.status >= 300) {
         res.cancel();
-        return { ok: false, error: `The site answered ${res.status}${res.statusText ? ` ${res.statusText}` : ''}. Paste the article text instead.` };
+        return {
+          ok: false,
+          status: res.status,
+          error: `The site answered ${res.status}${res.statusText ? ` ${res.statusText}` : ''}. Paste the article text instead.`,
+        };
       }
       const type = res.headers['content-type'] ?? '';
+      if (mode === 'api') {
+        const kind = /json/i.test(type) ? 'json' : /xml/i.test(type) ? 'xml' : null;
+        if (!kind) {
+          res.cancel();
+          return { ok: false, error: 'The lookup service sent something unexpected.' };
+        }
+        const bytes = await race(readCapped(res, maxBytes));
+        if (!bytes) return { ok: false, error: 'The lookup answer is too large.' };
+        return { ok: true, kind, text: decode(bytes, type), finalUrl: current.href };
+      }
       if (isPdf(type, current.href)) {
-        res.cancel();
-        return { ok: false, pdf: true, error: 'This is a PDF. Open it, copy the text, and paste it here instead.' };
+        if (!opts.timeoutMs) {
+          clearTimeout(timer);
+          timer = setTimeout(onTimeout, PDF_TIMEOUT_MS);
+        }
+        const bytes = await race(readCapped(res, maxPdfBytes));
+        if (!bytes) return { ok: false, error: `The PDF is too large to fetch (over ${Math.round(maxPdfBytes / 1048576)} MB). Open it and paste the text instead.` };
+        // A real PDF starts with "%PDF-" (allow a little leading junk, as readers do).
+        const head = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+        if (!head.includes('%PDF-')) return { ok: false, error: 'That address did not send a readable PDF. Paste the text instead.' };
+        return { ok: true, kind: 'pdf', bytes, finalUrl: current.href };
       }
       if (type && !/text\/html|application\/xhtml\+xml/i.test(type)) {
         res.cancel();
@@ -373,7 +417,7 @@ export async function fetchArticle(
       }
       const bytes = await race(readCapped(res, maxBytes));
       if (!bytes) return { ok: false, error: 'The page is too large to fetch (over 5 MB). Paste the article text instead.' };
-      return { ok: true, html: decode(bytes, type), finalUrl: current.href };
+      return { ok: true, kind: 'html', html: decode(bytes, type), finalUrl: current.href };
     }
   } catch (err) {
     if (timedOut) return { ok: false, error: 'The site took too long to answer. Paste the article text instead.' };

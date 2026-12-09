@@ -41,6 +41,7 @@
     "loro-crdt": "1.13.9",
     "loro-prosemirror": "0.4.3",
     "nspell": "^2.1.5",
+    "pdfjs-dist": "6.5.438",
     "prosemirror-commands": "^1.6.2",
     "prosemirror-history": "^1.4.1",
     "prosemirror-keymap": "^1.2.2",

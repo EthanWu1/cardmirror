@@ -11,6 +11,8 @@ import {
   normalizeHost,
   MAX_REDIRECTS,
   USER_AGENT,
+  APP_USER_AGENT,
+  MAX_PDF_BYTES,
   type LookupFn,
   type RawResponse,
   type ResolvedAddress,
@@ -49,7 +51,7 @@ describe('fetchArticle', () => {
     };
     const lookup = lookupOf({ 'short.example': ['203.0.114.9'], 'www.dailyledger.example': ['151.101.1.1'] });
     const r = await fetchArticle('https://short.example/a', { transport, lookup });
-    expect(r).toEqual({ ok: true, html: newsHtml, finalUrl: 'https://www.dailyledger.example/story' });
+    expect(r).toEqual({ ok: true, kind: 'html', html: newsHtml, finalUrl: 'https://www.dailyledger.example/story' });
     expect(calls.map((c) => c.pinned.address)).toEqual(['203.0.114.9', '151.101.1.1']);
     for (const c of calls) {
       expect(c.headers['User-Agent']).toBe(USER_AGENT);
@@ -88,9 +90,51 @@ describe('fetchArticle', () => {
     expect(n).toBe(MAX_REDIRECTS + 1);
   });
 
-  it('gives PDFs a clear paste-the-text answer', async () => {
-    const transport: TransportFn = async () => raw('%PDF-1.7', { headers: { 'content-type': 'application/pdf' } });
-    expect(await fetchArticle('https://papers.example/x.pdf', { transport, lookup: lookupOf() })).toEqual({ ok: false, pdf: true, error: expect.stringMatching(/PDF.*paste/i) });
+  it('returns a PDF as bytes, with its own 25 MB cap, and refuses a "PDF" that is not one', async () => {
+    const body = new TextEncoder().encode('%PDF-1.7\n' + 'x'.repeat(6 * 1024 * 1024));
+    const transport: TransportFn = async () => raw(body, { headers: { 'content-type': 'application/pdf' } });
+    const r = await fetchArticle('https://papers.example/x', { transport, lookup: lookupOf() });
+    expect(r).toMatchObject({ ok: true, kind: 'pdf', finalUrl: 'https://papers.example/x' });
+    expect(r.ok && r.kind === 'pdf' && r.bytes.byteLength).toBe(body.byteLength);
+    expect(MAX_PDF_BYTES).toBe(25 * 1024 * 1024);
+    const huge: TransportFn = async () => raw('%PDF-', { headers: { 'content-type': 'application/pdf', 'content-length': String(30 * 1024 * 1024) } });
+    expect(await fetchArticle('https://papers.example/big.pdf', { transport: huge, lookup: lookupOf() })).toMatchObject({ ok: false, error: expect.stringMatching(/too large.*25 MB/) });
+    const fake: TransportFn = async () => raw('<html>login</html>', { headers: { 'content-type': 'application/pdf' } });
+    expect(await fetchArticle('https://papers.example/x.pdf', { transport: fake, lookup: lookupOf() })).toMatchObject({ ok: false, error: expect.stringMatching(/readable PDF/) });
+  });
+
+  it('api mode: names the app only, takes JSON / XML, reports the status of a miss', async () => {
+    const seen: Array<Record<string, string>> = [];
+    const json: TransportFn = async (_u, _p, init) => {
+      seen.push(init.headers);
+      return raw('{"status":"ok"}', { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    };
+    expect(await fetchArticle('https://api.crossref.org/works/10.1/x', { transport: json, lookup: lookupOf(), mode: 'api' })).toEqual({
+      ok: true,
+      kind: 'json',
+      text: '{"status":"ok"}',
+      finalUrl: 'https://api.crossref.org/works/10.1/x',
+    });
+    expect(seen[0]!['User-Agent']).toBe(APP_USER_AGENT);
+    expect(APP_USER_AGENT).toBe('CardMirror');
+    expect(Object.keys(seen[0]!).map((k) => k.toLowerCase()).sort()).toEqual(['accept', 'accept-encoding', 'user-agent']);
+    const xml: TransportFn = async () => raw('<feed/>', { headers: { 'content-type': 'application/atom+xml' } });
+    expect(await fetchArticle('https://export.arxiv.org/api/query?id_list=1', { transport: xml, lookup: lookupOf(), mode: 'api' })).toMatchObject({ ok: true, kind: 'xml', text: '<feed/>' });
+    const html: TransportFn = async () => raw('<html></html>');
+    expect(await fetchArticle('https://api.example/x', { transport: html, lookup: lookupOf(), mode: 'api' })).toMatchObject({ ok: false });
+    const miss: TransportFn = async () => raw('', { status: 404, headers: { 'content-type': 'application/json' } });
+    expect(await fetchArticle('https://api.crossref.org/works/10.1/none', { transport: miss, lookup: lookupOf(), mode: 'api' })).toMatchObject({ ok: false, status: 404 });
+  });
+
+  it('api and PDF fetches get the same SSRF checks: private DNS answers, private redirects, refused URLs', async () => {
+    const transport = vi.fn();
+    expect(await fetchArticle('https://api.openalex.org/works/x', { transport, lookup: lookupOf({ 'api.openalex.org': ['10.0.0.9'] }), mode: 'api' })).toMatchObject({ ok: false, error: expect.stringMatching(/private network/) });
+    expect(await fetchArticle('http://169.254.169.254/latest/meta-data', { transport, lookup: lookupOf(), mode: 'api' })).toMatchObject({ ok: false });
+    expect(transport).not.toHaveBeenCalled();
+    const toMetadata: TransportFn = async () => raw('', { status: 302, headers: { location: 'http://169.254.169.254/x.pdf' } });
+    expect(await fetchArticle('https://oa.example/paper.pdf', { transport: toMetadata, lookup: lookupOf() })).toMatchObject({ ok: false, error: expect.stringMatching(/redirected somewhere that cannot be fetched/) });
+    const toInternal: TransportFn = async () => raw('', { status: 301, headers: { location: 'https://intranet.example/api' } });
+    expect(await fetchArticle('https://api.crossref.org/works/x', { transport: toInternal, lookup: lookupOf({ 'intranet.example': ['192.168.1.4'] }), mode: 'api' })).toMatchObject({ ok: false, error: expect.stringMatching(/redirected somewhere that cannot be fetched/) });
   });
 
   it('rejects other non-HTML content', async () => {

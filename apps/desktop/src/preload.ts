@@ -122,8 +122,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  clipboardReadText, plus the rich flavor Word round-trips. */
   clipboardReadHtml: () => ipcRenderer.invoke('host:clipboard-read-html'),
   /** Card from URL: fetch one http(s) page (main checks, caps and times
-   *  it out; no cookies). Resolves { ok, html, finalUrl } or { ok: false, error }. */
-  fetchArticle: (url: string) => ipcRenderer.invoke('host:fetch-article', url),
+   *  it out; no cookies). mode 'page' (default): { ok, kind: 'html', html } or
+   *  { ok, kind: 'pdf', bytes }; mode 'api': { ok, kind: 'json' | 'xml', text }. */
+  fetchArticle: (url: string, mode?: 'page' | 'api') => ipcRenderer.invoke('host:fetch-article', url, mode),
   /** Write html+plain to the system clipboard from the MAIN process.
    *  Unlike navigator.clipboard.write, needs no renderer focus and
    *  tolerates Win32 clipboard-lock contention (Create Reference's
