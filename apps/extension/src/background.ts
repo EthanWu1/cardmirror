@@ -4,16 +4,12 @@
  * (activeTab), sends only to CardMirror on 127.0.0.1.
  */
 
-import type { Collected, CollectedSelection } from './collect.js';
+import type { Collected } from './collect.js';
 import { sendCards } from './bridge-client.js';
+import { addMessage, BatchList } from './batch.js';
 
 const MENU_ID = 'cut-to-cardmirror';
-
-interface Batch {
-  url: string;
-  collected: Collected;
-  selections: CollectedSelection[];
-}
+const batch = new BatchList(chrome.storage.session);
 
 chrome.runtime.onInstalled.addListener(() => {
   void chrome.contextMenus.removeAll().then(() => {
@@ -65,30 +61,11 @@ async function settingsFor(url: string): Promise<{ target: 'inbox' | 'document';
   };
 }
 
-async function getBatch(): Promise<Batch | null> {
-  const s = await chrome.storage.session.get(['batch']);
-  return (s['batch'] as Batch | undefined) ?? null;
-}
-
-async function addToBatch(c: Collected): Promise<{ count: number; restarted: boolean }> {
-  const b = await getBatch();
-  const sel = c.selection!;
-  if (b && b.url === c.page.url) {
-    b.selections.push(sel);
-    await chrome.storage.session.set({ batch: b });
-    return { count: b.selections.length, restarted: false };
-  }
-  await chrome.storage.session.set({ batch: { url: c.page.url, collected: c, selections: [sel] } });
-  return { count: 1, restarted: !!b };
-}
-
 async function sendBatch(): Promise<{ ok: boolean; message: string }> {
-  const b = await getBatch();
-  if (!b || b.selections.length === 0) return { ok: false, message: 'The list is empty.' };
-  const s = await settingsFor(b.url);
-  const r = await sendCards(b.collected, b.selections, { target: s.target, pageNumber: s.pageNumber });
-  if (r.ok) await chrome.storage.session.remove('batch');
-  return r;
+  return batch.send(async (b) => {
+    const s = await settingsFor(b.url);
+    return sendCards(b.collected, b.selections, { target: s.target, pageNumber: s.pageNumber });
+  });
 }
 
 /** One cut: send it, or add it to the list in batch mode. */
@@ -100,8 +77,7 @@ async function cut(tab: chrome.tabs.Tab | undefined, fallbackText?: string, forc
   if (!c.page.url) return { ok: false, message: 'Only web pages (http or https) can be cut.' };
   const s = await settingsFor(c.page.url);
   if (s.batchMode && !forceSend) {
-    const r = await addToBatch(c);
-    return { ok: true, message: `${r.restarted ? 'New page, new list. ' : ''}Added (${r.count} in the list).` };
+    return addMessage(await batch.add(c));
   }
   return sendCards(c, [c.selection], { target: s.target, pageNumber: s.pageNumber });
 }
@@ -125,16 +101,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     if (type === 'batch-add') {
       const c = tab ? await collectFrom(tab) : null;
       if (!c?.selection || !c.page.url) return { ok: false, message: 'Select some text on the page first.' };
-      const r = await addToBatch(c);
-      return { ok: true, message: `${r.restarted ? 'New page, new list. ' : ''}Added (${r.count} in the list).` };
+      return addMessage(await batch.add(c));
     }
     if (type === 'batch-send') return sendBatch();
     if (type === 'batch-clear') {
-      await chrome.storage.session.remove('batch');
+      await batch.clear();
       return { ok: true, message: 'List cleared.' };
     }
     if (type === 'batch-count') {
-      const b = await getBatch();
+      const b = await batch.get();
       return { count: b?.selections.length ?? 0, url: b?.url ?? '' };
     }
     return { ok: false, message: 'Unknown request.' };

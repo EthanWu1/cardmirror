@@ -20,6 +20,8 @@
 import type { Collected, CollectedSelection } from './collect.js';
 
 export const BRIDGE_PORTS = [47821, 47822, 47823, 47824, 47825];
+/** The most cards the app accepts in one request (ext-bridge.ts). */
+export const CARDS_PER_REQUEST = 50;
 
 export interface Stored {
   proofKey?: string;
@@ -213,11 +215,16 @@ export async function sendCards(
   if (st.kind === 'offline') return { ok: false, message: 'CardMirror is not running, or Settings > Browser extension is off.' };
   if (st.kind === 'unpaired') return { ok: false, message: 'Not paired. Open the extension and type the code from CardMirror.' };
   const page = { ...collected.page, pageNumber: (opts.pageNumber || collected.page.pageNumber).slice(0, 20) };
-  const r = await call(st.port, '/cards', {
-    method: 'POST',
-    key: stored.proofKey,
-    body: { target: opts.target, page, cards: selections.slice(0, 50) },
-  });
+  // The app takes at most CARDS_PER_REQUEST per request: send in pieces, in order.
+  let sent = 0;
+  let r: { status: number; body: any } = { status: 0, body: null };
+  while (sent < selections.length) {
+    const piece = selections.slice(sent, sent + CARDS_PER_REQUEST);
+    r = await call(st.port, '/cards', { method: 'POST', key: stored.proofKey, body: { target: opts.target, page, cards: piece } });
+    if (r.status !== 200) break;
+    sent += piece.length;
+  }
+  if (sent > 0 && sent < selections.length) return { ok: false, message: `Sent ${sent} of ${selections.length} cards; the rest were refused (${r.body?.error ?? r.status}).` };
   if (r.status === 200) return { ok: true, message: `${selections.length === 1 ? 'Card' : `${selections.length} cards`} sent to CardMirror.` };
   if (r.status === 401) return { ok: false, message: r.body?.error === 'stale' ? 'This computer’s clock is off by more than a minute.' : 'Not paired any more. Pair again with a new code.' };
   if (r.status === 413) return { ok: false, message: 'That selection is too large to send.' };

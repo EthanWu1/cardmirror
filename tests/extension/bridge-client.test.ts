@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as http from 'node:http';
 import { ExtBridge, helloProof, requestSignature, type StoredPairing } from '../../apps/desktop/src/ext-bridge';
-import { findBridge, pair, parsePairingCode, signRequest, verifyProof, type Stored } from '../../apps/extension/src/bridge-client';
+import { findBridge, pair, parsePairingCode, sendCards, signRequest, verifyProof, type Stored } from '../../apps/extension/src/bridge-client';
 
 const EXT = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
 
@@ -127,6 +127,18 @@ describe('pairing and sending', () => {
     mem['port'] = fakePort;
     expect((await findBridge(mem as Stored, [fakePort])).kind).toBe('unpaired');
     expect(seen.every((s) => s.path === '/hello' && !signedHeaders(s.headers))).toBe(true);
+  });
+
+  it('more than 50 selections go in pieces of 50, all of them, in order', async () => {
+    delivered.length = 0;
+    mem['port'] = realPort; // sendCards tries the remembered port first
+    const page = { url: 'https://news.example/a', canonicalUrl: '', title: 'A', meta: [] as [string, string][], jsonLd: [], pageNumber: '', isPdf: false };
+    const sels = Array.from({ length: 120 }, (_, i) => ({ text: `Selection ${i}.`, before: [], after: [] }));
+    const r = await sendCards({ page, selection: sels[0]! }, sels, { target: 'inbox', pageNumber: '' });
+    expect(r).toEqual({ ok: true, message: '120 cards sent to CardMirror.' });
+    const got = (delivered as { cards: { text: string }[] }[]).flatMap((p) => p.cards.map((c) => c.text));
+    expect(delivered.map((p) => (p as { cards: unknown[] }).cards.length)).toEqual([50, 50, 20]);
+    expect(got).toEqual(sels.map((s) => s.text));
   });
 
   it('once the app forgets the pairing, the extension is unpaired', async () => {
