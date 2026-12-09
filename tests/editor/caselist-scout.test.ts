@@ -257,9 +257,8 @@ describe('team doc', () => {
     expect(lines).toContain('| Neg | Spending DA | DA | 2 | Blake Quarters, Dec 6, 2025 |');
     // Cards: tag, cite, text; a card in two versions appears once.
     const i = lines.indexOf('  tag: Spending is on track now');
-    expect(lines.slice(i - 2, i + 3)).toEqual([
+    expect(lines.slice(i - 1, i + 3)).toEqual([
       'block: Spending DA',
-      '  section: Uniqueness',
       '  tag: Spending is on track now',
       '  cite_paragraph: Baker 25 (Ruth Baker, Budget Analyst, 10-2-2025)',
       '  card_body: Deficit AND shrinking',

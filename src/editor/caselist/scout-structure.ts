@@ -25,7 +25,7 @@ import { schema } from '../../schema/index.js';
 import { newHeadingId } from '../../schema/ids.js';
 import { displayName, positionKey } from './prep-out.js';
 import { cardKey, cleanTitleAll, docFile, isNoiseLine, type HeadingRound, placeableCard, type DocAnalytic, type DocCard, type RoundDoc } from './scout-cards.js';
-import { classifyAll, orderSections, type BlockKind, type SectionRef } from './scout-sections.js';
+import type { BlockKind } from './scout-sections.js';
 
 type RoundLike = HeadingRound;
 
@@ -169,52 +169,21 @@ export const labelNode = (s: string): PMNode =>
   ]);
 
 /**
- * A block's body from its items, under Scout's one heading vocabulary
- * (scout-sections.ts): each card once (the newest document's copy), each
- * item sorted into its type's standard section, the sections in the
- * type's fixed order, and within a section the 1NC shell first, then
- * document order (newest document first). Empty sections are left out.
+ * A block's body from its items: each card once (the newest document's
+ * copy), in the team's own document order (newest document first). No
+ * section labels are added and nothing is regrouped (user: "remove that,
+ * dont reorder stuff"). `_kind` is kept for callers.
  */
-export function layoutBlock(items: BlockItem[], kind: BlockKind): PMNode[] {
+export function layoutBlock(items: BlockItem[], _kind?: BlockKind): PMNode[] {
   const sorted = [...items].sort((a, b) => a.rank - b.rank || a.seq - b.seq);
   // Each card once; an analytic once per place it sits.
   const seen = new Set<string>();
-  const unique: BlockItem[] = [];
+  const out: PMNode[] = [];
   for (const it of sorted) {
     const once = it.key.startsWith('a\u0000') ? `${it.key}\u0000${it.sub.map(subKey).join('\u0001')}` : it.key;
     if (seen.has(once)) continue;
     seen.add(once);
-    unique.push(it);
-  }
-  const same = (a: string[], b: string[]): boolean => a.length === b.length && a.every((x, i) => subKey(x) === subKey(b[i]!));
-  const refs = classifyAll(
-    unique.map((it) => ({
-      heads: kind === 'aff' && it.anchorHead ? [it.anchorHead, ...it.sub] : it.sub,
-      text: it.text,
-      shell: it.stage === 'shell',
-    })),
-    kind,
-    (i) => unique[i]!.rank === unique[i - 1]!.rank && unique[i]!.stage === unique[i - 1]!.stage && same(unique[i]!.sub, unique[i - 1]!.sub),
-  );
-  const sections = new Map<string, { ref: SectionRef; first: number; items: BlockItem[] }>();
-  unique.forEach((it, i) => {
-    const ref = refs[i]!;
-    let sec = sections.get(ref.key);
-    if (!sec) {
-      sec = { ref, first: i, items: [] };
-      sections.set(ref.key, sec);
-    }
-    sec.items.push(it);
-  });
-  const out: PMNode[] = [];
-  const labels = new Set<string>();
-  for (const sec of orderSections([...sections.values()], kind)) {
-    if (sec.items.length === 0) continue;
-    // Shell first; otherwise the order they came in (stable sort).
-    const nodes = [...sec.items].sort((a, b) => (a.stage === 'ext' ? 1 : 0) - (b.stage === 'ext' ? 1 : 0)).map((it) => it.node);
-    if (!labels.has(sec.label)) out.push(labelNode(sec.label));
-    labels.add(sec.label);
-    out.push(...nodes);
+    out.push(it.node);
   }
   return out;
 }

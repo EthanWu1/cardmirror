@@ -285,159 +285,97 @@ function block(doc: PMNode, name: string): string[] {
 const sections = (lines: string[]): string[] => lines.filter((l) => l.startsWith('  # ')).map((l) => l.slice(4));
 
 describe('one heading vocabulary across three teams', () => {
-  it('every block reads its type’s standard sections in the fixed order', async () => {
+  it('adds no section labels to any block', async () => {
     const doc = await scout('both');
     expect(() => doc.check()).not.toThrow();
-    // Three DAs written three ways, one way of reading them.
-    expect(sections(block(doc, 'Spending DA'))).toEqual(['Overview', 'Uniqueness', 'Link', 'Impact', 'AT: Link Turn', 'Other']);
-    expect(sections(block(doc, 'Elections DA'))).toEqual(['Uniqueness', 'Link', 'Internal Link', 'Impact', 'AT: No Link']);
-    expect(sections(block(doc, 'Politics DA'))).toEqual(['Overview', 'Uniqueness', 'Link', 'Impact']);
-    // Three 1ACs.
-    expect(sections(block(doc, 'Hegemony'))).toEqual(['Plan', 'Inherency', 'Advantage 1: Hegemony', 'Solvency', 'Framing']);
-    expect(sections(block(doc, 'Space Col'))).toEqual(['Plan', 'Advantage 1: Extinction', 'Advantage 2: Warming', 'Solvency', 'Add-ons']);
-    expect(sections(block(doc, 'Climate'))).toEqual(['Plan', 'Advantage 1: Warming', 'Solvency', 'Framing']);
-    // K, CP, T.
-    expect(sections(block(doc, 'Cap K'))).toEqual(['Link', 'Impact', 'Alternative', 'Framework', 'AT: Perm']);
-    expect(sections(block(doc, 'States CP'))).toEqual(['Text', 'Solvency', 'Net Benefit', 'AT: Perm', 'Other']);
-    expect(sections(block(doc, 'Substantial T'))).toEqual(['Interpretation', 'Violation', 'Standards', 'Voters', 'AT: Reasonability']);
-    // Aff answers, sorted by what they answer.
-    expect(sections(block(doc, 'AT: Spending DA'))).toEqual(['AT: Uniqueness', 'AT: Link', 'Other']);
+    for (const l of outline(doc).filter((x) => x.startsWith('block: '))) {
+      expect(sections(block(doc, l.slice(7))), l).toEqual([]);
+    }
+    const text = doc.textBetween(doc.firstChild!.nodeSize, doc.content.size, '\n');
+    for (const s of ['Other', 'Uniqueness', 'Solvency', 'Framing', 'Inherency', 'Net Benefit', 'Interpretation']) {
+      expect(text.split('\n'), s).not.toContain(s);
+    }
   });
 
-  it('keeps the shell first, merges an older document, drops noise; the whole doc read once', async () => {
+  it('keeps the team’s own order, merges an older document, drops noise; the whole doc read once', async () => {
     const doc = await scout('both');
     expect(outline(doc)).toEqual([
       'table',
       'pocket: AFF',
       'hat: 1AC',
       'block: Climate',
-      '  # Plan',
-      '    > Plan: The United States federal government should tax carbon.',
-      '  # Advantage 1: Warming',
       '    Emissions cause collapse',
-      '  # Solvency',
+      '    > Plan: The United States federal government should tax carbon.',
       '    Carbon tax works',
-      '  # Framing',
       '    Util is the standard',
       'block: Hegemony',
-      '  # Plan',
       '    > Plan: The United States federal government should increase NATO cooperation.',
-      '  # Inherency',
-      '    No cooperation now',
-      '  # Advantage 1: Hegemony',
       '    Heg is declining now',
       '    Heg decline causes war',
-      '  # Solvency',
+      '    No cooperation now',
       '    Cooperation boosts credibility',
-      '  # Framing',
       '    Extinction outweighs',
       'block: Space Col',
-      '  # Plan',
-      '    > Plan: The United States federal government should fund space colonies.',
-      '  # Advantage 1: Extinction',
       '    Asteroids will hit',
-      '  # Advantage 2: Warming',
+      '    > Plan: The United States federal government should fund space colonies.',
       '    Warming makes earth unlivable',
-      '  # Solvency',
       '    Private launch works',
-      '  # Add-ons',
       '    Colonies stop pandemics',
       'hat: Answers',
       'block: AT: Spending DA',
-      '  # AT: Uniqueness',
       '    Spending already high',
-      '  # AT: Link',
       '    Plan saves money',
-      '  # Other',
       '    Deficits do not matter',
       'pocket: NEG',
       'hat: T',
       'block: Substantial T',
-      '  # Interpretation',
       '    Substantial means 50 percent',
-      '  # Violation',
       '    > Violation: the aff is far less than 50 percent.',
-      '  # Standards',
       '    Limits are key',
-      '  # Voters',
       '    Fairness is a voter',
-      '  # AT: Reasonability',
       '    Competing interps is better',
       'hat: K',
       'block: Cap K',
-      '  # Link',
-      '    The aff props up markets',
-      '  # Impact',
       '    Cap causes extinction',
-      '  # Alternative',
+      '    The aff props up markets',
       '    > The alternative is to reject capitalism.',
-      '  # Framework',
       '    Judge should weigh ideology',
-      '  # AT: Perm',
       '    Perm severs',
       'hat: CP',
       'block: States CP',
-      '  # Text',
       '    > Text: The fifty states should fund space colonies.',
-      '  # Solvency',
       '    States solve faster',
-      '  # Net Benefit',
       '    Avoids federal spending',
-      '  # AT: Perm',
       '    Perm links to the net benefit',
-      '  # Other',
       '    Condo is good',
       'hat: DA',
       'block: Spending DA',
-      '  # Overview',
-      '    DA outweighs the case',
-      '  # Uniqueness',
       '    Spending is on track now',
-      '  # Link',
       '    The plan costs billions',
-      '    Plan requires new funds',
-      '    Older link: entitlements',
-      '  # Impact',
       '    Overspending collapses the economy',
+      '    DA outweighs the case',
+      '    Plan requires new funds',
       '    Recession causes war',
-      '  # AT: Link Turn',
       '    No savings from plan',
-      '  # Other',
       '    Congress is fickle',
+      '    Older link: entitlements',
       'block: Elections DA',
-      '  # Uniqueness',
       '    Dems lead in polls',
-      '  # Link',
       '    Spending angers voters',
-      '  # Internal Link',
       '    GOP win ends climate policy',
-      '  # Impact',
       '    Climate policy loss is extinction',
-      '  # AT: No Link',
       '    Voters notice spending',
       'block: Politics DA',
-      '  # Overview',
-      '    Politics outweighs',
-      '  # Uniqueness',
       '    Bill will pass now',
-      '  # Link',
       '    Plan drains capital',
-      '  # Impact',
       '    Bill prevents war',
+      '    Politics outweighs',
       'paragraph: ',
     ]);
     // No raw team headings, no noise, nothing empty or repeated.
     const text = doc.textBetween(doc.firstChild!.nodeSize, doc.content.size, '\n');
     for (const s of ['Marked', 'Card ends here', 'Timer', 'Lexington', 'Misc thoughts', 'Random stuff', 'UQ Wall', '2NC Impact Ext', 'I/L', 'SOLV', 'Underview', 'Links']) {
       expect(text, s).not.toContain(s);
-    }
-    const lines = outline(doc);
-    lines.forEach((l, i) => {
-      if (l.startsWith('  # ')) expect(lines[i + 1]!.startsWith('    '), `empty section at ${i}`).toBe(true);
-    });
-    for (const l of lines.filter((x) => x.startsWith('block: '))) {
-      const secs = sections(block(doc, l.slice(7)));
-      expect(new Set(secs).size, l).toBe(secs.length);
     }
   });
 
@@ -451,14 +389,11 @@ describe('one heading vocabulary across three teams', () => {
     for (const n of names) expect(blocks, n).toContain(n);
   });
 
-  it('section labels are marked so the outline indents the cards under them', async () => {
+  it('writes no section-label analytics into the outline', async () => {
     const doc = await scout('N');
     const back = parseNative(serializeNative(doc)).doc;
     const entries = collectHeadings(back, { skipCite: true });
-    const i = entries.findIndex((e) => e.text === 'Uniqueness');
-    expect(entries[i]).toMatchObject({ type: 'analytic', level: 4, section: true });
-    expect(entries[i + 1]).toMatchObject({ type: 'tag', level: 4 });
-    expect(entries[i + 1]!.section).toBeUndefined();
+    expect(entries.filter((e) => e.section)).toEqual([]);
   });
 });
 
