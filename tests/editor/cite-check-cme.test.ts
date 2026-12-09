@@ -136,6 +136,35 @@ describe('Fix Cite in CME', () => {
     const c = card(tag('T'), citeP(CLASSIC), body('x'));
     expect(run(c)).toBe(c);
   });
+
+  it('a bracketed classic cite with no short cite gets a classic short cite, not a hybrid', () => {
+    const src = '[John Smith, Professor of Law, “The Long Peace,” Example Law Review, 3-4-2020, https://example.edu/peace, accessed 5-6-2021]';
+    const text = readCardCite(run(card(tag('T'), citeP(src), body('x'))), NOW)!.text;
+    expect(text.startsWith('Smith 20 [John Smith, Professor of Law')).toBe(true);
+    expect(text).not.toContain('’20.');
+  });
+});
+
+describe('review regressions', () => {
+  it('a CME cite of an old source (four-digit year) is CME: no access date asked, Fix Cite adds none', () => {
+    const old = 'John [[Smith 1920]]. Professor at Example College. “An Old Essay.” The Example Times. March 1920. https://times.example/old.';
+    const p = parseCite(old.replace(/\[\[|\]\]/g, ''), { now: NOW });
+    expect(isCmeCite(p)).toBe(true);
+    expect(kinds(card(tag('T'), citeP(old), body('x')))).toEqual([]);
+    const book = 'John [[Smith 1920]]. Professor. “An Old Essay.” Example Press. 1920. Ch. 2.';
+    expect(kinds(card(tag('T'), citeP(book), body('x')))).toEqual([]);
+  });
+
+  it('a classic apostrophe cite with a year range is not newly flagged', () => {
+    const c = "[[Smith '19]]-20 [John Smith, Professor of Law, \"The Long Peace,\" Example Law Review, 2019-2020, https://example.edu/peace, accessed 5-6-2021]";
+    const before = kinds(card(tag('T'), citeP(c), body('x')), { ...OPTS, shortFormat: 'apos' });
+    expect(before).not.toContain('short-format');
+  });
+
+  it('"Updated 12 Jan. 2025" is not a court reporter, so a missing URL is still flagged', () => {
+    const c = 'Mara [[Quill ’25]]. Student. “A Title.” The Lantern. Updated 12 Jan. 2025.';
+    expect(kinds(card(tag('T'), citeP(c), body('x')))).toContain('missing-url');
+  });
 });
 
 describe('a card built by Card from URL in CME passes Check Cites', () => {

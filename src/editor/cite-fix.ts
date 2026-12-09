@@ -430,23 +430,19 @@ function fixInsertShort(tr: Transaction, cardPos: number, opts: CiteFixOptions):
   if (year === null) return false;
   const last = authorLastNames(p.author);
   if (last.length === 0) return false;
-  if (opts.style === 'cme') {
-    // CME: the oral cite is the first author's name + "’YY", in place:
-    // "John Smith. Professor…" → "John Smith ’20. Professor…". Only when
-    // the cite opens with that name; otherwise there is nothing safe to do.
-    const first = splitAuthorNames(p.author)[0] ?? p.author;
-    const at = p.text.indexOf(first);
-    if (at < 0 || p.text.slice(0, at).trim() !== '') return false;
+  // CME: the oral cite is the first author's name + "’YY", in place:
+  // "John Smith. Professor…" → "John Smith ’20. Professor…". Only for a
+  // CME-shaped cite (it opens with the name and goes on with a period); a
+  // classic cite ("[John Smith, …", "John Smith, …, accessed …") gets the
+  // classic short cite below, so the two styles are never mixed.
+  const first = splitAuthorNames(p.author)[0] ?? p.author;
+  const at = p.text.indexOf(first);
+  const cmeShaped = at >= 0 && p.text.slice(0, at).trim() === '' && /^\s*\.(?:\s|$)/.test(p.text.slice(at + first.length)) && !p.accessDate;
+  if (opts.style === 'cme' && cmeShaped) {
     const date = p.pubDate ?? p.dates.find((d) => d.year !== null) ?? null;
     const token = cmeDateToken({ year, month: date?.year === year ? date.month : null, day: date?.year === year ? date.day : null }, opts.now);
     const end = at + first.length;
-    const after = p.text.slice(end);
-    // "John Smith, Professor" → "John Smith ’20. Professor".
-    const comma = /^\s*,\s*/.exec(after);
-    const edits: TextEdit[] = comma
-      ? [{ from: end, to: end + comma[0].length, insert: ` ${token}. ` }]
-      : [{ from: end, to: end, insert: /^\s*\./.test(after) ? ` ${token}` : ` ${token}.` }];
-    return applyEdits(tr, cardPos, edits, opts.now);
+    return applyEdits(tr, cardPos, [{ from: end, to: end, insert: ` ${token}` }], opts.now);
   }
   const short =`${joinShortNames(last, last.length > 2 || /et\.?\s*al/i.test(p.author))} ${formatShortYear(year, opts.shortFormat, opts.now.getFullYear())}`;
   const start = p.longFrom;

@@ -231,7 +231,7 @@ export function normalizedShortText(p: ParsedCite, fmt: ShortCiteFormat, nowYear
   let date: string;
   if (/^n\.\s?d\.?$/i.test(tok)) date = 'n.d.';
   else if (tok.includes('/')) date = tok;
-  else if (/^['’]\d{1,2}-\d{1,2}$/.test(tok)) date = `’${tok.slice(1)}`;
+  else if (/^['’]\d{1,2}-\d{1,2}$/.test(tok)) date = fmt === 'cme' ? `’${tok.slice(1)}` : tok;
   else if (s.year !== null) date = formatShortYear(s.year, fmt, nowYear);
   else return null;
   if (s.inline) {

@@ -5117,7 +5117,9 @@ export class SettingsStore {
     for (const key of TRANSIENT_SETTING_KEYS) {
       preserved[key] = (this.values as unknown as Record<string, unknown>)[key];
     }
-    this.values = sanitize({ ...DEFAULTS, ...parsed, ...preserved } as Settings);
+    const imported = { ...parsed };
+    migrateCiteStyle(imported);
+    this.values = sanitize({ ...DEFAULTS, ...imported, ...preserved } as Settings);
     this.persist();
     this.notify();
   }

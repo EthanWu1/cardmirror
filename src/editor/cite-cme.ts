@@ -108,7 +108,10 @@ export function isTimeSensitive(d: CmeDate | null, now: Date): boolean {
   if (!d || d.month === null || d.day === null) return false;
   const when = new Date(d.year, d.month - 1, d.day);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const from = new Date(now.getFullYear(), now.getMonth() - 2, now.getDate());
+  // Two months back, the day clamped to that month's length (April 30 →
+  // February 28/29, not March 2).
+  const lastDay = new Date(now.getFullYear(), now.getMonth() - 1, 0).getDate();
+  const from = new Date(now.getFullYear(), now.getMonth() - 2, Math.min(now.getDate(), lastDay));
   return when >= from && when <= today;
 }
 
