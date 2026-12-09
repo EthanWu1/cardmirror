@@ -212,10 +212,15 @@ describe('ranking and the why line', () => {
   });
 
   it('weights recency by the date filter', () => {
-    const w = { ...emptyWork(), title: 'x', date: { year: 2026, month: 6, day: 1 } };
-    const any = rankWorks([w], ANY, NOW)[0]!.parts.recency;
-    const recent = rankWorks([w], { ...ANY, date: '1y' }, NOW)[0]!.parts.recency;
-    expect(recent).toBeGreaterThan(any);
+    // A tight window separates newer from older papers more sharply.
+    const newer = { ...emptyWork(), title: 'x', date: { year: 2026, month: 11, day: 1 } };
+    const older = { ...emptyWork(), title: 'y', date: { year: 2026, month: 2, day: 1 } };
+    const gap = (f: SearchFilters): number => {
+      const r = rankWorks([newer, older], f, NOW);
+      return r.find((x) => x.work.title === 'x')!.parts.recency - r.find((x) => x.work.title === 'y')!.parts.recency;
+    };
+    expect(gap({ ...ANY, date: '1y' })).toBeGreaterThan(gap(ANY));
+    expect(gap(ANY)).toBeGreaterThan(0);
   });
 
   it('counts an author h-index', () => {

@@ -569,7 +569,7 @@ export const WEIGHTS: RankWeights = {
 /** Recency half-life in years for each date filter: a tight window ranks newest first harder. */
 const HALF_LIFE: Record<DatePreset, number> = { '6m': 0.25, '1y': 0.5, '3y': 1.5, any: 4 };
 /** How much recency counts for each date filter ('any' means the user did not ask for new). */
-const RECENCY_SCALE: Record<DatePreset, number> = { '6m': 1, '1y': 1, '3y': 0.8, any: 0.4 };
+const RECENCY_SCALE: Record<DatePreset, number> = { '6m': 1, '1y': 1, '3y': 0.8, any: 0.6 };
 
 export interface RankParts {
   relevance: number;
