@@ -963,6 +963,18 @@ export interface Settings {
    *  year reads — 'yy' "Smith 20", 'yyyy' "Smith 2020", 'apos' "Smith '20".
    *  Years a two-digit form would misread keep four digits. */
   citeShortFormat: 'yy' | 'yyyy' | 'apos';
+  /** The style the app WRITES cites in (Card from URL, Fix Cite's built
+   *  cites, the AI cite prompt's built-in default): 'cme' = the team
+   *  formatting guide ("First Last ’YY. Quals. “Title.” Publication.
+   *  Date. URL."), 'classic' = "Smith 20 [John Smith, …, accessed …]"
+   *  shaped by `citeShortFormat` / `citeDateFormat`. Check Cites accepts
+   *  both shapes whatever this says. New installs get 'cme'; an older
+   *  settings file gets 'cme' only while its classic formats are still
+   *  the old defaults (see `migrateCiteStyle`). */
+  citeStyle: 'cme' | 'classic';
+  /** Card from URL: start the body with "<<Title>> Title of Article."
+   *  (the guide's way to put the title in the card). Off by default. */
+  cardFromUrlTitleLine: boolean;
   /** Smart Cite Help: how dates the fixes write (the access date, a cite
    *  built from a URL) read — 'mdy-dash' 12-7-2026, 'mdy-slash' 12/7/2026,
    *  'iso' 2026-12-07, 'long' December 7, 2026. */
@@ -1935,6 +1947,8 @@ const DEFAULTS: Settings = {
   dragInteractions: true,
   copyPreviousCiteNearestOnly: true,
   citeShortFormat: 'yy',
+  citeStyle: 'cme',
+  cardFromUrlTitleLine: false,
   citeDateFormat: 'mdy-dash',
   citeRequireUrl: true,
   citeLiveMarkers: false,
@@ -2381,6 +2395,7 @@ export interface SettingMeta {
     | 'formattingGapClass'
     | 'pasteCursor'
     | 'citeShortFormat'
+    | 'citeStyle'
     | 'citeDateFormat'
     | 'versionHistory'
     | 'sendDocDestination'
@@ -4023,10 +4038,30 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['cite url', 'missing url', 'link in cite', 'smart cite help'],
   },
   {
+    key: 'citeStyle',
+    label: 'Cite style',
+    description:
+      'How the app writes new cites (Card from URL, Fix Cite, the AI cite prompt). CME follows the team formatting guide: First Last ’YY. Qualifications. “Title.” Publication. Date. URL. — with the Cite style on “Last ’YY” only. Check Cites accepts both styles, so existing cites stay valid.',
+    kind: 'citeStyle',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['cme', 'cite format', 'citation style', 'formatting guide', 'team guide', 'cite template', 'smart cite help'],
+  },
+  {
+    key: 'cardFromUrlTitleLine',
+    label: 'Card from URL: title line in the card',
+    description:
+      'Start the card body with “<<Title>> Title of Article.” so the title can be read in round (the guide never formats the title inside the cite).',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['article title', 'title in card', 'card from url', '<<title>>'],
+  },
+  {
     key: 'citeShortFormat',
     label: 'Short cite format',
     description:
-      'How Fix Cite writes the short cite before the full cite. Years a two-digit form would misread (a century back) keep four digits.',
+      'Classic style: how Fix Cite writes the short cite before the full cite. Years a two-digit form would misread (a century back) keep four digits.',
     kind: 'citeShortFormat',
     category: 'editing',
     section: 'Cites',
@@ -4036,7 +4071,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'citeDateFormat',
     label: 'Cite date format',
     description:
-      'How Fix Cite writes dates: the access date it fills in, and the date of a cite it builds from a URL.',
+      'Classic style: how Fix Cite writes dates (the access date it fills in, and the date of a cite it builds from a URL). CME cites always write “April 28, 2025.”',
     kind: 'citeDateFormat',
     category: 'editing',
     section: 'Cites',
@@ -5108,6 +5143,7 @@ export class SettingsStore {
           for (const key of TRANSIENT_SETTING_KEYS) {
             delete (parsed as Record<string, unknown>)[key];
           }
+          migrateCiteStyle(parsed as Record<string, unknown>);
           return sanitize({ ...DEFAULTS, ...parsed });
         }
       }
@@ -5195,6 +5231,19 @@ function sanitizeVoiceProfiles(raw: unknown): Record<string, VoiceCalibrationPro
     out[device] = { aliases, updatedAt: typeof updatedAt === 'number' ? updatedAt : 0 };
   }
   return out;
+}
+
+/**
+ * A settings file from before `citeStyle` existed: it switches to the CME
+ * style only while its classic cite formats are still the old defaults
+ * ("Smith 20", 12-7-2026). Someone who picked another short-cite or date
+ * format keeps the classic style they tuned. Mutates `parsed`.
+ */
+export function migrateCiteStyle(parsed: Record<string, unknown>): void {
+  if ('citeStyle' in parsed) return;
+  const short = parsed['citeShortFormat'] ?? 'yy';
+  const date = parsed['citeDateFormat'] ?? 'mdy-dash';
+  parsed['citeStyle'] = short === 'yy' && date === 'mdy-dash' ? 'cme' : 'classic';
 }
 
 function sanitize(s: Settings): Settings {
@@ -5373,6 +5422,8 @@ function sanitize(s: Settings): Settings {
     editorSpellcheck: !!s.editorSpellcheck,
     copyPreviousCiteNearestOnly: s.copyPreviousCiteNearestOnly === false ? false : true,
     citeShortFormat: s.citeShortFormat === 'yyyy' || s.citeShortFormat === 'apos' ? s.citeShortFormat : 'yy',
+    citeStyle: s.citeStyle === 'classic' ? 'classic' : 'cme',
+    cardFromUrlTitleLine: s.cardFromUrlTitleLine === true,
     citeDateFormat: s.citeDateFormat === 'mdy-slash' || s.citeDateFormat === 'iso' || s.citeDateFormat === 'long' ? s.citeDateFormat : 'mdy-dash',
     citeRequireUrl: s.citeRequireUrl !== false,
     citeLiveMarkers: s.citeLiveMarkers === true,

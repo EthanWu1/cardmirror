@@ -521,7 +521,21 @@ function classKey(el: Element): string {
   return `${el.getAttribute('class') ?? ''} ${el.getAttribute('id') ?? ''}`;
 }
 
+/** Text of the stand-in a dropped figure leaves; extractBody numbers it. */
+export const FIGURE_MARK = '\u0001figure\u0001';
+
 function removeJunk(root: Element): void {
+  // A figure that shows something (image, chart, table) leaves a stand-in
+  // paragraph where it stood, so the card can say "<<Figure N Omitted>>"
+  // (the team guide); its caption goes with it.
+  for (const fig of Array.from(root.querySelectorAll('figure'))) {
+    if (!fig.isConnected || fig.parentElement?.closest('figure')) continue;
+    if (!fig.querySelector('img, picture, svg, canvas, table, object, embed, video')) continue;
+    const stand = root.ownerDocument.createElement('p');
+    stand.setAttribute('data-cm-figure', '');
+    stand.textContent = FIGURE_MARK;
+    fig.replaceWith(stand);
+  }
   for (const el of Array.from(root.querySelectorAll(`${JUNK_TAGS}, ${JUNK_ROLES}`))) {
     // An <header> inside the article holds title/byline, never body text; a
     // <figure> wraps images and captions. Both go.
@@ -658,13 +672,29 @@ export function extractBody(doc: Document): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   for (const el of blocks) {
+    if (el.hasAttribute('data-cm-figure')) {
+      out.push(FIGURE_MARK);
+      continue;
+    }
     const text = cleanParagraph(blockText(el));
     if (!text || isBoilerplate(text)) continue;
     if (seen.has(text)) continue;
     seen.add(text);
     out.push(text);
   }
-  return out;
+  return numberFigures(out);
+}
+
+/** Figure stand-ins → "<<Figure N Omitted>>", numbered in order. A figure
+ *  before the first paragraph or after the last (a lead image, a trailing
+ *  graphic) is not in the text and leaves no note. */
+export function numberFigures(paras: readonly string[]): string[] {
+  const first = paras.findIndex((p) => p !== FIGURE_MARK);
+  if (first < 0) return [];
+  let last = paras.length - 1;
+  while (paras[last] === FIGURE_MARK) last--;
+  let n = 0;
+  return paras.slice(first, last + 1).map((p) => (p === FIGURE_MARK ? `<<Figure ${++n} Omitted>>` : p));
 }
 
 /** Parse HTML and read both metadata and body. `pageUrl` is the final

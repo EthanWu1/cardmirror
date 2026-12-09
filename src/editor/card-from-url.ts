@@ -5,12 +5,21 @@
  * `buildCiteFromMeta`), and the body is inserted plain — cutting
  * (underlining, highlighting) is the debater's job.
  *
+ *   CME (the default, cite-cme.ts):
+ *   John Smith ’24. Professor of Law at Yale. Ann Jones. “Title.”
+ *   Publication. March 5, 2024. https://….
+ *
+ *   classic:
  *   Smith & Jones 24 [John Smith, Professor of Law at Yale, and Ann Jones,
  *   "Title," Publication, 3-5-2024, https://…, accessed 12-8-2026]
  *
- * The short cite ("Lastname YY") follows Settings → Cites (two-digit,
- * four-digit or apostrophe year) and carries the cite mark; the URL keeps
- * a link mark.
+ * Settings → Cites picks the style (and, for classic, the two-digit,
+ * four-digit or apostrophe year). The oral / short cite carries the cite
+ * mark; the URL (always sanitized, cite-url.ts) keeps a link mark.
+ *
+ * The body keeps the source's paragraphs one for one (never merged or
+ * split). Figures the extractor dropped stand as "<<Figure N Omitted>>";
+ * the title can lead the body as "<<Title>> Title of Article.".
  */
 
 import { Fragment, type Mark, type Node as PMNode } from 'prosemirror-model';
@@ -28,6 +37,8 @@ import {
   type ShortCiteFormat,
 } from './cite-parse.js';
 import { insertAtCursorPos } from './insert-position.js';
+import { buildCmeCite, type CiteStyle } from './cite-cme.js';
+import { sanitizeCiteUrl } from './cite-url.js';
 import { extractUrlMeta, outletFromUrl } from './cite-fix.js';
 import {
   extractArticle,
@@ -105,14 +116,23 @@ export interface CiteFormatOptions {
   shortFormat: ShortCiteFormat;
   dateFormat: CiteDateFormat;
   now: Date;
+  /** Default classic (the shape these options describe). */
+  style?: CiteStyle;
 }
 
 export interface BuiltCite {
   text: string;
-  /** The "Lastname YY" token: [0, shortLength). Gets the cite mark. */
+  /** The oral / short cite gets the cite mark: [markFrom, markTo).
+   *  Classic cites lead with it (markFrom 0); CME cites start with the
+   *  first name, so the mark begins at the last name. */
+  markFrom: number;
+  markTo: number;
+  /** = markTo (older callers read the classic lead short cite). */
   shortLength: number;
   /** Where the URL sits in `text`, or -1. */
   urlAt: number;
+  /** The URL as written into the cite (sanitized; '' when none). */
+  url: string;
 }
 
 const tidy = (s: string): string => s.replace(/\s+/g, ' ').trim();
@@ -135,6 +155,13 @@ export function shortName(fields: CiteFields): string {
 }
 
 export function buildCite(fields: CiteFields, opts: CiteFormatOptions): BuiltCite {
+  if (opts.style === 'cme') {
+    const c = buildCmeCite(
+      { authors: fields.authors, date: fields.date, title: fields.title, publication: fields.publication, url: fields.url },
+      opts.now,
+    );
+    return { text: c.text, markFrom: c.markFrom, markTo: c.markTo, shortLength: c.markTo, urlAt: c.urlAt, url: c.url };
+  }
   const nowYear = opts.now.getFullYear();
   const name = shortName(fields);
   const year = fields.date ? formatShortYear(fields.date.year, opts.shortFormat, nowYear) : 'n.d.';
@@ -147,40 +174,58 @@ export function buildCite(fields: CiteFields, opts: CiteFormatOptions): BuiltCit
   const pub = tidy(fields.publication);
   if (pub && pub !== block) pieces.push(pub);
   if (fields.date) pieces.push(formatCiteDate(fields.date, opts.dateFormat));
-  const url = tidy(fields.url);
+  const url = sanitizeCiteUrl(tidy(fields.url));
   if (url) {
     pieces.push(url);
     pieces.push(`accessed ${formatToday(opts.now, opts.dateFormat)}`);
   }
   const long = pieces.join(', ').replace(/,", /g, '," ').replace(/,"$/, '"');
   const text = long ? `${short} [${long}]` : short;
-  return { text, shortLength: short.length, urlAt: url ? text.indexOf(url, short.length) : -1 };
+  return { text, markFrom: 0, markTo: short.length, shortLength: short.length, urlAt: url ? text.indexOf(url, short.length) : -1, url };
 }
 
-/** The cite paragraph: cite mark on the short cite, link mark on the URL. */
+/** The cite paragraph: cite mark on the oral / short cite, link mark on
+ *  the URL (`cite.url`, the sanitized address; `url` is the fallback for
+ *  older callers). Nothing else in the cite is formatted. */
 export function citeParagraph(cite: BuiltCite, url: string): PMNode {
   const citeMark = schema.marks['cite_mark']!.create();
-  const parts: PMNode[] = [schema.text(cite.text.slice(0, cite.shortLength), [citeMark])];
-  const rest = cite.text.slice(cite.shortLength);
-  const u = tidy(url);
-  if (cite.urlAt > 0 && /^https?:\/\//i.test(u)) {
-    const link: Mark = schema.marks['link']!.create({ href: u });
-    const at = cite.urlAt - cite.shortLength;
-    if (at > 0) parts.push(schema.text(rest.slice(0, at)));
-    parts.push(schema.text(u, [link]));
-    const tail = rest.slice(at + u.length);
-    if (tail) parts.push(schema.text(tail));
-  } else if (rest) {
-    parts.push(schema.text(rest));
+  const u = cite.url || tidy(url);
+  const linked = cite.urlAt >= cite.markTo && /^https?:\/\//i.test(u) && cite.text.startsWith(u, cite.urlAt);
+  const link: Mark | null = linked ? schema.marks['link']!.create({ href: u }) : null;
+  const cuts = [...new Set([0, cite.markFrom, cite.markTo, ...(linked ? [cite.urlAt, cite.urlAt + u.length] : []), cite.text.length])]
+    .filter((n) => n >= 0 && n <= cite.text.length)
+    .sort((a, b) => a - b);
+  const parts: PMNode[] = [];
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const a = cuts[i]!;
+    const b = cuts[i + 1]!;
+    if (b <= a) continue;
+    const marks = a >= cite.markFrom && b <= cite.markTo ? [citeMark] : link && a === cite.urlAt ? [link] : [];
+    parts.push(schema.text(cite.text.slice(a, b), marks));
   }
   return schema.nodes['cite_paragraph']!.create(null, parts);
 }
 
-/** tag + cite + plain body paragraphs, as one card node. */
-export function buildCard(tag: string, cite: BuiltCite, url: string, paragraphs: readonly string[]): PMNode {
+/** The guide's title line: "<<Title>> Title of Article." */
+export function titleLine(title: string): string {
+  const t = tidy(title).replace(/^["“]+|["”]+$/g, '');
+  if (!t) return '';
+  return `<<Title>> ${/[.?!]$/.test(t) ? t : `${t}.`}`;
+}
+
+export interface BuildCardOptions {
+  /** Lead the body with "<<Title>> …" (Settings: Card from URL title line). */
+  title?: string;
+}
+
+/** tag + cite + plain body paragraphs, as one card node. Each source
+ *  paragraph stays one paragraph (never merged or split). */
+export function buildCard(tag: string, cite: BuiltCite, url: string, paragraphs: readonly string[], opts: BuildCardOptions = {}): PMNode {
   const t = tidy(tag);
   const children: PMNode[] = [schema.nodes['tag']!.create({ id: newHeadingId() }, t ? schema.text(t) : null)];
   children.push(citeParagraph(cite, url));
+  const head = opts.title ? titleLine(opts.title) : '';
+  if (head) children.push(schema.nodes['card_body']!.create(null, schema.text(head)));
   for (const p of paragraphs) {
     const text = tidy(p);
     if (text) children.push(schema.nodes['card_body']!.create(null, schema.text(text)));

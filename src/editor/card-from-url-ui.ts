@@ -25,6 +25,8 @@ import { parseLooseDate, type ArticleAuthor, type ArticleDate, type ArticleMeta 
 import { buildCard, buildCite, insertCardTransaction, readSource, type CiteFields } from './card-from-url.js';
 import { ResolveError, resolvePdfBytes, resolveSource, type Fetcher, type Resolved, type ResolvedArticle, type SourceOrigin } from './card-resolve.js';
 import { identifySource } from './source-id.js';
+import { trimQual } from './cite-cme.js';
+import { omitFigureCaption } from './article-text.js';
 import './card-from-url.css';
 
 /** The desktop page fetcher, or null (web edition, Lite, older shell). */
@@ -294,6 +296,7 @@ export function openCardFromUrl(view: EditorView): void {
     previewStep.replaceChildren();
     const dateFormat = settings.get('citeDateFormat');
     const shortFormat = settings.get('citeShortFormat');
+    const style = settings.get('citeStyle');
     const { meta } = article;
 
     const grid = el('div', 'pmd-cfu-fields');
@@ -310,7 +313,9 @@ export function openCardFromUrl(view: EditorView): void {
 
     // Authors: one row each (name + qual), add / remove.
     const authorsBox = el('div', 'pmd-cfu-authors');
-    const authors: ArticleAuthor[] = meta.authors.length > 0 ? meta.authors.map((a) => ({ ...a })) : [{ name: '', qual: '' }];
+    // CME keeps qualifications succinct: the first role or two.
+    const authors: ArticleAuthor[] =
+      meta.authors.length > 0 ? meta.authors.map((a) => ({ ...a, qual: style === 'cme' ? trimQual(a.qual) : a.qual })) : [{ name: '', qual: '' }];
     const renderAuthors = (): void => {
       authorsBox.replaceChildren();
       authors.forEach((a, i) => {
@@ -374,10 +379,22 @@ export function openCardFromUrl(view: EditorView): void {
 
     const fields = (): CiteFields => ({ authors: authors.filter((a) => a.name.trim()), date, title: title.value, publication: pub.value, url: url.value.trim() });
     function refresh(): void {
-      const cite = buildCite(fields(), { shortFormat, dateFormat, now });
-      const short = el('span', 'pmd-cfu-cite-short', cite.text.slice(0, cite.shortLength));
-      citePreview.replaceChildren(short, document.createTextNode(cite.text.slice(cite.shortLength)));
+      const cite = buildCite(fields(), { shortFormat, dateFormat, now, style });
+      const short = el('span', 'pmd-cfu-cite-short', cite.text.slice(cite.markFrom, cite.markTo));
+      citePreview.replaceChildren(
+        document.createTextNode(cite.text.slice(0, cite.markFrom)),
+        short,
+        document.createTextNode(cite.text.slice(cite.markTo)),
+      );
     }
+
+    // "<<Title>> Title of Article." as the first body paragraph (saved).
+    const titleRow = el('label', 'pmd-cfu-title-line');
+    const titleCb = el('input');
+    titleCb.type = 'checkbox';
+    titleCb.checked = settings.get('cardFromUrlTitleLine');
+    titleCb.addEventListener('change', () => settings.set('cardFromUrlTitleLine', titleCb.checked));
+    titleRow.append(titleCb, document.createTextNode(' Put the title in the card as “<<Title>> …”'));
 
     // Paragraphs.
     const unchecked = new Set(article.unchecked);
@@ -390,7 +407,9 @@ export function openCardFromUrl(view: EditorView): void {
     parasHead.append(parasLabel, allBtn, noneBtn);
     const list = el('div', 'pmd-cfu-paras');
     const boxes: HTMLInputElement[] = [];
-    article.paragraphs.forEach((p, i) => {
+    // Captions of figures already dropped read "<<Figure N Omitted>>" (one for one).
+    const paragraphs = article.paragraphs.map(omitFigureCaption);
+    paragraphs.forEach((p, i) => {
       const r = el('label', 'pmd-cfu-para');
       const cb = el('input');
       cb.type = 'checkbox';
@@ -438,7 +457,7 @@ export function openCardFromUrl(view: EditorView): void {
     }
     if (!origin.label && !origin.note) originRow.hidden = true;
 
-    previewStep.append(grid, citeLabel, citePreview, parasHead, originRow, list);
+    previewStep.append(grid, citeLabel, citePreview, titleRow, parasHead, originRow, list);
     refresh();
     count();
 
@@ -448,9 +467,9 @@ export function openCardFromUrl(view: EditorView): void {
     okBtn.textContent = 'Insert card';
     insert = () => {
       const f = fields();
-      const cite = buildCite(f, { shortFormat, dateFormat, now });
-      const paras = article.paragraphs.filter((_p, i) => boxes[i]!.checked);
-      const card = buildCard(tag.value, cite, f.url, paras);
+      const cite = buildCite(f, { shortFormat, dateFormat, now, style });
+      const paras = paragraphs.filter((_p, i) => boxes[i]!.checked);
+      const card = buildCard(tag.value, cite, f.url, paras, titleCb.checked ? { title: f.title } : {});
       close();
       if (view.isDestroyed) return;
       view.dispatch(insertCardTransaction(view.state, card));

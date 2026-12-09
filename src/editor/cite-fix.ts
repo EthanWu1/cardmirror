@@ -36,17 +36,23 @@ import {
 } from './cite-parse.js';
 import {
   isShortOnly,
-  markStyleMatches,
   normalizedShortText,
   readCardCite,
+  shortMarkOk,
   spacingEdits,
   type CardCite,
   type CiteCheckOptions,
 } from './cite-check.js';
+import { isCmeCite } from './cite-parse.js';
+import { buildCmeCite, cmeDateToken, type CiteStyle } from './cite-cme.js';
+import { sanitizeCiteUrl } from './cite-url.js';
 import { normalizeCiteText } from './copy-matching-cite.js';
 
 export interface CiteFixOptions extends CiteCheckOptions {
   dateFormat: CiteDateFormat;
+  /** The style cites the fixes BUILD are written in (Settings → Cites).
+   *  Existing cites keep their own style either way. Default classic. */
+  style?: CiteStyle;
 }
 
 export type CiteFixKind = 'dedupe' | 'split' | 'copy' | 'short' | 'normalize' | 'spacing' | 'access' | 'style';
@@ -262,10 +268,27 @@ export function extractUrlMeta(lines: readonly string[], url: string, now: Date)
   return { author, title, publication, date, consumed };
 }
 
-/** The cite text a URL-only cite becomes, and how long its short cite is. */
-export function buildCiteFromMeta(meta: UrlMeta, url: string, opts: CiteFixOptions, accessText: string | null): { text: string; shortLength: number } {
+/** The cite text a URL-only cite becomes, and where its oral cite (the
+ *  Cite-marked span) sits: [markFrom, markTo). `shortLength` = markTo
+ *  for a classic cite, whose short cite leads. */
+export function buildCiteFromMeta(meta: UrlMeta, url: string, opts: CiteFixOptions, accessText: string | null): { text: string; shortLength: number; markFrom: number; markTo: number } {
   const nowYear = opts.now.getFullYear();
   const year = meta.date!.year!;
+  url = sanitizeCiteUrl(url);
+  if (opts.style === 'cme') {
+    const names = meta.author ? splitAuthorNames(meta.author) : [];
+    const built = buildCmeCite(
+      {
+        authors: names.map((name) => ({ name, qual: '' })),
+        date: { year, month: meta.date!.month, day: meta.date!.day },
+        title: meta.title ?? '',
+        publication: meta.publication ?? '',
+        url,
+      },
+      opts.now,
+    );
+    return { text: built.text, shortLength: built.markTo, markFrom: built.markFrom, markTo: built.markTo };
+  }
   const last = meta.author ? authorLastNames(meta.author) : [];
   const name = last.length > 0 ? joinShortNames(last, last.length > 2) : meta.publication!;
   const short = `${name} ${formatShortYear(year, opts.shortFormat, nowYear)}`;
@@ -277,7 +300,15 @@ export function buildCiteFromMeta(meta: UrlMeta, url: string, opts: CiteFixOptio
   pieces.push(url);
   pieces.push(accessText ?? `accessed ${formatToday(opts.now, opts.dateFormat)}`);
   const long = pieces.join(', ').replace(/,", /g, '," ');
-  return { text: `${short} [${long}]`, shortLength: short.length };
+  return { text: `${short} [${long}]`, shortLength: short.length, markFrom: 0, markTo: short.length };
+}
+
+/** "Ann Smith and Bo Jones" / "Ann Smith, Bo Jones & Cy Lee" → each name. */
+function splitAuthorNames(author: string): string[] {
+  return author
+    .split(/\s*(?:,\s*(?:and\s+|&\s*)?|\s&\s|\sand\s)\s*/)
+    .map((n) => n.trim())
+    .filter((n) => n && !/^et\.?\s*al\.?$/i.test(n));
 }
 
 function fixSplit(tr: Transaction, cardPos: number, opts: CiteFixOptions): boolean {
@@ -307,14 +338,17 @@ function fixSplit(tr: Transaction, cardPos: number, opts: CiteFixOptions): boole
     if (l && !link) link = l;
   });
   const citeMark = schema.marks['cite_mark']!.create();
-  const urlAt = built.text.indexOf(url.text);
-  const parts: PMNode[] = [schema.text(built.text.slice(0, built.shortLength), [citeMark])];
-  if (link && urlAt > 0) {
-    parts.push(schema.text(built.text.slice(built.shortLength, urlAt)));
-    parts.push(schema.text(url.text, [link]));
-    parts.push(schema.text(built.text.slice(urlAt + url.text.length)));
-  } else {
-    parts.push(schema.text(built.text.slice(built.shortLength)));
+  const cleanUrl = sanitizeCiteUrl(url.text);
+  const urlAt = cleanUrl ? built.text.lastIndexOf(cleanUrl) : -1;
+  const linkMark: Mark | null = link && urlAt >= built.markTo ? (link as Mark).type.create({ ...(link as Mark).attrs, href: cleanUrl }) : null;
+  const cuts = [...new Set([0, built.markFrom, built.markTo, ...(linkMark ? [urlAt, urlAt + cleanUrl.length] : []), built.text.length])].sort((a, b) => a - b);
+  const parts: PMNode[] = [];
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const a = cuts[i]!;
+    const b = cuts[i + 1]!;
+    if (b <= a) continue;
+    const marks = a >= built.markFrom && b <= built.markTo ? [citeMark] : linkMark && a === urlAt ? [linkMark] : [];
+    parts.push(schema.text(built.text.slice(a, b), marks));
   }
   const para = schema.nodes['cite_paragraph']!.create(firstPara.attrs, parts);
 
@@ -396,7 +430,25 @@ function fixInsertShort(tr: Transaction, cardPos: number, opts: CiteFixOptions):
   if (year === null) return false;
   const last = authorLastNames(p.author);
   if (last.length === 0) return false;
-  const short = `${joinShortNames(last, last.length > 2 || /et\.?\s*al/i.test(p.author))} ${formatShortYear(year, opts.shortFormat, opts.now.getFullYear())}`;
+  if (opts.style === 'cme') {
+    // CME: the oral cite is the first author's name + "’YY", in place:
+    // "John Smith. Professor…" → "John Smith ’20. Professor…". Only when
+    // the cite opens with that name; otherwise there is nothing safe to do.
+    const first = splitAuthorNames(p.author)[0] ?? p.author;
+    const at = p.text.indexOf(first);
+    if (at < 0 || p.text.slice(0, at).trim() !== '') return false;
+    const date = p.pubDate ?? p.dates.find((d) => d.year !== null) ?? null;
+    const token = cmeDateToken({ year, month: date?.year === year ? date.month : null, day: date?.year === year ? date.day : null }, opts.now);
+    const end = at + first.length;
+    const after = p.text.slice(end);
+    // "John Smith, Professor" → "John Smith ’20. Professor".
+    const comma = /^\s*,\s*/.exec(after);
+    const edits: TextEdit[] = comma
+      ? [{ from: end, to: end + comma[0].length, insert: ` ${token}. ` }]
+      : [{ from: end, to: end, insert: /^\s*\./.test(after) ? ` ${token}` : ` ${token}.` }];
+    return applyEdits(tr, cardPos, edits, opts.now);
+  }
+  const short =`${joinShortNames(last, last.length > 2 || /et\.?\s*al/i.test(p.author))} ${formatShortYear(year, opts.shortFormat, opts.now.getFullYear())}`;
   const start = p.longFrom;
   const edits: TextEdit[] = [];
   if (/^[[(]/.test(p.text.slice(start))) {
@@ -436,7 +488,8 @@ function fixAccessDate(tr: Transaction, cardPos: number, opts: CiteFixOptions): 
   const cite = readCardCite(card, opts.now);
   if (!cite) return false;
   const p = cite.parsed;
-  if (p.urls.length === 0 || p.accessDate || p.urlOnly) return false;
+  // CME cites carry no access date.
+  if (p.urls.length === 0 || p.accessDate || p.urlOnly || isCmeCite(p)) return false;
   const text = p.text;
   const end = p.signature ? p.signature.from : text.length;
   const lastUrl = p.urls[p.urls.length - 1]!;
@@ -462,7 +515,7 @@ function fixStyle(tr: Transaction, cardPos: number, opts: CiteFixOptions): boole
   const want = s.markRanges.map(([a, b]) => [a, b] as [number, number]);
   // Same rule as the checker's "short-unstyled": a card the list calls
   // fine is never restyled.
-  if (cite.styled && markStyleMatches(want, cite.marked, cite.text)) return false;
+  if (cite.styled && shortMarkOk(cite.parsed, cite.marked, cite.text)) return false;
   const citeType = schema.marks['cite_mark']!;
   for (const idx of cite.indices) {
     const at = childPos(card, cardPos, idx);

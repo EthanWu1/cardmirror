@@ -182,3 +182,19 @@ export function cleanPastedText(text: string): string[] {
   flush();
   return paras;
 }
+
+/** A figure caption paragraph: "Figure 3: …", "Fig. 2. …", "Chart 1 — …". */
+const CAPTION_RE = /^(?:Figure|Fig\.|Chart|Graph|Exhibit)\s+(\d{1,3}[A-Za-z]?)(?:\s*[.:|—–-]\s*|\s+(?=\p{Lu}))/u;
+
+/**
+ * Figure captions (text pasted from a page or a PDF, where the figure
+ * itself is already gone) become the team guide's note,
+ * "<<Figure N Omitted>>", keeping the source's own number. One paragraph
+ * in, one out, so paragraph indices stay valid; anything that is not a
+ * short caption is returned unchanged.
+ */
+export function omitFigureCaption(p: string): string {
+  const m = CAPTION_RE.exec(p.trim());
+  if (!m || p.length > 400) return p;
+  return `<<Figure ${m[1]!} Omitted>>`;
+}

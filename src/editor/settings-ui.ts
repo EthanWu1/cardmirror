@@ -1304,6 +1304,15 @@ class SettingsModal {
         ]),
       );
       return row;
+    } else if (meta.kind === 'citeStyle') {
+      row.appendChild(text);
+      row.appendChild(
+        buildRadioChoiceEditor('citeStyle', [
+          { value: 'cme', label: 'CME — Shreeram Modi ’25. Quals. “Title.” Publication. April 28, 2025. URL. (default)' },
+          { value: 'classic', label: 'Classic — Modi 25 [Shreeram Modi, Quals, "Title," Publication, 4-28-2025, URL, accessed …]' },
+        ]),
+      );
+      return row;
     } else if (meta.kind === 'citeDateFormat') {
       row.appendChild(text);
       row.appendChild(
@@ -6808,7 +6817,7 @@ function buildVersionHistoryEditor(): HTMLElement {
 
 /** A radio list over one string-valued setting (the Cites section's
  *  short-cite and date formats). Same markup as the paste-cursor rows. */
-function buildRadioChoiceEditor<K extends 'citeShortFormat' | 'citeDateFormat'>(
+function buildRadioChoiceEditor<K extends 'citeShortFormat' | 'citeDateFormat' | 'citeStyle'>(
   key: K,
   options: ReadonlyArray<{ value: Settings[K]; label: string }>,
 ): HTMLElement {

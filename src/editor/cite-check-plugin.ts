@@ -49,6 +49,7 @@ export function citeOptions(now: Date = new Date()): CiteFixOptions {
     shortFormat: settings.get('citeShortFormat'),
     dateFormat: settings.get('citeDateFormat'),
     requireUrl: settings.get('citeRequireUrl'),
+    style: settings.get('citeStyle'),
     now,
   };
 }

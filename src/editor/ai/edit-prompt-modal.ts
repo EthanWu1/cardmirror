@@ -11,7 +11,7 @@
  */
 
 import { settings } from '../settings.js';
-import { DEFAULT_AI_CITE_PROMPT } from './cite-creator.js';
+import { builtInCitePrompt } from './cite-creator.js';
 import {
   MAX_CITE_PROMPT_PRESETS,
   activateCitePromptPreset,
@@ -101,7 +101,7 @@ export function openCitePromptEditor(opts: CitePromptEditorOptions = {}): void {
   textarea.spellcheck = false;
   // A new preset starts from what's in use now, so "tweak the current
   // prompt into a second one" is the zero-effort path.
-  textarea.value = editing ? editing.prompt : settings.get('aiCitePrompt') || DEFAULT_AI_CITE_PROMPT;
+  textarea.value = editing ? editing.prompt : settings.get('aiCitePrompt') || builtInCitePrompt();
   textarea.rows = 24;
   dialog.appendChild(textarea);
 
@@ -113,7 +113,7 @@ export function openCitePromptEditor(opts: CitePromptEditorOptions = {}): void {
   resetBtn.className = 'pmd-prompt-btn';
   resetBtn.textContent = 'Restore default';
   resetBtn.addEventListener('click', () => {
-    textarea.value = DEFAULT_AI_CITE_PROMPT;
+    textarea.value = builtInCitePrompt();
   });
   footer.appendChild(resetBtn);
 

@@ -117,6 +117,14 @@ textarea.pmd-cfu-source {
 .pmd-cfu-cite-short {
   font-weight: 700;
 }
+.pmd-cfu-title-line {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85em;
+  opacity: 0.85;
+  cursor: pointer;
+}
 .pmd-cfu-paras-head {
   display: flex;
   align-items: center;

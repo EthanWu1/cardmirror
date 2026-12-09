@@ -40,6 +40,10 @@ export interface ScholarRecord {
   pmcid: string;
   arxivId: string;
   landingUrl: string;
+  /** Journal volume / issue / pages ("35", "2", "324-333"), when known. */
+  volume?: string;
+  issue?: string;
+  pages?: string;
 }
 
 export const emptyRecord = (): ScholarRecord => ({
@@ -128,9 +132,17 @@ function crossrefWork(m: Json): ScholarRecord {
   r.date = dateFromParts(m['issued']) ?? dateFromParts(m['published']) ?? dateFromParts(m['published-print']) ?? dateFromParts(m['published-online']) ?? dateFromParts(m['created']);
   r.journal = firstStr(m['container-title']);
   r.publisher = ws(m['publisher']);
+  setBiblio(r, ws(m['volume']), ws(m['issue']), ws(m['page']));
   r.abstract = abstractParagraphs(typeof m['abstract'] === 'string' ? m['abstract'] : '');
   r.landingUrl = httpUrl(m['URL']) || (r.doi ? `https://doi.org/${r.doi}` : '');
   return r;
+}
+
+/** Volume / issue / pages, kept only when they look like numbers. */
+function setBiblio(r: ScholarRecord, volume: string, issue: string, pages: string): void {
+  if (/^[\w.\-–]{1,12}$/.test(volume)) r.volume = volume;
+  if (/^[\w.\-–/]{1,12}$/.test(issue)) r.issue = issue;
+  if (/^[A-Za-z]?\d{1,6}(?:\s*[-–]\s*[A-Za-z]?\d{1,6})?$/.test(pages)) r.pages = pages.replace(/\s*[-–]\s*/, '–');
 }
 
 /** api.crossref.org/works/{doi} → record, or null when the answer is not one work. */
@@ -219,6 +231,10 @@ export function fromOpenAlex(text: string): ScholarRecord | null {
   const psrc = primary && isObj(primary['source']) ? (primary['source'] as Json) : null;
   r.journal = ws(psrc?.['display_name']);
   r.publisher = ws(psrc?.['host_organization_name']);
+  const bib = isObj(w['biblio']) ? (w['biblio'] as Json) : {};
+  const fp = ws(bib['first_page']);
+  const lp = ws(bib['last_page']);
+  setBiblio(r, ws(bib['volume']), ws(bib['issue']), fp && lp && lp !== fp ? `${fp}-${lp}` : fp);
   r.landingUrl = httpUrl(primary?.['landing_page_url']);
   const abs = invertedAbstract(w['abstract_inverted_index']);
   r.abstract = abs ? abstractParagraphs(abs) : [];
@@ -544,6 +560,11 @@ export function mergeRecords(...recs: Array<ScholarRecord | null | undefined>): 
   r.pmcid = pick('pmcid') ?? '';
   r.arxivId = pick('arxivId') ?? '';
   r.landingUrl = pick('landingUrl') ?? '';
+  // Volume / issue / pages travel together, from the first record with a volume.
+  const bib = rs.find((x) => x.volume) ?? rs.find((x) => x.issue || x.pages);
+  if (bib?.volume) r.volume = bib.volume;
+  if (bib?.issue) r.issue = bib.issue;
+  if (bib?.pages) r.pages = bib.pages;
   const seen = new Set<string>();
   for (const x of rs) for (const l of x.oa) if (!seen.has(l.url)) (seen.add(l.url), r.oa.push(l));
   return r;

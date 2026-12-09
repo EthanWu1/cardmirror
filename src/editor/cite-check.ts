@@ -20,7 +20,9 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import {
   OBJ,
+  REPORTER_RE,
   formatShortYear,
+  isCmeCite,
   joinShortNames,
   parseCite,
   titleCaseName,
@@ -223,9 +225,13 @@ export function normalizedShortText(p: ParsedCite, fmt: ShortCiteFormat, nowYear
   const s = p.short;
   if (!s) return null;
   const tok = s.date.text;
+  // A CME-shaped cite ("Modi ’25. Quals…") is held to the CME year
+  // whatever the classic setting says, so both styles stay valid.
+  if (isCmeCite(p)) fmt = 'cme';
   let date: string;
   if (/^n\.\s?d\.?$/i.test(tok)) date = 'n.d.';
   else if (tok.includes('/')) date = tok;
+  else if (/^['’]\d{1,2}-\d{1,2}$/.test(tok)) date = `’${tok.slice(1)}`;
   else if (s.year !== null) date = formatShortYear(s.year, fmt, nowYear);
   else return null;
   if (s.inline) {
@@ -314,6 +320,19 @@ export function expectedMarks(p: ParsedCite): Array<[number, number]> {
   return p.short ? p.short.markRanges : [];
 }
 
+/** The short cite's mark is one of the accepted placements. */
+export function shortMarkOk(p: ParsedCite, marked: Array<[number, number]>, text: string): boolean {
+  if (!p.short) return true;
+  if (markStyleMatches(p.short.markRanges, marked, text)) return true;
+  return !!p.short.altMarkRanges && markStyleMatches(p.short.altMarkRanges, marked, text);
+}
+
+/** A CME cite needs no URL when its place in print stands in: a book's
+ *  "Ch. 4" / "p. 65-67", a journal's volume, a court reporter. */
+export function cmeHasPrintPlace(p: ParsedCite): boolean {
+  return isCmeCite(p) && (/\b(?:Ch\.\s*\w|pp?\.\s*\d|vol\.\s*\d)/.test(p.long) || REPORTER_RE.test(p.long));
+}
+
 /** The cite mark sits exactly on the short cite (Verbatim convention):
  *  every visible character of `want` is marked and nothing visible outside
  *  it is. Whitespace is ignored either way — a mark over a neighbouring
@@ -387,7 +406,7 @@ export function checkCardLocal(card: PMNode, opts: CiteCheckOptions): CardLocal 
     if (p.noDate) issues.push(issue('nd', 'Dated "n.d." — no publication date'));
     else if (!hasYear) issues.push(issue('missing-date', 'No year or date'));
     if (!p.title && !p.source && p.urls.length === 0) issues.push(issue('missing-source', 'No title or source'));
-    if (opts.requireUrl && p.urls.length === 0) issues.push(issue('missing-url', 'No URL'));
+    if (opts.requireUrl && p.urls.length === 0 && !cmeHasPrintPlace(p)) issues.push(issue('missing-url', 'No URL'));
     if (!s && (p.author || hasYear)) issues.push(issue('no-short', 'No short cite (Lastname YY) before the full cite'));
   }
 
@@ -395,19 +414,20 @@ export function checkCardLocal(card: PMNode, opts: CiteCheckOptions): CardLocal 
   const years = [s?.year ?? null, p.pubDate?.year ?? null].filter((y): y is number => y !== null);
   const bad = years.find((y) => y > nowYear + 1 || y < 1500);
   if (bad !== undefined) issues.push(issue('year-range', `Year ${bad} is out of range`));
-  else if (s && s.year !== null && p.pubDate?.year != null && s.year !== p.pubDate.year && !s.date.text.includes('/')) {
+  else if (s && s.year !== null && p.pubDate?.year != null && s.year !== p.pubDate.year && !/[/-]/.test(s.date.text)) {
     issues.push(issue('year-mismatch', `Short cite says ${s.date.text}, the date says ${p.pubDate.year}`));
   }
 
   if (s) {
     const norm = normalizedShortText(p, opts.shortFormat, nowYear);
     if (norm !== null && norm !== s.text) issues.push(issue('short-format', `Short cite should read "${norm}"`));
-    if (cite.styled && !markStyleMatches(expectedMarks(p), cite.marked, cite.text)) {
+    if (cite.styled && !shortMarkOk(p, cite.marked, cite.text)) {
       issues.push(issue('short-unstyled', 'Cite style is not on the short cite alone'));
     }
   }
   if (spacingEdits(cite.text, p.urls, cite.joins).length > 0) issues.push(issue('spacing', 'Spacing or punctuation'));
-  if (p.urls.length > 0 && !p.accessDate && !p.urlOnly) issues.push(issue('access-date', 'No access date'));
+  // CME cites carry no access date.
+  if (p.urls.length > 0 && !p.accessDate && !p.urlOnly && !isCmeCite(p)) issues.push(issue('access-date', 'No access date'));
 
   const shortKey = s ? normalizeCiteText(`${p.lastNames.join(' ')} ${s.date.text.replace(/^['’]/, '')}`) : '';
   const sourceKey = p.urls[0]
