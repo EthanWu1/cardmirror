@@ -1,0 +1,246 @@
+/* Research panel (research-ui.ts). Rides the shared route-dialog surface,
+   spacing and buttons from style.css; only the search row, filters and
+   result list are its own. Width is set through --pmd-dialog-max-w (the
+   layout guard's contract). */
+.pmd-research-dialog {
+  --pmd-dialog-max-w: 58rem;
+  width: 58rem;
+  height: min(52rem, calc(100vh - 2 * var(--pmd-dialog-margin)));
+}
+.pmd-research-dialog .pmd-research-blurb {
+  margin: 0;
+  color: var(--pmd-c-dialog-muted);
+  line-height: 1.45;
+}
+
+.pmd-research-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.pmd-research-dialog .pmd-research-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--pmd-fs-md);
+  padding: 0.35rem 0.55rem;
+}
+.pmd-research-search-btn {
+  flex: 0 0 auto;
+}
+
+.pmd-research-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: -0.25rem;
+}
+.pmd-research-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.pmd-research-filter-label {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-research-select {
+  min-height: var(--pmd-control-h);
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--pmd-c-dialog-button-border);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-research-free {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  cursor: pointer;
+}
+.pmd-research-free input {
+  accent-color: var(--pmd-c-accent);
+  margin: 0;
+}
+
+.pmd-research-status {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  line-height: 1.4;
+}
+.pmd-research-status:empty,
+.pmd-research-notes:empty,
+.pmd-research-foot:empty {
+  display: none;
+}
+.pmd-research-status-error {
+  color: var(--pmd-c-danger, #b3261e);
+}
+.pmd-research-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: -0.4rem;
+}
+.pmd-research-note {
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  color: color-mix(in srgb, var(--pmd-c-warning) 75%, var(--pmd-c-dialog-text));
+}
+
+.pmd-research-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-research-crumb[hidden] {
+  display: none;
+}
+.pmd-research-crumb-text {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pmd-research-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--pmd-c-dialog-border);
+  flex: 1 1 auto;
+}
+.pmd-research-results:empty {
+  border-top: none;
+}
+.pmd-research-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.7rem 0.15rem 0.75rem;
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
+  min-width: 0;
+}
+.pmd-research-title {
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pmd-research-authors {
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  line-height: 1.35;
+}
+.pmd-research-why {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: help;
+}
+
+.pmd-research-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-research-badge {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 1px solid transparent;
+}
+.pmd-research-badge-free {
+  color: color-mix(in srgb, var(--pmd-c-success) 55%, var(--pmd-c-dialog-text));
+  background: color-mix(in srgb, var(--pmd-c-success) 14%, transparent);
+  border-color: color-mix(in srgb, var(--pmd-c-success) 45%, transparent);
+}
+.pmd-research-badge-paywalled {
+  color: var(--pmd-c-dialog-muted);
+  background: var(--pmd-c-dialog-bg-strong);
+  border-color: var(--pmd-c-dialog-border);
+}
+
+.pmd-research-link {
+  border: none;
+  background: none;
+  padding: 0.1rem 0.3rem;
+  border-radius: var(--pmd-radius-sm);
+  color: var(--pmd-c-accent);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--pmd-c-accent) 40%, transparent);
+  text-underline-offset: 2px;
+}
+.pmd-research-link:hover {
+  background: var(--pmd-c-dialog-hover);
+  text-decoration-color: currentColor;
+}
+.pmd-research-foot .pmd-research-link {
+  padding: 0 0.1rem;
+}
+
+.pmd-research-abstract {
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-research-abstract summary {
+  cursor: pointer;
+  color: var(--pmd-c-dialog-muted);
+  width: max-content;
+}
+.pmd-research-abstract p {
+  margin: 0.3rem 0 0;
+  line-height: 1.45;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.pmd-research-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+.pmd-research-action {
+  min-height: 1.75rem;
+  padding: 0.1rem 0.65rem;
+  border: 1px solid var(--pmd-c-dialog-button-border);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-button);
+  color: var(--pmd-c-dialog-button-text);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  cursor: pointer;
+}
+.pmd-research-action:hover {
+  background: var(--pmd-c-dialog-button-hover);
+}
+.pmd-research-action.pmd-research-cut {
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
+  border-color: var(--pmd-c-accent);
+  color: var(--pmd-c-text-on-accent);
+}
+.pmd-research-action.pmd-research-cut:hover {
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-fill, var(--pmd-c-accent)));
+}
+:is(.pmd-research-link, .pmd-research-action, .pmd-research-select):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pmd-c-focus, var(--pmd-c-accent));
+}
+
+.pmd-research-foot {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  line-height: 1.45;
+}

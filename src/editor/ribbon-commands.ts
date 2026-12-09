@@ -86,6 +86,15 @@ import {
 import { openCardFromUrl } from './card-from-url-ui.js';
 import { openResearchInbox } from './browser-ext/research-inbox-ui.js';
 import {
+  RESEARCH_ALIASES,
+  RESEARCH_COMMAND_IDS,
+  RESEARCH_DEFAULT_KEYS,
+  RESEARCH_LABELS,
+  isResearchCommandId,
+  type ResearchCommandId,
+} from './research/research-commands.js';
+import { openResearch } from './research/research-ui.js';
+import {
   isPluginCommandId,
   pluginCommandIds,
   pluginCommandLabel,
@@ -4737,6 +4746,7 @@ export type RibbonCommandId =
   | RoundNavCommandId
   | CiteHelpCommandId
   | CardFromUrlCommandId
+  | ResearchCommandId
   | 'toggleCommentsVisible'
   | 'addCommentToSelection'
   | 'addNoteToSelection'
@@ -5055,6 +5065,7 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   ...ROUND_NAV_COMMAND_IDS,
   ...CITE_HELP_COMMAND_IDS,
   ...CARD_FROM_URL_COMMAND_IDS,
+  ...RESEARCH_COMMAND_IDS,
   'toggleCommentsVisible',
   'addCommentToSelection',
   'addNoteToSelection',
@@ -5312,6 +5323,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   ...ROUND_NAV_LABELS,
   ...CITE_HELP_LABELS,
   ...CARD_FROM_URL_LABELS,
+  ...RESEARCH_LABELS,
   toggleCommentsVisible: 'Show / Hide Comments',
   addCommentToSelection: 'Add Comment to Selection',
   addNoteToSelection: 'Add Note to Selection',
@@ -5577,6 +5589,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   ...ROUND_NAV_ALIASES,
   ...CITE_HELP_ALIASES,
   ...CARD_FROM_URL_ALIASES,
+  ...RESEARCH_ALIASES,
   toggleAutosave: ['enable autosave', 'disable autosave', 'turn on autosave', 'turn off autosave'],
   newWindow: ['new view', 'second view', 'split view', 'open another view of this document', 'duplicate window'],
   markActiveAsSpeech: ['toggle speech doc', 'set speech document'],
@@ -5789,6 +5802,7 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   ...ROUND_NAV_DEFAULT_KEYS,
   ...CITE_HELP_DEFAULT_KEYS,
   ...CARD_FROM_URL_DEFAULT_KEYS,
+  ...RESEARCH_DEFAULT_KEYS,
   toggleCommentsVisible: '',
   addCommentToSelection: '',
   addNoteToSelection: 'Mod-Shift-n',
@@ -6543,6 +6557,15 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
       }
       if (!view) return false;
       openCardFromUrl(view);
+      return true;
+    };
+  }
+  // Research: the scholarly search panel, over the view it was run in.
+  if (isResearchCommandId(id)) {
+    return (_state, dispatch, view) => {
+      if (!dispatch) return true;
+      if (!view) return false;
+      openResearch(view);
       return true;
     };
   }
