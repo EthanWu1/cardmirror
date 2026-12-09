@@ -23,7 +23,7 @@
  *   - requests are rate limited; there is no CORS wildcard and no endpoint
  *     that reads anything from disk.
  *
- * Endpoints: POST /pair, POST /hello (challenge), GET /status, POST /cards,
+ * Endpoints: POST /pair, POST /hello (challenge), POST /status, POST /cards,
  * POST /duplicate-check. The key is returned once, by /pair, and is never
  * echoed or logged after that.
  *
@@ -409,7 +409,7 @@ export class ExtBridge {
     if (req.body === null) return json(413, { error: 'too-large' });
 
     const route = `${req.method.toUpperCase()} ${req.path}`;
-    const known = ['POST /pair', 'POST /hello', 'GET /status', 'POST /cards', 'POST /duplicate-check'];
+    const known = ['POST /pair', 'POST /hello', 'POST /status', 'POST /cards', 'POST /duplicate-check'];
     if (!known.includes(route)) return json(404, { error: 'not-found' });
 
     let parsed: unknown = undefined;
@@ -430,7 +430,7 @@ export class ExtBridge {
     const auth = this.checkSignature(req, origin!);
     if (auth !== 'ok') return json(401, { error: auth, app: 'CardMirror', paired: !!this.pairing });
 
-    if (route === 'GET /status') return json(200, { app: 'CardMirror', version: this.deps.version, paired: true, libraryPrefix: this.libraryPrefix });
+    if (route === 'POST /status') return json(200, { app: 'CardMirror', version: this.deps.version, paired: true, libraryPrefix: this.libraryPrefix });
     if (route === 'POST /cards') {
       const v = validateCardsPayload(parsed);
       if (!v.ok) return json(400, { error: 'schema', detail: v.error });

@@ -172,7 +172,7 @@ describe('pairing and signed requests', () => {
     expect(stored()?.proofKey).toBe(key);
     // The code is single use.
     expect((await bridge.handle(req({ json: { code: '123456' } }))).status).toBe(403);
-    const st = await bridge.handle(signed(key, 'GET', '/status'));
+    const st = await bridge.handle(signed(key, 'POST', '/status', {}));
     expect(st.status).toBe(200);
     expect(st.body['version']).toBe('9.9.9');
     const cards = await bridge.handle(signed(key, 'POST', '/cards', payload()));
@@ -216,14 +216,14 @@ describe('pairing and signed requests', () => {
   it('a stale or future timestamp is rejected', async () => {
     const { bridge } = setup();
     const key = await pairOk(bridge);
-    expect((await bridge.handle(signed(key, 'GET', '/status', undefined, { ts: T0 - 61_000 }))).body['error']).toBe('stale');
-    expect((await bridge.handle(signed(key, 'GET', '/status', undefined, { ts: T0 + 61_000 }))).body['error']).toBe('stale');
-    expect((await bridge.handle(signed(key, 'GET', '/status', undefined, { ts: T0 - 59_000 }))).status).toBe(200);
+    expect((await bridge.handle(signed(key, 'POST', '/status', {}, { ts: T0 - 61_000 }))).body['error']).toBe('stale');
+    expect((await bridge.handle(signed(key, 'POST', '/status', {}, { ts: T0 + 61_000 }))).body['error']).toBe('stale');
+    expect((await bridge.handle(signed(key, 'POST', '/status', {}, { ts: T0 - 59_000 }))).status).toBe(200);
   });
   it('another path, a wrong key, no signature, or another extension: 401', async () => {
     const { bridge, delivered } = setup();
     const key = await pairOk(bridge);
-    const forStatus = signed(key, 'GET', '/status');
+    const forStatus = signed(key, 'POST', '/status', {});
     expect((await bridge.handle({ ...forStatus, method: 'POST', path: '/duplicate-check', body: '{}' })).status).toBe(401);
     expect((await bridge.handle(signed(Buffer.alloc(32, 1).toString('base64url'), 'POST', '/cards', payload()))).status).toBe(401);
     expect((await bridge.handle(req({ path: '/cards', json: payload() }))).body['error']).toBe('unsigned');
@@ -234,7 +234,7 @@ describe('pairing and signed requests', () => {
     const { bridge } = setup();
     const key = await pairOk(bridge);
     bridge.revoke();
-    expect((await bridge.handle(signed(key, 'GET', '/status'))).status).toBe(401);
+    expect((await bridge.handle(signed(key, 'POST', '/status', {}))).status).toBe(401);
   });
 });
 
@@ -299,7 +299,7 @@ describe('the server', () => {
     expect(port).toBeGreaterThan(0);
     try {
       const host = `127.0.0.1:${port}`;
-      const unpaired = await call(port!, { headers: { origin: EXT, host } });
+      const unpaired = await call(port!, { method: 'POST', headers: { origin: EXT, host, 'content-type': 'application/json' }, body: '{}' });
       expect(unpaired.status).toBe(401);
       expect(unpaired.headers['access-control-allow-origin']).toBe(EXT);
       const web = await call(port!, { headers: { origin: 'https://evil.example', host } });
@@ -319,6 +319,19 @@ describe('the server', () => {
       await bridge.stop();
     }
     expect(bridge.status().running).toBe(false);
+  });
+  it('status is POST only: Chrome drops Origin from an extension GET, so GET would always read as unpaired', async () => {
+    const { bridge } = setup({ now: Date.now });
+    const port = (await bridge.start([0]))!;
+    try {
+      const host = `127.0.0.1:${port}`;
+      expect((await call(port, { headers: { origin: EXT, host } })).status).toBe(404);
+      const post = await call(port, { method: 'POST', headers: { origin: EXT, host, 'content-type': 'application/json' }, body: '{}' });
+      expect(post.status).toBe(401);
+      expect(JSON.parse(post.body).app).toBe('CardMirror');
+    } finally {
+      await bridge.stop();
+    }
   });
   it('a streamed body past 2 MB is answered 413 and cut off without waiting for the end', async () => {
     const { bridge } = setup({ now: Date.now });
