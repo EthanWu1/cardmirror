@@ -37,10 +37,19 @@ export function doiKey(raw: string): string | null {
   return d ? `doi:${d.toLowerCase()}` : null;
 }
 
-/** Every key a source has: its page URL, canonical URL and DOI. */
+/** A site's front page ("https://news.example/", no query). Some sites name it
+ *  as every article's canonical URL, which would make every page look alike. */
+export function isHomepage(raw: string): boolean {
+  const k = raw ? urlKey(raw) : null;
+  return !!k && k.startsWith('url:') && !k.slice(4).includes('/') && !k.includes('?');
+}
+
+/** Every key a source has: its page URL, canonical URL and DOI. A front
+ *  page counts only when no other address is known. */
 export function sourceKeys(urls: readonly string[], doi: string): string[] {
   const out = new Set<string>();
-  for (const u of urls) {
+  const usable = urls.filter((u) => u && !isHomepage(u));
+  for (const u of usable.length ? usable : urls) {
     const k = u ? urlKey(u) : null;
     if (k) out.add(k);
   }

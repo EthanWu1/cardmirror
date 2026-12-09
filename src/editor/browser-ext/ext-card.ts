@@ -19,6 +19,7 @@ import { pageScholar } from '../scholarly-meta.js';
 import { outletFromUrl } from '../cite-fix.js';
 import { buildCard, buildCite, type CiteFormatOptions } from '../card-from-url.js';
 import { trimQual } from '../cite-format.js';
+import { isHomepage } from './source-key.js';
 
 /** Mirrors apps/desktop/src/ext-bridge.ts (validated there). */
 export interface ExtPage {
@@ -41,13 +42,17 @@ export interface ExtCardsPayload {
   cards: ExtSelection[];
 }
 
+/** A canonical URL that is only the site's front page, on an article page:
+ *  some sites do that, and it would make every article look the same. */
+const frontPageCanonical = (page: ExtPage): boolean => isHomepage(page.canonicalUrl) && !isHomepage(page.url);
+
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The page's head, rebuilt as HTML for the shared metadata reader. */
 export function headHtml(page: ExtPage): string {
   const parts: string[] = ['<!doctype html><html><head>'];
   if (page.title) parts.push(`<title>${esc(page.title)}</title>`);
-  if (page.canonicalUrl) parts.push(`<link rel="canonical" href="${esc(page.canonicalUrl)}">`);
+  if (page.canonicalUrl && !frontPageCanonical(page)) parts.push(`<link rel="canonical" href="${esc(page.canonicalUrl)}">`);
   for (const [name, content] of page.meta) {
     const attr = /^(?:og|article|book|profile|music|video):/i.test(name) ? 'property' : 'name';
     parts.push(`<meta ${attr}="${esc(name)}" content="${esc(content)}">`);
@@ -68,8 +73,10 @@ export interface PageMeta {
 /** Cite fields, DOI and site name from the extension's page metadata. */
 export function metaFromPage(page: ExtPage, now: Date = new Date()): PageMeta {
   const doc = new DOMParser().parseFromString(headHtml(page), 'text/html');
-  const pageUrl = page.canonicalUrl || page.url;
+  const pageUrl = page.canonicalUrl && !frontPageCanonical(page) ? page.canonicalUrl : page.url;
   const meta = extractMeta(doc, pageUrl, now);
+  // og:url can name the front page too: the article's own address wins.
+  if (meta.url && isHomepage(meta.url) && !isHomepage(page.url)) meta.url = page.url;
   const scholar = pageScholar(doc, pageUrl);
   if (!meta.title && page.title) meta.title = page.title.trim();
   if (!meta.publication) meta.publication = outletFromUrl(page.url) ?? '';

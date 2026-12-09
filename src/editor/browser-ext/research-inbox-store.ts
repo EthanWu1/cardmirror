@@ -112,15 +112,35 @@ export class ResearchInboxStore {
     }
   }
 
+  /** Told when the storage quota forced cards out (how many). */
+  onDropped: ((count: number) => void) | null = null;
+
+  private write(items: ResearchItem[]): boolean {
+    try {
+      this.storage?.setItem(STORAGE_KEY, JSON.stringify(items));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   private save(): void {
-    // Over the storage quota: drop the oldest until it fits.
-    for (let keep = this.items.length; keep >= 0; keep = Math.floor(keep * 0.8)) {
-      try {
-        this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.items.slice(0, keep)));
-        this.items = this.items.slice(0, keep);
-        break;
-      } catch {
-        if (keep === 0) break;
+    // Over the storage quota: first give up the unused context around older
+    // cards (the paragraphs not widened into), then, only if that is not
+    // enough, the oldest cards, and say so.
+    if (!this.write(this.items)) {
+      const slim = this.items.map((it, i) =>
+        i === 0 ? it : { ...it, before: it.before.slice(it.before.length - it.widenBefore), after: it.after.slice(0, it.widenAfter) },
+      );
+      if (this.write(slim)) {
+        this.items = slim;
+      } else {
+        const total = slim.length;
+        let keep = Math.floor(total * 0.8);
+        while (keep > 0 && !this.write(slim.slice(0, keep))) keep = Math.floor(keep * 0.8);
+        if (keep === 0) this.write([]);
+        this.items = slim.slice(0, keep);
+        if (total - keep > 0) this.onDropped?.(total - keep);
       }
     }
     this.notify();
