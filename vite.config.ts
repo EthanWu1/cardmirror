@@ -183,6 +183,10 @@ export default defineConfig(({ command }) => {
       warmup: {
         clientFiles: ['./src/editor/collab/collab-ui.ts'],
       },
+      // Agent worktrees and build output must not reload the dev page.
+      watch: {
+        ignored: ['**/.claude/**', '**/.playwright-mcp/**', '**/apps/desktop/release/**'],
+      },
     },
     // Second HTML entry: the floating always-on-top timer window
     // (desktop pop-out; timer.html → timer-popout.ts). Tiny by

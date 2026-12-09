@@ -939,10 +939,15 @@ button {
   --pmd-c-scrollbar-doc-hover: rgba(0, 0, 0, 0.28);
 
   
-  --pmd-c-accent: #4c82e8;
-  --pmd-c-accent-hover: #6294f0;
-  --pmd-c-accent-soft: rgba(76, 130, 232, 0.18);
-  --pmd-c-focus: #6294f0;
+  /* Accent text/lines need a lighter blue on dark chrome (5.7:1), while
+     white text on a solid accent fill needs a darker one (4.8:1). UI audit
+     2026-12-08: one #4c82e8 gave ~3.7:1 both ways. */
+  --pmd-c-accent: #7aa5f5;
+  --pmd-c-accent-hover: #93b6f7;
+  --pmd-c-accent-fill: #3b6fd4;
+  --pmd-c-accent-fill-hover: #335fb8;
+  --pmd-c-accent-soft: rgba(122, 165, 245, 0.18);
+  --pmd-c-focus: #93b6f7;
 
   
   --pmd-c-success: #22c55e;
@@ -1401,7 +1406,7 @@ html.pmd-speech-banner-visible {
 #ribbon #timer-toggle-btn[aria-pressed="true"],
 .pmd-pane-focused .pmd-pane-chip,
 :is(#ribbon, body.pmd-timer-popout-page) .pmd-timer-start[aria-pressed="true"] {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
 }
 
@@ -2367,7 +2372,7 @@ body:not(.pmd-multi-doc) #app {
   font-family: inherit;
   font-size: inherit;
   color: var(--pmd-c-text-on-accent);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   border: 1px solid var(--pmd-c-accent);
   border-radius: var(--pmd-radius-sm);
   padding: 0 0.6rem;
@@ -2376,7 +2381,7 @@ body:not(.pmd-multi-doc) #app {
 #update-chip:hover,
 .pmd-home-update:hover {
   color: var(--pmd-c-text-on-accent);
-  background: var(--pmd-c-accent-hover);
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover));
   border-color: var(--pmd-c-accent-hover);
 }
 #update-chip[hidden],
@@ -3793,11 +3798,11 @@ body.pmd-override-shading [data-shading] {
   background: var(--pmd-c-hover);
 }
 .pmd-theme-editor-btn[aria-pressed='true'] {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
 }
 .pmd-theme-editor-btn[aria-pressed='true']:hover {
-  background: var(--pmd-c-accent-hover);
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover));
 }
 .pmd-theme-editor-btn:last-child { border-right: none; }
 
@@ -5127,7 +5132,7 @@ html.pmd-home-active #speech-doc-banner {
   outline-offset: -2px;
 }
 .pmd-home-session-role {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
 }
 .pmd-home-session-forget {
@@ -5886,13 +5891,13 @@ body.pmd-nav-resize-active {
 .pmd-recovery-sidebar-row-btn-open,
 .pmd-save-as-btn-primary,
 .pmd-qc-add-btn-primary {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   border-color: var(--pmd-c-accent);
 }
 
 .pmd-nav-level-btn-active:hover {
-  background: var(--pmd-c-accent-hover);
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover));
 }
 
 /* Close (×) button in the nav-pane header. Sized to match the
@@ -5936,7 +5941,7 @@ body.pmd-nav-resize-active {
    non-matches" filters the outline down to matches plus their ancestors. */
 .pmd-nav-search-btn.pmd-nav-search-btn-active,
 .pmd-nav-search-btn.pmd-nav-search-btn-active:hover {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   border-color: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
 }
@@ -6957,7 +6962,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 
 #read-mode-btn.pmd-active:hover:not(:disabled),
 #reader-view-btn.pmd-active:hover:not(:disabled) {
-  background: var(--pmd-c-accent-hover);
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover));
 }
 
 /* While read mode is active, ProseMirror's contenteditable=false makes
@@ -7255,14 +7260,14 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 .pmd-bulk-btn-primary,
 .pmd-bench-btn-primary,
 .pmd-file-tool-btn-primary {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   border-color: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
 }
 :is(.pmd-text-prompt-ok, .pmd-confirm-ok, .pmd-route-btn-primary, .pmd-prompt-btn-primary,
   .pmd-clod-btn-primary, .pmd-save-as-btn-primary, .pmd-qc-add-btn-primary, .pmd-bulk-btn-primary,
   .pmd-bench-btn-primary, .pmd-file-tool-btn-primary):hover:not(:disabled) {
-  background: var(--pmd-c-accent-hover);
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover));
   border-color: var(--pmd-c-accent-hover);
   color: var(--pmd-c-text-on-accent);
 }
@@ -7606,7 +7611,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   height: 0.95rem;
   margin-top: -0.475rem;
   border-radius: 2px;
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   opacity: 0;
   transform: scaleY(0.4);
   transition: opacity 160ms ease, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -8193,7 +8198,7 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
 }
 .pmd-settings-toggle:checked {
   border-color: var(--pmd-c-accent);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
 }
 .pmd-settings-toggle:checked::after {
   transform: translateX(calc(2rem - 1.125rem));
@@ -10485,11 +10490,11 @@ body.pmd-comments-resize-active {
   font-size: 0.8rem;
   border-radius: var(--pmd-radius-sm);
   border: 1px solid var(--pmd-c-accent);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   cursor: pointer;
 }
-.pmd-ai-convert-btn:hover { background: var(--pmd-c-accent-hover); }
+.pmd-ai-convert-btn:hover { background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover)); }
 .pmd-ai-convert-btn:disabled { opacity: 0.6; cursor: default; }
 .pmd-flashcard-card-header {
   display: flex;
@@ -10726,7 +10731,7 @@ body.pmd-comments-resize-active {
   justify-content: center;
   width: 1.4rem;
   height: 1.4rem;
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   border-radius: 50%;
   font-size: 0.7rem;
@@ -10799,7 +10804,7 @@ body.pmd-comments-resize-active {
   color: var(--pmd-c-text-muted);
 }
 .pmd-comment-edit-btn.pmd-comment-edit-save {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   border-color: transparent;
   color: var(--pmd-c-text-on-accent);
 }
@@ -10871,13 +10876,13 @@ body.pmd-comments-resize-active {
   padding: 0;
   border-radius: var(--pmd-radius-sm);
   border: 1px solid var(--pmd-c-accent);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   cursor: pointer;
   font-family: inherit;
 }
 .pmd-comment-reply-submit:hover {
-  background: var(--pmd-c-accent-hover);
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover));
 }
 .pmd-comment-reply-submit .pmd-icon {
   width: 0.95rem;
@@ -12721,7 +12726,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 .pmd-bulk-btn-primary {
   width: 100%;
 }
-.pmd-bulk-btn-primary:disabled { background: var(--pmd-c-accent); }
+.pmd-bulk-btn-primary:disabled { background: var(--pmd-c-accent-fill, var(--pmd-c-accent)); }
 .pmd-bulk-status {
   font-size: 0.82rem;
   color: var(--pmd-c-text-muted);
@@ -12744,7 +12749,7 @@ body.pmd-recovery-active.pmd-multi-doc #app {
 .pmd-bulk-progress-fill {
   height: 100%;
   width: 0;
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   transition: width 120ms linear;
 }
 
@@ -14359,7 +14364,7 @@ textarea.pmd-text-prompt-input {
   border-top: 1px solid var(--pmd-c-border-soft);
 }
 .pmd-learn-session-show {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   border: 1px solid var(--pmd-c-accent);
   border-radius: var(--pmd-radius-md);
@@ -14369,7 +14374,7 @@ textarea.pmd-text-prompt-input {
   cursor: pointer;
   font-family: inherit;
 }
-.pmd-learn-session-show:hover { background: var(--pmd-c-accent-hover); }
+.pmd-learn-session-show:hover { background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover)); }
 
 .pmd-learn-session-grade {
   flex: 0 1 11rem;
@@ -14465,7 +14470,7 @@ textarea.pmd-text-prompt-input {
 }
 .pmd-learn-manage-new:hover { background: var(--pmd-c-hover); }
 .pmd-learn-manage-review {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   border: 1px solid var(--pmd-c-accent);
   border-radius: var(--pmd-radius-md);
@@ -14475,7 +14480,7 @@ textarea.pmd-text-prompt-input {
   cursor: pointer;
   font-family: inherit;
 }
-.pmd-learn-manage-review:hover { background: var(--pmd-c-accent-hover); }
+.pmd-learn-manage-review:hover { background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover)); }
 .pmd-learn-manage-close {
   background: transparent;
   border: none;
@@ -15397,7 +15402,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
   flex: 0 0 auto;
   background: var(--pmd-c-text-faint);
 }
-.pmd-voice-pill.pmd-voice-mode-command .pmd-voice-dot { background: var(--pmd-c-accent); }
+.pmd-voice-pill.pmd-voice-mode-command .pmd-voice-dot { background: var(--pmd-c-accent-fill, var(--pmd-c-accent)); }
 .pmd-voice-pill.pmd-voice-mode-dictation .pmd-voice-dot { background: var(--pmd-c-success); }
 .pmd-voice-pill.pmd-voice-mode-asleep .pmd-voice-dot { background: var(--pmd-c-text-faint); }
 /* Persistent mode badge — the text channel for the mode (the dot/ring
@@ -15473,7 +15478,7 @@ body.pmd-timer-popout-page .pmd-timer-display {
 }
 
 /* Speech detected: the meter's fill brightens while the VAD hears speech. */
-.pmd-voice-pill.pmd-voice-speech .pmd-voice-meter > div { background: var(--pmd-c-accent); }
+.pmd-voice-pill.pmd-voice-speech .pmd-voice-meter > div { background: var(--pmd-c-accent-fill, var(--pmd-c-accent)); }
 .pmd-voice-menu-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .pmd-voice-holdkey-editor { display: flex; align-items: center; gap: 0.5rem; }
 .pmd-voice-holdkey-current { padding: 0.15rem 0.45rem; border: 1px solid var(--pmd-c-border-soft); border-radius: var(--pmd-radius-sm); background: var(--pmd-c-hover); }
@@ -15692,7 +15697,7 @@ body.pmd-mobile:not(.pmd-multi-doc) #app {
   cursor: pointer;
 }
 .pmd-mode-active {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-bg);
   border-color: var(--pmd-c-accent);
 }
@@ -16137,7 +16142,7 @@ body.pmd-mobile .pmd-mobile-unit-selected {
   content: 'Tap a destination';
   display: block;
   padding: 0.45rem 0.75rem;
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-bg);
   font-size: 0.85rem;
   text-align: center;
@@ -16278,7 +16283,7 @@ body.pmd-mobile-tablet.pmd-mobile-rail-collapsed .pmd-mobile-movesheet {
   font-size: 0.85rem;
 }
 .pmd-cardcutter-chip[aria-pressed='true'] {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-bg);
   border-color: var(--pmd-c-accent);
 }
@@ -16963,7 +16968,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
   background: var(--pmd-c-hover-strong);
 }
 .pmd-receive-badge-unread {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
 }
 /* Inbox list — upward overlay popover, same family as the send panel. */
@@ -17192,7 +17197,7 @@ body.pmd-multi-doc .pmd-cardcutter-trim {
 }
 .pmd-receive-row-join:hover,
 .pmd-row-preview:hover {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-bg);
 }
 
@@ -18149,7 +18154,7 @@ body.pmd-multi-doc #collab-chip {
 }
 
 .pmd-tour-dot-active {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
 }
 
 .pmd-tour-buttons {
@@ -18431,7 +18436,7 @@ body.pmd-tabbed .pmd-multi-nav {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
 }
 
 .pmd-tab-dirty[hidden] {
@@ -18500,7 +18505,7 @@ body.pmd-tabbed .pmd-multi-nav {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
 }
 
 .pmd-tab-drag-proxy-name {
@@ -18513,7 +18518,7 @@ body.pmd-tabbed .pmd-multi-nav {
   width: 2px;
   border-radius: var(--pmd-radius-xs);
   pointer-events: none;
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   box-shadow: 0 0 4px color-mix(in srgb, var(--pmd-c-accent) 60%, transparent);
   transition: left 0.05s ease, height 0.05s ease, top 0.05s ease;
 }
@@ -18537,7 +18542,7 @@ body.pmd-tabbed .pmd-multi-nav {
 
 .pmd-tab-drop-zone[data-mode='split'] {
   border-radius: var(--pmd-radius-sm);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   box-shadow: 0 0 10px color-mix(in srgb, var(--pmd-c-accent) 70%, transparent);
 }
 
@@ -19070,6 +19075,10 @@ body.pmd-timer-open #flow-toolbar .pmd-flow-toolbar-round > :not(.pmd-flow-toolb
   z-index: 260;
   display: grid;
   grid-template-columns: repeat(2, minmax(14rem, auto));
+  /* Size to the widest row: shrink-to-fit against the small More button
+     squeezed "Argument suggestions  Ctrl+Space ✓" past its column. */
+  width: max-content;
+  max-width: calc(100vw - 1rem);
   max-height: calc(100vh - 3rem);
   overflow: auto;
   padding: var(--pmd-space-2);
@@ -19348,7 +19357,7 @@ body.pmd-flow-active:not(.pmd-multi-doc) .pmd-speech-split {
   bottom: 0;
   left: 3px;
   width: 2px;
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   opacity: 0;
   transition: opacity 150ms ease-out;
 }
@@ -20053,7 +20062,7 @@ body.pmd-multi-doc #collab-chip {
    [data-prep-label]) already exist here; only these rules were
    dropped in the migration. */
 #ribbon .pmd-timer-start[aria-pressed="true"] {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
 }
 
@@ -20400,7 +20409,7 @@ body.pmd-multi-doc #collab-chip {
 .pmd-slot-picker-cell.pmd-slot-picker-over {
   border-style: solid;
   border-color: var(--pmd-c-accent);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
 }
 /* A pane (and its outline section) the dragged document would land in. */
@@ -20431,7 +20440,7 @@ body.pmd-multi-doc #collab-chip {
   max-width: 16rem;
   padding: 0.15rem 0.5rem;
   border-radius: var(--pmd-radius-sm);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   font-size: 0.78rem;
   white-space: nowrap;
@@ -20705,7 +20714,7 @@ body.pmd-multi-doc #collab-chip {
 .pmd-send-target-subject.pmd-send-target-subject-hot {
   border-style: solid;
   border-color: var(--pmd-c-accent);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
 }
 
@@ -21062,13 +21071,13 @@ body.pmd-multi-doc #collab-chip {
    while on; with the bottom bar gone the notes are the window's last row. */
 /* On: filled accent blue, as the ribbon's Read mode button is. */
 .pmd-inbox-tool.pmd-card-preview-readmode[aria-pressed="true"] {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   border-color: var(--pmd-c-accent);
   box-shadow: none;
 }
 .pmd-inbox-tool.pmd-card-preview-readmode[aria-pressed="true"]:hover {
-  background: var(--pmd-c-accent-hover);
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover));
 }
 .pmd-inbox-tool[hidden] {
   display: none;
@@ -21470,12 +21479,12 @@ body.pmd-multi-doc #collab-chip {
   cursor: default;
 }
 .pmd-inbox-tool.pmd-qc-manage-save.pmd-qc-manage-save-dirty {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   border-color: var(--pmd-c-accent);
   color: var(--pmd-c-text-on-accent);
 }
 .pmd-inbox-tool.pmd-qc-manage-save.pmd-qc-manage-save-dirty:hover {
-  background: var(--pmd-c-accent-hover);
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover));
 }
 .pmd-qc-manage-status {
   align-self: center;
@@ -21500,7 +21509,7 @@ body.pmd-multi-doc #collab-chip {
 /* Read mode, on: filled accent blue wherever the eye is (Inbox, Manage
    Quick Cards). */
 .pmd-inbox-tool.pmd-card-preview-readmode[aria-pressed="true"] {
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   border-color: var(--pmd-c-accent);
   box-shadow: none;
@@ -21914,7 +21923,7 @@ body.pmd-multi-doc #collab-chip {
   padding: 0.25rem 0.85rem;
   border: 1px solid var(--pmd-c-accent);
   border-radius: var(--pmd-radius-sm);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   font: inherit;
   font-weight: 600;
@@ -21924,7 +21933,7 @@ body.pmd-multi-doc #collab-chip {
   margin-left: auto;
 }
 .pmd-chat-send:hover:not(:disabled) {
-  background: var(--pmd-c-accent-hover);
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-hover));
 }
 .pmd-chat-send:disabled {
   opacity: 0.5;
@@ -21977,7 +21986,7 @@ body.pmd-multi-doc #collab-chip {
   align-items: center;
   justify-content: center;
   border-radius: var(--pmd-radius-pill);
-  background: var(--pmd-c-accent);
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
   color: var(--pmd-c-text-on-accent);
   font-size: 0.62rem;
   font-weight: 700;

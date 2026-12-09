@@ -6,6 +6,8 @@
 
 let lastMouseX = 0;
 let lastMouseY = 0;
+let lastMouseAt = 0;
+let lastKeyAt = 0;
 let tracked = false;
 
 function ensureTracking(): void {
@@ -16,9 +18,27 @@ function ensureTracking(): void {
     (e) => {
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
+      lastMouseAt = Date.now();
     },
     { passive: true },
   );
+  window.addEventListener(
+    'keydown',
+    () => {
+      lastKeyAt = Date.now();
+    },
+    { passive: true, capture: true },
+  );
+}
+
+/** True when the pointer is a fair anchor: it moved recently and the
+ *  action did not come from the keyboard (palette, shortcut). A stale
+ *  pointer parks the toast over unrelated content (UI audit 2026-12-08). */
+function pointerIsFresh(): boolean {
+  if (lastMouseAt === 0) return false;
+  const now = Date.now();
+  if (now - lastMouseAt > 4000) return false;
+  return lastKeyAt <= lastMouseAt || now - lastKeyAt > 1500;
 }
 
 export interface ToastOptions {
@@ -51,13 +71,21 @@ export function showToast(message: string, opts: ToastOptions = {}): void {
 
   const toast = document.createElement('div');
   toast.className = 'pmd-toast';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
   toast.textContent = message;
+  const atPointer = pointerIsFresh();
   // Offset slightly down/right from the cursor so it doesn't sit
-  // under the pointer.
+  // under the pointer. Keyboard-driven or stale: bottom centre.
   toast.style.left = `${lastMouseX + 10}px`;
   toast.style.top = `${lastMouseY + 14}px`;
   toast.style.transitionDuration = `${fadeMs}ms`;
   document.body.appendChild(toast);
+  if (!atPointer) {
+    const r = toast.getBoundingClientRect();
+    toast.style.left = `${Math.max(8, (window.innerWidth - r.width) / 2)}px`;
+    toast.style.top = `${Math.max(8, window.innerHeight - r.height - 48)}px`;
+  }
   // Clamp inside the viewport: toasts spawn at the cursor, so even a
   // width-capped toast can overflow when the cursor sits near the
   // right or bottom edge. Measured after insertion (wrapping decides

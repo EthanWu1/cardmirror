@@ -55,6 +55,11 @@ export function installModalKeys(
       e.stopPropagation();
       return;
     }
+    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey && wrapTabFocus(dialog, e.shiftKey, e.target)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (!dialog.contains(e.target as Node)) {
       e.preventDefault();
       e.stopPropagation();
@@ -62,6 +67,39 @@ export function installModalKeys(
   };
   document.addEventListener('keydown', onKey, true);
   return () => document.removeEventListener('keydown', onKey, true);
+}
+
+const FOCUSABLE =
+  'a[href], button, input, select, textarea, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+
+/** Keep Tab inside a modal (UI audit 2026-12-08: Tab from the last button
+ *  left Card from URL and Shift+Tab reached a hidden panel). Only acts at
+ *  the edges, or when focus is outside the dialog; in between, native Tab
+ *  order runs untouched. Returns true when it moved focus. */
+export function wrapTabFocus(dialog: HTMLElement, back: boolean, target: EventTarget | null): boolean {
+  const items = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) =>
+      !(el as HTMLButtonElement).disabled &&
+      !el.closest('[hidden], [inert]') &&
+      el.getClientRects().length > 0,
+  );
+  if (items.length === 0) return false;
+  const first = items[0]!;
+  const last = items[items.length - 1]!;
+  const inside = target instanceof Node && dialog.contains(target);
+  if (!inside || target === dialog) {
+    (back ? last : first).focus();
+    return true;
+  }
+  if (!back && target === last) {
+    first.focus();
+    return true;
+  }
+  if (back && target === first) {
+    last.focus();
+    return true;
+  }
+  return false;
 }
 
 /** Give the dialog a coherent focus + accessibility story: focus moves

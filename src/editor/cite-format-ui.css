@@ -20,10 +20,10 @@
 }
 .pmd-citefmt-reset {
   padding: 4px 10px;
-  border: 1px solid var(--pmd-border, #c8c8cc);
+  border: 1px solid var(--pmd-c-dialog-button-border);
   border-radius: 6px;
-  background: var(--pmd-surface, #fff);
-  color: inherit;
+  background: var(--pmd-c-dialog-button);
+  color: var(--pmd-c-dialog-button-text);
   font: inherit;
   cursor: pointer;
 }
@@ -33,9 +33,9 @@
 }
 .pmd-citefmt-preview {
   padding: 8px 10px;
-  border: 1px solid var(--pmd-border, #c8c8cc);
+  border: 1px solid var(--pmd-c-dialog-button-border);
   border-radius: 6px;
-  background: var(--pmd-surface-2, rgba(0, 0, 0, 0.03));
+  background: var(--pmd-c-dialog-bg-strong);
   font-family: Calibri, 'Segoe UI', sans-serif;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -69,10 +69,10 @@
   width: 26px;
   height: 22px;
   padding: 0;
-  border: 1px solid var(--pmd-border, #c8c8cc);
+  border: 1px solid var(--pmd-c-dialog-button-border);
   border-radius: 4px;
-  background: var(--pmd-surface, #fff);
-  color: inherit;
+  background: var(--pmd-c-dialog-button);
+  color: var(--pmd-c-dialog-button-text);
   cursor: pointer;
 }
 .pmd-citefmt-move:disabled {
@@ -81,7 +81,7 @@
 }
 .pmd-citefmt-options {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
   gap: 6px 16px;
 }
 .pmd-citefmt-row {
@@ -94,17 +94,43 @@
   flex: 0 1 auto;
 }
 .pmd-citefmt-row:not(.pmd-citefmt-check) > .pmd-citefmt-label {
-  min-width: 9em;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .pmd-citefmt-select,
 .pmd-citefmt-text,
 .pmd-citefmt-number {
+  flex: 0 0 auto;
+  box-sizing: border-box;
   min-width: 0;
+  min-height: var(--pmd-set-control-h, 1.75rem);
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-set-radius, var(--pmd-radius-md));
+  background-color: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
   font: inherit;
 }
+.pmd-citefmt-select {
+  width: auto;
+  min-width: 11em;
+  max-width: 62%;
+}
+.pmd-citefmt-preset {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+.pmd-citefmt-top .pmd-citefmt-row > .pmd-citefmt-label {
+  flex: 0 0 auto;
+  min-width: 0;
+}
 .pmd-citefmt-number {
-  width: 5em;
+  width: 5.5em;
+  text-align: right;
 }
 .pmd-citefmt-text {
-  width: 8em;
+  width: 11em;
+  max-width: 60%;
 }

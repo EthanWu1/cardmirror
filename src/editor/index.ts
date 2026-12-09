@@ -4769,22 +4769,26 @@ function initRibbonResizer(): void {
   // Hide order from "least essential" to "most essential".
   // Each entry is the set of element IDs to hide/show together.
   // Adding a new group? Just append to this list.
+  // UI audit 2026-12-08: the style panels (Pocket/Hat/Block/Tag, Cite/
+  // Underline/Emphasis) used to go first, so a 1000px window lost the
+  // most-used buttons while table and comment tools stayed. They now go
+  // after the occasional tools.
   const panelIds: string[][] = [
-    ['cite-panel'],              // (a) Character styles
-    ['formatting-panel'],        // (b) Structural styles
-    ['numbering-panel'],         // (c) Card numbering cluster — hide THIRD
-    ['custom-ribbon-panel'],     // (d) User custom buttons
-    ['doc-name-chip'],           // (d) Active-doc filename pill (opt-in)
-    ['format-menu-panel'],       // (d) Table / image / sub / sup / strike
+    ['doc-name-chip'],           // (a) Active-doc filename pill (opt-in)
+    ['custom-ribbon-panel'],     // (b) User custom buttons
+    ['format-menu-panel'],       // (c) Table / image / sub / sup / strike
+    ['numbering-panel'],         // (d) Card numbering cluster
     ['doc-ops-panel'],           // (e) Paragraph integrity
     ['font-size-up-btn',         // (f) Font-size step buttons
      'font-size-down-btn'],
+    ['comments-ops-panel'],      // (g) Comments toggle + add-comment.
+    ['cite-panel'],              // (g) Character styles (F-keys still work)
+    ['formatting-panel'],        // (g) Structural styles (F-keys still work)
     ['color-panel'],             // (g) Highlight / shading / font color
                                  //     / font-size input + picker. Hiding
                                  //     the whole color-panel also covers
                                  //     the step buttons in (f), which is
                                  //     fine — display:none is idempotent.
-    ['comments-ops-panel'],      // (h) Comments toggle + add-comment.
     ['open-btn', 'new-btn',      // (i) File ops: open, new, save,
      'export-btn', 'autosave-btn'], //     autosave-toggle.
     ['view-ops-panel'],          // (j) Read mode + nav-pane toggle.

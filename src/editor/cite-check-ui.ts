@@ -45,6 +45,7 @@ export class CiteCheckStrip {
   readonly el: HTMLElement;
   private readonly countEl: HTMLElement;
   private readonly tipsBtn: HTMLButtonElement;
+  private fixAllBtn: HTMLButtonElement | null = null;
   private readonly listEl: HTMLElement;
   private view: EditorView | null = null;
   private showTips = false;
@@ -76,6 +77,7 @@ export class CiteCheckStrip {
       if (v && !v.isDestroyed) fixAllCitesIn(v);
     });
     fixAll.title = 'Fix every cite in this document (one undo)';
+    this.fixAllBtn = fixAll;
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'pmd-nav-pin-remove pmd-nav-cites-close';
@@ -132,6 +134,7 @@ export class CiteCheckStrip {
 
     this.countEl.textContent = major.length === 0 ? (tips ? 'No problems' : 'All good') : `${major.length} to check`;
     this.tipsBtn.hidden = tips === 0;
+    if (this.fixAllBtn) this.fixAllBtn.hidden = all.length === 0;
     this.tipsBtn.textContent = this.showTips ? 'Hide small fixes' : `Small fixes (${tips})`;
     this.tipsBtn.setAttribute('aria-pressed', String(this.showTips));
 

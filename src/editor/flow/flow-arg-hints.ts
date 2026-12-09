@@ -824,6 +824,11 @@ export class ArgHints {
     // sheet in a dark app stays light).
     (this.host.layer.closest('.cm-flow') ?? document.body).appendChild(element);
     this.popover = { element, list, items, index: 0, shown, title: title.id };
+    // The chip's native tooltip would sit over the list's own header.
+    if (this.chip.title) {
+      this.chip.dataset.tip = this.chip.title;
+      this.chip.removeAttribute('title');
+    }
     this.appendFileItems();
     this.place();
     this.select(0);
@@ -1013,6 +1018,10 @@ export class ArgHints {
     const pop = this.popover;
     if (!pop) return;
     this.popover = null;
+    if (this.chip.dataset.tip !== undefined) {
+      if (!this.chip.title) this.chip.title = this.chip.dataset.tip;
+      delete this.chip.dataset.tip;
+    }
     // Removing the focused list would drop focus to <body>: hand it back.
     const hadFocus = pop.element.contains(document.activeElement);
     pop.element.remove();
