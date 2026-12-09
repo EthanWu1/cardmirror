@@ -23,7 +23,7 @@ export const CARD_FROM_URL_COMMANDS: Record<CardFromUrlCommandId, CardFromUrlCom
   // Cards cut in the browser (Cut to CardMirror extension) wait here.
   researchInbox: {
     label: 'Research Inbox',
-    aliases: ['research inbox', 'browser extension', 'cut to cardmirror', 'cards from browser', 'extension cards'],
+    aliases: ['inbox', 'browser extension', 'cut to cardmirror', 'cards from browser', 'extension cards'],
     key: '',
   },
 };
