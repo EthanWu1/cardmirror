@@ -773,17 +773,27 @@ export const nodes: { [name: string]: NodeSpec } = {
    */
   analytic: {
     content: 'inline*',
-    attrs: headingAttrs,
+    // `section`: a section label (Scout writes these: "Link", "Advantage
+    // 1: Heg"). The outline indents the cards under it one step. Display
+    // only; an older build drops the attribute and shows a plain analytic.
+    attrs: {
+      ...headingAttrs,
+      section: { default: false as boolean, validate: (v: unknown) => typeof v === 'boolean' },
+    },
     defining: true,
     parseDOM: [{
       tag: 'p.pmd-analytic',
-      getAttrs: (dom: HTMLElement) => ({ indent: readIndentFromStyle(dom) }),
+      getAttrs: (dom: HTMLElement) => ({
+        indent: readIndentFromStyle(dom),
+        section: dom.getAttribute('data-section') === 'true',
+      }),
     }],
     toDOM: (node) => {
       const attrs: Record<string, string> = {
-        class: 'pmd-analytic',
+        class: node.attrs['section'] === true ? 'pmd-analytic pmd-analytic-section' : 'pmd-analytic',
         'data-id': String(node.attrs['id'] ?? ''),
       };
+      if (node.attrs['section'] === true) attrs['data-section'] = 'true';
       const style = indentToStyle(node.attrs['indent']);
       if (style) attrs['style'] = style;
       return ['p', attrs, 0];

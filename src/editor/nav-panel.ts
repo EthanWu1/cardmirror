@@ -1156,7 +1156,7 @@ export class NavigationPanel {
       const e = entries[i]!;
       if (e.zonePos != null && entries[i - 1]?.zonePos !== e.zonePos) zoneOrd++;
       parts.push(
-        `${e.type}\u0001${e.level}\u0001${e.id}\u0001${e.text}\u0001${e.cite}\u0001${e.zonePos == null ? '' : zoneOrd}` +
+        `${e.type}\u0001${e.level}\u0001${e.section ? 1 : 0}\u0001${e.id}\u0001${e.text}\u0001${e.cite}\u0001${e.zonePos == null ? '' : zoneOrd}` +
           `\u0001${e.windowed ? 1 : 0}\u0001${labels[i] ? `${labels[i]!.kind}:${labels[i]!.text}` : ''}\u0001${hitEntryIndices.has(i) ? 1 : 0}` +
           `\u0001${e.zonePos != null && divergedZones.has(e.zonePos) ? 1 : 0}` +
           `\u0001${search?.matchAt.get(i) ?? ''}\u0001${search?.keep.has(i) ? 1 : 0}`,
@@ -1208,9 +1208,16 @@ export class NavigationPanel {
     // every following entry whose level is deeper than it, until we
     // hit one at the same or shallower level.
     let skipBelowLevel: number | null = null;
+    // A section label (an analytic with `section` set) indents the
+    // level-4 rows after it one step, until the next label or a heading.
+    let inSection = false;
 
     for (let i = 0; i < entries.length; i++) {
       const entry = entries[i]!;
+      const isSection = entry.type === 'analytic' && entry.section === true;
+      const underSection = inSection && entry.level === 4 && !isSection;
+      if (entry.level < 4) inSection = false;
+      else if (isSection) inSection = true;
 
       let shownByOutline = true;
       if (skipBelowLevel != null) {
@@ -1231,6 +1238,8 @@ export class NavigationPanel {
 
       const li = document.createElement('li');
       li.className = `pmd-nav-item pmd-nav-level-${entry.level} pmd-nav-type-${entry.type}`;
+      if (isSection) li.classList.add('pmd-nav-section');
+      if (underSection) li.classList.add('pmd-nav-in-section');
       if (entry.windowed) li.classList.add('pmd-nav-item-window');
       if (entry.id) li.dataset['id'] = entry.id;
       li.dataset['pos'] = String(entry.pos);

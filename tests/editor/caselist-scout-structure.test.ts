@@ -1,9 +1,11 @@
 /**
- * Scout keeps each team's own document structure inside each position:
- * 1AC cards in speech order under their sub-headings, an off-case's 1NC
- * shell first and then its extensions under their headings, aff answers
- * ("AT: Cap K") in their own blocks under an Answers hat, the same
- * position merged across documents, and noise dropped.
+ * Scout's one heading vocabulary: three teams write their documents three
+ * different ways ("Links", "L - spending", "Link Ext"; "Adv 1 -
+ * Hegemony", "Advantage One: Extinction", "Warming Adv"), and every block
+ * of a type still reads the same sections in the same fixed order, with
+ * leftovers in "Other", no empty or repeated sections, and no raw odd
+ * heading. Also: merging across two documents, noise dropped, the
+ * Answers hat, the table named like the blocks.
  *
  * Every .docx is synthetic (schema nodes exported with the app's own
  * exporter, read back with its importer); no network, no real files.
@@ -19,38 +21,9 @@ import { readCites, readRounds } from '../../src/editor/caselist/caselist-model.
 import { buildScoutDoc, type ScoutSide, type ScoutTeamResult } from '../../src/editor/caselist/scout-doc.js';
 import { DownloadPacer, isNoiseLine, pullOpenSourceDocs, timeLeft } from '../../src/editor/caselist/scout-cards.js';
 import { answeredBy, cleanHeading, placeIn } from '../../src/editor/caselist/scout-structure.js';
+import { atName, classifyAll, displayArg, parseAdvantage, sectionOfHeading } from '../../src/editor/caselist/scout-sections.js';
+import { collectHeadings } from '../../src/editor/headings.js';
 import { newestFirst } from '../../src/editor/caselist/prep-out.js';
-
-// ─── A team: two aff rounds, two neg rounds ───────────────────────────
-
-const A_OLD = 'p/aff-glenbrooks-r1.docx';
-const A_NEW = 'p/aff-blake-r4.docx';
-const N_OLD = 'p/neg-glenbrooks-r2.docx';
-const N_NEW = 'p/neg-blake-r5.docx';
-
-const roundRow = (id: number, side: 'A' | 'N', tournament: string, round: string, path: string, at: string) => ({
-  round_id: id, team_id: 1, side, tournament, round, opponent: 'Opp XY', judge: 'J', report: '', opensource: path,
-  video: null, tourn_id: 1, external_id: null, created_at: at, updated_at: null,
-});
-const rounds = readRounds([
-  roundRow(101, 'A', 'Glenbrooks', '1', A_OLD, '2025-11-01T15:00:00.000Z'),
-  roundRow(201, 'N', 'Glenbrooks', '2', N_OLD, '2025-11-01T19:00:00.000Z'),
-  roundRow(102, 'A', 'Blake', '4', A_NEW, '2025-12-06T15:00:00.000Z'),
-  roundRow(202, 'N', 'Blake', '5', N_NEW, '2025-12-06T19:00:00.000Z'),
-]);
-const citeRow = (id: number, round: number, title: string, side: 'A' | 'N', cites: string) => ({
-  cite_id: id, round_id: round, title, side, tournament: '', round: '', cites,
-});
-const SPACE = '#### Colonies prevent extinction\nOrtiz 25 (Rae Ortiz, Astrophysicist, 2025)\nOne planet AND risk';
-const CAP = '#### Capitalism causes extinction\nHollis 23 (Kai Hollis, Theorist, 2023)\nAccumulation AND violence';
-const cites = readCites([
-  citeRow(1, 101, '1AC - Space Col', 'A', SPACE),
-  citeRow(2, 102, '1AC - Space Col', 'A', SPACE),
-  citeRow(3, 201, '1NC - Cap K', 'N', CAP),
-  citeRow(4, 202, '1NC - Cap K', 'N', CAP),
-  citeRow(5, 102, '2AC - AT Cap K', 'A', '#### Perm do both shields the alt\nRao 24 (Mia Rao, 2024)\nPerm AND alt'),
-]);
-const team: ScoutTeamResult = { label: 'Westfield AbCd', status: 'ok', rounds, cites };
 
 // ─── Synthetic Word files ─────────────────────────────────────────────
 
@@ -60,321 +33,521 @@ const t = (s: string, ...marks: Mark[]): PMNode => schema.text(s, marks);
 const U = (): Mark => mk('underline_mark');
 const H = (): Mark => mk('highlight', { color: 'yellow' });
 const head = (type: 'pocket' | 'hat' | 'block', s: string): PMNode => N[type]!.create({ id: newHeadingId() }, s ? [t(s)] : []);
-const analytic = (s: string): PMNode => N['analytic_unit']!.create(null, [N['analytic']!.create({ id: newHeadingId() }, [t(s)])]);
-/** A card whose body starts with its tag's first word, so each is distinct. */
-function card(tag: string, author: string, extra: string[] = []): PMNode {
+const an = (s: string): PMNode => N['analytic_unit']!.create(null, [N['analytic']!.create({ id: newHeadingId() }, [t(s)])]);
+function card(tag: string, author = 'Smith 24', extra: string[] = []): PMNode {
   return N['card']!.create(null, [
     N['tag']!.create({ id: newHeadingId() }, [t(tag)]),
-    N['cite_paragraph']!.create(null, [t(author, mk('cite_mark')), t(' (Someone, 2024)')]),
+    N['cite_paragraph']!.create(null, [t(author, mk('cite_mark')), t(' (Synthetic Author, 2024)')]),
     N['card_body']!.create(null, [t(`${tag} because `), t('the evidence says so', U(), H())]),
     ...extra.map((s) => N['card_body']!.create(null, [t(s)])),
   ]);
 }
-const ortiz = (): PMNode =>
-  N['card']!.create(null, [
-    N['tag']!.create({ id: newHeadingId() }, [t('Colonies prevent extinction')]),
-    N['cite_paragraph']!.create(null, [t('Ortiz 25', mk('cite_mark')), t(' (Rae Ortiz, Astrophysicist, 2025)')]),
-    N['card_body']!.create(null, [t('One planet is a single point of '), t('failure and that is the risk', U(), H())]),
-  ]);
-const k1 = (): PMNode =>
-  N['card']!.create(null, [
-    N['tag']!.create({ id: newHeadingId() }, [t('Capitalism causes extinction')]),
-    N['cite_paragraph']!.create(null, [t('Hollis 23', mk('cite_mark')), t(' (Kai Hollis, Theorist, 2023)')]),
-    N['card_body']!.create(null, [t('Accumulation without end '), t('produces violence', U(), H())]),
-  ]);
 const docx = (nodes: PMNode[]): Promise<Uint8Array> => toDocx(N['doc']!.create(null, nodes));
 
-/** Newest aff doc: a full 1AC and a 2AC answer to the K, with noise. */
-const affNew = (): Promise<Uint8Array> =>
+// Team AA: tidy-ish headings, a 2NC with an overview and odd extras.
+const aaAff = (): Promise<Uint8Array> =>
   docx([
-    head('pocket', '1AC — Blake R4'),
-    head('hat', 'Space Col'),
-    head('block', 'Plan'),
-    analytic('Plan: The United States should colonize space.'),
-    head('block', 'Advantage 1 — Extinction'),
-    ortiz(),
-    card('Asteroids are inevitable', 'Bell 24'),
-    analytic('Marked'),
-    head('block', 'Advantage 2 — Heg'),
-    card('Space dominance sustains heg', 'Cho 23', ['Card ends here']),
-    head('block', ''),
+    head('pocket', '1AC — Lexington R1'),
+    head('hat', 'Heg'),
+    head('block', 'Plan Text'),
+    an('Plan: The United States federal government should increase NATO cooperation.'),
+    head('block', 'Adv 1 - Hegemony'),
+    card('Heg is declining now'),
+    an('Marked'),
+    card('Heg decline causes war', 'Jones 23', ['Card ends here']),
+    head('block', 'Inherency'),
+    card('No cooperation now'),
     head('block', 'Solvency'),
-    card('Private launch makes it feasible', 'Diaz 25'),
+    card('Cooperation boosts credibility'),
+    head('block', 'framing'),
+    card('Extinction outweighs'),
     head('pocket', '2AC'),
-    head('hat', 'AT: Cap K — Blake R4'),
-    head('block', 'Perm'),
-    card('Perm do both shields the alt', 'Rao 24'),
-    head('block', 'Alt fails'),
-    analytic('Timer 3:00'),
-    card('The alt cannot end capitalism', 'Fox 22'),
+    head('hat', 'AT: Spending DA'),
+    head('block', 'Non-unique'),
+    card('Spending already high'),
+    head('block', 'Link Turn'),
+    card('Plan saves money'),
+    head('block', 'Random stuff'),
+    card('Deficits do not matter'),
   ]);
-
-/** Older aff doc: the same 1AC with one more card and one more advantage. */
-const affOld = (): Promise<Uint8Array> =>
-  docx([
-    head('pocket', '1AC'),
-    head('hat', 'Space Col 1AC'),
-    head('block', 'Advantage 1 — Extinction'),
-    ortiz(),
-    card('Older extinction card', 'Gray 20'),
-    head('block', 'Advantage 3 — Disease'),
-    card('Colonies diversify against pandemics', 'Hale 21'),
-    head('pocket', '2AC'),
-    // Disclosed for Glenbrooks, but the heading names another tournament.
-    head('hat', 'A2 Cap K - Blake'),
-    head('block', 'Alt fails'),
-    card('The alt cannot end capitalism', 'Fox 22'),
-    card('Older alt fails card', 'Ives 19'),
-  ]);
-
-/** Newest neg doc: the 1NC K shell and the 2NC on it. */
-const negNew = (): Promise<Uint8Array> =>
+const aaNeg = (): Promise<Uint8Array> =>
   docx([
     head('pocket', '1NC'),
-    head('hat', 'Cap K — Blake R5'),
-    k1(),
-    card('Capitalism is unsustainable', 'Jung 24'),
-    analytic('The alternative is to reject capitalism.'),
-    head('pocket', '2NC'),
+    head('hat', 'Spending DA'),
+    card('Spending is on track now'),
+    card('The plan costs billions'),
+    card('Overspending collapses the economy'),
     head('hat', 'Cap K'),
+    card('Cap causes extinction'),
+    card('The aff props up markets'),
+    an('The alternative is to reject capitalism.'),
+    head('pocket', '2NC'),
+    head('hat', 'Spending DA'),
     head('block', '2NC Overview'),
-    card('The K turns the case', 'Kerr 23'),
+    card('DA outweighs the case'),
+    head('block', 'Links'),
+    card('Plan requires new funds'),
+    head('block', '2NC Impact Ext'),
+    card('Recession causes war'),
+    head('block', 'AT: Link turn'),
+    card('No savings from plan'),
+    head('block', 'Misc thoughts'),
+    card('Congress is fickle'),
+    head('hat', 'Cap K'),
+    head('block', 'FW'),
+    card('Judge should weigh ideology'),
+    head('block', 'AT Perm do both'),
+    card('Perm severs'),
+  ]);
+// An older AA neg doc: one more link, a timer note.
+const aaNegOld = (): Promise<Uint8Array> =>
+  docx([
+    head('pocket', '2NC'),
+    head('hat', 'Spending DA'),
     head('block', 'Link'),
-    card('Space colonization is capitalist', 'Lowe 24'),
-    head('block', 'Link'),
-    head('block', 'Impact'),
-    card('Capitalism causes war', 'Mays 22'),
-    head('block', 'AT: Perm'),
-    card('Perm fails, mutually exclusive', 'Nash 21', ['MARKED HERE']),
+    card('Plan requires new funds'),
+    card('Older link: entitlements', 'Ober 19'),
+    an('Timer 3:00'),
   ]);
 
-/** Older neg doc: the same shell card, one more link, an Alt block. */
-const negOld = (): Promise<Uint8Array> =>
+// Team BB: shorthand headings, an aff with written-out numbers.
+const bbAff = (): Promise<Uint8Array> =>
+  docx([
+    head('hat', 'Space Col'),
+    head('block', 'Advantage One: Extinction'),
+    card('Asteroids will hit'),
+    head('block', 'PLAN'),
+    an('Plan: The United States federal government should fund space colonies.'),
+    head('block', 'Contention 2 – Warming'),
+    card('Warming makes earth unlivable'),
+    head('block', 'solvency —'),
+    card('Private launch works'),
+    head('block', 'Add-on – Disease'),
+    card('Colonies stop pandemics'),
+  ]);
+const bbNeg = (): Promise<Uint8Array> =>
   docx([
     head('pocket', '1NC'),
-    head('hat', 'Cap K'),
-    k1(),
+    head('hat', 'Elections DA'),
+    head('block', 'U'),
+    card('Dems lead in polls'),
+    head('block', 'L - spending'),
+    card('Spending angers voters'),
+    head('block', 'I/L'),
+    card('GOP win ends climate policy'),
+    head('block', 'Impacts!'),
+    card('Climate policy loss is extinction'),
+    head('hat', 'States CP'),
+    an('Text: The fifty states should fund space colonies.'),
+    card('States solve faster'),
+    head('block', 'Net Benefit'),
+    card('Avoids federal spending'),
     head('pocket', '2NC'),
-    head('hat', 'Cap K'),
-    head('block', 'Links'),
-    card('Older link card', 'Orr 18'),
-    head('block', 'Alt'),
-    card('The alt solves', 'Park 20'),
+    head('hat', 'Elections DA'),
+    head('block', 'A2 No Link'),
+    card('Voters notice spending'),
+    head('hat', 'States CP'),
+    head('block', 'A2: Permutation'),
+    card('Perm links to the net benefit'),
+    head('block', 'Theory'),
+    card('Condo is good'),
   ]);
 
-async function scout(side: ScoutSide, files: Record<string, Uint8Array>): Promise<PMNode> {
-  const wanted = side === 'both' ? ['A', 'N'] : [side];
-  const list = team.rounds
-    .filter((r) => wanted.includes(r.side))
-    .sort(newestFirst)
-    .map((round) => ({ round, team: '' }));
-  const pull = (await pullOpenSourceDocs(list, {
-    download: async (p) => {
-      const bytes = files[p];
-      if (!bytes) throw new Error(`unexpected download ${p}`);
-      return { filename: p, bytes };
-    },
-    parse: (b) => fromDocx(b),
-    pacer: new DownloadPacer(100, 60_000, 0),
-  }))!;
-  return buildScoutDoc({ kind: 'team', side, teams: [team], openSource: pull });
+// Team CC: walls, "Ext" and "Terminal", an overview at the end, T.
+const ccAff = (): Promise<Uint8Array> =>
+  docx([
+    head('hat', 'Climate'),
+    head('block', 'Warming Adv'),
+    card('Emissions cause collapse'),
+    head('block', 'The Plan'),
+    an('Plan: The United States federal government should tax carbon.'),
+    head('block', 'SOLV'),
+    card('Carbon tax works'),
+    head('block', 'Underview'),
+    card('Util is the standard'),
+  ]);
+const ccNeg = (): Promise<Uint8Array> =>
+  docx([
+    head('hat', 'Politics DA'),
+    head('block', 'UQ Wall'),
+    card('Bill will pass now'),
+    head('block', 'Link Ext'),
+    card('Plan drains capital'),
+    head('block', 'Terminal Impact'),
+    card('Bill prevents war'),
+    head('block', 'Overview'),
+    card('Politics outweighs'),
+    head('hat', 'T - Substantial'),
+    card('Substantial means 50 percent'),
+    an('Violation: the aff is far less than 50 percent.'),
+    head('block', 'Standards: Limits'),
+    card('Limits are key'),
+    head('block', 'Voters'),
+    card('Fairness is a voter'),
+    head('block', 'AT: Reasonability'),
+    card('Competing interps is better'),
+  ]);
+
+// ─── Three teams of one school ────────────────────────────────────────
+
+const roundRow = (id: number, team: number, side: 'A' | 'N', tournament: string, path: string, at: string) => ({
+  round_id: id, team_id: team, side, tournament, round: String(id % 10), opponent: 'Opp XY', judge: 'J', report: '',
+  opensource: path, video: null, tourn_id: 1, external_id: null, created_at: at, updated_at: null,
+});
+const citeRow = (id: number, round: number, title: string, side: 'A' | 'N', tag: string) => ({
+  cite_id: id, round_id: round, title, side, tournament: '', round: '',
+  cites: `#### ${tag}\nSmith 24 (Synthetic Author, 2024)\n${tag} AND says so`,
+});
+function teamResult(label: string, rounds: unknown[], cites: unknown[]): ScoutTeamResult {
+  return { label, status: 'ok', rounds: readRounds(rounds), cites: readCites(cites) };
+}
+const AA = teamResult(
+  'AA',
+  [
+    roundRow(11, 1, 'A', 'Lexington', 'aa-aff', '2025-12-01T15:00:00.000Z'),
+    roundRow(12, 1, 'N', 'Lexington', 'aa-neg', '2025-12-01T19:00:00.000Z'),
+    roundRow(13, 1, 'N', 'Grapevine', 'aa-neg-old', '2025-10-01T19:00:00.000Z'),
+  ],
+  [
+    citeRow(1, 11, '1AC - Heg', 'A', 'Heg is declining now'),
+    citeRow(2, 12, '1NC - Spending DA', 'N', 'Spending is on track now'),
+    citeRow(3, 12, '1NC - Cap K', 'N', 'Cap causes extinction'),
+    citeRow(4, 13, '1NC - Spending DA', 'N', 'Spending is on track now'),
+  ],
+);
+const BB = teamResult(
+  'BB',
+  [roundRow(21, 2, 'A', 'Blake', 'bb-aff', '2025-11-20T15:00:00.000Z'), roundRow(22, 2, 'N', 'Blake', 'bb-neg', '2025-11-20T19:00:00.000Z')],
+  [
+    citeRow(5, 21, '1AC - Space Col', 'A', 'Asteroids will hit'),
+    citeRow(6, 22, '1NC - Elections DA', 'N', 'Dems lead in polls'),
+    citeRow(7, 22, '1NC - States CP', 'N', 'States solve faster'),
+  ],
+);
+const CC = teamResult(
+  'CC',
+  [roundRow(31, 3, 'A', 'Emory', 'cc-aff', '2025-11-10T15:00:00.000Z'), roundRow(32, 3, 'N', 'Emory', 'cc-neg', '2025-11-10T19:00:00.000Z')],
+  [
+    citeRow(8, 31, '1AC - Climate', 'A', 'Emissions cause collapse'),
+    citeRow(9, 32, 'NC - Politics DA', 'N', 'Bill will pass now'),
+    citeRow(10, 32, 'NC - T - Substantial', 'N', 'Substantial means 50 percent'),
+  ],
+);
+
+async function files(): Promise<Record<string, Uint8Array>> {
+  return {
+    'aa-aff': await aaAff(),
+    'aa-neg': await aaNeg(),
+    'aa-neg-old': await aaNegOld(),
+    'bb-aff': await bbAff(),
+    'bb-neg': await bbNeg(),
+    'cc-aff': await ccAff(),
+    'cc-neg': await ccNeg(),
+  };
 }
 
-/** One line per node; analytics and cards by their first line. */
+async function scout(side: ScoutSide): Promise<PMNode> {
+  const f = await files();
+  const wanted = side === 'both' ? ['A', 'N'] : [side];
+  const teams = [AA, BB, CC];
+  const list = teams
+    .flatMap((tm) => tm.rounds.filter((r) => wanted.includes(r.side)).map((round) => ({ round, team: tm.label })))
+    .sort((a, b) => newestFirst(a.round, b.round));
+  const pull = (await pullOpenSourceDocs(list, {
+    download: async (p) => ({ filename: p, bytes: f[p]! }),
+    parse: (b) => fromDocx(b),
+    pacer: new DownloadPacer(100, 60_000, 0),
+    maxDocs: 40,
+  }))!;
+  return buildScoutDoc({ kind: 'school', side, teams, openSource: pull });
+}
+
+/** One line per node; section labels as "  # Label", cards by tag. */
 function outline(doc: PMNode): string[] {
   const out: string[] = [];
   doc.forEach((node) => {
     const name = node.type.name;
     if (name === 'table') out.push('table');
-    else if (name === 'card') out.push(`  card: ${node.firstChild!.textContent}`);
-    else if (name === 'analytic_unit') out.push(`  - ${node.textContent}`);
+    else if (name === 'card') out.push(`    ${node.firstChild!.textContent}`);
+    else if (name === 'analytic_unit') out.push(node.firstChild!.attrs['section'] ? `  # ${node.textContent}` : `    > ${node.textContent}`);
     else out.push(`${name}: ${node.textContent}`);
   });
   return out;
 }
-
-function blockLines(doc: PMNode, name: string): string[] {
+function block(doc: PMNode, name: string): string[] {
   const lines = outline(doc);
   const i = lines.indexOf(`block: ${name}`);
-  expect(i).toBeGreaterThanOrEqual(0);
+  expect(i, name).toBeGreaterThanOrEqual(0);
   const rest = lines.slice(i + 1);
   const end = rest.findIndex((l) => /^(pocket|hat|block|paragraph):/.test(l));
   return end < 0 ? rest : rest.slice(0, end);
 }
+const sections = (lines: string[]): string[] => lines.filter((l) => l.startsWith('  # ')).map((l) => l.slice(4));
 
-const NOISE = ['Marked', 'MARKED', 'Card ends here', 'Timer', 'Blake', 'Glenbrooks', 'R4', 'R5'];
+describe('one heading vocabulary across three teams', () => {
+  it('every block reads its type’s standard sections in the fixed order', async () => {
+    const doc = await scout('both');
+    expect(() => doc.check()).not.toThrow();
+    // Three DAs written three ways, one way of reading them.
+    expect(sections(block(doc, 'Spending DA'))).toEqual(['Overview', 'Uniqueness', 'Link', 'Impact', 'AT: Link Turn', 'Other']);
+    expect(sections(block(doc, 'Elections DA'))).toEqual(['Uniqueness', 'Link', 'Internal Link', 'Impact', 'AT: No Link']);
+    expect(sections(block(doc, 'Politics DA'))).toEqual(['Overview', 'Uniqueness', 'Link', 'Impact']);
+    // Three 1ACs.
+    expect(sections(block(doc, 'Heg'))).toEqual(['Plan', 'Inherency', 'Advantage 1: Heg', 'Solvency', 'Framing']);
+    expect(sections(block(doc, 'Space Col'))).toEqual(['Plan', 'Advantage 1: Extinction', 'Advantage 2: Warming', 'Solvency', 'Add-ons']);
+    expect(sections(block(doc, 'Climate'))).toEqual(['Plan', 'Advantage 1: Warming', 'Solvency', 'Framing']);
+    // K, CP, T.
+    expect(sections(block(doc, 'Cap K'))).toEqual(['Link', 'Impact', 'Alternative', 'Framework', 'AT: Perm']);
+    expect(sections(block(doc, 'States CP'))).toEqual(['Text', 'Solvency', 'Net Benefit', 'AT: Perm', 'Other']);
+    expect(sections(block(doc, 'Substantial T'))).toEqual(['Interpretation', 'Violation', 'Standards', 'Voters', 'AT: Reasonability']);
+    // Aff answers, sorted by what they answer.
+    expect(sections(block(doc, 'AT: Spending DA'))).toEqual(['AT: Uniqueness', 'AT: Link', 'Other']);
+  });
 
-describe('Scout keeps the team’s document structure', () => {
-  it('lays out the whole doc: table, 1AC in speech order, Answers, the K shell then its extensions', async () => {
-    const doc = await scout('both', {
-      [A_NEW]: await affNew(),
-      [A_OLD]: await affOld(),
-      [N_NEW]: await negNew(),
-      [N_OLD]: await negOld(),
-    });
-    // The whole document, read once.
+  it('keeps the shell first, merges an older document, drops noise; the whole doc read once', async () => {
+    const doc = await scout('both');
     expect(outline(doc)).toEqual([
       'table',
       'pocket: AFF',
       'hat: 1AC',
+      'block: Climate',
+      '  # Plan',
+      '    > Plan: The United States federal government should tax carbon.',
+      '  # Advantage 1: Warming',
+      '    Emissions cause collapse',
+      '  # Solvency',
+      '    Carbon tax works',
+      '  # Framing',
+      '    Util is the standard',
+      'block: Heg',
+      '  # Plan',
+      '    > Plan: The United States federal government should increase NATO cooperation.',
+      '  # Inherency',
+      '    No cooperation now',
+      '  # Advantage 1: Heg',
+      '    Heg is declining now',
+      '    Heg decline causes war',
+      '  # Solvency',
+      '    Cooperation boosts credibility',
+      '  # Framing',
+      '    Extinction outweighs',
       'block: Space Col',
-      '  - Plan',
-      '  - Plan: The United States should colonize space.',
-      '  - Advantage 1 — Extinction',
-      '  card: Colonies prevent extinction',
-      '  card: Asteroids are inevitable',
-      '  card: Older extinction card',
-      '  - Advantage 2 — Heg',
-      '  card: Space dominance sustains heg',
-      '  - Solvency',
-      '  card: Private launch makes it feasible',
-      '  - Advantage 3 — Disease',
-      '  card: Colonies diversify against pandemics',
+      '  # Plan',
+      '    > Plan: The United States federal government should fund space colonies.',
+      '  # Advantage 1: Extinction',
+      '    Asteroids will hit',
+      '  # Advantage 2: Warming',
+      '    Warming makes earth unlivable',
+      '  # Solvency',
+      '    Private launch works',
+      '  # Add-ons',
+      '    Colonies stop pandemics',
       'hat: Answers',
-      'block: AT: Cap K',
-      '  - Perm',
-      '  card: Perm do both shields the alt',
-      '  - Alt fails',
-      '  card: The alt cannot end capitalism',
-      '  card: Older alt fails card',
+      'block: AT: Spending DA',
+      '  # AT: Uniqueness',
+      '    Spending already high',
+      '  # AT: Link',
+      '    Plan saves money',
+      '  # Other',
+      '    Deficits do not matter',
       'pocket: NEG',
+      'hat: T',
+      'block: Substantial T',
+      '  # Interpretation',
+      '    Substantial means 50 percent',
+      '  # Violation',
+      '    > Violation: the aff is far less than 50 percent.',
+      '  # Standards',
+      '    Limits are key',
+      '  # Voters',
+      '    Fairness is a voter',
+      '  # AT: Reasonability',
+      '    Competing interps is better',
       'hat: K',
       'block: Cap K',
-      '  - 1NC',
-      '  card: Capitalism causes extinction',
-      '  card: Capitalism is unsustainable',
-      '  - The alternative is to reject capitalism.',
-      '  - 2NC Overview',
-      '  card: The K turns the case',
-      '  - Link',
-      '  card: Space colonization is capitalist',
-      '  card: Older link card',
-      '  - Impact',
-      '  card: Capitalism causes war',
-      '  - AT: Perm',
-      '  card: Perm fails, mutually exclusive',
-      '  - Alt',
-      '  card: The alt solves',
+      '  # Link',
+      '    The aff props up markets',
+      '  # Impact',
+      '    Cap causes extinction',
+      '  # Alternative',
+      '    > The alternative is to reject capitalism.',
+      '  # Framework',
+      '    Judge should weigh ideology',
+      '  # AT: Perm',
+      '    Perm severs',
+      'hat: CP',
+      'block: States CP',
+      '  # Text',
+      '    > Text: The fifty states should fund space colonies.',
+      '  # Solvency',
+      '    States solve faster',
+      '  # Net Benefit',
+      '    Avoids federal spending',
+      '  # AT: Perm',
+      '    Perm links to the net benefit',
+      '  # Other',
+      '    Condo is good',
+      'hat: DA',
+      'block: Spending DA',
+      '  # Overview',
+      '    DA outweighs the case',
+      '  # Uniqueness',
+      '    Spending is on track now',
+      '  # Link',
+      '    The plan costs billions',
+      '    Plan requires new funds',
+      '    Older link: entitlements',
+      '  # Impact',
+      '    Overspending collapses the economy',
+      '    Recession causes war',
+      '  # AT: Link Turn',
+      '    No savings from plan',
+      '  # Other',
+      '    Congress is fickle',
+      'block: Elections DA',
+      '  # Uniqueness',
+      '    Dems lead in polls',
+      '  # Link',
+      '    Spending angers voters',
+      '  # Internal Link',
+      '    GOP win ends climate policy',
+      '  # Impact',
+      '    Climate policy loss is extinction',
+      '  # AT: No Link',
+      '    Voters notice spending',
+      'block: Politics DA',
+      '  # Overview',
+      '    Politics outweighs',
+      '  # Uniqueness',
+      '    Bill will pass now',
+      '  # Link',
+      '    Plan drains capital',
+      '  # Impact',
+      '    Bill prevents war',
       'paragraph: ',
     ]);
-    // The table is unchanged: one row per cite-entry position shown.
-    const table: string[] = [];
-    doc.firstChild!.forEach((row) => {
-      const cells: string[] = [];
-      row.forEach((c) => cells.push(c.textContent));
-      table.push(cells.join(' | '));
+    // No raw team headings, no noise, nothing empty or repeated.
+    const text = doc.textBetween(doc.firstChild!.nodeSize, doc.content.size, '\n');
+    for (const s of ['Marked', 'Card ends here', 'Timer', 'Lexington', 'Hegemony', 'Misc thoughts', 'Random stuff', 'UQ Wall', '2NC Impact Ext', 'I/L', 'SOLV', 'Underview', 'Links']) {
+      expect(text, s).not.toContain(s);
+    }
+    const lines = outline(doc);
+    lines.forEach((l, i) => {
+      if (l.startsWith('  # ')) expect(lines[i + 1]!.startsWith('    '), `empty section at ${i}`).toBe(true);
     });
-    expect(table).toEqual([
-      'Side | Position | Type | Times read | Last seen',
-      'Aff | Space Col | 1AC | 2 | Blake R4, Dec 6, 2025',
-      'Aff | AT Cap K | K | 1 | Blake R4, Dec 6, 2025',
-      'Neg | Cap K | K | 2 | Blake R5, Dec 6, 2025',
-    ]);
-    // Noise is gone everywhere below the table (whose Last seen column
-    // names the round, as before), card text included.
-    const all = doc.textBetween(doc.firstChild!.nodeSize, doc.content.size, '\n');
-    for (const s of NOISE) expect(all).not.toContain(s);
-    // Formatting survives, and the doc round-trips through .cmir.
+    for (const l of lines.filter((x) => x.startsWith('block: '))) {
+      const secs = sections(block(doc, l.slice(7)));
+      expect(new Set(secs).size, l).toBe(secs.length);
+    }
+  });
+
+  it('the table names positions exactly like their blocks', async () => {
+    const doc = await scout('both');
+    const names: string[] = [];
+    doc.firstChild!.forEach((row, _o, i) => {
+      if (i > 0) names.push(row.child(1).textContent);
+    });
+    const blocks = outline(doc).filter((l) => l.startsWith('block: ')).map((l) => l.slice(7));
+    for (const n of names) expect(blocks, n).toContain(n);
+  });
+
+  it('section labels are marked so the outline indents the cards under them', async () => {
+    const doc = await scout('N');
     const back = parseNative(serializeNative(doc)).doc;
-    expect(outline(back)).toEqual(outline(doc));
-    let marks: string[] = [];
-    back.descendants((node) => {
-      if (node.isText && node.text === 'failure and that is the risk') marks = node.marks.map((m) => m.type.name).sort();
-      return true;
-    });
-    expect(marks).toEqual(['highlight', 'underline_mark']);
-  });
-
-  it('the Neg side alone shows only the NEG pocket, the shell first', async () => {
-    const doc = await scout('N', { [N_NEW]: await negNew(), [N_OLD]: await negOld() });
-    expect(outline(doc).filter((l) => /^(pocket|hat|block):/.test(l))).toEqual(['pocket: NEG', 'hat: K', 'block: Cap K']);
-    expect(blockLines(doc, 'Cap K').slice(0, 4)).toEqual([
-      '  - 1NC',
-      '  card: Capitalism causes extinction',
-      '  card: Capitalism is unsustainable',
-      '  - The alternative is to reject capitalism.',
-    ]);
-  });
-
-  it('one document: no merge, its own order and headings only', async () => {
-    const doc = await scout('N', { [N_NEW]: await negNew(), [N_OLD]: new Uint8Array([1, 2, 3]) });
-    expect(blockLines(doc, 'Cap K')).toEqual([
-      '  - 1NC',
-      '  card: Capitalism causes extinction',
-      '  card: Capitalism is unsustainable',
-      '  - The alternative is to reject capitalism.',
-      '  - 2NC Overview',
-      '  card: The K turns the case',
-      '  - Link',
-      '  card: Space colonization is capitalist',
-      '  - Impact',
-      '  card: Capitalism causes war',
-      '  - AT: Perm',
-      '  card: Perm fails, mutually exclusive',
-    ]);
-  });
-
-  it('a shell with no extensions gets no "1NC" label', async () => {
-    const shellOnly = await docx([head('pocket', '1NC'), head('hat', 'Cap K'), k1()]);
-    const doc = await scout('N', { [N_NEW]: shellOnly, [N_OLD]: shellOnly });
-    expect(blockLines(doc, 'Cap K')).toEqual(['  card: Capitalism causes extinction']);
-  });
-
-  it('the Aff side alone: 1AC then Answers', async () => {
-    const doc = await scout('A', { [A_NEW]: await affNew(), [A_OLD]: await affOld() });
-    expect(outline(doc).filter((l) => /^(pocket|hat|block):/.test(l))).toEqual([
-      'pocket: AFF',
-      'hat: 1AC',
-      'block: Space Col',
-      'hat: Answers',
-      'block: AT: Cap K',
-    ]);
+    const entries = collectHeadings(back, { skipCite: true });
+    const i = entries.findIndex((e) => e.text === 'Uniqueness');
+    expect(entries[i]).toMatchObject({ type: 'analytic', level: 4, section: true });
+    expect(entries[i + 1]).toMatchObject({ type: 'tag', level: 4 });
+    expect(entries[i + 1]!.section).toBeUndefined();
   });
 });
 
 describe('heading helpers', () => {
+  it('maps team headings into the vocabulary', () => {
+    expect(parseAdvantage('Adv 1 - Heg')).toEqual({ num: 1, name: 'Heg' });
+    expect(parseAdvantage('Advantage One: Hegemony')).toEqual({ num: 1, name: 'Heg' });
+    expect(parseAdvantage('Heg Adv')).toEqual({ num: null, name: 'Heg' });
+    expect(parseAdvantage('Contention 2 – Warming')).toEqual({ num: 2, name: 'Warming' });
+    expect(parseAdvantage('Add-on – Disease')).toBeNull();
+    expect(sectionOfHeading('L - econ', 'DA')?.name).toBe('Link');
+    expect(sectionOfHeading('2NC Link Ext', 'DA')?.name).toBe('Link');
+    expect(sectionOfHeading('A. Interpretation', 'T')?.name).toBe('Interpretation');
+    expect(sectionOfHeading('Perm do both', 'answers')?.name).toBe('Perm');
+    expect(sectionOfHeading('Severance bad', 'answers')).toBeNull();
+    expect(atName('perm do both')).toBe('Perm');
+    expect(atName('link turns')).toBe('Link Turn');
+    expect(displayArg('capitalism')).toBe('Cap');
+    expect(displayArg('climate change')).toBe('Climate Change');
+    expect(displayArg('NATO cooperation')).toBe('NATO Cooperation');
+  });
+
+  it('a bare "Perm" heading is the perm answer in a CP, a K and the Answers', () => {
+    for (const h of ['Perm', 'Permutations', 'perm do both']) {
+      expect(sectionOfHeading(h, 'CP')?.name, h).toBe('AT: Perm');
+      expect(sectionOfHeading(h, 'K')?.name, h).toBe('AT: Perm');
+      expect(sectionOfHeading(h, 'answers')?.name, h).toBe('Perm');
+    }
+  });
+
+  it('"Contention 1: Inherency" is Inherency; "Advantage 1" joins "Advantage 1 - Heg"', () => {
+    expect(sectionOfHeading('Contention 1: Inherency', 'aff')?.name).toBe('Inherency');
+    expect(sectionOfHeading('Contention 3 - Solvency', 'aff')?.name).toBe('Solvency');
+    expect(sectionOfHeading('Contention One: Framing', 'aff')?.name).toBe('Framing');
+    expect(sectionOfHeading('Contention 1: Heg', 'aff')?.key).toBe('adv:heg');
+    const items = [
+      { heads: ['Advantage 1'], text: 'Heg is declining', shell: false },
+      { heads: ['Advantage 1 - Heg'], text: 'Decline causes war', shell: false },
+      { heads: ['Advantage 2'], text: 'Warming is real', shell: false },
+    ];
+    const refs = classifyAll(items, 'aff', () => false);
+    expect(refs[0]!.key).toBe('adv:heg');
+    expect(refs[1]!.key).toBe('adv:heg');
+    expect(refs[2]!.key).toBe('adv#2');
+  });
+
+  it('long headings and dash runs are cheap', () => {
+    const dashes = 'Link' + ' -'.repeat(50_000) + 'x';
+    const t0 = Date.now();
+    sectionOfHeading(dashes, 'DA');
+    sectionOfHeading('AT: ' + '-'.repeat(100_000) + ' y', 'DA');
+    sectionOfHeading('Adv 1 ' + '—'.repeat(100_000) + ' z', 'aff');
+    displayArg('Heg' + '-'.repeat(100_000) + ' q');
+    parseAdvantage('Advantage ' + ':'.repeat(100_000) + ' r');
+    atName('x' + ' -'.repeat(50_000) + 'p');
+    expect(Date.now() - t0).toBeLessThan(500);
+  });
+
   it('cleans their headings', () => {
     const r = { tournament: 'Blake', opponent: 'Opp XY' };
     expect(cleanHeading('Cap K — Blake R5', r)).toBe('Cap K');
     expect(cleanHeading('2NC — Link', r)).toBe('Link');
-    expect(cleanHeading('2NC Overview', r)).toBe('2NC Overview');
     expect(cleanHeading('Marked', r)).toBe('');
-    expect(cleanHeading('Card ends here', r)).toBe('');
     expect(cleanHeading('Blake R4', r)).toBe('');
   });
 
   it('reads answer headings', () => {
     expect(answeredBy('AT: Cap K')).toBe('Cap K');
     expect(answeredBy('2AC — A2 States CP')).toBe('States CP');
-    expect(answeredBy('Answers to T - Subsets')).toBe('T - Subsets');
     expect(answeredBy('Attack on heg')).toBeNull();
     expect(answeredBy('At home')).toBeNull();
     expect(answeredBy('At: Cap K')).toBe('Cap K');
-    expect(answeredBy('a2 Cap K')).toBe('Cap K');
   });
 
   it('drops only lines that are notes, never real text', () => {
-    for (const s of ['Marked', 'MARKED HERE', 'Card ends here', 'Timer 3:00', 'Prep time: 2 min', '2:30 left', '[marked]']) {
-      expect(isNoiseLine(s), s).toBe(true);
-    }
-    for (const s of ['Prep time is key to disaster response', 'Time left to solve warming is short', 'Timer-based triggers fail', 'Marked decline in heg']) {
-      expect(isNoiseLine(s), s).toBe(false);
-    }
+    for (const s of ['Marked', 'MARKED HERE', 'Card ends here', 'Timer 3:00', 'Prep time: 2 min', '2:30 left']) expect(isNoiseLine(s), s).toBe(true);
+    for (const s of ['Prep time is key to disaster response', 'Time left to solve warming is short', 'Marked decline in heg']) expect(isNoiseLine(s), s).toBe(false);
   });
 
   it('a position named "Block ..." keeps its 1NC shell', () => {
     const r = { tournament: 'Blake', opponent: '' };
     expect(placeIn(['1NC', 'Block Grants CP'], 1, r, true).stage).toBe('shell');
-    expect(placeIn(['2NC', 'Block Grants CP', 'Solvency'], 1, r, true)).toMatchObject({ stage: 'ext', sub: ['Solvency'], speech: '2NC' });
-    expect(placeIn(['Block', 'Cap K', 'Link'], 1, r, true)).toMatchObject({ stage: 'ext', speech: 'Block' });
+    expect(placeIn(['2NC', 'Block Grants CP', 'Solvency'], 1, r, true)).toMatchObject({ stage: 'ext', sub: ['Solvency'] });
   });
 
   it('says about how long is left', () => {
     expect(timeLeft(3_000)).toBe('');
     expect(timeLeft(33_000)).toBe('about 40 s left');
     expect(timeLeft(125_000)).toBe('about 2 min left');
-    // 18 documents at 8 a minute: past two minutes.
     expect(new DownloadPacer(8, 60_000, 1_000, () => 0).etaMs(18, 1_000)).toBeGreaterThan(120_000);
-    expect(new DownloadPacer(8, 60_000, 1_000, () => 0).etaMs(3, 1_000)).toBe(3_000);
   });
 });

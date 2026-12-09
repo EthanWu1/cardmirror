@@ -44,6 +44,9 @@ export interface HeadingEntry {
    *  don't head a card; absent on base rows, which resolve their own wrapper
    *  from `pos`. Set only by the nav layer. */
   windowCardPos?: number | null;
+  /** An analytic marked as a section label (`section` attr): the nav
+   *  indents the level-4 rows after it. Display only. */
+  section?: boolean;
 }
 
 export const TYPE_TO_LEVEL: Record<string, number> = {
@@ -112,6 +115,7 @@ export function collectHeadings(
         id: typeof node.attrs['id'] === 'string' && node.attrs['id'] ? node.attrs['id'] : null,
         cite: cite && cite.trim() !== '' ? cite.trim() : null,
         zonePos,
+        ...(type === 'analytic' && node.attrs['section'] === true ? { section: true } : {}),
       });
     }
     // No textblock holds a heading (headings are textblocks themselves), so

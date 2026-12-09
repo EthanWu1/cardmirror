@@ -19,9 +19,10 @@ import { schema } from '../../schema/index.js';
 import { newHeadingId } from '../../schema/ids.js';
 import { CaselistError } from './caselist-api.js';
 import { roundLabel, type CaselistCite, type CaselistRound, type Side } from './caselist-model.js';
-import { citeNodes, groupTeamPositions, KIND_LABEL, shortDate, type Position, type PositionKind } from './prep-out.js';
+import { citeNodes, groupTeamPositions, KIND_LABEL, positionKey, shortDate, type Position, type PositionKind } from './prep-out.js';
 import { cardKey, matchCards, type CardMatch, type OpenSourcePull } from './scout-cards.js';
-import { answerBlocks, answeredBy, isAnswerCard, layoutBlock, nameKeys, positionItems, rankedDocs, type BlockItem } from './scout-structure.js';
+import { displayArg, type BlockKind } from './scout-sections.js';
+import { answerBlocks, answeredBy, cleanHeading, isAnswerCard, layoutBlock, nameKeys, positionItems, rankedDocs, type BlockItem } from './scout-structure.js';
 
 export type ScoutSide = Side | 'both';
 
@@ -169,18 +170,45 @@ const isAnswerPosition = (p: Position): boolean =>
 /** The argument an Aff answer position answers: "AT Cap K" → "Cap K". */
 const answerName = (p: Position): string => answeredBy(p.name) ?? p.name;
 
-/** The cite entries' cards (tag, cite, text), each once: a position's
- *  cards when no open-source document gave any. */
-function citeCards(p: Position): PMNode[] {
-  const out: PMNode[] = [];
+/** The block kind a position's sections follow (scout-sections.ts). */
+function kindOf(p: Position): BlockKind {
+  if (isAnswerPosition(p)) return 'answers';
+  if (p.side === 'A') return p.kind === 'Aff' || p.kind === 'Add-on' ? 'aff' : 'Other';
+  return p.kind === 'Aff' || p.kind === 'Add-on' ? 'Other' : p.kind;
+}
+
+/** A block's name, written the one Scout way ("Cap K", "Heg"). */
+const displayBlockName = (p: Position): string => displayArg(blockName(p));
+
+/** The cite entries' cards as block items: sorted into sections by their
+ *  tags, a Neg position's read as its 1NC shell. */
+function citeItems(p: Position): BlockItem[] {
+  const out: BlockItem[] = [];
   const seen = new Set<string>();
   for (const v of p.versions) {
+    // The entry's own "## Advantage 1 - Heg" lines head the cards after them.
+    let head = '';
     for (const node of citeNodes(v.text, { innerHeadings: 'bold' })) {
-      if (node.type.name !== 'card') continue;
+      if (node.type.name !== 'card') {
+        const t = node.textContent.replace(/\s+/g, ' ').trim();
+        if (t) head = t;
+        continue;
+      }
       const key = node.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push(node);
+      const sub = head ? [cleanHeading(head)].filter((h) => h && !nameKeys([p.name, blockName(p)]).has(positionKey(h))) : [];
+      out.push({
+        node,
+        key: `c\u0000${key}`,
+        rank: 0,
+        seq: out.length,
+        sub,
+        stage: p.side === 'N' ? 'shell' : '',
+        speech: '',
+        anchorHead: '',
+        text: node.firstChild?.textContent ?? '',
+      });
     }
   }
   return out;
@@ -268,13 +296,13 @@ export function buildScoutDoc(input: ScoutDocInput): PMNode {
    *  else the cite entries' cards. */
   const bodyOf = (p: Position): PMNode[] => {
     const real = (match?.byPosition.get(p.key)?.length ?? 0) > 0;
-    return real ? layoutBlock(itemsOf(p), p.side === 'N') : citeCards(p);
+    return layoutBlock(real ? itemsOf(p) : citeItems(p), kindOf(p));
   };
 
   // Every position but the Aff's answers, each with its body.
   const rows = all
     .filter((p) => !isAnswerPosition(p))
-    .map((p) => ({ p, name: blockName(p), hat: p.side === 'A' && typeOf(p) === '1AC' ? '1AC' : KIND_LABEL[p.kind], body: bodyOf(p) }));
+    .map((p) => ({ p, name: displayBlockName(p), hat: p.side === 'A' && typeOf(p) === '1AC' ? '1AC' : KIND_LABEL[p.kind], body: bodyOf(p) }));
   // The Aff's answers: one block per argument answered, merging what the
   // documents hold under "AT: X" with any answer the cite entries list.
   const answerRows: Array<{ name: string; body: PMNode[]; p?: Position }> = [];
@@ -286,10 +314,10 @@ export function buildScoutDoc(input: ScoutDocInput): PMNode {
       const p = answerPositions.find((x) => !used.has(x) && [...nameKeys([answerName(x)])].some((k) => keys.has(k)));
       if (p) used.add(p);
       const items = [...b.items, ...(p && (match?.byPosition.get(p.key)?.length ?? 0) > 0 ? itemsOf(p) : [])];
-      answerRows.push({ name: `AT: ${b.target}`, body: layoutBlock(items, false), ...(p ? { p } : {}) });
+      answerRows.push({ name: `AT: ${displayArg(p ? answerName(p) : b.target)}`, body: layoutBlock(items, 'answers'), ...(p ? { p } : {}) });
     }
     for (const p of answerPositions) {
-      if (!used.has(p)) answerRows.push({ name: `AT: ${answerName(p)}`, body: bodyOf(p), p });
+      if (!used.has(p)) answerRows.push({ name: `AT: ${displayArg(answerName(p))}`, body: bodyOf(p), p });
     }
   }
 
@@ -302,11 +330,11 @@ export function buildScoutDoc(input: ScoutDocInput): PMNode {
     ]);
   }
 
-  // The table lists the cite-entry positions shown, as before.
+  // The table lists the cite-entry positions shown, named as their blocks.
   const tableRows = all
     .map((p) => withCards.find((x) => x.p === p) ?? answersWithCards.find((x) => x.p === p))
     .filter((x): x is { p: Position; name: string; body: PMNode[] } => !!x && !!x.p)
-    .map((x) => ({ p: x.p, name: isAnswerPosition(x.p) ? blockName(x.p) : x.name }));
+    .map((x) => ({ p: x.p, name: x.name }));
   const blocks: PMNode[] = tableRows.length > 0 ? [summaryTable(tableRows, sides.length > 1, showTeams)] : [];
   for (const side of sides) {
     const onSide = withCards.filter((x) => x.p.side === side);
