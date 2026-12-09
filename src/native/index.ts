@@ -28,7 +28,7 @@
  * can ride formatVersion bumps; v1 keeps it simple.
  */
 
-import type { Node as PMNode } from 'prosemirror-model';
+import { Fragment, type Node as PMNode, type NodeType } from 'prosemirror-model';
 import { schema } from '../schema/index.js';
 import { salvageDoc, type DroppedNode } from '../schema/salvage.js';
 import { stampMissingHeadingIds, dedupeHeadingIds } from '../schema/ids.js';
@@ -120,6 +120,112 @@ export function setSaveHealListener(cb: ((report: SaveHealReport) => void) | nul
   saveHealListener = cb;
 }
 
+/* ── Incremental save ──────────────────────────────────────────────────
+ * ProseMirror nodes are immutable and an edit shares every untouched node
+ * with the previous doc, so a save only needs to do real work for the
+ * nodes an edit replaced. Two caches, both keyed weakly by node so they
+ * die with the docs that hold them:
+ *
+ *  - `checkedNodes`: nodes that passed `check()`. `check()` reads only the
+ *    node itself (content expression, attrs, marks, then its children), so
+ *    a node that passed once passes forever. Skipping it loses no
+ *    protection; the containers above it (whose content changed) are still
+ *    checked in full.
+ *  - `unitBytes`: the UTF-8 JSON of each "unit" (a node that can't hold a
+ *    card: cards, headings, tables, top-level paragraphs…). Containers that
+ *    can hold cards (the doc, zones) are rebuilt every save by joining their
+ *    children's bytes, so the cache holds each unit's bytes once and no
+ *    container duplicates them. The joined bytes are identical to
+ *    `JSON.stringify(node.toJSON())` (same key order as Node.toJSON; tests
+ *    compare the two).
+ */
+const checkedNodes = new WeakSet<PMNode>();
+const unitBytes = new WeakMap<PMNode, Uint8Array>();
+const holdsUnitsByType = new Map<NodeType, boolean>();
+const utf8 = new TextEncoder();
+const COMMA = utf8.encode(',');
+
+/** Can this node's type hold a card (the doc, zones)? Such containers are
+ *  joined from their children each save; everything else is a cached unit. */
+function holdsUnits(node: PMNode): boolean {
+  let v = holdsUnitsByType.get(node.type);
+  if (v === undefined) {
+    const card = schema.nodes['card'];
+    v = !!card && !node.isTextblock && node.type.contentMatch.matchType(card) !== null;
+    holdsUnitsByType.set(node.type, v);
+  }
+  return v;
+}
+
+function hasOwnKeys(obj: object): boolean {
+  // Same test Node.toJSON uses to decide whether to write `attrs`.
+  for (const _key in obj) return true;
+  return false;
+}
+
+/** `node.check()`, skipping subtrees that already passed. Same errors as
+ *  `check()`: a container's own content, attrs and marks are checked here,
+ *  then each child (in full unless it passed before). */
+function checkWithCache(node: PMNode): void {
+  if (checkedNodes.has(node)) return;
+  if (holdsUnits(node) && node.type.validContent(Fragment.empty)) {
+    if (!node.type.validContent(node.content)) {
+      throw new RangeError(
+        `Invalid content for node ${node.type.name}: ${node.content.toString().slice(0, 50)}`,
+      );
+    }
+    // The node's own attrs and marks, without its children (an empty
+    // copy is valid content, checked just above).
+    node.copy(Fragment.empty).check();
+    node.forEach(checkWithCache);
+  } else {
+    node.check();
+  }
+  checkedNodes.add(node);
+}
+
+/** Push the UTF-8 JSON of `node` (exactly `JSON.stringify(node.toJSON())`)
+ *  onto `out` as chunks, reusing cached unit bytes. */
+function collectNodeJson(node: PMNode, out: Uint8Array[]): void {
+  if (!holdsUnits(node)) {
+    let bytes = unitBytes.get(node);
+    if (!bytes) {
+      bytes = utf8.encode(JSON.stringify(node.toJSON()));
+      unitBytes.set(node, bytes);
+    }
+    out.push(bytes);
+    return;
+  }
+  // Key order mirrors Node.toJSON: type, attrs, content, marks.
+  let head = `{"type":${JSON.stringify(node.type.name)}`;
+  if (hasOwnKeys(node.attrs)) head += `,"attrs":${JSON.stringify(node.attrs)}`;
+  const tail = node.marks.length
+    ? `,"marks":${JSON.stringify(node.marks.map((m) => m.toJSON()))}}`
+    : '}';
+  if (node.content.size) {
+    out.push(utf8.encode(`${head},"content":[`));
+    node.forEach((child, _offset, i) => {
+      if (i > 0) out.push(COMMA);
+      collectNodeJson(child, out);
+    });
+    out.push(utf8.encode(`]${tail}`));
+  } else {
+    out.push(utf8.encode(head + tail));
+  }
+}
+
+function concatBytes(chunks: Uint8Array[]): Uint8Array {
+  let total = 0;
+  for (const c of chunks) total += c.length;
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+}
+
 /** Save-time structural tripwire (structural-integrity audit, tier 1).
  *  No save path validated anything: an invalid live doc reached the
  *  crash journal within seconds and the real file at the next autosave
@@ -135,7 +241,7 @@ export function setSaveHealListener(cb: ((report: SaveHealReport) => void) | nul
  *  below, and gzip dominates both. */
 function tripwireForSave(doc: PMNode): PMNode {
   try {
-    doc.check();
+    checkWithCache(doc);
     return doc;
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
@@ -160,25 +266,34 @@ function tripwireForSave(doc: PMNode): PMNode {
  *  (`gunzip file.cmir | jq` restores it on demand). Compression yields
  *  ~10× smaller files; the gzip magic (0x1F 0x8B) lets `parseNative`
  *  tell compressed files from legacy plaintext ones (which begin
- *  with `{`). */
-function buildNativeEnvelope(doc: PMNode, opts: SerializeNativeOptions): Uint8Array {
-  const file: NativeFile = {
+ *  with `{`). Exported for tests and benchmarks only. */
+export function buildNativeEnvelope(doc: PMNode, opts: SerializeNativeOptions): Uint8Array {
+  // Same bytes as JSON.stringify of the whole NativeFile object (keys in
+  // this order), but the doc's JSON is assembled from cached pieces — see
+  // "Incremental save" above.
+  const head: Pick<NativeFile, 'format' | 'formatVersion' | 'createdBy' | 'createdAt'> = {
     format: FORMAT_ID,
     formatVersion: FORMAT_VERSION,
     createdBy: opts.appVersion ?? 'CardMirror',
     createdAt: new Date().toISOString(),
-    doc: tripwireForSave(doc).toJSON(),
   };
+  const saved = tripwireForSave(doc);
+  const rest: Pick<NativeFile, 'threads' | 'docId' | 'sharedDoc'> = {};
   if (opts.threads && opts.threads.length > 0) {
-    file.threads = [...opts.threads];
+    rest.threads = [...opts.threads];
   }
   if (opts.docId) {
-    file.docId = opts.docId;
+    rest.docId = opts.docId;
   }
   if (opts.sharedDoc) {
-    file.sharedDoc = { ...opts.sharedDoc };
+    rest.sharedDoc = { ...opts.sharedDoc };
   }
-  return new TextEncoder().encode(JSON.stringify(file));
+  const headJson = JSON.stringify(head);
+  const restJson = JSON.stringify(rest);
+  const chunks: Uint8Array[] = [utf8.encode(`${headJson.slice(0, -1)},"doc":`)];
+  collectNodeJson(saved, chunks);
+  chunks.push(utf8.encode(restJson === '{}' ? '}' : `,${restJson.slice(1)}`));
+  return concatBytes(chunks);
 }
 
 /** Serialize a ProseMirror doc + optional threads to bytes in the
