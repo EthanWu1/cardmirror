@@ -20,7 +20,8 @@ import { newHeadingId } from '../../schema/ids.js';
 import { CaselistError } from './caselist-api.js';
 import { roundLabel, type CaselistCite, type CaselistRound, type Side } from './caselist-model.js';
 import { citeNodes, groupTeamPositions, KIND_LABEL, shortDate, type Position, type PositionKind } from './prep-out.js';
-import { matchCards, placeableCard, type CardMatch, type OpenSourcePull } from './scout-cards.js';
+import { cardKey, matchCards, type CardMatch, type OpenSourcePull } from './scout-cards.js';
+import { answerBlocks, answeredBy, isAnswerCard, layoutBlock, nameKeys, positionItems, rankedDocs, type BlockItem } from './scout-structure.js';
 
 export type ScoutSide = Side | 'both';
 
@@ -149,20 +150,28 @@ export function blockName(p: Pick<Position, 'name' | 'side' | 'kind'>): string {
   return `${base} ${p.kind}`;
 }
 
-/** Hat a position goes under: on the Aff, 1ACs (and add-ons) under "1AC". */
-function hatOf(p: Position): string {
+/** A position's type in the summary table: on the Aff, 1ACs (and
+ *  add-ons) are "1AC". */
+function typeOf(p: Position): string {
   if (p.side === 'A' && (p.kind === 'Aff' || p.kind === 'Add-on')) return '1AC';
   return KIND_LABEL[p.kind];
 }
 
-/**
- * A position's cards: the real ones from the open-source documents when
- * there are any; otherwise the cite entries' cards (tag, cite, text),
- * each once. Nothing else — no labels, headings or notes.
- */
-function positionCards(p: Position, match: CardMatch | null): PMNode[] {
-  const real = match?.byPosition.get(p.key) ?? [];
-  if (real.length > 0) return real.map((x) => placeableCard(x.card.node));
+/** An Aff position that answers a neg argument ("2AC – AT Cap K"). */
+const isAnswerPosition = (p: Position): boolean =>
+  p.side === 'A' &&
+  p.kind !== 'Aff' &&
+  p.kind !== 'Add-on' &&
+  p.kind !== 'Other' &&
+  // An aff theory shell ("Condo Bad") is the aff's own argument.
+  (p.kind !== 'Theory' || answeredBy(p.name) != null);
+
+/** The argument an Aff answer position answers: "AT Cap K" → "Cap K". */
+const answerName = (p: Position): string => answeredBy(p.name) ?? p.name;
+
+/** The cite entries' cards (tag, cite, text), each once: a position's
+ *  cards when no open-source document gave any. */
+function citeCards(p: Position): PMNode[] {
   const out: PMNode[] = [];
   const seen = new Set<string>();
   for (const v of p.versions) {
@@ -192,7 +201,7 @@ function summaryTable(rows: Array<{ p: Position; name: string }>, showSide: bool
       n['table_row']!.create(null, [
         ...(showSide ? [cell('table_cell', sideWord(p.side))] : []),
         cell('table_cell', name),
-        cell('table_cell', hatOf(p)),
+        cell('table_cell', typeOf(p)),
         ...(showTeams ? [cell('table_cell', p.teams.join(', '))] : []),
         cell('table_cell', String(p.readings.length)),
         cell('table_cell', whereRead(p.last)),
@@ -219,29 +228,102 @@ export function buildScoutDoc(input: ScoutDocInput): PMNode {
   const showTeams = school && teams.filter((t) => t.status === 'ok' && t.cites.length > 0).length > 1;
   const all = sides.flatMap((s) => grouped[s]);
   const pull = input.openSource ?? null;
-  const pulledDocs = pull ? pull.docs.filter((d) => sides.includes(d.round.side)) : [];
-  const match = pull && pulledDocs.length > 0 ? matchCards(all, { ...pull, docs: pulledDocs }) : null;
+  // Each document's round also carries every tournament of the search,
+  // so a heading naming any of them is cleaned (one file is often
+  // disclosed for several rounds).
+  const onSides = pull ? pull.docs.filter((d) => sides.includes(d.round.side)) : [];
+  const tournaments = [...new Set(onSides.map((d) => d.round.tournament).filter(Boolean))];
+  const pulledDocs = onSides.map((d) => ({ ...d, round: Object.assign({}, d.round, { tournaments }) }));
+  const ranked = rankedDocs(pulledDocs);
+  // Which block each card went to, so analytics follow their cards.
+  const owner = new Map<string, string>();
+  // Answers in aff documents ("AT: Cap K") are their own blocks; the
+  // rest of each document is matched to positions.
+  const answers = answerBlocks(
+    ranked.filter((x) => x.doc.round.side === 'A'),
+    owner,
+  );
+  const forMatch = pulledDocs.map((d) =>
+    d.round.side === 'A' && d.status === 'ok' ? { ...d, cards: d.cards.filter((c) => !isAnswerCard(c, d.round)) } : d,
+  );
+  const match: CardMatch | null = pull && pulledDocs.length > 0 ? matchCards(all, { ...pull, docs: forMatch }) : null;
+  // A card the answers already hold is not placed again under a position.
+  for (const [key, list] of match?.byPosition ?? []) {
+    const kept = list.filter((x) => !owner.get(cardKey(x.card))?.startsWith('answers:'));
+    match!.byPosition.set(key, kept);
+    for (const x of kept) if (!owner.has(cardKey(x.card))) owner.set(cardKey(x.card), key);
+  }
 
-  const withCards = all
-    .map((p) => ({ p, name: blockName(p), cards: positionCards(p, match) }))
-    .filter((x) => x.cards.length > 0);
-  if (withCards.length === 0) {
+  const itemsOf = (p: Position): BlockItem[] =>
+    positionItems({
+      cards: (match?.byPosition.get(p.key) ?? []).map((x) => ({ card: x.card, from: x.from, rank: x.rank })),
+      names: [p.name, blockName(p)],
+      offCase: p.side === 'N',
+      docs: ranked.filter((x) => x.doc.round.side === p.side),
+      owner,
+      id: p.key,
+      skipAnswers: p.side === 'A',
+    });
+  /** A position's block body: its cards in their documents' structure,
+   *  else the cite entries' cards. */
+  const bodyOf = (p: Position): PMNode[] => {
+    const real = (match?.byPosition.get(p.key)?.length ?? 0) > 0;
+    return real ? layoutBlock(itemsOf(p), p.side === 'N') : citeCards(p);
+  };
+
+  // Every position but the Aff's answers, each with its body.
+  const rows = all
+    .filter((p) => !isAnswerPosition(p))
+    .map((p) => ({ p, name: blockName(p), hat: p.side === 'A' && typeOf(p) === '1AC' ? '1AC' : KIND_LABEL[p.kind], body: bodyOf(p) }));
+  // The Aff's answers: one block per argument answered, merging what the
+  // documents hold under "AT: X" with any answer the cite entries list.
+  const answerRows: Array<{ name: string; body: PMNode[]; p?: Position }> = [];
+  if (sides.includes('A')) {
+    const answerPositions = all.filter(isAnswerPosition);
+    const used = new Set<Position>();
+    for (const b of answers) {
+      const keys = nameKeys([b.target]);
+      const p = answerPositions.find((x) => !used.has(x) && [...nameKeys([answerName(x)])].some((k) => keys.has(k)));
+      if (p) used.add(p);
+      const items = [...b.items, ...(p && (match?.byPosition.get(p.key)?.length ?? 0) > 0 ? itemsOf(p) : [])];
+      answerRows.push({ name: `AT: ${b.target}`, body: layoutBlock(items, false), ...(p ? { p } : {}) });
+    }
+    for (const p of answerPositions) {
+      if (!used.has(p)) answerRows.push({ name: `AT: ${answerName(p)}`, body: bodyOf(p), p });
+    }
+  }
+
+  const withCards = rows.filter((x) => x.body.length > 0);
+  const answersWithCards = answerRows.filter((x) => x.body.length > 0);
+  if (withCards.length === 0 && answersWithCards.length === 0) {
     return n['doc']!.createChecked(null, [
       para(`Nothing disclosed${input.side === 'both' ? '' : ` on the ${sideLabel(input.side)}`} yet.`),
       n['paragraph']!.create(),
     ]);
   }
 
-  const blocks: PMNode[] = [summaryTable(withCards, sides.length > 1, showTeams)];
+  // The table lists the cite-entry positions shown, as before.
+  const tableRows = all
+    .map((p) => withCards.find((x) => x.p === p) ?? answersWithCards.find((x) => x.p === p))
+    .filter((x): x is { p: Position; name: string; body: PMNode[] } => !!x && !!x.p)
+    .map((x) => ({ p: x.p, name: isAnswerPosition(x.p) ? blockName(x.p) : x.name }));
+  const blocks: PMNode[] = tableRows.length > 0 ? [summaryTable(tableRows, sides.length > 1, showTeams)] : [];
   for (const side of sides) {
     const onSide = withCards.filter((x) => x.p.side === side);
-    if (onSide.length === 0) continue;
+    const sideAnswers = side === 'A' ? answersWithCards : [];
+    if (onSide.length === 0 && sideAnswers.length === 0) continue;
     blocks.push(heading('pocket', side === 'A' ? 'AFF' : 'NEG'));
     const hats: string[] = [];
-    for (const x of onSide) if (!hats.includes(hatOf(x.p))) hats.push(hatOf(x.p));
+    for (const x of onSide) if (!hats.includes(x.hat)) hats.push(x.hat);
+    // On the Aff: the 1ACs, then the answers, then anything else.
+    if (sideAnswers.length > 0) hats.splice(hats.includes('1AC') ? hats.indexOf('1AC') + 1 : 0, 0, 'Answers');
     for (const hat of hats) {
       blocks.push(heading('hat', hat));
-      for (const x of onSide.filter((y) => hatOf(y.p) === hat)) blocks.push(heading('block', x.name), ...x.cards);
+      if (hat === 'Answers' && side === 'A') {
+        for (const x of sideAnswers) blocks.push(heading('block', x.name), ...x.body);
+        continue;
+      }
+      for (const x of onSide.filter((y) => y.hat === hat)) blocks.push(heading('block', x.name), ...x.body);
     }
   }
   blocks.push(n['paragraph']!.create());

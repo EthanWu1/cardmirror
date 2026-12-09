@@ -35,7 +35,7 @@ import {
 } from './caselist-ui.js';
 import { newestFirst, shortDate } from './prep-out.js';
 import { buildScoutDoc, gatherSchool, gatherTeam, scoutDocFilename, sidesOf, type ScoutLoaders, type ScoutSide, type ScoutTeamResult } from './scout-doc.js';
-import { openSourceNote, pullOpenSourceDocs, type OpenSourcePull } from './scout-cards.js';
+import { openSourceNote, pullOpenSourceDocs, SCHOOL_MAX_DOCS, timeLeft, type OpenSourcePull } from './scout-cards.js';
 import { teamsInPeriod, topicCalendar, topicLabel, topicNameKey, topicPeriods } from './scout-topics.js';
 import { openDocxOffThread } from '../docx-open.js';
 import { assertSafeDocxSize } from './scout-cards.js';
@@ -583,14 +583,17 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
             assertSafeDocxSize(bytes);
             return (await openDocxOffThread(bytes)).doc;
           },
+          // Every document of a team; a school's newest SCHOOL_MAX_DOCS.
+          ...(t.kind === 'school' ? { maxDocs: SCHOOL_MAX_DOCS } : {}),
           cancelled: stale,
-          onProgress: (done, total, waitingMs) => {
+          onProgress: (done, total, waitingMs, etaMs) => {
             if (stale() || done >= total) return;
+            const left = timeLeft(etaMs);
             setStatus(
               status,
               waitingMs > 0
-                ? `Waiting ${Math.ceil(waitingMs / 1000)} s for openCaselist’s download limit (document ${done + 1} of ${total})…`
-                : `Downloading ${done + 1} of ${total} documents…`,
+                ? `Waiting ${Math.ceil(waitingMs / 1000)} s for openCaselist’s download limit (document ${done + 1} of ${total}${left ? ` · ${left}` : ''})…`
+                : `Downloading ${done + 1} of ${total}${left ? ` · ${left}` : ''}…`,
               false,
             );
           },
