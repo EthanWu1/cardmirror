@@ -125,6 +125,31 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  it out; no cookies). mode 'page' (default): { ok, kind: 'html', html } or
    *  { ok, kind: 'pdf', bytes }; mode 'api': { ok, kind: 'json' | 'xml', text }. */
   fetchArticle: (url: string, mode?: 'page' | 'api') => ipcRenderer.invoke('host:fetch-article', url, mode),
+  /** Browser extension bridge (ext-bridge.ts): on/off, pairing code, revoke,
+   *  the cards waiting to be taken, duplicate-check answers, and the
+   *  extension folder. Status changes arrive on `ext-bridge:status`. */
+  extBridgeConfigure: (enabled: boolean, libraryPrefix?: string) => ipcRenderer.invoke('host:ext-bridge-configure', enabled, libraryPrefix),
+  extBridgeStatus: () => ipcRenderer.invoke('host:ext-bridge-status'),
+  extBridgeNewCode: () => ipcRenderer.invoke('host:ext-bridge-new-code'),
+  extBridgeRevoke: () => ipcRenderer.invoke('host:ext-bridge-revoke'),
+  extBridgeTake: () => ipcRenderer.invoke('host:ext-bridge-take'),
+  extBridgeDupAnswer: (id: number, answer: { duplicate: boolean; where: string }) => ipcRenderer.invoke('host:ext-bridge-dup-answer', id, answer),
+  extBridgeRevealFolder: () => ipcRenderer.invoke('host:ext-bridge-reveal-folder'),
+  onExtBridgeIncoming(handler: () => void): () => void {
+    const listener = (): void => handler();
+    ipcRenderer.on('ext-bridge:incoming', listener);
+    return () => ipcRenderer.removeListener('ext-bridge:incoming', listener);
+  },
+  onExtBridgeDupQuery(handler: (q: { id: number; url: string; doi: string }) => void): () => void {
+    const listener = (_evt: unknown, q: { id: number; url: string; doi: string }): void => handler(q);
+    ipcRenderer.on('ext-bridge:dup-query', listener);
+    return () => ipcRenderer.removeListener('ext-bridge:dup-query', listener);
+  },
+  onExtBridgeStatus(handler: (st: unknown) => void): () => void {
+    const listener = (_evt: unknown, st: unknown): void => handler(st);
+    ipcRenderer.on('ext-bridge:status', listener);
+    return () => ipcRenderer.removeListener('ext-bridge:status', listener);
+  },
   /** Write html+plain to the system clipboard from the MAIN process.
    *  Unlike navigator.clipboard.write, needs no renderer focus and
    *  tolerates Win32 clipboard-lock contention (Create Reference's

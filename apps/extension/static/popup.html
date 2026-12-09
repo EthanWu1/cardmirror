@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cut to CardMirror</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Cut to CardMirror</h1>
+      <div id="status" class="status" aria-live="polite">Looking for CardMirror…</div>
+    </header>
+
+    <section id="pairSection" hidden>
+      <label for="code">Pairing code (Settings &gt; General &gt; Browser extension)</label>
+      <div class="row">
+        <input id="code" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="123-456-2" />
+        <button id="pairBtn" class="primary">Pair</button>
+      </div>
+    </section>
+
+    <section id="dupWarn" class="warn" hidden></section>
+
+    <section>
+      <label for="target">Send cards to</label>
+      <select id="target">
+        <option value="inbox">Research inbox</option>
+        <option value="document">Current document (at the cursor)</option>
+      </select>
+    </section>
+
+    <section>
+      <label for="page">Page number (optional)</label>
+      <input id="page" maxlength="20" placeholder="e.g. 12" />
+      <div id="pageNote" class="note"></div>
+    </section>
+
+    <section>
+      <label class="check"><input type="checkbox" id="batchMode" /> Batch: add to list</label>
+      <div id="batchBox" class="row" hidden>
+        <button id="batchAdd">Add selection</button>
+        <button id="batchSend" class="primary">Send list</button>
+        <button id="batchClear">Clear</button>
+      </div>
+      <div id="batchNote" class="note"></div>
+    </section>
+
+    <section id="cutBox">
+      <button id="cutBtn" class="primary wide">Cut selection to CardMirror</button>
+      <div class="note">Or right-click a selection, or press Alt+Shift+C.</div>
+    </section>
+
+    <section>
+      <label for="libPrefix">Library sign-in link</label>
+      <div class="row">
+        <input id="libPrefix" placeholder="https://login.proxy.library.example/login?url=" />
+        <button id="libOpen">Open through library</button>
+      </div>
+      <div id="libNote" class="note"></div>
+    </section>
+
+    <div id="msg" class="msg" aria-live="polite"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>

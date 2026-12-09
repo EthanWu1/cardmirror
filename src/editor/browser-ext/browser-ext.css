@@ -1,0 +1,308 @@
+/* Browser extension: the Research inbox window and the Settings panel.
+   Rides the shared route-dialog surface and buttons from style.css; only
+   the two-column inbox and the pairing block are its own. Colours come
+   from the theme tokens, so light and dark both follow the theme. */
+
+/* ---------------------------------------------------------- inbox */
+.pmd-rin-dialog {
+  --pmd-dialog-max-w: 62rem;
+  width: 62rem;
+  max-height: min(44rem, calc(100vh - 4rem));
+  display: flex;
+  flex-direction: column;
+}
+.pmd-rin-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.pmd-rin-header .pmd-route-header {
+  margin: 0;
+}
+.pmd-rin-sub {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-rin-body {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+  gap: 0.9rem;
+  min-height: 22rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  margin-top: var(--pmd-dialog-gap, 0.75rem);
+}
+.pmd-rin-list {
+  border: 1px solid var(--pmd-c-border-soft);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-bg-strong);
+  overflow-y: auto;
+  min-height: 0;
+}
+.pmd-rin-list:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pmd-c-accent);
+}
+.pmd-rin-row {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--pmd-c-divider-faint);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.pmd-rin-row:hover {
+  background: var(--pmd-c-dialog-hover);
+}
+.pmd-rin-row[aria-selected='true'] {
+  background: var(--pmd-c-nav-selected);
+  color: var(--pmd-c-nav-selected-text);
+}
+.pmd-rin-row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-rin-row[aria-selected='true'] .pmd-rin-row-top {
+  color: inherit;
+  opacity: 0.85;
+}
+.pmd-rin-site {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmd-rin-when {
+  flex: none;
+}
+.pmd-rin-title {
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pmd-rin-snippet {
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  color: var(--pmd-c-dialog-muted);
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pmd-rin-row[aria-selected='true'] .pmd-rin-snippet {
+  color: inherit;
+  opacity: 0.8;
+}
+.pmd-rin-empty {
+  padding: 1rem;
+  color: var(--pmd-c-dialog-muted);
+  line-height: 1.45;
+}
+.pmd-rin-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+.pmd-rin-card {
+  border: 1px solid var(--pmd-c-border-soft);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-bg);
+  padding: 0.7rem 0.85rem;
+  line-height: 1.5;
+}
+.pmd-rin-cite {
+  overflow-wrap: anywhere;
+  margin-bottom: 0.4rem;
+}
+.pmd-rin-p {
+  margin: 0.4rem 0;
+  overflow-wrap: anywhere;
+}
+.pmd-rin-ctx {
+  color: var(--pmd-c-text-faint);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  border-left: 2px dashed var(--pmd-c-border-soft);
+  padding-left: 0.6rem;
+  max-height: 4.4em;
+  overflow: hidden;
+}
+.pmd-rin-widened {
+  border-left: 2px solid var(--pmd-c-accent-fill, var(--pmd-c-accent));
+  padding-left: 0.6rem;
+}
+.pmd-rin-widen {
+  display: flex;
+  gap: 0.3rem;
+}
+.pmd-rin-widen[hidden] {
+  display: none;
+}
+.pmd-cfu-link-btn.pmd-rin-link {
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  color: var(--pmd-c-accent);
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  border-radius: var(--pmd-radius-sm);
+}
+.pmd-cfu-link-btn.pmd-rin-link:hover:not(:disabled) {
+  background: var(--pmd-c-dialog-hover);
+}
+.pmd-cfu-link-btn.pmd-rin-link:disabled {
+  color: var(--pmd-c-text-faint);
+  cursor: default;
+}
+.pmd-rin-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  color: var(--pmd-c-dialog-muted);
+  min-width: 0;
+}
+.pmd-rin-archive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3rem;
+}
+.pmd-rin-url {
+  color: var(--pmd-c-accent);
+  overflow-wrap: anywhere;
+}
+.pmd-rin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pmd-rin-actions .pmd-rin-delete {
+  margin-left: auto;
+}
+.pmd-rin-actions .pmd-rin-delete:hover:not(:disabled) {
+  color: var(--pmd-c-danger, #b3261e);
+  border-color: var(--pmd-c-danger, #b3261e);
+}
+.pmd-rin-picker {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.pmd-rin-picker[hidden] {
+  display: none;
+}
+.pmd-rin-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+  font: inherit;
+}
+.pmd-rin-note {
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  color: var(--pmd-c-dialog-muted);
+}
+
+/* ---------------------------------------------------------- settings */
+.pmd-bx {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-width: 40rem;
+}
+.pmd-bx-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+.pmd-bx-status {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-bx-status-error {
+  color: var(--pmd-c-danger, #b3261e);
+}
+.pmd-bx-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--pmd-c-text-faint);
+  flex: none;
+}
+.pmd-bx-dot-on {
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
+}
+.pmd-bx-pair {
+  border: 1px solid var(--pmd-c-border-soft);
+  border-radius: var(--pmd-radius-sm);
+  background: var(--pmd-c-dialog-bg-strong);
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.pmd-bx-pair[hidden] {
+  display: none;
+}
+.pmd-bx-code-label {
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-bx-code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--pmd-c-dialog-text);
+  user-select: all;
+}
+.pmd-bx-note {
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  color: var(--pmd-c-dialog-muted);
+  line-height: 1.4;
+}
+.pmd-bx-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+.pmd-bx-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.pmd-bx-guide-title {
+  font-weight: 600;
+}
+.pmd-bx-steps {
+  margin: 0;
+  padding-left: 1.4rem;
+  line-height: 1.5;
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-bx-path {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--pmd-fs-xs, 0.78rem);
+  color: var(--pmd-c-dialog-muted);
+  overflow-wrap: anywhere;
+}

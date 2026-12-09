@@ -103,6 +103,7 @@ import { openSelectSpeechDocModal, setSpeechDocViewsResolver } from './select-sp
 import { dropzoneStore, deriveDropzoneLabel } from './dropzone-store.js';
 import { DropzoneController } from './dropzone-ui.js';
 import { mountPairingPills, initPairingWiring } from './pairing/pairing-wiring.js';
+import { initExtBridgeReceiver } from './browser-ext/ext-receive.js';
 import {
   setReceivedInsertNavHook, insertMostRecentReceived, RECEIVE_NEEDS_DOC_MESSAGE } from './pairing/inbox-insert.js';
 import { openReceivedInbox, previewMostRecentReceived } from './pairing/receive-pill-ui.js';
@@ -11712,6 +11713,9 @@ if (!BOOT_MOBILE) {
     () => (homeScreen.isVisible() ? null : getActiveView()),
   );
   initPairingWiring();
+  // Cut to CardMirror (browser extension): the bridge follows its setting;
+  // incoming cards go to the cursor or the Research inbox.
+  initExtBridgeReceiver(() => (homeScreen.isVisible() ? null : getActiveView()));
   // The receive pill lives in the HOME SCREEN'S own dock while home is
   // visible — collab invites join a NEW doc, so seeing/accepting them
   // must not require one open, and the pill's home position should be

@@ -84,6 +84,7 @@ import {
   type CardFromUrlCommandId,
 } from './card-from-url-commands.js';
 import { openCardFromUrl } from './card-from-url-ui.js';
+import { openResearchInbox } from './browser-ext/research-inbox-ui.js';
 import {
   RESEARCH_ALIASES,
   RESEARCH_COMMAND_IDS,
@@ -6550,6 +6551,10 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
   if (isCardFromUrlCommandId(id)) {
     return (_state, dispatch, view) => {
       if (!dispatch) return true;
+      if (id === 'researchInbox') {
+        openResearchInbox(view ?? null);
+        return true;
+      }
       if (!view) return false;
       openCardFromUrl(view);
       return true;

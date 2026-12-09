@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Cut to CardMirror",
+  "version": "1.0.0",
+  "description": "Send a selection to the CardMirror app on this computer as a card, with the cite filled in from the page.",
+  "minimum_chrome_version": "110",
+  "permissions": ["activeTab", "contextMenus", "scripting", "storage"],
+  "host_permissions": [
+    "http://127.0.0.1:47821/*",
+    "http://127.0.0.1:47822/*",
+    "http://127.0.0.1:47823/*",
+    "http://127.0.0.1:47824/*",
+    "http://127.0.0.1:47825/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Cut to CardMirror",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "cut-selection": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "Cut the selection to CardMirror"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

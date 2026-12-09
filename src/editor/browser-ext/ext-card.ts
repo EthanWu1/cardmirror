@@ -1,0 +1,129 @@
+/**
+ * Cards from the browser extension ("Cut to CardMirror").
+ *
+ * The extension sends the page's head metadata (meta tags as name/content
+ * pairs, JSON-LD, title, canonical URL) and what the user selected. The
+ * cite comes from the same reader Card from URL uses: the metadata is laid
+ * back into a small head-only HTML document and read by `extractMeta` /
+ * `pageScholar`, then written by `buildCite` in the user's cite style.
+ *
+ * The body is exactly the selection, one paragraph per selected paragraph.
+ * Nothing is cut, summarized or rewritten; no model is involved. The
+ * paragraphs around the selection travel along as context the user can
+ * widen the card into from the Research inbox.
+ */
+
+import type { Node as PMNode } from 'prosemirror-model';
+import { extractMeta, type ArticleMeta } from '../article-extract.js';
+import { pageScholar } from '../scholarly-meta.js';
+import { outletFromUrl } from '../cite-fix.js';
+import { buildCard, buildCite, type CiteFormatOptions } from '../card-from-url.js';
+import { trimQual } from '../cite-format.js';
+import { isHomepage } from './source-key.js';
+
+/** Mirrors apps/desktop/src/ext-bridge.ts (validated there). */
+export interface ExtPage {
+  url: string;
+  canonicalUrl: string;
+  title: string;
+  meta: Array<[string, string]>;
+  jsonLd: string[];
+  pageNumber: string;
+  isPdf: boolean;
+}
+export interface ExtSelection {
+  text: string;
+  before: string[];
+  after: string[];
+}
+export interface ExtCardsPayload {
+  target: 'inbox' | 'document';
+  page: ExtPage;
+  cards: ExtSelection[];
+}
+
+/** A canonical URL that is only the site's front page, on an article page:
+ *  some sites do that, and it would make every article look the same. */
+const frontPageCanonical = (page: ExtPage): boolean => isHomepage(page.canonicalUrl) && !isHomepage(page.url);
+
+const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** The page's head, rebuilt as HTML for the shared metadata reader. */
+export function headHtml(page: ExtPage): string {
+  const parts: string[] = ['<!doctype html><html><head>'];
+  if (page.title) parts.push(`<title>${esc(page.title)}</title>`);
+  if (page.canonicalUrl && !frontPageCanonical(page)) parts.push(`<link rel="canonical" href="${esc(page.canonicalUrl)}">`);
+  for (const [name, content] of page.meta) {
+    const attr = /^(?:og|article|book|profile|music|video):/i.test(name) ? 'property' : 'name';
+    parts.push(`<meta ${attr}="${esc(name)}" content="${esc(content)}">`);
+  }
+  // JSON-LD stays JSON; "</" is escaped so it cannot close the script.
+  for (const ld of page.jsonLd) parts.push(`<script type="application/ld+json">${ld.replace(/<\//g, '<\\/')}</script>`);
+  parts.push('</head><body></body></html>');
+  return parts.join('');
+}
+
+export interface PageMeta {
+  meta: ArticleMeta;
+  doi: string;
+  /** The site's name for the toast ("The Lantern", else the host). */
+  site: string;
+}
+
+/** Cite fields, DOI and site name from the extension's page metadata. */
+export function metaFromPage(page: ExtPage, now: Date = new Date()): PageMeta {
+  const doc = new DOMParser().parseFromString(headHtml(page), 'text/html');
+  const pageUrl = page.canonicalUrl && !frontPageCanonical(page) ? page.canonicalUrl : page.url;
+  const meta = extractMeta(doc, pageUrl, now);
+  // og:url can name the front page too: the article's own address wins.
+  if (meta.url && isHomepage(meta.url) && !isHomepage(page.url)) meta.url = page.url;
+  const scholar = pageScholar(doc, pageUrl);
+  if (!meta.title && page.title) meta.title = page.title.trim();
+  if (!meta.publication) meta.publication = outletFromUrl(page.url) ?? '';
+  if (!meta.url) meta.url = pageUrl;
+  if (page.pageNumber.trim()) meta.publication = withPage(meta.publication, page.pageNumber.trim());
+  let host = '';
+  try {
+    host = new URL(page.url).hostname.replace(/^www\./, '');
+  } catch {
+    /* validated upstream */
+  }
+  const site = siteName(page) || host;
+  return { meta, doi: scholar.doi, site };
+}
+
+function siteName(page: ExtPage): string {
+  const og = page.meta.find(([n]) => /^og:site_name$/i.test(n));
+  return og ? og[1].replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+}
+
+/** The page the user is citing, after the publication: "Journal, p. 12".
+ *  A page range already written there gives way to the page typed. */
+export function withPage(publication: string, page: string): string {
+  const p = page.replace(/^pp?\.\s*/i, '').trim();
+  if (!p) return publication;
+  const base = publication.replace(/,?\s*pp?\.\s*[\w–-]+\s*$/i, '').trim();
+  return base ? `${base}, p. ${p}` : `p. ${p}`;
+}
+
+/** The selection's paragraphs, in order, as selected. Line breaks inside
+ *  the selection separate paragraphs; nothing is merged, dropped or cut. */
+export function selectionParagraphs(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((p) => p.replace(/[ \t ]+/g, ' ').trim())
+    .filter((p) => p.length > 0);
+}
+
+export interface CardBuildOptions extends CiteFormatOptions {
+  /** Lead the body with "<<Title>> …" (the Card from URL setting). */
+  titleLine?: boolean;
+}
+
+/** The card: an empty tag, the cite in the user's style, the paragraphs. */
+export function buildExtCard(meta: ArticleMeta, paragraphs: readonly string[], opts: CardBuildOptions): PMNode {
+  const authors = opts.style === 'standard' ? meta.authors.map((a) => ({ ...a, qual: trimQual(a.qual, opts.format?.qualMax) })) : meta.authors;
+  const fields = { authors, date: meta.date, title: meta.title, publication: meta.publication, url: meta.url };
+  const cite = buildCite(fields, opts);
+  return buildCard('', cite, fields.url, paragraphs, opts.titleLine ? { title: meta.title } : {});
+}

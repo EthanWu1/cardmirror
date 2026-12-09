@@ -181,6 +181,17 @@ async function lookupDoi(deps: ResolveDeps, doi: string): Promise<ScholarRecord 
   return rec;
 }
 
+/**
+ * Cite fields for a DOI from Crossref + OpenAlex, the page's own fields
+ * filling gaps; the cite URL is the DOI link (as Card from URL writes it
+ * for a scholarly page). Null when neither registry knows the DOI.
+ */
+export async function citeMetaForDoi(deps: ResolveDeps, doi: string, fallback: ArticleMeta | null): Promise<ArticleMeta | null> {
+  const rec = await lookupDoi(deps, doi);
+  if (!rec) return null;
+  return recordMeta(rec, fallback, doiUrl(rec.doi || doi));
+}
+
 // ---------------------------------------------------------------- text chain
 
 interface TextFound {

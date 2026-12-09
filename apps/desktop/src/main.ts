@@ -52,6 +52,7 @@ import { registerVoiceIpc } from './voice/ipc';
 import { registerFlowIpc } from './flow-bridge.js';
 import { registerPairingIpc, relayUrl } from './pairing-ipc.js';
 import { fetchArticle } from './article-fetch.js';
+import { registerExtBridgeIpc } from './ext-bridge-ipc.js';
 import { LITE_BUILD } from './lite-build.js';
 import {
   readAccessibilityTreeEnabled,
@@ -3080,6 +3081,9 @@ if (!LITE_BUILD) registerPairingIpc();
 // Lite never goes online, so the handler is absent there.
 // mode 'api' = the scholarly metadata services (JSON / XML); anything else = a page or PDF.
 if (!LITE_BUILD) ipcMain.handle('host:fetch-article', (_event, url: unknown, mode: unknown) => fetchArticle(url, { mode: mode === 'api' ? 'api' : 'page' }));
+// Browser extension ("Cut to CardMirror"): a loopback-only bridge, off
+// until Settings > Browser extension turns it on (ext-bridge.ts).
+if (!LITE_BUILD) registerExtBridgeIpc();
 // The plugin installer's allowlist fetch rides the same relay (and the
 // same self-hosted override) as pairing — a getter, so a settings change
 // takes effect without a restart. The route itself is ungated.
