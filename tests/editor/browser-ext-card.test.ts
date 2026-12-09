@@ -15,10 +15,11 @@ import {
   type ExtCardsPayload,
   type ExtPage,
 } from '../../src/editor/browser-ext/ext-card.js';
-import { citeKeys, docSourceKeys, doiKey, sourceKeys, urlKey } from '../../src/editor/browser-ext/source-key.js';
+import { citeKeys, docSourceKeys, doiKey, isHomepage, sourceKeys, urlKey } from '../../src/editor/browser-ext/source-key.js';
 import { itemParagraphs, researchInbox, ResearchInboxStore, STORAGE_KEY, type ResearchItem } from '../../src/editor/browser-ext/research-inbox-store.js';
 import { findDuplicate, receivePayload, saveToWayback } from '../../src/editor/browser-ext/ext-receive.js';
 import { sectionHeadings, insertCardNear } from '../../src/editor/browser-ext/research-inbox-ui.js';
+import { PMD_READ_MODE_TOGGLE, readModePlugin } from '../../src/editor/read-mode-plugin.js';
 
 const now = new Date(2026, 11, 9);
 const standard = { shortFormat: 'yy' as const, dateFormat: 'mdy-dash' as const, now, style: 'standard' as const, format: DEFAULT_CITE_FORMAT };
@@ -208,6 +209,66 @@ describe('Research inbox store', () => {
   });
 });
 
+describe('storage full and front-page canonicals', () => {
+  const item = (id: string, ctx: number): ResearchItem => ({
+    id,
+    receivedAt: 1,
+    pageUrl: `https://a.example/${id}`,
+    site: 'A',
+    doi: '',
+    meta: { authors: [], date: null, title: id, publication: 'A', url: `https://a.example/${id}` },
+    paragraphs: ['Body.'],
+    before: Array.from({ length: ctx }, () => 'c'.repeat(100)),
+    after: [],
+    widenBefore: 0,
+    widenAfter: 0,
+    keys: [`url:a.example/${id}`],
+  });
+  /** localStorage that refuses anything over `limit` characters. */
+  const tight = (limit: number): Storage => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        if (v.length > limit) throw new DOMException('full', 'QuotaExceededError');
+        m.set(k, v);
+      },
+      removeItem: (k: string) => void m.delete(k),
+      clear: () => m.clear(),
+      key: () => null,
+      length: 0,
+    } as Storage;
+  };
+
+  it('gives up unused context before any card, and says when cards must go', () => {
+    const s = new ResearchInboxStore(tight(3000));
+    const dropped: number[] = [];
+    s.onDropped = (n) => dropped.push(n);
+    s.add([item('one', 10)]);
+    s.add([item('two', 10)]);
+    s.add([item('three', 10)]);
+    // Context of the older cards went; every card stayed.
+    expect(s.list().map((i) => i.id)).toEqual(['three', 'two', 'one']);
+    expect(dropped).toEqual([]);
+    expect(s.list()[2]!.before).toEqual([]);
+    // Far too small: cards go, and the user is told.
+    const t = new ResearchInboxStore(tight(700));
+    t.onDropped = (n) => dropped.push(n);
+    for (const id of ['a', 'b', 'c', 'd']) t.add([item(id, 0)]);
+    expect(dropped.length).toBeGreaterThan(0);
+    expect(t.list()[0]!.id).toBe('d');
+  });
+
+  it('a canonical that is only the front page does not make every article a duplicate', () => {
+    const a = metaFromPage(page({ url: 'https://lantern.example/2026/grid', canonicalUrl: 'https://lantern.example/' }), now);
+    expect(a.meta.url).toBe('https://lantern.example/2026/grid');
+    expect(sourceKeys(['https://lantern.example/2026/grid', 'https://lantern.example/'], '')).toEqual(['url:lantern.example/2026/grid']);
+    expect(sourceKeys(['https://lantern.example/'], '')).toEqual(['url:lantern.example']);
+    expect(isHomepage('https://www.lantern.example/?utm_source=x')).toBe(true);
+    expect(isHomepage('https://lantern.example/?p=12')).toBe(false);
+  });
+});
+
 describe('filing a payload', () => {
   beforeEach(() => {
     for (const i of [...researchInbox().list()]) researchInbox().remove(i.id);
@@ -248,7 +309,50 @@ describe('filing a payload', () => {
       if (n.type.name === 'card') cards.push(n.textContent);
     });
     expect(cards).toHaveLength(2);
+    // In the order they were cut.
+    expect(cards[0]).toContain('One.');
+    expect(cards[1]).toContain('Three.');
     expect(researchInbox().list()).toHaveLength(0);
+    // A second payload lands at the cursor, and its own cards keep their order.
+    await receivePayload(payload('document'), { activeView: () => view, fetcher: null, now, wayback: false, toast: () => {} });
+    const all: string[] = [];
+    state.doc.forEach((n) => {
+      if (n.type.name === 'card') all.push(n.lastChild!.textContent);
+    });
+    expect(all).toHaveLength(4);
+    expect(all.indexOf('Two.')).toBeLessThan(all.indexOf('Three.'));
+    expect(all.lastIndexOf('Two.')).toBeLessThan(all.lastIndexOf('Three.'));
+  });
+
+  it('a document that refuses the edit (view only) keeps the cards in the inbox', async () => {
+    const state = EditorState.create({ schema });
+    const view = {
+      state,
+      isDestroyed: false,
+      dispatch: () => {
+        /* filterTransaction drops it */
+      },
+    } as unknown as import('prosemirror-view').EditorView;
+    const toasts: string[] = [];
+    const r = await receivePayload(payload('document'), { activeView: () => view, fetcher: null, now, wayback: false, toast: (m) => toasts.push(m) });
+    expect(r).toEqual({ inserted: 0, filed: 2, site: 'The Lantern' });
+    expect(researchInbox().list()).toHaveLength(2);
+    expect(toasts[0]).toMatch(/view only/);
+  });
+
+  it('in read mode the cards go to the inbox, untouched document', async () => {
+    const state = EditorState.create({ schema, plugins: [readModePlugin] });
+    const on = state.apply(state.tr.setMeta(PMD_READ_MODE_TOGGLE, true));
+    expect(readModePlugin.getState(on)?.on).toBe(true);
+    let dispatched = 0;
+    const view = { state: on, isDestroyed: false, dispatch: () => void dispatched++ } as unknown as import('prosemirror-view').EditorView;
+    const toasts: string[] = [];
+    const r = await receivePayload(payload('document'), { activeView: () => view, fetcher: null, now, wayback: false, toast: (m) => toasts.push(m) });
+    expect(r.filed).toBe(2);
+    expect(dispatched).toBe(0);
+    expect(toasts[0]).toMatch(/read mode/);
+    // The inbox's own insert keeps the item too.
+    expect(insertCardNear(view, buildExtCard({ authors: [], date: null, title: 't', publication: 'P', url: 'https://p.example/' }, ['x'], standard), 0)).toBe('read-mode');
   });
 
   it('with no document open, a "document" card goes to the inbox', async () => {
@@ -308,7 +412,7 @@ describe('Wayback and headings', () => {
     const heads = sectionHeadings(state.doc);
     expect(heads.map((h) => h.text)).toEqual(['Alpha', 'Beta']);
     const alphaEnd = 0 + state.doc.child(0).nodeSize + state.doc.child(1).nodeSize;
-    insertCardNear(view, card('new'), alphaEnd);
+    expect(insertCardNear(view, card('new'), alphaEnd)).toBe('ok');
     const order: string[] = [];
     state.doc.forEach((n) => order.push(n.type.name === 'card' ? n.lastChild!.textContent : n.textContent));
     expect(order).toEqual(['Alpha', 'a1', 'new', 'Beta', 'b1']);

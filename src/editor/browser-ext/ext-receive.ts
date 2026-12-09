@@ -15,7 +15,7 @@ import type { EditorView } from 'prosemirror-view';
 import { settings } from '../settings.js';
 import { isLiteBuild } from '../lite.js';
 import { showToast } from '../toast.js';
-import { insertCardTransaction } from '../card-from-url.js';
+import { insertCardsNear, NOT_EDITABLE_MESSAGE, type InsertResult } from './insert-cards.js';
 import { citeMetaForDoi, type Fetcher } from '../card-resolve.js';
 import { getSpeechDocResolver } from '../speech-doc-registry.js';
 import { buildExtCard, metaFromPage, selectionParagraphs, withPage, type CardBuildOptions, type ExtCardsPayload } from './ext-card.js';
@@ -103,16 +103,17 @@ export async function receivePayload(p: ExtCardsPayload, deps: ReceiveDeps): Pro
   const view = deps.activeView();
   const opts = citeOptions(now);
   let inserted = 0;
+  let notEditable: Exclude<InsertResult, 'ok'> | null = null;
+  const sels = p.cards.map((sel) => ({ sel, paragraphs: selectionParagraphs(sel.text) })).filter((s) => s.paragraphs.length > 0);
+  if (p.target === 'document' && view && !view.isDestroyed && sels.length > 0) {
+    // All of the payload's cards go in as one piece, in the order they were cut.
+    const cards = sels.map((s) => buildExtCard(meta, s.paragraphs, opts));
+    const r = insertCardsNear(view, cards, view.state.selection.head);
+    if (r === 'ok') inserted = cards.length;
+    else notEditable = r; // they go to the inbox instead of being lost
+  }
   const items: ResearchItem[] = [];
-  for (const sel of p.cards) {
-    const paragraphs = selectionParagraphs(sel.text);
-    if (paragraphs.length === 0) continue;
-    if (p.target === 'document' && view && !view.isDestroyed) {
-      const card = buildExtCard(meta, paragraphs, opts);
-      view.dispatch(insertCardTransaction(view.state, card));
-      inserted++;
-      continue;
-    }
+  for (const { sel, paragraphs } of inserted > 0 ? [] : sels) {
     items.push({
       id: newId(),
       receivedAt: now.getTime(),
@@ -132,7 +133,8 @@ export async function receivePayload(p: ExtCardsPayload, deps: ReceiveDeps): Pro
   const total = inserted + items.length;
   if (total > 0) {
     const where = items.length && !inserted ? ' (Research inbox)' : '';
-    (deps.toast ?? showToast)(total === 1 ? `Card received from ${page.site}${where}` : `${total} cards received from ${page.site}${where}`);
+    const why = notEditable ? `. ${NOT_EDITABLE_MESSAGE[notEditable].replace(/^This/, 'The')}` : '';
+    (deps.toast ?? showToast)((total === 1 ? `Card received from ${page.site}${where}` : `${total} cards received from ${page.site}${where}`) + why);
   }
   if (items.length && (deps.wayback ?? settings.get('researchWaybackSave')) && deps.fetcher) {
     void saveToWayback(deps.fetcher, p.page.url).then((archiveUrl) => {
@@ -193,6 +195,8 @@ export function initExtBridgeReceiver(getActiveView: () => EditorView | null): v
   const api = extBridgeApi();
   if (!api || installed) return;
   installed = true;
+  researchInbox().onDropped = (n) =>
+    showToast(`The Research inbox is full: the ${n === 1 ? 'oldest card was' : `${n} oldest cards were`} removed. Place or delete cards to make room.`);
   let last: string | null = null;
   const apply = (): void => {
     const on = settings.get('browserExtensionEnabled');

@@ -7,8 +7,7 @@
  * heading, or Delete. Inserting removes the card from the inbox.
  */
 
-import { Fragment, type Node as PMNode } from 'prosemirror-model';
-import { TextSelection } from 'prosemirror-state';
+import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorView } from 'prosemirror-view';
 import { pushOverlay, popOverlay } from '../overlay-stack.js';
 import { isBackdropClick } from '../backdrop-click.js';
@@ -16,10 +15,10 @@ import { armDialogFocus, captureFocusForDialog, installModalKeys } from '../text
 import { buildCite } from '../card-from-url.js';
 import { trimQual } from '../cite-format.js';
 import { collectHeadings, computeHeadingRange, TYPE_LABEL, type HeadingEntry } from '../headings.js';
-import { insertAtCursorPos } from '../insert-position.js';
 import { showToast } from '../toast.js';
 import { writeClipboardHtml } from '../clipboard-write.js';
 import { buildExtCard } from './ext-card.js';
+import { insertCardsNear, NOT_EDITABLE_MESSAGE, type InsertResult } from './insert-cards.js';
 import { citeOptions, currentView } from './ext-receive.js';
 import { itemParagraphs, researchInbox } from './research-inbox-store.js';
 import './browser-ext.css';
@@ -37,13 +36,10 @@ function button(label: string, cls = 'pmd-route-cancel'): HTMLButtonElement {
   return b;
 }
 
-/** Insert a card at the outline slot nearest `pos`; the caret goes to its tag. */
-export function insertCardNear(view: EditorView, card: PMNode, pos: number): void {
-  const content = Fragment.from(card);
-  const at = insertAtCursorPos(view.state.doc, pos, content);
-  const tr = view.state.tr.insert(at, content);
-  tr.setSelection(TextSelection.create(tr.doc, at + 1 + card.child(0).nodeSize - 1));
-  view.dispatch(tr.scrollIntoView());
+/** Insert a card at the outline slot nearest `pos`; the caret goes to its
+ *  tag. Not 'ok' when the document would not take it (read mode, view only). */
+export function insertCardNear(view: EditorView, card: PMNode, pos: number): InsertResult {
+  return insertCardsNear(view, [card], pos);
 }
 
 /** Pocket / hat / block headings a card can go under. */
@@ -203,15 +199,19 @@ export function openResearchInbox(viewArg?: EditorView | null): void {
     if (!v) pane.appendChild(el('div', 'pmd-rin-note', 'Open a document to insert this card.'));
 
     const built = (): PMNode => buildExtCard(it.meta, itemParagraphs(it), citeOptions(new Date()));
-    const placed = (): void => {
+    // The item leaves the inbox only once the document really took the card.
+    const placed = (r: InsertResult): void => {
+      if (r !== 'ok') {
+        showToast(NOT_EDITABLE_MESSAGE[r]);
+        return;
+      }
       store.remove(it.id);
       showToast('Card inserted');
     };
     insertBtn.addEventListener('click', () => {
       const target = view();
       if (!target) return;
-      insertCardNear(target, built(), target.state.selection.head);
-      placed();
+      placed(insertCardNear(target, built(), target.state.selection.head));
     });
     underBtn.addEventListener('click', () => {
       const target = view();
@@ -237,8 +237,7 @@ export function openResearchInbox(viewArg?: EditorView | null): void {
         if (!t || !h) return;
         const range = computeHeadingRange(t.state.doc, h);
         if (!range) return;
-        insertCardNear(t, built(), range.to);
-        placed();
+        placed(insertCardNear(t, built(), range.to));
       });
       picker.append(select, go);
       picker.hidden = false;
