@@ -18,7 +18,16 @@ import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS, RIBBON_COMMAND_LABELS } from '
 import type { FetchResult } from '../../src/editor/card-resolve.js';
 import { ARXIV_SEARCH, CROSSREF_SEARCH, OPENALEX_AUTHORS, OPENALEX_REFERENCES, OPENALEX_SEARCH } from './research-fixtures.js';
 
-const noWait = (): RateLimiter => new RateLimiter({ now: () => 0, sleep: async () => {} });
+/** A limiter whose waits pass at once (time jumps forward instead of passing). */
+const noWait = (): RateLimiter => {
+  let t = 0;
+  return new RateLimiter({
+    now: () => t,
+    sleep: async (ms) => {
+      t += ms;
+    },
+  });
+};
 
 function makeView(): EditorView {
   const doc = schema.nodes['doc']!.createChecked(null, [schema.nodes['paragraph']!.create(null, schema.text('Notes'))]);
@@ -130,6 +139,34 @@ describe('Research panel', () => {
     expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(2);
     buttonsNamed(dialog(), '← Back to results')[0]!.click();
     expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(5);
+  });
+
+  it('Back returns to the newer search, even when it was still loading', async () => {
+    const base = fakeFetch();
+    let second = false;
+    const fetch = (u: string): Promise<FetchResult> => {
+      // The second search: OpenAlex answers, Crossref never does.
+      if (second && /crossref/.test(u)) return new Promise<FetchResult>(() => {});
+      if (second && /arxiv|semanticscholar/.test(u)) return Promise.resolve({ ok: false, error: 'offline' });
+      return base.fetch(u);
+    };
+    openResearch(view, { fetch, limiter: noWait(), openExternal: () => {} });
+    const input = dialog().querySelector('.pmd-research-input') as HTMLInputElement;
+    const submit = (): void => void (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    input.value = 'first query';
+    submit();
+    await flush();
+    expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(5);
+    second = true;
+    input.value = 'second query';
+    submit();
+    await flush();
+    // Partial: OpenAlex's two papers are on screen; Crossref is still pending.
+    expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(2);
+    buttonsNamed(dialog().querySelector('.pmd-research-result')!, 'Cited by')[0]!.click();
+    await flush();
+    buttonsNamed(dialog(), '← Back to results')[0]!.click();
+    expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(2);
   });
 
   it('hands a paper to Card from URL', async () => {

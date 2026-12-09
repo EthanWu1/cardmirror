@@ -161,6 +161,30 @@ function parseJson(text: string): Json | null {
   }
 }
 
+/** A title as plain text: HTML / JATS tags ("<i>Bt</i>", "<jats:sub>2</jats:sub>")
+ *  dropped and entities decoded, as abstractParagraphs does for abstracts. */
+export function plainTitle(s: unknown): string {
+  if (typeof s !== 'string') return '';
+  const decoded = s
+    .slice(0, 5000)
+    .replace(/<[^>]*>/g, '')
+    .replace(/&#x([0-9a-f]{1,6});/gi, (m, h: string) => {
+      const n = parseInt(h, 16);
+      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
+    })
+    .replace(/&#(\d{1,7});/g, (m, d: string) => {
+      const n = parseInt(d, 10);
+      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
+    })
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+  return ws(decoded);
+}
+
 /** "W123" from "https://openalex.org/W123". */
 const openAlexKey = (s: unknown): string => /([WA]\d{2,12})$/i.exec(ws(s))?.[1]?.toUpperCase() ?? '';
 
@@ -208,7 +232,7 @@ function openAlexVenueKind(sourceType: string, type: WorkType): VenueKind {
 /** One OpenAlex work object (from /works list results or /works/{id}). */
 export function openAlexWork(w: Json): ResearchWork | null {
   const r = emptyWork();
-  r.title = ws(w['title']) || ws(w['display_name']);
+  r.title = plainTitle(w['title']) || plainTitle(w['display_name']);
   if (!r.title) return null;
   r.openalexId = openAlexKey(w['id']);
   r.doi = doiOf(w['doi']);
@@ -299,7 +323,7 @@ export function parseReferencedIds(text: string): string[] {
 
 export function semanticScholarWork(p: Json): ResearchWork | null {
   const r = emptyWork();
-  r.title = ws(p['title']);
+  r.title = plainTitle(p['title']);
   if (!r.title) return null;
   for (const a of arr(p['authors']).slice(0, 50)) {
     if (!isObj(a)) continue;
@@ -361,8 +385,8 @@ function crossrefType(t: string): WorkType {
 
 export function crossrefWork(m: Json): ResearchWork | null {
   const r = emptyWork();
-  const title = firstStr(m['title']);
-  const sub = firstStr(m['subtitle']);
+  const title = plainTitle(firstStr(m['title']));
+  const sub = plainTitle(firstStr(m['subtitle']));
   r.title = sub && !title.toLowerCase().includes(sub.toLowerCase()) ? `${title}: ${sub}` : title;
   if (!r.title) return null;
   r.doi = doiOf(m['DOI']);
@@ -412,7 +436,7 @@ export function parseArxivList(text: string): ResearchWork[] {
   const out: ResearchWork[] = [];
   for (const entry of byLocal(doc, 'entry').slice(0, 100)) {
     const id = parseArxivId(/arxiv\.org\/abs\/(.+)$/.exec(txt(kids(entry, 'id')[0]))?.[1] ?? '');
-    const title = txt(kids(entry, 'title')[0]);
+    const title = plainTitle(txt(kids(entry, 'title')[0]));
     if (!id || !title || /^error$/i.test(title)) continue;
     const r = emptyWork();
     r.arxivId = id.replace(/v\d+$/, '');
@@ -796,13 +820,20 @@ export class RateLimiter {
     private readonly gaps: Record<SourceName, number> = MIN_GAP_MS,
   ) {}
 
-  /** Wait for this service's turn; false when `cancelled` turns true while waiting. */
+  /** Wait for this service's turn; false when `cancelled` turns true while
+   *  waiting. A slot is booked only at the moment a request really goes out,
+   *  so a cancelled search never pushes later searches back. */
   async turn(source: SourceName, cancelled: () => boolean): Promise<boolean> {
-    const t = this.clock.now();
-    const at = Math.max(t, this.next[source] ?? 0);
-    this.next[source] = at + this.gaps[source];
-    if (at > t) await this.clock.sleep(at - t);
-    return !cancelled();
+    for (;;) {
+      if (cancelled()) return false;
+      const t = this.clock.now();
+      const at = this.next[source] ?? 0;
+      if (t >= at) {
+        this.next[source] = t + this.gaps[source];
+        return true;
+      }
+      await this.clock.sleep(at - t);
+    }
   }
 }
 

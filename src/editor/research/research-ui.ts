@@ -311,9 +311,12 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     list.replaceChildren();
     foot.replaceChildren();
     setStatus('Searching…');
+    searchResults = [];
     try {
       const out = await searchAll(q, f, { fetch: fetcher, limiter }, h, (partial) => {
         if (h.cancelled || !open) return;
+        // Back (from References / Cited by) returns to what is on screen now.
+        searchResults = partial.results;
         renderList(partial.results);
         setNotes(partial.notes);
       });
@@ -395,7 +398,6 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     setStatus(`${searchResults.length} result${searchResults.length === 1 ? '' : 's'}`);
   }
 
-  closeBtn.addEventListener('click', close);
   overlay.addEventListener('click', (e) => {
     if (isBackdropClick(e, overlay)) close();
   });

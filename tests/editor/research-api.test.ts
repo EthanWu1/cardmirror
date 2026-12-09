@@ -22,6 +22,7 @@ import {
   parseOpenAlexAuthors,
   parseOpenAlexList,
   parseSemanticScholarList,
+  plainTitle,
   rankWorks,
   sanitizeLibraryPrefix,
   searchAll,
@@ -116,6 +117,23 @@ describe('parsing each service', () => {
   it('reads OpenAlex author stats', () => {
     const m = parseOpenAlexAuthors(OPENALEX_AUTHORS);
     expect(m.get('A900000001')).toEqual({ hIndex: 21, worksCount: 58 });
+  });
+
+  it('strips HTML / JATS tags and entities from titles everywhere they are used', () => {
+    expect(plainTitle('Effects of <i>Bt</i> maize on CO<jats:sub>2</jats:sub> &amp; yield &#8212; a &lt;pretend&gt; study')).toBe(
+      'Effects of Bt maize on CO2 & yield — a <pretend> study',
+    );
+    const oa = parseOpenAlexList(JSON.stringify({ results: [{ id: 'https://openalex.org/W1', title: 'Effects of <i>Bt</i> maize', doi: 'https://doi.org/10.5555/bt.1' }] }))[0]!;
+    const s2 = parseSemanticScholarList(JSON.stringify({ data: [{ paperId: 'p', title: 'Effects of <i>Bt</i> maize' }] }))[0]!;
+    const cr = parseCrossrefList(JSON.stringify({ message: { items: [{ DOI: '10.5555/bt.2', title: ['Effects of <i>Bt</i> maize'], subtitle: ['A <b>pretend</b> trial'] }] } }))[0]!;
+    const ax = parseArxivList(
+      '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/abs/2501.00002v1</id><title>Effects of &lt;i&gt;Bt&lt;/i&gt; maize</title></entry></feed>',
+    )[0]!;
+    expect([oa.title, s2.title, ax.title]).toEqual(['Effects of Bt maize', 'Effects of Bt maize', 'Effects of Bt maize']);
+    expect(cr.title).toBe('Effects of Bt maize: A pretend trial');
+    expect(citeFieldsOf(oa).title).toBe('Effects of Bt maize');
+    const subject = new URLSearchParams(askAuthorMailto(oa).slice('mailto:?'.length)).get('subject')!;
+    expect(subject).toBe('Request for a copy of “Effects of Bt maize”');
   });
 
   it('survives junk', () => {
@@ -331,6 +349,34 @@ describe('rate limits', () => {
     await lim.turn('openalex', () => false);
     expect(clock.slept).toEqual([3100, 3100, 110]);
   });
+  it('gives no slot to cancelled searches, so later searches are not pushed back', async () => {
+    // A clock whose sleeps resolve only when the test moves time on.
+    let t = 0;
+    const sleepers: Array<{ at: number; wake: () => void }> = [];
+    const clock: Clock = { now: () => t, sleep: (ms) => new Promise<void>((wake) => sleepers.push({ at: t + ms, wake })) };
+    const advance = async (ms: number): Promise<void> => {
+      t += ms;
+      const due = sleepers.filter((x) => x.at <= t);
+      sleepers.splice(0, sleepers.length, ...sleepers.filter((x) => x.at > t));
+      for (const s of due) s.wake();
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    };
+    const lim = new RateLimiter(clock);
+    expect(await lim.turn('arxiv', () => false)).toBe(true);
+    // Three re-searches queue behind it, then are replaced (cancelled).
+    let cancelled = false;
+    const waiting = Promise.all([lim.turn('arxiv', () => cancelled), lim.turn('arxiv', () => cancelled), lim.turn('arxiv', () => cancelled)]);
+    cancelled = true;
+    await advance(3100);
+    expect(await waiting).toEqual([false, false, false]);
+    // The live search goes straight out: no slots were booked for the cancelled ones.
+    let fired = false;
+    void lim.turn('arxiv', () => false).then((ok) => (fired = ok));
+    await advance(0);
+    expect(fired).toBe(true);
+    expect(sleepers).toHaveLength(0);
+  });
+
   it('does not fire a queued request after cancel', async () => {
     const clock = fakeClock();
     const lim = new RateLimiter(clock);
