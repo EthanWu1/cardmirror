@@ -173,6 +173,12 @@
   color: var(--pmd-c-dialog-muted);
   min-width: 0;
 }
+.pmd-rin-archive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3rem;
+}
 .pmd-rin-url {
   color: var(--pmd-c-accent);
   overflow-wrap: anywhere;

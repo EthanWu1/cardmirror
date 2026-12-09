@@ -7,8 +7,8 @@
  * window only), after a nudge on `ext-bridge:incoming`. A duplicate check
  * asks every window (`ext-bridge:dup-query`) and takes the first "yes".
  *
- * The pairing (the token's SHA-256 and the extension origin, never the
- * token) is kept in userData/ext-bridge.json.
+ * The pairing (the token's SHA-256, the challenge proof key and the
+ * extension origin; never the token) is kept in userData/ext-bridge.json.
  */
 
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
@@ -31,8 +31,15 @@ function pairingFile(): string {
 function loadPairing(): StoredPairing | null {
   try {
     const raw = JSON.parse(fs.readFileSync(pairingFile(), 'utf8')) as Partial<StoredPairing>;
-    if (typeof raw.tokenHash === 'string' && /^[0-9a-f]{64}$/.test(raw.tokenHash) && typeof raw.origin === 'string' && typeof raw.pairedAt === 'number') {
-      return { tokenHash: raw.tokenHash, origin: raw.origin, pairedAt: raw.pairedAt };
+    if (
+      typeof raw.tokenHash === 'string' &&
+      /^[0-9a-f]{64}$/.test(raw.tokenHash) &&
+      typeof raw.proofKey === 'string' &&
+      /^[A-Za-z0-9_-]{43}$/.test(raw.proofKey) &&
+      typeof raw.origin === 'string' &&
+      typeof raw.pairedAt === 'number'
+    ) {
+      return { tokenHash: raw.tokenHash, proofKey: raw.proofKey, origin: raw.origin, pairedAt: raw.pairedAt };
     }
   } catch {
     /* none yet */

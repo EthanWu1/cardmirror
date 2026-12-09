@@ -17,14 +17,16 @@
  *   - requests are rate limited; there is no CORS wildcard and no endpoint
  *     that reads anything from disk.
  *
- * Endpoints: POST /pair, GET /status, POST /cards, POST /duplicate-check.
+ * Endpoints: POST /pair, POST /hello (challenge), GET /status, POST /cards,
+ * POST /duplicate-check. The token is returned once, by /pair, and is never
+ * echoed or logged after that.
  *
  * This file has no Electron import, so it is tested directly
  * (tests/desktop/ext-bridge.test.ts); ext-bridge-ipc.ts wires it to the app.
  */
 
 import * as http from 'node:http';
-import { createHash, randomBytes as nodeRandomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes as nodeRandomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 
 /** The preferred port, then the fallbacks (the extension tries them in order). */
 export const BRIDGE_PORTS: readonly number[] = [47821, 47822, 47823, 47824, 47825];
@@ -184,6 +186,20 @@ export function validatePairBody(raw: unknown): Check<{ code: string }> {
   return { ok: true, value: { code } };
 }
 
+export function validateHelloBody(raw: unknown): Check<{ nonce: string }> {
+  if (!isObj(raw)) return err('body: not an object');
+  const k = onlyKeys(raw, ['nonce'], 'body');
+  if (k) return err(k);
+  const nonce = raw['nonce'];
+  if (typeof nonce !== 'string' || !/^[A-Za-z0-9_-]{22,86}$/.test(nonce)) return err('nonce: 16 to 64 random bytes, base64url');
+  return { ok: true, value: { nonce } };
+}
+
+/** HMAC-SHA256(proofKey, `<nonce>:<port>`), hex. */
+export function helloProof(proofKeyB64: string, nonce: string, port: number): string {
+  return createHmac('sha256', Buffer.from(proofKeyB64, 'base64url')).update(`${nonce}:${port}`, 'utf8').digest('hex');
+}
+
 export function validateDuplicateBody(raw: unknown): Check<DuplicateQuery> {
   if (!isObj(raw)) return err('body: not an object');
   const k = onlyKeys(raw, ['url', 'doi'], 'body');
@@ -241,6 +257,11 @@ export class RateLimiter {
 export interface StoredPairing {
   /** SHA-256 of the token, hex. */
   tokenHash: string;
+  /** The pairing's proof key (base64url, 32 bytes), separate from the token:
+   *  the app answers a /hello challenge with HMAC-SHA256(proofKey, nonce:port)
+   *  so the extension can tell the paired app from any other local server
+   *  before it sends the token anywhere. */
+  proofKey: string;
   /** The extension origin that paired. */
   origin: string;
   pairedAt: number;
@@ -335,7 +356,7 @@ export class ExtBridge {
     if (req.body === null) return json(413, { error: 'too-large' });
 
     const route = `${req.method.toUpperCase()} ${req.path}`;
-    const known = ['POST /pair', 'GET /status', 'POST /cards', 'POST /duplicate-check'];
+    const known = ['POST /pair', 'POST /hello', 'GET /status', 'POST /cards', 'POST /duplicate-check'];
     if (!known.includes(route)) return json(404, { error: 'not-found' });
 
     let parsed: unknown = undefined;
@@ -350,6 +371,7 @@ export class ExtBridge {
     }
 
     if (route === 'POST /pair') return this.pair(parsed, origin!);
+    if (route === 'POST /hello') return this.hello(parsed, origin!);
 
     // Everything else needs the token, from the origin that paired.
     const auth = req.headers['authorization'] ?? '';
@@ -391,11 +413,23 @@ export class ExtBridge {
     }
     // One use: the code is spent, the token replaces any earlier pairing.
     this.code = null;
-    const token = (this.deps.randomBytes ?? nodeRandomBytes)(32).toString('base64url');
-    this.pairing = { tokenHash: sha256(token).toString('hex'), origin, pairedAt: this.now() };
+    const rnd = this.deps.randomBytes ?? nodeRandomBytes;
+    const token = rnd(32).toString('base64url');
+    const proofKey = rnd(32).toString('base64url');
+    this.pairing = { tokenHash: sha256(token).toString('hex'), proofKey, origin, pairedAt: this.now() };
     this.deps.savePairing(this.pairing);
     this.deps.onChange?.();
-    return json(200, { token, app: 'CardMirror', version: this.deps.version });
+    return json(200, { token, proofKey, app: 'CardMirror', version: this.deps.version });
+  }
+
+  /** The challenge: no credentials in, a proof out. The proof is empty
+   *  unless this app is paired with the calling extension origin. */
+  private hello(parsed: unknown, origin: string): BridgeResponse {
+    const v = validateHelloBody(parsed);
+    if (!v.ok) return json(400, { error: 'schema', detail: v.error });
+    const p = this.pairing;
+    const proof = p && p.origin === origin && this.port !== null ? helloProof(p.proofKey, v.value.nonce, this.port) : '';
+    return json(200, { app: 'CardMirror', proof });
   }
 
   /** Listen on the first free port of `ports`, on 127.0.0.1 only. */
