@@ -276,6 +276,15 @@ export class RateLimiter {
   }
 }
 
+/** Add `p` to the waiting queue, then drop the oldest until it is within
+ *  both caps (count, and total JSON bytes). The newest payload always stays. */
+export function queueWithCaps(queue: CardsPayload[], p: CardsPayload, maxCount: number, maxBytes: number): void {
+  queue.push(p);
+  const size = (x: CardsPayload): number => Buffer.byteLength(JSON.stringify(x), 'utf8');
+  let total = queue.reduce((n, x) => n + size(x), 0);
+  while (queue.length > 1 && (queue.length > maxCount || total > maxBytes)) total -= size(queue.shift()!);
+}
+
 // ---------------------------------------------------------------- the bridge
 
 export interface StoredPairing {
@@ -339,6 +348,10 @@ export class ExtBridge {
   /** The listening port's place in the port list (the code's last digit). */
   private portIndex = 0;
   private libraryPrefix = '';
+  /** Whether the user wants it listening (the last start or stop asked). */
+  private wanted = false;
+  /** Starts and stops, one after another. */
+  private lifecycle: Promise<unknown> = Promise.resolve();
   /** Nonces of accepted signed requests, with when they were seen. */
   private readonly seen = new Map<string, number>();
   private readonly limiter: RateLimiter;
@@ -489,9 +502,28 @@ export class ExtBridge {
     return json(200, { app: 'CardMirror', proof });
   }
 
-  /** Listen on the first free port of `ports`, on 127.0.0.1 only. */
-  async start(ports: readonly number[] = BRIDGE_PORTS): Promise<number | null> {
+  /** Listen on the first free port of `ports`, on 127.0.0.1 only. Starts and
+   *  stops run one at a time, so two windows turning it on bind one port,
+   *  and on-then-off ends stopped. */
+  start(ports: readonly number[] = BRIDGE_PORTS): Promise<number | null> {
+    this.wanted = true;
+    return this.serial(() => this.doStart(ports));
+  }
+
+  stop(): Promise<void> {
+    this.wanted = false;
+    return this.serial(() => this.doStop());
+  }
+
+  private serial<T>(fn: () => Promise<T>): Promise<T> {
+    const next = this.lifecycle.then(fn, fn);
+    this.lifecycle = next.catch(() => undefined);
+    return next;
+  }
+
+  private async doStart(ports: readonly number[]): Promise<number | null> {
     if (this.server) return this.port;
+    if (!this.wanted) return null;
     for (const [i, p] of ports.entries()) {
       const server = http.createServer((req, res) => void this.serve(req, res));
       server.headersTimeout = 10_000;
@@ -500,6 +532,11 @@ export class ExtBridge {
         server.once('error', () => resolve(false));
         server.listen(p, '127.0.0.1', () => resolve(true));
       });
+      if (ok && !this.wanted) {
+        // Turned off while we were binding.
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+        return null;
+      }
       if (ok) {
         this.server = server;
         const addr = server.address();
@@ -513,7 +550,7 @@ export class ExtBridge {
     return null;
   }
 
-  async stop(): Promise<void> {
+  private async doStop(): Promise<void> {
     const s = this.server;
     this.server = null;
     this.port = null;
@@ -569,13 +606,17 @@ export class ExtBridge {
       if (over) return;
       size += c.length;
       if (size > MAX_BODY_BYTES) {
+        // Past the cap: answer and drop the connection instead of reading on.
         over = true;
         chunks.length = 0;
+        send(json(413, { error: 'too-large' }));
+        req.destroy();
         return;
       }
       chunks.push(c);
     });
     req.on('end', () => {
+      if (over) return; // already answered 413
       const headers: Record<string, string | undefined> = {};
       for (const [k, v] of Object.entries(req.headers)) headers[k] = Array.isArray(v) ? v[0] : v;
       const path = (req.url ?? '/').split('?')[0] ?? '/';

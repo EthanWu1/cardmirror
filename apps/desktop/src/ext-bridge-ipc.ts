@@ -14,9 +14,11 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { ExtBridge, type BridgeStatus, type CardsPayload, type DuplicateAnswer, type DuplicateQuery, type StoredPairing } from './ext-bridge.js';
+import { ExtBridge, queueWithCaps, type BridgeStatus, type CardsPayload, type DuplicateAnswer, type DuplicateQuery, type StoredPairing } from './ext-bridge.js';
 
 const MAX_PENDING = 200;
+/** Cards waiting for a window, in all: about ten full-size payloads. */
+const MAX_PENDING_BYTES = 20 * 1024 * 1024;
 const DUP_TIMEOUT_MS = 1500;
 
 let bridge: ExtBridge | null = null;
@@ -83,8 +85,7 @@ function nudge(): void {
 }
 
 function deliver(p: CardsPayload): void {
-  pending.push(p);
-  while (pending.length > MAX_PENDING) pending.shift();
+  queueWithCaps(pending, p, MAX_PENDING, MAX_PENDING_BYTES);
   nudge();
 }
 

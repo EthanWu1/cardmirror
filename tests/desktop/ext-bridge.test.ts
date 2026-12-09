@@ -8,6 +8,7 @@ import {
   isExtensionOrigin,
   isLoopbackHost,
   pairingCodeDisplay,
+  queueWithCaps,
   requestSignature,
   validateCardsPayload,
   validateDuplicateBody,
@@ -319,6 +320,54 @@ describe('the server', () => {
     }
     expect(bridge.status().running).toBe(false);
   });
+  it('a streamed body past 2 MB is answered 413 and cut off without waiting for the end', async () => {
+    const { bridge } = setup({ now: Date.now });
+    const port = (await bridge.start([0]))!;
+    try {
+      const status = await new Promise<number>((resolve, reject) => {
+        const r = http.request(
+          { host: '127.0.0.1', port, method: 'POST', path: '/cards', headers: { origin: EXT, host: `127.0.0.1:${port}`, 'content-type': 'application/json' } },
+          (res) => resolve(res.statusCode ?? 0),
+        );
+        r.on('error', () => resolve(-1));
+        const chunk = 'x'.repeat(256 * 1024);
+        for (let i = 0; i < 9; i++) r.write(chunk); // 2.25 MB, and never end()
+        setTimeout(() => reject(new Error('the server waited for the end of the body')), 3000);
+      });
+      expect([413, -1]).toContain(status);
+    } finally {
+      await bridge.stop();
+    }
+  });
+
+  it('two starts at once bind one port; start then stop ends stopped', async () => {
+    const { bridge } = setup();
+    const [a, b] = await Promise.all([bridge.start([0]), bridge.start([0])]);
+    expect(a).toBe(b);
+    expect(bridge.status().running).toBe(true);
+    const p1 = bridge.start([0]);
+    const p2 = bridge.stop();
+    await Promise.all([p1, p2]);
+    expect(bridge.status().running).toBe(false);
+    // And the port is really free again.
+    const probe = http.createServer();
+    await new Promise<void>((r, j) => {
+      probe.once('error', j);
+      probe.listen(a!, '127.0.0.1', () => r());
+    });
+    await new Promise<void>((r) => probe.close(() => r()));
+  });
+
+  it('the waiting queue keeps within a count and a byte cap, newest kept', () => {
+    const q: CardsPayload[] = [];
+    const big = (n: number): CardsPayload => ({ ...payload(), cards: [{ text: 'x'.repeat(n), before: [], after: [] }] });
+    for (let i = 0; i < 5; i++) queueWithCaps(q, payload(), 3, 1_000_000);
+    expect(q).toHaveLength(3);
+    queueWithCaps(q, big(5000), 10, 5_500);
+    expect(q).toHaveLength(1);
+    expect(q[0]!.cards[0]!.text).toHaveLength(5000);
+  });
+
   it('falls back to the next port when the first is taken, and the code names it', async () => {
     const blocker = http.createServer();
     await new Promise<void>((r) => blocker.listen(0, '127.0.0.1', () => r()));
