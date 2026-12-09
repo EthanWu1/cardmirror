@@ -151,6 +151,41 @@ describe('qualifications', () => {
   });
 });
 
+describe('hostile input stays fast (1 MB+)', () => {
+  const MB = 1_100_000;
+  const fast = (fn: () => unknown): void => {
+    const t0 = performance.now();
+    fn();
+    expect(performance.now() - t0).toBeLessThan(50);
+  };
+
+  it('firstSentence over many periods and no sentence end', () => {
+    fast(() => firstSentence('a. '.repeat(MB / 3)));
+    fast(() => firstSentence('x'.repeat(MB)));
+  });
+
+  it('qualFromBio over a huge bio and a huge name', () => {
+    fast(() => qualFromBio('Mara Quill is a. '.repeat(MB / 17), 'Mara Quill'));
+    fast(() => qualFromBio('Mara Quill is a fellow.', 'Q'.repeat(MB)));
+  });
+
+  it('author strings full of email-like runs, commas and dots', () => {
+    fast(() => splitAuthorEntries(`${'a.'.repeat(MB / 2)}@`));
+    fast(() => splitAuthorEntries('a@b.'.repeat(MB / 4)));
+    fast(() => shortenAffiliation(',a'.repeat(MB / 2)));
+  });
+
+  it('extractMeta with huge author meta, JSON-LD description, bio hint and byline', () => {
+    const big = 'a.b@c.'.repeat(MB / 6);
+    const d = doc(
+      `<meta name="author" content="${big}"><meta name="citation_author" content="${big}"><meta name="cm:bio" content="${'Mara Quill is a. '.repeat(MB / 17)}"><meta name="cm:byline" content="${big}">` +
+        ld({ '@type': 'Article', author: { '@type': 'Person', name: 'Mara Quill', description: 'U.S. '.repeat(MB / 5) } }),
+    );
+    fast(() => extractMeta(d, URL0, now));
+    expect(names(d)).toEqual(['Mara Quill']);
+  });
+});
+
 describe('helpers', () => {
   it('sameAuthor', () => {
     expect(sameAuthor('M. Quill', 'Mara Quill')).toBe(true);

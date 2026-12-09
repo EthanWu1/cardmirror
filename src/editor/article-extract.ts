@@ -88,6 +88,21 @@ export function parseLooseDate(s: string, nowYear = new Date().getFullYear()): A
 
 const NAME_NOISE = /\b(?:staff writer|staff reporter|contributing writer|opinion contributor|guest contributor|guest author|correspondent|reporter|columnist|contributor|editor|opinion writer|special to [^,]+|for [A-Z][\w ]+? News)\b/gi;
 
+/** Page text is untrusted and can be huge: an author / byline / meta value
+ *  longer than this is not a name and is skipped; bio text is cut to
+ *  `MAX_BIO` before any sentence scan. */
+const MAX_AUTHOR_VALUE = 300;
+const MAX_BIO = 1500;
+const capBio = (s: string): string => (s.length > MAX_BIO ? s.slice(0, MAX_BIO) : s);
+
+/** Drop email addresses (and "mailto:" links) token by token. */
+function stripEmails(s: string): string {
+  return s
+    .split(/\s+/)
+    .filter((tok) => !tok.includes('@') || /^@\w+$/.test(tok))
+    .join(' ');
+}
+
 /** Words that start (or make) a role, never a name: "Senior Fellow at X". */
 const ROLE_WORD =
   /^(?:professor|prof\.?|fellow|senior|director|editor|reporter|writer|correspondent|columnist|contributor|analyst|associate|assistant|lecturer|researcher|research|chair|chairman|chairwoman|president|dean|staff|economist|scientist|counsel|attorney|lawyer|partner|founder|co-founder|cofounder|ceo|cto|executive|chief|head|manager|adviser|advisor|officer|deputy|visiting|adjunct|distinguished|former|emeritus|emerita|student|candidate|journalist|author|host|producer|commentator|strategist|consultant|coordinator|member|vice|principal|secretary|ambassador|instructor|teacher|historian|physician|engineer|postdoctoral|doctoral|phd|graduate|undergraduate|retired|board|nonresident|non-resident|lead|program|policy|legal|general|national|international|political|managing|contributing|opinion|guest|science|technology|security|defense|foreign|white|washington|bureau)$/i;
@@ -155,12 +170,14 @@ export function sameAuthor(a: string, b: string): boolean {
 
 /** The first sentence of a bio; "U.S.", "Ph.D." and initials do not end it. */
 export function firstSentence(s: string): string {
-  const t = ws(s);
+  const t = ws(s.length > MAX_BIO ? s.slice(0, MAX_BIO) : s);
   const re = /([.!?])\s+(?=["“(]?\p{Lu})/gu;
   let m: RegExpExecArray | null;
   while ((m = re.exec(t))) {
-    const before = t.slice(0, m.index);
-    const lastTok = /(\S+)$/.exec(before)?.[1] ?? '';
+    // The token before the mark, found by scanning back (never the whole prefix).
+    let k = m.index;
+    while (k > 0 && !/\s/.test(t[k - 1]!) && m.index - k < 40) k--;
+    const lastTok = t.slice(k, m.index);
     if (m[1] === '.' && /^(?:\p{Lu}|[\p{L}.]*\.\p{L}+|Dr|Mr|Mrs|Ms|Mx|Jr|Sr|St|No|Inc|Co|Corp|Ltd|Gov|Sen|Rep|Prof|Mt|Ft|vs|e\.g|i\.e|etc|Univ|Dept|Assoc|Gen|Col|Lt|Capt|Adm|Sgt)$/u.test(lastTok)) continue;
     return t.slice(0, m.index + 1);
   }
@@ -200,9 +217,9 @@ export function cleanName(raw: string): string {
 
 /** A byline entry tidied into the name and any role glued onto it. */
 export function cleanAuthorEntry(raw: string): ArticleAuthor {
-  let s = ws(raw)
-    // Emails, handles and "(email)" / "Follow" links travel with bylines.
-    .replace(/\(?\b(?:mailto:)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b\)?/g, ' ')
+  if (raw.length > MAX_AUTHOR_VALUE) return { name: '', qual: '' };
+  // Emails, handles and "(email)" / "Follow" links travel with bylines.
+  let s = ws(stripEmails(raw))
     .replace(/\((?:email|e-mail|twitter|x|bio|website)\)/gi, ' ')
     .replace(/\s+(?:follow|email|e-mail)(?:\s+(?:on\s+)?(?:twitter|x|@\S+))?\s*$/i, '')
     .replace(/(^|\s)@\w+/g, ' ');
@@ -246,6 +263,7 @@ const nameOk = (n: string): boolean => looksLikePersonName(n) || (n.length > 1 &
  *   "Smith, John"                                    → John Smith
  */
 export function splitAuthorEntries(raw: string): ArticleAuthor[] {
+  if (raw.length > MAX_AUTHOR_VALUE) return [];
   const s = ws(raw).replace(/^(?:written\s+|reported\s+)?by[:\s]+/i, '');
   if (!s) return [];
   // "Smith, John" (one comma, no spaces before it) is one flipped name.
@@ -308,7 +326,8 @@ const INSTITUTION = /\b(?:universit\w*|universidad|université|universität|inst
  * Ashby, MA 02138, USA") made succinct: everything after the institution
  * (city, state, postcode, country, email) goes. Nothing is added.
  */
-export function shortenAffiliation(aff: string): string {
+export function shortenAffiliation(aff0: string): string {
+  const aff = capBio(aff0);
   const parts = ws(aff).replace(/\.$/, '').split(/\s*[,;]\s*/).filter(Boolean);
   if (parts.length <= 1) return ws(aff).replace(/\.$/, '');
   let inst = -1;
@@ -387,7 +406,7 @@ function ldPersonQual(o: Json, name: string, deref: (v: unknown) => unknown): st
   if (job && aff) qual = job.toLowerCase().includes(aff.toLowerCase()) || /\s(?:at|of|with)\s/i.test(job) ? job : `${job} at ${aff}`;
   else qual = job || aff;
   if (!qual) {
-    const desc = str(o['description']);
+    const desc = capBio(str(o['description']));
     const lead = firstSentence(desc);
     if (desc) qual = qualFromBio(desc, name) || (/^\p{Lu}/u.test(lead) && lead.length <= 200 && isRolePhrase(lead) ? lead : '');
   }
@@ -495,6 +514,7 @@ function bylineAuthors(doc: Document): ArticleAuthor[] {
 /** "By Ann Smith, Professor of Law at Yale" → names + qual; "By A and B | May 3" → names.
  *  `entries` holds each author with the role written after their name. */
 export function parseBylineText(text: string): { names: string[]; qual: string; entries: ArticleAuthor[] } {
+  if (text.length > MAX_AUTHOR_VALUE) return { names: [], qual: '', entries: [] };
   let s = ws(text).replace(/^(?:written\s+|reported\s+)?by[:\s]+/i, '');
   s = s.replace(/\s*(?:[|•·]|\s[–—]\s).*$/, '');
   // Drop a trailing date ("…, March 3, 2024" / "… Updated 3/4/24").
@@ -534,8 +554,8 @@ const escRe = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * where the last name alone could be anyone's).
  */
 export function qualFromBio(bio: string, name: string, fullName = false): string {
-  const text = ws(bio);
-  if (!text || !ws(name)) return '';
+  const text = ws(capBio(bio));
+  if (!text || !ws(name) || name.length > MAX_AUTHOR_VALUE) return '';
   const last = authorLastNames(name)[0] ?? name;
   const who = fullName || last === name ? escRe(name) : `${escRe(name)}|${escRe(last)}`;
   const at = new RegExp(`(?:^|[^\\p{L}])(?:${who})\\s*(?:,[^,]{0,40},)?\\s+(?:is|serves as|works as|currently serves as)\\s+`, 'iu').exec(text);
@@ -655,7 +675,9 @@ function readAuthors(doc: Document, ld: LdArticle | null, outlets: readonly stri
   let lastCitation: ArticleAuthor | null = null;
   for (const m of Array.from(doc.querySelectorAll('meta'))) {
     const key = (m.getAttribute('name') ?? m.getAttribute('property') ?? '').toLowerCase();
-    const v = ws(m.getAttribute('content'));
+    const raw = m.getAttribute('content') ?? '';
+    if (raw.length > MAX_AUTHOR_VALUE) continue;
+    const v = ws(raw);
     if (!v) continue;
     if (key === 'citation_author' || key === 'dc.contributor.author') {
       const before = citation.length;
