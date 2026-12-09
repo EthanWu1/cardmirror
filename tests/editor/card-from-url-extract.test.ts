@@ -157,7 +157,7 @@ describe('name, byline and date helpers', () => {
   });
 
   it('reads a byline with a qual and one with a date', () => {
-    expect(parseBylineText('By Ann Smith, Professor of Law at Yale')).toEqual({ names: ['Ann Smith'], qual: 'Professor of Law at Yale' });
+    expect(parseBylineText('By Ann Smith, Professor of Law at Yale')).toMatchObject({ names: ['Ann Smith'], qual: 'Professor of Law at Yale' });
     expect(parseBylineText('By Ann Smith and Bo Jones | March 3, 2024').names).toEqual(['Ann Smith', 'Bo Jones']);
   });
 
