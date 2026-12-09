@@ -542,6 +542,9 @@ export interface Settings {
    *  hspolicy25). Empty = the newest current caselist. Updated when the
    *  user picks another in the dialog. */
   caselistDefault: string;
+  /** Scout: the user's names for topic periods ("Space col"), keyed
+   *  "<caselist>:<period>". Set by renaming a period in the Scout dialog. */
+  scoutTopicNames: Record<string, string>;
   sendDocPrefix: string;
   /** Filename prefix for Read Doc saves when `prefixPresetSaveFilenames` is on.
    *  Default `READ_`. */
@@ -1946,6 +1949,7 @@ const DEFAULTS: Settings = {
   defaultSaveFormat: 'docx',
   prefixPresetSaveFilenames: true,
   caselistDefault: '',
+  scoutTopicNames: {},
   sendDocPrefix: 'SEND_',
   readDocPrefix: 'READ_',
   markedDocPrefix: 'MARKED_',
@@ -5232,6 +5236,7 @@ function sanitize(s: Settings): Settings {
     // filename prefixes (survives upgrades from before this existed).
     prefixPresetSaveFilenames: s.prefixPresetSaveFilenames === false ? false : true,
     caselistDefault: typeof s.caselistDefault === 'string' && /^[A-Za-z0-9_-]{0,32}$/.test(s.caselistDefault.trim()) ? s.caselistDefault.trim() : '',
+    scoutTopicNames: sanitizeScoutTopicNames(s.scoutTopicNames),
     sendDocPrefix: typeof s.sendDocPrefix === 'string' ? s.sendDocPrefix : 'SEND_',
     readDocPrefix: typeof s.readDocPrefix === 'string' ? s.readDocPrefix : 'READ_',
     markedDocPrefix: typeof s.markedDocPrefix === 'string' ? s.markedDocPrefix : 'MARKED_',
@@ -5868,6 +5873,23 @@ function sanitizeColorSlots(
   // Copy it into slot 0 if present.
   if (isColor(legacy)) return [legacy.trim()];
   return [defaultValue];
+}
+
+/** Scout topic names: short keys ("hsld25:2025-3"), short one-line
+ *  names, at most 200 entries. */
+function sanitizeScoutTopicNames(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, string> = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (count >= 200) break;
+    if (!/^[A-Za-z0-9_-]{1,32}:[A-Za-z0-9_-]{1,16}$/.test(k) || typeof v !== 'string') continue;
+    const name = v.replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!name) continue;
+    out[k] = name;
+    count++;
+  }
+  return out;
 }
 
 /** Filter a Record<string, string> against the registered list of

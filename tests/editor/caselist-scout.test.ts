@@ -16,7 +16,7 @@ import {
   readTeams,
   type CaselistTeam,
 } from '../../src/editor/caselist/caselist-model.js';
-import { CaselistClient, CaselistError } from '../../src/editor/caselist/caselist-api.js';
+import { CaselistError } from '../../src/editor/caselist/caselist-api.js';
 import {
   pickDefaultCaselist,
   scoutSearch,
@@ -24,6 +24,7 @@ import {
   teamInitials,
 } from '../../src/editor/caselist/scout-search.js';
 import {
+  blockName,
   buildScoutDoc,
   gatherSchool,
   gatherTeam,
@@ -56,8 +57,6 @@ const loaders: ScoutLoaders = {
     return readCites(byTeam[name]!.cites);
   },
 };
-const downloadUrl = (p: string): string => new CaselistClient().downloadUrl(p);
-const NOW = new Date('2026-12-08T12:00:00Z');
 
 const labels = (q: string, loaded: (s: { name: string }) => CaselistTeam[] | undefined): string[] =>
   scoutSearch(q, schools, loaded).suggestions.map((s) => `${s.kind}:${s.label}`);
@@ -158,33 +157,61 @@ export function dump(doc: PMNode): string[] {
 }
 const headings = (doc: PMNode): string[] => dump(doc).filter((l) => /^(pocket|hat|block):/.test(l));
 
+/** Text the clean layout must never put in the document. */
+const NOISE = [
+  /^paragraph: Scout:/,
+  /Pulled .* from openCaselist/,
+  /^paragraph: Teams:/,
+  /Read \d+×/,
+  /last seen/,
+  /judge /,
+  /Read in \d+ rounds/,
+  /From their open-source documents/,
+  /From the cite entries/,
+  /Cite entry only/,
+  /Version \d+ of/,
+  /Round reports/,
+  /Open-source documents/,
+  /Other cards/,
+  /\.docx/,
+];
+function expectClean(doc: PMNode): void {
+  const lines = dump(doc).filter((l) => !l.startsWith('|'));
+  for (const re of NOISE) expect(lines.filter((l) => re.test(l))).toEqual([]);
+  // Under the headings, only cards (and the trailing empty paragraph).
+  doc.forEach((node, _off, i) => {
+    if (i === 0 || i === doc.childCount - 1) return;
+    expect(['pocket', 'hat', 'block', 'card']).toContain(node.type.name);
+  });
+}
+
 describe('side filter', () => {
-  it('Aff keeps only aff rounds and positions, and skips nothing it needs', async () => {
+  it('Aff keeps only aff rounds and positions, under one 1AC hat', async () => {
     const t = await team('A');
     expect(t.rounds.every((r) => r.side === 'A')).toBe(true);
     expect(t.cites.map((c) => c.id).sort()).toEqual([6001, 6002]);
-    const doc = buildScoutDoc({ kind: 'team', subject: 'Harborview AvBe', side: 'A', caselistName: 'HS Policy', teams: [t], downloadUrl, now: NOW });
-    expect(headings(doc)).toEqual(['pocket: AFF', 'hat: Affs', 'block: Heg', 'hat: Round reports', 'pocket: Open-source documents']);
+    const doc = buildScoutDoc({ kind: 'team', side: 'A', teams: [t] });
+    expect(headings(doc)).toEqual(['pocket: AFF', 'hat: 1AC', 'block: Heg']);
+    expectClean(doc);
   });
 
-  it('Neg has the neg types in order: T, theory, K, CP, DA, case', async () => {
+  it('Neg has the neg types in order, blocks named "Name Type"', async () => {
     const t = await team('N');
-    const doc = buildScoutDoc({ kind: 'team', subject: 'Harborview AvBe', side: 'N', caselistName: 'HS Policy', teams: [t], downloadUrl, now: NOW });
+    const doc = buildScoutDoc({ kind: 'team', side: 'N', teams: [t] });
     expect(headings(doc)).toEqual([
       'pocket: NEG',
       'hat: T',
-      'block: T - Subsets',
+      'block: Subsets T',
       'hat: K',
       'block: Cap K',
       'hat: CP',
-      'block: States Counterplan',
+      'block: States CP',
       'hat: DA',
       'block: Spending DA',
       'hat: Case',
       'block: Case',
-      'hat: Round reports',
-      'pocket: Open-source documents',
     ]);
+    expectClean(doc);
   });
 
   it('a team with no rounds on the side asked for costs one request', async () => {
@@ -195,79 +222,87 @@ describe('side filter', () => {
   });
 });
 
+describe('block names', () => {
+  const name = (n: string, kind: Parameters<typeof blockName>[0]['kind'], side: 'A' | 'N' = 'N'): string => blockName({ name: n, kind, side });
+  it('moves the type to the end and never doubles it', () => {
+    expect(name('T - Subsets', 'T')).toBe('Subsets T');
+    expect(name('Topicality: Substantial', 'T')).toBe('Substantial T');
+    expect(name('Cap K', 'K')).toBe('Cap K');
+    expect(name('Capitalism Kritik', 'K')).toBe('Capitalism K');
+    expect(name('Set Col', 'K')).toBe('Set Col K');
+    expect(name('States Counterplan', 'CP')).toBe('States CP');
+    expect(name('Spending DA', 'DA')).toBe('Spending DA');
+    expect(name('Elections Disad', 'DA')).toBe('Elections DA');
+    expect(name('Condo Bad', 'Theory')).toBe('Condo Bad');
+    expect(name('Case', 'Case')).toBe('Case');
+    expect(name('Heg', 'Aff', 'A')).toBe('Heg');
+  });
+});
+
 describe('team doc', () => {
-  it('reads cleanly from top to bottom', async () => {
-    const doc = buildScoutDoc({
-      kind: 'team',
-      subject: 'Harborview AvBe',
-      side: 'both',
-      caselistName: 'High School Policy 2025-26',
-      teams: [await team('both')],
-      downloadUrl,
-      now: NOW,
-    });
+  it('starts with the table and holds only cards under its blocks', async () => {
+    const doc = buildScoutDoc({ kind: 'team', side: 'both', teams: [await team('both')] });
     expect(() => doc.check()).not.toThrow();
     const lines = dump(doc);
-    expect(lines.slice(0, 4)).toEqual([
-      'paragraph: Scout: Harborview AvBe – Both sides – High School Policy 2025-26',
-      'paragraph: Pulled Dec 8, 2026 from openCaselist · 4 rounds (2 Aff, 2 Neg)',
+    expect(doc.firstChild!.type.name).toBe('table');
+    expect(lines.slice(0, 2)).toEqual([
       '| Side | Position | Type | Times read | Last seen |',
-      '| Aff | Heg | Aff | 2 | Blake R4, Dec 5, 2025 |',
+      '| Aff | Heg | 1AC | 2 | Blake R4, Dec 5, 2025 |',
     ]);
+    // Table names are the block names.
+    expect(lines).toContain('| Neg | Subsets T | T | 1 | Glenbrooks R2, Nov 22, 2025 |');
+    expect(lines).toContain('| Neg | States CP | CP | 1 | Blake Quarters, Dec 6, 2025 |');
     expect(lines).toContain('| Neg | Spending DA | DA | 2 | Blake Quarters, Dec 6, 2025 |');
-    // A changed 1AC is two labelled versions; identical DA text is one.
-    expect(lines.filter((l) => l.includes('Version'))).toEqual([
-      'paragraph: Version 1 of 2: Blake R4',
-      'paragraph: Version 2 of 2: Glenbrooks R1',
-    ]);
-    // Cards: tag, cite, text.
+    // Cards: tag, cite, text; a card in two versions appears once.
     const i = lines.indexOf('  tag: Spending is on track now');
-    expect(lines.slice(i, i + 3)).toEqual([
+    expect(lines.slice(i - 1, i + 3)).toEqual([
+      'block: Spending DA',
       '  tag: Spending is on track now',
       '  cite_paragraph: Baker 25 (Ruth Baker, Budget Analyst, 10-2-2025)',
       '  card_body: Deficit AND shrinking',
     ]);
-    // Who read it where.
-    expect(lines).toContain('  analytic: Read 2× · last seen Blake Quarters, Dec 6, 2025');
-    expect(lines).toContain('  card_body: Blake Quarters · vs Lakemont SW · judge Sam Ortiz');
-    // Open-source links last, before the trailing empty paragraph.
-    expect(lines[lines.length - 2]).toMatch(/^paragraph: Glenbrooks R1 \(Aff vs Brookfield KL\): hspolicy25-/);
+    expect(lines.filter((l) => l === '  tag: Hegemony is declining now')).toHaveLength(1);
+    expect(section(lines, 'Heg')).toEqual([
+      '  tag: Hegemony is declining now',
+      '  cite_paragraph: Carter 25 (Lena Carter, Professor of Security Studies, "The End of Primacy," Foreign Policy Review, 3-4-2025)',
+      '  card_body: First words of the card AND last words of the card',
+      '  tag: Add-on: Space',
+      '  cite_paragraph: Nguyen 25 (Mai Nguyen, Analyst, "Orbital Deterrence," 9-9-2025)',
+      '  card_body: Space assets AND war',
+      '  tag: Plan solves',
+      '  cite_paragraph: Okafor 24 (Daniel Okafor, Senior Fellow, "Alliances Reconsidered," 6-1-2024)',
+      '  card_body: Alliance credibility AND restores deterrence',
+    ]);
+    expectClean(doc);
     expect(lines[lines.length - 1]).toBe('paragraph: ');
   });
 
-  it('links each open-source document to its download URL', async () => {
-    const doc = buildScoutDoc({ kind: 'team', subject: 'X', side: 'both', caselistName: 'C', teams: [await team('both')], downloadUrl, now: NOW });
-    const hrefs: string[] = [];
+  it('has no links (the open-source documents list is gone)', async () => {
+    const doc = buildScoutDoc({ kind: 'team', side: 'both', teams: [await team('both')] });
+    let links = 0;
     doc.descendants((node) => {
-      for (const m of node.marks) if (m.type.name === 'link') hrefs.push(String(m.attrs['href']));
+      for (const m of node.marks) if (m.type.name === 'link') links++;
       return true;
     });
-    expect(hrefs).toHaveLength(3);
-    for (const h of hrefs) expect(h.startsWith('https://api.opencaselist.com/v1/download?path=hspolicy25%2FHarborview')).toBe(true);
+    expect(links).toBe(0);
+  });
+
+  it('leaves out a position with no cards at all', async () => {
+    const t = await team('N');
+    const bare = { ...t, cites: [...t.cites, { id: 7001, roundId: 5003, title: 'Elections DA', cites: '' }] };
+    const lines = dump(buildScoutDoc({ kind: 'team', side: 'N', teams: [bare] }));
+    expect(lines.some((l) => l.includes('Elections'))).toBe(false);
   });
 
   it('survives a .cmir save and reopen', async () => {
-    const doc = buildScoutDoc({ kind: 'team', subject: 'X', side: 'both', caselistName: 'C', teams: [await team('both')], downloadUrl, now: NOW });
+    const doc = buildScoutDoc({ kind: 'team', side: 'both', teams: [await team('both')] });
     expect(parseNative(serializeNative(doc)).doc.textContent).toBe(doc.textContent);
   });
 
   it('says so when nothing is disclosed', () => {
-    const doc = buildScoutDoc({
-      kind: 'team',
-      subject: 'Harborview EmFo',
-      side: 'N',
-      caselistName: 'C',
-      teams: [{ label: 'Harborview EmFo', status: 'none', rounds: [], cites: [] }],
-      downloadUrl,
-      now: NOW,
-    });
+    const doc = buildScoutDoc({ kind: 'team', side: 'N', teams: [{ label: 'Harborview EmFo', status: 'none', rounds: [], cites: [] }] });
     expect(() => doc.check()).not.toThrow();
-    expect(dump(doc)).toEqual([
-      'paragraph: Scout: Harborview EmFo – Neg – C',
-      'paragraph: Pulled Dec 8, 2026 from openCaselist · 0 Neg rounds',
-      'paragraph: Nothing disclosed on the Neg yet.',
-      'paragraph: ',
-    ]);
+    expect(dump(doc)).toEqual(['paragraph: Nothing disclosed on the Neg yet.', 'paragraph: ']);
   });
 
   it('makes a safe filename', () => {
@@ -276,6 +311,15 @@ describe('team doc', () => {
     expect(scoutDocFilename('  ', 'A')).toBe('Scout - Opponent - Aff.cmir');
   });
 });
+
+/** Lines under the Block named `name`, up to the next heading. */
+function section(lines: string[], name: string): string[] {
+  const i = lines.indexOf(`block: ${name}`);
+  if (i < 0) return [];
+  const rest = lines.slice(i + 1);
+  const end = rest.findIndex((l) => /^(pocket|hat|block):|^paragraph: $/.test(l));
+  return end < 0 ? rest : rest.slice(0, end);
+}
 
 describe('school doc', () => {
   it('fetches teams one at a time with progress, and lists a silent team', async () => {
@@ -315,71 +359,45 @@ describe('school doc', () => {
     await expect(gatherSchool(list, 'both', limited)).rejects.toMatchObject({ kind: 'rate-limit' });
   });
 
-  it('merges a position read by several teams and says who read it', async () => {
-    const doc = buildScoutDoc({
-      kind: 'school',
-      subject: 'Harborview Academy',
-      side: 'both',
-      caselistName: 'High School Policy 2025-26',
-      teams: await school('both'),
-      downloadUrl,
-      now: NOW,
-    });
+  it('merges a position read by several teams into one block', async () => {
+    const doc = buildScoutDoc({ kind: 'school', side: 'both', teams: await school('both') });
     expect(() => doc.check()).not.toThrow();
     const lines = dump(doc);
-    expect(lines[0]).toBe('paragraph: Scout: Harborview Academy – Both sides – High School Policy 2025-26');
-    expect(lines[2]).toBe('paragraph: Teams: AvBe (4 rounds) · CoDa (3 rounds) · EmFo (no disclosure)');
-    expect(lines[3]).toBe('| Side | Position | Type | Teams | Times read | Last seen |');
+    expect(lines[0]).toBe('| Side | Position | Type | Teams | Times read | Last seen |');
     expect(lines).toContain('| Neg | Spending DA | DA | AvBe, CoDa | 3 | Blake Quarters, Dec 6, 2025 |');
-    // One block for the DA, not one per team.
     expect(lines.filter((l) => l === 'block: Spending DA')).toHaveLength(1);
-    expect(lines).toContain('  analytic: Read 3× · last seen Blake Quarters, Dec 6, 2025 · by AvBe, CoDa');
-    expect(lines).toContain('  card_body: CoDa · Glenbrooks R3 · vs Brookfield KL · judge Morgan Reyes');
     // A title that was all round noise becomes that team's 1AC.
-    expect(lines).toContain('block: 1AC (CoDa)');
     expect(headings(doc)).toEqual([
       'pocket: AFF',
-      'hat: Affs',
+      'hat: 1AC',
       'block: Heg',
       'block: 1AC (CoDa)',
-      'hat: Round reports',
       'pocket: NEG',
       'hat: T',
-      'block: T - Subsets',
+      'block: Subsets T',
       'hat: Theory',
       'block: Condo Bad',
       'hat: K',
-      'block: Capitalism Kritik',
+      'block: Capitalism K',
       'hat: CP',
-      'block: States Counterplan',
+      'block: States CP',
       'hat: DA',
       'block: Spending DA',
       'hat: Case',
       'block: Case',
-      'hat: Round reports',
-      'pocket: Open-source documents',
     ]);
-    // "Cap K" (AvBe) and "Capitalism Kritik" (CoDa) are one K, two versions.
-    expect(lines).toContain('| Neg | Capitalism Kritik | K | CoDa, AvBe | 2 | Blake R2, Dec 4, 2025 |');
-    expect(lines.filter((l) => l.includes('Version'))).toEqual([
-      'paragraph: Version 1 of 2: Blake R4',
-      'paragraph: Version 2 of 2: Glenbrooks R1',
-      'paragraph: Version 1 of 2: CoDa, Blake R2',
-      'paragraph: Version 2 of 2: AvBe, Glenbrooks R2',
+    // "Cap K" (AvBe) and "Capitalism Kritik" (CoDa) are one K with both cards.
+    expect(lines).toContain('| Neg | Capitalism K | K | CoDa, AvBe | 2 | Blake R2, Dec 4, 2025 |');
+    expect(section(lines, 'Capitalism K').filter((l) => l.startsWith('  tag:'))).toEqual([
+      "  tag: Cap causes the aff's harms",
+      '  tag: Capitalism is the root cause',
     ]);
+    expectClean(doc);
   });
 
-  it('notes a team with no disclosure on the side asked for', async () => {
-    const doc = buildScoutDoc({
-      kind: 'school',
-      subject: 'Harborview Academy',
-      side: 'A',
-      caselistName: 'C',
-      teams: await school('A'),
-      downloadUrl,
-      now: NOW,
-    });
-    expect(dump(doc)[2]).toBe('paragraph: Teams: AvBe (2 rounds) · CoDa (1 round) · EmFo (no Aff disclosure)');
-    expect(headings(doc).filter((h) => h.startsWith('pocket'))).toEqual(['pocket: AFF', 'pocket: Open-source documents']);
+  it('an Aff-only school search has only the AFF pocket', async () => {
+    const doc = buildScoutDoc({ kind: 'school', side: 'A', teams: await school('A') });
+    expect(headings(doc).filter((h) => h.startsWith('pocket'))).toEqual(['pocket: AFF']);
+    expectClean(doc);
   });
 });

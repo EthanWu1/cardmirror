@@ -1,0 +1,14 @@
+[
+  { "round_id": 8001, "team_id": 5001, "side": "A", "tournament": "Grapevine", "round": "2", "opponent": "Northgate AB", "judge": "Kim Tran",
+    "report": "", "opensource": "", "video": null, "tourn_id": 60001, "external_id": null, "created_at": "2025-09-20T15:00:00.000Z", "updated_at": null },
+  { "round_id": 8002, "team_id": 5001, "side": "N", "tournament": "Grapevine", "round": "3", "opponent": "Hillcrest CD", "judge": "Lou Park",
+    "report": "", "opensource": "", "video": null, "tourn_id": 60001, "external_id": null, "created_at": "2025-09-20T19:00:00.000Z", "updated_at": null },
+  { "round_id": 8003, "team_id": 5001, "side": "A", "tournament": "Valley", "round": "1", "opponent": "Riverton EF", "judge": "Sam Cole",
+    "report": "", "opensource": "", "video": null, "tourn_id": 60002, "external_id": null, "created_at": "2025-10-18T15:00:00.000Z", "updated_at": null },
+  { "round_id": 8004, "team_id": 5001, "side": "A", "tournament": "Harvard", "round": "4", "opponent": "Oakmont GH", "judge": "Ana Ruiz",
+    "report": "", "opensource": "", "video": null, "tourn_id": 60003, "external_id": null, "created_at": "2026-02-14T15:00:00.000Z", "updated_at": null },
+  { "round_id": 8005, "team_id": 5001, "side": "N", "tournament": "Harvard", "round": "5", "opponent": "Pinecrest IJ", "judge": "Bo Diaz",
+    "report": "", "opensource": "", "video": null, "tourn_id": 60003, "external_id": null, "created_at": "2026-02-15T15:00:00.000Z", "updated_at": null },
+  { "round_id": 8006, "team_id": 5001, "side": "A", "tournament": "Emory", "round": "2", "opponent": "Lakeview KL", "judge": "Cy Moss",
+    "report": "", "opensource": "", "video": null, "tourn_id": 60004, "external_id": null, "created_at": "2026-01-24T15:00:00.000Z", "updated_at": null }
+]

@@ -20657,6 +20657,21 @@ body.pmd-multi-doc #collab-chip {
 .pmd-scout-sides .pmd-theme-editor-btn {
   min-height: var(--pmd-control-h);
 }
+/* Scout topic period: the choice and its Rename button on one row. */
+.pmd-scout-period-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.pmd-scout-period-row > select,
+.pmd-scout-period-row > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pmd-scout-period-row > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 
 /* Subject pencil on each Send-pill row: only while a card is being
    dragged over the pill (a click-open has the invite buttons there). */

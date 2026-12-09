@@ -165,7 +165,8 @@ describe('Scout dialog', () => {
     expect(opened[0]!.filename).toBe('Scout - Harborview AvBe - Neg.cmir');
     expect(opened[0]!.dirty).toBe(true);
     const doc = parseNative(opened[0]!.bytes).doc;
-    expect(doc.firstChild!.textContent).toBe('Scout: Harborview AvBe – Neg – High School Policy 2025-26');
+    expect(doc.firstChild!.type.name).toBe('table'); // the table straight away, no title lines
+    expect(doc.textContent).not.toContain('Scout:');
     expect(doc.textContent).not.toContain('Heg is declining');
     expect(document.querySelector('.pmd-caselist-dialog')).toBeNull();
     // The topic used is remembered for next time.
@@ -210,9 +211,12 @@ describe('Scout dialog', () => {
     expect(opened).toHaveLength(1);
     expect(opened[0]!.filename).toBe('Scout - Harborview Academy - Both sides.cmir');
     const doc = parseNative(opened[0]!.bytes).doc;
-    expect(doc.child(2).textContent).toBe('Teams: AvBe (4 rounds) · CoDa (3 rounds) · EmFo (no disclosure)');
-    // The fake files are not Word documents: every round keeps its cite entries.
-    expect(doc.child(3).textContent).toMatch(/^Open-source documents: read 0 of 4 documents · not read: /);
+    expect(doc.firstChild!.type.name).toBe('table');
+    expect(doc.textContent).not.toContain('Teams:');
+    // The fake files are not Word documents: every round keeps its cite-entry
+    // cards, and the note goes to a toast, not the document.
+    expect(doc.textContent).not.toContain('Open-source');
+    expect(document.querySelector('.pmd-toast')?.textContent).toMatch(/^Scout: 4 open-source documents could not be read \(/);
   });
 
   it('Stop ends a school pull without opening anything', async () => {
@@ -330,6 +334,66 @@ describe('Scout dialog', () => {
     expect(button('Scout').disabled).toBe(false);
     type(input, 'Harborview Av');
     expect(button('Scout').disabled).toBe(true);
+  });
+
+  it('policy has one topic a year: no Topic choice, and the season picker says Season', async () => {
+    openScoutDialog(makeDeps().deps);
+    const input = await search('harborview avbe');
+    key(input, 'Enter');
+    await flush(10);
+    const labels = [...document.querySelectorAll('.pmd-scout-dialog .pmd-caselist-label')].map((l) => l.textContent);
+    expect(labels).toContain('Season');
+    expect(q<HTMLElement>('.pmd-scout-period').hidden).toBe(true);
+  });
+
+  it('LD: offers the topic periods, keeps a name, and scouts only the chosen period', async () => {
+    const LD = '/caselists/hsld25/schools/Westfield/teams/JoLe';
+    overrides['/caselists/hsld25/schools'] = () => json(fixture('ld-schools'));
+    overrides['/caselists/hsld25/schools/Westfield/teams'] = () => json(fixture('ld-teams'));
+    overrides[`${LD}/rounds`] = () => json(fixture('ld-rounds'));
+    overrides[`${LD}/cites`] = () => json(fixture('ld-cites'));
+    settings.set('caselistDefault', 'hsld25');
+    settings.set('scoutTopicNames', {});
+    const { deps, opened } = makeDeps();
+    openScoutDialog(deps);
+    const input = await search('westfield jole');
+    key(input, 'Enter');
+    await flush(12);
+    const group = q<HTMLElement>('.pmd-scout-period');
+    expect(group.hidden).toBe(false);
+    const select = q<HTMLSelectElement>('.pmd-scout-period select');
+    const opts = (): string[] => [...select.options].map((o) => o.textContent ?? '');
+    expect(opts()).toEqual(['Jan–Feb · Space Col · Harvard, Emory', 'Sep–Oct · De-Ext · Grapevine, Valley', 'All topics']);
+    expect(select.value).toBe('2025-3'); // newest by default
+
+    // Rename the older period; the name is kept per caselist + period.
+    select.value = '2025-1';
+    select.dispatchEvent(new Event('change'));
+    button('Rename').click();
+    const name = q<HTMLInputElement>('.pmd-scout-period input');
+    expect(name.hidden).toBe(false);
+    name.value = 'De-ext';
+    key(name, 'Enter');
+    expect(name.hidden).toBe(true);
+    expect(settings.get('scoutTopicNames')).toEqual({ 'hsld25:2025-1': 'De-ext' });
+    expect(opts()[1]).toBe('De-ext (Sep–Oct) · Grapevine, Valley');
+    expect(opened).toHaveLength(0); // Enter in the name box does not scout
+
+    // Scout the newest period: only its rounds' positions.
+    select.value = '2025-3';
+    select.dispatchEvent(new Event('change'));
+    calls = [];
+    button('Scout').click();
+    await flush(12);
+    expect(calls).toEqual([]); // already gathered for the topic choice
+    expect(opened).toHaveLength(1);
+    const doc = parseNative(opened[0]!.bytes).doc;
+    const blocks: string[] = [];
+    doc.forEach((n) => {
+      if (n.type.name === 'block') blocks.push(n.textContent);
+    });
+    expect(blocks).toEqual(['Space Col', 'Set Col K']);
+    expect(doc.textContent).not.toContain('De-extinction');
   });
 });
 

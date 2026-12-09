@@ -13,6 +13,7 @@ import { pushOverlay, popOverlay } from '../overlay-stack.js';
 import { isBackdropClick } from '../backdrop-click.js';
 import { armDialogFocus, captureFocusForDialog, installModalKeys } from '../text-prompt.js';
 import { settings } from '../settings.js';
+import { showToast } from '../toast.js';
 import { serializeNative } from '../../index.js';
 import { CaselistError, caselistMessage } from './caselist-api.js';
 import { readCites, roundLabel, type CaselistInfo, type CaselistSchool, type CaselistTeam } from './caselist-model.js';
@@ -34,7 +35,8 @@ import {
 } from './caselist-ui.js';
 import { newestFirst, shortDate } from './prep-out.js';
 import { buildScoutDoc, gatherSchool, gatherTeam, scoutDocFilename, sidesOf, type ScoutLoaders, type ScoutSide, type ScoutTeamResult } from './scout-doc.js';
-import { pullOpenSourceDocs, type OpenSourcePull } from './scout-cards.js';
+import { openSourceNote, pullOpenSourceDocs, type OpenSourcePull } from './scout-cards.js';
+import { teamsInPeriod, topicCalendar, topicLabel, topicNameKey, topicPeriods } from './scout-topics.js';
 import { openDocxOffThread } from '../docx-open.js';
 import { assertSafeDocxSize } from './scout-cards.js';
 import { pickDefaultCaselist, scoutSearch, shortTeamLabel, type ScoutSuggestion } from './scout-search.js';
@@ -58,7 +60,7 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
   const blurb = el(
     'p',
     'pmd-text-prompt-detail',
-    'Type a team or a school. Every position they have disclosed on this topic, with the cards from their open-source documents, goes into one doc.',
+    'Type a team or a school. Every position they have disclosed this season (or on the topic you pick), with the cards from their open-source documents, goes into one doc.',
   );
   const signInHost = el('div', 'pmd-caselist-signin-host');
   const main = el('div', 'pmd-caselist-main');
@@ -117,19 +119,39 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
   syncSides();
   sideGroup.append(sideLabelEl, sides);
 
-  const topicGroup = el('div', 'pmd-scout-option pmd-scout-topic');
-  const topicId = uid('pmd-scout-topic');
-  const topicLabel = el('label', 'pmd-caselist-label', 'Topic');
-  topicLabel.htmlFor = topicId;
-  const topicSelect = el('select', 'pmd-caselist-select');
-  topicSelect.id = topicId;
-  topicGroup.append(topicLabel, topicSelect);
-  options.append(sideGroup, topicGroup);
+  const seasonGroup = el('div', 'pmd-scout-option pmd-scout-topic');
+  const seasonId = uid('pmd-scout-season');
+  const seasonLabel = el('label', 'pmd-caselist-label', 'Season');
+  seasonLabel.htmlFor = seasonId;
+  const seasonSelect = el('select', 'pmd-caselist-select');
+  seasonSelect.id = seasonId;
+  seasonGroup.append(seasonLabel, seasonSelect);
+  options.append(sideGroup, seasonGroup);
+
+  // Topic (LD / PF only): which resolution period's rounds to use.
+  const periodGroup = el('div', 'pmd-scout-option pmd-scout-period');
+  const periodId = uid('pmd-scout-period');
+  const periodLabelEl = el('label', 'pmd-caselist-label', 'Topic');
+  periodLabelEl.htmlFor = periodId;
+  const periodRow = el('div', 'pmd-scout-period-row');
+  const periodSelect = el('select', 'pmd-caselist-select');
+  periodSelect.id = periodId;
+  const periodName = el('input', 'pmd-text-prompt-input pmd-caselist-input');
+  periodName.type = 'text';
+  periodName.maxLength = 40;
+  periodName.placeholder = 'Name this topic, e.g. Space col';
+  periodName.setAttribute('aria-label', 'Topic name');
+  periodName.hidden = true;
+  const renameBtn = button('Rename');
+  renameBtn.title = 'Name this topic period so you recognise it next time';
+  periodRow.append(periodSelect, periodName, renameBtn);
+  periodGroup.append(periodLabelEl, periodRow);
+  periodGroup.hidden = true;
 
   const status = el('p', 'pmd-caselist-status');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
-  main.append(searchLabel, combo, options, status);
+  main.append(searchLabel, combo, options, periodGroup, status);
 
   const buttons = el('div', 'pmd-text-prompt-buttons');
   const cancel = button('Cancel');
@@ -163,7 +185,7 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
     return generation;
   };
 
-  const currentCaselist = (): CaselistInfo | null => caselists.find((c) => c.slug === topicSelect.value) ?? null;
+  const currentCaselist = (): CaselistInfo | null => caselists.find((c) => c.slug === seasonSelect.value) ?? null;
   const refreshButtons = (): void => {
     primary.disabled = running || !target;
     cancel.textContent = running ? 'Stop' : 'Cancel';
@@ -232,21 +254,21 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
         setStatus(status, 'Loading topics…', false);
         caselists = await loadCaselists();
         if (gen !== seasonGen) return;
-        topicSelect.replaceChildren();
+        seasonSelect.replaceChildren();
         let lastArchived: boolean | null = null;
         let group: HTMLOptGroupElement | null = null;
         for (const c of caselists) {
           if (c.archived !== lastArchived) {
             group = el('optgroup');
             group.label = c.archived ? 'Past seasons' : 'Current seasons';
-            topicSelect.appendChild(group);
+            seasonSelect.appendChild(group);
             lastArchived = c.archived;
           }
           const opt = el('option', undefined, c.name);
           opt.value = c.slug;
           group!.appendChild(opt);
         }
-        topicSelect.value =
+        seasonSelect.value =
           pickDefaultCaselist(caselists, settings.get('caselistDefault'))?.slug ?? '';
       }
       const season = currentCaselist();
@@ -264,36 +286,164 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
     }
   };
 
-  /** One line about the pick: a team's rounds, or a school's teams. */
+  // ── Gathering a pick (rounds and cites), and the topic choice ──
+  /** The pick's disclosure, gathered ahead for the topic choice (LD / PF). */
+  let gathered: { key: string; teams: ScoutTeamResult[] } | null = null;
+  const pickKey = (t: Target, season: CaselistInfo): string =>
+    [season.slug, t.kind, t.school.name, t.kind === 'team' ? t.team.name : ''].join('\u0000');
+
+  /** A team's, or every team of a school's, rounds and cites (school
+   *  teams one at a time, with progress). Null when superseded. */
+  const gatherPick = async (
+    t: Target,
+    season: CaselistInfo,
+    pickSide: ScoutSide,
+    stale: () => boolean,
+  ): Promise<ScoutTeamResult[] | null> => {
+    const client = caselistClient();
+    const loaders: ScoutLoaders = {
+      rounds: (team) => loadRounds(season.slug, t.school.name, team),
+      cites: async (team) => readCites(await client.cites(season.slug, t.school.name, team)),
+    };
+    if (t.kind === 'team') {
+      setStatus(status, `Pulling ${t.team.displayName}’s cites…`, false);
+      return [await gatherTeam({ name: t.team.name, label: t.team.displayName }, pickSide, loaders)];
+    }
+    setStatus(status, `Loading ${t.school.displayName}’s teams…`, false);
+    const list = await loadTeams(season.slug, t.school.name);
+    if (stale()) return null;
+    return gatherSchool(
+      list.map((team) => ({ name: team.name, label: shortTeamLabel(t.school, team) })),
+      pickSide,
+      loaders,
+      {
+        cancelled: stale,
+        onProgress: (done, total, label) => {
+          if (!stale() && done < total) setStatus(status, `Loading ${label}: ${done + 1} of ${total} teams…`, false);
+        },
+      },
+    );
+  };
+
+  const forgetPeriods = (): void => {
+    gathered = null;
+    periodGroup.hidden = true;
+    endRename(false);
+  };
+
+  /** List the pick's topic periods (newest first, then All topics), with
+   *  the user's names; keeps the current choice when it still exists. */
+  const renderPeriods = (): void => {
+    const season = currentCaselist();
+    const cal = topicCalendar(season);
+    if (!season || !cal || !gathered) {
+      periodGroup.hidden = true;
+      return;
+    }
+    const school = gathered.key.split('\u0000')[1] === 'school';
+    const periods = topicPeriods(
+      gathered.teams.filter((tm) => tm.status === 'ok').map((tm) => ({ label: school ? tm.label : '', rounds: tm.rounds, cites: tm.cites })),
+      cal,
+    );
+    if (periods.length === 0) {
+      periodGroup.hidden = true;
+      return;
+    }
+    const names = settings.get('scoutTopicNames');
+    const prev = periodSelect.value;
+    periodSelect.replaceChildren();
+    for (const p of periods) {
+      const opt = el('option', undefined, topicLabel(p, names[topicNameKey(season.slug, p.id)]));
+      opt.value = p.id;
+      periodSelect.appendChild(opt);
+    }
+    const all = el('option', undefined, 'All topics');
+    all.value = 'all';
+    periodSelect.appendChild(all);
+    periodSelect.value = prev === 'all' || periods.some((p) => p.id === prev) ? prev : periods[0]!.id;
+    periodGroup.hidden = false;
+    syncRename();
+  };
+
+  const syncRename = (): void => {
+    renameBtn.disabled = periodSelect.value === 'all';
+  };
+  const startRename = (): void => {
+    const season = currentCaselist();
+    if (!season || periodSelect.value === 'all') return;
+    periodName.value = settings.get('scoutTopicNames')[topicNameKey(season.slug, periodSelect.value)] ?? '';
+    periodSelect.hidden = true;
+    renameBtn.hidden = true;
+    periodName.hidden = false;
+    periodName.focus();
+    periodName.select();
+  };
+  /** Close the name box; `save` keeps what was typed (empty clears it). */
+  function endRename(save: boolean): void {
+    if (periodName.hidden) return;
+    const season = currentCaselist();
+    if (save && season && periodSelect.value !== 'all') {
+      const names = { ...settings.get('scoutTopicNames') };
+      const key = topicNameKey(season.slug, periodSelect.value);
+      const name = periodName.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (name) names[key] = name;
+      else delete names[key];
+      settings.set('scoutTopicNames', names);
+    }
+    periodName.hidden = true;
+    periodSelect.hidden = false;
+    renameBtn.hidden = false;
+    if (save) {
+      renderPeriods();
+      periodSelect.focus();
+    }
+  }
+  renameBtn.addEventListener('click', startRename);
+  periodSelect.addEventListener('change', syncRename);
+  periodName.addEventListener('blur', () => endRename(true));
+
+  /** One line about the pick: a team's rounds, or a school's teams. For
+   *  LD and PF, also gathers the pick's rounds to offer the topic choice. */
   const preview = async (t: Target): Promise<void> => {
     const season = currentCaselist();
     if (!season) return;
     const gen = supersede();
+    forgetPeriods();
     setStatus(status, `Loading ${targetLabel(t)}…`, false);
     try {
+      let line: string;
       if (t.kind === 'team') {
         const rounds = await loadRounds(season.slug, t.school.name, t.team.name);
         if (gen !== generation) return;
         const aff = rounds.filter((r) => r.side === 'A').length;
         const last = rounds[0];
-        setStatus(
-          status,
-          last
-            ? `${rounds.length} round${rounds.length === 1 ? '' : 's'} disclosed (${aff} Aff, ${rounds.length - aff} Neg). Latest: ${roundLabel(last)}${last.disclosedAt ? `, ${shortDate(last.disclosedAt)}` : ''}.`
-            : `${t.team.displayName} hasn’t disclosed any rounds on this topic.`,
-          false,
-        );
+        line = last
+          ? `${rounds.length} round${rounds.length === 1 ? '' : 's'} disclosed (${aff} Aff, ${rounds.length - aff} Neg). Latest: ${roundLabel(last)}${last.disclosedAt ? `, ${shortDate(last.disclosedAt)}` : ''}.`
+          : `${t.team.displayName} hasn’t disclosed any rounds this season.`;
+        if (!last) {
+          setStatus(status, line, false);
+          return;
+        }
       } else {
         const teams = await loadTeams(season.slug, t.school.name);
         if (gen !== generation) return;
-        setStatus(
-          status,
+        line =
           teams.length === 0
-            ? `${t.school.displayName} has no teams on this topic.`
-            : `${t.school.displayName}: ${teams.length} team${teams.length === 1 ? '' : 's'}. Scout pulls them one at a time.`,
-          false,
-        );
+            ? `${t.school.displayName} has no teams this season.`
+            : `${t.school.displayName}: ${teams.length} team${teams.length === 1 ? '' : 's'}. Scout pulls them one at a time.`;
+        if (teams.length === 0) {
+          setStatus(status, line, false);
+          return;
+        }
       }
+      setStatus(status, line, false);
+      if (!topicCalendar(season)) return;
+      // LD / PF: read the rounds now, so the topic periods can be offered.
+      const teams = await gatherPick(t, season, 'both', () => gen !== generation || settled);
+      if (!teams || gen !== generation || settled) return;
+      gathered = { key: pickKey(t, season), teams };
+      renderPeriods();
+      setStatus(status, line, false);
     } catch (err) {
       if (gen === generation) fail(err);
     }
@@ -373,6 +523,7 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
     if (!target) return;
     target = null;
     supersede();
+    forgetPeriods();
     setStatus(status, '', false);
     refreshButtons();
   };
@@ -386,9 +537,10 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
     list.hidden = true;
     input.setAttribute('aria-expanded', 'false');
   });
-  topicSelect.addEventListener('change', () => {
-    settings.set('caselistDefault', topicSelect.value);
+  seasonSelect.addEventListener('change', () => {
+    settings.set('caselistDefault', seasonSelect.value);
     clearPick();
+    forgetPeriods();
     schools = [];
     void loadSeason();
   });
@@ -405,32 +557,14 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
     const stale = (): boolean => gen !== generation || settled;
     const chosenSide = side;
     const client = caselistClient();
-    const loaders: ScoutLoaders = {
-      rounds: (team) => loadRounds(season.slug, t.school.name, team),
-      cites: async (team) => readCites(await client.cites(season.slug, t.school.name, team)),
-    };
+    const cal = topicCalendar(season);
+    const chosenPeriod = cal && !periodGroup.hidden ? periodSelect.value : 'all';
     try {
-      let teams: ScoutTeamResult[] | null;
-      if (t.kind === 'team') {
-        setStatus(status, `Pulling ${t.team.displayName}’s cites…`, false);
-        teams = [await gatherTeam({ name: t.team.name, label: t.team.displayName }, chosenSide, loaders)];
-      } else {
-        setStatus(status, `Loading ${t.school.displayName}’s teams…`, false);
-        const list = await loadTeams(season.slug, t.school.name);
-        if (stale()) return;
-        teams = await gatherSchool(
-          list.map((team) => ({ name: team.name, label: shortTeamLabel(t.school, team) })),
-          chosenSide,
-          loaders,
-          {
-            cancelled: stale,
-            onProgress: (done, total, label) => {
-              if (!stale() && done < total) setStatus(status, `Loading ${label}: ${done + 1} of ${total} teams…`, false);
-            },
-          },
-        );
-      }
+      // Gathered already for the topic choice, or now.
+      let teams = gathered?.key === pickKey(t, season) ? gathered.teams : await gatherPick(t, season, chosenSide, stale);
       if (!teams || stale()) return;
+      // Only the chosen topic period's rounds (LD / PF).
+      if (cal && chosenPeriod !== 'all') teams = teamsInPeriod(teams, cal, chosenPeriod);
       // The real cards: the rounds' open-source documents, paced and capped.
       const wanted = sidesOf(chosenSide);
       const withDocs = teams
@@ -464,19 +598,17 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
         if (!openSource || stale()) return;
       }
       const subject = targetLabel(t);
-      const doc = buildScoutDoc({
-        kind: t.kind,
-        subject,
-        side: chosenSide,
-        caselistName: season.name,
-        teams,
-        downloadUrl: (path) => client.downloadUrl(path),
-        now: new Date(),
-        openSource,
-      });
+      const doc = buildScoutDoc({ kind: t.kind, side: chosenSide, teams, openSource });
       const bytes = serializeNative(doc);
+      // Notes stay out of the document: what could not be read or loaded
+      // is said once, as the dialog closes.
+      const notes = [
+        ...teams.filter((tm) => tm.status === 'error').map((tm) => `${tm.label} could not be loaded`),
+        ...(openSource ? [openSourceNote(openSource)] : []),
+      ].filter(Boolean);
       close();
       await handOff(() => deps.openDocument(scoutDocFilename(subject, chosenSide), bytes, { dirty: true }));
+      if (notes.length > 0) showToast(`Scout: ${notes.join('. ')}.`);
     } catch (err) {
       if (!stale()) fail(err);
     } finally {
@@ -500,6 +632,11 @@ export function openScoutDialog(deps: CaselistAppDeps): void {
     if (isBackdropClick(e, overlay)) close();
   });
   const removeKeys = installModalKeys(dialog, token, (e) => {
+    if (e.target === periodName && (e.key === 'Enter' || e.key === 'Escape')) {
+      endRename(e.key === 'Enter');
+      if (e.key === 'Escape') periodSelect.focus();
+      return true;
+    }
     const inInput = e.target === input;
     const listOpen = !list.hidden && suggestions.length > 0;
     if (e.key === 'Escape') {

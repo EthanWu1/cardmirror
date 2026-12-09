@@ -1,0 +1,14 @@
+[
+  { "cite_id": 9001, "round_id": 8001, "title": "1AC - De-Ext", "side": "A", "tournament": "Grapevine", "round": "2",
+    "cites": "#### De-extinction restores ecosystems\nMora 24 (Ines Mora, Ecologist, 2024)\nKeystone species AND recover" },
+  { "cite_id": 9002, "round_id": 8003, "title": "1AC - De-Ext", "side": "A", "tournament": "Valley", "round": "1",
+    "cites": "#### De-extinction restores ecosystems\nMora 24 (Ines Mora, Ecologist, 2024)\nKeystone species AND recover" },
+  { "cite_id": 9003, "round_id": 8002, "title": "NC - Hubris K", "side": "N", "tournament": "Grapevine", "round": "3",
+    "cites": "#### Playing god is hubris\nVale 22 (Tom Vale, Philosopher, 2022)\nMastery AND ruin" },
+  { "cite_id": 9004, "round_id": 8004, "title": "1AC - Space Col", "side": "A", "tournament": "Harvard", "round": "4",
+    "cites": "#### Colonies prevent extinction\nOrtiz 25 (Rae Ortiz, Astrophysicist, 2025)\nOne planet AND risk" },
+  { "cite_id": 9005, "round_id": 8006, "title": "1AC - Space Col", "side": "A", "tournament": "Emory", "round": "2",
+    "cites": "#### Colonies prevent extinction\nOrtiz 25 (Rae Ortiz, Astrophysicist, 2025)\nOne planet AND risk" },
+  { "cite_id": 9006, "round_id": 8005, "title": "NC - Set Col K", "side": "N", "tournament": "Harvard", "round": "5",
+    "cites": "#### Space colonization repeats settler logic\nYazzie 23 (Lena Yazzie, Scholar, 2023)\nFrontier AND dispossession" }
+]
