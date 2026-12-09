@@ -157,3 +157,37 @@ textarea.pmd-cfu-source {
   text-decoration: line-through;
   text-decoration-color: var(--pmd-c-border);
 }
+
+/* Local PDF: the picker link under the source box, and the drop target. */
+.pmd-cfu-file-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: -0.25rem;
+}
+.pmd-cfu-dialog.pmd-cfu-drop {
+  box-shadow: 0 0 0 3px var(--pmd-c-accent);
+}
+
+/* Where the text came from: "Full text from the publisher", "Abstract only" … */
+.pmd-cfu-origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  line-height: 1.4;
+}
+.pmd-cfu-origin[hidden] {
+  display: none;
+}
+.pmd-cfu-origin-label {
+  font-weight: 600;
+}
+.pmd-cfu-origin-note {
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-cfu-origin-abstract .pmd-cfu-origin-label,
+.pmd-cfu-origin-none .pmd-cfu-origin-label {
+  color: var(--pmd-c-warning, #8a5a00);
+}

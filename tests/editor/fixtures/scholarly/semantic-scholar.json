@@ -1,0 +1,11 @@
+{
+  "paperId": "abc123",
+  "externalIds": { "DOI": "10.1234/jss.2021.0042", "ArXiv": "2101.00001" },
+  "title": "Nuclear Deterrence and Crisis Stability",
+  "abstract": "Crisis stability depends on secure second-strike forces.",
+  "venue": "Journal of Strategic Studies",
+  "year": 2021,
+  "publicationDate": "2021-03-05",
+  "authors": [{ "authorId": "1", "name": "Ann Smith" }, { "authorId": "2", "name": "Bo Jones" }],
+  "openAccessPdf": { "url": "https://www.semanticscholar.example/pdf/abc123.pdf", "status": "GREEN" }
+}

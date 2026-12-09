@@ -1,0 +1,36 @@
+<?xml version="1.0" ?>
+<pmc-articleset>
+  <article xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article">
+    <front>
+      <journal-meta>
+        <journal-title-group><journal-title>The Lancet Global Health</journal-title></journal-title-group>
+        <publisher><publisher-name>Elsevier</publisher-name></publisher>
+      </journal-meta>
+      <article-meta>
+        <article-id pub-id-type="pmid">36000001</article-id>
+        <article-id pub-id-type="pmc">9000001</article-id>
+        <article-id pub-id-type="doi">10.5555/oa.2022.7</article-id>
+        <title-group><article-title>Pandemic preparedness after COVID-19</article-title></title-group>
+        <contrib-group>
+          <contrib contrib-type="author"><name><surname>Okafor</surname><given-names>Grace</given-names></name><xref ref-type="aff" rid="aff1">1</xref></contrib>
+          <contrib contrib-type="author"><name><surname>Ruiz</surname><given-names>Mateo</given-names></name><xref ref-type="aff" rid="aff2">2</xref></contrib>
+          <aff id="aff1"><label>1</label>Johns Hopkins University</aff>
+          <aff id="aff2"><label>2</label>World Health Organization</aff>
+        </contrib-group>
+        <pub-date pub-type="epub"><day>20</day><month>11</month><year>2022</year></pub-date>
+        <abstract><p>Preparedness funding fell after 2021.</p></abstract>
+      </article-meta>
+    </front>
+    <body>
+      <sec><title>Introduction</title>
+        <p>Pandemic preparedness funding fell sharply after the acute phase of COVID-19 ended <xref ref-type="bibr" rid="b1">1</xref>.</p>
+        <p>Countries that sustained investment in surveillance detected new outbreaks weeks earlier.</p>
+        <table-wrap><table><tr><td>Table cell text that is not prose</td></tr></table></table-wrap>
+      </sec>
+      <sec><title>Discussion</title>
+        <p>Sustained funding is cheaper than emergency response by an order of magnitude.</p>
+        <fig><caption><p>Figure caption that should be dropped.</p></caption></fig>
+      </sec>
+    </body>
+  </article>
+</pmc-articleset>

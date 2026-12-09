@@ -3078,7 +3078,8 @@ ipcMain.handle('host:flow-post', async (_event, appId: string, route: string, bo
 if (!LITE_BUILD) registerPairingIpc();
 // Card from URL: one page fetch for the card dialog (article-fetch.ts).
 // Lite never goes online, so the handler is absent there.
-if (!LITE_BUILD) ipcMain.handle('host:fetch-article', (_event, url: unknown) => fetchArticle(url));
+// mode 'api' = the scholarly metadata services (JSON / XML); anything else = a page or PDF.
+if (!LITE_BUILD) ipcMain.handle('host:fetch-article', (_event, url: unknown, mode: unknown) => fetchArticle(url, { mode: mode === 'api' ? 'api' : 'page' }));
 // The plugin installer's allowlist fetch rides the same relay (and the
 // same self-hosted override) as pairing — a getter, so a settings change
 // takes effect without a restart. The route itself is ungated.

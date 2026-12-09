@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "message-type": "work-list",
+  "message": {
+    "total-results": 2,
+    "items": [
+      {
+        "DOI": "10.9999/unrelated.1",
+        "title": ["Deterrence in Ancient Greece"],
+        "author": [{ "given": "Zed", "family": "Old" }],
+        "issued": { "date-parts": [[1999]] },
+        "score": 40.1
+      },
+      {
+        "DOI": "10.1234/jss.2021.0042",
+        "title": ["Nuclear Deterrence and Crisis Stability"],
+        "subtitle": ["Evidence from Fifty Years of Standoffs"],
+        "author": [{ "given": "Ann", "family": "Smith" }],
+        "container-title": ["Journal of Strategic Studies"],
+        "issued": { "date-parts": [[2021, 3, 5]] },
+        "score": 38.2
+      }
+    ]
+  }
+}

@@ -21,27 +21,25 @@ import { armDialogFocus, captureFocusForDialog, installModalKeys } from './text-
 import { settings } from './settings.js';
 import { isLiteBuild } from './lite.js';
 import { formatCiteDate } from './cite-parse.js';
-import { parseLooseDate, type ArticleAuthor, type ArticleDate, type ExtractedArticle } from './article-extract.js';
-import { buildCard, buildCite, insertCardTransaction, isSingleUrl, readSource, type CiteFields } from './card-from-url.js';
+import { parseLooseDate, type ArticleAuthor, type ArticleDate, type ArticleMeta } from './article-extract.js';
+import { buildCard, buildCite, insertCardTransaction, readSource, type CiteFields } from './card-from-url.js';
+import { ResolveError, resolvePdfBytes, resolveSource, type Fetcher, type Resolved, type ResolvedArticle, type SourceOrigin } from './card-resolve.js';
+import { identifySource } from './source-id.js';
 import './card-from-url.css';
-
-interface FetchResult {
-  ok: boolean;
-  html?: string;
-  finalUrl?: string;
-  error?: string;
-}
-type Fetcher = (url: string) => Promise<FetchResult>;
 
 /** The desktop page fetcher, or null (web edition, Lite, older shell). */
 function desktopFetcher(): Fetcher | null {
   if (isLiteBuild()) return null;
   const api = (window as unknown as { electronAPI?: { fetchArticle?: Fetcher } }).electronAPI;
   const fn = api?.fetchArticle;
-  return typeof fn === 'function' ? (url) => fn.call(api, url) : null;
+  return typeof fn === 'function' ? (url, mode) => fn.call(api, url, mode) : null;
 }
 
 const MAX_PASTE_HTML = 5 * 1024 * 1024;
+/** Local PDFs: the same cap as a fetched one. */
+const MAX_PDF_FILE = 25 * 1024 * 1024;
+/** Without the desktop fetcher (web, Lite): no lookups, the PDF's own text only. */
+const offline: Fetcher = async () => ({ ok: false, error: 'offline' });
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -82,16 +80,25 @@ export function openCardFromUrl(view: EditorView): void {
     'div',
     'pmd-text-prompt-detail',
     fetcher
-      ? 'Paste a web address, or the article itself (text or a copied web page). The cite is filled in for you; cutting stays yours.'
-      : 'Paste the article itself (text or a copied web page). The cite is filled in for you; cutting stays yours.',
+      ? 'Paste a web address, a DOI, an arXiv or PubMed id, a paper’s title, or the article itself — or drop a PDF here. The cite is filled in even when the text is paywalled; cutting stays yours.'
+      : 'Paste the article itself (text or a copied web page), or drop a PDF here. The cite is filled in for you; cutting stays yours.',
   );
   const source = el('textarea', 'pmd-text-prompt-input pmd-cfu-source');
-  source.placeholder = fetcher ? 'https://… or paste the article' : 'Paste the article (a web address can go on the first line)';
+  source.placeholder = fetcher ? 'https://…, 10.1234/…, arXiv:2301.01234, PMID 12345678, a title, or paste the article' : 'Paste the article (a web address can go on the first line)';
   source.spellcheck = false;
-  source.setAttribute('aria-label', 'Web address or article text');
+  source.setAttribute('aria-label', 'Web address, DOI, paper id, title or article text');
   const status = el('div', 'pmd-cfu-status');
   status.setAttribute('aria-live', 'polite');
-  sourceStep.append(sourceNote, source, status);
+  const fileRow = el('div', 'pmd-cfu-file-row');
+  const fileBtn = el('button', 'pmd-cfu-link-btn pmd-cfu-file-btn', 'Open a PDF…');
+  fileBtn.type = 'button';
+  const fileInput = el('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'application/pdf,.pdf';
+  fileInput.hidden = true;
+  fileInput.setAttribute('aria-label', 'PDF file');
+  fileRow.append(fileBtn, fileInput);
+  sourceStep.append(sourceNote, source, fileRow, status);
 
   // ---- step 2: preview
   const previewStep = el('div', 'pmd-cfu-step');
@@ -113,6 +120,10 @@ export function openCardFromUrl(view: EditorView): void {
   let pastedHtml: string | null = null;
   let pastedText = '';
   let rememberedUrl = '';
+  /** The cite from the last lookup: kept when the user then pastes the full text. */
+  let lookedUp: ArticleMeta | null = null;
+  /** Set only by "Paste the full text…": the next pasted text keeps that cite. */
+  let keepLookup = false;
   let busy = false;
   let insert: (() => void) | null = null;
 
@@ -135,7 +146,7 @@ export function openCardFromUrl(view: EditorView): void {
     const html = e.clipboardData?.getData('text/html') ?? '';
     const text = e.clipboardData?.getData('text/plain') ?? '';
     const wasEmpty = !source.value.trim();
-    if (html && html.length <= MAX_PASTE_HTML && !isSingleUrl(text)) {
+    if (html && html.length <= MAX_PASTE_HTML && ['text', 'reference'].includes(identifySource(text).kind)) {
       e.preventDefault();
       pastedHtml = html;
       pastedText = text;
@@ -144,7 +155,7 @@ export function openCardFromUrl(view: EditorView): void {
       pastedHtml = null;
     }
     // A paste into an empty box is the whole source: go straight on.
-    if (wasEmpty && (text.trim() || html)) setTimeout(() => void advance(), 0);
+    if (wasEmpty && (text.trim() || html) && identifySource(text).kind !== 'reference') setTimeout(() => void advance(), 0);
   });
   source.addEventListener('input', () => {
     if (pastedHtml !== null && source.value !== pastedText) pastedHtml = null;
@@ -158,56 +169,128 @@ export function openCardFromUrl(view: EditorView): void {
       setStatus('Paste a web address or the article first.', 'error');
       return;
     }
-    let article: ExtractedArticle & { unchecked: number[] };
-    if (isSingleUrl(value)) {
-      rememberedUrl = value;
+    const sniffed = identifySource(value);
+    const id = pastedHtml && sniffed.kind !== 'reference' ? ({ kind: 'text' } as const) : sniffed;
+    if (id.kind !== 'text') {
       if (!fetcher) {
-        setStatus(
-          isLiteBuild()
-            ? 'This edition does not go online. Paste the article text instead; the address is kept for the cite.'
-            : 'The web edition cannot fetch other sites (the browser blocks it). Paste the article text instead; the address is kept for the cite.',
-        );
-        source.value = '';
-        source.focus();
-        return;
-      }
-      busy = true;
-      okBtn.disabled = true;
-      setStatus('Fetching the page…');
-      let res: FetchResult;
-      try {
-        res = await fetcher(value);
-      } catch (err) {
-        res = { ok: false, error: `Could not fetch the page (${err instanceof Error ? err.message : String(err)}). Paste the article text instead.` };
-      }
-      busy = false;
-      okBtn.disabled = false;
-      if (!open) return;
-      if (!res.ok || typeof res.html !== 'string') {
-        setStatus(res.error ?? 'Could not fetch the page. Paste the article text instead.', 'error');
-        source.value = '';
-        source.focus();
-        return;
-      }
-      article = readSource({ text: '', html: res.html, url: res.finalUrl ?? value }, now);
-      if (article.paragraphs.length === 0) {
-        setStatus('No article text was found on that page. Copy the article from your browser and paste it here.', 'error');
-        source.value = '';
-        source.focus();
-        return;
-      }
-    } else {
-      article = readSource({ text: source.value, html: pastedHtml, url: rememberedUrl }, now);
-      if (article.paragraphs.length === 0) {
-        setStatus('No text to make a card from.', 'error');
-        return;
+        if (id.kind === 'url') {
+          rememberedUrl = id.url;
+          setStatus(
+            isLiteBuild()
+              ? 'This edition does not go online. Paste the article text instead; the address is kept for the cite.'
+              : 'The web edition cannot fetch other sites (the browser blocks it). Paste the article text instead; the address is kept for the cite.',
+          );
+          source.value = '';
+          source.focus();
+          return;
+        }
+        if (id.kind !== 'reference') {
+          setStatus(
+            isLiteBuild()
+              ? 'This edition does not go online, so it cannot look papers up. Paste the article text instead.'
+              : 'The web edition cannot look papers up (the browser blocks it). Paste the article text instead.',
+            'error',
+          );
+          return;
+        }
+      } else {
+        const resolved = await runResolve(() => resolveSource(id, { fetch: fetcher, progress: (m) => setStatus(m), now }));
+        if (!open) return;
+        if (resolved === 'failed') {
+          if (id.kind === 'url') source.value = '';
+          source.focus();
+          return;
+        }
+        if (resolved) {
+          lookedUp = resolved.origin.kind === 'page' ? null : resolved.article.meta;
+          setStatus('');
+          showPreview(resolved.article, resolved.origin);
+          return;
+        }
+        // A title / reference that matched nothing: it is text after all.
       }
     }
+    const article = readSource({ text: source.value, html: pastedHtml, url: rememberedUrl }, now);
+    if (article.paragraphs.length === 0) {
+      setStatus('No text to make a card from.', 'error');
+      return;
+    }
+    let origin: SourceOrigin = { kind: 'pasted', label: '', note: '' };
+    if (lookedUp && keepLookup) {
+      // Full text pasted after a lookup: the looked-up cite stands.
+      article.meta = { ...lookedUp, authors: lookedUp.authors.map((a) => ({ ...a })) };
+      article.unchecked = [];
+      origin = { kind: 'pasted', label: 'Pasted text (cite from the lookup)', note: '' };
+    }
     setStatus('');
-    showPreview(article);
+    showPreview(article, origin);
   }
 
-  function showPreview(article: ExtractedArticle & { unchecked: number[] }): void {
+  /** Run a lookup with the dialog busy; 'failed' after showing the error. */
+  async function runResolve(job: () => Promise<Resolved | null>): Promise<Resolved | null | 'failed'> {
+    busy = true;
+    okBtn.disabled = true;
+    fileBtn.disabled = true;
+    try {
+      return await job();
+    } catch (err) {
+      if (open) {
+        const msg = err instanceof ResolveError ? err.message : `Could not read the source (${err instanceof Error ? err.message : String(err)}). Paste the article text instead.`;
+        setStatus(msg, 'error');
+      }
+      return 'failed';
+    } finally {
+      busy = false;
+      okBtn.disabled = false;
+      fileBtn.disabled = false;
+    }
+  }
+
+  async function openPdfFile(file: File): Promise<void> {
+    if (busy) return;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      setStatus('Only PDF files can be opened here.', 'error');
+      return;
+    }
+    if (file.size > MAX_PDF_FILE) {
+      setStatus('That PDF is over 25 MB. Open it and paste the text instead.', 'error');
+      return;
+    }
+    const resolved = await runResolve(async () => {
+      setStatus('Reading the PDF…');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      return resolvePdfBytes({ fetch: fetcher ?? offline, progress: (m) => setStatus(m), now }, bytes, '', now);
+    });
+    if (resolved === 'failed' || !resolved || !open) return;
+    lookedUp = null;
+    setStatus('');
+    showPreview(resolved.article, resolved.origin);
+  }
+
+  fileBtn.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files?.[0];
+    fileInput.value = '';
+    if (f) void openPdfFile(f);
+  });
+  dialog.addEventListener('dragover', (e) => {
+    if (insert || !e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    dialog.classList.add('pmd-cfu-drop');
+  });
+  dialog.addEventListener('dragleave', (e) => {
+    if (!dialog.contains(e.relatedTarget as Node | null)) dialog.classList.remove('pmd-cfu-drop');
+  });
+  dialog.addEventListener('drop', (e) => {
+    dialog.classList.remove('pmd-cfu-drop');
+    const f = e.dataTransfer?.files?.[0];
+    if (!f || insert) return;
+    e.preventDefault();
+    void openPdfFile(f);
+  });
+
+  function showPreview(article: ResolvedArticle, origin: SourceOrigin): void {
     previewStep.replaceChildren();
     const dateFormat = settings.get('citeDateFormat');
     const shortFormat = settings.get('citeShortFormat');
@@ -336,7 +419,26 @@ export function openCardFromUrl(view: EditorView): void {
     allBtn.addEventListener('click', () => setAll(true));
     noneBtn.addEventListener('click', () => setAll(false));
 
-    previewStep.append(grid, citeLabel, citePreview, parasHead, list);
+    // Where the text came from (and, for an abstract, how to get more).
+    const originRow = el('div', `pmd-cfu-origin pmd-cfu-origin-${origin.kind}`);
+    if (origin.label) originRow.appendChild(el('span', 'pmd-cfu-origin-label', origin.label));
+    if (origin.note) originRow.appendChild(el('span', 'pmd-cfu-origin-note', origin.note));
+    if (origin.kind === 'abstract' || origin.kind === 'none') {
+      const pasteBtn = el('button', 'pmd-cfu-link-btn', 'Paste the full text…');
+      pasteBtn.type = 'button';
+      pasteBtn.addEventListener('click', () => {
+        back();
+        keepLookup = true;
+        source.value = '';
+        pastedHtml = null;
+        setStatus('Paste the article text; the cite from the lookup is kept.');
+        source.focus();
+      });
+      originRow.appendChild(pasteBtn);
+    }
+    if (!origin.label && !origin.note) originRow.hidden = true;
+
+    previewStep.append(grid, citeLabel, citePreview, parasHead, originRow, list);
     refresh();
     count();
 
@@ -358,6 +460,7 @@ export function openCardFromUrl(view: EditorView): void {
   }
 
   const back = (): void => {
+    keepLookup = false;
     insert = null;
     previewStep.hidden = true;
     sourceStep.hidden = false;
@@ -392,8 +495,9 @@ export function openCardFromUrl(view: EditorView): void {
         primary();
         return true;
       }
-      // In the source box, Enter on a lone address fetches it; otherwise newline.
-      if (t === source && isSingleUrl(source.value.trim())) {
+      // In the source box, Enter on a lone address / DOI / paper id looks it up; otherwise newline.
+      const kind = t === source ? identifySource(source.value).kind : 'text';
+      if (t === source && kind !== 'text' && kind !== 'reference') {
         primary();
         return true;
       }
