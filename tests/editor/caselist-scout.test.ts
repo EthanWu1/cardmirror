@@ -140,7 +140,7 @@ export function dump(doc: PMNode): string[] {
   doc.forEach((node) => {
     const t = node.type.name;
     if (t === 'card' || t === 'analytic_unit') {
-      node.forEach((child) => out.push(`  ${child.type.name}: ${child.textContent}`));
+      node.forEach((child) => out.push(`  ${child.attrs['section'] ? 'section' : child.type.name}: ${child.textContent}`));
       return;
     }
     if (t === 'table') {
@@ -181,7 +181,9 @@ function expectClean(doc: PMNode): void {
   // Under the headings, only cards (and the trailing empty paragraph).
   doc.forEach((node, _off, i) => {
     if (i === 0 || i === doc.childCount - 1) return;
-    expect(['pocket', 'hat', 'block', 'card']).toContain(node.type.name);
+    // Section labels (analytics marked as sections) group the cards.
+    if (node.type.name === 'analytic_unit') expect(node.firstChild!.attrs['section']).toBe(true);
+    else expect(['pocket', 'hat', 'block', 'card']).toContain(node.type.name);
   });
 }
 
@@ -255,8 +257,9 @@ describe('team doc', () => {
     expect(lines).toContain('| Neg | Spending DA | DA | 2 | Blake Quarters, Dec 6, 2025 |');
     // Cards: tag, cite, text; a card in two versions appears once.
     const i = lines.indexOf('  tag: Spending is on track now');
-    expect(lines.slice(i - 1, i + 3)).toEqual([
+    expect(lines.slice(i - 2, i + 3)).toEqual([
       'block: Spending DA',
+      '  section: Uniqueness',
       '  tag: Spending is on track now',
       '  cite_paragraph: Baker 25 (Ruth Baker, Budget Analyst, 10-2-2025)',
       '  card_body: Deficit AND shrinking',
@@ -318,7 +321,8 @@ function section(lines: string[], name: string): string[] {
   if (i < 0) return [];
   const rest = lines.slice(i + 1);
   const end = rest.findIndex((l) => /^(pocket|hat|block):|^paragraph: $/.test(l));
-  return end < 0 ? rest : rest.slice(0, end);
+  // Section labels are checked in caselist-scout-structure.test.ts.
+  return (end < 0 ? rest : rest.slice(0, end)).filter((l) => !l.startsWith('  section: '));
 }
 
 describe('school doc', () => {
@@ -378,7 +382,7 @@ describe('school doc', () => {
       'hat: Theory',
       'block: Condo Bad',
       'hat: K',
-      'block: Capitalism K',
+      'block: Cap K',
       'hat: CP',
       'block: States CP',
       'hat: DA',
@@ -386,9 +390,10 @@ describe('school doc', () => {
       'hat: Case',
       'block: Case',
     ]);
-    // "Cap K" (AvBe) and "Capitalism Kritik" (CoDa) are one K with both cards.
-    expect(lines).toContain('| Neg | Capitalism K | K | CoDa, AvBe | 2 | Blake R2, Dec 4, 2025 |');
-    expect(section(lines, 'Capitalism K').filter((l) => l.startsWith('  tag:'))).toEqual([
+    // "Cap K" (AvBe) and "Capitalism Kritik" (CoDa) are one K with both
+    // cards, named the one Scout way.
+    expect(lines).toContain('| Neg | Cap K | K | CoDa, AvBe | 2 | Blake R2, Dec 4, 2025 |');
+    expect(section(lines, 'Cap K').filter((l) => l.startsWith('  tag:'))).toEqual([
       "  tag: Cap causes the aff's harms",
       '  tag: Capitalism is the root cause',
     ]);

@@ -1,23 +1,21 @@
 /**
- * Scout: each position's cards in the team's own document structure.
- *
- * Inside a Block (one position) the cards keep the order and the
- * sub-headings of the team's documents: a 1AC reads Plan, Advantage 1,
- * Advantage 2, Solvency as in their doc; an off-case reads the 1NC shell
- * first, then the extensions under their own headings ("Link", "Impact",
- * "AT: Perm"). Answers to neg positions found in aff documents ("AT: Cap
- * K") become their own blocks.
+ * Scout: each position's cards read out of the team's documents and laid
+ * out under Scout's one heading vocabulary (scout-sections.ts), so every
+ * block of a type has the same sections in the same order whatever each
+ * team called them. Their headings and tags decide which section a card
+ * goes in. Answers to neg positions found in aff documents ("AT: Cap K")
+ * become their own blocks.
  *
  * The schema's heading ladder stops at Block (pocket > hat > block >
- * tag), so a sub-heading is written as an analytic (an `analytic_unit`
- * holding only the heading text). Analytics are the one level-4 node
- * besides tags, so each sub-heading is a row in the navigation pane,
- * between the cards it groups, and the document stays a plain valid
- * CardMirror doc (no new node type, nothing that breaks Word export).
+ * tag), so a section label is an analytic (an `analytic_unit` holding
+ * only the label) with its `section` attribute set. The outline indents
+ * the cards under a section label one step; the document stays a plain
+ * valid CardMirror doc (no new node type; Word export writes the label
+ * as an analytic, and older app versions drop the attribute).
  *
- * The same position in several documents is merged: each card once, in
- * the newest document's order; cards found only in older documents are
- * added under their own headings. Noise is dropped: empty headings,
+ * The same position in several documents is merged: each card once (the
+ * newest document's copy), in document order within its section, newest
+ * document first. Noise is dropped: empty headings,
  * tournament and round labels in headings, "Marked" / "Card ends here" /
  * timer lines, and repeated headings.
  */
@@ -27,6 +25,7 @@ import { schema } from '../../schema/index.js';
 import { newHeadingId } from '../../schema/ids.js';
 import { displayName, positionKey } from './prep-out.js';
 import { cardKey, cleanTitleAll, docFile, isNoiseLine, type HeadingRound, placeableCard, type DocAnalytic, type DocCard, type RoundDoc } from './scout-cards.js';
+import { classifyAll, orderSections, type BlockKind, type SectionRef } from './scout-sections.js';
 
 type RoundLike = HeadingRound;
 
@@ -125,6 +124,11 @@ export interface BlockItem {
   stage: 'shell' | 'ext' | '';
   /** "2NC" / "1NR" / "Block" when the item's headings name one. */
   speech: string;
+  /** The heading naming the block itself, cleaned ('' when none): on a
+   *  1AC it may be the advantage ("Advantage 1 – Heg"). */
+  anchorHead: string;
+  /** Card tag or analytic text, for sorting into sections by keyword. */
+  text: string;
 }
 
 /**
@@ -133,7 +137,13 @@ export interface BlockItem {
  * argument answered), -1 when none does: then every heading that is not
  * just a speech, a side or noise counts.
  */
-export function placeIn(headings: string[], anchor: number, round: RoundLike, offCase: boolean): Pick<BlockItem, 'sub' | 'stage' | 'speech'> {
+export function placeIn(
+  headings: string[],
+  anchor: number,
+  round: RoundLike,
+  offCase: boolean,
+): Pick<BlockItem, 'sub' | 'stage' | 'speech' | 'anchorHead'> {
+  const anchorHead = anchor >= 0 ? cleanHeading(headings[anchor]!, round) : '';
   const sub: string[] = [];
   for (const h of headings.slice(anchor + 1)) {
     const c = cleanHeading(h, round);
@@ -148,65 +158,67 @@ export function placeIn(headings: string[], anchor: number, round: RoundLike, of
     if (m) speech = m[3] ? 'Block' : `${m[1]}${m[2]!.toUpperCase()}`;
   }
   const stage = !offCase ? '' : headings.some((h, i) => i !== anchor && LATER_SPEECH.test(cleanTitleAll(h, round))) ? 'ext' : 'shell';
-  return { sub, stage, speech };
+  return { sub, stage, speech, anchorHead };
 }
 
-const labelNode = (s: string): PMNode =>
-  schema.nodes['analytic_unit']!.createChecked(null, [schema.nodes['analytic']!.create({ id: newHeadingId() }, schema.text(s))]);
+/** A section label: an analytic marked as a section, so the outline
+ *  indents the cards under it one step. */
+export const labelNode = (s: string): PMNode =>
+  schema.nodes['analytic_unit']!.createChecked(null, [
+    schema.nodes['analytic']!.create({ id: newHeadingId(), section: true }, schema.text(s)),
+  ]);
 
 /**
- * A block's body from its items: merged across documents (each key once,
- * the newest document first, in its order; older-only items join their
- * heading), then grouped under their sub-headings. Off-case puts the
- * shell first and labels it "1NC" when extensions follow.
+ * A block's body from its items, under Scout's one heading vocabulary
+ * (scout-sections.ts): each card once (the newest document's copy), each
+ * item sorted into its type's standard section, the sections in the
+ * type's fixed order, and within a section the 1NC shell first, then
+ * document order (newest document first). Empty sections are left out.
  */
-export function layoutBlock(items: BlockItem[], offCase: boolean): PMNode[] {
+export function layoutBlock(items: BlockItem[], kind: BlockKind): PMNode[] {
   const sorted = [...items].sort((a, b) => a.rank - b.rank || a.seq - b.seq);
+  // Each card once; an analytic once per place it sits.
   const seen = new Set<string>();
-  interface Section {
-    sub: string[];
-    stage: BlockItem['stage'];
-    speech: string;
-    nodes: PMNode[];
-  }
-  const sections = new Map<string, Section>();
+  const unique: BlockItem[] = [];
   for (const it of sorted) {
-    // An analytic may repeat under another sub-heading; a card never.
     const once = it.key.startsWith('a\u0000') ? `${it.key}\u0000${it.sub.map(subKey).join('\u0001')}` : it.key;
     if (seen.has(once)) continue;
     seen.add(once);
-    const key = `${it.stage}\u0000${it.sub.map(subKey).join('\u0001')}`;
-    let sec = sections.get(key);
-    if (!sec) {
-      sec = { sub: it.sub, stage: it.stage, speech: it.speech, nodes: [] };
-      sections.set(key, sec);
-    }
-    if (!sec.speech && it.speech) sec.speech = it.speech;
-    sec.nodes.push(it.node);
+    unique.push(it);
   }
-  let list = [...sections.values()];
-  if (offCase) list = [...list.filter((s) => s.stage === 'shell'), ...list.filter((s) => s.stage !== 'shell')];
-  // Shell and extensions are told apart only when both are there.
-  const hasExt = offCase && list.some((s) => s.stage === 'ext') && list.some((s) => s.stage === 'shell');
-  const shellLabels = new Set(list.filter((s) => s.stage === 'shell').map((s) => subKey(s.sub.join(' '))));
-  const out: PMNode[] = [];
-  let last = '';
-  for (const sec of list) {
-    let label = sec.sub.join(' — ');
-    if (offCase && hasExt) {
-      if (sec.stage === 'shell' && !label) label = '1NC';
-      else if (sec.stage === 'ext') {
-        const speech = sec.speech && sec.speech !== '1NC' ? sec.speech : '';
-        if (!label) label = speech || 'Extensions';
-        else if (shellLabels.has(subKey(label))) label = `${speech || 'Block'} — ${label}`;
-      }
+  const same = (a: string[], b: string[]): boolean => a.length === b.length && a.every((x, i) => subKey(x) === subKey(b[i]!));
+  const refs = classifyAll(
+    unique.map((it) => ({
+      heads: kind === 'aff' && it.anchorHead ? [it.anchorHead, ...it.sub] : it.sub,
+      text: it.text,
+      shell: it.stage === 'shell',
+    })),
+    kind,
+    (i) => unique[i]!.rank === unique[i - 1]!.rank && unique[i]!.stage === unique[i - 1]!.stage && same(unique[i]!.sub, unique[i - 1]!.sub),
+  );
+  const sections = new Map<string, { ref: SectionRef; first: number; items: BlockItem[] }>();
+  unique.forEach((it, i) => {
+    const ref = refs[i]!;
+    let sec = sections.get(ref.key);
+    if (!sec) {
+      sec = { ref, first: i, items: [] };
+      sections.set(ref.key, sec);
     }
-    if (label && subKey(label) !== last) out.push(labelNode(label));
-    if (label) last = subKey(label);
-    out.push(...sec.nodes);
+    sec.items.push(it);
+  });
+  const out: PMNode[] = [];
+  const labels = new Set<string>();
+  for (const sec of orderSections([...sections.values()], kind)) {
+    if (sec.items.length === 0) continue;
+    // Shell first; otherwise the order they came in (stable sort).
+    const nodes = [...sec.items].sort((a, b) => (a.stage === 'ext' ? 1 : 0) - (b.stage === 'ext' ? 1 : 0)).map((it) => it.node);
+    if (!labels.has(sec.label)) out.push(labelNode(sec.label));
+    labels.add(sec.label);
+    out.push(...nodes);
   }
   return out;
 }
+
 
 // ─── Items from documents ─────────────────────────────────────────────
 
@@ -252,8 +264,8 @@ function anchorOf(headings: string[], round: RoundLike, keys: Set<string>): numb
  * analytic under a heading naming the position, or one whose nearest card
  * under the same headings is the position's.
  */
-export function positionBody(input: PositionCardsIn): PMNode[] {
-  return layoutBlock(positionItems(input), input.offCase);
+export function positionBody(input: PositionCardsIn, kind: BlockKind): PMNode[] {
+  return layoutBlock(positionItems(input), kind);
 }
 
 /** The items of `positionBody`, before layout. */
@@ -267,6 +279,7 @@ export function positionItems(input: PositionCardsIn): BlockItem[] {
       key: cardKey(card),
       rank,
       seq: card.seq,
+      text: card.tag,
       ...placeIn(card.headings, anchor, from.round, input.offCase),
     });
   }
@@ -286,7 +299,14 @@ export function positionItems(input: PositionCardsIn): BlockItem[] {
         mine = !!best && input.owner.get(cardKey(best)) === input.id;
       }
       if (!mine) continue;
-      items.push({ node: placeableCard(a.node), key: analyticKey(a), rank, seq: a.seq, ...placeIn(a.headings, anchor, doc.round, input.offCase) });
+      items.push({
+        node: placeableCard(a.node),
+        key: analyticKey(a),
+        rank,
+        seq: a.seq,
+        text: a.text,
+        ...placeIn(a.headings, anchor, doc.round, input.offCase),
+      });
     }
   }
   return items;
@@ -309,7 +329,7 @@ export interface AnswerBlock {
  */
 export function answerBlocks(docs: Array<{ doc: RoundDoc; rank: number }>, owner: Map<string, string>): AnswerBlock[] {
   const blocks = new Map<string, AnswerBlock>();
-  const add = (headings: string[], doc: RoundDoc, rank: number, seq: number, node: PMNode, key: string, isCard: boolean): void => {
+  const add = (headings: string[], doc: RoundDoc, rank: number, seq: number, node: PMNode, key: string, isCard: boolean, text: string): void => {
     const at = answerAt(headings, doc.round);
     if (!at) return;
     // "AT: States CP" and "AT: States" are one block.
@@ -320,11 +340,11 @@ export function answerBlocks(docs: Array<{ doc: RoundDoc; rank: number }>, owner
       blocks.set(k, b);
     }
     if (isCard && !owner.has(key)) owner.set(key, `answers:${k}`);
-    b.items.push({ node: placeableCard(node), key, rank, seq, ...placeIn(headings, at.index, doc.round, false) });
+    b.items.push({ node: placeableCard(node), key, rank, seq, text, ...placeIn(headings, at.index, doc.round, false) });
   };
   for (const { doc, rank } of docs) {
-    for (const c of doc.cards) add(c.headings, doc, rank, c.seq, c.node, cardKey(c), true);
-    for (const a of doc.analytics ?? []) add(a.headings, doc, rank, a.seq, a.node, analyticKey(a), false);
+    for (const c of doc.cards) add(c.headings, doc, rank, c.seq, c.node, cardKey(c), true, c.tag);
+    for (const a of doc.analytics ?? []) add(a.headings, doc, rank, a.seq, a.node, analyticKey(a), false, a.text);
   }
   return [...blocks.values()].sort((a, b) => a.rank - b.rank || a.seq - b.seq);
 }

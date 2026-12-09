@@ -132,7 +132,7 @@ function dump(doc: PMNode): string[] {
   doc.forEach((node) => {
     const name = node.type.name;
     if (name === 'card' || name === 'analytic_unit') {
-      node.forEach((c) => out.push(`  ${c.type.name}: ${c.textContent}`));
+      node.forEach((c) => out.push(`  ${c.attrs['section'] ? 'section' : c.type.name}: ${c.textContent}`));
       return;
     }
     if (name === 'table') {
@@ -155,7 +155,8 @@ function section(doc: PMNode, name: string): string[] {
   if (i < 0) return [];
   const rest = lines.slice(i + 1);
   const end = rest.findIndex((l) => /^(pocket|hat|block):|^paragraph: $/.test(l));
-  return end < 0 ? rest : rest.slice(0, end);
+  // Section labels are checked in caselist-scout-structure.test.ts.
+  return (end < 0 ? rest : rest.slice(0, end)).filter((l) => !l.startsWith('  section: '));
 }
 
 /** Only the table, headings, cards and the trailing empty paragraph. */
@@ -164,6 +165,7 @@ function expectClean(doc: PMNode): void {
   doc.forEach((node, _o, i) => {
     if (i === 0) return;
     if (i === doc.childCount - 1) expect(node.type.name).toBe('paragraph');
+    else if (node.type.name === 'analytic_unit') expect(node.firstChild!.attrs['section']).toBe(true);
     else expect(['pocket', 'hat', 'block', 'card']).toContain(node.type.name);
   });
   const text = dump(doc).join('\n');
