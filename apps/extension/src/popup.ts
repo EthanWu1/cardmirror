@@ -42,6 +42,11 @@ async function refreshStatus(): Promise<void> {
   if (st.kind === 'paired') {
     status.textContent = `Connected to CardMirror ${st.version} (port ${st.port}).`;
     status.className = 'status ok';
+    // The app's library sign-in link (Research panel), when none is set here.
+    if (!libPrefix.value.trim() && st.libraryPrefix && validLibraryPrefix(st.libraryPrefix)) {
+      libPrefix.value = st.libraryPrefix;
+      void chrome.storage.local.set({ [LIBRARY_PREFIX_KEY]: st.libraryPrefix });
+    }
     const url = tab?.url ?? '';
     if (/^https?:\/\//i.test(url)) {
       const where = await duplicateCheck(url);

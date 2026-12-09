@@ -110,8 +110,9 @@ describe('pairing and sending', () => {
     expect(seen).toEqual([]);
 
     delete mem['port'];
+    bridge.setLibraryPrefix('https://login.library.example/login?url=');
     const st = await findBridge(mem as Stored, ports);
-    expect(st).toEqual({ kind: 'paired', port: realPort, version: '9.9.9' });
+    expect(st).toEqual({ kind: 'paired', port: realPort, version: '9.9.9', libraryPrefix: 'https://login.library.example/login?url=' });
     // The impostor got only an unsigned /hello with a nonce.
     expect(seen.every((s) => s.path === '/hello' && !signedHeaders(s.headers))).toBe(true);
     expect(seen.some((s) => s.body.includes(String(mem['proofKey'])))).toBe(false);

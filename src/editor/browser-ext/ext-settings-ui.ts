@@ -38,7 +38,7 @@ export function buildBrowserExtensionEditor(row: HTMLElement): HTMLElement {
   cb.addEventListener('change', () => {
     settings.set('browserExtensionEnabled', cb.checked);
     statusLine.textContent = cb.checked ? 'Starting…' : 'Off. Nothing is listening.';
-    void api.extBridgeConfigure(cb.checked).then((st) => render(st, true));
+    void api.extBridgeConfigure(cb.checked, settings.get('researchLibraryPrefix')).then((st) => render(st, true));
   });
   toggleRow.append(cb, document.createTextNode(' Turn on the browser extension bridge'));
   wrap.appendChild(toggleRow);

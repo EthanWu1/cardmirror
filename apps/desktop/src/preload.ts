@@ -128,7 +128,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   /** Browser extension bridge (ext-bridge.ts): on/off, pairing code, revoke,
    *  the cards waiting to be taken, duplicate-check answers, and the
    *  extension folder. Status changes arrive on `ext-bridge:status`. */
-  extBridgeConfigure: (enabled: boolean) => ipcRenderer.invoke('host:ext-bridge-configure', enabled),
+  extBridgeConfigure: (enabled: boolean, libraryPrefix?: string) => ipcRenderer.invoke('host:ext-bridge-configure', enabled, libraryPrefix),
   extBridgeStatus: () => ipcRenderer.invoke('host:ext-bridge-status'),
   extBridgeNewCode: () => ipcRenderer.invoke('host:ext-bridge-new-code'),
   extBridgeRevoke: () => ipcRenderer.invoke('host:ext-bridge-revoke'),

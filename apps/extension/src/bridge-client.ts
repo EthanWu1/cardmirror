@@ -28,7 +28,7 @@ export interface Stored {
 }
 
 export type BridgeState =
-  | { kind: 'paired'; port: number; version: string }
+  | { kind: 'paired'; port: number; version: string; libraryPrefix?: string }
   | { kind: 'unpaired'; port: number }
   | { kind: 'offline' };
 
@@ -151,7 +151,10 @@ export async function findBridge(stored: Stored, ports: readonly number[] = BRID
     if (port !== stored.port) await chrome.storage.local.set({ port });
     try {
       const r = await call(port, '/status', { key: stored.proofKey });
-      if (r.status === 200) return { kind: 'paired', port, version: String(r.body?.version ?? '') };
+      if (r.status === 200) {
+        const lib = typeof r.body?.libraryPrefix === 'string' && r.body.libraryPrefix ? { libraryPrefix: r.body.libraryPrefix as string } : {};
+        return { kind: 'paired', port, version: String(r.body?.version ?? ''), ...lib };
+      }
     } catch {
       /* fall through */
     }

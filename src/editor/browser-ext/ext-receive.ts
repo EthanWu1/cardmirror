@@ -36,7 +36,9 @@ export interface ExtBridgeStatus {
 }
 
 export interface ExtBridgeApi {
-  extBridgeConfigure(enabled: boolean): Promise<ExtBridgeStatus>;
+  /** libraryPrefix: the Research panel's library sign-in link (setting
+   *  researchLibraryPrefix), offered to the paired extension. */
+  extBridgeConfigure(enabled: boolean, libraryPrefix?: string): Promise<ExtBridgeStatus>;
   extBridgeStatus(): Promise<ExtBridgeStatus>;
   extBridgeNewCode(): Promise<ExtBridgeStatus>;
   extBridgeRevoke(): Promise<ExtBridgeStatus>;
@@ -191,12 +193,14 @@ export function initExtBridgeReceiver(getActiveView: () => EditorView | null): v
   const api = extBridgeApi();
   if (!api || installed) return;
   installed = true;
-  let lastEnabled: boolean | null = null;
+  let last: string | null = null;
   const apply = (): void => {
     const on = settings.get('browserExtensionEnabled');
-    if (on === lastEnabled) return;
-    lastEnabled = on;
-    void api.extBridgeConfigure(on).catch(() => {});
+    const prefix = settings.get('researchLibraryPrefix');
+    const key = `${on}|${prefix}`;
+    if (key === last) return;
+    last = key;
+    void api.extBridgeConfigure(on, prefix).catch(() => {});
   };
   apply();
   settings.subscribe(apply);

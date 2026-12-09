@@ -338,6 +338,7 @@ export class ExtBridge {
   private code: { code: string; expiresAt: number; attempts: number } | null = null;
   /** The listening port's place in the port list (the code's last digit). */
   private portIndex = 0;
+  private libraryPrefix = '';
   /** Nonces of accepted signed requests, with when they were seen. */
   private readonly seen = new Map<string, number>();
   private readonly limiter: RateLimiter;
@@ -370,6 +371,13 @@ export class ExtBridge {
     this.code = { code, expiresAt: this.now() + CODE_TTL_MS, attempts: 0 };
     this.deps.onChange?.();
     return { code, expiresAt: this.code.expiresAt };
+  }
+
+  /** The Research panel's library sign-in link (setting researchLibraryPrefix),
+   *  given to the paired extension by the signed /status. */
+  setLibraryPrefix(prefix: string): void {
+    const p = prefix.trim();
+    this.libraryPrefix = p.length <= 500 && /^https?:\/\/[^\s<>"]+$/i.test(p) ? p : '';
   }
 
   /** Forget the paired extension (its key stops working at once). */
@@ -409,7 +417,7 @@ export class ExtBridge {
     const auth = this.checkSignature(req, origin!);
     if (auth !== 'ok') return json(401, { error: auth, app: 'CardMirror', paired: !!this.pairing });
 
-    if (route === 'GET /status') return json(200, { app: 'CardMirror', version: this.deps.version, paired: true });
+    if (route === 'GET /status') return json(200, { app: 'CardMirror', version: this.deps.version, paired: true, libraryPrefix: this.libraryPrefix });
     if (route === 'POST /cards') {
       const v = validateCardsPayload(parsed);
       if (!v.ok) return json(400, { error: 'schema', detail: v.error });

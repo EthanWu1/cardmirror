@@ -141,8 +141,9 @@ function ensureBridge(): ExtBridge {
 }
 
 export function registerExtBridgeIpc(): void {
-  ipcMain.handle('host:ext-bridge-configure', async (_e, enabled: unknown) => {
+  ipcMain.handle('host:ext-bridge-configure', async (_e, enabled: unknown, libraryPrefix: unknown) => {
     const b = ensureBridge();
+    b.setLibraryPrefix(typeof libraryPrefix === 'string' ? libraryPrefix : '');
     if (enabled === true) {
       await b.start();
       // A first-time user needs a code straight away.
