@@ -24,7 +24,7 @@ export const ARG_ALIASES: Readonly<Record<string, ArgAlias>> = {
   // ── theory ────────────────────────────────────────────────────────────
   'theory-condo-bad': {
     strong: ['condo', 'condo bad', 'conditionality bad'],
-    triggers: ['too many worlds', 'contradictory advocacies', 'kicks', '2ac strat', 'neg flex bad', 'infinite condo'],
+    triggers: ['too many worlds', '3 worlds', 'contradictory advocacies', 'kicks', '2ac strat', 'neg flex bad', 'infinite condo'],
     examples: ['condo', 'condo bad', 'condo - strat skew', '3 condo = voter', 'condo -> 2ac time skew', 'cond bad - no depth', 'interp: neg gets 1 condo advocacy', 'condo bad, kills aff strat'],
   },
   'theory-condo-good': {
@@ -81,7 +81,7 @@ export const ARG_ALIASES: Readonly<Record<string, ArgAlias>> = {
   },
   'theory-aspec': { strong: ['aspec', 'a spec'], examples: ['aspec', 'aspec - no agent spec, kills cp ground'] },
   'theory-ospec': { strong: ['ospec', 'o spec'], examples: ['ospec'] },
-  'theory-spec': { strong: ['fspec', 'espec'], examples: ['fspec', 'espec', 'spec - must specify funding'] },
+  'theory-spec': { strong: ['fspec', 'espec', 'spec'], examples: ['fspec', 'espec', 'spec', 'spec - must specify funding'] },
   'theory-vagueness': { strong: ['plan vagueness', 'vague plan'], examples: ['plan is vague', 'vagueness - shifty 2ac'] },
   'theory-severance-perm-bad': {
     strong: ['severance perms bad', 'severance bad'],
@@ -239,7 +239,7 @@ export const ARG_ALIASES: Readonly<Record<string, ArgAlias>> = {
     examples: ['security k', 'threat con', 'securitization -> war', 'aff securitizes china'],
   },
   'k-threats-real': { strong: ['threats real', 'threats are real'], examples: ['threats real', 'realism true'] },
-  'k-setcol': { strong: ['setcol', 'settler colonialism', 'decol'], examples: ['setcol', 'setcol k', 'decol not a metaphor'] },
+  'k-setcol': { strong: ['setcol', 'settler colonialism', 'decol', 'set col', 'set col k'], examples: ['setcol', 'setcol k', 'set col k', 'decol not a metaphor'] },
   'k-afropessimism': { strong: ['afropess', 'afropessimism', 'antiblackness'], examples: ['afropess', 'antiblackness k'] },
   'k-biopolitics': { strong: ['biopower', 'biopolitics', 'foucault'], examples: ['biopower k', 'biopolitics'] },
   'k-psychoanalysis': { strong: ['psychoanalysis', 'psycho k', 'lacan'], examples: ['psycho k', 'lacan'] },
@@ -262,7 +262,7 @@ export const ARG_ALIASES: Readonly<Record<string, ArgAlias>> = {
   // ── counterplan ───────────────────────────────────────────────────────
   'cp-perm-do-both': {
     strong: ['pdb', 'perm do both'],
-    examples: ['pdb', 'perm do both', 'perm db', 'perm: do both', 'perm do both - shields nb'],
+    examples: ['pdb', 'perm do both', 'perm db', 'perm dbth', 'perm: do both', 'perm do both - shields nb'],
   },
   'cp-perm-do-the-cp': {
     strong: ['pdcp', 'perm do the cp', 'perm do cp'],
@@ -349,9 +349,9 @@ export const ARG_ALIASES: Readonly<Record<string, ArgAlias>> = {
   'da-not-top-of-docket': { strong: ['not top of docket', 'not top of the docket'], examples: ['not top of docket'] },
   'da-vote-counts': { strong: ['vote count', 'whip count'], examples: ['vote count', 'whip count'] },
   'da-bill-fails-anyway': { strong: ['bill fails anyway', 'bill is dead', 'bill dead'], examples: ['bill fails anyway', 'bill dead'] },
-  'da-elections': { strong: ['elections da', 'midterms da'], examples: ['elections da', 'midterms'] },
+  'da-elections': { strong: ['elections da', 'midterms da', 'elex da'], examples: ['elections da', 'midterms', 'elex', 'elex - dems win, plan unpopular'] },
   'da-spending': { strong: ['spending da', 'budget da', 'deficit da'], examples: ['spending da'] },
-  'da-federalism': { strong: ['federalism da', 'fedism da', 'fedism'], examples: ['fedism da', 'federalism da'] },
+  'da-federalism': { strong: ['federalism da', 'fedism da', 'fedism', 'fed da'], examples: ['fedism da', 'federalism da', 'fed da'] },
   'da-econ': { strong: ['econ da', 'economy da'], examples: ['econ da', 'econ da - plan -> recession'] },
   'da-relations': { strong: ['relations da', 'rels da'], examples: ['rels da', 'relations da'] },
   'da-heg': { strong: ['heg da', 'hegemony da'], examples: ['heg da'] },
@@ -394,7 +394,7 @@ export const ARG_ALIASES: Readonly<Record<string, ArgAlias>> = {
   'case-nuclear-war': {
     strong: ['no nuke war', 'no nuclear war', 'no nuclear escalation'],
     triggers: ['rational leaders', 'no nuke war'],
-    examples: ['no escalation', 'wont go nuclear', 'no nuke war - leaders are rational'],
+    examples: ['no escalation', 'wont go nuclear', 'no nuke war - leaders are rational', 'nuclear war doesnt cause extinction'],
   },
   'case-deterrence-holds': { strong: ['deterrence holds'], triggers: ['mad'], examples: ['deterrence holds', 'mad'] },
   'case-presumption': { examples: ['presumption', 'vote neg on presumption'] },
@@ -408,7 +408,7 @@ export const ARG_ALIASES: Readonly<Record<string, ArgAlias>> = {
 
   // ── LD ────────────────────────────────────────────────────────────────
   'ld-value-criterion-clash': { strong: ['value criterion', 'v/c'], examples: ['v/c', 'value: morality'] },
-  'ld-util': { examples: ['util', 'std: util'] },
+  'ld-util': { triggers: ['util fails', 'util bad', 'cant calculate', 'aggregation'], examples: ['util', 'std: util', 'util fails - cant predict consequences'] },
   'ld-kant': { strong: ['kant', 'kantian', 'categorical imperative'], examples: ['kant', 'kant nc'] },
   'ld-contractualism': { strong: ['contractualism'], examples: ['contractualism'] },
   'ld-virtue-ethics': { strong: ['virtue ethics'], examples: ['virtue ethics'] },
@@ -430,6 +430,7 @@ export const ARG_ALIASES: Readonly<Record<string, ArgAlias>> = {
   'pf-link-in': { strong: ['link in', 'linkin'], examples: ['link in', 'we link in'] },
   'pf-prereq': { strong: ['prereq', 'prerequisite'], examples: ['prereq'] },
   'pf-delink': { strong: ['delink'], examples: ['delink'] },
+  'pf-probability': { examples: ['prob > mag', 'probability first', 'more probable'] },
   'pf-evidence-ethics': { strong: ['miscut', 'ev ethics'], examples: ['miscut', 'ev ethics'] },
   'pf-paraphrasing': { strong: ['paraphrased', 'paraphrasing'], examples: ['paraphrased ev'] },
   'pf-mitigation-vs-terminal': { strong: ['terminal defense'], examples: ['just mitigation', 'terminal defense'] },

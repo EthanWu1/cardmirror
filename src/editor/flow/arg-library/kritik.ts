@@ -606,4 +606,21 @@ export const KRITIK_ARGS: ArgPattern[] = [
     ],
     relatedIds: ['k-perm-do-both', 'k-case-outweighs'],
   },
+  {
+    id: 'k-ableism',
+    name: 'Ableism K',
+    family: 'kritik',
+    side: 'neg',
+    summary: 'The aff relies on ableist norms (disability as a defect to fix, the able body as the default), so the judge should reject it.',
+    sheetHints: [...K_SHEETS, 'ableism', 'disability', 'crip'],
+    triggers: ['ableism', 'disability', 'crip theory', 'debility', 'able bodied', 'ablenationalism', 'cure rhetoric'],
+    examples: ['aff = ableist', 'ableism k', 'aff treats disability as a defect', 'crip theory - reject cure rhetoric', 'debility k'],
+    answers: [
+      a('No link: the plan never treats disability as a deficit to cure; their link is to medical-model rhetoric the 1AC does not use.', 'No link - no deficit framing'),
+      a('Perm: pass the plan and center disabled people\'s knowledge in how it is carried out. Critiquing ableist norms and the policy are compatible.', 'Perm - plan + center disabled voices'),
+      a('Case outweighs: the harms the aff stops fall hardest on disabled people, so ending them does more against ableism than the alt.', 'Case o/w - harms hit disabled first'),
+      a('Alt fails: rejecting the aff changes nothing about access outside this round, while policy change is how access actually expands.', 'Alt fails - no material access'),
+    ],
+    relatedIds: ['k-perm-do-both', 'k-no-link', 'k-case-outweighs'],
+  },
 ];
