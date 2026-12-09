@@ -95,6 +95,35 @@
   }
 }
 
+/* While flowing: the chip for the line just finished. Quieter than the
+   selected-cell chip (the eye is on the cell being typed), and a slow
+   fade instead of the pop, so a line of typing never flashes. */
+.cm-flow-arghint.is-follow {
+  opacity: 0.86;
+}
+
+.cm-flow-arghint.is-follow:hover {
+  opacity: 1;
+}
+
+.cm-flow-arghint.is-follow.is-in {
+  animation: cm-arghint-fade 240ms ease-out;
+}
+
+@keyframes cm-arghint-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.86;
+  }
+}
+
+/* "Tab for answers": the key reads as a key. */
+.cm-flow-arghint.is-tab .cm-flow-arghint-count {
+  color: var(--pmd-c-text);
+}
+
 /* ── answer list ──────────────────────────────────────────────────── */
 
 .cm-flow-argpop {
@@ -306,6 +335,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cm-flow-arghint.is-in,
+  .cm-flow-arghint.is-follow.is-in,
   .cm-flow-argpop {
     animation: none;
   }
