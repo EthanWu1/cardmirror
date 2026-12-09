@@ -5,7 +5,7 @@
  * `buildCiteFromMeta`), and the body is inserted plain — cutting
  * (underlining, highlighting) is the debater's job.
  *
- *   CME (the default, cite-cme.ts):
+ *   standard (the default, cite-format.ts):
  *   John Smith ’24. Professor of Law at Yale. Ann Jones. “Title.”
  *   Publication. March 5, 2024. https://….
  *
@@ -37,7 +37,7 @@ import {
   type ShortCiteFormat,
 } from './cite-parse.js';
 import { insertAtCursorPos } from './insert-position.js';
-import { buildCmeCite, type CiteStyle } from './cite-cme.js';
+import { buildStandardCite, type CiteFormat, type CiteStyle } from './cite-format.js';
 import { sanitizeCiteUrl } from './cite-url.js';
 import { extractUrlMeta, outletFromUrl } from './cite-fix.js';
 import {
@@ -118,12 +118,14 @@ export interface CiteFormatOptions {
   now: Date;
   /** Default classic (the shape these options describe). */
   style?: CiteStyle;
+  /** The standard style's layout (Settings: Cite format); the default when absent. */
+  format?: CiteFormat;
 }
 
 export interface BuiltCite {
   text: string;
   /** The oral / short cite gets the cite mark: [markFrom, markTo).
-   *  Classic cites lead with it (markFrom 0); CME cites start with the
+   *  Classic cites lead with it (markFrom 0); standard cites start with the
    *  first name, so the mark begins at the last name. */
   markFrom: number;
   markTo: number;
@@ -155,10 +157,11 @@ export function shortName(fields: CiteFields): string {
 }
 
 export function buildCite(fields: CiteFields, opts: CiteFormatOptions): BuiltCite {
-  if (opts.style === 'cme') {
-    const c = buildCmeCite(
+  if (opts.style === 'standard') {
+    const c = buildStandardCite(
       { authors: fields.authors, date: fields.date, title: fields.title, publication: fields.publication, url: fields.url },
       opts.now,
+      opts.format,
     );
     return { text: c.text, markFrom: c.markFrom, markTo: c.markTo, shortLength: c.markTo, urlAt: c.urlAt, url: c.url };
   }

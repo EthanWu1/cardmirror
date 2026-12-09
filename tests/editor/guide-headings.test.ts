@@ -67,8 +67,8 @@ describe('Scout headings', () => {
   });
 });
 
-describe('Scout reads CME cites in cite entries', () => {
-  it('a CME line reads as a cite and keys on the last name', () => {
+describe('Scout reads standard cites in cite entries', () => {
+  it('a standard line reads as a cite and keys on the last name', () => {
     expect(looksLikeCite('Lena Carter ’25. Professor of Security Studies. “The End of Primacy.” Policy Review. March 4, 2025.')).toBe(true);
     expect(looksLikeCite('Lena Carter ’3-4. Professor. “Title.” Policy Review. March 4, 2026.')).toBe(true);
     expect(looksLikeCite('Trade War 2025 Escalates Quickly')).toBe(false);

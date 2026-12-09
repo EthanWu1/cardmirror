@@ -1,5 +1,5 @@
 /**
- * Check Cites and Fix Cite with CME cites (team formatting guide), next to
+ * Check Cites and Fix Cite with standard cites (team formatting guide), next to
  * classic cites. Invented names and sites throughout.
  */
 import { describe, expect, it } from 'vitest';
@@ -8,12 +8,12 @@ import { EditorState } from 'prosemirror-state';
 import { schema, newHeadingId } from '../../src/schema/index.js';
 import { checkCardLocal, readCardCite, type CiteCheckOptions, type CiteIssueKind } from '../../src/editor/cite-check.js';
 import { buildCiteFromMeta, buildFixTransaction, extractUrlMeta, type CiteFixOptions } from '../../src/editor/cite-fix.js';
-import { isCmeCite, parseCite } from '../../src/editor/cite-parse.js';
+import { isStandardCite, parseCite } from '../../src/editor/cite-parse.js';
 import { buildCite, buildCard } from '../../src/editor/card-from-url.js';
 
 const NOW = new Date(2026, 11, 8);
 const OPTS: CiteCheckOptions = { shortFormat: 'yy', requireUrl: true, now: NOW };
-const FIX: CiteFixOptions = { ...OPTS, dateFormat: 'mdy-dash', style: 'cme' };
+const FIX: CiteFixOptions = { ...OPTS, dateFormat: 'mdy-dash', style: 'standard' };
 
 const citeMark = schema.marks['cite_mark']!.create();
 const tag = (t: string) => schema.nodes['tag']!.create({ id: newHeadingId() }, schema.text(t));
@@ -49,16 +49,16 @@ const COURT = 'Rosa [[Lindqvist ’19]]. Judge of the Court of Appeals. Avery v.
 const NO_AUTHOR = '[[The Lantern ’25]]. “Debate Team Wins Big.” April 28, 2025. https://lantern.example/debate-wins/.';
 const CLASSIC = '[[Smith 20]] [John Smith, Professor of Law, "The Long Peace," Example Law Review, 3-4-2020, https://example.edu/peace, accessed 5-6-2021]';
 
-describe('Check Cites accepts correct CME cites', () => {
+describe('Check Cites accepts correct standard cites', () => {
   for (const [name, src] of Object.entries({ ONE, TWO, FOUR, TIME, JOURNAL, JOURNAL_NO_URL, BOOK, COURT, NO_AUTHOR })) {
     it(`${name} is clean`, () => {
       expect(kinds(card(tag('T'), citeP(src), body('Evidence.')))).toEqual([]);
     });
   }
 
-  it('reads the CME parts', () => {
+  it('reads the standard parts', () => {
     const p = parseCite(TWO.replace(/\[\[|\]\]/g, ''), { now: NOW });
-    expect(isCmeCite(p)).toBe(true);
+    expect(isStandardCite(p)).toBe(true);
     expect(p.short?.text).toBe('Ruth Kessler ’25');
     expect(p.title?.text).toBe('What Courts Can Do If Orders Are Ignored');
     expect(p.source).toBe('Example Justice Center');
@@ -69,7 +69,7 @@ describe('Check Cites accepts correct CME cites', () => {
     expect(time.short?.date.text).toBe('’11-9');
   });
 
-  it('the classic short-cite setting does not change what a CME cite should read', () => {
+  it('the classic short-cite setting does not change what a standard cite should read', () => {
     expect(kinds(card(tag('T'), citeP(ONE), body('x')), { ...OPTS, shortFormat: 'yyyy' })).toEqual([]);
     expect(kinds(card(tag('T'), citeP(ONE), body('x')), { ...OPTS, shortFormat: 'apos' })).toEqual([]);
   });
@@ -79,7 +79,7 @@ describe('Check Cites accepts correct CME cites', () => {
   });
 });
 
-describe('Check Cites still flags broken CME cites', () => {
+describe('Check Cites still flags broken standard cites', () => {
   it('Cite style on the whole name or the whole cite', () => {
     expect(kinds(card(tag('T'), citeP(ONE.replace('Mara [[Quill ’25]]', '[[Mara Quill ’25]]')), body('x')))).toContain('short-unstyled');
     expect(kinds(card(tag('T'), citeP(`[[${ONE.replace(/\[\[|\]\]/g, '')}]]`), body('x')))).toContain('short-unstyled');
@@ -99,7 +99,7 @@ describe('Check Cites still flags broken CME cites', () => {
   });
 });
 
-describe('Fix Cite in CME', () => {
+describe('Fix Cite in the standard style', () => {
   const run = (c: PMNode, opts: CiteFixOptions = FIX) => {
     const doc = schema.nodes['doc']!.createChecked(null, [c]);
     const state = EditorState.create({ doc });
@@ -107,7 +107,7 @@ describe('Fix Cite in CME', () => {
     return r ? r.tr.doc.firstChild! : c;
   };
 
-  it('leaves a correct CME cite alone (no access date added)', () => {
+  it('leaves a correct standard cite alone (no access date added)', () => {
     const c = card(tag('T'), citeP(ONE), body('x'));
     expect(run(c)).toBe(c);
   });
@@ -125,14 +125,14 @@ describe('Fix Cite in CME', () => {
     expect(kinds(fixed)).toEqual([]);
   });
 
-  it('builds a URL-only cite as CME, sanitized, the oral cite marked', () => {
+  it('builds a URL-only cite in the standard style, sanitized, the oral cite marked', () => {
     const meta = extractUrlMeta(['By Ann Smith and Bo Jones | Updated June 2, 2021', 'Body text.'], 'https://www.reuters.com/x?utm_source=tw', NOW)!;
     const built = buildCiteFromMeta(meta, 'https://www.reuters.com/x?utm_source=tw', FIX, null);
     expect(built.text).toBe('Ann Smith ’21. Bo Jones. Reuters. June 2, 2021. https://www.reuters.com/x.');
     expect(built.text.slice(built.markFrom, built.markTo)).toBe('Smith ’21');
   });
 
-  it('a classic cite is not converted in CME mode', () => {
+  it('a classic cite is not converted in standard mode', () => {
     const c = card(tag('T'), citeP(CLASSIC), body('x'));
     expect(run(c)).toBe(c);
   });
@@ -146,10 +146,10 @@ describe('Fix Cite in CME', () => {
 });
 
 describe('review regressions', () => {
-  it('a CME cite of an old source (four-digit year) is CME: no access date asked, Fix Cite adds none', () => {
+  it('a standard cite of an old source (four-digit year) is standard: no access date asked, Fix Cite adds none', () => {
     const old = 'John [[Smith 1920]]. Professor at Example College. “An Old Essay.” The Example Times. March 1920. https://times.example/old.';
     const p = parseCite(old.replace(/\[\[|\]\]/g, ''), { now: NOW });
-    expect(isCmeCite(p)).toBe(true);
+    expect(isStandardCite(p)).toBe(true);
     expect(kinds(card(tag('T'), citeP(old), body('x')))).toEqual([]);
     const book = 'John [[Smith 1920]]. Professor. “An Old Essay.” Example Press. 1920. Ch. 2.';
     expect(kinds(card(tag('T'), citeP(book), body('x')))).toEqual([]);
@@ -167,7 +167,7 @@ describe('review regressions', () => {
   });
 });
 
-describe('a card built by Card from URL in CME passes Check Cites', () => {
+describe('a card built by Card from URL in the standard style passes Check Cites', () => {
   it('cite mark on the oral cite only, link on the URL, clean report', () => {
     const cite = buildCite(
       {
@@ -177,7 +177,7 @@ describe('a card built by Card from URL in CME passes Check Cites', () => {
         publication: 'The Lantern',
         url: 'https://lantern.example/a?utm_source=x&mod=y',
       },
-      { shortFormat: 'yy', dateFormat: 'mdy-dash', now: NOW, style: 'cme' },
+      { shortFormat: 'yy', dateFormat: 'mdy-dash', now: NOW, style: 'standard' },
     );
     const c = buildCard('Tag', cite, '', ['Body.']);
     const para = c.child(1);

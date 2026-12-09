@@ -37,14 +37,15 @@ import {
 import {
   isShortOnly,
   normalizedShortText,
+  shortTextFix,
   readCardCite,
   shortMarkOk,
   spacingEdits,
   type CardCite,
   type CiteCheckOptions,
 } from './cite-check.js';
-import { isCmeCite } from './cite-parse.js';
-import { buildCmeCite, cmeDateToken, type CiteStyle } from './cite-cme.js';
+import { isStandardCite } from './cite-parse.js';
+import { buildStandardCite, oralDateToken, type CiteStyle } from './cite-format.js';
 import { sanitizeCiteUrl } from './cite-url.js';
 import { normalizeCiteText } from './copy-matching-cite.js';
 
@@ -274,10 +275,10 @@ export function extractUrlMeta(lines: readonly string[], url: string, now: Date)
 export function buildCiteFromMeta(meta: UrlMeta, url: string, opts: CiteFixOptions, accessText: string | null): { text: string; shortLength: number; markFrom: number; markTo: number } {
   const nowYear = opts.now.getFullYear();
   const year = meta.date!.year!;
-  url = sanitizeCiteUrl(url);
-  if (opts.style === 'cme') {
+  if (opts.style !== 'standard' || !opts.format || opts.format.sanitizeUrls) url = sanitizeCiteUrl(url);
+  if (opts.style === 'standard') {
     const names = meta.author ? splitAuthorNames(meta.author) : [];
-    const built = buildCmeCite(
+    const built = buildStandardCite(
       {
         authors: names.map((name) => ({ name, qual: '' })),
         date: { year, month: meta.date!.month, day: meta.date!.day },
@@ -286,6 +287,7 @@ export function buildCiteFromMeta(meta: UrlMeta, url: string, opts: CiteFixOptio
         url,
       },
       opts.now,
+      opts.format,
     );
     return { text: built.text, shortLength: built.markTo, markFrom: built.markFrom, markTo: built.markTo };
   }
@@ -430,17 +432,18 @@ function fixInsertShort(tr: Transaction, cardPos: number, opts: CiteFixOptions):
   if (year === null) return false;
   const last = authorLastNames(p.author);
   if (last.length === 0) return false;
-  // CME: the oral cite is the first author's name + "’YY", in place:
+  // standard: the oral cite is the first author's name + "’YY", in place:
   // "John Smith. Professor…" → "John Smith ’20. Professor…". Only for a
-  // CME-shaped cite (it opens with the name and goes on with a period); a
+  // standard-shaped cite (it opens with the name and goes on with a period); a
   // classic cite ("[John Smith, …", "John Smith, …, accessed …") gets the
   // classic short cite below, so the two styles are never mixed.
   const first = splitAuthorNames(p.author)[0] ?? p.author;
   const at = p.text.indexOf(first);
-  const cmeShaped = at >= 0 && p.text.slice(0, at).trim() === '' && /^\s*\.(?:\s|$)/.test(p.text.slice(at + first.length)) && !p.accessDate;
-  if (opts.style === 'cme' && cmeShaped) {
+  const sepRe = opts.format?.separator === 'comma' ? /^\s*[.,](?:\s|$)/ : /^\s*\.(?:\s|$)/;
+  const standardShaped = at >= 0 && p.text.slice(0, at).trim() === '' && sepRe.test(p.text.slice(at + first.length)) && !p.accessDate;
+  if (opts.style === 'standard' && standardShaped) {
     const date = p.pubDate ?? p.dates.find((d) => d.year !== null) ?? null;
-    const token = cmeDateToken({ year, month: date?.year === year ? date.month : null, day: date?.year === year ? date.day : null }, opts.now);
+    const token = oralDateToken({ year, month: date?.year === year ? date.month : null, day: date?.year === year ? date.day : null }, opts.now, opts.format);
     const end = at + first.length;
     return applyEdits(tr, cardPos, [{ from: end, to: end, insert: ` ${token}` }], opts.now);
   }
@@ -464,7 +467,7 @@ function fixNormalize(tr: Transaction, cardPos: number, opts: CiteFixOptions): b
   const cite = readCardCite(card, opts.now);
   const s = cite?.parsed.short;
   if (!cite || !s) return false;
-  const norm = normalizedShortText(cite.parsed, opts.shortFormat, opts.now.getFullYear()) ?? s.text;
+  const norm = shortTextFix(cite.parsed, opts) ?? s.text;
   const glued = !s.inline && /^[[(]/.test(cite.text.slice(s.to));
   if (norm === s.text && !glued) return false;
   return applyEdits(tr, cardPos, [{ from: s.from, to: s.to, insert: glued ? `${norm} ` : norm }], opts.now);
@@ -484,8 +487,8 @@ function fixAccessDate(tr: Transaction, cardPos: number, opts: CiteFixOptions): 
   const cite = readCardCite(card, opts.now);
   if (!cite) return false;
   const p = cite.parsed;
-  // CME cites carry no access date.
-  if (p.urls.length === 0 || p.accessDate || p.urlOnly || isCmeCite(p)) return false;
+  // standard cites carry no access date.
+  if (p.urls.length === 0 || p.accessDate || p.urlOnly || isStandardCite(p) || (opts.format && p.short?.inline)) return false;
   const text = p.text;
   const end = p.signature ? p.signature.from : text.length;
   const lastUrl = p.urls[p.urls.length - 1]!;
@@ -511,7 +514,7 @@ function fixStyle(tr: Transaction, cardPos: number, opts: CiteFixOptions): boole
   const want = s.markRanges.map(([a, b]) => [a, b] as [number, number]);
   // Same rule as the checker's "short-unstyled": a card the list calls
   // fine is never restyled.
-  if (cite.styled && shortMarkOk(cite.parsed, cite.marked, cite.text)) return false;
+  if (cite.styled && shortMarkOk(cite.parsed, cite.marked, cite.text, opts.format)) return false;
   const citeType = schema.marks['cite_mark']!;
   for (const idx of cite.indices) {
     const at = childPos(card, cardPos, idx);

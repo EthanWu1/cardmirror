@@ -90,7 +90,7 @@ const NAME = `(?:${PARTICLE}\\s+){0,2}${WORD}(?:\\s+(?:${PARTICLE}\\s+){0,2}${WO
 const MAX_NAME_SEGMENT = 120;
 const CONNECT = "(?:\\s*,\\s*(?:and\\s+|&\\s*)?|\\s*&\\s*|\\s+and\\s+)";
 const ETAL = "\\s+et\\.?\\s*al\\.?";
-// "’5-9" (CME's time-sensitive month-day) is tried before "’25".
+// "’5-9" (the standard style's time-sensitive month-day) is tried before "’25".
 const DATE_TOKEN = "(?:['’](?:1[0-2]|0?[1-9])-(?:3[01]|[12]\\d|0?[1-9])(?![\\d\\-/])|['’]\\d{2}(?!\\d)|\\d{1,2}\\/\\d{1,2}(?:\\/(?:\\d{4}|\\d{2}))?(?![\\d/])|\\d{4}(?!\\d)|\\d{2}(?![\\d/])|\\d(?![\\d/])|n\\.\\s?d\\.?)";
 const AFTER_DATE = "(?=$|[\\s,;:\\[\\]()\\-–—.])";
 
@@ -470,8 +470,8 @@ export function parseCite(text: string, opts: ParseOptions = {}): ParsedCite {
   }
   if (!author && short) author = short.authors.join(' & ');
   if (!author && !short) {
-    // A CME cite still waiting for its oral cite: "Mara Quill. Student at…".
-    const firstEl = cmeElements(text, 0)[0];
+    // A standard cite still waiting for its oral cite: "Mara Quill. Student at…".
+    const firstEl = citeElements(text, 0)[0];
     const name = firstEl && firstEl.text.length <= MAX_NAME_SEGMENT ? firstEl.text.replace(/\.$/, '') : '';
     if (name && PERSON_SEGMENT_RE.test(name) && !/\d/.test(name) && !STOP_FIRST.has(name.split(/\s+/)[0]!)) author = name;
   }
@@ -513,11 +513,11 @@ export function parseCite(text: string, opts: ParseOptions = {}): ParsedCite {
     const pub = segments.find((s) => usable(s) && PUB_RE.test(s.text) && s.text !== author);
     if (pub) source = pub.text;
   }
-  // CME cites are period-separated elements, not comma segments: the
+  // standard cites are period-separated elements, not comma segments: the
   // publication is the element after the title; a court case's title is
   // its "X v. Y" element and its publication the reporter element.
-  if (short && isCmeShort(text, short)) {
-    const els = cmeElements(text, short.to);
+  if (short && isStandardShort(text, short)) {
+    const els = citeElements(text, short.to);
     if (title) {
       const i = els.findIndex((e) => e.from >= title!.to - 1);
       const next = i >= 0 ? els[i] : undefined;
@@ -545,29 +545,29 @@ export function parseCite(text: string, opts: ParseOptions = {}): ParsedCite {
 export const REPORTER_RE = /\b\d{1,4}\s+(?:U\.\s?S\.|S\.\s?Ct\.|L\.\s?Ed\.(?:\s?2d)?|F\.(?:\s?Supp\.)?(?:\s?\d(?:d|th))?|So\.(?:\s?\d(?:d|th))?|[A-Z][A-Za-z]*\.(?:\s?[A-Z][A-Za-z]*\.)+(?:\s?\d(?:d|th))?|[A-Z][A-Za-z]*\.\s?\d(?:d|th))\s+\d{1,5}\b/;
 
 /**
- * A CME-shaped short cite: the oral cite's year written with an
+ * A standard-shaped short cite: the oral cite's year written with an
  * apostrophe ("’25", "’5-9") and the cite going on with a period
  * ("Mara Quill ’25. Undergraduate student…"), not a bracket or comma.
  */
-export function isCmeShort(text: string, s: ShortCite): boolean {
-  // A four-digit year is CME too when two digits would misread it
-  // ("John Smith 1920. Professor…", see cmeDateToken).
+export function isStandardShort(text: string, s: ShortCite): boolean {
+  // A four-digit year is standard too when two digits would misread it
+  // ("John Smith 1920. Professor…", see oralDateToken).
   return (/^['’]/.test(s.date.text) || (s.inline && /^\d{4}$/.test(s.date.text))) && /^\.(?:\s|$)/.test(text.slice(s.to));
 }
 
-/** Whether a parsed cite is in CME shape (see `isCmeShort`). */
-export function isCmeCite(p: ParsedCite): boolean {
-  return !!p.short && isCmeShort(p.text, p.short);
+/** Whether a parsed cite is in the standard style shape (see `isStandardShort`). */
+export function isStandardCite(p: ParsedCite): boolean {
+  return !!p.short && isStandardShort(p.text, p.short);
 }
 
-/** Abbreviations a CME element may contain before a space ("vol. 35",
+/** Abbreviations a standard element may contain before a space ("vol. 35",
  *  "Case v. Name", "U.S.", "J. Smith"). */
-const CME_ABBR = /\b(?:vol|no|nos|pp?|ch|v|vs|et|al|mr|mrs|ms|dr|jr|sr|st|inc|co|corp|ltd|ed|eds|dept|univ|u\.s|so|supp|ct|cir|app|mach)\.$/i;
+const ELEMENT_ABBR = /\b(?:vol|no|nos|pp?|ch|v|vs|et|al|mr|mrs|ms|dr|jr|sr|st|inc|co|corp|ltd|ed|eds|dept|univ|u\.s|so|supp|ct|cir|app|mach)\.$/i;
 /** A single capital initial ("J.", "U.S."), case-sensitive. */
-const CME_INITIAL = /(?:^|[\s.])\p{Lu}\.$/u;
+const ELEMENT_INITIAL = /(?:^|[\s.])\p{Lu}\.$/u;
 
-/** The period-separated elements of a CME cite after `from`. */
-export function cmeElements(text: string, from: number): CiteSpan[] {
+/** The period-separated elements of a standard cite after `from`. */
+export function citeElements(text: string, from: number): CiteSpan[] {
   const out: CiteSpan[] = [];
   let start = from;
   while (start < text.length && /[\s.]/.test(text[start]!)) start++;
@@ -583,7 +583,7 @@ export function cmeElements(text: string, from: number): CiteSpan[] {
     if (next !== undefined && next !== ' ') continue;
     // (A URL's own dots are never followed by a space.)
     const tail = text.slice(Math.max(start, i - 6), i + 1);
-    if (c === '.' && (CME_ABBR.test(tail) || CME_INITIAL.test(tail))) continue;
+    if (c === '.' && (ELEMENT_ABBR.test(tail) || ELEMENT_INITIAL.test(tail))) continue;
     out.push(trimSpan(text, start, i + 1, 0));
     start = i + 1;
     while (start < text.length && text[start] === ' ') start++;
@@ -618,9 +618,9 @@ export function foldName(s: string): string {
 
 // ---------------------------------------------------------------- formatting
 
-/** 'cme' is the team guide's curly-apostrophe year ("’25"); the setting
+/** 'standard' is the team guide's curly-apostrophe year ("’25"); the setting
  *  offers the other three for classic cites. */
-export type ShortCiteFormat = 'yy' | 'yyyy' | 'apos' | 'cme';
+export type ShortCiteFormat = 'yy' | 'yyyy' | 'apos' | 'standard';
 export type CiteDateFormat = 'mdy-dash' | 'mdy-slash' | 'iso' | 'long';
 
 /** The year as the short cite should show it. Two-digit forms fall back to
@@ -631,7 +631,7 @@ export function formatShortYear(year: number, fmt: ShortCiteFormat, nowYear: num
   // and 1910 (a century back) keep four digits.
   if (expandTwoDigitYear(year % 100, nowYear) !== year) return String(year);
   const yy = String(year % 100).padStart(2, '0');
-  return fmt === 'apos' ? `'${yy}` : fmt === 'cme' ? `’${yy}` : yy;
+  return fmt === 'apos' ? `'${yy}` : fmt === 'standard' ? `’${yy}` : yy;
 }
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

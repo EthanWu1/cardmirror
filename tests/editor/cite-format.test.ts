@@ -1,22 +1,22 @@
 /**
- * The CME cite style (team formatting guide) and the cite URL sanitizer.
+ * The standard cite style (team formatting guide) and the cite URL sanitizer.
  * All names, outlets and addresses here are invented.
  */
 import { describe, expect, it } from 'vitest';
 import {
-  buildCmeCite,
-  cmeDateText,
-  cmeDateToken,
+  buildStandardCite,
+  longDateText,
+  oralDateToken,
   isTimeSensitive,
   journalPublication,
   trimQual,
-  type CmeFields,
-} from '../../src/editor/cite-cme.js';
+  type CiteFields,
+} from '../../src/editor/cite-format.js';
 import { isTrackingParam, sanitizeCiteUrl, sanitizeUrlsInText } from '../../src/editor/cite-url.js';
 
 const NOW = new Date(2026, 11, 8); // December 8, 2026
 
-const base = (over: Partial<CmeFields> = {}): CmeFields => ({
+const base = (over: Partial<CiteFields> = {}): CiteFields => ({
   authors: [{ name: 'Mara Quill', qual: 'Undergraduate student at Fenwick University' }],
   date: { year: 2025, month: 4, day: 28 },
   title: 'Debate Team Wins Big, Led by Coach Ortiz',
@@ -27,9 +27,9 @@ const base = (over: Partial<CmeFields> = {}): CmeFields => ({
 
 const marked = (c: { text: string; markFrom: number; markTo: number }) => c.text.slice(c.markFrom, c.markTo);
 
-describe('buildCmeCite', () => {
+describe('buildStandardCite', () => {
   it('one author: the template, curly marks, oral cite marked alone', () => {
-    const c = buildCmeCite(base(), NOW);
+    const c = buildStandardCite(base(), NOW);
     expect(c.text).toBe(
       'Mara Quill ’25. Undergraduate student at Fenwick University. “Debate Team Wins Big, Led by Coach Ortiz.” The Lantern. April 28, 2025. https://lantern.example/debate-wins/.',
     );
@@ -38,14 +38,14 @@ describe('buildCmeCite', () => {
   });
 
   it('two authors: the second follows the first one’s quals, no ampersand', () => {
-    const c = buildCmeCite(base({ authors: [{ name: 'Mara Quill', qual: 'Student at Fenwick' }, { name: 'Ivo Brandt', qual: 'Student at Calder College' }] }), NOW);
+    const c = buildStandardCite(base({ authors: [{ name: 'Mara Quill', qual: 'Student at Fenwick' }, { name: 'Ivo Brandt', qual: 'Student at Calder College' }] }), NOW);
     expect(c.text.startsWith('Mara Quill ’25. Student at Fenwick. Ivo Brandt. Student at Calder College. “Debate')).toBe(true);
     expect(c.text).not.toContain('&');
     expect(marked(c)).toBe('Quill ’25');
   });
 
   it('three authors, and a second author with no quals', () => {
-    const c = buildCmeCite(
+    const c = buildStandardCite(
       base({
         authors: [
           { name: 'Mara Quill', qual: 'Student at Fenwick' },
@@ -61,33 +61,33 @@ describe('buildCmeCite', () => {
 
   it('four or more authors: three listed, then "et. al."', () => {
     const authors = ['Mara Quill', 'Ivo Brandt', 'Tess Arden', 'Ken Osei', 'Lu Fen'].map((name, i) => ({ name, qual: `Role ${i + 1}` }));
-    const c = buildCmeCite(base({ authors }), NOW);
+    const c = buildStandardCite(base({ authors }), NOW);
     expect(c.text.startsWith('Mara Quill ’25. Role 1. Ivo Brandt. Role 2. Tess Arden. Role 3. et. al. “Debate')).toBe(true);
     expect(c.text).not.toContain('Ken Osei');
     // moreAuthors adds it even with three listed.
-    expect(buildCmeCite(base({ moreAuthors: true }), NOW).text).toContain('Fenwick University. et. al. “Debate');
+    expect(buildStandardCite(base({ moreAuthors: true }), NOW).text).toContain('Fenwick University. et. al. “Debate');
   });
 
   it('time sensitive: within the previous two months the oral cite uses month-day', () => {
-    const c = buildCmeCite(base({ date: { year: 2026, month: 11, day: 9 } }), NOW);
+    const c = buildStandardCite(base({ date: { year: 2026, month: 11, day: 9 } }), NOW);
     expect(marked(c)).toBe('Quill ’11-9');
     expect(c.text).toContain('November 9, 2026.');
-    expect(marked(buildCmeCite(base({ date: { year: 2026, month: 10, day: 8 } }), NOW))).toBe('Quill ’10-8');
-    expect(marked(buildCmeCite(base({ date: { year: 2026, month: 10, day: 7 } }), NOW))).toBe('Quill ’26');
+    expect(marked(buildStandardCite(base({ date: { year: 2026, month: 10, day: 8 } }), NOW))).toBe('Quill ’10-8');
+    expect(marked(buildStandardCite(base({ date: { year: 2026, month: 10, day: 7 } }), NOW))).toBe('Quill ’26');
     // Month and year only, or a future date, is never time sensitive.
-    expect(marked(buildCmeCite(base({ date: { year: 2026, month: 11, day: null } }), NOW))).toBe('Quill ’26');
+    expect(marked(buildStandardCite(base({ date: { year: 2026, month: 11, day: null } }), NOW))).toBe('Quill ’26');
     expect(isTimeSensitive({ year: 2026, month: 12, day: 25 }, NOW)).toBe(false);
   });
 
   it('date element: full month name, month + year, or year', () => {
-    expect(cmeDateText({ year: 2025, month: 4, day: 28 })).toBe('April 28, 2025');
-    expect(cmeDateText({ year: 2021, month: 3, day: null })).toBe('March 2021');
-    expect(cmeDateText({ year: 2023, month: null, day: null })).toBe('2023');
-    expect(buildCmeCite(base({ date: { year: 2021, month: 3, day: null } }), NOW).text).toContain(' March 2021. https');
+    expect(longDateText({ year: 2025, month: 4, day: 28 })).toBe('April 28, 2025');
+    expect(longDateText({ year: 2021, month: 3, day: null })).toBe('March 2021');
+    expect(longDateText({ year: 2023, month: null, day: null })).toBe('2023');
+    expect(buildStandardCite(base({ date: { year: 2021, month: 3, day: null } }), NOW).text).toContain(' March 2021. https');
   });
 
   it('journal: vol. / no. / p. in the publication, the DOI link as the URL', () => {
-    const c = buildCmeCite(
+    const c = buildStandardCite(
       base({
         kind: 'journal',
         authors: [{ name: 'Hal Verity', qual: 'Professor of Ecology at Westbrook University' }],
@@ -110,7 +110,7 @@ describe('buildCmeCite', () => {
   });
 
   it('book: chapter title quoted, the book as publication, Ch. / p. instead of a URL', () => {
-    const ch = buildCmeCite(
+    const ch = buildStandardCite(
       base({
         kind: 'book',
         authors: [{ name: 'Priya Natarajan', qual: 'Professor of Law at Eastvale Law School' }],
@@ -126,12 +126,12 @@ describe('buildCmeCite', () => {
       'Priya Natarajan ’21. Professor of Law at Eastvale Law School. “The Treaty Clause in Practice.” Eastvale University Press. 2021. Ch. 4.',
     );
     expect(ch.urlAt).toBe(-1);
-    const pages = buildCmeCite(base({ kind: 'book', authors: [{ name: 'Owen Hale', qual: '' }], date: { year: 2020, month: null, day: null }, title: 'Ending Pacts', publication: 'A Guide to Pacts', bookPages: '48', url: '' }), NOW);
+    const pages = buildStandardCite(base({ kind: 'book', authors: [{ name: 'Owen Hale', qual: '' }], date: { year: 2020, month: null, day: null }, title: 'Ending Pacts', publication: 'A Guide to Pacts', bookPages: '48', url: '' }), NOW);
     expect(pages.text).toBe('Owen Hale ’20. “Ending Pacts.” A Guide to Pacts. 2020. p. 48.');
   });
 
   it('court case: judge as author, unquoted case name, reporter + court', () => {
-    const c = buildCmeCite(
+    const c = buildStandardCite(
       {
         kind: 'court',
         authors: [{ name: 'Rosa Lindqvist', qual: 'Judge of the Court of Appeals' }],
@@ -147,29 +147,29 @@ describe('buildCmeCite', () => {
     expect(c.text).toBe('Rosa Lindqvist ’19. Judge of the Court of Appeals. Avery v. Morrow. 912 F.3d 220, Court of Appeals for the Ninth Circuit. 2019.');
     expect(marked(c)).toBe('Lindqvist ’19');
     // An old case keeps two digits ("’56").
-    expect(cmeDateToken({ year: 1956, month: null, day: null }, NOW)).toBe('’56');
+    expect(oralDateToken({ year: 1956, month: null, day: null }, NOW)).toBe('’56');
     // No judge: the court is the author and the oral cite.
-    const court = buildCmeCite({ kind: 'court', authors: [], date: { year: 1999, month: null, day: null }, title: 'Ex parte Pell Co.', publication: '', reporter: '512 A.2d 880', court: 'Supreme Court of Vermont', url: '' }, NOW);
+    const court = buildStandardCite({ kind: 'court', authors: [], date: { year: 1999, month: null, day: null }, title: 'Ex parte Pell Co.', publication: '', reporter: '512 A.2d 880', court: 'Supreme Court of Vermont', url: '' }, NOW);
     expect(court.text).toBe('Supreme Court of Vermont ’99. Ex parte Pell Co. 512 A.2d 880, Supreme Court of Vermont. 1999.');
     expect(marked(court)).toBe('Supreme Court of Vermont ’99');
   });
 
   it('missing pieces are dropped, never placeholders; no author → publication is the oral cite', () => {
-    const noAuthor = buildCmeCite(base({ authors: [] }), NOW);
+    const noAuthor = buildStandardCite(base({ authors: [] }), NOW);
     expect(noAuthor.text).toBe('The Lantern ’25. “Debate Team Wins Big, Led by Coach Ortiz.” April 28, 2025. https://lantern.example/debate-wins/.');
     expect(marked(noAuthor)).toBe('The Lantern ’25');
-    const bare = buildCmeCite({ authors: [{ name: 'Mara Quill', qual: '' }], date: null, title: '', publication: '', url: '' }, NOW);
+    const bare = buildStandardCite({ authors: [{ name: 'Mara Quill', qual: '' }], date: null, title: '', publication: '', url: '' }, NOW);
     expect(bare.text).toBe('Mara Quill.');
     expect(bare.text).not.toMatch(/n\.d\.|undefined|null|“”/);
     expect(marked(bare)).toBe('Quill');
   });
 
   it('a title ending in ? keeps it in place of the period; quotes are not doubled', () => {
-    expect(buildCmeCite(base({ title: '“Does Nature Have Rights?”' }), NOW).text).toContain('“Does Nature Have Rights?” The Lantern.');
+    expect(buildStandardCite(base({ title: '“Does Nature Have Rights?”' }), NOW).text).toContain('“Does Nature Have Rights?” The Lantern.');
   });
 
   it('particles stay with the last name in the oral cite', () => {
-    expect(marked(buildCmeCite(base({ authors: [{ name: 'Alba van Dijk', qual: '' }] }), NOW))).toBe('van Dijk ’25');
+    expect(marked(buildStandardCite(base({ authors: [{ name: 'Alba van Dijk', qual: '' }] }), NOW))).toBe('van Dijk ’25');
   });
 });
 

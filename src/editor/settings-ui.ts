@@ -85,6 +85,7 @@ import { launchBenchmarkOverlay } from './benchmark-ui.js';
 import { resetTimer } from './timer-state.js';
 import { applyTimerProfile } from './timer-profile.js';
 import { showToast } from './toast.js';
+import { buildCiteFormatEditor } from './cite-format-ui.js';
 import { setIcon, CUSTOM_BUTTON_ICONS, type IconName } from './icons';
 import { availableRibbonCommandIds } from './ribbon-availability.js';
 import { commandLabelFor, RIBBON_COMMAND_LABELS, type RibbonCommandId, ribbonKeyStringFor, formatKeyForDisplay } from './ribbon-commands.js';
@@ -1306,12 +1307,7 @@ class SettingsModal {
       return row;
     } else if (meta.kind === 'citeStyle') {
       row.appendChild(text);
-      row.appendChild(
-        buildRadioChoiceEditor('citeStyle', [
-          { value: 'cme', label: 'CME — Mara Quill ’25. Quals. “Title.” Publication. April 28, 2025. URL. (default)' },
-          { value: 'classic', label: 'Classic — Quill 25 [Mara Quill, Quals, "Title," Publication, 4-28-2025, URL, accessed …]' },
-        ]),
-      );
+      row.appendChild(buildCiteFormatEditor());
       return row;
     } else if (meta.kind === 'citeDateFormat') {
       row.appendChild(text);
@@ -6817,7 +6813,7 @@ function buildVersionHistoryEditor(): HTMLElement {
 
 /** A radio list over one string-valued setting (the Cites section's
  *  short-cite and date formats). Same markup as the paste-cursor rows. */
-function buildRadioChoiceEditor<K extends 'citeShortFormat' | 'citeDateFormat' | 'citeStyle'>(
+function buildRadioChoiceEditor<K extends 'citeShortFormat' | 'citeDateFormat'>(
   key: K,
   options: ReadonlyArray<{ value: Settings[K]; label: string }>,
 ): HTMLElement {

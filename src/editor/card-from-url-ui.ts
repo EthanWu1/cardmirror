@@ -25,7 +25,7 @@ import { parseLooseDate, type ArticleAuthor, type ArticleDate, type ArticleMeta 
 import { buildCard, buildCite, insertCardTransaction, readSource, type CiteFields } from './card-from-url.js';
 import { ResolveError, resolvePdfBytes, resolveSource, type Fetcher, type Resolved, type ResolvedArticle, type SourceOrigin } from './card-resolve.js';
 import { identifySource } from './source-id.js';
-import { trimQual } from './cite-cme.js';
+import { trimQual } from './cite-format.js';
 import { omitFigureCaption } from './article-text.js';
 import './card-from-url.css';
 
@@ -313,9 +313,9 @@ export function openCardFromUrl(view: EditorView): void {
 
     // Authors: one row each (name + qual), add / remove.
     const authorsBox = el('div', 'pmd-cfu-authors');
-    // CME keeps qualifications succinct: the first role or two.
+    // standard keeps qualifications succinct: the first role or two.
     const authors: ArticleAuthor[] =
-      meta.authors.length > 0 ? meta.authors.map((a) => ({ ...a, qual: style === 'cme' ? trimQual(a.qual) : a.qual })) : [{ name: '', qual: '' }];
+      meta.authors.length > 0 ? meta.authors.map((a) => ({ ...a, qual: style === 'standard' ? trimQual(a.qual, settings.get('citeFormat').qualMax) : a.qual })) : [{ name: '', qual: '' }];
     const renderAuthors = (): void => {
       authorsBox.replaceChildren();
       authors.forEach((a, i) => {
@@ -379,7 +379,7 @@ export function openCardFromUrl(view: EditorView): void {
 
     const fields = (): CiteFields => ({ authors: authors.filter((a) => a.name.trim()), date, title: title.value, publication: pub.value, url: url.value.trim() });
     function refresh(): void {
-      const cite = buildCite(fields(), { shortFormat, dateFormat, now, style });
+      const cite = buildCite(fields(), { shortFormat, dateFormat, now, style, format: settings.get('citeFormat') });
       const short = el('span', 'pmd-cfu-cite-short', cite.text.slice(cite.markFrom, cite.markTo));
       citePreview.replaceChildren(
         document.createTextNode(cite.text.slice(0, cite.markFrom)),
@@ -467,7 +467,7 @@ export function openCardFromUrl(view: EditorView): void {
     okBtn.textContent = 'Insert card';
     insert = () => {
       const f = fields();
-      const cite = buildCite(f, { shortFormat, dateFormat, now, style });
+      const cite = buildCite(f, { shortFormat, dateFormat, now, style, format: settings.get('citeFormat') });
       const paras = paragraphs.filter((_p, i) => boxes[i]!.checked);
       const card = buildCard(tag.value, cite, f.url, paras, titleCb.checked ? { title: f.title } : {});
       close();

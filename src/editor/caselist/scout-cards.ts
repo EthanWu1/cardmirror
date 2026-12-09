@@ -423,7 +423,7 @@ const words = (s: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
-/** "Carter 25 (Lena Carter…" → "carter25"; a CME cite "Lena Carter ’25.
+/** "Carter 25 (Lena Carter…" → "carter25"; a standard cite "Lena Carter ’25.
  *  Quals…" (first name first) → "carter25" too; '' when it is not a cite. */
 export function authorYear(cite: string): string {
   const m = /^\s*([A-Z][\p{L}'’-]*)([^\d\n]{0,40}?)['’]?(\d{4}|\d{2})\b/u.exec(cite);

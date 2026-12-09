@@ -18,11 +18,12 @@
  * are a cheap map pass over the cached results.
  */
 import type { Node as PMNode } from 'prosemirror-model';
+import { formatHasPlace, shortFormatOf, type CiteFormat } from './cite-format.js';
 import {
   OBJ,
   REPORTER_RE,
   formatShortYear,
-  isCmeCite,
+  isStandardCite,
   joinShortNames,
   parseCite,
   titleCaseName,
@@ -64,6 +65,10 @@ export interface CiteCheckOptions {
   shortFormat: ShortCiteFormat;
   requireUrl: boolean;
   now: Date;
+  /** The user's cite format, while they write the standard style: Check
+   *  Cites then also accepts its year form and Cite-mark placement, asks
+   *  for no access date, and asks for a URL only when the format has one. */
+  format?: CiteFormat;
 }
 
 export const SEVERITY: Record<CiteIssueKind, CiteSeverity> = {
@@ -221,17 +226,17 @@ function issue(kind: CiteIssueKind, message: string): CiteIssue {
 
 /** The normalized short cite text for this cite under `fmt`, or null when
  *  it can't be built (no names, or no year and no month/day token). */
-export function normalizedShortText(p: ParsedCite, fmt: ShortCiteFormat, nowYear: number): string | null {
+export function normalizedShortText(p: ParsedCite, fmt: ShortCiteFormat, nowYear: number, holdStandard = true): string | null {
   const s = p.short;
   if (!s) return null;
   const tok = s.date.text;
-  // A CME-shaped cite ("Quill ’25. Quals…") is held to the CME year
+  // A standard-shaped cite ("Quill ’25. Quals…") is held to the standard year
   // whatever the classic setting says, so both styles stay valid.
-  if (isCmeCite(p)) fmt = 'cme';
+  if (holdStandard && isStandardCite(p)) fmt = 'standard';
   let date: string;
   if (/^n\.\s?d\.?$/i.test(tok)) date = 'n.d.';
   else if (tok.includes('/')) date = tok;
-  else if (/^['’]\d{1,2}-\d{1,2}$/.test(tok)) date = fmt === 'cme' ? `’${tok.slice(1)}` : tok;
+  else if (/^['’]\d{1,2}-\d{1,2}$/.test(tok)) date = fmt === 'standard' ? `’${tok.slice(1)}` : tok;
   else if (s.year !== null) date = formatShortYear(s.year, fmt, nowYear);
   else return null;
   if (s.inline) {
@@ -321,16 +326,39 @@ export function expectedMarks(p: ParsedCite): Array<[number, number]> {
 }
 
 /** The short cite's mark is one of the accepted placements. */
-export function shortMarkOk(p: ParsedCite, marked: Array<[number, number]>, text: string): boolean {
-  if (!p.short) return true;
-  if (markStyleMatches(p.short.markRanges, marked, text)) return true;
-  return !!p.short.altMarkRanges && markStyleMatches(p.short.altMarkRanges, marked, text);
+export function shortMarkOk(p: ParsedCite, marked: Array<[number, number]>, text: string, format?: CiteFormat): boolean {
+  const s = p.short;
+  if (!s) return true;
+  if (markStyleMatches(s.markRanges, marked, text)) return true;
+  if (s.altMarkRanges && markStyleMatches(s.altMarkRanges, marked, text)) return true;
+  if (!format || !s.inline) return false;
+  // The user's own placement: the last name only, or the whole name.
+  let namesTo = s.namesTo;
+  while (namesTo > s.namesFrom && (text[namesTo - 1] ?? '').trim() === '') namesTo--;
+  const lastFrom = s.authorStarts[0] ?? s.namesFrom;
+  if (format.markScope === 'last') return markStyleMatches([[lastFrom, namesTo]], marked, text);
+  if (format.markScope === 'name') return markStyleMatches([[s.namesFrom, s.to]], marked, text);
+  // "Quill & Vance ’25" marked as one run (co-authors in the oral cite).
+  return format.coauthors === 'short' && markStyleMatches([[lastFrom, s.to]], marked, text);
 }
 
-/** A CME cite needs no URL when its place in print stands in: a book's
+/** The short cite as it should read, or null when it already reads right:
+ *  the short-cite setting's form, a standard cite's ’YY, or (with a
+ *  format) the format's own year form. */
+export function shortTextFix(p: ParsedCite, opts: CiteCheckOptions): string | null {
+  const s = p.short;
+  if (!s) return null;
+  const nowYear = opts.now.getFullYear();
+  const norm = normalizedShortText(p, opts.shortFormat, nowYear);
+  if (norm === null || norm === s.text) return null;
+  if (opts.format && normalizedShortText(p, shortFormatOf(opts.format), nowYear, false) === s.text) return null;
+  return norm;
+}
+
+/** A standard cite needs no URL when its place in print stands in: a book's
  *  "Ch. 4" / "p. 65-67", a journal's volume, a court reporter. */
-export function cmeHasPrintPlace(p: ParsedCite): boolean {
-  return isCmeCite(p) && (/\b(?:Ch\.\s*\w|pp?\.\s*\d|vol\.\s*\d)/.test(p.long) || REPORTER_RE.test(p.long));
+export function hasPrintPlace(p: ParsedCite): boolean {
+  return isStandardCite(p) && (/\b(?:Ch\.\s*\w|pp?\.\s*\d|vol\.\s*\d)/.test(p.long) || REPORTER_RE.test(p.long));
 }
 
 /** The cite mark sits exactly on the short cite (Verbatim convention):
@@ -406,7 +434,7 @@ export function checkCardLocal(card: PMNode, opts: CiteCheckOptions): CardLocal 
     if (p.noDate) issues.push(issue('nd', 'Dated "n.d." — no publication date'));
     else if (!hasYear) issues.push(issue('missing-date', 'No year or date'));
     if (!p.title && !p.source && p.urls.length === 0) issues.push(issue('missing-source', 'No title or source'));
-    if (opts.requireUrl && p.urls.length === 0 && !cmeHasPrintPlace(p)) issues.push(issue('missing-url', 'No URL'));
+    if (opts.requireUrl && (!opts.format || formatHasPlace(opts.format)) && p.urls.length === 0 && !hasPrintPlace(p)) issues.push(issue('missing-url', 'No URL'));
     if (!s && (p.author || hasYear)) issues.push(issue('no-short', 'No short cite (Lastname YY) before the full cite'));
   }
 
@@ -419,15 +447,15 @@ export function checkCardLocal(card: PMNode, opts: CiteCheckOptions): CardLocal 
   }
 
   if (s) {
-    const norm = normalizedShortText(p, opts.shortFormat, nowYear);
-    if (norm !== null && norm !== s.text) issues.push(issue('short-format', `Short cite should read "${norm}"`));
-    if (cite.styled && !shortMarkOk(p, cite.marked, cite.text)) {
+    const norm = shortTextFix(p, opts);
+    if (norm !== null) issues.push(issue('short-format', `Short cite should read "${norm}"`));
+    if (cite.styled && !shortMarkOk(p, cite.marked, cite.text, opts.format)) {
       issues.push(issue('short-unstyled', 'Cite style is not on the short cite alone'));
     }
   }
   if (spacingEdits(cite.text, p.urls, cite.joins).length > 0) issues.push(issue('spacing', 'Spacing or punctuation'));
-  // CME cites carry no access date.
-  if (p.urls.length > 0 && !p.accessDate && !p.urlOnly && !isCmeCite(p)) issues.push(issue('access-date', 'No access date'));
+  // standard cites carry no access date.
+  if (p.urls.length > 0 && !p.accessDate && !p.urlOnly && !isStandardCite(p) && !(opts.format && p.short?.inline)) issues.push(issue('access-date', 'No access date'));
 
   const shortKey = s ? normalizeCiteText(`${p.lastNames.join(' ')} ${s.date.text.replace(/^['’]/, '')}`) : '';
   const sourceKey = p.urls[0]
@@ -459,7 +487,7 @@ export class CiteCheckCache {
   private map = new WeakMap<PMNode, CardLocal>();
   get(card: PMNode, opts: CiteCheckOptions): CardLocal {
     const now = opts.now;
-    const sig = `${opts.shortFormat}|${opts.requireUrl}|${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    const sig = `${opts.shortFormat}|${opts.requireUrl}|${opts.format ? JSON.stringify(opts.format) : ''}|${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
     if (sig !== this.sig) {
       this.sig = sig;
       this.map = new WeakMap();

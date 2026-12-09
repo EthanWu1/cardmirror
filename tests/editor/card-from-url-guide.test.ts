@@ -2,7 +2,7 @@
 /**
  * Card from URL under the team formatting guide: figures leave
  * "<<Figure N Omitted>>", footnotes stay out, source paragraphs are kept
- * one for one, the optional "<<Title>>" line, and a CME cite. Invented
+ * one for one, the optional "<<Title>>" line, and a standard cite. Invented
  * page and names.
  */
 import { describe, expect, it } from 'vitest';
@@ -70,7 +70,7 @@ describe('figures and footnotes', () => {
 describe('the card', () => {
   const cite = buildCite(
     { authors: [{ name: 'Mara Quill', qual: 'Grid analyst' }], date: { year: 2025, month: 4, day: 28 }, title: 'Grid Report', publication: 'Report Weekly', url: 'https://report.example/grid' },
-    { shortFormat: 'yy', dateFormat: 'mdy-dash', now: NOW, style: 'cme' },
+    { shortFormat: 'yy', dateFormat: 'mdy-dash', now: NOW, style: 'standard' },
   );
 
   it('keeps each source paragraph as its own paragraph and the body out of the cite', () => {

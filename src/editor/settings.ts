@@ -16,6 +16,7 @@ import { getHost } from './host/index.js';
 import { isLiteBuild } from './lite.js';
 import { DEFAULT_SPEECH_FILENAME_TEMPLATE } from './speech-filename-default.js';
 import { DEFAULT_FLOW_SHORTHAND } from './flow/flow-assist.js';
+import { defaultCiteFormat, sanitizeCiteFormat, type CiteFormat } from './cite-format.js';
 
 /** Body-text zoom bounds (percent). The live per-window / per-pane zoom AND the
  *  default-open zoom setting all clamp to these — one source of truth so
@@ -964,17 +965,23 @@ export interface Settings {
    *  Years a two-digit form would misread keep four digits. */
   citeShortFormat: 'yy' | 'yyyy' | 'apos';
   /** The style the app WRITES cites in (Card from URL, Fix Cite's built
-   *  cites, the AI cite prompt's built-in default): 'cme' = the team
+   *  cites, the AI cite prompt's built-in default): 'standard' = the team
    *  formatting guide ("First Last ’YY. Quals. “Title.” Publication.
    *  Date. URL."), 'classic' = "Smith 20 [John Smith, …, accessed …]"
    *  shaped by `citeShortFormat` / `citeDateFormat`. Check Cites accepts
-   *  both shapes whatever this says. New installs get 'cme'; an older
-   *  settings file gets 'cme' only while its classic formats are still
+   *  both shapes whatever this says. New installs get 'standard'; an older
+   *  settings file gets 'standard' only while its classic formats are still
    *  the old defaults (see `migrateCiteStyle`). */
-  citeStyle: 'cme' | 'classic';
+  citeStyle: 'standard' | 'classic';
   /** Card from URL: start the body with "<<Title>> Title of Article."
    *  (the guide's way to put the title in the card). Off by default. */
   cardFromUrlTitleLine: boolean;
+  /** The standard style's layout (Settings → Cites → Cite format): element
+   *  order and presence, year and date forms, separator, quotes, authors,
+   *  what the Cite mark covers, URL sanitizing, qualifications limit. Used
+   *  while `citeStyle` is 'standard'; the default writes the team
+   *  formatting guide's cites. */
+  citeFormat: CiteFormat;
   /** Smart Cite Help: how dates the fixes write (the access date, a cite
    *  built from a URL) read — 'mdy-dash' 12-7-2026, 'mdy-slash' 12/7/2026,
    *  'iso' 2026-12-07, 'long' December 7, 2026. */
@@ -1947,8 +1954,9 @@ const DEFAULTS: Settings = {
   dragInteractions: true,
   copyPreviousCiteNearestOnly: true,
   citeShortFormat: 'yy',
-  citeStyle: 'cme',
+  citeStyle: 'standard',
   cardFromUrlTitleLine: false,
+  citeFormat: defaultCiteFormat(),
   citeDateFormat: 'mdy-dash',
   citeRequireUrl: true,
   citeLiveMarkers: false,
@@ -4039,13 +4047,13 @@ export const SETTING_METADATA: SettingMeta[] = [
   },
   {
     key: 'citeStyle',
-    label: 'Cite style',
+    label: 'Cite format',
     description:
-      'How the app writes new cites (Card from URL, Fix Cite, the AI cite prompt). CME follows the team formatting guide: First Last ’YY. Qualifications. “Title.” Publication. Date. URL. — with the Cite style on “Last ’YY” only. Check Cites accepts both styles, so existing cites stay valid.',
+      'How the app writes new cites (Card from URL, scholarly lookups, Fix Cite, the AI cite prompts). The default is First Last ’YY. Qualifications. “Title.” Publication. Date. URL. with the Cite style on “Last ’YY” only; change any part below, or pick a preset. Check Cites accepts your format and the cites already in your documents.',
     kind: 'citeStyle',
     category: 'editing',
     section: 'Cites',
-    aliases: ['cme', 'cite format', 'citation style', 'formatting guide', 'team guide', 'cite template', 'smart cite help'],
+    aliases: ['standard', 'cite format', 'citation style', 'formatting guide', 'team guide', 'cite template', 'smart cite help'],
   },
   {
     key: 'cardFromUrlTitleLine',
@@ -4071,7 +4079,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'citeDateFormat',
     label: 'Cite date format',
     description:
-      'Classic style: how Fix Cite writes dates (the access date it fills in, and the date of a cite it builds from a URL). CME cites always write “April 28, 2025.”',
+      'Classic style: how Fix Cite writes dates (the access date it fills in, and the date of a cite it builds from a URL). The cite format above sets its own date form.',
     kind: 'citeDateFormat',
     category: 'editing',
     section: 'Cites',
@@ -5236,7 +5244,7 @@ function sanitizeVoiceProfiles(raw: unknown): Record<string, VoiceCalibrationPro
 }
 
 /**
- * A settings file from before `citeStyle` existed: it switches to the CME
+ * A settings file from before `citeStyle` existed: it switches to the standard
  * style only while its classic cite formats are still the old defaults
  * ("Smith 20", 12-7-2026). Someone who picked another short-cite or date
  * format keeps the classic style they tuned. Mutates `parsed`.
@@ -5245,7 +5253,7 @@ export function migrateCiteStyle(parsed: Record<string, unknown>): void {
   if ('citeStyle' in parsed) return;
   const short = parsed['citeShortFormat'] ?? 'yy';
   const date = parsed['citeDateFormat'] ?? 'mdy-dash';
-  parsed['citeStyle'] = short === 'yy' && date === 'mdy-dash' ? 'cme' : 'classic';
+  parsed['citeStyle'] = short === 'yy' && date === 'mdy-dash' ? 'standard' : 'classic';
 }
 
 function sanitize(s: Settings): Settings {
@@ -5424,8 +5432,9 @@ function sanitize(s: Settings): Settings {
     editorSpellcheck: !!s.editorSpellcheck,
     copyPreviousCiteNearestOnly: s.copyPreviousCiteNearestOnly === false ? false : true,
     citeShortFormat: s.citeShortFormat === 'yyyy' || s.citeShortFormat === 'apos' ? s.citeShortFormat : 'yy',
-    citeStyle: s.citeStyle === 'classic' ? 'classic' : 'cme',
+    citeStyle: s.citeStyle === 'classic' ? 'classic' : 'standard',
     cardFromUrlTitleLine: s.cardFromUrlTitleLine === true,
+    citeFormat: sanitizeCiteFormat(s.citeFormat),
     citeDateFormat: s.citeDateFormat === 'mdy-slash' || s.citeDateFormat === 'iso' || s.citeDateFormat === 'long' ? s.citeDateFormat : 'mdy-dash',
     citeRequireUrl: s.citeRequireUrl !== false,
     citeLiveMarkers: s.citeLiveMarkers === true,

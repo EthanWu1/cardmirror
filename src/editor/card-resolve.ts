@@ -21,7 +21,7 @@
 
 import { extractArticle, splitNames, type ArticleMeta, type ExtractedArticle } from './article-extract.js';
 import { outletFromUrl } from './cite-fix.js';
-import { journalPublication } from './cite-cme.js';
+import { journalPublication } from './cite-format.js';
 import { extractPdfText, type PdfExtract } from './pdf-text.js';
 import {
   fromArxiv,

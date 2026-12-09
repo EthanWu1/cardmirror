@@ -50,6 +50,7 @@ export function citeOptions(now: Date = new Date()): CiteFixOptions {
     dateFormat: settings.get('citeDateFormat'),
     requireUrl: settings.get('citeRequireUrl'),
     style: settings.get('citeStyle'),
+    ...(settings.get('citeStyle') === 'standard' ? { format: settings.get('citeFormat') } : {}),
     now,
   };
 }
