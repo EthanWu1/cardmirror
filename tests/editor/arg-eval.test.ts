@@ -10,6 +10,7 @@ import { ARG_LIBRARY } from '../../src/editor/flow/arg-library/index';
 import { ARG_SHOW_THRESHOLD, buildArgIndex, matchArguments } from '../../src/editor/flow/flow-arg-match';
 import { ARG_EVAL_CASES } from './fixtures/arg-eval/cases';
 import { evaluateArgCases, formatArgEvalReport } from './fixtures/arg-eval/metrics';
+import { REALISTIC_CASES } from './fixtures/arg-eval/realistic';
 
 const byId = new Map(ARG_LIBRARY.map((p) => [p.id, p]));
 
@@ -61,5 +62,44 @@ describe('arg eval set', () => {
     expect(report.holdout.falseChipRate).toBeLessThanOrEqual(0.0761);
     expect(report.holdout.recall).toBeGreaterThanOrEqual(0.91);
     expect(report.holdout.top3Recall).toBeGreaterThanOrEqual(0.95);
+  });
+});
+
+describe('realistic flow shorthand (not blind, see realistic.ts)', () => {
+  const index = buildArgIndex(ARG_LIBRARY);
+  const top = (text: string, sheetName: string, side: 'aff' | 'neg') =>
+    matchArguments(index, { text, sheetName, side })[0]?.pattern.id ?? null;
+
+  it('recognises the shorthand people type, with few false chips', () => {
+    let positives = 0;
+    let correct = 0;
+    let falseChips = 0;
+    const misses: string[] = [];
+    for (const c of REALISTIC_CASES) {
+      const got = top(c.text, c.sheet, c.side);
+      const ok = new Set([c.expect, ...(c.alsoOk ?? [])]);
+      if (c.expect) {
+        positives += 1;
+        if (got && ok.has(got)) correct += 1;
+        else misses.push(`"${c.text}" want ${c.expect} got ${got}`);
+      } else if (got) falseChips += 1;
+    }
+    // Measured 2026-12-08: 81 / 84 (96.4%), 3 false chips of 18 (card tag,
+    // "adv" title, "ask in cx"). Before the alias pass: 68 / 84.
+    expect(correct / positives, misses.join('\n')).toBeGreaterThanOrEqual(0.93);
+    expect(falseChips).toBeLessThanOrEqual(3);
+  });
+
+  it('new shorthand and typos', () => {
+    expect(top('cond bd', 'States CP', 'aff')).toBe('theory-condo-bad');
+    expect(top('perm dbth', 'States CP', 'aff')).toBe('cp-perm-do-both');
+    expect(top('elex - dems win now, plan unpopular', 'Elex', 'neg')).toBe('da-elections');
+    expect(top('fed da', 'Fed', 'neg')).toBe('da-federalism');
+    expect(top('set col k', 'Set Col', 'neg')).toBe('k-setcol');
+    expect(top('T - subsets', 'T Subsets', 'neg')).toBe('t-shell');
+    expect(top('T usfg', 'T USFG', 'neg')).toBe('t-shell');
+    expect(top('aff = ableist', 'Ableism K', 'neg')).toBe('k-ableism');
+    expect(top('nuke war doesnt cause extinction', 'Warming', 'neg')).toBe('case-nuclear-war');
+    expect(top('prob > mag', 'Con C1', 'aff')).toBe('pf-probability');
   });
 });

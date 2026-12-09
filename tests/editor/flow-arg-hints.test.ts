@@ -14,6 +14,8 @@ import {
   setArgMeaningSource,
   useArgLibrary,
   HINT_DELAY_MS,
+  LEFT_DELAY_MS,
+  PAUSE_MS,
 } from '../../src/editor/flow/flow-arg-hints.js';
 
 const LIMITS: ArgPattern = {
@@ -288,5 +290,169 @@ describe('recognition by meaning (async)', () => {
     await vi.advanceTimersByTimeAsync(10);
     const c = chip();
     expect(c === null || c.hidden).toBe(true);
+  });
+});
+
+describe('while flowing (editing)', () => {
+  const ARG = 'Limits - their interp explodes the topic';
+
+  /** Type `text` into the open editor, one input event per character
+   *  (each keystroke), as a debater types. */
+  function typeText(text: string, gapMs = 60): void {
+    const area = editor()!;
+    for (const ch of text) {
+      area.value += ch;
+      area.setSelectionRange(area.value.length, area.value.length);
+      area.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: ch }));
+      vi.advanceTimersByTime(gapMs);
+    }
+  }
+
+  /** Start editing an empty sheet and type a line. */
+  function startTyping(text: string): void {
+    open([['']]);
+    sink().focus();
+    key(sink(), 'F2');
+    typeText(text);
+  }
+
+  const shown = () => {
+    const c = chip();
+    return Boolean(c && !c.hidden);
+  };
+
+  it('shows the finished line\'s chip after Enter, in its answer slot, without taking the keyboard', () => {
+    startTyping(ARG);
+    key(editor()!, 'Enter');
+    expect(shown()).toBe(false);
+    vi.advanceTimersByTime(LEFT_DELAY_MS + 20);
+    expect(shown()).toBe(true);
+    expect(chip()!.classList.contains('is-follow')).toBe(true);
+    expect(chip()!.classList.contains('is-slot')).toBe(true);
+    // The new line is empty: Tab is the way in.
+    expect(chip()!.textContent).toBe('LimitsTab for answers');
+    expect(document.activeElement).toBe(editor());
+    // Typing the next line keeps it (calm) and the key hint goes.
+    typeText('Warm');
+    expect(shown()).toBe(true);
+    expect(chip()!.textContent).toBe('Limits3 answers');
+    expect(document.activeElement).toBe(editor());
+  });
+
+  it('appears after a pause in typing, never between keystrokes', () => {
+    startTyping(ARG);
+    // Keystrokes 60ms apart: no chip however long the line.
+    expect(shown()).toBe(false);
+    typeText(' and more', 200);
+    expect(shown()).toBe(false);
+    // typeText already waited 200ms after the last key.
+    vi.advanceTimersByTime(PAUSE_MS - 300);
+    expect(shown()).toBe(false);
+    vi.advanceTimersByTime(200);
+    expect(shown()).toBe(true);
+    expect(document.activeElement).toBe(editor());
+  });
+
+  it('an ordinary line shows nothing, and a chip goes when the text stops reading as the argument', () => {
+    startTyping('Warming causes extinction');
+    vi.advanceTimersByTime(PAUSE_MS + 20);
+    expect(shown()).toBe(false);
+    const area = editor()!;
+    area.value = ARG;
+    area.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: 'c' }));
+    vi.advanceTimersByTime(PAUSE_MS + 20);
+    expect(shown()).toBe(true);
+    area.value = 'Warming';
+    area.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+    vi.advanceTimersByTime(PAUSE_MS + 20);
+    expect(shown()).toBe(false);
+  });
+
+  it('Tab on the empty next line opens the answers; Enter adds one in the next speech', () => {
+    startTyping(ARG);
+    key(editor()!, 'Enter');
+    vi.advanceTimersByTime(LEFT_DELAY_MS + 20);
+    key(editor()!, 'Tab');
+    expect(pop()).not.toBeNull();
+    expect(pop()!.querySelector('.cm-flow-argpop-title')!.textContent).toBe('Limits');
+    expect(document.activeElement).toBe(list());
+    key(list(), 'Enter');
+    expect(pop()).toBeNull();
+    // The empty line was dropped; the answer sits next to the argument.
+    expect(cells()).toEqual([`0,0:${ARG}`, '0,1:few affs, predictable']);
+    expect(document.activeElement).toBe(sink());
+  });
+
+  it('Tab on a line with text keeps its usual meaning (answer it)', () => {
+    startTyping(ARG);
+    key(editor()!, 'Enter');
+    vi.advanceTimersByTime(LEFT_DELAY_MS + 20);
+    typeText('Warming');
+    key(editor()!, 'Tab');
+    expect(pop()).toBeNull();
+    expect(editor()).not.toBeNull();
+  });
+
+  it('Ctrl+Space while typing opens the answers for the chip\'s line, keeping the typed text', () => {
+    startTyping(ARG);
+    key(editor()!, 'Enter');
+    vi.advanceTimersByTime(LEFT_DELAY_MS + 20);
+    typeText('Warming');
+    key(editor()!, ' ', { ctrlKey: true });
+    expect(pop()).not.toBeNull();
+    key(list(), 'Escape');
+    expect(cells()).toEqual([`0,0:${ARG}`, '1,0:Warming']);
+  });
+
+  it('Esc hides it and keeps editing; it stays hidden for that text; a second Esc stops editing', () => {
+    startTyping(ARG);
+    key(editor()!, 'Enter');
+    vi.advanceTimersByTime(LEFT_DELAY_MS + 20);
+    expect(shown()).toBe(true);
+    key(editor()!, 'Escape');
+    expect(shown()).toBe(false);
+    expect(editor()).not.toBeNull();
+    // Coming back up and leaving again does not bring it back.
+    key(editor()!, 'ArrowUp');
+    key(editor()!, 'ArrowDown');
+    vi.advanceTimersByTime(LEFT_DELAY_MS + PAUSE_MS);
+    expect(shown()).toBe(false);
+    key(editor()!, 'Escape');
+    expect(editor()).toBeNull();
+  });
+
+  it('clicking the chip while typing opens the list', () => {
+    startTyping(ARG);
+    key(editor()!, 'Enter');
+    vi.advanceTimersByTime(LEFT_DELAY_MS + 20);
+    chip()!.click();
+    expect(pop()).not.toBeNull();
+  });
+
+  it('turned off: nothing while flowing either', () => {
+    configureArgHints({ enabled: false });
+    startTyping(ARG);
+    key(editor()!, 'Enter');
+    vi.advanceTimersByTime(LEFT_DELAY_MS + PAUSE_MS);
+    expect(shown()).toBe(false);
+    key(editor()!, 'Tab');
+    expect(pop()).toBeNull();
+  });
+
+  it('erasing the paused line takes its chip away, so Tab keeps its usual meaning', () => {
+    open([[''], ['Warming causes extinction']]);
+    sink().focus();
+    key(sink(), 'F2');
+    typeText(ARG);
+    vi.advanceTimersByTime(PAUSE_MS + 20);
+    expect(shown()).toBe(true);
+    const area = editor()!;
+    area.value = '';
+    area.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+    expect(shown()).toBe(false);
+    key(area, 'Tab');
+    expect(pop()).toBeNull();
+    // No answer was made to the line below.
+    expect(cells().some((c) => c.endsWith(',1:') || /^\d+,1:/.test(c))).toBe(false);
   });
 });

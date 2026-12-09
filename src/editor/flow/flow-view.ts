@@ -232,6 +232,26 @@ export class FlowView {
         const row = Number(cell.dataset.row);
         return { cell, box: { x: cell.offsetLeft, y: this.offsets[row] ?? 0, w: cell.offsetWidth, h: this.rowHeight(row) } };
       },
+      locateEntry: (flowId, entryId) => {
+        if (flowId !== this.activeFlowId) return null;
+        const cell = this.cellByEntry.get(entryId);
+        if (!cell?.isConnected) return null;
+        const row = Number(cell.dataset.row);
+        return { cell, box: { x: cell.offsetLeft, y: this.offsets[row] ?? 0, w: cell.offsetWidth, h: this.rowHeight(row) } };
+      },
+      editBox: () => {
+        const cell = this.edit ? this.editor.parentElement : null;
+        if (!cell?.isConnected) return null;
+        const row = Number(cell.dataset.row);
+        return { x: cell.offsetLeft, y: this.offsets[row] ?? 0, w: cell.offsetWidth, h: this.rowHeight(row) };
+      },
+      editorEmpty: () => Boolean(this.edit) && !/\S/.test(this.editor.value),
+      endEditAt: (flowId, entryId) => {
+        if (flowId !== this.activeFlowId) return;
+        this.stopEdit(false);
+        this.selectEntry(entryId);
+        this.focusSink();
+      },
     });
     this.headInk = el('div', 'cm-flow-head-ink');
     this.headInk.setAttribute('aria-hidden', 'true');
@@ -1987,6 +2007,7 @@ export class FlowView {
     }
     this.syncEditorText(edit);
     this.updateGhost();
+    this.argHints.noteTyping(edit.flowId, edit.entryId);
   }
 
   private syncEditorText(edit: EditState): void {
@@ -2106,6 +2127,7 @@ export class FlowView {
     }
     this.setCursor(row, col);
     this.startEdit(undefined, dRow > 0 || dCol > 0 ? 'start' : 'end');
+    if (leaving && entry && /\S/.test(entry.text)) this.argHints.noteLeft(flowId, leaving);
   }
 
   /** The edit is over: blank lines with text below them in their column
@@ -2205,6 +2227,7 @@ export class FlowView {
         if (id) {
           this.selectEntry(id);
           this.startEdit();
+          this.argHints.noteLeft(flowId, fromId);
         } else if (this.pendingBlanks.length > 0) {
           this.dropPendingBlanks(flowId);
           this.focusSink();
@@ -2231,6 +2254,7 @@ export class FlowView {
         if (id) {
           this.selectEntry(id);
           this.startEdit();
+          this.argHints.noteLeft(flowId, entryId);
         } else {
           this.focusSink();
         }
@@ -2723,6 +2747,11 @@ export class FlowView {
         return;
       }
     }
+    if (editing && this.onArgFollowKey(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     if (!editing && isArgHintKey(event)) {
       // Ctrl+Space: suggested answers for the selected argument.
       event.preventDefault();
@@ -2759,6 +2788,18 @@ export class FlowView {
     if (command.kind === 'move' || command.kind === 'editMove' || command.kind === 'moveTo' || command.kind === 'answer' || command.kind === 'parent') {
       this.notifySpeech();
     }
+  }
+
+  /** Keys for the suggestion chip that follows the typing (an argument
+   *  just finished): Tab on an empty line or Ctrl+Space opens its
+   *  answers, Esc hides it. True when the key was used. */
+  private onArgFollowKey(event: KeyboardEvent): boolean {
+    if (!this.argHints.editSubject()) return false;
+    const plain = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+    if (isArgHintKey(event)) return this.argHints.openSubject();
+    if (plain && event.key === 'Tab' && !/\S/.test(this.editor.value)) return this.argHints.openSubject();
+    if (plain && event.key === 'Escape') return this.argHints.dismissEdit();
+    return false;
   }
 
   /** Range keys (not editing): Shift+arrows grow the range from the

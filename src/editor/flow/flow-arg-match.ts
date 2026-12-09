@@ -166,6 +166,22 @@ const ALIASES: Readonly<Record<string, string>> = {
   epistemic: 'epistemology',
   deontological: 'deontology',
   consequentialist: 'consequentialism',
+  // Shorthand and typos seen in real flowing (tests/editor/fixtures/arg-eval/realistic.ts).
+  elex: 'election',
+  elec: 'election',
+  cond: 'condo',
+  grnd: 'ground',
+  nuke: 'nuclear',
+  nuc: 'nuclear',
+  prob: 'probability',
+  mag: 'magnitude',
+  spnding: 'spending',
+  spend: 'spending',
+  bth: 'both',
+  topicallity: 't',
+  conditionalty: 'condo',
+  ableist: 'ableism',
+  ablism: 'ableism',
 };
 
 /** Shorthand that stands for a phrase: expanded so it hits the phrase. */
@@ -175,6 +191,9 @@ const EXPANSIONS: Readonly<Record<string, readonly string[]>> = {
   key2: ['key', 'to'],
   pdb: ['perm', 'do', 'both'],
   pdcp: ['perm', 'do', 'cp'],
+  dbth: ['do', 'both'],
+  pdbth: ['perm', 'do', 'both'],
+  setcol: ['set', 'col'],
   nl: ['no', 'link'],
   lt: ['link', 'turn'],
   ni: ['no', 'impact'],

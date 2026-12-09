@@ -172,9 +172,10 @@ export const CASE_ARGS: ArgPattern[] = [
     triggers: ['heg good', 'hegemony good', 'primacy good', 'us leadership', 'heg solves war', 'liberal order'],
     examples: ['heg good - prevents great power war', 'primacy good', 'heg solves war', 'liberal order'],
     answers: [
-      { text: 'Heg causes war: US interventions and overstretch provoke balancing and conflict.', short: 'Heg causes war' },
-      { text: 'Heg is resilient: US advantages are too large to lose from one policy, so the advantage is non-unique.', short: 'Heg resilient - N/U' },
-      { text: 'Heg does not explain peace: nuclear deterrence and economic interdependence prevent great power war.', short: 'Other causes of peace' },
+      { text: 'Heg is resilient: the US lead in military reach, alliances and the dollar is too large to lose from one policy, so the advantage is non-unique.', short: 'Heg resilient - N/U' },
+      { text: 'Heg is unsustainable: rising powers and domestic fatigue end primacy anyway, so the plan only delays a transition that is safer managed now.', short: 'Unsustainable - manage transition' },
+      { text: 'Heg does not explain peace: nuclear deterrence and economic interdependence prevent great power war, with or without US primacy.', short: 'Other causes of peace' },
+      { text: 'Heg causes war: primacy draws the US into interventions and provokes rivals to balance, which is the escalation their impact describes.', short: 'Heg causes war - balancing' },
     ],
     relatedIds: ['case-heg-bad', 'case-heg-transition', 'da-heg'],
   }),

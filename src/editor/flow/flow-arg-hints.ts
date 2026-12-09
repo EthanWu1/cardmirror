@@ -14,9 +14,16 @@
  * cursor stays on the argument either way, so Down goes on to the next.
  *
  * Quiet by design: matching runs only for the selected entry, after the
- * cursor rests for HINT_DELAY_MS, never while editing, and the chip never
- * takes focus. Module config (like flow-assist) is set by the app from
- * Settings; the Flow ⋯ menu toggles it through setArgHintsPersist.
+ * cursor rests for HINT_DELAY_MS, and the chip never takes focus. Module
+ * config (like flow-assist) is set by the app from Settings; the Flow ⋯
+ * menu toggles it through setArgHintsPersist.
+ *
+ * While flowing (editing), debaters never stop on a cell, so the chip also
+ * follows the typing: the entry just finished (left with Enter, Tab or an
+ * arrow, after LEFT_DELAY_MS) or the entry being typed (after a pause of
+ * PAUSE_MS, never between keystrokes) gets the same chip in its answer
+ * slot. The editor keeps the keyboard. Tab on an empty line, Ctrl+Space
+ * or a click opens the answers for it; Esc dismisses it for that text.
  */
 import './flow-arg-hints.css';
 import { ARG_LIBRARY } from './arg-library/index.js';
@@ -149,6 +156,10 @@ export function answerCompletion(value: string, answers: readonly ArgAnswer[], u
 // ── the hint UI ────────────────────────────────────────────────────────
 
 export const HINT_DELAY_MS = 140;
+/** While editing: after leaving an entry, before its chip shows. */
+export const LEFT_DELAY_MS = 220;
+/** While editing: a typing pause this long counts as "finished for now". */
+export const PAUSE_MS = 900;
 
 const FOOT_TEXT = 'Enter adds and closes. Space adds another. Esc closes.';
 
@@ -162,6 +173,16 @@ export interface ArgHintsHost {
   focusSheet(): void;
   /** The active cell's box now (when the last update had none yet). */
   locate?(): Pick<ArgHintTarget, 'box' | 'cell'> | null;
+  /** Any entry's cell box now (layer coordinates), for the chip that
+   *  follows the typing; null when the entry has no cell on screen. */
+  locateEntry?(flowId: string, entryId: string): Pick<ArgHintTarget, 'box' | 'cell'> | null;
+  /** The cell being edited now (layer coordinates), or null. */
+  editBox?(): ArgHintTarget['box'];
+  /** Whether the open editor is empty (Tab then opens the answers). */
+  editorEmpty?(): boolean;
+  /** End the edit (keeping its text), select the entry and give the
+   *  keyboard to the sheet, so the answer list can open for it. */
+  endEditAt?(flowId: string, entryId: string): void;
 }
 
 export interface ArgHintTarget {
@@ -202,6 +223,13 @@ export class ArgHints {
   private meaningToken = 0;
   /** Overridable in tests. */
   delayMs = HINT_DELAY_MS;
+  /** 'edit': the chip is about an entry finished while flowing (shown
+   *  stays while the user types elsewhere); 'select': the selected entry. */
+  private mode: 'select' | 'edit' = 'select';
+  private leftTimer: ReturnType<typeof setTimeout> | null = null;
+  private pauseTimer: ReturnType<typeof setTimeout> | null = null;
+  /** flowId + entryId + text the user dismissed with Esc while editing. */
+  private readonly dismissed = new Set<string>();
 
   constructor(host: ArgHintsHost) {
     this.host = host;
@@ -215,7 +243,8 @@ export class ArgHints {
     this.chip.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      this.open();
+      if (this.mode === 'edit') this.openSubject();
+      else this.open();
     });
     this.offConfig = onArgHintsConfig(() => {
       if (!config.enabled) this.hide();
@@ -241,7 +270,25 @@ export class ArgHints {
     if (pop && (target.flowId !== pop.shown.flowId || target.entryId !== pop.shown.entryId || target.editing)) {
       this.close(false);
     }
-    if (!config.enabled || target.editing || !target.entryId) {
+    if (!config.enabled) {
+      this.hide();
+      return;
+    }
+    if (target.editing) {
+      // The selected entry's chip goes when editing starts; a chip that
+      // follows the typing stays (and follows its cell as rows grow).
+      if (this.mode === 'edit' && this.shown && this.shown.flowId === target.flowId) this.placeChip();
+      else if (this.mode === 'edit') this.clearEdit();
+      else this.hideSelect();
+      return;
+    }
+    if (this.mode === 'edit') {
+      this.clearEdit();
+    } else if (prev?.editing) {
+      // Leaving an edit: the follow-the-typing timers are moot.
+      this.clearEditTimers();
+    }
+    if (!target.entryId) {
       this.hide();
       return;
     }
@@ -270,6 +317,135 @@ export class ArgHints {
       this.schedule();
       if (shownId !== this.target.entryId) this.hideChip();
     }
+  }
+
+  // ── while flowing (editing) ──────────────────────────────────────────
+
+  /** The edit just left `entryId` (Enter, Tab, an arrow): suggest for it
+   *  after a short rest. Call after the next edit has started. */
+  noteLeft(flowId: string, entryId: string | null): void {
+    if (this.destroyed || !config.enabled || !entryId) return;
+    if (this.leftTimer) clearTimeout(this.leftTimer);
+    this.leftTimer = setTimeout(() => {
+      this.leftTimer = null;
+      this.evalEdit(flowId, entryId);
+    }, LEFT_DELAY_MS);
+  }
+
+  /** The user typed into `entryId`: once typing pauses, suggest for it.
+   *  Every keystroke restarts the wait, so nothing appears mid-word. */
+  noteTyping(flowId: string, entryId: string | null): void {
+    if (this.destroyed || !config.enabled || !entryId) return;
+    if (this.pauseTimer) clearTimeout(this.pauseTimer);
+    this.pauseTimer = setTimeout(() => {
+      this.pauseTimer = null;
+      this.evalEdit(flowId, entryId);
+    }, PAUSE_MS);
+    if (this.mode !== 'edit') return;
+    // The chip's own line was erased: it has nothing left to answer.
+    if (this.shown?.flowId === flowId && this.shown.entryId === entryId && !/\S/.test(this.host.store.entry(flowId, entryId)?.text ?? '')) {
+      this.clearEdit();
+      return;
+    }
+    this.paintKeyHint();
+  }
+
+  /** The entry the typing-follow chip is about, while it shows. */
+  editSubject(): { flowId: string; entryId: string } | null {
+    if (this.mode !== 'edit' || !this.shown?.match || this.chip.hidden) return null;
+    return { flowId: this.shown.flowId, entryId: this.shown.entryId };
+  }
+
+  /** Open the answers for the typing-follow chip's entry: the edit ends
+   *  (the view keeps its text) and the list opens on that entry. */
+  openSubject(): boolean {
+    const subject = this.editSubject();
+    if (!subject || !this.host.endEditAt) return false;
+    // Check the line still reads as the argument (undo or erasing may have
+    // changed it since the chip appeared); if not, the key acts as usual.
+    if (!this.matchEntry(subject.flowId, subject.entryId)) {
+      this.clearEdit();
+      return false;
+    }
+    this.host.endEditAt(subject.flowId, subject.entryId);
+    // The edit has ended: the key is used up even if no list could open,
+    // so it never falls through to an edit-mode command.
+    this.open();
+    return true;
+  }
+
+  /** Esc while editing: hide the typing-follow chip for this text. True
+   *  when there was one (the key is then used up). */
+  dismissEdit(): boolean {
+    const subject = this.editSubject();
+    if (!subject) return false;
+    const text = this.host.store.entry(subject.flowId, subject.entryId)?.text ?? '';
+    if (this.dismissed.size > 200) this.dismissed.clear();
+    this.dismissed.add(`${subject.flowId}\u0001${subject.entryId}\u0001${text}`);
+    this.clearEdit();
+    return true;
+  }
+
+  private evalEdit(flowId: string, entryId: string): void {
+    const target = this.target;
+    if (this.destroyed || !config.enabled || !target?.editing || target.flowId !== flowId || this.popover) return;
+    const entry = this.host.store.entry(flowId, entryId);
+    if (!entry) return;
+    const isSubject = this.mode === 'edit' && this.shown?.flowId === flowId && this.shown.entryId === entryId;
+    const match = this.dismissed.has(`${flowId}\u0001${entryId}\u0001${entry.text}`) ? null : this.matchEntry(flowId, entryId);
+    if (!match) {
+      // The typed text no longer reads as that argument: its chip goes.
+      // Otherwise the chip for the line before stays.
+      if (isSubject) this.clearEdit();
+      return;
+    }
+    // A line that reads as an argument takes the chip. (Leaving a cell
+    // ends its edit, which clears the chip; only the line just left or
+    // the line being typed ever has one.)
+    this.mode = 'edit';
+    this.shown = { flowId, entryId, match, files: [] };
+    this.paintChip();
+  }
+
+  private clearEditTimers(): void {
+    if (this.leftTimer) clearTimeout(this.leftTimer);
+    if (this.pauseTimer) clearTimeout(this.pauseTimer);
+    this.leftTimer = null;
+    this.pauseTimer = null;
+  }
+
+  /** Drop the typing-follow chip and its timers. */
+  private clearEdit(): void {
+    this.clearEditTimers();
+    if (this.mode === 'edit') {
+      this.mode = 'select';
+      this.shown = null;
+      this.settled = null;
+      this.hideChip();
+    }
+  }
+
+  /** Drop the selected entry's chip (editing started). */
+  private hideSelect(): void {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    this.shown = null;
+    this.settled = null;
+    this.hideChip();
+    this.dropFiles();
+    if (this.popover) this.close(false);
+  }
+
+  private paintKeyHint(): void {
+    const meta = this.chip.querySelector<HTMLElement>('.cm-flow-arghint-count');
+    const shown = this.shown;
+    if (!meta || !shown?.match) return;
+    const count = shown.match.pattern.answers.length;
+    const tab = this.mode === 'edit' && Boolean(this.host.editorEmpty?.());
+    meta.textContent = tab ? 'Tab for answers' : `${count} answer${count === 1 ? '' : 's'}`;
+    this.chip.classList.toggle('is-tab', tab);
   }
 
   private schedule(): void {
@@ -487,6 +663,14 @@ export class ArgHints {
       this.chip.setAttribute('aria-label', `${fileAnswerCount(shown.files)} in your files answer this. Ctrl+Space to open.`);
     }
     this.chip.dataset.side = answerSide;
+    this.chip.classList.toggle('is-follow', this.mode === 'edit');
+    if (this.mode === 'edit' && shown.match) {
+      this.chip.title = `${shown.match.pattern.summary}\nTab on an empty line, Ctrl+Space or click for answers. Esc hides it.`;
+      this.chip.setAttribute('aria-label', `${shown.match.pattern.name}: suggested answers. Tab on an empty line or Ctrl+Space to open, Esc to hide.`);
+      this.paintKeyHint();
+    } else {
+      this.chip.classList.remove('is-tab');
+    }
     if (this.chip.parentElement !== this.host.layer) this.host.layer.appendChild(this.chip);
     const wasHidden = this.chip.hidden;
     this.chip.hidden = false;
@@ -500,16 +684,33 @@ export class ArgHints {
 
   private placeChip(): void {
     const target = this.target;
-    if (target && (!target.box || !target.cell?.isConnected)) {
-      const found = this.host.locate?.();
-      if (found) Object.assign(target, found);
-    }
-    const box = target?.box;
     const shown = this.shown;
+    let box: ArgHintTarget['box'] = null;
+    if (this.mode === 'edit' && shown) {
+      // About a finished line, not the cell being typed in.
+      const found = this.host.locateEntry?.(shown.flowId, shown.entryId) ?? null;
+      if (!found?.box) {
+        this.hideChip();
+        return;
+      }
+      box = found.box;
+    } else {
+      if (target && (!target.box || !target.cell?.isConnected)) {
+        const found = this.host.locate?.();
+        if (found) Object.assign(target, found);
+      }
+      box = target?.box ?? null;
+    }
     if (!box || !shown || this.chip.hidden) return;
     // Unanswered: the chip sits in the empty answer slot (next speech, same
     // row), where its answers would land. Answered: it hangs under the cell.
-    const slot = this.host.store.children(shown.flowId, shown.entryId).length === 0;
+    let slot = this.host.store.children(shown.flowId, shown.entryId).length === 0;
+    if (slot && this.mode === 'edit') {
+      // The slot may be the cell being typed in (an arrow into it): never
+      // cover the editor, hang under the argument instead.
+      const edit = this.host.editBox?.();
+      if (edit && edit.y === box.y && edit.x > box.x && edit.x >= box.x + box.w - 1 && edit.x <= box.x + box.w + 24) slot = false;
+    }
     this.chip.classList.toggle('is-slot', slot);
     this.chip.style.maxWidth = `${Math.max(120, Math.round(box.w - 16))}px`;
     this.chip.style.transform = slot
@@ -528,6 +729,8 @@ export class ArgHints {
       clearTimeout(this.timer);
       this.timer = null;
     }
+    this.clearEditTimers();
+    this.mode = 'select';
     this.shown = null;
     this.settled = null;
     this.hideChip();

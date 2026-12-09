@@ -515,4 +515,22 @@ export const TOPICALITY_ARGS: ArgPattern[] = [
     ],
     relatedIds: ['t-voter', 't-reasonability'],
   },
+  {
+    id: 't-shell',
+    name: 'Topicality',
+    family: 'topicality',
+    side: 'neg',
+    summary: 'A T shell: the neg defines a word in the resolution, says the plan violates it, and claims limits and ground make it a voter.',
+    sheetHints: T_SHEETS,
+    triggers: ['topicality', 't subsets', 't sub', 't usfg', 'aff violates', 'not topical', 'nontopical', 'untopical'],
+    examples: ['T - subsets', 'T-subs', 'vio - aff only does one subset', 'T usfg', 'aff is not topical'],
+    answers: [
+      a('We meet: the plan text does the resolution\'s action in the topic area, and their violation only works by reading the definition more narrowly than their own card does.', 'We meet - plan text meets'),
+      a('Counter-interp: define the word the way the topic literature uses it. That includes our aff plus a small, predictable set of similar plans.', 'C/I - lit-based definition'),
+      a('Reasonability: our interp gives the neg a researchable topic, so a slightly smaller topic is not worth a ballot; competing interps is a race to the bottom.', 'Reas - race to the bottom'),
+      a('Their interp overlimits: it leaves a few stale affs, so the aff side loses innovation and the topic tilts neg.', 'Overlimits - kills aff ground'),
+      a('No ground loss: their own DAs and CPs link to the plan, which proves the neg had predictable ground against it.', 'No abuse - their off-case links'),
+    ],
+    relatedIds: ['t-we-meet', 't-counter-interp', 't-reasonability', 't-overlimiting'],
+  },
 ];
