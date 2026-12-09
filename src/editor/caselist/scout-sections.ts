@@ -64,11 +64,14 @@ const RULES: Record<BlockKind, Rule[]> = {
     { name: 'Impact', head: IMPACT_HEAD, tag: /\b(?:extinction|nuclear|war|collapses?|death|kills?|impact|escalat\w*|genocide|famine|catastroph\w*)\b/ },
   ],
   CP: [
+    // A bare "Perm" / "Permutations" heading is their answer to the perm.
+    { name: 'AT: Perm', head: /^perm/ },
     { name: 'Text', head: /\btext\b|\bplanks?\b|^cps?$|^counter ?plans?$/, tag: /^(?:text|cp text|counter ?plan)\b|\bshould\b/ },
     { name: 'Net Benefit', head: /\bnet ?benefits?\b|^nb\b/, tag: /\bnet benefit\b/ },
     { name: 'Solvency', head: SOLVENCY_HEAD, tag: /\bsolv\w*|\bsolves?\b|\bempirically\b/ },
   ],
   K: [
+    { name: 'AT: Perm', head: /^perm/ },
     { name: 'Framework', head: FRAMEWORK_HEAD, tag: /\bframework\b|\brole of the\b|\bballot\b/ },
     { name: 'Alternative', head: /\balt(?:ernative)?s?\b|\badvocacy\b/, tag: /\balt(?:ernative)?\b|\breject\w*|\brefus\w*/ },
     { name: 'Link', head: LINK_HEAD, tag: /\b(?:plan|the aff|affs?|1ac|link|reform\w*|state|policy|liberal\w*)\b/ },
@@ -144,6 +147,7 @@ const SHORT: Record<string, string> = {
  *  change" → "Climate Change", "AI" and "CP" kept. At most 40 letters. */
 export function displayArg(s: string): string {
   const words = s
+    .slice(0, 200)
     .replace(/[_*#]+/g, ' ')
     .replace(/\s*[-–—:|/]+\s*$/, '')
     .replace(/^\s*[-–—:|/]+\s*/, '')
@@ -162,7 +166,7 @@ export function displayArg(s: string): string {
 
 /** What an "AT:" heading answers, written one way. */
 export function atName(thing: string): string {
-  const t = thing.toLowerCase();
+  const t = thing.slice(0, 200).toLowerCase();
   if (/\bperm/.test(t)) return 'Perm';
   if (/\blink turns?\b/.test(t)) return 'Link Turn';
   if (/\bno link\b/.test(t)) return 'No Link';
@@ -184,7 +188,8 @@ const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4
 
 /** "Adv 1 - Heg", "Advantage One: Hegemony", "Heg Adv", "Contention 2 –
  *  Warming" → number (when given) and name. Null when not an advantage. */
-export function parseAdvantage(c: string): { num: number | null; name: string } | null {
+export function parseAdvantage(text: string): { num: number | null; name: string } | null {
+  const c = text.slice(0, 200);
   if (/\badd[- ]?ons?\b/i.test(c)) return null;
   const m = /\b(?:adv(?:antage)?s?|contention)\b|^c(?=\s*\d)/i.exec(c);
   if (!m) return null;
@@ -218,6 +223,9 @@ export interface SectionRef {
 const AT_HEAD = /^(?:at|a2|a\/t|answers? to)\b\s*[-–—:|/]*\s*(.+)$/i;
 const ENUM = /^(?:[a-h]|\d{1,2}|[ivx]{1,4})[.)]\s+/i;
 
+/** Standard 1AC parts a numbered contention may name. */
+const STANDARD_PART = /^(?:inheren\w*|solvency|framework|framing|plan(?: text)?|value|criterion|underview|status quo|squo)$/i;
+
 const named = (name: string): SectionRef => ({ name, key: name.toLowerCase() });
 
 function byRules(text: string, kind: BlockKind, field: 'head' | 'tag'): SectionRef | null {
@@ -230,9 +238,11 @@ function byRules(text: string, kind: BlockKind, field: 'head' | 'tag'): SectionR
 
 /** The section a heading of theirs maps to in a block of `kind`. */
 export function sectionOfHeading(heading: string, kind: BlockKind): SectionRef | null {
-  const c = heading.replace(ENUM, '').trim();
+  // Capped first: every regex below (and displayArg's trims) sees at
+  // most 200 characters.
+  const c = heading.slice(0, 200).replace(ENUM, '').trim();
   if (!c) return null;
-  const t = c.toLowerCase().slice(0, 200);
+  const t = c.toLowerCase();
   if (OVERVIEW.test(t)) return named('Overview');
   const at = AT_HEAD.exec(c);
   if (at) {
@@ -244,7 +254,8 @@ export function sectionOfHeading(heading: string, kind: BlockKind): SectionRef |
   if (kind === 'aff' || kind === 'Case') {
     if (kind === 'aff' && /\badd[- ]?ons?\b/.test(t)) return named('Add-ons');
     const adv = parseAdvantage(c);
-    if (adv) {
+    // "Contention 1: Inherency" is the Inherency section, not an advantage.
+    if (adv && !STANDARD_PART.test(adv.name)) {
       const key = adv.name ? `adv:${adv.name.toLowerCase()}` : `adv#${adv.num ?? 0}`;
       return { name: kind === 'Case' ? `Advantage: ${adv.name || adv.num}` : '', key, advNum: adv.num, advName: adv.name };
     }
@@ -289,7 +300,11 @@ export function classifyAll(items: Classifiable[], kind: BlockKind, sameSpot: (i
     if (!ref && !hadHeading && it.shell && SHELL_START[kind]) ref = named(SHELL_START[kind]!);
     out.push(ref ?? named('Other'));
   }
-  return out;
+  // "Advantage 1" and "Advantage 1 - Heg" are one advantage: the bare
+  // number joins the named one with that number.
+  const byNum = new Map<number, SectionRef>();
+  for (const r of out) if (r.key.startsWith('adv:') && r.advNum != null && !byNum.has(r.advNum)) byNum.set(r.advNum, r);
+  return out.map((r) => (r.key.startsWith('adv#') && r.advNum != null ? (byNum.get(r.advNum) ?? r) : r));
 }
 
 /**

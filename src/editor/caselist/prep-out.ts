@@ -92,7 +92,9 @@ function escapeRe(s: string): string {
  *  round number, elim names, "vs Opponent", stray separators. Keeps a
  *  speech prefix. '' when nothing is left (a title like "Glenbrooks R1"). */
 export function cleanTitle(title: string, round?: Pick<CaselistRound, 'tournament' | 'opponent'>): string {
-  let t = title.replace(/[*_`#]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // Capped first: the trailing-separator trims below are quadratic on
+  // long dash runs, and a title can come from document text.
+  let t = title.slice(0, 300).replace(/[*_`#]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (round?.tournament) {
     t = t.replace(new RegExp(`(?<![A-Za-z0-9])${escapeRe(round.tournament)}(?![A-Za-z0-9])`, 'ig'), ' ');
   }

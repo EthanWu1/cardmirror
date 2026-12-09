@@ -21,7 +21,7 @@ import { readCites, readRounds } from '../../src/editor/caselist/caselist-model.
 import { buildScoutDoc, type ScoutSide, type ScoutTeamResult } from '../../src/editor/caselist/scout-doc.js';
 import { DownloadPacer, isNoiseLine, pullOpenSourceDocs, timeLeft } from '../../src/editor/caselist/scout-cards.js';
 import { answeredBy, cleanHeading, placeIn } from '../../src/editor/caselist/scout-structure.js';
-import { atName, displayArg, parseAdvantage, sectionOfHeading } from '../../src/editor/caselist/scout-sections.js';
+import { atName, classifyAll, displayArg, parseAdvantage, sectionOfHeading } from '../../src/editor/caselist/scout-sections.js';
 import { collectHeadings } from '../../src/editor/headings.js';
 import { newestFirst } from '../../src/editor/caselist/prep-out.js';
 
@@ -479,6 +479,42 @@ describe('heading helpers', () => {
     expect(displayArg('capitalism')).toBe('Cap');
     expect(displayArg('climate change')).toBe('Climate Change');
     expect(displayArg('NATO cooperation')).toBe('NATO Cooperation');
+  });
+
+  it('a bare "Perm" heading is the perm answer in a CP, a K and the Answers', () => {
+    for (const h of ['Perm', 'Permutations', 'perm do both']) {
+      expect(sectionOfHeading(h, 'CP')?.name, h).toBe('AT: Perm');
+      expect(sectionOfHeading(h, 'K')?.name, h).toBe('AT: Perm');
+      expect(sectionOfHeading(h, 'answers')?.name, h).toBe('Perm');
+    }
+  });
+
+  it('"Contention 1: Inherency" is Inherency; "Advantage 1" joins "Advantage 1 - Heg"', () => {
+    expect(sectionOfHeading('Contention 1: Inherency', 'aff')?.name).toBe('Inherency');
+    expect(sectionOfHeading('Contention 3 - Solvency', 'aff')?.name).toBe('Solvency');
+    expect(sectionOfHeading('Contention One: Framing', 'aff')?.name).toBe('Framing');
+    expect(sectionOfHeading('Contention 1: Heg', 'aff')?.key).toBe('adv:heg');
+    const items = [
+      { heads: ['Advantage 1'], text: 'Heg is declining', shell: false },
+      { heads: ['Advantage 1 - Heg'], text: 'Decline causes war', shell: false },
+      { heads: ['Advantage 2'], text: 'Warming is real', shell: false },
+    ];
+    const refs = classifyAll(items, 'aff', () => false);
+    expect(refs[0]!.key).toBe('adv:heg');
+    expect(refs[1]!.key).toBe('adv:heg');
+    expect(refs[2]!.key).toBe('adv#2');
+  });
+
+  it('long headings and dash runs are cheap', () => {
+    const dashes = 'Link' + ' -'.repeat(50_000) + 'x';
+    const t0 = Date.now();
+    sectionOfHeading(dashes, 'DA');
+    sectionOfHeading('AT: ' + '-'.repeat(100_000) + ' y', 'DA');
+    sectionOfHeading('Adv 1 ' + '—'.repeat(100_000) + ' z', 'aff');
+    displayArg('Heg' + '-'.repeat(100_000) + ' q');
+    parseAdvantage('Advantage ' + ':'.repeat(100_000) + ' r');
+    atName('x' + ' -'.repeat(50_000) + 'p');
+    expect(Date.now() - t0).toBeLessThan(500);
   });
 
   it('cleans their headings', () => {
