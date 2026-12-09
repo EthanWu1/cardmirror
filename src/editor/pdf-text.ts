@@ -281,6 +281,8 @@ export async function extractPdfText(bytes: Uint8Array, opts: { pdfjs?: PdfJsLik
   const task = lib.getDocument({
     data: bytes.slice(),
     disableFontFace: true,
+    // Never compile font programs with eval/new Function (CVE-2024-4367 class).
+    isEvalSupported: false,
     useSystemFonts: false,
     useWorkerFetch: false,
     useWasm: false,
