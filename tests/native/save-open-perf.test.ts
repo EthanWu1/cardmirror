@@ -8,6 +8,18 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { schema } from '../../src/schema/index.js';
 import { buildNativeEnvelope, parseNative } from '../../src/native/index.js';
 import { largeDebateDoc } from '../editor/_large-doc-fixture.js';
+import { stampMissingHeadingIds, dedupeHeadingIds } from '../../src/schema/ids.js';
+import {
+  splitInCardAnalytics,
+  flattenNestedZones,
+  healAnalyticUnits,
+  healCards,
+  healTables,
+  dropEmptyZones,
+  stripImageVisualMarks,
+} from '../../src/schema/migrate.js';
+import { normalizeReadingMarkers } from '../../src/schema/reading-marker.js';
+import { repairLoadedDoc } from '../../src/native/index.js';
 
 function median(xs: number[]): number {
   const s = [...xs].sort((a, b) => a - b);
@@ -59,11 +71,49 @@ describe.skipIf(!RUN)('save/open perf (3,000 cards)', () => {
       parseNative(bytes);
       times.push(performance.now() - t);
     }
-    const t = performance.now();
-    schema.nodeFromJSON(JSON.parse(new TextDecoder().decode(bytes)).doc);
-    const baseOnly = performance.now() - t;
+    const base: number[] = [];
+    const check: number[] = [];
+    for (let r = 0; r < 5; r++) {
+      const t = performance.now();
+      const d = schema.nodeFromJSON(JSON.parse(new TextDecoder().decode(bytes)).doc);
+      const t1 = performance.now();
+      d.check();
+      base.push(t1 - t);
+      check.push(performance.now() - t1);
+    }
     console.log(
-      `[perf] open parseNative median ${median(times).toFixed(0)} ms (decode+JSON.parse+nodeFromJSON alone ${baseOnly.toFixed(0)} ms)`,
+      `[perf] open parseNative median ${median(times).toFixed(0)} ms (decode+parse+nodeFromJSON ${median(base).toFixed(0)}, check ${median(check).toFixed(0)})`,
+    );
+    // The repair passes alone, on an already-built doc: the old
+    // unconditional chain vs today's parseNative chain (via a fresh parse
+    // minus the base cost is too noisy, so time the chains directly).
+    const raw = schema.nodeFromJSON(JSON.parse(new TextDecoder().decode(bytes)).doc);
+    const full: number[] = [];
+    for (let r = 0; r < 9; r++) {
+      const t = performance.now();
+      normalizeReadingMarkers(
+        stripImageVisualMarks(
+          dropEmptyZones(
+            healTables(
+              healCards(
+                healAnalyticUnits(
+                  flattenNestedZones(splitInCardAnalytics(dedupeHeadingIds(stampMissingHeadingIds(raw)))),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      full.push(performance.now() - t);
+    }
+    const scanned: number[] = [];
+    for (let r = 0; r < 9; r++) {
+      const t = performance.now();
+      repairLoadedDoc(raw);
+      scanned.push(performance.now() - t);
+    }
+    console.log(
+      `[perf] repair passes: unconditional median ${median(full).toFixed(1)} ms, with pre-scan ${median(scanned).toFixed(1)} ms`,
     );
   });
 });

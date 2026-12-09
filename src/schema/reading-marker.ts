@@ -98,6 +98,18 @@ export function containsReadingMarker(node: PMNode): boolean {
   return found;
 }
 
+/** The `font_color` mark `normalizeReadingMarkers` must examine on a text
+ *  node (it carries the marker role or the marker red), or null when the
+ *  node can never need a fix. Shared with the load-time pre-scan in
+ *  native/index.ts so the two can't disagree. */
+export function markerCandidateMark(node: PMNode): PMNode['marks'][number] | null {
+  if (!node.isText || !node.text) return null;
+  const fc = node.marks.find((m) => m.type.name === 'font_color');
+  if (!fc) return null;
+  if (fc.attrs['role'] === READING_MARKER_ROLE) return fc;
+  return isReadingMarkerColor(String(fc.attrs['color'] ?? '000000')) ? fc : null;
+}
+
 /**
  * Put the marker role exactly where a marker is and nowhere else:
  *
@@ -117,11 +129,10 @@ export function normalizeReadingMarkers(doc: PMNode): PMNode {
   const fixes: { from: number; to: number; color: string; role: string | null }[] = [];
   doc.descendants((node, pos) => {
     if (!node.isText || !node.text) return true;
-    const fc = node.marks.find((m) => m.type.name === 'font_color');
+    const fc = markerCandidateMark(node);
     if (!fc) return false;
     const color = String(fc.attrs['color'] ?? '000000');
     const hasRole = fc.attrs['role'] === READING_MARKER_ROLE;
-    if (!hasRole && !isReadingMarkerColor(color)) return false;
     if (hasRole && READING_MARKER_TEXT_RE.test(node.text)) return false; // already right
     if (hasRole) fixes.push({ from: pos, to: pos + node.nodeSize, color, role: null });
     for (const m of node.text.matchAll(READING_MARKER_SCAN_RE)) {

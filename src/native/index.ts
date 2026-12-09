@@ -31,7 +31,7 @@
 import { Fragment, type Node as PMNode, type NodeType } from 'prosemirror-model';
 import { schema } from '../schema/index.js';
 import { salvageDoc, type DroppedNode } from '../schema/salvage.js';
-import { stampMissingHeadingIds, dedupeHeadingIds } from '../schema/ids.js';
+import { stampMissingHeadingIds, dedupeHeadingIds, HEADING_TYPE_NAMES } from '../schema/ids.js';
 import {
   splitInCardAnalytics,
   flattenNestedZones,
@@ -40,8 +40,10 @@ import {
   healTables,
   dropEmptyZones,
   stripImageVisualMarks,
+  isHollowTablePart,
+  imageHasVisualMarks,
 } from '../schema/migrate.js';
-import { normalizeReadingMarkers } from '../schema/reading-marker.js';
+import { normalizeReadingMarkers, markerCandidateMark } from '../schema/reading-marker.js';
 import type { Thread } from '../editor/comments-plugin.js';
 import { gzip, gzipAsync, gunzip, isGzip } from './codec.js';
 
@@ -409,6 +411,62 @@ function parseSharedDoc(value: unknown): SharedDocMetadata | null {
   };
 }
 
+/** One read-only walk over a freshly parsed doc that says which of the
+ *  deep load passes could change it. Each flag is conservative: false only
+ *  when the pass would return its input unchanged. The doc-root passes
+ *  that run between them only regroup existing nodes (never add a heading,
+ *  table, cell, image mark or font colour), so a flag read on the raw doc
+ *  still holds when the pass runs later in the chain. */
+function scanLoadRepairs(doc: PMNode): {
+  headingIds: boolean;
+  tables: boolean;
+  imageMarks: boolean;
+  readingMarkers: boolean;
+} {
+  let headingIds = false;
+  let tables = false;
+  let imageMarks = false;
+  let readingMarkers = false;
+  const seen = new Set<string>();
+  doc.descendants((node) => {
+    if (node.isText) {
+      if (!readingMarkers && markerCandidateMark(node)) readingMarkers = true;
+      return false;
+    }
+    if (HEADING_TYPE_NAMES.has(node.type.name)) {
+      const id = (node.attrs as Record<string, unknown>)['id'];
+      // stampMissingHeadingIds: a null id. dedupeHeadingIds: a repeated one.
+      if (id == null) headingIds = true;
+      else if (typeof id === 'string' && id) {
+        if (seen.has(id)) headingIds = true;
+        else seen.add(id);
+      }
+    }
+    if (!tables && isHollowTablePart(node)) tables = true;
+    if (!imageMarks && imageHasVisualMarks(node)) imageMarks = true;
+    return true;
+  });
+  return { headingIds, tables, imageMarks, readingMarkers };
+}
+
+/** The load repair chain: stampMissingHeadingIds → dedupeHeadingIds →
+ *  splitInCardAnalytics → flattenNestedZones → healAnalyticUnits →
+ *  healCards → healTables → dropEmptyZones → stripImageVisualMarks →
+ *  normalizeReadingMarkers. The deep (every-node) passes run only when the
+ *  pre-scan saw something they would change; skipped, each would have
+ *  returned its input as is. The doc-root passes are cheap and always run.
+ *  Exported for tests and benchmarks. */
+export function repairLoadedDoc(raw: PMNode): PMNode {
+  const need = scanLoadRepairs(raw);
+  let doc = need.headingIds ? dedupeHeadingIds(stampMissingHeadingIds(raw)) : raw;
+  doc = healCards(healAnalyticUnits(flattenNestedZones(splitInCardAnalytics(doc))));
+  if (need.tables) doc = healTables(doc);
+  doc = dropEmptyZones(doc);
+  if (need.imageMarks) doc = stripImageVisualMarks(doc);
+  if (need.readingMarkers) doc = normalizeReadingMarkers(doc);
+  return doc;
+}
+
 export function parseNative(bytes: Uint8Array): ParseNativeResult {
   return parseNativeImpl(bytes, false);
 }
@@ -496,21 +554,7 @@ function parseNativeImpl(
     // Last: reading markers get their role exactly where a marker is
     // (legacy red `Marked h:mm` runs gain it; mangled markers lose it) —
     // see schema/reading-marker.ts.
-    doc = normalizeReadingMarkers(
-      stripImageVisualMarks(
-        dropEmptyZones(
-          healTables(
-            healCards(
-              healAnalyticUnits(
-                flattenNestedZones(
-                  splitInCardAnalytics(dedupeHeadingIds(stampMissingHeadingIds(schema.nodeFromJSON(file.doc)))),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    doc = repairLoadedDoc(schema.nodeFromJSON(file.doc));
     if (doc.type !== schema.nodes['doc']) {
       throw new Error(`top-level node is "${doc.type.name}", not a document`);
     }
