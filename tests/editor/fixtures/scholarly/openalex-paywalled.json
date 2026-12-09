@@ -1,0 +1,28 @@
+{
+  "id": "https://openalex.org/W4000000001",
+  "doi": "https://doi.org/10.1234/jss.2021.0042",
+  "title": "Nuclear Deterrence and Crisis Stability: Evidence from Fifty Years of Standoffs",
+  "display_name": "Nuclear Deterrence and Crisis Stability: Evidence from Fifty Years of Standoffs",
+  "publication_year": 2021,
+  "publication_date": "2021-03-05",
+  "ids": { "openalex": "https://openalex.org/W4000000001", "doi": "https://doi.org/10.1234/jss.2021.0042" },
+  "primary_location": {
+    "is_oa": false,
+    "landing_page_url": "https://publisher.example/doi/10.1234/jss.2021.0042",
+    "pdf_url": null,
+    "source": { "display_name": "Journal of Strategic Studies", "host_organization_name": "Example Academic Press" }
+  },
+  "open_access": { "is_oa": false, "oa_status": "closed", "oa_url": null },
+  "best_oa_location": null,
+  "locations": [
+    { "is_oa": false, "landing_page_url": "https://publisher.example/doi/10.1234/jss.2021.0042", "pdf_url": null, "source": { "display_name": "Journal of Strategic Studies" } }
+  ],
+  "authorships": [
+    { "author_position": "first", "author": { "display_name": "Ann Smith" }, "institutions": [{ "display_name": "Yale University" }], "raw_affiliation_strings": ["Yale University, New Haven"] },
+    { "author_position": "last", "author": { "display_name": "Bo Jones" }, "institutions": [{ "display_name": "University of Oxford" }], "raw_affiliation_strings": ["University of Oxford"] }
+  ],
+  "abstract_inverted_index": {
+    "Crisis": [0], "stability": [1], "depends": [2], "on": [3], "secure": [4], "second-strike": [5], "forces.": [6],
+    "We": [7], "examine": [8], "fifty": [9], "years": [10], "of": [11], "standoffs": [12], "and": [13], "find": [14], "that": [15], "deterrence": [16], "held": [17], "in": [18], "every": [19], "case.": [20]
+  }
+}

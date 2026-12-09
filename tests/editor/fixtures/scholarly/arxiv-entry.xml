@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <title type="html">ArXiv Query: id_list=2301.01234</title>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <entry>
+    <id>http://arxiv.org/abs/2301.01234v2</id>
+    <updated>2023-02-10T18:00:00Z</updated>
+    <published>2023-01-03T17:30:00Z</published>
+    <title>Language Models and
+      Strategic Stability</title>
+    <summary>  We study how large language models
+      change escalation dynamics.
+
+      Results suggest caution.
+    </summary>
+    <author><name>Dana Park</name><arxiv:affiliation>MIT</arxiv:affiliation></author>
+    <author><name>Eli Novak</name></author>
+    <arxiv:doi>10.48550/arXiv.2301.01234</arxiv:doi>
+    <link href="http://arxiv.org/abs/2301.01234v2" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/2301.01234v2" rel="related" type="application/pdf"/>
+    <arxiv:primary_category term="cs.CL"/>
+  </entry>
+</feed>

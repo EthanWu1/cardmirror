@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message-version": "1.0.0",
+  "message": {
+    "DOI": "10.1234/JSS.2021.0042",
+    "type": "journal-article",
+    "title": ["Nuclear Deterrence and Crisis Stability"],
+    "subtitle": ["Evidence from Fifty Years of Standoffs"],
+    "author": [
+      { "given": "Ann", "family": "Smith", "sequence": "first", "affiliation": [{ "name": "Professor of Political Science, Yale University" }] },
+      { "given": "Bo", "family": "Jones", "sequence": "additional", "affiliation": [] }
+    ],
+    "container-title": ["Journal of Strategic Studies"],
+    "publisher": "Example Academic Press",
+    "issued": { "date-parts": [[2021, 3, 5]] },
+    "published-online": { "date-parts": [[2021, 3, 5]] },
+    "published-print": { "date-parts": [[2021, 6]] },
+    "abstract": "<jats:title>Abstract</jats:title><jats:p>Crisis stability depends on <jats:italic>secure</jats:italic> second-strike forces.</jats:p><jats:p>We examine fifty years of standoffs &amp; find deterrence held.</jats:p>",
+    "URL": "https://doi.org/10.1234/jss.2021.0042",
+    "link": [{ "URL": "https://publisher.example/doi/pdf/10.1234/jss.2021.0042", "content-type": "application/pdf" }]
+  }
+}

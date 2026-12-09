@@ -1,0 +1,28 @@
+{
+  "id": "https://openalex.org/W4000000002",
+  "doi": "https://doi.org/10.5555/oa.2022.7",
+  "title": "Open Access Arms Control",
+  "publication_year": 2022,
+  "publication_date": "2022-11-20",
+  "ids": { "pmid": "https://pubmed.ncbi.nlm.nih.gov/36000001", "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9000001" },
+  "primary_location": {
+    "is_oa": false,
+    "landing_page_url": "https://journal.example/article/7",
+    "source": { "display_name": "Arms Control Today", "host_organization_name": "Example Society" }
+  },
+  "open_access": { "is_oa": true, "oa_status": "green", "oa_url": "https://repository.example/handle/77/paper.pdf" },
+  "best_oa_location": {
+    "is_oa": true,
+    "landing_page_url": "https://repository.example/handle/77",
+    "pdf_url": "https://repository.example/handle/77/paper.pdf",
+    "source": { "display_name": "Example University Repository" }
+  },
+  "locations": [
+    { "is_oa": false, "landing_page_url": "https://journal.example/article/7", "pdf_url": null, "source": { "display_name": "Arms Control Today" } },
+    { "is_oa": true, "landing_page_url": "https://repository.example/handle/77", "pdf_url": "https://repository.example/handle/77/paper.pdf", "source": { "display_name": "Example University Repository" } }
+  ],
+  "authorships": [
+    { "author": { "display_name": "Cy Lee" }, "institutions": [{ "display_name": "Stanford University" }], "raw_affiliation_strings": [] }
+  ],
+  "abstract_inverted_index": { "Verification": [0], "works.": [1] }
+}
