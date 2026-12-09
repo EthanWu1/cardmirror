@@ -280,7 +280,8 @@ export const KRITIK_ARGS: ArgPattern[] = [
     triggers: ['security', 'security k', 'threat construction', 'threat con', 'securitization', 'securitize', 'fear'],
     examples: ['security k - aff constructs threats', 'threat con = self-fulfilling', 'securitization causes war', 'alt: reject security logic'],
     answers: [
-      a('Threats are real: our evidence cites capabilities and intentions, not just rhetoric.', 'Threats real - capabilities'),
+      a('Threats are real: our evidence cites capabilities and stated intentions, not just rhetoric, so the threat exists whatever we call it.', 'Threats real - capabilities'),
+      a('Perm: do the plan and question threat inflation elsewhere. Rejecting bad security talk does not require rejecting a plan that reduces risk.', 'Perm - plan + question threat con'),
       a('Realism is true: states compete for security regardless of discourse, so rejecting security logic does not stop conflict.', 'Realism true'),
       a('The alt fails: rejecting security leaves real threats unaddressed, which causes the violence they predict.', 'Alt leaves threats'),
     ],
@@ -315,6 +316,7 @@ export const KRITIK_ARGS: ArgPattern[] = [
       a('Perm: the plan can be done alongside land return and support for Indigenous sovereignty.', 'Perm - plan + land back'),
       a('The alt has no mechanism: who returns what land, and how, is unexplained, so it cannot be weighed against the plan.', 'Alt no mechanism'),
       a('No link: the plan does not claim land or expand settler institutions; it reduces a specific harm.', 'No link - no land claim'),
+      a('Case outweighs: Native communities bear the harms the aff stops, and the alt asks them to keep bearing them until decolonization happens.', 'Case o/w - harms hit Native ppl now'),
     ],
     relatedIds: ['k-perm-do-both', 'k-alt-fails', 'k-case-outweighs'],
   },
@@ -329,6 +331,7 @@ export const KRITIK_ARGS: ArgPattern[] = [
     examples: ['afropess - antiblackness structural', 'social death - no reform works', 'alt: end of the world', 'antiblackness constitutes civil society'],
     answers: [
       a('Reforms have improved Black lives: civil rights law shows real progress is possible, even if incomplete.', 'Reforms improve lives'),
+      a('Perm: do the plan and the alt\'s analysis of anti-blackness; refusing a reform that reduces harm now does not advance the alt.', 'Perm - plan + alt analysis'),
       a('The alt does not solve: ending the world has no mechanism and leaves present harms in place.', 'Alt no mechanism'),
       a('The theory is unfalsifiable: any reform is dismissed as a new form of the same structure, so no evidence could disprove it.', 'Unfalsifiable'),
     ],
