@@ -438,4 +438,21 @@ describe('while flowing (editing)', () => {
     key(editor()!, 'Tab');
     expect(pop()).toBeNull();
   });
+
+  it('erasing the paused line takes its chip away, so Tab keeps its usual meaning', () => {
+    open([[''], ['Warming causes extinction']]);
+    sink().focus();
+    key(sink(), 'F2');
+    typeText(ARG);
+    vi.advanceTimersByTime(PAUSE_MS + 20);
+    expect(shown()).toBe(true);
+    const area = editor()!;
+    area.value = '';
+    area.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+    expect(shown()).toBe(false);
+    key(area, 'Tab');
+    expect(pop()).toBeNull();
+    // No answer was made to the line below.
+    expect(cells().some((c) => c.endsWith(',1:') || /^\d+,1:/.test(c))).toBe(false);
+  });
 });

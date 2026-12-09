@@ -176,6 +176,8 @@ export interface ArgHintsHost {
   /** Any entry's cell box now (layer coordinates), for the chip that
    *  follows the typing; null when the entry has no cell on screen. */
   locateEntry?(flowId: string, entryId: string): Pick<ArgHintTarget, 'box' | 'cell'> | null;
+  /** The cell being edited now (layer coordinates), or null. */
+  editBox?(): ArgHintTarget['box'];
   /** Whether the open editor is empty (Tab then opens the answers). */
   editorEmpty?(): boolean;
   /** End the edit (keeping its text), select the entry and give the
@@ -339,7 +341,13 @@ export class ArgHints {
       this.pauseTimer = null;
       this.evalEdit(flowId, entryId);
     }, PAUSE_MS);
-    if (this.mode === 'edit') this.paintKeyHint();
+    if (this.mode !== 'edit') return;
+    // The chip's own line was erased: it has nothing left to answer.
+    if (this.shown?.flowId === flowId && this.shown.entryId === entryId && !/\S/.test(this.host.store.entry(flowId, entryId)?.text ?? '')) {
+      this.clearEdit();
+      return;
+    }
+    this.paintKeyHint();
   }
 
   /** The entry the typing-follow chip is about, while it shows. */
@@ -353,8 +361,17 @@ export class ArgHints {
   openSubject(): boolean {
     const subject = this.editSubject();
     if (!subject || !this.host.endEditAt) return false;
+    // Check the line still reads as the argument (undo or erasing may have
+    // changed it since the chip appeared); if not, the key acts as usual.
+    if (!this.matchEntry(subject.flowId, subject.entryId)) {
+      this.clearEdit();
+      return false;
+    }
     this.host.endEditAt(subject.flowId, subject.entryId);
-    return this.open();
+    // The edit has ended: the key is used up even if no list could open,
+    // so it never falls through to an edit-mode command.
+    this.open();
+    return true;
   }
 
   /** Esc while editing: hide the typing-follow chip for this text. True
@@ -382,8 +399,9 @@ export class ArgHints {
       if (isSubject) this.clearEdit();
       return;
     }
-    // A line that reads as an argument takes the chip (typing in a new
-    // cell keeps the finished line's chip until then).
+    // A line that reads as an argument takes the chip. (Leaving a cell
+    // ends its edit, which clears the chip; only the line just left or
+    // the line being typed ever has one.)
     this.mode = 'edit';
     this.shown = { flowId, entryId, match, files: [] };
     this.paintChip();
@@ -686,7 +704,13 @@ export class ArgHints {
     if (!box || !shown || this.chip.hidden) return;
     // Unanswered: the chip sits in the empty answer slot (next speech, same
     // row), where its answers would land. Answered: it hangs under the cell.
-    const slot = this.host.store.children(shown.flowId, shown.entryId).length === 0;
+    let slot = this.host.store.children(shown.flowId, shown.entryId).length === 0;
+    if (slot && this.mode === 'edit') {
+      // The slot may be the cell being typed in (an arrow into it): never
+      // cover the editor, hang under the argument instead.
+      const edit = this.host.editBox?.();
+      if (edit && edit.y === box.y && edit.x > box.x && edit.x >= box.x + box.w - 1 && edit.x <= box.x + box.w + 24) slot = false;
+    }
     this.chip.classList.toggle('is-slot', slot);
     this.chip.style.maxWidth = `${Math.max(120, Math.round(box.w - 16))}px`;
     this.chip.style.transform = slot

@@ -239,6 +239,12 @@ export class FlowView {
         const row = Number(cell.dataset.row);
         return { cell, box: { x: cell.offsetLeft, y: this.offsets[row] ?? 0, w: cell.offsetWidth, h: this.rowHeight(row) } };
       },
+      editBox: () => {
+        const cell = this.edit ? this.editor.parentElement : null;
+        if (!cell?.isConnected) return null;
+        const row = Number(cell.dataset.row);
+        return { x: cell.offsetLeft, y: this.offsets[row] ?? 0, w: cell.offsetWidth, h: this.rowHeight(row) };
+      },
       editorEmpty: () => Boolean(this.edit) && !/\S/.test(this.editor.value),
       endEditAt: (flowId, entryId) => {
         if (flowId !== this.activeFlowId) return;
