@@ -225,7 +225,7 @@ export function normalizedShortText(p: ParsedCite, fmt: ShortCiteFormat, nowYear
   const s = p.short;
   if (!s) return null;
   const tok = s.date.text;
-  // A CME-shaped cite ("Modi ’25. Quals…") is held to the CME year
+  // A CME-shaped cite ("Quill ’25. Quals…") is held to the CME year
   // whatever the classic setting says, so both styles stay valid.
   if (isCmeCite(p)) fmt = 'cme';
   let date: string;

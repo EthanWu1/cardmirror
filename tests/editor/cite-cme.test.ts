@@ -149,9 +149,9 @@ describe('buildCmeCite', () => {
     // An old case keeps two digits ("’56").
     expect(cmeDateToken({ year: 1956, month: null, day: null }, NOW)).toBe('’56');
     // No judge: the court is the author and the oral cite.
-    const court = buildCmeCite({ kind: 'court', authors: [], date: { year: 1999, month: null, day: null }, title: 'Ex parte Pell Co.', publication: '', reporter: '749 So. 2d 1268', court: 'Supreme Court of Alabama', url: '' }, NOW);
-    expect(court.text).toBe('Supreme Court of Alabama ’99. Ex parte Pell Co. 749 So. 2d 1268, Supreme Court of Alabama. 1999.');
-    expect(marked(court)).toBe('Supreme Court of Alabama ’99');
+    const court = buildCmeCite({ kind: 'court', authors: [], date: { year: 1999, month: null, day: null }, title: 'Ex parte Pell Co.', publication: '', reporter: '512 A.2d 880', court: 'Supreme Court of Vermont', url: '' }, NOW);
+    expect(court.text).toBe('Supreme Court of Vermont ’99. Ex parte Pell Co. 512 A.2d 880, Supreme Court of Vermont. 1999.');
+    expect(marked(court)).toBe('Supreme Court of Vermont ’99');
   });
 
   it('missing pieces are dropped, never placeholders; no author → publication is the oral cite', () => {

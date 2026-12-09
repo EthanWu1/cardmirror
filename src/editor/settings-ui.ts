@@ -1308,8 +1308,8 @@ class SettingsModal {
       row.appendChild(text);
       row.appendChild(
         buildRadioChoiceEditor('citeStyle', [
-          { value: 'cme', label: 'CME — Shreeram Modi ’25. Quals. “Title.” Publication. April 28, 2025. URL. (default)' },
-          { value: 'classic', label: 'Classic — Modi 25 [Shreeram Modi, Quals, "Title," Publication, 4-28-2025, URL, accessed …]' },
+          { value: 'cme', label: 'CME — Mara Quill ’25. Quals. “Title.” Publication. April 28, 2025. URL. (default)' },
+          { value: 'classic', label: 'Classic — Quill 25 [Mara Quill, Quals, "Title," Publication, 4-28-2025, URL, accessed …]' },
         ]),
       );
       return row;

@@ -45,8 +45,8 @@ export interface ShortCite extends CiteSpan {
   year: number | null;
   /** What the cite mark covers by convention: last name(s) + date. */
   markRanges: Array<[number, number]>;
-  /** Another accepted mark: a one-name inline short ("The Epic ’25",
-   *  "Domestic Preparedness ’25") may be an outlet named as the oral
+  /** Another accepted mark: a one-name inline short ("The Lantern ’25",
+   *  "Grid Readiness ’25") may be an outlet named as the oral
    *  cite, marked whole. */
   altMarkRanges?: Array<[number, number]>;
 }
@@ -541,13 +541,13 @@ export function parseCite(text: string, opts: ParseOptions = {}): ParsedCite {
   return { text, short, longFrom, long, author, lastNames, title, source, dates, pubDate, noDate, urls, accessDate, signature, urlOnly };
 }
 
-/** A court reporter citation: "351 U.S. 570", "749 So. 2d 1268", "5 F.4th 12". */
+/** A court reporter citation: "351 U.S. 570", "512 So. 2d 880", "5 F.4th 12". */
 export const REPORTER_RE = /\b\d{1,4}\s+(?:U\.\s?S\.|S\.\s?Ct\.|L\.\s?Ed\.(?:\s?2d)?|F\.(?:\s?Supp\.)?(?:\s?\d(?:d|th))?|So\.(?:\s?\d(?:d|th))?|[A-Z][A-Za-z]*\.(?:\s?[A-Z][A-Za-z]*\.)+(?:\s?\d(?:d|th))?|[A-Z][A-Za-z]*\.\s?\d(?:d|th))\s+\d{1,5}\b/;
 
 /**
  * A CME-shaped short cite: the oral cite's year written with an
  * apostrophe ("’25", "’5-9") and the cite going on with a period
- * ("Shreeram Modi ’25. Undergraduate student…"), not a bracket or comma.
+ * ("Mara Quill ’25. Undergraduate student…"), not a bracket or comma.
  */
 export function isCmeShort(text: string, s: ShortCite): boolean {
   // A four-digit year is CME too when two digits would misread it

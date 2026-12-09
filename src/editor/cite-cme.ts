@@ -66,7 +66,7 @@ export interface CmeFields {
 
 export interface BuiltCmeCite {
   text: string;
-  /** The oral cite ("Modi ’25"): [markFrom, markTo) gets the Cite mark. */
+  /** The oral cite ("Quill ’25"): [markFrom, markTo) gets the Cite mark. */
   markFrom: number;
   markTo: number;
   /** Where the (sanitized) URL sits in `text`, or -1. */
