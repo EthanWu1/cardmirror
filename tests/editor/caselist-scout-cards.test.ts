@@ -275,7 +275,7 @@ describe('cards in the Scout doc', () => {
     const { doc, fetched, pull } = await scout('A', { [P1]: await affDoc(), [P4]: carterOnly }, 1);
     expect(fetched).toEqual([P4]);
     expect(pull.docs.map((d) => d.status)).toEqual(['ok', 'skipped']);
-    expect(openSourceNote(pull)).toBe('1 older document was not downloaded (at most 1 per search)');
+    expect(openSourceNote(pull)).toBe('1 older document was skipped (a school search reads the newest 1)');
     expect(section(doc, 'Heg').filter((l) => l.startsWith('  tag:'))).toEqual(['  tag: Hegemony is declining now']);
     expectClean(doc);
   });
@@ -347,7 +347,7 @@ describe('a school-wide scout', () => {
   it('applies the download cap across the whole school', async () => {
     const { fetched, pull } = await schoolScout(1);
     expect(fetched).toEqual([P3]);
-    expect(openSourceNote(pull)).toBe('1 older document was not downloaded (at most 1 per search)');
+    expect(openSourceNote(pull)).toBe('1 older document was skipped (a school search reads the newest 1)');
   });
 });
 
@@ -398,6 +398,23 @@ describe('downloading open-source documents', () => {
     expect(progress).toContain('0/10');
     expect(progress).toContain('wait 9/10');
     expect(progress[progress.length - 1]).toBe('10/10');
+  });
+
+  it('reads every document when no cap is given (a team search), with a time-left estimate', async () => {
+    const download = vi.fn(async (p: string) => okFile(p));
+    const etas: number[] = [];
+    const rounds = Array.from({ length: 12 }, (_, i) => round(i + 1, `q${i + 1}`));
+    const pull = (await pullOpenSourceDocs(rounds, {
+      download,
+      parse: fakeParse,
+      pacer: noWait(),
+      onProgress: (_d, _t, _w, eta) => etas.push(eta),
+    }))!;
+    expect(download).toHaveBeenCalledTimes(12);
+    expect(pull.docs.every((d) => d.status === 'ok')).toBe(true);
+    expect(pull.maxDocs).toBe(Infinity);
+    expect(etas[0]).toBeGreaterThan(0);
+    expect(etas[etas.length - 1]).toBe(0);
   });
 
   it('can be cancelled between downloads, including while waiting', async () => {
