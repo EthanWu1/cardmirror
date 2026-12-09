@@ -135,6 +135,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   extBridgeTake: () => ipcRenderer.invoke('host:ext-bridge-take'),
   extBridgeDupAnswer: (id: number, answer: { duplicate: boolean; where: string }) => ipcRenderer.invoke('host:ext-bridge-dup-answer', id, answer),
   extBridgeRevealFolder: () => ipcRenderer.invoke('host:ext-bridge-reveal-folder'),
+  extBridgePreviewAnswer: (id: number, answer: unknown) => ipcRenderer.invoke('host:ext-bridge-preview-answer', id, answer),
+  onExtBridgePreviewQuery(handler: (q: { id: number; page: unknown; text: string }) => void): () => void {
+    const listener = (_evt: unknown, q: { id: number; page: unknown; text: string }): void => handler(q);
+    ipcRenderer.on('ext-bridge:preview-query', listener);
+    return () => ipcRenderer.removeListener('ext-bridge:preview-query', listener);
+  },
   onExtBridgeIncoming(handler: () => void): () => void {
     const listener = (): void => handler();
     ipcRenderer.on('ext-bridge:incoming', listener);

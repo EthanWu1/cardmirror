@@ -13,6 +13,9 @@ import {
   validateCardsPayload,
   validateDuplicateBody,
   validatePairBody,
+  validatePreviewBody,
+  RAW_META_CAPS,
+  type BridgeDeps,
   type BridgeRequest,
   type CardsPayload,
   type StoredPairing,
@@ -38,10 +41,11 @@ function payload(): CardsPayload {
   };
 }
 
-function setup(opts: { stored?: StoredPairing | null; now?: () => number } = {}) {
+function setup(opts: { stored?: StoredPairing | null; now?: () => number; preview?: BridgeDeps['preview'] } = {}) {
   let stored = opts.stored ?? null;
   const delivered: CardsPayload[] = [];
   const bridge = new ExtBridge({
+    ...(opts.preview ? { preview: opts.preview } : {}),
     version: '9.9.9',
     loadPairing: () => stored,
     savePairing: (p) => {
@@ -396,5 +400,96 @@ describe('the server', () => {
       await bridge.stop();
       await new Promise<void>((r) => blocker.close(() => r()));
     }
+  });
+});
+
+describe('v2 payload: raw metadata, tag, edited cite, heading', () => {
+  const full = (): CardsPayload => {
+    const p = payload();
+    p.page.bylines = ['By Mara Quill'];
+    p.page.authorBio = ['Mara Quill is a fellow at the Lantern Institute.'];
+    p.page.meta.push(['citation_author_institution', 'Lantern Institute'], ['citation_author', 'Quill, Mara'], ['twitter:label1', 'Written by']);
+    p.cards[0]!.tag = 'Storage fails';
+    p.cards[0]!.cite = { text: 'Quill 25 [cite]', markFrom: 0, markTo: 8 };
+    p.heading = 'Storage answers';
+    return p;
+  };
+  it('accepts the new fields and keeps repeated meta in order', () => {
+    const v = validateCardsPayload(full());
+    expect(v.ok).toBe(true);
+    if (!v.ok) return;
+    expect(v.value.page.bylines).toEqual(['By Mara Quill']);
+    expect(v.value.page.meta.map(([n]) => n)).toEqual(['citation_title', 'citation_author_institution', 'citation_author', 'twitter:label1']);
+    expect(v.value.cards[0]!.cite).toEqual({ text: 'Quill 25 [cite]', markFrom: 0, markTo: 8 });
+    expect(v.value.heading).toBe('Storage answers');
+  });
+  it('the new fields stay optional (an older extension still works)', () => {
+    expect(validateCardsPayload(payload()).ok).toBe(true);
+  });
+  it('rejects over-cap and malformed raw metadata', () => {
+    const many = full();
+    many.page.bylines = Array.from({ length: RAW_META_CAPS.bylines + 1 }, () => 'x');
+    expect(validateCardsPayload(many)).toMatchObject({ ok: false, error: 'page.bylines: too many items' });
+    const long = full();
+    long.page.authorBio = ['x'.repeat(RAW_META_CAPS.authorBioLen + 1)];
+    expect(validateCardsPayload(long).ok).toBe(false);
+    const wrong = full() as unknown as { page: Record<string, unknown> };
+    wrong.page['bylines'] = [42];
+    expect(validateCardsPayload(wrong).ok).toBe(false);
+    const extra = full() as unknown as { page: Record<string, unknown> };
+    extra.page['cookies'] = 'x';
+    expect(validateCardsPayload(extra).ok).toBe(false);
+  });
+  it('rejects a bad cite mark, a long tag, a multi-line heading, unknown card fields', () => {
+    const badMark = full();
+    badMark.cards[0]!.cite = { text: 'Quill', markFrom: 2, markTo: 9 };
+    expect(validateCardsPayload(badMark).ok).toBe(false);
+    const neg = full();
+    neg.cards[0]!.cite = { text: 'Quill', markFrom: -1, markTo: 2 };
+    expect(validateCardsPayload(neg).ok).toBe(false);
+    const frac = full();
+    frac.cards[0]!.cite = { text: 'Quill', markFrom: 0.5, markTo: 2 };
+    expect(validateCardsPayload(frac).ok).toBe(false);
+    const tag = full();
+    tag.cards[0]!.tag = 'x'.repeat(2001);
+    expect(validateCardsPayload(tag).ok).toBe(false);
+    const head = full();
+    head.heading = 'Two\nlines';
+    expect(validateCardsPayload(head).ok).toBe(false);
+    const extra = full() as unknown as { cards: Array<Record<string, unknown>> };
+    extra.cards[0]!['html'] = '<b>';
+    expect(validateCardsPayload(extra).ok).toBe(false);
+  });
+});
+
+describe('POST /preview', () => {
+  const answer = { cite: { text: 'Quill 25 [Mara Quill, The Lantern]', markFrom: 0, markTo: 8 }, paragraphs: ['First.', 'Second.'], site: 'The Lantern' };
+  it('signed: answers the app’s cite and paragraphs, files nothing', async () => {
+    const seen: unknown[] = [];
+    const { bridge, delivered } = setup({
+      preview: async (q) => {
+        seen.push(q);
+        return answer;
+      },
+    });
+    const key = await pairOk(bridge);
+    const r = await bridge.handle(signed(key, 'POST', '/preview', { page: payload().page, text: 'First.\nSecond.' }));
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual(answer);
+    expect(seen).toHaveLength(1);
+    expect(delivered).toHaveLength(0);
+  });
+  it('unsigned, GET, wrong schema, no window, or a bad answer are refused', async () => {
+    const { bridge } = setup({ preview: async () => null });
+    const key = await pairOk(bridge);
+    expect((await bridge.handle(req({ path: '/preview', json: { page: payload().page, text: 'x' } }))).status).toBe(401);
+    expect((await bridge.handle(signed(key, 'GET', '/preview'))).status).toBe(404);
+    expect((await bridge.handle(signed(key, 'POST', '/preview', { page: payload().page, text: 'x', extra: 1 }))).status).toBe(400);
+    expect((await bridge.handle(signed(key, 'POST', '/preview', { page: payload().page, text: '   ' }))).status).toBe(400);
+    expect((await bridge.handle(signed(key, 'POST', '/preview', { page: payload().page, text: 'x' }))).status).toBe(503);
+    const bad = setup({ preview: async () => ({ ...answer, cite: { text: 'a', markFrom: 0, markTo: 9 } }) });
+    const key2 = await pairOk(bad.bridge);
+    expect((await bad.bridge.handle(signed(key2, 'POST', '/preview', { page: payload().page, text: 'x' }))).status).toBe(500);
+    expect(validatePreviewBody({ page: { ...payload().page, url: 'file:///c:/x' }, text: 'x' }).ok).toBe(false);
   });
 });

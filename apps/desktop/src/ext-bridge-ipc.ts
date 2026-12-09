@@ -14,9 +14,22 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { ExtBridge, queueWithCaps, type BridgeStatus, type CardsPayload, type DuplicateAnswer, type DuplicateQuery, type StoredPairing } from './ext-bridge.js';
+import {
+  ExtBridge,
+  queueWithCaps,
+  validatePreviewAnswer,
+  type BridgeStatus,
+  type CardsPayload,
+  type DuplicateAnswer,
+  type DuplicateQuery,
+  type PreviewAnswer,
+  type PreviewQuery,
+  type StoredPairing,
+} from './ext-bridge.js';
 
 const MAX_PENDING = 200;
+/** A preview may look the DOI up (as filing does): allow a few seconds. */
+const PREVIEW_TIMEOUT_MS = 6000;
 /** Cards waiting for a window, in all: about ten full-size payloads. */
 const MAX_PENDING_BYTES = 20 * 1024 * 1024;
 const DUP_TIMEOUT_MS = 1500;
@@ -115,6 +128,34 @@ function duplicateCheck(q: DuplicateQuery): Promise<DuplicateAnswer> {
   });
 }
 
+let nextPreview = 1;
+const previews = new Map<number, (a: PreviewAnswer | null) => void>();
+
+/** Ask one window (the focused one, else the first) to build the preview:
+ *  the cite in the user's style and the body's paragraphs. Nothing is
+ *  filed. Null after PREVIEW_TIMEOUT_MS or with no window. */
+function preview(q: PreviewQuery): Promise<PreviewAnswer | null> {
+  const focused = BrowserWindow.getFocusedWindow();
+  const win = focused && !focused.isDestroyed() ? focused : liveWindows()[0];
+  if (!win) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const id = nextPreview++;
+    const timer = setTimeout(() => done(null), PREVIEW_TIMEOUT_MS);
+    const done = (a: PreviewAnswer | null): void => {
+      if (!previews.has(id)) return;
+      previews.delete(id);
+      clearTimeout(timer);
+      resolve(a);
+    };
+    previews.set(id, done);
+    try {
+      win.webContents.send('ext-bridge:preview-query', { id, page: q.page, text: q.text });
+    } catch {
+      done(null);
+    }
+  });
+}
+
 /** Where the built extension lives: shipped as an extra resource, or the
  *  repo's apps/extension/dist when running from source. */
 export function extensionFolder(): string {
@@ -135,6 +176,7 @@ function ensureBridge(): ExtBridge {
       savePairing,
       deliver,
       duplicateCheck,
+      preview,
       onChange: () => broadcast('ext-bridge:status', statusOut()),
     });
   }
@@ -178,6 +220,14 @@ export function registerExtBridgeIpc(): void {
     }
     q.answers++;
     if (q.answers >= q.expected) q.done({ duplicate: false, where: '' });
+  });
+  ipcMain.handle('host:ext-bridge-preview-answer', (_e, id: unknown, answer: unknown) => {
+    if (typeof id !== 'number') return;
+    const done = previews.get(id);
+    if (!done) return;
+    // The bridge checks the shape and caps again before it answers.
+    const v = validatePreviewAnswer(answer);
+    done(v.ok ? v.value : null);
   });
   ipcMain.handle('host:ext-bridge-reveal-folder', () => {
     const folder = extensionFolder();
