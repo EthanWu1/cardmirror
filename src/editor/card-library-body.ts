@@ -52,13 +52,18 @@ function contentWords(text: string): string[] {
     .filter((w) => w.length >= 3 && !STOP.has(w));
 }
 
+/** Text scanned for years and cite matches (a cite or lead paragraph is far shorter). */
+const MAX_SCAN_CHARS = 4000;
+
 /** Years named in text, as two digits: "2025", "3-10-22", "Ruff ’25", "Ruff 25". */
 function yearsOf(text: string): Set<string> {
   const out = new Set<string>();
-  const t = text.replace(URL_G, ' ');
+  // Capped, and the word runs start at a word edge with a bounded length,
+  // so a long letter run cannot make the scan quadratic.
+  const t = text.slice(0, MAX_SCAN_CHARS).replace(URL_G, ' ');
   for (const m of t.matchAll(/(?<![\d.])(?:19|20)(\d{2})(?![\d.])/g)) out.add(m[1]!);
   for (const m of t.matchAll(/(?<![\d.])\d{1,2}[-/.]\d{1,2}[-/.](\d{2}|\d{4})(?!\d)/g)) out.add(m[1]!.slice(-2));
-  for (const m of t.matchAll(/\p{L}{2,}\.?,?\s*['’‘]\s?(\d{2})(?!\d)|\p{L}{2,},?\s+(\d{2})(?![\d.,%])/gu)) out.add((m[1] ?? m[2])!);
+  for (const m of t.matchAll(/(?<!\p{L})\p{L}{2,40}\.?,?\s*['’‘]\s?(\d{2})(?!\d)|(?<!\p{L})\p{L}{2,40},?\s+(\d{2})(?![\d.,%])/gu)) out.add((m[1] ?? m[2])!);
   return out;
 }
 
