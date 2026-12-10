@@ -46,12 +46,41 @@ buildSync({
 
 // The card library service (utilityProcess entry) and its worker_threads
 // card reader. The worker is listed in asarUnpack, like the evidence one.
+// The shared library pack link (apps/desktop/card-pack.json, gitignored)
+// is baked into the service bundle only; nothing is written to src/, so
+// the link never lands in git. No file, or no url: no built-in pack.
+function cardPackDefine() {
+  const file = path.join(__dirname, '..', 'card-pack.json');
+  let pack = null;
+  try {
+    const raw = require('fs').readFileSync(file, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.url === 'string' && parsed.url.trim()) {
+      pack = {
+        url: parsed.url.trim(),
+        sizeBytes: Number(parsed.sizeBytes) || 0,
+        cards: Number(parsed.cards) || 0,
+        sha256: typeof parsed.sha256 === 'string' ? parsed.sha256.trim() : '',
+      };
+    }
+  } catch (err) {
+    if (err && err.code !== 'ENOENT') throw new Error(`card-pack.json could not be read: ${err.message}`);
+  }
+  console.log(`[build-service] card library pack link: ${pack ? 'built in' : 'none'}`);
+  // Main reads this (no link in it) to know, without starting the
+  // service, whether to offer the pack at first run.
+  const info = path.join(__dirname, '..', 'dist', 'card-pack-info.json');
+  require('fs').mkdirSync(path.dirname(info), { recursive: true });
+  require('fs').writeFileSync(info, JSON.stringify(pack ? { sizeBytes: pack.sizeBytes, cards: pack.cards } : null));
+  return { __CM_CARD_PACK__: JSON.stringify(pack) };
+}
 buildSync({
   entryPoints: [path.join(__dirname, '..', 'src', 'card-library', 'service.ts')],
   bundle: true,
   platform: 'node',
   format: 'cjs',
   outfile: path.join(__dirname, '..', 'dist', 'card-library-service.cjs'),
+  define: cardPackDefine(),
   logLevel: 'warning',
 });
 buildSync({

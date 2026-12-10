@@ -156,6 +156,41 @@ export interface DownloadOptions {
   bearer?: string;
   /** Free bytes on the disk holding `partPath` (default: fs.statfs). */
   freeBytes?: (dir: string) => Promise<number>;
+  /** The largest file accepted (default MAX_BULK_BYTES). */
+  maxBytes?: number;
+  /** Accept header (default zip). */
+  accept?: string;
+  /** Where redirects may go (on top of the public-https check). A
+   *  redirect elsewhere is refused. */
+  allowRedirect?: (u: URL) => boolean;
+  /** A 200 answer that is a web page instead of the file: the page's
+   *  text (at most 2 MB) -> a URL to fetch instead, or null to give up
+   *  with `htmlMessage`. Without it, the page is saved like any file. */
+  onHtml?: (html: string) => string | null;
+  htmlMessage?: string;
+  /** The message for 401/403/404/410 (default: openCaselist's). */
+  goneMessage?: string;
+}
+
+const MAX_HTML_BYTES = 2 * 1024 * 1024;
+
+async function readSmallText(res: Response, max: number): Promise<string> {
+  if (!res.body) return '';
+  const reader = res.body.getReader();
+  const parts: Uint8Array[] = [];
+  let n = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    n += value.byteLength;
+    if (n > max) {
+      void reader.cancel().catch(() => {});
+      break;
+    }
+    parts.push(value);
+  }
+  return Buffer.concat(parts).toString('utf8');
 }
 
 /** Room kept free on the disk after a download. */
@@ -215,11 +250,12 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
   const fetchImpl = opts.fetch ?? ((u, i) => fetch(u, i));
   const sleep = opts.sleep ?? defaultSleep;
   const maxAttempts = opts.maxAttempts ?? 8;
+  const maxBytes = opts.maxBytes ?? MAX_BULK_BYTES;
   let etag = opts.etag;
   let attempt = 0;
   // openCaselist's route may answer with a redirect to the file's storage;
   // that one hop is followed once per request, without the token.
-  const origin = opts.url;
+  let origin = opts.url;
   let redirects = 0;
   let target = origin;
   let viaRedirect = false;
@@ -238,7 +274,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
     } catch {
       got = 0;
     }
-    const headers: Record<string, string> = { Accept: 'application/zip, application/octet-stream' };
+    const headers: Record<string, string> = { Accept: opts.accept ?? 'application/zip, application/octet-stream' };
     if (got > 0) {
       headers['Range'] = `bytes=${got}-`;
       if (etag) headers['If-Range'] = etag;
@@ -261,6 +297,9 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       const loc = res.headers.get('Location');
       if (!loc || ++redirects > 3) throw new DownloadError('refused', 'The download server answered oddly. Try again later.');
       target = checkRedirect(loc, target);
+      if (opts.allowRedirect && !opts.allowRedirect(new URL(target))) {
+        throw new DownloadError('refused', 'The download server sent CardMirror somewhere it does not download from.');
+      }
       viaRedirect = true;
       continue;
     }
@@ -286,7 +325,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
     }
     if (res.status === 404 || res.status === 403 || res.status === 410 || res.status === 401) {
       void res.body?.cancel().catch(() => {});
-      throw new DownloadError('gone', 'That bulk file is no longer offered (openCaselist makes a new one each week). Press Update to get the newest.');
+      throw new DownloadError('gone', opts.goneMessage ?? 'That bulk file is no longer offered (openCaselist makes a new one each week). Press Update to get the newest.');
     }
     if (res.status >= 500) {
       void res.body?.cancel().catch(() => {});
@@ -299,6 +338,18 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
     if (res.status !== 200 && res.status !== 206) {
       void res.body?.cancel().catch(() => {});
       throw new DownloadError('refused', `The download was refused (${res.status}).`);
+    }
+    if (opts.onHtml && /text\/html/i.test(res.headers.get('Content-Type') ?? '')) {
+      // A web page where the file should be (Drive's confirm page, or its
+      // "too many downloads" page): never saved as the file.
+      const html = await readSmallText(res, MAX_HTML_BYTES).catch(() => '');
+      const next = opts.onHtml(html);
+      if (!next) throw new DownloadError('refused', opts.htmlMessage ?? 'The server sent a web page instead of the file.');
+      if (opts.allowRedirect && !opts.allowRedirect(new URL(next))) {
+        throw new DownloadError('refused', 'The download server sent CardMirror somewhere it does not download from.');
+      }
+      origin = next;
+      continue;
     }
     const newTag = res.headers.get('ETag');
     if (newTag && newTag !== etag) {
@@ -323,7 +374,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       const len = Number(res.headers.get('Content-Length') ?? '0');
       total = Number.isFinite(len) ? len : 0;
     }
-    if (total > MAX_BULK_BYTES) {
+    if (total > maxBytes) {
       void res.body?.cancel().catch(() => {});
       await fsp.rm(opts.partPath, { force: true }).catch(() => {});
       throw new DownloadError('too-large', 'That download is far larger than a bulk file should be.');
@@ -363,7 +414,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
         if (done) break;
         if (!value) continue;
         pos += value.byteLength;
-        if (pos > MAX_BULK_BYTES || (total > 0 && pos > total)) throw new DownloadError('too-large', 'The download is larger than announced.');
+        if (pos > maxBytes || (total > 0 && pos > total)) throw new DownloadError('too-large', 'The download is larger than announced.');
         if (!out.write(value)) await Promise.race([new Promise<void>((r) => out.once('drain', () => r())), failed]);
         const now = Date.now();
         if (now - lastReport > 250) {

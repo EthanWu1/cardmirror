@@ -109,3 +109,11 @@ COLLAB_ADDITIVE_REVIEW.md
 
 # Local build with the real relay token: never commit
 /pairing-build.js
+
+# The shared card library pack link (baked into the build): never commit.
+# Copy apps/desktop/card-pack.example.json and fill in the link.
+/apps/desktop/card-pack.json
+# Library packs and their sidecars, wherever an export lands in the tree.
+*.cmpack
+*.cmpack.part
+*.card-pack.json

@@ -74,6 +74,8 @@ function fakeClient(): CardLibraryClient & { queries: CardLibraryQueryParams[] }
     remove: async () => {},
     rebuild: async () => {},
     pause: async () => {},
+    downloadPack: async () => ({ started: true }),
+    cancelExport: async () => {},
     onChanged: () => () => {},
     onStatus: () => () => {},
   };

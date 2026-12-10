@@ -507,6 +507,10 @@ export interface Settings {
    *  those commands or keys were already bound). Auto-set; no settings
    *  row. See window-keys-offer.ts. */
   hasSeenWindowKeysOffer: boolean;
+  /** Desktop-only. The first-run "Download the card library?" question
+   *  (builds with a shared library pack link) was answered, either way.
+   *  Auto-set; no settings row. See card-pack-offer.ts. */
+  cardPackOfferAnswered: boolean;
   /** Desktop-only. When set, "New Speech Document" saves into this
    *  directory by default (instead of leaving the doc unsaved until
    *  the user picks a location). Empty string means no default — the
@@ -2006,6 +2010,7 @@ const DEFAULTS: Settings = {
   hasSeenUiTour: false,
   hasSeenCutInPlaceNotice: false,
   hasSeenWindowKeysOffer: false,
+  cardPackOfferAnswered: false,
   defaultSpeechDocFolder: '',
   defaultSpeechDocFormat: 'docx',
   speechDocFilenameTemplate: DEFAULT_SPEECH_FILENAME_TEMPLATE,
@@ -2321,6 +2326,7 @@ export function hasCustomizedSettings(
     'hasSeenUiTour',
     'hasSeenCutInPlaceNotice',
     'hasSeenWindowKeysOffer',
+    'cardPackOfferAnswered',
   ],
 ): boolean {
   try {
@@ -5424,6 +5430,7 @@ function sanitize(s: Settings): Settings {
     hasSeenUiTour: s.hasSeenUiTour === true,
     hasSeenCutInPlaceNotice: s.hasSeenCutInPlaceNotice === true,
     hasSeenWindowKeysOffer: s.hasSeenWindowKeysOffer === true,
+    cardPackOfferAnswered: s.cardPackOfferAnswered === true,
     defaultSpeechDocFolder:
       typeof s.defaultSpeechDocFolder === 'string'
         ? s.defaultSpeechDocFolder
