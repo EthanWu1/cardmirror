@@ -19,6 +19,7 @@ import { CLIPBOARD_BUSY_MESSAGE } from '../clipboard-write.js';
 import type { InsertResult } from '../browser-ext/insert-cards.js';
 import { cardLibraryAvailable, getCardLibraryClient, type CardLibraryClient } from '../card-library-client.js';
 import type { CardLibraryHit, CardLibraryQueryResult } from '../card-library-protocol.js';
+import { cardPreview } from './card-preview.js';
 import './card-library.css';
 
 export interface CardLibraryResultsOptions {
@@ -127,7 +128,8 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     if (c.cite) li.append(el('div', 'pmd-research-authors pmd-research-card-cite', c.cite));
     const where = [c.source, teamsText(c.teams)].filter(Boolean).join(' · ');
     if (where) li.append(el('div', 'pmd-research-why pmd-research-card-source', where));
-    if (c.preview) li.append(el('p', 'pmd-research-card-preview', c.preview));
+    const preview = c.preview ? cardPreview(c.preview) : null;
+    if (preview) li.append(preview);
     const actions = el('div', 'pmd-research-actions');
     const insert = btn(
       'pmd-research-action pmd-research-cut',

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Cards tab's formatted preview of a library card (verbaPreview).
 import { describe, expect, it } from 'vitest';
-import { verbaPreview } from '../../src/editor/research/research-cards-ui.js';
+import { cardPreview as verbaPreview } from '../../src/editor/research/card-preview.js';
 
 describe('verbaPreview', () => {
   it('keeps highlight, underline and bold as the card will look', () => {

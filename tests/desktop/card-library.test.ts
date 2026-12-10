@@ -27,6 +27,7 @@ import {
   isFullCite,
   normalizeBody,
   bodyHash,
+  markedPreview,
 } from '../../apps/desktop/src/card-library/extract.js';
 import { createCardLibraryCore, labelForZip, seasonOf, type CardLibraryCore } from '../../apps/desktop/src/card-library/core.js';
 import { checkBulkUrl, downloadResumable, DownloadError, type FetchLike } from '../../apps/desktop/src/card-library/download.js';
@@ -531,5 +532,25 @@ describe('bulk download', () => {
 
     // A link outside the bulk path is refused before any request.
     await expect(core.download({ caselist: 'hspolicy25', name: next, url: 'https://evil.example.com/x.zip' })).rejects.toBeInstanceOf(DownloadError);
+  });
+});
+
+describe('markedPreview', () => {
+  it('keeps highlight and underline as markers the Cards tab reads', () => {
+    const p = markedPreview(cardNode({ tag: 'T', short: "Quill '23", body: 'Zorbium cuts emissions fast', marked: 'highlight' }));
+    expect(p).toBe('==<u>Zorbium</u>== <u>cuts emissions fast</u>');
+  });
+
+  it("splits marker-like characters in the card's own text", () => {
+    const p = markedPreview(cardNode({ tag: 'T', body: 'a == b ** c <u>d</u>' }));
+    expect(p).not.toContain('==');
+    expect(p).not.toContain('**');
+    expect(p).not.toMatch(/<\/?u>/);
+  });
+
+  it('caps the text length', () => {
+    const p = markedPreview(cardNode({ tag: 'T', body: 'word '.repeat(400).trim() }), 50);
+    expect(p.length).toBeLessThanOrEqual(50);
+    expect(p.endsWith('…')).toBe(true);
   });
 });

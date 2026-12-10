@@ -82,6 +82,45 @@ export function shortCiteOf(citePara: PMNode | null, cite: string): string {
   return m ? `${m[1]} ${m[2]}` : '';
 }
 
+/** Marker characters a card's own text must not form: a zero-width space
+ *  splits "==", "**", "<u>" and "</u>" so text never reads as a mark. */
+const escapeMarkers = (s: string): string =>
+  s.replace(/=(?==)/g, '=​').replace(/\*(?=\*)/g, '*​').replace(/<(\/?u>)/gi, '<​$1');
+
+/**
+ * The start of a card's body with its marks, in the marker text the Cards
+ * tab preview reads (card-preview.ts): ==highlight==, <u>underline</u>,
+ * **<u>emphasis</u>**, a blank line between paragraphs. At most `max`
+ * characters of text.
+ */
+export function markedPreview(card: PMNode, max = PREVIEW_CHARS): string {
+  let left = max;
+  const paras: string[] = [];
+  card.forEach((child) => {
+    if (child.type.name !== 'card_body' || left <= 0) return;
+    let out = '';
+    child.descendants((n) => {
+      if (!n.isText || left <= 0) return left > 0;
+      let text = (n.text ?? '').replace(/\s+/g, ' ');
+      if (text.length > left) text = `${text.slice(0, left - 1)}…`;
+      left -= text.length;
+      const names = new Set(n.marks.map((m) => m.type.name));
+      const lead = /^\s*/.exec(text)![0];
+      const trail = /\s*$/.exec(text)![0];
+      let core = escapeMarkers(text.trim());
+      if (core) {
+        if (names.has('emphasis_mark')) core = `**<u>${core}</u>**`;
+        else if (names.has('underline_mark') || names.has('underline_direct')) core = `<u>${core}</u>`;
+        if (names.has('highlight')) core = `==${core}==`;
+      }
+      out += lead + core + trail;
+      return true;
+    });
+    if (out.trim()) paras.push(out.trim());
+  });
+  return paras.join('\n\n');
+}
+
 /** Is `cite` a full cite (more than the short form) with a 4-digit year? */
 export function isFullCite(cite: string, shortCite: string): boolean {
   return cite.length >= shortCite.length + 25 && YEAR4.test(cite);
@@ -115,7 +154,7 @@ export function libraryCardsOf(doc: PMNode): ExtractedCard[] {
       tag: c.tag,
       cite,
       shortCite,
-      preview: c.body.length > PREVIEW_CHARS ? `${c.body.slice(0, PREVIEW_CHARS - 1)}…` : c.body,
+      preview: markedPreview(c.node) || (c.body.length > PREVIEW_CHARS ? `${c.body.slice(0, PREVIEW_CHARS - 1)}…` : c.body),
       hashHi: hi,
       hashLo: lo,
       words: countWords(c.body),
