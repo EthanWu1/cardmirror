@@ -5,7 +5,7 @@
  * palette, rebindable, and grouped with the other cite tools.
  */
 
-export type CardFromUrlCommandId = 'cardFromUrl' | 'researchInbox' | 'insertFootnoteMarkers';
+export type CardFromUrlCommandId = 'cardFromUrl' | 'readAndCut' | 'researchInbox' | 'insertFootnoteMarkers';
 
 interface CardFromUrlCommandSpec {
   label: string;
@@ -19,6 +19,13 @@ export const CARD_FROM_URL_COMMANDS: Record<CardFromUrlCommandId, CardFromUrlCom
     aliases: ['card from url', 'cut card', 'url', 'article', 'cite', 'new card', 'web page', 'paste article', 'card from text'],
     // W for web. Free in every default keymap (default-keys-unique test).
     key: 'Mod-Alt-w',
+  },
+  // Read and cut: the article in a reader panel beside the document.
+  readAndCut: {
+    label: 'Read and Cut',
+    aliases: ['reader', 'read article', 'side panel', 'open in reader', 'cut from article', 'read source'],
+    // Shift on Card from URL's key. Free in every default keymap (default-keys-unique test).
+    key: 'Mod-Alt-Shift-w',
   },
   // Cards cut in the browser (Cut to CardMirror extension) wait here.
   researchInbox: {

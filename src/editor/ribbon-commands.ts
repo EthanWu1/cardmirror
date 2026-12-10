@@ -85,6 +85,7 @@ import {
 } from './card-from-url-commands.js';
 import { insertFootnoteMarkers } from './footnote-markers.js';
 import { openCardFromUrl } from './card-from-url-ui.js';
+import { promptReadAndCut } from './source-reader-ui.js';
 import { openResearchInbox } from './browser-ext/research-inbox-ui.js';
 import {
   RESEARCH_ALIASES,
@@ -6555,6 +6556,10 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
       if (!dispatch) return true;
       if (id === 'researchInbox') {
         openResearchInbox(view ?? null);
+        return true;
+      }
+      if (id === 'readAndCut') {
+        void promptReadAndCut(view ?? null);
         return true;
       }
       if (!view) return false;

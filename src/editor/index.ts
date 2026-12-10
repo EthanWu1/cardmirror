@@ -104,6 +104,7 @@ import { dropzoneStore, deriveDropzoneLabel } from './dropzone-store.js';
 import { DropzoneController } from './dropzone-ui.js';
 import { mountPairingPills, initPairingWiring } from './pairing/pairing-wiring.js';
 import { initExtBridgeReceiver } from './browser-ext/ext-receive.js';
+import { installSourceReader } from './source-reader-ui.js';
 import {
   setReceivedInsertNavHook, insertMostRecentReceived, RECEIVE_NEEDS_DOC_MESSAGE } from './pairing/inbox-insert.js';
 import { openReceivedInbox, previewMostRecentReceived } from './pairing/receive-pill-ui.js';
@@ -3388,6 +3389,7 @@ if (cardMenuBtn) {
         title: 'Create',
         items: [
           { label: 'Card from URL / Text…', commandId: 'cardFromUrl', run: () => runRibbon('cardFromUrl') },
+          { label: 'Read and Cut…', commandId: 'readAndCut', run: () => runRibbon('readAndCut') },
           { label: 'Research…', commandId: 'research', run: () => runRibbon('research') },
         ],
       },
@@ -11721,6 +11723,8 @@ if (!BOOT_MOBILE) {
   // Cut to CardMirror (browser extension): the bridge follows its setting;
   // incoming cards go to the cursor or the Research inbox.
   initExtBridgeReceiver(() => (homeScreen.isVisible() ? null : getActiveView()));
+  // Read and cut: reader cards go into the focused document (none under home).
+  installSourceReader(() => (homeScreen.isVisible() ? null : getActiveView()));
   // The receive pill lives in the HOME SCREEN'S own dock while home is
   // visible — collab invites join a NEW doc, so seeing/accepting them
   // must not require one open, and the pill's home position should be
