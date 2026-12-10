@@ -117,6 +117,9 @@ export class CardTable {
   groupCount = 0;
   /** Sources whose cards no longer count. */
   readonly removed = new Set<number>();
+  /** How many teams one card stands for: 1, except a library pack's card,
+   *  which carries the count the pack was made with. */
+  teamWeight: (id: number) => number = () => 1;
 
   private ensure(n: number): void {
     const need = n * RECORD_BYTES;
@@ -227,6 +230,11 @@ export class CardTable {
   /** 0–100, or -1 when not scored yet. */
   quality = (id: number): number => this.view.getUint8(id * RECORD_BYTES + 27) - 1;
   ayKey = (id: number): number => this.sigView.getUint32(id * SIG_BYTES, true);
+  sigOf(id: number): number[] {
+    const out: number[] = [];
+    for (let k = 0; k < SIG_K; k++) out.push(this.sigView.getUint16(id * SIG_BYTES + 4 + k * 2, true));
+    return out;
+  }
 
   dead = (id: number): boolean => this.removed.has(this.src(id));
 
@@ -349,11 +357,12 @@ export class CardTable {
       for (const g of [this.slotBest, this.slotTeams, this.slotLastTeam, this.slotParent, this.groupBest, this.groupTeams, this.slotFirst]) g.ensure(slot + 1);
       this.slotBest.a[slot] = id;
       this.slotFirst.a[slot] = id;
-      this.slotTeams.a[slot] = 1;
+      const weight = Math.max(1, Math.min(0xffff, this.teamWeight(id)));
+      this.slotTeams.a[slot] = weight;
       this.slotLastTeam.a[slot] = team;
       this.slotParent.a[slot] = slot;
       this.groupBest.a[slot] = id;
-      this.groupTeams.a[slot] = 1;
+      this.groupTeams.a[slot] = weight;
       this.groupCount++;
       this.cardSlot.a[id] = slot;
       this.groupNewSlot(slot, id);
@@ -364,9 +373,10 @@ export class CardTable {
     // side), so a change of team is a new team.
     if (this.slotLastTeam.a[slot] !== team) {
       this.slotLastTeam.a[slot] = team;
-      if (this.slotTeams.a[slot]! < 0xffffffff) this.slotTeams.a[slot]!++;
+      const add = Math.max(1, Math.min(0xffff, this.teamWeight(id)));
+      this.slotTeams.a[slot] = Math.min(0xffffffff, this.slotTeams.a[slot]! + add);
       const root = this.find(slot);
-      if (this.groupTeams.a[root]! < 0xffffffff) this.groupTeams.a[root]!++;
+      this.groupTeams.a[root] = Math.min(0xffffffff, this.groupTeams.a[root]! + add);
     }
     const best = this.slotBest.a[slot]!;
     if (this.dead(best) || this.better(id, best)) {

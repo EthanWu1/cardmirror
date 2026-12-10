@@ -36,6 +36,22 @@ export interface ExtractedCard {
   fullCite: boolean;
   /** Quality score, cite fields, near-copy key and signature (enrich.ts). */
   extras?: CardExtras;
+  /** Library packs only: the card's own season and source label (a Word
+   *  file's cards take both from their source). */
+  season?: number;
+  source?: string;
+}
+
+/** A card asked for by export: its place in the file and body hash. */
+export interface ExportWant {
+  idx: number;
+  hashHi: number;
+  hashLo: number;
+}
+
+export interface ExportedCard {
+  card: ExtractedCard;
+  json: unknown;
 }
 
 const PREVIEW_CHARS = 320;
@@ -174,6 +190,26 @@ export function libraryCardsOf(doc: PMNode): ExtractedCard[] {
 export async function extractLibraryCards(bytes: Uint8Array): Promise<ExtractedCard[]> {
   assertSafeDocxSize(bytes);
   return libraryCardsOf(await fromDocx(bytes));
+}
+
+/** Library pack export: the asked-for cards of one Word file, each as a
+ *  library card plus its placeable ProseMirror JSON. Each is found by its
+ *  place, or (the file changed since it was read) by its body hash; null
+ *  when it is gone. One parse per file, however many cards. */
+export async function exportCardsAt(bytes: Uint8Array, want: ExportWant[]): Promise<Array<ExportedCard | null>> {
+  assertSafeDocxSize(bytes);
+  const doc = await fromDocx(bytes);
+  const nodes = extractDoc(doc).cards;
+  const lib = libraryCardsOf(doc);
+  const byIdx = new Map(lib.map((c) => [c.idx, c]));
+  return want.map((w) => {
+    let c = byIdx.get(w.idx);
+    if (!c || c.hashHi !== w.hashHi >>> 0 || c.hashLo !== w.hashLo >>> 0) {
+      c = lib.find((x) => x.hashHi === w.hashHi >>> 0 && x.hashLo === w.hashLo >>> 0);
+    }
+    const node = c ? nodes[c.idx] : undefined;
+    return c && node ? { card: c, json: placeableCard(node.node).toJSON() } : null;
+  });
 }
 
 /** The card at `idx` (or, if the file changed, the first card with this

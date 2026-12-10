@@ -27,6 +27,7 @@
  * is the slot's team count.
  */
 
+import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
@@ -50,6 +51,8 @@ import type { AnchorDescriptor } from '../../../../src/editor/learn-anchor.js';
 import {
   CARD_LIBRARY_MAX_BODY_WORDS,
   CARD_LIBRARY_MAX_TAG_WORDS,
+  CARD_LIBRARY_PACK_LABEL,
+  type CardLibraryExportStatus,
   type CardLibraryCardResult,
   type CardLibraryDownloadRequest,
   type CardLibraryHit,
@@ -71,7 +74,7 @@ import {
   RECORD_BYTES,
   strHash,
 } from './card-table.js';
-import type { ExtractedCard } from './extract.js';
+import type { ExportWant, ExportedCard, ExtractedCard } from './extract.js';
 import {
   CARD_LIBRARY_MIN_QUALITY,
   type CardLibraryCiteFields,
@@ -84,10 +87,28 @@ import { normalizeLibraryCite, parseLibraryCite } from './cite-normalize.js';
 import { fallbackQuality } from './quality.js';
 import { rankByBandAndQuality, relaxedQueries } from './rank.js';
 import { orderByStance, type StanceScorer } from './stance/stance.js';
+import type { NliScore } from './stance/nli.js';
 import { FLAG_HIGHLIGHT } from './card-table.js';
 import { SIG_BYTES } from './near-dup.js';
+import { extrasFromJson } from './enrich.js';
 import { DEFAULT_ZIP_LIMITS, ZipFile, readZipDirectory, type ZipLimits } from './zip-reader.js';
 import { DownloadError, checkBulkUrl, downloadResumable, isCaselistDownloadUrl, type FetchLike } from './download.js';
+import {
+  PACK_EXT,
+  PackError,
+  PackFile,
+  PackWriter,
+  cardAt,
+  extractedOf,
+  fileSha256,
+  metaName,
+  metaOf,
+  extrasMeta,
+  parseMetaChunk,
+  reId,
+  type PackCardMeta,
+} from './pack.js';
+import { DRIVE_FAILED, driveConfirmUrl, driveDownloadUrl, driveFileId, driveHostAllowed } from './drive.js';
 
 export interface CardLibraryCoreOptions {
   /** userData; the library lives in <dataDir>/card-library. */
@@ -96,6 +117,14 @@ export interface CardLibraryCoreOptions {
   extract(bytes: Uint8Array): Promise<ExtractedCard[]>;
   /** Word bytes -> the card at `idx` as ProseMirror JSON. */
   cardJson(bytes: Uint8Array, idx: number, tag: string): Promise<unknown>;
+  /** Word bytes -> the asked-for cards with their JSON (library pack
+   *  export). Without it, export is not offered. */
+  exportCards?(bytes: Uint8Array, want: ExportWant[]): Promise<Array<ExportedCard | null>>;
+  /** The shared library pack link built into this copy (card-pack.json
+   *  at build time), if any. */
+  builtInPack?: BuiltInPack | null;
+  /** Free bytes on a disk (default: fs.statfs). */
+  freeBytes?: (dir: string) => Promise<number>;
   /** Files parsed at once. Default 2. */
   concurrency?: number;
   /** Checkpoint after this many new index rows. Default 20000. */
@@ -141,10 +170,39 @@ export interface CardLibraryCore {
   stanceStatus(): Promise<CardLibraryStanceStatus>;
   /** Start the filter's one-time model download. */
   stanceDownload(): Promise<{ started: boolean }>;
+  /** Write every distinct card to a library pack at `file` (a path main
+   *  got from the save dialog), in the background. */
+  exportPack(file: string): Promise<{ started: boolean; note?: string }>;
+  cancelExport(): void;
+  /** Fetch the built-in shared library pack. */
+  downloadPack(): Promise<{ started: boolean; note?: string }>;
   /** Resolves when nothing is downloading, copying or waiting to index. */
   idle(): Promise<void>;
+  /** Resolves when no export is running. */
+  exportIdle(): Promise<void>;
   close(): Promise<void>;
 }
+
+export interface BuiltInPack {
+  url: string;
+  sizeBytes: number;
+  cards: number;
+  sha256: string;
+}
+
+/** The built-in pack from build-time JSON, or null when there is none or
+ *  its link is not a Google Drive file link. */
+export function parseBuiltInPack(x: unknown): BuiltInPack | null {
+  const o = x as Partial<BuiltInPack> | null;
+  if (!o || typeof o !== 'object' || typeof o.url !== 'string' || !o.url.trim()) return null;
+  if (!driveFileId(o.url)) return null;
+  const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  const sha = typeof o.sha256 === 'string' && /^[0-9a-f]{64}$/i.test(o.sha256.trim()) ? o.sha256.trim().toLowerCase() : '';
+  return { url: o.url.trim(), sizeBytes: num(o.sizeBytes), cards: num(o.cards), sha256: sha };
+}
+
+/** A pack download with no size given is capped here. */
+export const PACK_DEFAULT_MAX_BYTES = 10 * 1024 ** 3;
 
 interface SourceState {
   id: number;
@@ -166,6 +224,11 @@ interface SourceState {
   addedAt: number;
   /** An older copy of the same caselist, removed once this one is indexed. */
   replaces?: number;
+  /** Library packs: the size and whole-file sha256 the link promised. */
+  expectBytes?: number;
+  expectSha?: string;
+  /** Library packs: from the manifest. */
+  created?: string;
 }
 
 interface StateFile {
@@ -184,6 +247,8 @@ interface SourceReader {
   name(i: number): string;
   read(i: number): Promise<Uint8Array>;
   close(): Promise<void>;
+  /** Library packs: the open pack. */
+  pack?: PackFile;
 }
 
 interface RowMeta {
@@ -269,6 +334,8 @@ export function teamKeyOf(src: { id: number; kind: CardLibrarySourceKind; caseli
 /** Where a card came from, for display. */
 export function sourceText(src: SourceState | undefined, entryName: string): string {
   if (!src) return '';
+  // A pack card keeps the label of where it was first cut.
+  if (src.kind === 'pack') return entryName || src.label;
   const parts = entryParts(entryName);
   const file = (parts[parts.length - 1] ?? '').replace(/\.docx$/i, '');
   if (src.kind === 'caselist' && src.caselist) {
@@ -306,6 +373,15 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   const readers = new Map<number, Promise<SourceReader>>();
   const retireTimers = new Set<ReturnType<typeof setTimeout>>();
   const repair = new Set<number>();
+  const builtInPack = opts.builtInPack ?? null;
+
+  /** Library packs' "cut by N teams" per card (from teams.bin), by source. */
+  const packTeams = new Map<number, { teams: Uint16Array; chunkCards: number }>();
+  table.teamWeight = (id) => {
+    const p = packTeams.get(table.src(id));
+    if (!p) return 1;
+    return p.teams[table.entry(id) * p.chunkCards + table.idx(id)] ?? 1;
+  };
 
   // ── persistence ──────────────────────────────────────────────────────
 
@@ -440,10 +516,25 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       if (s.status === 'indexing') s.status = 'queued';
       // 'done' written by a status save that ran ahead of the checkpoint.
       if (s.status === 'done' && s.next < s.files) s.status = 'queued';
-      if (s.status === 'copying' && fs.existsSync(zipPathOf(s))) s.status = 'queued';
+      // A pack is checked before it is read, also after a crash mid-copy.
+      if (s.status === 'copying' && fs.existsSync(zipPathOf(s))) s.status = s.kind === 'pack' ? 'checking' : 'queued';
       checkpoint.set(s.id, { next: s.next, cards: s.cards, failed: s.failed });
     }
+    // Packs' team counts first: dedupe slots below need them.
+    for (const s of sources) {
+      if (s.kind !== 'pack' || s.status === 'downloading' || s.status === 'copying' || s.status === 'checking') continue;
+      // A failed check or download kept no file: its own message stays.
+      if (s.status === 'error' && !fs.existsSync(zipPathOf(s))) continue;
+      try {
+        await loadPackTeams(s);
+      } catch (err) {
+        s.status = 'error';
+        s.error = `The library pack could not be read (${err instanceof Error ? err.message : String(err)}).`;
+      }
+    }
     rebuildDerived();
+    // Cards from before quality scores: scored in the background.
+    toUpgrade = table.unscored();
     // Removed sources' directories that a crash left behind.
     const live = new Set(sources.map((s) => String(s.id)));
     for (const name of await fsp.readdir(sourcesDir).catch(() => [] as string[])) {
@@ -458,6 +549,21 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       if (srcById(old)) await removeNow(old);
       else await writeState();
     }
+    for (const s of [...sources]) if (s.kind === 'pack' && s.status === 'done') await dropOlderPacks(s);
+  }
+
+  async function loadPackTeams(s: SourceState): Promise<void> {
+    const pack = await PackFile.open(zipPathOf(s));
+    try {
+      packTeams.set(s.id, { teams: await pack.teams(), chunkCards: pack.manifest.chunkCards });
+    } finally {
+      await pack.close();
+    }
+  }
+
+  /** A newer pack is in: the packs before it leave the library. */
+  async function dropOlderPacks(s: SourceState): Promise<void> {
+    for (const old of sources.filter((x) => x.kind === 'pack' && x.id < s.id)) await removeNow(old.id);
   }
 
   /** Slots, indexed bits and the repair list from the records + segments. */
@@ -526,6 +632,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   const downloads = new Map<number, { got: number; total: number; waitingMs: number }>();
   let loopBusy = false;
   let copying = 0;
+  let checking = 0;
+  let exportStatus: CardLibraryExportStatus | null = null;
 
   function info(s: SourceState): CardLibrarySourceInfo {
     const d = downloads.get(s.id);
@@ -544,6 +652,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       bytes: sourceBytes.get(s.id) ?? 0,
       ...(s.status === 'downloading' ? { download: { name: s.fileName ?? '', got: d?.got ?? 0, total: d?.total ?? 0, ...(d?.waitingMs ? { waitingMs: d.waitingMs } : {}) } } : {}),
       ...(s.fileName ? { fileName: s.fileName } : {}),
+      ...(s.created ? { created: s.created } : {}),
       addedAt: s.addedAt,
     };
   }
@@ -555,11 +664,15 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     return {
       ready: !loading,
       paused,
-      busy: loopBusy || downloads.size > 0 || copying > 0,
+      busy: loopBusy || downloads.size > 0 || copying > 0 || checking > 0,
       sources: sources.map(info),
       cards,
       unique: table.uniqueCount(),
+      groups: table.groupTotal(),
+      upgrading: toUpgrade.length,
       diskBytes,
+      ...(builtInPack ? { builtInPack: { sizeBytes: builtInPack.sizeBytes, cards: builtInPack.cards } } : {}),
+      ...(exportStatus ? { export: { ...exportStatus } } : {}),
     };
   }
 
@@ -580,7 +693,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   // ── sources ──────────────────────────────────────────────────────────
 
   const srcById = (id: number): SourceState | undefined => sources.find((s) => s.id === id);
-  const zipPathOf = (s: SourceState): string => path.join(sourcesDir, String(s.id), 'source.zip');
+  const zipPathOf = (s: SourceState): string => path.join(sourcesDir, String(s.id), s.kind === 'pack' ? `source${PACK_EXT}` : 'source.zip');
   const partPathOf = (s: SourceState): string => path.join(sourcesDir, String(s.id), 'download.part');
   const filesListOf = (s: SourceState): string => path.join(sourcesDir, String(s.id), 'files.json');
 
@@ -599,6 +712,18 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
           return fsp.readFile(p);
         },
         close: async () => {},
+      };
+    }
+    if (s.kind === 'pack') {
+      // Checked whole (manifest and checksum) when it came in; opening
+      // again re-checks its layout.
+      const pack = await PackFile.open(zipPathOf(s));
+      return {
+        count: pack.chunks,
+        name: (i) => metaName(i),
+        read: (i) => pack.metaBytes(i),
+        close: () => pack.close(),
+        pack,
       };
     }
     const zip = await ZipFile.open(zipPathOf(s), zipLimits);
@@ -675,7 +800,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         errors.push(`${path.basename(p)}: not found`);
         continue;
       }
-      const dup = sources.find((s) => s.origin === p && s.kind !== 'caselist');
+      const dup = sources.find((s) => s.origin === p && s.kind !== 'caselist' && s.kind !== 'pack');
       if (dup) {
         errors.push(`${path.basename(p)}: already in the library`);
         continue;
@@ -718,6 +843,18 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         });
         added++;
         void copyIn(s);
+      } else if (st.isFile() && p.toLowerCase().endsWith(PACK_EXT)) {
+        // A library pack: copied in, then checked whole before reading.
+        const s = newSource({
+          kind: 'pack',
+          label: CARD_LIBRARY_PACK_LABEL,
+          season: 0,
+          status: 'copying',
+          origin: p,
+          fileName: path.basename(p),
+        });
+        added++;
+        void copyIn(s);
       } else {
         errors.push(`${path.basename(p)}: not a zip file or folder`);
       }
@@ -739,8 +876,12 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       await fsp.copyFile(s.origin, tmp);
       await fsp.rename(tmp, zipPathOf(s));
       if (!srcById(s.id)) return;
-      s.status = 'queued';
       diskAt = 0;
+      if (s.kind === 'pack') {
+        await checkPack(s);
+        return;
+      }
+      s.status = 'queued';
     } catch (err) {
       if (srcById(s.id)) {
         s.status = 'error';
@@ -748,6 +889,42 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       }
     } finally {
       copying--;
+      await writeState().catch(() => {});
+      wake();
+      emitChanged();
+    }
+  }
+
+  /** A library pack now in the library's own folder: check its manifest
+   *  and checksum (and every zip guard), then queue it. A bad pack is
+   *  deleted and the source shows why. Never throws. */
+  async function checkPack(s: SourceState): Promise<void> {
+    checking++;
+    s.status = 'checking';
+    delete s.error;
+    emitChanged();
+    try {
+      const pack = await PackFile.open(zipPathOf(s), { verify: true });
+      try {
+        const teams = await pack.teams();
+        if (!srcById(s.id)) return;
+        packTeams.set(s.id, { teams, chunkCards: pack.manifest.chunkCards });
+        s.files = pack.chunks;
+        s.created = pack.manifest.created;
+      } finally {
+        await pack.close();
+      }
+      s.status = 'queued';
+    } catch (err) {
+      packTeams.delete(s.id);
+      await fsp.rm(zipPathOf(s), { force: true }).catch(() => {});
+      if (srcById(s.id)) {
+        s.status = 'error';
+        s.error = err instanceof Error ? err.message : String(err);
+      }
+    } finally {
+      checking--;
+      diskAt = 0;
       await writeState().catch(() => {});
       wake();
       emitChanged();
@@ -823,11 +1000,139 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     }
   }
 
+  /** Fetch the shared library pack whose link is built into this copy. */
+  async function downloadPack(): Promise<{ started: boolean; note?: string }> {
+    await ready;
+    if (!builtInPack) return { started: false, note: 'This copy of CardMirror has no shared card library link.' };
+    const id = driveFileId(builtInPack.url);
+    if (!id) return { started: false, note: 'The built-in card library link is not a Google Drive file link.' };
+    const mine = sources.filter((s) => s.kind === 'pack');
+    if (mine.some((s) => s.status === 'downloading' || s.status === 'checking' || s.status === 'copying')) return { started: false, note: 'Already downloading.' };
+    // A failed attempt continues (its partial file is kept).
+    let s = mine.find((x) => x.status === 'error' && x.cards === 0 && x.origin === 'built-in');
+    const url = driveDownloadUrl(id);
+    if (s) {
+      if (s.url !== url) await fsp.rm(partPathOf(s), { force: true }).catch(() => {});
+      s.status = 'downloading';
+      s.url = url;
+      delete s.error;
+    } else {
+      s = newSource({ kind: 'pack', label: CARD_LIBRARY_PACK_LABEL, season: 0, status: 'downloading', origin: 'built-in', fileName: `library${PACK_EXT}`, url });
+    }
+    s.expectBytes = builtInPack.sizeBytes;
+    if (builtInPack.sha256) s.expectSha = builtInPack.sha256;
+    else delete s.expectSha;
+    await fsp.mkdir(path.join(sourcesDir, String(s.id)), { recursive: true });
+    await writeState();
+    if (!downloadQueue.includes(s.id)) downloadQueue.push(s.id);
+    void runDownloads();
+    emitChanged();
+    return { started: true };
+  }
+
+  /** The pack download itself: Drive only, size-capped, checksum-checked. */
+  async function fetchPack(s: SourceState, signal: AbortSignal): Promise<void> {
+    const url = s.url ?? '';
+    const id = driveFileId(url);
+    if (!id || !driveHostAllowed(url)) throw new DownloadError('bad-url', 'The card library link is not a Google Drive file link.');
+    const expect = s.expectBytes ?? 0;
+    const maxBytes = expect > 0 ? Math.ceil(expect * 1.1) : PACK_DEFAULT_MAX_BYTES;
+    if (expect > 0) {
+      let got = 0;
+      try {
+        got = (await fsp.stat(partPathOf(s))).size;
+      } catch {
+        got = 0;
+      }
+      let free = Infinity;
+      try {
+        free = await (opts.freeBytes ?? (async (dir: string) => {
+          const st = await fsp.statfs(dir);
+          return Number(st.bavail) * Number(st.bsize);
+        }))(path.dirname(partPathOf(s)));
+      } catch {
+        /* unknown: the download's own check still runs */
+      }
+      // The pack, then its index (about a tenth more), and room to spare.
+      const need = expect - got + Math.ceil(expect * 0.1) + 1024 ** 3;
+      if (free < need) {
+        const gb = (n: number): string => (n / 1024 ** 3).toFixed(1);
+        throw new DownloadError('disk', `Not enough disk space: the card library needs about ${gb(need)} GB and ${gb(Math.max(0, free))} GB is free.`);
+      }
+    }
+    let confirmTried = false;
+    await downloadResumable({
+      url,
+      partPath: partPathOf(s),
+      ...(opts.fetch ? { fetch: opts.fetch } : {}),
+      ...(opts.sleep ? { sleep: opts.sleep } : {}),
+      ...(opts.freeBytes ? { freeBytes: opts.freeBytes } : {}),
+      signal,
+      ...(s.etag ? { etag: s.etag } : {}),
+      onEtag: (e) => {
+        s.etag = e;
+      },
+      onProgress: (p) => {
+        downloads.set(s.id, p);
+        emitStatusSoon();
+      },
+      maxBytes,
+      accept: 'application/octet-stream, */*',
+      allowRedirect: (u) => driveHostAllowed(u),
+      onHtml: (html) => {
+        if (confirmTried) return null;
+        confirmTried = true;
+        return driveConfirmUrl(html, id);
+      },
+      htmlMessage: DRIVE_FAILED,
+      goneMessage: DRIVE_FAILED,
+    });
+    if (s.expectSha) {
+      const sha = await fileSha256(partPathOf(s), signal);
+      if (sha !== s.expectSha) {
+        await fsp.rm(partPathOf(s), { force: true }).catch(() => {});
+        delete s.etag;
+        throw new DownloadError('refused', 'The downloaded card library did not match its checksum, so it was deleted. Try again later.');
+      }
+    }
+  }
+
   async function downloadOne(s: SourceState): Promise<void> {
     const ctl = new AbortController();
     downloadAbort.set(s.id, ctl);
     downloads.set(s.id, { got: 0, total: 0, waitingMs: 0 });
     emitStatusSoon();
+    if (s.kind === 'pack') {
+      let fetched = false;
+      try {
+        await fetchPack(s, ctl.signal);
+        fetched = true;
+      } catch (err) {
+        if (srcById(s.id) && !(err instanceof DownloadError && err.kind === 'cancelled')) {
+          s.status = 'error';
+          s.error = err instanceof Error ? err.message : String(err);
+        }
+      } finally {
+        downloadAbort.delete(s.id);
+      }
+      if (fetched && srcById(s.id)) {
+        try {
+          await fsp.rename(partPathOf(s), zipPathOf(s));
+          // No await between these two, so the library never looks idle.
+          downloads.delete(s.id);
+          await checkPack(s);
+          return;
+        } catch (err) {
+          s.status = 'error';
+          s.error = `Could not keep the download (${err instanceof Error ? err.message : String(err)}).`;
+        }
+      }
+      downloads.delete(s.id);
+      await writeState().catch(() => {});
+      wake();
+      emitChanged();
+      return;
+    }
     try {
       const checked = checkBulkUrl(s.url!, s.caselist!, s.fileName!);
       const bearer = tokens.get(s.id);
@@ -949,6 +1254,11 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
           continue;
         }
         s = nextSource();
+        if (!s && upgradeQueue().length > 0) {
+          loopBusy = true;
+          await runUpgrade();
+          continue;
+        }
         if (!s) {
           await park();
           continue;
@@ -1000,7 +1310,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       };
       batch.set(key, pf);
     }
-    const meta: RowMeta = { c: c.cite, s: c.shortCite, p: c.preview, n: entryName };
+    const meta: RowMeta = { c: c.cite, s: c.shortCite, p: c.preview, n: entryName, ...(c.extras ? { f: c.extras.f } : {}) };
     pf.rows.push({
       kind: 'tag',
       text: c.tag || c.shortCite || '(no tag)',
@@ -1014,8 +1324,86 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     table.indexed.a[id] = 1;
   }
 
+  // ── upgrade: score cards read before scores existed ──────────────────
+  //
+  // A library from an older CardMirror has cards with no quality score and
+  // no near-copy signature. Nothing is downloaded again: each such card's
+  // file is read again from the copy already on disk (a source zip, a
+  // folder, or a library pack's stored bodies), its score and signature
+  // written into its record in place, and every few hundred files the
+  // card files are rewritten and slots and groups recomputed. Until a card
+  // is scored it shows as it did before (strict mode lets it through).
+
+  let toUpgrade: number[] = [];
+  const upgradeQueue = (): number[] => (paused ? [] : toUpgrade);
+  const UPGRADE_FILES_PER_CHECKPOINT = 300;
+
+  async function runUpgrade(): Promise<void> {
+    const byFile = new Map<string, number[]>();
+    for (const id of toUpgrade) {
+      if (table.dead(id) || table.quality(id) >= 0) continue;
+      const key = fileKey(table.src(id), table.entry(id));
+      const list = byFile.get(key);
+      if (list) list.push(id);
+      else byFile.set(key, [id]);
+    }
+    toUpgrade = [];
+    let files = 0;
+    let changed = false;
+    const checkpointUpgrade = async (): Promise<void> => {
+      if (!changed) return;
+      changed = false;
+      await rewriteCards();
+      rebuildDerived();
+      for (const sess of sessions.values()) {
+        sess.result = null;
+        sess.resultQid = 0;
+      }
+      emitChanged();
+    };
+    for (const [, list] of byFile) {
+      if (stopNow()) {
+        // Picked up again on the next turn of the loop.
+        toUpgrade.push(...list);
+        continue;
+      }
+      const first = list[0]!;
+      const s = srcById(table.src(first));
+      if (!s) continue;
+      let cards: ExtractedCard[] | null = null;
+      try {
+        cards = await cardsOf(s, await readerOf(s), table.entry(first));
+      } catch {
+        cards = null;
+      }
+      for (const id of list) {
+        const c = cards?.find((x) => x.idx === table.idx(id) && x.hashHi === table.hashHi(id) && x.hashLo === table.hashLo(id));
+        if (c?.extras && c.extras.sig.length > 0) {
+          table.setQuality(id, c.extras.q, c.extras.hl > 0);
+          table.setSig(id, c.extras.ay, c.extras.sig);
+        } else {
+          // The card can no longer be read: score it from its record.
+          const f = table.flags(id);
+          table.setQuality(id, fallbackQuality({ hasCite: (f & FLAG_HAS_CITE) !== 0, fullCite: (f & FLAG_FULL_CITE) !== 0, marked: table.marked(id), words: table.words(id) }), false);
+        }
+        changed = true;
+      }
+      if (++files % UPGRADE_FILES_PER_CHECKPOINT === 0) await checkpointUpgrade();
+      emitStatusSoon();
+    }
+    await checkpointUpgrade();
+  }
+
+  /** A card's score and signature as record fields (none: unscored, the
+   *  upgrade pass scores it later). */
+  function extrasRecord(c: ExtractedCard): { quality?: number; ayKey?: number; sig?: ArrayLike<number> } {
+    const x = c.extras;
+    return x && x.sig.length > 0 ? { quality: x.q, ayKey: x.ay, sig: x.sig } : {};
+  }
+
   function flagsOf(c: ExtractedCard): number {
     let f = 0;
+    if (c.extras && c.extras.hl > 0) f |= FLAG_HIGHLIGHT;
     if (c.cite) f |= FLAG_HAS_CITE;
     if (c.fullCite) f |= FLAG_FULL_CITE;
     if (c.words > CARD_LIBRARY_MAX_BODY_WORDS) f |= FLAG_LONG_BODY;
@@ -1028,21 +1416,25 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       s.failed++;
       return;
     }
-    const team = strHash(teamKeyOf(s, entryName));
+    const fileTeam = strHash(teamKeyOf(s, entryName));
+    const pack = s.kind === 'pack';
     for (const c of cards) {
       const id = table.append({
         hashHi: c.hashHi,
         hashLo: c.hashLo,
         entry,
-        team,
+        // A pack card stands for its own teams (teamWeight), never for
+        // its neighbours'.
+        team: pack ? strHash(`${s.id}/${entry}/${c.idx}`) : fileTeam,
         marked: c.marked,
         src: s.id,
         idx: c.idx,
-        season: s.season,
+        season: c.season ?? s.season,
         flags: flagsOf(c),
         words: c.words,
+        ...extrasRecord(c),
       });
-      if (table.place(id)) addRow(s, entry, entryName, id, c);
+      if (table.place(id)) addRow(s, entry, pack ? (c.source ?? '') : entryName, id, c);
     }
     s.cards += cards.length;
   }
@@ -1074,6 +1466,27 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     }
   }
 
+  /** One file's cards: a Word file parsed (worker pool), or a pack's
+   *  meta chunk read and schema-checked. */
+  async function cardsOf(s: SourceState, reader: SourceReader, entry: number): Promise<ExtractedCard[]> {
+    const bytes = await reader.read(entry);
+    if (s.kind === 'pack') {
+      if (!reader.pack) throw new Error('not a pack');
+      const cards = parseMetaChunk(bytes, reader.pack.chunkSize(entry)).map(extractedOf);
+      // A version 1 pack has no scores: score its cards from their bodies.
+      if (cards.some((c) => !c.extras)) {
+        const bodies = await reader.pack.bodyChunk(entry);
+        for (const c of cards) {
+          if (c.extras) continue;
+          const x = extrasFromJson(bodies[c.idx], c.tag, c.cite, c.shortCite);
+          if (x) c.extras = x;
+        }
+      }
+      return cards;
+    }
+    return opts.extract(bytes);
+  }
+
   async function indexSource(s: SourceState): Promise<void> {
     let reader: SourceReader;
     try {
@@ -1090,11 +1503,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     emitStatusSoon();
     const inFlight: Array<{ entry: number; job: Promise<ExtractedCard[] | null> }> = [];
     let launch = s.next;
-    const start = (entry: number): Promise<ExtractedCard[] | null> =>
-      reader
-        .read(entry)
-        .then((bytes) => opts.extract(bytes))
-        .catch(() => null);
+    const start = (entry: number): Promise<ExtractedCard[] | null> => cardsOf(s, reader, entry).catch(() => null);
     try {
       while (!stopNow() && srcById(s.id) && !table.removed.has(s.id)) {
         while (inFlight.length < concurrency && launch < reader.count) {
@@ -1123,6 +1532,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         delete s.replaces;
         if (srcById(old)) await removeNow(old);
       }
+      if (s.kind === 'pack') await dropOlderPacks(s);
     } else {
       await flush();
     }
@@ -1156,14 +1566,14 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       try {
         const reader = await readerOf(s);
         name = reader.name(entry);
-        cards = await opts.extract(await reader.read(entry));
+        cards = await cardsOf(s, reader, entry);
       } catch {
         cards = null;
       }
       if (!cards) continue;
       for (const id of list) {
         const c = cards.find((x) => x.idx === table.idx(id));
-        if (c && table.isBest(id) && !table.indexed.a[id]) addRow(s, entry, name, id, c);
+        if (c && table.isBest(id) && !table.indexed.a[id]) addRow(s, entry, c.source ?? name, id, c);
       }
       if (batchRows >= flushRows) await flush();
     }
@@ -1231,6 +1641,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
    *  cards it was the best variant of fall back to the next best. */
   async function removeNow(id: number): Promise<void> {
     const s = srcById(id);
+    // An export reading this source would silently miss its cards.
+    stopExport(`${s?.label ?? 'A source'} left the library during the export. Export again.`);
     downloadAbort.get(id)?.abort();
     sources = sources.filter((x) => x.id !== id);
     table.removed.add(id);
@@ -1244,6 +1656,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     const prefix = `${id}/`;
     for (const seg of segments) seg.files.forEach((f, i) => f.path.startsWith(prefix) && tombstoneFile(seg, i));
     await dropReader(id);
+    packTeams.delete(id);
     rebuildDerived();
     for (const sess of sessions.values()) {
       sess.result = null;
@@ -1270,6 +1683,19 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   /** Read every source again from scratch (their copies are kept). */
   async function rebuild(): Promise<void> {
     await ready;
+    // An export reads card records that a rebuild throws away.
+    rebuilding = true;
+    try {
+      stopExport('The library was rebuilt during the export. Export again once it is done.');
+      await exportRun?.catch(() => {});
+      await rebuildNow();
+    } finally {
+      rebuilding = false;
+    }
+    emitChanged();
+  }
+
+  async function rebuildNow(): Promise<void> {
     await withLoopHeld(async () => {
       const oldSegments = segments;
       segments = [];
@@ -1280,6 +1706,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         sess.resultQid = 0;
       }
       table.reset();
+      toUpgrade = [];
       repair.clear();
       for (const s of sources) {
         s.next = 0;
@@ -1299,7 +1726,6 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       await fsp.rm(cardsPath, { force: true }).catch(() => {});
       for (const s of oldSegments) retire(s);
     });
-    emitChanged();
   }
 
   async function setPaused(p: boolean): Promise<void> {
@@ -1323,13 +1749,18 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     return s;
   }
 
+  /** Shown: the one card of its group of near copies; in strict mode (not
+   *  "Show all") also a cite, sane sizes and a quality score at or above
+   *  CARD_LIBRARY_MIN_QUALITY (a card not scored yet passes). */
   function visible(all: boolean): (seg: Segment, row: number) => boolean {
     return (seg, row) => {
       const id = seg.rowFrom[row]!;
-      if (!table.isBest(id)) return false;
+      if (!table.isShown(id)) return false;
       if (all) return true;
       const f = table.flags(id);
-      return (f & FLAG_HAS_CITE) !== 0 && (f & FILTERED_FLAGS) === 0;
+      if ((f & FLAG_HAS_CITE) === 0 || (f & FILTERED_FLAGS) !== 0) return false;
+      const q = table.quality(id);
+      return q < 0 || q >= CARD_LIBRARY_MIN_QUALITY;
     };
   }
 
@@ -1353,32 +1784,77 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       const refs = pageRefs(r.kw, r.raw, chunk);
       if (refs.length === 0) break;
       r.raw += refs.length;
-      for (const ref of refs) if (ok(ref.seg, ref.row)) r.accepted.push(ref);
+      for (const ref of refs) {
+        if (!ok(ref.seg, ref.row)) continue;
+        const id = ref.seg.rowFrom[ref.row]!;
+        if (r.seen.has(id)) continue;
+        r.seen.add(id);
+        r.accepted.push(ref);
+      }
     }
     return true;
   }
 
-  function materialize(refs: QueryRef[]): CardLibraryHit[] {
+  function materialize(refs: QueryRef[], stance?: Map<number, 'for' | 'neutral' | 'against'>): CardLibraryHit[] {
     const hits: CardLibraryHit[] = [];
     for (const ref of refs) {
       const rec = readRecord(ref.seg, ref.row);
       const meta = rec.anchor as unknown as RowMeta;
       const id = ref.seg.rowFrom[ref.row]!;
       const src = srcById(table.src(id));
+      const citeRaw = meta.c ?? '';
+      let fields: CardLibraryCiteFields | null = null;
+      try {
+        // Rows indexed before cite fields existed are read here.
+        fields = meta.f !== undefined ? meta.f : parseLibraryCite(citeRaw);
+      } catch {
+        fields = null;
+      }
+      const cite = normalizeLibraryCite(citeRaw, fields, meta.s ?? '');
+      const preview = meta.p ?? '';
+      const label = stance?.get(id);
       hits.push({
         id,
-        tag: trim(rec.text, HIT_TEXT_MAX),
-        cite: trim(meta.c ?? '', HIT_TEXT_MAX),
+        tag: trim(cleanTag(rec.text) || rec.text, HIT_TEXT_MAX),
+        tagRaw: trim(rec.text, HIT_TEXT_MAX),
+        cite: trim(cite.text, HIT_TEXT_MAX),
+        citeMark: cite.markTo <= HIT_TEXT_MAX ? [cite.markFrom, cite.markTo] : [0, 0],
+        citeFields: fields,
+        citeRaw: trim(citeRaw, HIT_TEXT_MAX),
         shortCite: meta.s ?? '',
-        preview: meta.p ?? '',
+        preview,
         source: sourceText(src, meta.n ?? ''),
         season: table.season(id),
         teams: table.teamsOf(id),
         words: table.words(id),
         tier: ref.tier,
+        quality: table.quality(id),
+        highlighted: (table.flags(id) & FLAG_HIGHLIGHT) !== 0 || preview.includes('=='),
+        ...(label ? { stance: label } : {}),
       });
     }
     return hits;
+  }
+
+  /** Visible cards ranked before the first page is cut (more are paged in
+   *  match order after these). */
+  const RANK_POOL = 400;
+  /** Below this many matches, relaxed queries add more (rank.ts). */
+  const RELAX_BELOW = 60;
+  const RELAX_EACH = 150;
+
+  /** Cards the relaxed queries find beyond the typed one, at their band. */
+  async function addRelaxed(r: SessionResult, aborted: () => boolean): Promise<boolean> {
+    for (const v of relaxedQueries(r.query)) {
+      if (aborted()) return false;
+      const kw = await runQuery(segments, v.query, { aborted, yieldNow: setImmediateP });
+      if (!kw) return false;
+      const sub: SessionResult = { kw, all: r.all, accepted: [], raw: 0, total: 0, query: v.query, seen: r.seen, stance: r.stance };
+      if (!(await extend(sub, RELAX_EACH, aborted))) return false;
+      for (const ref of sub.accepted) r.accepted.push({ ...ref, tier: Math.max(ref.tier, v.minTier) });
+      r.total += sub.accepted.length;
+    }
+    return true;
   }
 
   const cancelled = (qid: number, t0: number): CardLibraryQueryResult => ({
@@ -1401,9 +1877,15 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     const kw = await runQuery(segments, String(params.query ?? ''), { aborted, yieldNow: setImmediateP });
     if (!kw || aborted()) return cancelled(qid, t0);
     const all = params.all === true;
-    const r: SessionResult = { kw, all, accepted: [], raw: 0, total: countVisible(kw, visible(all)) };
+    const query = String(params.query ?? '');
+    const r: SessionResult = { kw, all, accepted: [], raw: 0, total: countVisible(kw, visible(all)), query, seen: new Set(), stance: new Map() };
     const limit = Math.max(0, Math.min(200, params.limit | 0));
-    if (!(await extend(r, limit, aborted)) || aborted()) return cancelled(qid, t0);
+    if (!(await extend(r, Math.max(limit, RANK_POOL), aborted)) || aborted()) return cancelled(qid, t0);
+    if (r.total < RELAX_BELOW && !(await addRelaxed(r, aborted))) return cancelled(qid, t0);
+    if (aborted()) return cancelled(qid, t0);
+    // Tag match first, then quality (rank.ts).
+    const ranked = rankByBandAndQuality(r.accepted.map((ref) => ({ ref, tier: ref.tier, quality: table.quality(ref.seg.rowFrom[ref.row]!) })));
+    r.accepted = ranked.map((x) => x.ref);
     let hits: CardLibraryHit[];
     try {
       hits = materialize(r.accepted.slice(0, limit));
@@ -1426,11 +1908,76 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     if (!(await extend(r, offset + limit, aborted))) return cancelled(params.qid, t0);
     let hits: CardLibraryHit[];
     try {
-      hits = materialize(r.accepted.slice(offset, offset + limit));
+      hits = materialize(r.accepted.slice(offset, offset + limit), r.stance);
     } catch {
       return cancelled(params.qid, t0);
     }
     return { qid: params.qid, cancelled: false, total: r.total, offset, hits, tookMs: performance.now() - t0 };
+  }
+
+  /** The cards the stance filter scored for a result (by session result),
+   *  in their keyword-and-quality order, with their scores. */
+  const stanceHeads = new WeakMap<SessionResult, { head: QueryRef[]; scores: NliScore[]; hidden: number }>();
+
+  async function stance(session: string, params: CardLibraryStanceParams): Promise<CardLibraryStanceResult> {
+    const t0 = performance.now();
+    const s = sessionOf(session);
+    const r = s.result;
+    const limit = Math.max(0, Math.min(200, params.limit | 0));
+    const out = (state: CardLibraryStanceResult['state'], extra: Partial<CardLibraryStanceResult> = {}): CardLibraryStanceResult => ({
+      qid: params.qid,
+      cancelled: false,
+      state,
+      hits: [],
+      total: r?.total ?? 0,
+      scored: 0,
+      hidden: 0,
+      tookMs: performance.now() - t0,
+      ...extra,
+    });
+    if (!r || s.resultQid !== params.qid) return { ...out('ok'), cancelled: true };
+    if (!opts.stance) return out('missing');
+    let done = stanceHeads.get(r);
+    if (!done) {
+      const head = r.accepted.slice(0, Math.max(1, opts.stanceTop ?? 60));
+      if (head.length === 0) return out('ok');
+      let pairs: Array<{ premise: string; hypothesis: string }>;
+      try {
+        pairs = head.map((ref) => {
+          const text = readRecord(ref.seg, ref.row).text;
+          return { premise: cleanTag(text) || text, hypothesis: r.query };
+        });
+      } catch {
+        return { ...out('ok'), cancelled: true };
+      }
+      let scores: NliScore[] | null;
+      try {
+        scores = await opts.stance.score(pairs);
+      } catch (err) {
+        return out('error', { error: err instanceof Error ? err.message : String(err) });
+      }
+      if (!scores) return out('missing');
+      if (s.result !== r) return { ...out('ok'), cancelled: true };
+      done = { head, scores, hidden: 0 };
+      stanceHeads.set(r, done);
+    }
+    const against = params.against === true;
+    const ordered = orderByStance(done.head, done.scores, against);
+    const inHead = new Set(done.head);
+    const rest = r.accepted.filter((ref) => !inHead.has(ref));
+    r.accepted = [...ordered.map((x) => x.item), ...rest];
+    for (const x of ordered) r.stance.set(x.item.seg.rowFrom[x.item.row]!, x.stance);
+    // The total counts the hidden cards once, whichever way the toggle is.
+    const hiddenNow = against ? 0 : done.head.length - ordered.length;
+    r.total += done.hidden - hiddenNow;
+    done.hidden = hiddenNow;
+    let hits: CardLibraryHit[];
+    try {
+      hits = materialize(r.accepted.slice(0, limit), r.stance);
+    } catch {
+      return { ...out('ok'), cancelled: true };
+    }
+    return out('ok', { hits, total: r.total, scored: done.head.length, hidden: hiddenNow });
   }
 
   function cancel(session: string, qid: number): void {
@@ -1451,12 +1998,205 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     if (!s) return { json: null, error: 'That card’s source was removed.' };
     try {
       const reader = await readerOf(s);
+      if (s.kind === 'pack') {
+        // Straight from the pack; fresh heading ids every time.
+        const stored = reader.pack ? await reader.pack.cardJson(table.entry(id), table.idx(id)) : null;
+        return stored ? { json: reId(stored, () => crypto.randomUUID()) } : { json: null, error: 'The card could not be found in the library pack.' };
+      }
       const bytes = await reader.read(table.entry(id));
       const json = await opts.cardJson(bytes, table.idx(id), typeof tag === 'string' ? tag : '');
       return json ? { json } : { json: null, error: 'The card could not be found in its file.' };
     } catch (err) {
       return { json: null, error: `The card’s file could not be read (${err instanceof Error ? err.message : String(err)}).` };
     }
+  }
+
+  // ── library pack export ──────────────────────────────────────────────
+
+  let exportCtl: AbortController | null = null;
+  let exportRun: Promise<void> | null = null;
+  /** Why a running export was stopped by the library itself (a source
+   *  removed under it), or '' (cancelled by the user). */
+  let exportStopReason = '';
+  /** A rebuild is under way: card ids are about to be reused. */
+  let rebuilding = false;
+
+  function stopExport(reason: string): void {
+    if (!exportCtl) return;
+    exportStopReason = reason;
+    exportCtl.abort();
+  }
+
+  interface ExportGroup {
+    src: number;
+    entry: number;
+    ids: number[];
+    /** "Cut by N teams" per id, as it was when the export started. */
+    teams: number[];
+  }
+  type ExportItem = { meta: PackCardMeta; json: unknown; teams: number } | null;
+
+  async function exportPack(file: string): Promise<{ started: boolean; note?: string }> {
+    await ready;
+    if (exportCtl) return { started: false, note: 'An export is already running.' };
+    if (rebuilding) return { started: false, note: 'The library is being rebuilt. Export once it is done.' };
+    if (!opts.exportCards) return { started: false, note: 'Export is not available in this window.' };
+    if (typeof file !== 'string' || !path.isAbsolute(file) || !file.toLowerCase().endsWith(PACK_EXT)) {
+      return { started: false, note: `Choose a ${PACK_EXT} file to save to.` };
+    }
+    const rel = path.relative(path.resolve(root), path.resolve(file));
+    if (!rel.startsWith('..') && !path.isAbsolute(rel)) {
+      return { started: false, note: 'Save the pack outside CardMirror’s own library folder.' };
+    }
+    if (table.uniqueCount() === 0) return { started: false, note: 'The library has no cards to export yet.' };
+    const ctl = new AbortController();
+    exportCtl = ctl;
+    exportStopReason = '';
+    exportStatus = { state: 'running', files: 0, filesDone: 0, cards: 0, skipped: 0, bytes: 0, fileName: path.basename(file), tookMs: 0 };
+    exportRun = runExport(file, ctl, exportStatus).finally(() => {
+      exportCtl = null;
+      exportRun = null;
+      emitStatusSoon();
+    });
+    emitStatusSoon();
+    return { started: true };
+  }
+
+  /** A pack card re-exported: the score and signature it has in this
+   *  library (a version 1 pack's cards were scored on import). */
+  function withScore(m: PackCardMeta, id: number): PackCardMeta {
+    if (m.q !== undefined && m.sg) return m;
+    const q = table.quality(id);
+    if (q < 0) return m;
+    const c = extractedOf(m, table.idx(id));
+    let f: CardLibraryCiteFields | null = null;
+    try {
+      f = parseLibraryCite(m.c);
+    } catch {
+      f = null;
+    }
+    c.extras = { q, f, ay: table.ayKey(id), sig: table.sigOf(id), hl: (table.flags(id) & FLAG_HIGHLIGHT) !== 0 ? Math.max(1, m.m) : 0 };
+    return { ...m, ...extrasMeta(c) };
+  }
+
+  /** One file's (or pack chunk's) cards for the pack, in `g.ids` order. */
+  async function exportGroup(g: ExportGroup): Promise<ExportItem[]> {
+    const s = srcById(g.src);
+    if (!s) return g.ids.map(() => null);
+    const reader = await readerOf(s);
+    if (s.kind === 'pack') {
+      if (!reader.pack) return g.ids.map(() => null);
+      const metas = await reader.pack.meta(g.entry);
+      const bodies = await reader.pack.bodyChunk(g.entry);
+      return g.ids.map((id, k) => {
+        const m = metas[table.idx(id)];
+        const json = cardAt(bodies, table.idx(id));
+        return m && json ? { meta: withScore(m, id), json, teams: g.teams[k]! } : null;
+      });
+    }
+    const bytes = await reader.read(g.entry);
+    const want: ExportWant[] = g.ids.map((id) => ({ idx: table.idx(id), hashHi: table.hashHi(id), hashLo: table.hashLo(id) }));
+    const got = await opts.exportCards!(bytes, want);
+    const label = sourceText(s, reader.name(g.entry));
+    return g.ids.map((id, k) => {
+      const r = got[k];
+      return r ? { meta: metaOf(r.card, table.season(id), label), json: r.json, teams: g.teams[k]! } : null;
+    });
+  }
+
+  async function runExport(file: string, ctl: AbortController, st: CardLibraryExportStatus): Promise<void> {
+    const t0 = performance.now();
+    const part = `${file}.part`;
+    let writer: PackWriter | null = null;
+    const inFlight: Array<Promise<ExportItem[] | null>> = [];
+    try {
+      // Every distinct card's best variant now, grouped by the file it is
+      // in. Card records never change (a rebuild cancels the export), so
+      // only the team counts are copied.
+      const groups = new Map<string, ExportGroup>();
+      for (let slot = 0; slot < table.slotCount; slot++) {
+        const id = table.slotBest.a[slot]!;
+        if (id >= table.count || table.dead(id)) continue;
+        // One card per group of near copies, carrying the group's teams.
+        if (!table.isShown(id)) continue;
+        const key = `${table.src(id)}/${table.entry(id)}`;
+        let g = groups.get(key);
+        if (!g) {
+          g = { src: table.src(id), entry: table.entry(id), ids: [], teams: [] };
+          groups.set(key, g);
+        }
+        g.ids.push(id);
+        g.teams.push(table.teamsOf(id));
+      }
+      const order = [...groups.values()].sort((a, b) => a.src - b.src || a.entry - b.entry);
+      groups.clear();
+      st.files = order.length;
+      emitStatusSoon();
+      writer = await PackWriter.create(part);
+      let launch = 0;
+      for (;;) {
+        if (ctl.signal.aborted || closed) throw new Error('cancelled');
+        while (inFlight.length < concurrency && launch < order.length) inFlight.push(exportGroup(order[launch++]!).catch(() => null));
+        const head = inFlight.shift();
+        if (!head) break;
+        const g = order[st.filesDone]!;
+        const items = await head;
+        if (ctl.signal.aborted || closed) throw new Error('cancelled');
+        for (let k = 0; k < g.ids.length; k++) {
+          const it = items?.[k] ?? null;
+          if (!it) {
+            st.skipped++;
+            continue;
+          }
+          try {
+            await writer.add(it.meta, it.json, it.teams);
+          } catch (err) {
+            // One damaged card (from an imported pack) is skipped; a write
+            // error stops the export.
+            if (!(err instanceof PackError) || /Too many/.test(err.message)) throw err;
+            st.skipped++;
+          }
+        }
+        st.filesDone++;
+        st.cards = writer.cardCount;
+        st.bytes = writer.bytesWritten;
+        st.tookMs = performance.now() - t0;
+        emitStatusSoon();
+      }
+      if (writer.cardCount === 0) throw new Error('No card could be read again from its source.');
+      const res = await writer.finish();
+      writer = null;
+      await fsp.rename(part, file);
+      // What the build needs (apps/desktop/card-pack.json): fill in the
+      // Google Drive link after uploading.
+      const sidecar = path.join(path.dirname(file), `${path.basename(file, path.extname(file))}.card-pack.json`);
+      await fsp
+        .writeFile(sidecar, `${JSON.stringify({ url: '', sizeBytes: res.bytes, cards: res.manifest.cards, sha256: res.sha256 }, null, 2)}\n`)
+        .catch(() => {});
+      st.state = 'done';
+      st.sha256 = res.sha256;
+      st.bytes = res.bytes;
+      st.cards = res.manifest.cards;
+    } catch (err) {
+      if (writer) await writer.abort();
+      await fsp.rm(part, { force: true }).catch(() => {});
+      if (exportStopReason) {
+        st.state = 'error';
+        st.error = exportStopReason;
+      } else if (ctl.signal.aborted || closed) {
+        st.state = 'cancelled';
+      } else {
+        st.state = 'error';
+        st.error = `The export stopped: ${err instanceof Error ? err.message : String(err)}`;
+      }
+    } finally {
+      await Promise.allSettled(inFlight);
+      st.tookMs = performance.now() - t0;
+    }
+  }
+
+  function cancelExport(): void {
+    exportCtl?.abort();
   }
 
   // ── start ────────────────────────────────────────────────────────────
@@ -1470,6 +2210,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       for (const s of sources) {
         if (s.status === 'downloading' && s.url) downloadQueue.push(s.id);
         if (s.status === 'copying') void copyIn(s);
+        if (s.status === 'checking') void checkPack(s);
       }
       void runDownloads();
       emitStatusSoon();
@@ -1492,16 +2233,34 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       sessions.delete(id);
     },
     card,
+    stance,
+    stanceStatus: async () =>
+      opts.stance
+        ? opts.stance.status()
+        : { installed: false, downloading: false, got: 0, total: 0, bytes: 0, error: 'The “for my argument” filter is not available here.' },
+    stanceDownload: async () => {
+      if (!opts.stance) return { started: false };
+      void opts.stance.download().then(() => emitStatusSoon());
+      return { started: true };
+    },
+    exportPack,
+    cancelExport,
+    downloadPack,
     idle: async () => {
       await ready;
       for (;;) {
-        const work = !paused && (repair.size > 0 || nextSource() !== null);
-        if (!work && parked && downloads.size === 0 && downloadQueue.length === 0 && copying === 0 && !downloadRunning) return;
+        const work = !paused && (repair.size > 0 || nextSource() !== null || toUpgrade.length > 0);
+        if (!work && parked && downloads.size === 0 && downloadQueue.length === 0 && copying === 0 && checking === 0 && !downloadRunning) return;
         await new Promise((r) => setTimeout(r, 15));
       }
     },
+    exportIdle: async () => {
+      await exportRun?.catch(() => {});
+    },
     close: async () => {
       closed = true;
+      exportCtl?.abort();
+      await exportRun?.catch(() => {});
       for (const c of downloadAbort.values()) c.abort();
       wake();
       while (parkWaiters.length) parkWaiters.shift()!();

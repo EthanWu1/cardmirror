@@ -8,6 +8,7 @@
 
 import type { Node as PMNode } from 'prosemirror-model';
 import type { CardLibraryCiteFields } from '../../../../src/editor/card-library-protocol.js';
+import { schema } from '../../../../src/schema/index.js';
 import { parseLibraryCite } from './cite-normalize.js';
 import { qualityScore } from './quality.js';
 import { authorYearKey, authorYearText, minhashOf } from './near-dup.js';
@@ -44,6 +45,22 @@ export function markedChars(card: PMNode): { underlined: number; highlighted: nu
     });
   });
   return { underlined, highlighted };
+}
+
+/** Extras for a card stored as ProseMirror JSON (a version 1 library pack
+ *  card): null when the JSON is not a readable card. */
+export function extrasFromJson(json: unknown, tag: string, cite: string, shortCite: string, now: Date = new Date()): CardExtras | null {
+  let node: PMNode;
+  try {
+    node = schema.nodeFromJSON(json);
+  } catch {
+    return null;
+  }
+  const paras: string[] = [];
+  node.forEach((child) => {
+    if (child.type.name === 'card_body') paras.push(child.textContent);
+  });
+  return cardExtras(node, tag, cite, shortCite, paras.join(' '), now);
 }
 
 export function cardExtras(card: PMNode, tag: string, cite: string, shortCite: string, body: string, now: Date = new Date()): CardExtras {

@@ -18,9 +18,10 @@
 
 import * as os from 'node:os';
 import * as fs from 'node:fs';
-import { createCardLibraryCore } from './core.js';
+import { createCardLibraryCore, parseBuiltInPack } from './core.js';
 import { createCardPool, type CardPool } from './pool.js';
-import { cardJsonAt, extractLibraryCards, type ExtractedCard } from './extract.js';
+import { cardJsonAt, exportCardsAt, extractLibraryCards, type ExportedCard, type ExtractedCard } from './extract.js';
+import { BUILT_IN_CARD_PACK } from './card-pack-build.js';
 
 interface PortLike {
   on(event: 'message', handler: (e: { data: unknown; ports: PortLike[] }) => void): void;
@@ -78,6 +79,8 @@ const core = createCardLibraryCore({
   concurrency: poolSize,
   extract: (bytes) => viaPool<ExtractedCard[]>((p) => p.extract(bytes), () => extractLibraryCards(bytes)),
   cardJson: (bytes, idx, tag) => viaPool<unknown>((p) => p.card(bytes, idx, tag), () => cardJsonAt(bytes, idx, tag)),
+  exportCards: (bytes, want) => viaPool<Array<ExportedCard | null>>((p) => p.exportCards(bytes, want), () => exportCardsAt(bytes, want)),
+  builtInPack: parseBuiltInPack(BUILT_IN_CARD_PACK),
   onChanged: () => broadcast({ push: 'changed' }),
   onStatus: (status) => broadcast({ push: 'status', status }),
 });
@@ -123,6 +126,11 @@ function wirePort(port: PortLike): void {
         return core.rebuild();
       case 'pause':
         return core.setPaused(a['paused'] === true);
+      case 'downloadPack':
+        return core.downloadPack();
+      case 'cancelExport':
+        core.cancelExport();
+        return null;
       default:
         throw new Error(`unknown op ${req.op}`);
     }
@@ -143,8 +151,15 @@ function wirePort(port: PortLike): void {
 
 const parentPort = (process as unknown as { parentPort: PortLike }).parentPort;
 parentPort.on('message', (e) => {
-  const msg = e.data as { type?: string; paths?: unknown; reqId?: number } | null;
+  const msg = e.data as { type?: string; paths?: unknown; path?: unknown; reqId?: number } | null;
   if (msg?.type === 'port' && e.ports[0]) wirePort(e.ports[0]);
+  else if (msg?.type === 'exportPack' && typeof msg.path === 'string') {
+    // The save path comes only from main's save dialog.
+    void core
+      .exportPack(msg.path)
+      .then((r) => parentPort.postMessage({ type: 'exportPackResult', reqId: msg.reqId, ...r }))
+      .catch((err) => parentPort.postMessage({ type: 'exportPackResult', reqId: msg.reqId, started: false, note: err instanceof Error ? err.message : String(err) }));
+  }
   else if (msg?.type === 'addPaths' && Array.isArray(msg.paths)) {
     const paths = msg.paths.filter((p): p is string => typeof p === 'string');
     void core

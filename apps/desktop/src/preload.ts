@@ -403,10 +403,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
   requestCardLibraryPort: () => {
     ipcRenderer.send('host:card-library-port');
   },
-  /** Pick zip files ('zip') or folders ('folder') for the card library;
-   *  main hands the picked paths straight to the service. */
-  cardLibraryAdd: (kind: 'zip' | 'folder') =>
+  /** Pick zip files ('zip'), folders ('folder') or a library pack
+   *  ('pack') for the card library; main hands the picked paths straight
+   *  to the service. */
+  cardLibraryAdd: (kind: 'zip' | 'folder' | 'pack') =>
     ipcRenderer.invoke('host:card-library-add', kind) as Promise<{ added: number; errors: string[] }>,
+  /** Export the library as one pack: main shows the save dialog and the
+   *  service writes it in the background. */
+  cardLibraryExport: () => ipcRenderer.invoke('host:card-library-export') as Promise<{ started: boolean; note?: string }>,
+  /** The shared card library pack built into this copy (size and card
+   *  count only), or null. Does not start the card library service. */
+  cardLibraryBuiltInPack: () =>
+    ipcRenderer.invoke('host:card-library-built-in-pack') as Promise<{ sizeBytes: number; cards: number } | null>,
   /** Ask main for a MessagePort to the document host (documents shown
    *  in more than one window). Arrives as the
    *  `cardmirror:doc-host-port` window message, with the view's name. */

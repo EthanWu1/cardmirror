@@ -14,13 +14,18 @@ export const CARD_LIBRARY_CASELISTS = ['hsld24', 'hsld25', 'hspolicy24', 'hspoli
 export const CARD_LIBRARY_MAX_BODY_WORDS = 1500;
 export const CARD_LIBRARY_MAX_TAG_WORDS = 40;
 
-export type CardLibrarySourceKind = 'caselist' | 'zip' | 'folder';
+export type CardLibrarySourceKind = 'caselist' | 'zip' | 'folder' | 'pack';
+
+/** The label of a library pack source. */
+export const CARD_LIBRARY_PACK_LABEL = 'Shared library pack';
 
 export type CardLibrarySourceStatus =
-  /** Bulk zip being fetched from openCaselist. */
+  /** Bulk zip (or the shared library pack) being fetched. */
   | 'downloading'
   /** A user-picked zip being copied into the library. */
   | 'copying'
+  /** A library pack's manifest and checksum being checked. */
+  | 'checking'
   /** Waiting for its turn to be indexed. */
   | 'queued'
   | 'indexing'
@@ -53,7 +58,35 @@ export interface CardLibrarySourceInfo {
   download?: { name: string; got: number; total: number; waitingMs?: number };
   /** The bulk file this source was made from. */
   fileName?: string;
+  /** Library packs: when the pack was made (ISO). */
+  created?: string;
   addedAt: number;
+}
+
+/** "Export library pack" progress (Settings > Card library). */
+export interface CardLibraryExportStatus {
+  state: 'running' | 'done' | 'error' | 'cancelled';
+  /** Word files (or pack chunks) to read, and read so far. */
+  files: number;
+  filesDone: number;
+  /** Cards written so far, and cards that could not be read again. */
+  cards: number;
+  skipped: number;
+  /** Bytes written so far. */
+  bytes: number;
+  /** The pack's file name (no folder). */
+  fileName: string;
+  /** When done: sha256 of the whole file (hex). */
+  sha256?: string;
+  error?: string;
+  tookMs: number;
+}
+
+/** The pack link built into this copy of CardMirror (the link itself
+ *  stays in the service). */
+export interface CardLibraryBuiltInPack {
+  sizeBytes: number;
+  cards: number;
 }
 
 export interface CardLibraryStatus {
@@ -74,6 +107,10 @@ export interface CardLibraryStatus {
   upgrading?: number;
   /** Bytes under userData/card-library. */
   diskBytes: number;
+  /** Set when this build has a shared library pack link. */
+  builtInPack?: CardLibraryBuiltInPack;
+  /** The last (or running) library pack export. */
+  export?: CardLibraryExportStatus;
 }
 
 export interface CardLibraryQueryParams {

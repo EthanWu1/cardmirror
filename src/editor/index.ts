@@ -591,6 +591,11 @@ if (!isMobileLayout()) {
     void import('./window-keys-offer.js').then((w) =>
       w.scheduleWindowKeysOffer(tourComing ? m.onNextUiTourEnd : null),
     );
+    // Desktop builds with a shared card library link, once: "Download
+    // the card library?" (after the tour, if one is coming).
+    void import('./card-pack-offer.js').then((c) =>
+      c.scheduleCardPackOffer(tourComing ? m.onNextUiTourEnd : null),
+    );
   });
 }
 
