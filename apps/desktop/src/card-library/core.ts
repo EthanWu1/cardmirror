@@ -1831,7 +1831,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       const storedPreview = meta.p ?? '';
       // Cite text pasted into the body, left out here too for previews
       // stored by an older CardMirror (new ones are made without it).
-      const preview = stripPreviewCite(storedPreview, table.marked(id) > 0);
+      const preview = stripPreviewCite(storedPreview, citeRaw, table.marked(id) > 0);
       const label = stance?.get(id);
       hits.push({
         id,

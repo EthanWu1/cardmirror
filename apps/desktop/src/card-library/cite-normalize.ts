@@ -280,6 +280,8 @@ const TITLE_WORD = /^(?:Dr|Prof|Professor|Mr|Mrs|Ms|Sir|PhD|Ph\.?D|MD|M\.?A|B\.?
 /** Words that make a "name" a qualification, a place or a publication. */
 const NOT_NAME =
   /\b(?:professor|director|fellow|advis[eo]r|university|institute|college|school|department|cent(?:er|re)|journal|vol|editor|writer|correspondent|research(?:er)?|scientist|analyst|chair|dean|president|ceo|founder|senior|associate|assistant|lecturer|candidate|student|degree|member|policy|review|news|times|press|foundation|council|program|office|published|accessed|altruism|relations|production)\b|(?:^|\s)(?:the|of|and|for|in|at|is|was|who)(?=\s|$)/i;
+/** A one-word "name" that is a qualification's adjective. */
+const NOT_NAME_WORD = /^(?:distinguished|emeritus|emerita|adjunct|visiting|chief|deputy|executive|nonresident|non-resident|principal|lead|former|staff|global|national|international|general|special|honorary)$/i;
 const NAME_STOP = new Set(['the', 'a', 'an', 'in', 'of', 'at', 'by', 'for', 'and', 'from', 'on', 'to', 'with', 'dear']);
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -508,8 +510,9 @@ function cleanPiece(s: string): string {
 
 /**
  * The cite fields to show: the cite read again now (today's cleanup), or
- * the stored fields (tidied) when reading fails or has less in it than they
- * do (fewer authors, or no year where they have one).
+ * the stored fields (tidied) only when that reading fails, has no author or
+ * has no year. Never for having more authors: an older reading's extra
+ * "authors" were often not names ("Yale University", "Distinguished").
  */
 export function pickCiteFields(raw: string, stored: CardLibraryCiteFields | null | undefined, now: Date = new Date()): CardLibraryCiteFields | null {
   let fresh: CardLibraryCiteFields | null = null;
@@ -528,8 +531,8 @@ export function pickCiteFields(raw: string, stored: CardLibraryCiteFields | null
   }
   if (!fresh) return old;
   if (!old) return fresh;
-  const authors = (f: CardLibraryCiteFields): number => (f.a ?? []).filter((a) => a.n).length;
-  if (authors(fresh) < authors(old)) return old;
+  const named = (f: CardLibraryCiteFields): boolean => (f.a ?? []).some((a) => a.n);
+  if (!named(fresh) && named(old)) return old;
   if (!fresh.y && old.y) return old;
   return fresh;
 }
@@ -553,6 +556,10 @@ export function tidyCiteFields(f: CardLibraryCiteFields, now: Date = new Date())
     if (e) etAl = true;
     out.a.push({ n, q });
   }
+  // "Authors" an older reading took from the qualifications ("Yale
+  // University", "Distinguished") go, unless none would be left.
+  const real = out.a.filter((a) => nameLike(a.n) && !NOT_NAME_WORD.test(a.n));
+  if (real.length > 0) out.a = real;
   if (etAl) out.m = 1;
   if (f.y) out.y = f.y;
   if (f.mo) out.mo = f.mo;

@@ -93,15 +93,17 @@ const MARK_NAMES = new Set(['underline_mark', 'underline_direct', 'emphasis_mark
 
 /**
  * The card without cite text that leaked into its body (card-library-body.ts):
- * cite-like body paragraphs before the first underlined or highlighted text
- * are left out, and, when one was, a section heading run into the first
+ * body paragraphs of the card's own cite before the first underlined or
+ * highlighted text are left out, and, when one was, a section heading run into the first
  * remaining unmarked paragraph is cut off. Everything else is kept.
  */
 export function stripLeakedCite(card: PMNode): PMNode {
   if (card.type.name !== 'card') return card;
   const bodies: Array<{ index: number; node: PMNode }> = [];
+  const cites: string[] = [];
   card.forEach((child, _off, i) => {
     if (child.type.name === 'card_body') bodies.push({ index: i, node: child });
+    else if (child.type.name === 'cite_paragraph') cites.push(child.textContent);
   });
   const paras: BodyPara[] = bodies.map(({ node }) => {
     let marked = false;
@@ -111,7 +113,8 @@ export function stripLeakedCite(card: PMNode): PMNode {
     });
     return { text: node.textContent, marked };
   });
-  const n = leadingCiteParas(paras);
+  // Compared with the card's own cite (all its cite paragraphs).
+  const n = leadingCiteParas(paras, cites.join('\n'));
   const drop = new Set(bodies.slice(0, n).map((b) => b.index));
   const next = bodies[n];
   // Only after a dropped cite paragraph. (Text offsets are content offsets
@@ -138,8 +141,11 @@ export function stripLeakedCite(card: PMNode): PMNode {
  * (stripLeakedCite); everything else, the body and its marks included, is
  * kept.
  */
-export function withLibraryHead(card: PMNode, cite: LibraryCite | null): PMNode {
-  if (card.type.name !== 'card') return card;
+export function withLibraryHead(original: PMNode, cite: LibraryCite | null): PMNode {
+  if (original.type.name !== 'card') return original;
+  // Cite text pasted into the body is not inserted twice; it is matched
+  // against the card's own (original) cite.
+  const card = stripLeakedCite(original);
   const kids: PMNode[] = [];
   let citeDone = !cite || !cite.text;
   card.forEach((child, _off, i) => {
@@ -159,6 +165,5 @@ export function withLibraryHead(card: PMNode, cite: LibraryCite | null): PMNode 
   if (!citeDone && kids.length > 0) kids.splice(1, 0, citeParagraph(cite!, null));
   const out = card.type.create(card.attrs, kids, card.marks);
   out.check();
-  // Cite text pasted into the body is not inserted twice.
-  return stripLeakedCite(out);
+  return out;
 }
