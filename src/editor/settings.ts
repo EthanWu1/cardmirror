@@ -548,8 +548,12 @@ export interface Settings {
    *  results open as this + the paper's address. Empty = off. */
   researchLibraryPrefix: string;
   /** Research: also search the HCPL library databases (signed in through
-   *  the library window). Off = the kill switch: main sends nothing. */
+   *  the library window). Off = the kill switch: main sends nothing.
+   *  Starts off; turns on at the first successful sign-in unless the user
+   *  chose (librarySearchChosen). */
   librarySearch: boolean;
+  /** The user set librarySearch themselves in Settings: no automatic change. */
+  librarySearchChosen: boolean;
   /** Research: per-database on/off, keyed by database id (gale-aone…).
    *  A database not listed follows its default. */
   libraryDatabases: Record<string, boolean>;
@@ -1991,7 +1995,8 @@ const DEFAULTS: Settings = {
   prefixPresetSaveFilenames: true,
   caselistDefault: '',
   researchLibraryPrefix: '',
-  librarySearch: true,
+  librarySearch: false,
+  librarySearchChosen: false,
   libraryDatabases: {},
   scoutTopicNames: {},
   sendDocPrefix: 'SEND_',
@@ -4113,7 +4118,7 @@ export const SETTING_METADATA: SettingMeta[] = [
     key: 'librarySearch',
     label: 'Library databases (HCPL)',
     description:
-      'Research also searches Harris County Public Library databases (Gale, NewsBank, EBSCO, ProQuest) once you sign in with your library card in the library window. One search per database for each search you type, at least 3 seconds apart per vendor, first page only. Turning this off stops all library requests.',
+      'Research also searches Harris County Public Library databases (Gale, NewsBank, EBSCO, ProQuest). It turns on by itself the first time you sign in with your library card in the library window, unless you set it here. One search per database for each search you type, at least 3 seconds apart per vendor, first page only. Turning this off stops all library requests.',
     kind: 'librarySearch',
     category: 'editing',
     section: 'Research',
@@ -5368,7 +5373,8 @@ function sanitize(s: Settings): Settings {
       typeof s.researchLibraryPrefix === 'string' && /^https?:\/\/[^\s<>"]+$/i.test(s.researchLibraryPrefix.trim()) && s.researchLibraryPrefix.trim().length <= 500
         ? s.researchLibraryPrefix.trim()
         : '',
-    librarySearch: !isLiteBuild() && s.librarySearch !== false,
+    librarySearch: !isLiteBuild() && s.librarySearch === true,
+    librarySearchChosen: s.librarySearchChosen === true,
     libraryDatabases: sanitizeLibraryDatabases(s.libraryDatabases),
     scoutTopicNames: sanitizeScoutTopicNames(s.scoutTopicNames),
     sendDocPrefix: typeof s.sendDocPrefix === 'string' ? s.sendDocPrefix : 'SEND_',

@@ -25,7 +25,60 @@ import {
   unproxyHost,
 } from '../../apps/desktop/src/library-core.js';
 import { CardStore, type CardFile, type SafeStorageLike } from '../../apps/desktop/src/library-creds.js';
-import { LibraryService, type FetchedPage, type LibraryEnv } from '../../apps/desktop/src/library-service.js';
+import { AUTOFILL_PENDING_MS, LibraryService, type FetchedPage, type LibraryEnv } from '../../apps/desktop/src/library-service.js';
+import {
+  DOWNLOAD_NOTICE,
+  EXTERNAL_GAP_MS,
+  GESTURE_WINDOW_MS,
+  decideOutbound,
+  onLibraryDownload,
+  orphanedLibraryWindows,
+} from '../../apps/desktop/src/library-core.js';
+
+describe('library window: leaving, downloads, quitting', () => {
+  const base = { url: 'https://www.example.org/article', via: 'navigate' as const, hidden: false, lastGestureAt: 10_000, lastExternalAt: null, now: 10_200 };
+
+  it('library hosts stay in the window', () => {
+    expect(decideOutbound({ ...base, url: `https://go-gale-com.${PROXY_HOST}/ps/i.do`, hidden: true, lastGestureAt: null, via: 'redirect' })).toBe('stay');
+  });
+
+  it('the visible window sends an https link out only right after a user gesture', () => {
+    expect(decideOutbound(base)).toBe('external');
+    expect(decideOutbound({ ...base, via: 'open' })).toBe('external');
+    expect(decideOutbound({ ...base, lastGestureAt: null })).toBe('deny');
+    expect(decideOutbound({ ...base, now: base.lastGestureAt + GESTURE_WINDOW_MS + 1 })).toBe('deny');
+    expect(decideOutbound({ ...base, url: 'http://www.example.org/' })).toBe('deny');
+    expect(decideOutbound({ ...base, url: 'file:///C:/x' })).toBe('deny');
+  });
+
+  it('hidden windows and redirects never open anything outside', () => {
+    expect(decideOutbound({ ...base, hidden: true })).toBe('deny');
+    expect(decideOutbound({ ...base, via: 'redirect' })).toBe('deny');
+  });
+
+  it('at most one link out every 2 s', () => {
+    expect(decideOutbound({ ...base, lastExternalAt: base.now - EXTERNAL_GAP_MS + 1 })).toBe('deny');
+    expect(decideOutbound({ ...base, lastExternalAt: base.now - EXTERNAL_GAP_MS })).toBe('external');
+  });
+
+  it('every download is cancelled; only the visible window tells the user', () => {
+    const told: string[] = [];
+    let prevented = 0;
+    const e = { preventDefault: () => void prevented++ };
+    onLibraryDownload(e, false, (m) => told.push(m));
+    onLibraryDownload(e, true, (m) => told.push(m));
+    expect(prevented).toBe(2);
+    expect(told).toEqual([DOWNLOAD_NOTICE]);
+  });
+
+  it('library windows close once no document window is left', () => {
+    const wins = ['doc', 'timer', 'lib', 'render'];
+    const isLib = (w: string): boolean => w === 'lib' || w === 'render';
+    const isAux = (w: string): boolean => w === 'timer';
+    expect(orphanedLibraryWindows(wins, isLib, isAux)).toEqual([]);
+    expect(orphanedLibraryWindows(['timer', 'lib', 'render'], isLib, isAux)).toEqual(['lib', 'render']);
+  });
+});
 
 const FAKE_CARD = '29999000FAKE01';
 const FAKE_PIN = 'zz9fakepin';
@@ -87,8 +140,22 @@ describe('page classes', () => {
     expect(classifyPage(200, `https://${PROXY_HOST}/login?url=x`, '<form></form>')).toBe('login');
     expect(classifyPage(200, `https://go-gale-com.${PROXY_HOST}/ps/x`, CAPTCHA_HTML)).toBe('blocked');
     expect(classifyPage(429, `https://go-gale-com.${PROXY_HOST}/ps/x`, '')).toBe('blocked');
-    expect(classifyPage(200, `https://search-ebscohost-com.${PROXY_HOST}/x`, '<p>Access has been denied due to systematic downloading</p>')).toBe('blocked');
+    expect(classifyPage(403, `https://search-ebscohost-com.${PROXY_HOST}/x`, '<p>Access has been denied due to systematic downloading</p>')).toBe('blocked');
+    // Same words with 200 in the body (not title / heading): not a block.
+    expect(classifyPage(200, `https://search-ebscohost-com.${PROXY_HOST}/x`, '<p>Access has been denied due to systematic downloading</p>')).toBe('ok');
     expect(classifyPage(200, `https://x-com.${PROXY_HOST}/r`, `<title>Unusual traffic detected</title><body>${'filler '.repeat(2000)}</body>`)).toBe('blocked');
+  });
+
+  it('the user\'s own query echoed back is not a block ("captcha laws", no results)', () => {
+    const page = '<html><head><title>Search results: captcha laws</title></head><body><h1>No results for “captcha laws”</h1><form><input name="q" value="captcha laws"></form><p>Your search for captcha+laws matched nothing.</p></body></html>';
+    expect(classifyPage(200, `https://go-gale-com.${PROXY_HOST}/ps/basicSearch.do`, page, 'captcha laws')).toBe('ok');
+    // Without knowing the query, the title alone would look like a block.
+    expect(classifyPage(200, `https://go-gale-com.${PROXY_HOST}/ps/basicSearch.do`, page)).toBe('blocked');
+  });
+
+  it('EZproxy /menu (signed-in database menu) is not the sign-in page', () => {
+    expect(isLoginUrl(`https://${PROXY_HOST}/menu`)).toBe(false);
+    expect(classifyPage(200, `https://${PROXY_HOST}/menu`, '<html><body><a href="/login?url=x">Gale</a></body></html>')).toBe('ok');
   });
 
   it('block wording inside real results is not a block', () => {
@@ -177,6 +244,23 @@ describe('CardStore', () => {
     expect(store.load()).toBeNull();
   });
 
+  it('Linux without a real key store (basic_text / unknown / plain): refused with a clear message', () => {
+    for (const backend of ['basic_text', 'unknown', 'plain']) {
+      const file = memFile();
+      const store = new CardStore({ ...fakeSafe(), getSelectedStorageBackend: () => backend }, file, 'linux');
+      const r = store.save(FAKE_CARD, FAKE_PIN);
+      expect(r.ok).toBe(false);
+      expect(!r.ok && r.error).toMatch(/no password key store/);
+      expect(file.data).toBeNull();
+      expect(store.encryptionAvailable()).toBe(false);
+    }
+    const good = new CardStore({ ...fakeSafe(), getSelectedStorageBackend: () => 'gnome_libsecret' }, memFile(), 'linux');
+    expect(good.save(FAKE_CARD, FAKE_PIN)).toEqual({ ok: true });
+    // Elsewhere the backend question does not apply.
+    const win = new CardStore({ ...fakeSafe(), getSelectedStorageBackend: () => 'basic_text' }, memFile(), 'win32');
+    expect(win.save(FAKE_CARD, FAKE_PIN)).toEqual({ ok: true });
+  });
+
   it('rejects malformed input', () => {
     const store = new CardStore(fakeSafe(), memFile());
     expect(store.save('has space', FAKE_PIN).ok).toBe(false);
@@ -249,6 +333,16 @@ describe('autofill', () => {
     const framed = await runScript(LOGIN_HTML, LOGIN_URL, true);
     expect(framed.result).toBe('frame');
     expect((framed.dom.window.document.querySelector('input[name="name"]') as HTMLInputElement).value).toBe('');
+  });
+
+  it('the script refuses a pinned host off its sign-in path', async () => {
+    for (const p of ['/v2/search?query=x', '/ezproxy/authenticate?url=x', '/user/loginx']) {
+      const r = await runScript(LOGIN_HTML, `https://${PATRON_AUTH_HOST}${p}`);
+      expect(r.result).toBe('path');
+      expect(r.submitted).toBe(0);
+    }
+    expect((await runScript(LOGIN_HTML, `https://${PROXY_HOST}/menu`)).result).toBe('path');
+    expect((await runScript(LOGIN_HTML, `https://${PROXY_HOST}/login?url=x`)).result).toBe('filled');
   });
 
   it('the script refuses a form that posts to another origin', async () => {
@@ -443,6 +537,39 @@ describe('LibraryService', () => {
     expect(svc.onPageLoaded(LOGIN_URL, true)).toBeNull();
     env.clock.t += 60_000;
     expect(svc.onPageLoaded(LOGIN_URL, true)).not.toBeNull();
+  });
+
+  it('a script that never answers stops blocking autofill after 15 s', () => {
+    const env = makeEnv();
+    env.creds.save(FAKE_CARD, FAKE_PIN);
+    const svc = new LibraryService(env);
+    expect(svc.onPageLoaded(LOGIN_URL, true)).not.toBeNull(); // no answer ever comes
+    env.clock.t += AUTOFILL_PENDING_MS - 1;
+    expect(svc.onPageLoaded(LOGIN_URL, true)).toBeNull();
+    env.clock.t += 1;
+    expect(svc.onPageLoaded(LOGIN_URL, true)).not.toBeNull();
+  });
+
+  it('sign out clears the session (storage, auth cache, windows) through the env', async () => {
+    const env = makeEnv();
+    let cleared = 0;
+    env.clearStorage = async () => {
+      cleared++;
+    };
+    const svc = new LibraryService(env);
+    const st = await svc.signOut();
+    expect(cleared).toBe(1);
+    expect(st.signedIn).toBe('no');
+  });
+
+  it('a search for "captcha laws" that finds nothing does not pause the vendor', async () => {
+    const page = '<html><head><title>Search results: captcha laws</title></head><body><h1>No results for captcha laws</h1></body></html>';
+    const env = makeEnv({ pages: () => ({ status: 200, finalUrl: `https://go-gale-com.${PROXY_HOST}/ps/basicSearch.do`, html: page }) });
+    const svc = new LibraryService(env);
+    svc.configure(true);
+    const r = await svc.search('captcha laws', [gale[0]!]);
+    expect(r.results[0]!.status).toBe('ok');
+    expect(svc.status().stoppedVendors).toEqual([]);
   });
 
   it('a search waiting for its slot sends nothing once superseded by another vendor, cancel or the kill switch', async () => {

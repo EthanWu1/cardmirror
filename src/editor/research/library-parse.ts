@@ -27,7 +27,11 @@ export interface LibraryHit {
   dbId: string;
   /** The database's name ("Gale Academic OneFile"). */
   source: string;
+  /** Every database that returned this item (after merging duplicates). */
+  sources: Array<{ dbId: string; label: string; url: string }>;
   vendor: Vendor;
+  /** A DOI printed in the item, lower-cased, or ''. */
+  doi: string;
   title: string;
   authors: string[];
   date: string;
@@ -164,6 +168,64 @@ function fromInfo(info: string): { publication: string; date: string; authors: s
   return { publication: pub, date, authors };
 }
 
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+// ---------------------------------------------------------------- duplicates
+
+/** Title for matching: lower case, no accents or punctuation, no leading article. */
+export function normTitle(t: string): string {
+  return t
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/^(?:the|a|an) /, '');
+}
+
+export function yearOf(s: string): number | null {
+  const m = /\b(1[89]\d{2}|20\d{2})\b/.exec(s);
+  return m ? +m[1]! : null;
+}
+
+/** Keys an item can be matched on: its DOI, and its title with the year. */
+export function matchKeys(doi: string, title: string, year: number | null): string[] {
+  const keys: string[] = [];
+  if (doi) keys.push(`doi:${doi.toLowerCase()}`);
+  const t = normTitle(title);
+  if (t.length >= 8) keys.push(`t:${t}|${year ?? ''}`);
+  return keys;
+}
+
+/** One entry per item across databases: the same story in two databases
+ *  shows once, listing both sources. Order: first appearance. */
+export function mergeHits(hits: readonly LibraryHit[]): LibraryHit[] {
+  const out: LibraryHit[] = [];
+  const byKey = new Map<string, LibraryHit>();
+  for (const h of hits) {
+    const keys = matchKeys(h.doi, h.title, yearOf(h.date));
+    const prev = keys.map((k) => byKey.get(k)).find(Boolean);
+    if (prev) {
+      for (const s of h.sources) if (!prev.sources.some((p) => p.dbId === s.dbId)) prev.sources.push(s);
+      if (!prev.doi && h.doi) prev.doi = h.doi;
+      if (!prev.snippet && h.snippet) prev.snippet = h.snippet;
+      if (prev.authors.length === 0) prev.authors = h.authors;
+      for (const k of matchKeys(prev.doi, prev.title, yearOf(prev.date))) byKey.set(k, prev);
+      continue;
+    }
+    const copy: LibraryHit = { ...h, sources: [...h.sources], authors: [...h.authors] };
+    out.push(copy);
+    for (const k of keys) byKey.set(k, copy);
+  }
+  return out;
+}
+
 function splitAuthors(s: string): string[] {
   return s
     .replace(/^\s*(?:by|author\(s\)|authors?)\s*:?\s*/i, '')
@@ -199,12 +261,18 @@ export function parseResults(html: string, baseUrl: string, vendor: Vendor, dbId
     }
     const snippet = firstText(item, shape.snippet, anchor);
     seen.add(url);
+    const doi = /\b10\.\d{4,9}\/[^\s"'<>]+/.exec(`${item.textContent ?? ''} ${Array.from(item.querySelectorAll('a[href]')).map((x) => safeDecode(x.getAttribute('href') ?? '')).join(' ')}`)?.[0];
     hits.push({
       dbId,
       source,
+      sources: [{ dbId, label: source, url }],
       vendor,
+      doi: doi ? doi.replace(/[.,;)]+$/, '').toLowerCase() : '',
       title,
-      authors: authors.slice(0, 12).map((a) => cap(a, 80)),
+      authors: authors
+        .filter((a) => !isVendorOrOrg(a))
+        .slice(0, 12)
+        .map((a) => cap(a, 80)),
       date: cap(date, 60),
       publication: cap(publication, 160),
       snippet: cap(snippet, 600),
@@ -234,6 +302,16 @@ export function parseResults(html: string, baseUrl: string, vendor: Vendor, dbId
 
 const VENDOR_NAMES =
   /^(?:gale(?:\s.*)?|.*\bonefile\b.*|.*\bin context\b.*|proquest(?:\s.*)?|ebsco(?:host)?(?:\s.*)?|newsbank(?:\s.*)?|academic search.*|masterfile.*)$/i;
+
+/** A vendor or an organization, never a cite author ("Gale, a Cengage
+ *  Company", "EBSCO Industries", "ProQuest LLC"). */
+const ORG_AUTHOR =
+  /\b(?:gale|cengage|ebsco(?:host)?|proquest|newsbank|clarivate|readex|infotrac|onefile|industries|company|inc|llc|ltd|limited|corp|corporation|publishing|publishers|group|database|staff)\b/i;
+
+export function isVendorOrOrg(name: string): boolean {
+  const n = ws(name).replace(/[.,]$/, '');
+  return !n || VENDOR_NAMES.test(n) || ORG_AUTHOR.test(n);
+}
 
 function metaContent(doc: Document, names: readonly string[]): string[] {
   const out: string[] = [];
@@ -309,7 +387,11 @@ export function parseDocMeta(doc: Document, now = new Date()): DocMeta {
       firstText(doc.documentElement, '.document-view__title, .documentTitle, h1.title, #documentTitle, h1, h2'));
   const metaAuthors = metaContent(doc, ['citation_author', 'dc.creator', 'author']);
   const authorField = pick(fields, ['author', 'authors', 'byline', 'by', 'author(s)']) || firstText(doc.documentElement, '.document-view__byline, .byline');
-  const authors = (metaAuthors.length ? metaAuthors : splitAuthors(authorField)).map(personName).filter(Boolean);
+  const fromMeta = metaAuthors.filter((a) => !isVendorOrOrg(a));
+  const authors = (fromMeta.length ? fromMeta : splitAuthors(authorField))
+    .filter((a) => !isVendorOrOrg(a))
+    .map(personName)
+    .filter((a) => !isVendorOrOrg(a));
   const pubRaw =
     metaContent(doc, ['citation_journal_title', 'citation_publisher', 'dc.source'])[0] ??
     (pick(fields, ['publication title', 'publication', 'source', 'from', 'journal', 'newspaper', 'magazine', 'source title']) ||

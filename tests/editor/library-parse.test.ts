@@ -10,10 +10,21 @@ import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { schema } from '../../src/schema/index.js';
 import { settings } from '../../src/editor/settings.js';
-import { citeAddress, parseResults, proxiedLink, readLibraryDocument, unproxyHost } from '../../src/editor/research/library-parse.js';
+import { SETTINGS_DEFAULTS } from '../../src/editor/settings.js';
+import {
+  citeAddress,
+  isVendorOrOrg,
+  mergeHits,
+  normTitle,
+  parseResults,
+  proxiedLink,
+  readLibraryDocument,
+  unproxyHost,
+  type LibraryHit,
+} from '../../src/editor/research/library-parse.js';
 import { createLibrarySection, SIGN_IN_LINE } from '../../src/editor/research/library-ui.js';
 import { buildLibrarySettingsEditor } from '../../src/editor/research/library-settings-ui.js';
-import type { LibraryApi, LibraryStatus, SearchReply } from '../../src/editor/research/library-api.js';
+import { noteLibraryStatus, type LibraryApi, type LibraryStatus, type SearchReply } from '../../src/editor/research/library-api.js';
 import {
   EBSCO_BASE,
   EBSCO_DOC,
@@ -158,9 +169,13 @@ const flush = async (): Promise<void> => {
   for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
 };
 
+const HCPL_PREFIX = 'https://hcpl.idm.oclc.org/login?auth=test&url=';
+
 let view: EditorView;
 beforeEach(() => {
   settings.set('librarySearch', true);
+  settings.set('librarySearchChosen', false);
+  settings.set('researchLibraryPrefix', HCPL_PREFIX);
   settings.set('libraryDatabases', {});
   const doc = schema.nodes['doc']!.createChecked(null, [schema.nodes['paragraph']!.create(null, schema.text('Notes'))]);
   const host = document.createElement('div');
@@ -170,6 +185,152 @@ beforeEach(() => {
 afterEach(() => {
   view.destroy();
   document.body.replaceChildren();
+  settings.set('researchLibraryPrefix', '');
+  settings.set('librarySearch', false);
+  settings.set('librarySearchChosen', false);
+});
+
+describe('defaults and the first sign-in (R5)', () => {
+  it('library search starts off', () => {
+    expect(SETTINGS_DEFAULTS.librarySearch).toBe(false);
+  });
+
+  it('turns on at the first sign-in unless the user chose', () => {
+    settings.set('librarySearch', false);
+    noteLibraryStatus({ signedIn: 'no' });
+    expect(settings.get('librarySearch')).toBe(false);
+    noteLibraryStatus({ signedIn: 'yes' });
+    expect(settings.get('librarySearch')).toBe(true);
+    settings.set('librarySearch', false);
+    settings.set('librarySearchChosen', true);
+    noteLibraryStatus({ signedIn: 'yes' });
+    expect(settings.get('librarySearch')).toBe(false);
+  });
+
+  it('off and never chosen: the sign-in line only when the library link is set, and no request', async () => {
+    settings.set('librarySearch', false);
+    const api = fakeApi({ status: 'done', signedIn: 'yes', results: [] });
+    const sec = createLibrarySection(view, { api })!;
+    sec.search('carbon tax');
+    await flush();
+    expect(sec.el.hidden).toBe(false);
+    expect(sec.el.textContent).toContain(SIGN_IN_LINE);
+    expect(api.calls).toHaveLength(0);
+
+    settings.set('researchLibraryPrefix', '');
+    sec.search('carbon tax');
+    await flush();
+    expect(sec.el.hidden).toBe(true);
+    expect(sec.el.textContent).not.toContain(SIGN_IN_LINE);
+  });
+
+  it('signed out with no library link set: no sign-in line', async () => {
+    settings.set('researchLibraryPrefix', '');
+    const api = fakeApi({ status: 'signed-out', signedIn: 'no', results: [] });
+    const sec = createLibrarySection(view, { api })!;
+    sec.search('carbon tax');
+    await flush();
+    expect(sec.el.hidden).toBe(true);
+    expect(sec.el.textContent).not.toContain(SIGN_IN_LINE);
+  });
+});
+
+describe('duplicates (R6)', () => {
+  const hit = (dbId: string, source: string, title: string, date = 'May 1, 2023', doi = ''): LibraryHit => ({
+    dbId,
+    source,
+    sources: [{ dbId, label: source, url: `https://go-gale-com.${P}/ps/retrieve.do?id=${dbId}` }],
+    vendor: 'gale',
+    doi,
+    title,
+    authors: [],
+    date,
+    publication: 'AP',
+    snippet: '',
+    url: `https://go-gale-com.${P}/ps/retrieve.do?id=${dbId}`,
+  });
+
+  it('the same story in two databases shows once, listing both sources', () => {
+    const merged = mergeHits([
+      hit('gale-aone', 'Gale Academic OneFile', 'Invented Storm Hits the Gulf Coast'),
+      hit('gale-stnd', 'Gale OneFile: News', 'Invented storm hits the Gulf coast.'),
+      hit('gale-stnd', 'Gale OneFile: News', 'A Different Invented Story'),
+      hit('gale-itof', 'Gale General OneFile', 'Other title, same paper', '2020', '10.9999/fake.1'),
+      hit('gale-aone', 'Gale Academic OneFile', 'Other title again', '2021', '10.9999/FAKE.1'),
+    ]);
+    expect(merged).toHaveLength(3);
+    expect(merged[0]!.sources.map((s) => s.label)).toEqual(['Gale Academic OneFile', 'Gale OneFile: News']);
+    expect(merged[2]!.sources.map((s) => s.label)).toEqual(['Gale General OneFile', 'Gale Academic OneFile']);
+    // Same title, different year: two items.
+    expect(mergeHits([hit('a', 'A', 'Invented Annual Report', '2020'), hit('b', 'B', 'Invented Annual Report', '2021')])).toHaveLength(2);
+    expect(normTitle('The Café: “Prices”!')).toBe('cafe prices');
+  });
+
+  it('a hit that is also a paper in the main list folds into that row with its source label', async () => {
+    const api = fakeApi({
+      status: 'done',
+      signedIn: 'yes',
+      results: [{ dbId: 'gale-aone', label: 'Gale Academic OneFile', vendor: 'gale', status: 'ok', html: GALE_RESULTS, finalUrl: GALE_BASE }],
+    });
+    const sec = createLibrarySection(view, { api })!;
+    const main = document.createElement('ol');
+    const row = document.createElement('li');
+    row.textContent = 'Main result';
+    main.append(row);
+    document.body.append(main, sec.el);
+    sec.setPapers(main, [{ title: 'Carbon pricing and growth: an invented study', year: 2021, doi: '' }]);
+    sec.search('carbon tax');
+    await flush();
+    const also = row.querySelector('.pmd-research-library-also')!;
+    expect(also.textContent).toContain('Also in HCPL: Gale Academic OneFile');
+    // Only the other hit stays in the library section.
+    expect(Array.from(sec.el.querySelectorAll('.pmd-research-library-result .pmd-research-title')).map((t) => t.textContent)).toEqual(['Second Invented Article']);
+    // Redrawing the main list re-folds without duplicating.
+    sec.setPapers(main, [{ title: 'Carbon pricing and growth: an invented study', year: 2021, doi: '' }]);
+    expect(row.querySelectorAll('.pmd-research-library-also')).toHaveLength(1);
+  });
+});
+
+describe('a search on another tab (R7)', () => {
+  it('clear() drops the old library results and cancels main', async () => {
+    const api = fakeApi({
+      status: 'done',
+      signedIn: 'yes',
+      results: [{ dbId: 'gale-aone', label: 'Gale Academic OneFile', vendor: 'gale', status: 'ok', html: GALE_RESULTS, finalUrl: GALE_BASE }],
+    });
+    let cancelled = 0;
+    api.libraryCancel = async () => {
+      cancelled++;
+      return true;
+    };
+    const sec = createLibrarySection(view, { api })!;
+    document.body.append(sec.el);
+    sec.search('carbon tax');
+    await flush();
+    expect(sec.el.querySelectorAll('.pmd-research-library-result').length).toBeGreaterThan(0);
+    sec.clear();
+    expect(sec.el.querySelectorAll('.pmd-research-library-result')).toHaveLength(0);
+    expect(sec.el.hidden).toBe(true);
+    expect(cancelled).toBe(1);
+  });
+});
+
+describe('vendor never becomes the author (R9)', () => {
+  it('meta and labelled authors that are vendors or companies are dropped', () => {
+    const html = `<html><head>
+      <meta name="citation_author" content="Gale, a Cengage Company">
+      <meta name="citation_author" content="EBSCO Industries">
+      <meta name="dc.creator" content="ProQuest LLC">
+      <meta name="citation_title" content="An Invented Title"></head><body>
+      <p>Author: Fictional, Alda</p><p>From: Journal of Imaginary Economics</p></body></html>`;
+    const a = readLibraryDocument(html, GALE_DOC_URL, new Date('2026-12-01'));
+    expect(a.meta.authors.map((x) => x.name)).toEqual(['Alda Fictional']);
+    const onlyVendors = readLibraryDocument('<html><head><meta name="citation_author" content="Gale"></head><body><p>x</p></body></html>', GALE_DOC_URL);
+    expect(onlyVendors.meta.authors).toEqual([]);
+    expect(isVendorOrOrg('Gale, a Cengage Company')).toBe(true);
+    expect(isVendorOrOrg('EBSCO Industries')).toBe(true);
+    expect(isVendorOrOrg('Dana Notreal')).toBe(false);
+  });
 });
 
 describe('Research library section', () => {
@@ -210,8 +371,9 @@ describe('Research library section', () => {
     expect(sec.el.textContent).toContain('ProQuest showed a block or CAPTCHA page');
   });
 
-  it('the kill switch off: nothing is asked', async () => {
+  it('the kill switch off (chosen by the user): nothing is asked, nothing shown', async () => {
     settings.set('librarySearch', false);
+    settings.set('librarySearchChosen', true);
     const api = fakeApi({ status: 'done', signedIn: 'yes', results: [] });
     const sec = createLibrarySection(view, { api })!;
     sec.search('carbon tax');

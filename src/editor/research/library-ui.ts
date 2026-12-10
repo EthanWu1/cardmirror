@@ -1,23 +1,32 @@
 /**
- * Research panel: the library databases section (HCPL through EZproxy).
+ * Research panel: the library databases (HCPL through EZproxy).
  *
  * One search per enabled database runs only when the user runs a Research
  * search (main paces and caps it; see apps/desktop/src/library-service.ts).
- * Results are listed with their database as the source label. "Open"
- * shows the document in the library window; "Cut a card" reads that page
- * and opens Card from URL on the preview, with the cite the vendor page
- * gives (original publication and author) and the shared clean-up applied.
+ * Duplicates are merged: the same item from two databases shows once with
+ * both sources, and an item that is also a paper in the main ranked list
+ * folds into that paper's row ("Also in HCPL: …"). The rest are listed in
+ * this section with their database as the source label.
  *
- * Every vendor field is set with textContent: nothing from a vendor page
- * is ever parsed into this document as HTML.
+ * Why the rest are not woven into the ranked list: that list is rebuilt
+ * wholesale on every partial answer and re-rank, its score (citations,
+ * venue, free copy, recency) does not exist for vendor results, and its
+ * row actions (publisher page, References, Cited by) would send proxied
+ * links where they must not go. Folding duplicates gives the dedupe
+ * without inventing a rank.
+ *
+ * "Open" shows the document in the library window; "Cut a card" reads that
+ * page and opens Card from URL on the preview, with the cite the vendor
+ * page gives (original publication and author) and the shared clean-up.
+ * Every vendor field is set with textContent, never parsed as HTML.
  */
 
 import type { EditorView } from 'prosemirror-view';
 import { settings } from '../settings.js';
 import { parseLooseDate } from '../article-extract.js';
 import { openCardFromUrl, type CardFromUrlOptions } from '../card-from-url-ui.js';
-import { databaseOn, libraryApi, type DbResult, type LibraryApi } from './library-api.js';
-import { parseResults, readLibraryDocument, type LibraryHit } from './library-parse.js';
+import { databaseOn, installLibraryAutoEnable, libraryApi, libraryPrefixSet, noteLibraryStatus, type DbResult, type LibraryApi } from './library-api.js';
+import { matchKeys, mergeHits, parseResults, readLibraryDocument, yearOf, type LibraryHit } from './library-parse.js';
 import './library.css';
 
 export interface LibrarySectionDeps {
@@ -25,11 +34,21 @@ export interface LibrarySectionDeps {
   openCard?: (view: EditorView, opts: CardFromUrlOptions) => void;
 }
 
+export interface PaperKey {
+  title: string;
+  year: number | null;
+  doi: string;
+}
+
 export interface LibrarySection {
   el: HTMLElement;
   /** Run the library half of a Research search the user typed. */
   search(query: string): void;
-  /** The panel closed or a newer search started. */
+  /** The main list was (re)drawn: `rows` are its <li>s for `papers`, in order. */
+  setPapers(list: HTMLElement, papers: readonly PaperKey[]): void;
+  /** Drop the library results (a search on another tab). */
+  clear(): void;
+  /** The panel closed. */
   cancel(): void;
 }
 
@@ -63,10 +82,13 @@ export function problemLines(results: readonly DbResult[]): string[] {
   return lines;
 }
 
+const sourceText = (h: LibraryHit): string => h.sources.map((s) => s.label).join(' · ');
+
 export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps = {}): LibrarySection | null {
   const api = deps.api === undefined ? libraryApi() : deps.api;
   if (!api) return null;
   const openCard = deps.openCard ?? openCardFromUrl;
+  installLibraryAutoEnable(api);
 
   const root = el('section', 'pmd-research-library');
   root.setAttribute('aria-label', 'Library databases');
@@ -81,13 +103,22 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
 
   let gen = 0;
   let unsubscribe: (() => void) | null = null;
+  let hits: LibraryHit[] = [];
+  let paperList: HTMLElement | null = null;
+  let papers: readonly PaperKey[] = [];
+  let answered = 0;
 
   const setStatus = (t: string): void => {
     status.textContent = t;
   };
 
   function signInLine(): void {
-    lines.replaceChildren();
+    // Only for a user who set the library sign-in link.
+    if (!libraryPrefixSet()) {
+      root.hidden = list.childElementCount === 0 && lines.childElementCount === 0;
+      return;
+    }
+    root.hidden = false;
     const row = el('div', 'pmd-research-note pmd-research-library-signin');
     row.append(
       document.createTextNode(`${SIGN_IN_LINE} `),
@@ -97,9 +128,9 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
     if (!unsubscribe && api!.onLibraryChanged) {
       unsubscribe = api!.onLibraryChanged(() => {
         void api!.libraryStatus().then((st) => {
-          if (st.signedIn === 'yes' && root.querySelector('.pmd-research-library-signin')) {
-            lines.replaceChildren(el('div', 'pmd-research-note', 'Signed in to HCPL. Search again to include library databases.'));
-          }
+          noteLibraryStatus(st);
+          const line = root.querySelector('.pmd-research-library-signin');
+          if (st.signedIn === 'yes' && line) line.replaceWith(el('div', 'pmd-research-note', 'Signed in to HCPL. Search again to include library databases.'));
         });
       });
     }
@@ -112,11 +143,11 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
     );
   }
 
-  async function cut(hit: LibraryHit | null): Promise<void> {
+  async function cut(hit: LibraryHit | null, url = hit?.url ?? null): Promise<void> {
     setStatus(hit ? 'Opening the article in the library window…' : 'Reading the library window…');
     let r: Awaited<ReturnType<LibraryApi['libraryCut']>>;
     try {
-      r = await api!.libraryCut(hit ? hit.url : null);
+      r = await api!.libraryCut(url);
     } catch {
       setStatus('Could not read the library window.');
       return;
@@ -145,78 +176,134 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
     });
   }
 
+  function actions(h: LibraryHit): HTMLElement {
+    const box = el('div', 'pmd-research-actions');
+    box.append(
+      btn('pmd-research-action', 'Open', () => void api!.libraryOpen(h.url), 'Opens the document in the library window'),
+      btn('pmd-research-action pmd-research-cut', 'Cut a card', () => void cut(h), 'Opens the document, then Card from URL with its text and cite'),
+    );
+    return box;
+  }
+
   function renderHit(h: LibraryHit): HTMLElement {
     const li = el('li', 'pmd-research-result pmd-research-library-result');
-    const src = el('span', 'pmd-research-badge pmd-research-library-source', h.source);
+    const src = el('span', 'pmd-research-badge pmd-research-library-source', sourceText(h));
     const title = el('div', 'pmd-research-title', h.title);
     const by = [h.authors.slice(0, 3).join(', ') + (h.authors.length > 3 ? ' et al.' : ''), h.publication, h.date].filter((x) => x.trim()).join(' · ');
     li.append(src, title);
     if (by) li.append(el('div', 'pmd-research-authors', by));
     if (h.snippet) li.append(el('p', 'pmd-research-library-snippet', h.snippet));
-    const actions = el('div', 'pmd-research-actions');
-    actions.append(
-      btn('pmd-research-action', 'Open', () => void api!.libraryOpen(h.url), 'Opens the document in the library window'),
-      btn('pmd-research-action pmd-research-cut', 'Cut a card', () => void cut(h), 'Opens the document, then Card from URL with its text and cite'),
-    );
-    li.append(actions);
+    li.append(actions(h));
     return li;
+  }
+
+  /** Fold hits that match a main-list paper into its row; list the rest here. */
+  function draw(): void {
+    paperList?.querySelectorAll('.pmd-research-library-also').forEach((n) => n.remove());
+    const rows = paperList ? Array.from(paperList.children) : [];
+    const index = new Map<string, number>();
+    papers.forEach((p, i) => {
+      for (const k of matchKeys(p.doi, p.title, p.year)) if (!index.has(k)) index.set(k, i);
+    });
+    const rest: LibraryHit[] = [];
+    let folded = 0;
+    for (const h of hits) {
+      const i = matchKeys(h.doi, h.title, yearOf(h.date))
+        .map((k) => index.get(k))
+        .find((x) => x !== undefined);
+      const row = i === undefined ? undefined : rows[i];
+      if (!row) {
+        rest.push(h);
+        continue;
+      }
+      folded++;
+      const also = el('div', 'pmd-research-library-also');
+      also.append(el('span', 'pmd-research-badge pmd-research-library-source', `Also in HCPL: ${sourceText(h)}`), actions(h));
+      row.append(also);
+    }
+    list.replaceChildren(...rest.map(renderHit));
+    const total = hits.length;
+    setStatus(
+      total
+        ? `${total} library result${total === 1 ? '' : 's'} from ${answered} database${answered === 1 ? '' : 's'}${folded ? ` (${folded} shown with the papers above)` : ''}`
+        : answered
+          ? 'Nothing found in the library databases.'
+          : '',
+    );
+  }
+
+  function reset(): void {
+    hits = [];
+    answered = 0;
+    lines.replaceChildren();
+    list.replaceChildren();
+    head.replaceChildren();
+    setStatus('');
+    paperList?.querySelectorAll('.pmd-research-library-also').forEach((n) => n.remove());
+    root.hidden = true;
   }
 
   async function run(query: string, my: number): Promise<void> {
     const st = await api!.libraryStatus();
     if (my !== gen) return;
+    noteLibraryStatus(st);
     const ids = st.databases.filter(databaseOn).map((d) => d.id);
-    if (ids.length === 0) {
-      root.hidden = true;
-      return;
-    }
-    // Re-read the switch: it may have been turned off while status loaded.
-    if (!settings.get('librarySearch')) {
-      root.hidden = true;
-      return;
-    }
+    // Re-read the switch: it may have changed while status loaded.
+    if (ids.length === 0 || !settings.get('librarySearch')) return;
     await api!.libraryConfigure(true);
     if (my !== gen) return;
     root.hidden = false;
     headRow();
-    lines.replaceChildren();
-    list.replaceChildren();
     setStatus('Searching library databases…');
     const reply = await api!.librarySearch(query, ids);
     if (my !== gen) return;
     if (reply.status === 'off') {
-      root.hidden = true;
+      reset();
       return;
     }
     if (reply.status === 'signed-out') {
       setStatus('');
+      head.replaceChildren();
+      root.hidden = true;
       signInLine();
       return;
     }
-    const hits: LibraryHit[] = [];
+    const raw: LibraryHit[] = [];
     for (const r of reply.results) {
       if (r.status !== 'ok' || !r.html || !r.finalUrl) continue;
-      hits.push(...parseResults(r.html, r.finalUrl, r.vendor, r.dbId, r.label));
+      raw.push(...parseResults(r.html, r.finalUrl, r.vendor, r.dbId, r.label));
     }
-    const problems = problemLines(reply.results);
-    lines.replaceChildren(...problems.map((p) => el('div', 'pmd-research-note', p)));
+    hits = mergeHits(raw);
+    answered = reply.results.filter((r) => r.status === 'ok').length;
+    lines.replaceChildren(...problemLines(reply.results).map((p) => el('div', 'pmd-research-note', p)));
     if (reply.results.some((r) => r.status === 'signed-out')) signInLine();
-    list.replaceChildren(...hits.map(renderHit));
-    const answered = reply.results.filter((r) => r.status === 'ok').length;
-    setStatus(hits.length ? `${hits.length} library result${hits.length === 1 ? '' : 's'} from ${answered} database${answered === 1 ? '' : 's'}` : answered ? 'Nothing found in the library databases.' : '');
+    draw();
   }
 
   return {
     el: root,
     search(query: string): void {
       const my = ++gen;
-      if (!settings.get('librarySearch') || !query.trim()) {
-        root.hidden = true;
+      reset();
+      if (!query.trim()) return;
+      if (!settings.get('librarySearch')) {
+        // Off and never chosen: offer the sign-in (no request is made).
+        if (!settings.get('librarySearchChosen')) signInLine();
         return;
       }
       void run(query, my).catch(() => {
         if (my === gen) setStatus('Library search failed.');
       });
+    },
+    setPapers(listEl: HTMLElement, keys: readonly PaperKey[]): void {
+      paperList = listEl;
+      papers = keys;
+      if (hits.length) draw();
+    },
+    clear(): void {
+      gen++;
+      void api.libraryCancel?.().catch(() => {});
+      reset();
     },
     cancel(): void {
       gen++;

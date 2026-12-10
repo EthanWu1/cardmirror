@@ -294,6 +294,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
 
   function renderList(results: readonly RankedWork[]): void {
     list.replaceChildren(...results.slice(0, 60).map(renderResult));
+    // Library hits that are the same paper fold into these rows (library-ui.ts).
+    library?.setPapers(list, results.slice(0, 60).map((r) => ({ title: r.work.title, year: r.work.date?.year ?? null, doi: r.work.doi })));
     libraryHint();
   }
 
@@ -321,6 +323,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     searchResults = [];
     // Library databases only from the Papers tab (not a Cards-tab search).
     if (library && !library.el.parentElement?.hidden) library.search(q);
+    else library?.clear(); // a Cards-tab search: drop the old library results
+
     try {
       const out = await searchAll(q, f, { fetch: fetcher, limiter }, h, (partial) => {
         if (h.cancelled || !open) return;

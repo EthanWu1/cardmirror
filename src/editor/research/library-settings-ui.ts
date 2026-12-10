@@ -10,7 +10,7 @@
  */
 
 import { settings } from '../settings.js';
-import { databaseOn, libraryApi, setDatabaseOn, type LibraryApi, type LibraryStatus } from './library-api.js';
+import { databaseOn, installLibraryAutoEnable, libraryApi, noteLibraryStatus, setDatabaseOn, type LibraryApi, type LibraryStatus } from './library-api.js';
 import './library.css';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -41,6 +41,7 @@ export function buildLibrarySettingsEditor(row: HTMLElement, apiOverride?: Libra
     return wrap;
   }
 
+  installLibraryAutoEnable(api);
   // On / off: off is the kill switch (main refuses every library request).
   const toggle = el('label', 'pmd-library-toggle');
   const cb = el('input');
@@ -48,6 +49,7 @@ export function buildLibrarySettingsEditor(row: HTMLElement, apiOverride?: Libra
   cb.checked = settings.get('librarySearch');
   toggle.append(cb, document.createTextNode(' Include library databases in Research'));
   cb.addEventListener('change', () => {
+    settings.set('librarySearchChosen', true);
     settings.set('librarySearch', cb.checked);
     void api.libraryConfigure(cb.checked).then(render);
   });
@@ -110,6 +112,8 @@ export function buildLibrarySettingsEditor(row: HTMLElement, apiOverride?: Libra
   wrap.append(toggle, statusLine, accountRow, stopped, dbs, card);
 
   function render(st: LibraryStatus): void {
+    noteLibraryStatus(st);
+    cb.checked = settings.get('librarySearch');
     statusLine.textContent = signedInText(st);
     stopped.textContent = st.stoppedVendors.length ? `Paused for this session after a block page: ${st.stoppedVendors.join(', ')}.` : '';
     if (!st.encryptionAvailable) {

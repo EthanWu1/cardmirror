@@ -68,6 +68,40 @@ export function libraryApi(): LibraryApi | null {
   return api && typeof api.librarySearch === 'function' && typeof api.libraryStatus === 'function' ? (api as LibraryApi) : null;
 }
 
+/**
+ * Library search starts off. The first time the library session is seen
+ * signed in, it turns on, unless the user already chose on or off in
+ * Settings (librarySearchChosen).
+ */
+export function noteLibraryStatus(st: Pick<LibraryStatus, 'signedIn'>): void {
+  if (st.signedIn === 'yes' && !settings.get('librarySearch') && !settings.get('librarySearchChosen')) {
+    settings.set('librarySearch', true);
+  }
+}
+
+let autoEnableInstalled = false;
+/** Watch for the first sign-in (once per window). */
+export function installLibraryAutoEnable(api: LibraryApi): void {
+  if (autoEnableInstalled || !api.onLibraryChanged) return;
+  autoEnableInstalled = true;
+  api.onLibraryChanged(() => {
+    void api
+      .libraryStatus()
+      .then(noteLibraryStatus)
+      .catch(() => {});
+  });
+}
+
+/** Test hook. */
+export function __resetLibraryAutoEnableForTests(): void {
+  autoEnableInstalled = false;
+}
+
+/** The library sign-in link is set (Settings > Research). */
+export function libraryPrefixSet(): boolean {
+  return settings.get('researchLibraryPrefix').trim() !== '';
+}
+
 /** Is this database on? The user's choice, else its default. */
 export function databaseOn(db: Pick<DatabaseInfo, 'id' | 'defaultOn'>): boolean {
   const choice = settings.get('libraryDatabases')[db.id];

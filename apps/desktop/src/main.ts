@@ -53,7 +53,7 @@ import { registerFlowIpc } from './flow-bridge.js';
 import { registerPairingIpc, relayUrl } from './pairing-ipc.js';
 import { fetchArticle } from './article-fetch.js';
 import { registerExtBridgeIpc } from './ext-bridge-ipc.js';
-import { registerLibraryIpc } from './library-ipc.js';
+import { closeLibraryWindowsIfOrphaned, isLibraryWindow, registerLibraryIpc } from './library-ipc.js';
 import { LITE_BUILD } from './lite-build.js';
 import {
   readAccessibilityTreeEnabled,
@@ -777,6 +777,8 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
     // window (it would block `window-all-closed` from ever firing
     // on Windows / Linux).
     closeTimerWindowIfOrphaned();
+    // Likewise the HCPL library window (visible or hidden).
+    if (!LITE_BUILD) closeLibraryWindowsIfOrphaned(isTimerWindow);
   });
 
   mainWindow = win;
@@ -3999,7 +4001,7 @@ ipcMain.handle('host:place-window', async (event, req: unknown) => {
 function closeTimerWindowIfOrphaned(): void {
   if (!timerWindow || timerWindow.isDestroyed()) return;
   const others = BrowserWindow.getAllWindows().filter(
-    (w) => !w.isDestroyed() && !isTimerWindow(w),
+    (w) => !w.isDestroyed() && !isTimerWindow(w) && !isLibraryWindow(w),
   );
   if (others.length === 0) timerWindow.close();
 }

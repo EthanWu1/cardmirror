@@ -17,10 +17,19 @@
  *  - The card file is userData/library-card.json (encrypted values only).
  */
 
-import { BrowserWindow, app, ipcMain, net, safeStorage, session, shell, type Session, type WebContents } from 'electron';
+import { BrowserWindow, app, dialog, ipcMain, net, safeStorage, session, shell, type Session, type WebContents } from 'electron';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { MAX_PAGE_BYTES, PROXY_HOST, isAllowedHop, isLoginUrl, isProxiedUrl } from './library-core.js';
+import {
+  MAX_PAGE_BYTES,
+  PROXY_HOST,
+  decideOutbound,
+  isAllowedHop,
+  isLoginUrl,
+  isProxiedUrl,
+  onLibraryDownload,
+  orphanedLibraryWindows,
+} from './library-core.js';
 import { CardStore } from './library-creds.js';
 import { LibraryService, type FetchedPage, type LibraryEnv } from './library-service.js';
 
@@ -52,29 +61,43 @@ function broadcast(): void {
   }
 }
 
-/** Other https links from a library page go to the OS browser (never with
- *  the library session); anything else is dropped. */
-function sendOut(url: string): void {
-  if (/^https:\/\//i.test(url)) void shell.openExternal(url).catch(() => {});
-}
+/** When a library link last went to the OS browser (rate limit, all windows). */
+let lastExternalAt: number | null = null;
+const GESTURE_INPUTS = new Set(['mouseDown', 'mouseUp', 'rawKeyDown', 'keyDown', 'gestureTap', 'touchEnd', 'pointerUp']);
+/** Hidden windows that render a JS-only results page (destroyed after). */
+const renderWins = new Set<BrowserWindow>();
 
-/** Navigation limits and autofill for any window on the partition: the
- *  window stays on https proxy / sign-in hosts (isAllowedHop). */
-function guardContents(wc: WebContents, svc: () => LibraryService): void {
+/**
+ * Navigation limits and autofill for any window on the partition: the
+ * window stays on https proxy / sign-in hosts (isAllowedHop). Anything else
+ * is dropped, except that the VISIBLE window may hand an https link to the
+ * OS browser right after the user clicked or typed (decideOutbound); hidden
+ * windows and redirects never open anything outside.
+ */
+function guardContents(wc: WebContents, svc: () => LibraryService, isHidden: () => boolean): void {
+  let lastGestureAt: number | null = null;
+  wc.on('input-event', (_e, input) => {
+    if (GESTURE_INPUTS.has(input.type)) lastGestureAt = Date.now();
+  });
+  const leave = (url: string, via: 'navigate' | 'open' | 'redirect'): 'stay' | 'external' | 'deny' => {
+    const now = Date.now();
+    const d = decideOutbound({ url, via, hidden: wc.isDestroyed() || isHidden(), lastGestureAt, lastExternalAt, now });
+    if (d === 'external') {
+      lastExternalAt = now;
+      lastGestureAt = null; // one gesture, one link
+      void shell.openExternal(url).catch(() => {});
+    }
+    return d;
+  };
   wc.setWindowOpenHandler(({ url }) => {
-    if (isAllowedHop(url)) void wc.loadURL(url).catch(() => {});
-    else sendOut(url);
+    if (leave(url, 'open') === 'stay') void wc.loadURL(url).catch(() => {});
     return { action: 'deny' };
   });
   wc.on('will-navigate', (e, url) => {
-    if (isAllowedHop(url)) return;
-    e.preventDefault();
-    sendOut(url);
+    if (leave(url, 'navigate') !== 'stay') e.preventDefault();
   });
   wc.on('will-redirect', (e, url) => {
-    if (isAllowedHop(url)) return;
-    e.preventDefault();
-    sendOut(url);
+    if (leave(url, 'redirect') !== 'stay') e.preventDefault();
   });
   wc.on('will-attach-webview', (e) => e.preventDefault());
   wc.on('did-frame-finish-load', (_e, isMainFrame) => {
@@ -114,7 +137,7 @@ function libraryWindow(show: boolean): BrowserWindow {
     return libWin;
   }
   const w = new BrowserWindow(windowOptions(show));
-  guardContents(w.webContents, () => service!);
+  guardContents(w.webContents, () => service!, () => w.isDestroyed() || !w.isVisible());
   w.on('closed', () => {
     if (libWin === w) libWin = null;
     broadcast();
@@ -223,8 +246,10 @@ function fetchPage(startUrl: string): Promise<FetchedPage> {
 async function renderPage(url: string): Promise<FetchedPage> {
   if (!isAllowedHop(url)) throw new Error('not a library address');
   const w = new BrowserWindow(windowOptions(false));
+  renderWins.add(w);
+  w.on('closed', () => renderWins.delete(w));
   try {
-    guardContents(w.webContents, () => service!);
+    guardContents(w.webContents, () => service!, () => true);
     const loaded = waitForMainLoad(w.webContents, FETCH_TIMEOUT_MS);
     void w.loadURL(url, { userAgent: USER_AGENT }).catch(() => {});
     if (!(await loaded)) throw new Error('did not load');
@@ -236,6 +261,27 @@ async function renderPage(url: string): Promise<FetchedPage> {
   } finally {
     if (!w.isDestroyed()) w.destroy();
   }
+}
+
+function destroyLibraryWindows(): void {
+  for (const w of renderWins) if (!w.isDestroyed()) w.destroy();
+  renderWins.clear();
+  if (libWin && !libWin.isDestroyed()) libWin.destroy();
+  libWin = null;
+}
+
+/** Is `w` one of the library windows (visible or hidden)? */
+export function isLibraryWindow(w: BrowserWindow): boolean {
+  return w === libWin || renderWins.has(w);
+}
+
+/** Called when a document window closes: once none is left, the library
+ *  windows go too, so they never keep the app from quitting. `isAuxiliary`
+ *  names other non-document windows (the timer pop-out). */
+export function closeLibraryWindowsIfOrphaned(isAuxiliary: (w: BrowserWindow) => boolean): void {
+  const all = BrowserWindow.getAllWindows().filter((w) => !w.isDestroyed());
+  for (const w of orphanedLibraryWindows(all, isLibraryWindow, isAuxiliary)) w.destroy();
+  if (libWin?.isDestroyed()) libWin = null;
 }
 
 function cardFile(): string {
@@ -254,10 +300,11 @@ function makeEnv(): LibraryEnv {
       });
     },
     async clearStorage() {
-      await librarySession().clearStorageData();
-      await librarySession().clearCache();
-      if (libWin && !libWin.isDestroyed()) libWin.destroy();
-      libWin = null;
+      destroyLibraryWindows();
+      const ses = librarySession();
+      await ses.clearStorageData();
+      await ses.clearAuthCache();
+      await ses.clearCache();
     },
     showWindow(url) {
       const w = libraryWindow(true);
@@ -287,7 +334,13 @@ function makeEnv(): LibraryEnv {
         let sawLogin = 0;
         const finish = (ok: boolean): void => {
           clearTimeout(t);
-          wc.off('did-finish-load', onLoad);
+          if (!wc.isDestroyed()) wc.off('did-finish-load', onLoad);
+          // Signed in: the cookies are in the session; the hidden window is done.
+          // Not signed in: it stays, and the service shows it to the user.
+          if (ok && libWin === w && !w.isDestroyed() && !w.isVisible()) {
+            w.destroy();
+            libWin = null;
+          }
           resolve(ok);
         };
         const onLoad = (): void => {
@@ -326,6 +379,16 @@ export function registerLibraryIpc(): void {
     const ses = librarySession();
     ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
     ses.setPermissionCheckHandler(() => false);
+    // No downloads from library pages for now: hidden windows silently, the
+    // visible window with one line to the user.
+    ses.on('will-download', (e, _item, wc) => {
+      const fromVisible = !!libWin && !libWin.isDestroyed() && wc === libWin.webContents && libWin.isVisible();
+      onLibraryDownload(e, fromVisible, (msg) => {
+        if (libWin && !libWin.isDestroyed()) {
+          void dialog.showMessageBox(libWin, { type: 'info', message: msg, buttons: ['OK'] }).catch(() => {});
+        }
+      });
+    });
   });
   for (const [channel, fn] of Object.entries(svc.handlers())) {
     ipcMain.handle(channel, (event, ...args: unknown[]) => {

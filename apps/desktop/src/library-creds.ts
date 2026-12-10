@@ -15,7 +15,12 @@ export interface SafeStorageLike {
   isEncryptionAvailable(): boolean;
   encryptString(plain: string): Buffer;
   decryptString(encrypted: Buffer): string;
+  /** Linux only: which key store backs safeStorage. */
+  getSelectedStorageBackend?(): string;
 }
+
+/** Linux backends that do not really protect the data (a hard-coded key). */
+const WEAK_LINUX_BACKENDS = new Set(['basic_text', 'unknown', 'plain']);
 
 export interface CardFile {
   read(): string | null;
@@ -34,17 +39,36 @@ export class CardStore {
   constructor(
     private readonly safe: SafeStorageLike,
     private readonly file: CardFile,
+    private readonly platform: string = process.platform,
   ) {}
+
+  /** On Linux without a real key store (GNOME Keyring / KWallet), safeStorage
+   *  falls back to a fixed key: that is not encryption worth trusting. */
+  private weakLinuxStore(): boolean {
+    if (this.platform !== 'linux') return false;
+    try {
+      const backend = this.safe.getSelectedStorageBackend?.() ?? 'unknown';
+      return WEAK_LINUX_BACKENDS.has(backend);
+    } catch {
+      return true;
+    }
+  }
 
   encryptionAvailable(): boolean {
     try {
-      return this.safe.isEncryptionAvailable();
+      return this.safe.isEncryptionAvailable() && !this.weakLinuxStore();
     } catch {
       return false;
     }
   }
 
   save(card: unknown, pin: unknown): SaveResult {
+    if (this.weakLinuxStore()) {
+      return {
+        ok: false,
+        error: 'This computer has no password key store (GNOME Keyring or KWallet), so the card was not saved. Sign in in the library window instead.',
+      };
+    }
     if (!this.encryptionAvailable()) {
       return { ok: false, error: 'This computer cannot encrypt saved passwords, so the card was not saved.' };
     }

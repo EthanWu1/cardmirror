@@ -46,7 +46,8 @@ export interface LibraryEnv {
   renderPage(url: string): Promise<FetchedPage>;
   /** Any cookie for the proxy host in the library session. */
   hasProxyCookies(): Promise<boolean>;
-  /** Sign out: clear the library partition's cookies and storage. */
+  /** Sign out: clear the library partition's cookies, storage and HTTP auth
+   *  cache, and destroy every library window (visible or hidden). */
   clearStorage(): Promise<void>;
   /** Show the library window, loading `url` (null: keep its page). */
   showWindow(url: string | null): void;
@@ -62,6 +63,9 @@ export interface LibraryEnv {
   now(): number;
   sleep(ms: number): Promise<void>;
 }
+
+/** An autofill script that has not answered by now is treated as finished. */
+export const AUTOFILL_PENDING_MS = 15_000;
 
 export type DbStatus = 'ok' | 'signed-out' | 'blocked' | 'stopped' | 'superseded' | 'error';
 
@@ -108,7 +112,7 @@ export class LibraryService {
   private signedIn: SignedIn = 'unknown';
   private generation = 0;
   private lastAutofillAt: number | null = null;
-  private autofillPending = false;
+  private autofillPendingSince: number | null = null;
   private signingIn: Promise<boolean> | null = null;
   private readonly stopped = new Set<Vendor>();
   readonly pacer: Pacer;
@@ -203,19 +207,21 @@ export class LibraryService {
       if (isLoginUrl(url)) this.setSignedIn('no');
       else if (isProxiedUrl(url)) this.setSignedIn('yes');
     }
-    if (this.autofillPending) return null;
+    // One script at a time; a script that never answered stops counting after AUTOFILL_PENDING_MS.
+    if (this.autofillPendingSince !== null && this.env.now() - this.autofillPendingSince < AUTOFILL_PENDING_MS) return null;
+    this.autofillPendingSince = null;
     const hasCard = this.env.creds.has();
     if (!shouldAutofill({ url, isMainFrame, lastAttemptAt: this.lastAutofillAt, now: this.env.now(), hasCard })) return null;
     const card = this.env.creds.load();
     if (!card) return null;
-    this.autofillPending = true;
+    this.autofillPendingSince = this.env.now();
     return autofillScript(card.card, card.pin);
   }
 
   /** What the autofill script answered. Only a submitted form counts as the
    *  attempt that starts the 10-minute wait. */
   autofillResult(result: unknown): void {
-    this.autofillPending = false;
+    this.autofillPendingSince = null;
     if (result === 'filled') this.lastAutofillAt = this.env.now();
   }
 
@@ -334,7 +340,7 @@ export class LibraryService {
         out.push({ ...base(d), status: 'error', message: `${d.label} did not answer (${err instanceof Error ? err.message : 'error'}).` });
         continue;
       }
-      const cls = classifyPage(page.status, page.finalUrl, page.html);
+      const cls = classifyPage(page.status, page.finalUrl, page.html, q);
       if (cls === 'login') {
         signedOut = true;
         this.setSignedIn('no');
