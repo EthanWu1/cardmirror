@@ -278,7 +278,31 @@ export function collect(doc: Document, selection: Selection | null, url: string)
   const range = selection.getRangeAt(0);
   const text = rangeText(range).slice(0, MAX_TEXT);
   if (!text) return { page, selection: null };
-  return { page, selection: { text, ...surrounding(doc, range), clean: cleanRange(range, { isPdf: page.isPdf }) } };
+  // Clean only what is sent: a huge selection is cut at the cap first.
+  const clean = cleanRange(capRange(range, MAX_TEXT), { isPdf: page.isPdf });
+  return { page, selection: { text, ...surrounding(doc, range), clean } };
+}
+
+/** `range`, ended once `max` characters of its text have gone by. */
+export function capRange(range: Range, max: number): Range {
+  const root = range.commonAncestorContainer;
+  const doc = root.ownerDocument ?? (root as Document);
+  const walker = doc.createTreeWalker(root, 4);
+  let seen = 0;
+  for (let n = root.nodeType === 3 ? root : walker.nextNode(); n; n = walker.nextNode()) {
+    if (!range.intersectsNode(n)) continue;
+    const t = n as Text;
+    const from = t === range.startContainer ? range.startOffset : 0;
+    const to = t === range.endContainer ? range.endOffset : t.data.length;
+    if (seen + (to - from) > max) {
+      const r = range.cloneRange();
+      r.setEnd(t, from + (max - seen));
+      return r;
+    }
+    seen += to - from;
+    if (n === root) break;
+  }
+  return range;
 }
 
 /** A selection the page could not be read for (Chrome's PDF viewer): the

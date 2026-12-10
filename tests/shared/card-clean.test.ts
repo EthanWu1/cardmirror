@@ -218,6 +218,36 @@ describe('PDF-like text', () => {
   });
 });
 
+describe('large input stays fast', () => {
+  it('20,000 hyphenated line breaks finish in under 200 ms', () => {
+    const text = Array.from({ length: 20_000 }, () => 'ab-\ncd').join(' ');
+    const t0 = performance.now();
+    const c = cleanText(text);
+    const ms = performance.now() - t0;
+    expect(c.segs.length).toBeGreaterThan(0);
+    expect(ms).toBeLessThan(200);
+  });
+
+  it('2,000 levels of nesting clean quickly and keep the text', () => {
+    const open = Array.from({ length: 2000 }, (_, i) => (i % 2 ? '<span>' : '<div>')).join('');
+    const close = Array.from({ length: 2000 }, (_, i) => (i % 2 ? '</span>' : '</div>')).reverse().join('');
+    const t0 = performance.now();
+    const c = cleanHtml(`<p>Start.</p>${open}<b>Deep text here.</b>${close}<p>End.</p>`);
+    const ms = performance.now() - t0;
+    expect(originalText(c)).toContain('Deep text here.');
+    expect(ms).toBeLessThan(1500);
+  });
+
+  it('a junk box with a huge subtree is not read as text (only text-free rules apply)', () => {
+    const big = 'Grid words. '.repeat(400);
+    const c = cleanHtml(`<p>Before.</p><div class="ad-slot"><p>${big}</p></div><h2>${big}</h2><p>After.</p>`);
+    // Too big to be a named junk box; a heading is still a heading.
+    expect(body(c)).toContain('Grid words.');
+    expect(idsOf(c, 'ad')).toEqual([]);
+    expect(idsOf(c, 'heading')).toHaveLength(1);
+  });
+});
+
 describe('view and counts', () => {
   it('shows every removed piece in place, and restoring one puts it back', () => {
     const c = cleanHtml('<p>Keep this.<sup>7</sup></p><div class="ad">Buy now</div><p>And this.</p>');

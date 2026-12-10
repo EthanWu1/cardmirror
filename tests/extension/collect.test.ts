@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { collect, collectPage, pageFromUrl, rangeText } from '../../apps/extension/src/collect.js';
+import { capRange, collect, collectPage, pageFromUrl, rangeText } from '../../apps/extension/src/collect.js';
 import { libraryUrl, validLibraryPrefix } from '../../apps/extension/src/library.js';
 import { validateCardsPayload } from '../../apps/desktop/src/ext-bridge.js';
 import { draftBody, newDraft, outgoing } from '../../apps/extension/src/panel-logic.js';
@@ -161,6 +161,19 @@ describe('content script collection', () => {
     const bios = (html: string): string[] => collectPage(load(html), 'https://lantern.example/b').meta.filter(([n]) => n === 'cm:bio').map(([, v]) => v);
     expect(bios('<html><body><article><p>Story text here.</p><p>Teo Vance is a reporter for the Lantern.</p></article></body></html>')).toEqual(['Teo Vance is a reporter for the Lantern.']);
     expect(bios('<html><body><article><p>Story text here.</p><p>The grid is a network.</p></article></body></html>')).toEqual([]);
+  });
+
+  it('clean-up covers only the capped selection (100k), not the whole huge range', () => {
+    const para = 'Grid load rose again. '.repeat(1000); // 22,000 characters
+    const doc = load(`<html><body><article>${Array.from({ length: 10 }, (_, i) => `<p id="q${i}">${para}</p>`).join('')}</article></body></html>`);
+    const c = collect(doc, select(doc, 'q0', 0, 'q9', para.length), 'https://lantern.example/big');
+    expect(c.selection!.text.length).toBe(100_000);
+    const cleaned = c.selection!.clean.segs.map((s) => s.t).join('');
+    expect(cleaned.length).toBeLessThanOrEqual(100_000 + 20);
+    expect(cleaned.length).toBeGreaterThan(90_000);
+    const r = doc.createRange();
+    r.selectNodeContents(doc.body);
+    expect(capRange(r, 10).toString()).toBe('Grid load ');
   });
 
   it('cleans the selection on the page and keeps the raw text', () => {

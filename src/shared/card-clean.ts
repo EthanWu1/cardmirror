@@ -287,22 +287,33 @@ const startsLower = (s: string): boolean => /^[\p{Ll}]/u.test(s.trimStart());
 const KEEP_PREFIX = /^(?:self|well|ex|all|half|quasi|cross|so|ill|full|long|short|high|low|far|first|second|third|one|two|three|four|five|six|seven|eight|nine|ten|anti|non|counter|semi|pseudo|neo|mid|post)$/i;
 
 /** "eco-\nnomic": the hyphen goes unless it is a real one. */
-function keepHyphen(before: string, after: string, all: string): boolean {
+/** Every word and every "word-word" pair in the text, lowercased, built
+ *  once per clean-up (looking each break up stays linear). */
+export interface WordIndex {
+  words: Set<string>;
+  pairs: Set<string>;
+}
+export function wordIndex(all: string): WordIndex {
+  const lower = all.toLowerCase();
+  const words = new Set(lower.match(/\p{L}+/gu) ?? []);
+  const pairs = new Set<string>();
+  for (const m of lower.matchAll(/(\p{L}+)-(?=(\p{L}+))/gu)) pairs.add(`${m[1]}-${m[2]}`);
+  return { words, pairs };
+}
+
+function keepHyphen(before: string, after: string, idx: WordIndex): boolean {
   const left = /(\p{L}+)-$/u.exec(before)?.[1] ?? '';
   const right = /^(\p{L}+)/u.exec(after.trimStart())?.[1] ?? '';
   if (!left || !right) return true;
   const joined = (left + right).toLowerCase();
   const hyphened = `${left}-${right}`.toLowerCase();
-  const lower = all.toLowerCase();
   // The text itself says which: the word written whole, or with its hyphen.
-  if (new RegExp(`(?<!\\p{L})${escapeRe(joined)}(?!\\p{L})`, 'u').test(lower)) return false;
-  if (lower.includes(hyphened)) return true;
+  if (idx.words.has(joined)) return false;
+  if (idx.pairs.has(hyphened)) return true;
   // Already a compound ("state-of-\nthe-art"): its hyphens are real.
   if (/\p{L}-\p{L}+-$/u.test(before) || /^\p{L}+-\p{L}/u.test(after.trimStart())) return true;
   return KEEP_PREFIX.test(left);
 }
-
-const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Footnote markers written as text: "growth.[1]", "growth[2, 3]", "growth.¹".
  *  A bracket after a space ("see [3] below") or a year ("[2019]") stays. */
@@ -405,7 +416,7 @@ const wholeText = (l: Line): string => lineText(l);
 function serialize(lines: Line[], ids: Ids): CleanSeg[] {
   settleHeadings(lines);
   markLines(lines, ids);
-  const all = lines.map(lineText).join('\n');
+  const all = wordIndex(lines.map(lineText).join('\n'));
   const segs: CleanSeg[] = [];
   const removable = (l: Line): boolean => !!l.whole && KIND_GROUP[l.whole.kind] !== 'figure';
   lines.forEach((l, i) => {
@@ -555,6 +566,9 @@ function isBold(el: Element): boolean {
 }
 
 /** Every visible letter of `el` is bold. */
+/** How far up the tree a check walks. */
+const MAX_HOPS = 32;
+
 function boldOnly(el: Element): boolean {
   if (isBold(el)) return true;
   const walker = el.ownerDocument.createTreeWalker(el, 4);
@@ -563,7 +577,9 @@ function boldOnly(el: Element): boolean {
     if (!ws(n.textContent)) continue;
     any = true;
     let bold = false;
-    for (let p = n.parentElement; p && p !== el.parentElement; p = p.parentElement) {
+    // Bold markup sits close to its text; a deep page is not walked.
+    let hops = 0;
+    for (let p = n.parentElement; p && p !== el.parentElement && hops++ < MAX_HOPS; p = p.parentElement) {
       if (isBold(p)) {
         bold = true;
         break;
@@ -585,19 +601,24 @@ interface Unit {
 }
 
 /** Which kind of junk (or figure, heading, footnote) `el` is, if any. */
-function classify(el: Element, selectionLength: number): Unit | null {
+/** Past this much text under an element, only the rules that need no text
+ *  apply (every text rule wants far less). */
+const BIG_SUBTREE = 3000;
+
+function classify(el: Element, selectionLength: number, subtreeLength: number): Unit | null {
   const tag = el.tagName;
   if (CONTAINERS.has(tag)) return null;
   const block = BLOCK.has(tag);
-  const text = ws(el.textContent);
+  const big = subtreeLength > BIG_SUBTREE;
+  const text = big ? '' : ws(el.textContent);
   // Names can be wrong about big containers ("article share-enabled"):
   // a named box must be small next to the selection.
-  const small = text.length <= 2500 && (selectionLength === 0 || text.length <= selectionLength * 0.6);
+  const small = !big && text.length <= 2500 && (selectionLength === 0 || text.length <= selectionLength * 0.6);
 
   if (tag === 'FIGURE' || el.getAttribute('role') === 'figure') return { kind: 'figure', block: true };
   if (tag === 'TABLE') return { kind: 'table', block: true };
   if (/^H[2-6]$/.test(tag) || (el.getAttribute('role') === 'heading' && el.getAttribute('aria-level') !== '1')) {
-    return text ? { kind: 'heading', block: true } : null;
+    return big || text ? { kind: 'heading', block: true } : null;
   }
   const role = el.getAttribute('role') ?? '';
   if (/^doc-(?:endnotes|footnote|bibliography)$/.test(role)) return { kind: 'notes', block: true };
@@ -650,7 +671,8 @@ const SUP_UNIT = /(?:^|[^\p{L}])(?:[kcmµn]?m|mi|ft|in|yd|sq|cu|ha|[kcm]?g|s|sec
 function textBefore(el: Element): string {
   let out = '';
   let n: Node | null = el;
-  while (n && out.length < 24) {
+  let hops = 0;
+  while (n && out.length < 24 && hops++ < MAX_HOPS * 2) {
     if (n.previousSibling) {
       n = n.previousSibling;
       out = (n.textContent ?? '') + out;
@@ -725,10 +747,34 @@ function captionOf(el: Element): string {
  * layout repair as an edit. Units are found only strictly inside the
  * selection: text selected inside one box is never thrown away.
  */
+/** Text length under every node, computed once bottom-up (no textContent
+ *  per element, so deep or huge pages stay linear). */
+function subtreeLengths(root: Node): Map<Node, number> {
+  const out = new Map<Node, number>();
+  const stack: Array<[Node, boolean]> = [[root, false]];
+  while (stack.length) {
+    const [n, done] = stack.pop()!;
+    if (n.nodeType === 3) {
+      out.set(n, (n as Text).data.length);
+      continue;
+    }
+    if (done) {
+      let sum = 0;
+      for (let c = n.firstChild; c; c = c.nextSibling) sum += out.get(c) ?? 0;
+      out.set(n, sum);
+      continue;
+    }
+    stack.push([n, true]);
+    for (let c = n.firstChild; c; c = c.nextSibling) stack.push([c, false]);
+  }
+  return out;
+}
+
 export function cleanRange(range: Range, opts: { isPdf?: boolean } = {}): Cleaned {
   const ids = new Ids();
   const root = range.commonAncestorContainer;
   const selLength = ws(range.toString()).length;
+  const lengths = subtreeLengths(root);
   const lines: Line[] = [];
   const figNo = { figure: 0, table: 0 };
   let cur: Line = { pieces: [], pre: !!opts.isPdf, gap: false };
@@ -776,7 +822,7 @@ export function cleanRange(range: Range, opts: { isPdf?: boolean } = {}): Cleane
       cur.pre = true;
       return;
     }
-    const unit = el !== root ? classify(el, selLength) : null;
+    const unit = el !== root ? classify(el, selLength, lengths.get(el) ?? 0) : null;
     if (unit?.block) {
       flush();
       const text = textIn(el, range, pre);
