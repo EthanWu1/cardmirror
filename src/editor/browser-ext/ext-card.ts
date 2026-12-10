@@ -30,10 +30,6 @@ export interface ExtPage {
   jsonLd: string[];
   pageNumber: string;
   isPdf: boolean;
-  /** Byline text found on the page (raw, for the author reader). */
-  bylines?: string[];
-  /** A short author-bio region near the article's end (raw). */
-  authorBio?: string[];
 }
 /** A cite the user edited in the extension. */
 export interface ExtCite {
@@ -75,12 +71,7 @@ export function headHtml(page: ExtPage): string {
   }
   // JSON-LD stays JSON; "</" is escaped so it cannot close the script.
   for (const ld of page.jsonLd) parts.push(`<script type="application/ld+json">${ld.replace(/<\//g, '<\\/')}</script>`);
-  parts.push('</head><body>');
-  // The page's visible bylines and author bios, as the reader finds them on
-  // a real page (it reads .byline and author-bio boxes).
-  for (const b of page.bylines ?? []) parts.push(`<div class="byline">${esc(b)}</div>`);
-  for (const b of page.authorBio ?? []) parts.push(`<div class="author-bio"><p>${esc(b)}</p></div>`);
-  parts.push('</body></html>');
+  parts.push('</head><body></body></html>');
   return parts.join('');
 }
 

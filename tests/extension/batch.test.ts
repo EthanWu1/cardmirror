@@ -18,7 +18,7 @@ function slowArea(): StorageAreaLike & { data: Record<string, unknown> } {
 let n = 0;
 const item = (url: string, text: string): QueuedCard => ({
   id: `q${++n}`,
-  page: { url, canonicalUrl: '', title: 'T', meta: [], jsonLd: [], pageNumber: '', isPdf: false, bylines: [], authorBio: [] },
+  page: { url, canonicalUrl: '', title: 'T', meta: [], jsonLd: [], pageNumber: '', isPdf: false },
   card: { text, before: [], after: [] },
   label: 'T',
 });

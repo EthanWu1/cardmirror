@@ -59,11 +59,6 @@ export interface PagePayload {
   /** The page number the user typed (PDFs), or ''. */
   pageNumber: string;
   isPdf: boolean;
-  /** Raw byline text from the page (elements that look like bylines), for
-   *  the app's author reader. Optional: older extensions do not send it. */
-  bylines?: string[];
-  /** A short author-bio region near the end of the article. Optional. */
-  authorBio?: string[];
 }
 
 /** A cite the user edited in the extension: the text and the part that
@@ -109,8 +104,10 @@ export interface PreviewAnswer {
   site: string;
 }
 
-/** Caps for the raw metadata (also used by the extension). */
-export const RAW_META_CAPS = { bylines: 20, bylineLen: 300, authorBio: 10, authorBioLen: 2000 } as const;
+/** The page's byline and author-bio text ride in `meta` as ["cm:byline",
+ *  text] and ["cm:bio", text] pairs (the app's reader takes them there);
+ *  these caps apply to them. */
+export const RAW_META_CAPS = { bylines: 20, bylineLen: 300, authorBio: 10, authorBioLen: 1500 } as const;
 export const MAX_CITE_LEN = 5000;
 export const MAX_TAG_LEN = 2000;
 export const MAX_HEADING_LEN = 300;
@@ -260,7 +257,7 @@ export function validatePreviewAnswer(raw: unknown): Check<PreviewAnswer> {
 
 function validatePage(p: unknown): Check<PagePayload> {
   if (!isObj(p)) return err('page: not an object');
-  const pk = onlyKeys(p, ['url', 'canonicalUrl', 'title', 'meta', 'jsonLd', 'pageNumber', 'isPdf'], 'page', ['bylines', 'authorBio']);
+  const pk = onlyKeys(p, ['url', 'canonicalUrl', 'title', 'meta', 'jsonLd', 'pageNumber', 'isPdf'], 'page');
   if (pk) return err(pk);
   const url = str(p['url'], 4096, 'page.url', 1);
   if (typeof url !== 'string') return err(url.error);
@@ -285,20 +282,16 @@ function validatePage(p: unknown): Check<PagePayload> {
     if (typeof c !== 'string') return err(c.error);
     meta.push([n, c]);
   }
+  // Byline and bio text: their own, tighter caps.
+  const bylines = meta.filter(([n]) => n === 'cm:byline');
+  const bios = meta.filter(([n]) => n === 'cm:bio');
+  if (bylines.length > RAW_META_CAPS.bylines) return err('page.meta: too many cm:byline');
+  if (bylines.some(([, c]) => c.length > RAW_META_CAPS.bylineLen)) return err('page.meta: cm:byline too long');
+  if (bios.length > RAW_META_CAPS.authorBio) return err('page.meta: too many cm:bio');
+  if (bios.some(([, c]) => c.length > RAW_META_CAPS.authorBioLen)) return err('page.meta: cm:bio too long');
   const jsonLd = strList(p['jsonLd'], 10, 200_000, 'page.jsonLd');
   if (!Array.isArray(jsonLd)) return err(jsonLd.error);
-  const page: PagePayload = { url, canonicalUrl, title, meta, jsonLd, pageNumber, isPdf: p['isPdf'] };
-  if ('bylines' in p) {
-    const b = strList(p['bylines'], RAW_META_CAPS.bylines, RAW_META_CAPS.bylineLen, 'page.bylines');
-    if (!Array.isArray(b)) return err(b.error);
-    page.bylines = b;
-  }
-  if ('authorBio' in p) {
-    const b = strList(p['authorBio'], RAW_META_CAPS.authorBio, RAW_META_CAPS.authorBioLen, 'page.authorBio');
-    if (!Array.isArray(b)) return err(b.error);
-    page.authorBio = b;
-  }
-  return { ok: true, value: page };
+  return { ok: true, value: { url, canonicalUrl, title, meta, jsonLd, pageNumber, isPdf: p['isPdf'] } };
 }
 
 export function validatePairBody(raw: unknown): Check<{ code: string }> {

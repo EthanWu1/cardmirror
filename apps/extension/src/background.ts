@@ -37,7 +37,7 @@ export async function collectFrom(tab: chrome.tabs.Tab, fallbackText?: string): 
   if (!fallbackText || !/^https?:\/\//i.test(url)) return null;
   const isPdf = /\.pdf(?:$|[?#])/i.test(url);
   return {
-    page: { url, canonicalUrl: '', title: (tab.title ?? '').slice(0, 1000), meta: [], jsonLd: [], pageNumber: '', isPdf, bylines: [], authorBio: [] },
+    page: { url, canonicalUrl: '', title: (tab.title ?? '').slice(0, 1000), meta: [], jsonLd: [], pageNumber: '', isPdf },
     selection: selectionFromText(fallbackText),
   };
 }

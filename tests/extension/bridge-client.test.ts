@@ -133,7 +133,7 @@ describe('pairing and sending', () => {
   it('more than 50 selections go in pieces of 50, all of them, in order', async () => {
     delivered.length = 0;
     mem['port'] = realPort; // sendCards tries the remembered port first
-    const page = { url: 'https://news.example/a', canonicalUrl: '', title: 'A', meta: [] as [string, string][], jsonLd: [], pageNumber: '', isPdf: false, bylines: ['By A. Writer'], authorBio: [] };
+    const page = { url: 'https://news.example/a', canonicalUrl: '', title: 'A', meta: [] as [string, string][], jsonLd: [], pageNumber: '', isPdf: false };
     const sels = Array.from({ length: 120 }, (_, i) => ({ text: `Selection ${i}.`, before: [], after: [] }));
     const r = await sendCards([{ page, cards: sels }], { target: 'inbox' });
     expect(r).toEqual({ ok: true, message: '120 cards sent to CardMirror.', sent: 120 });
@@ -145,7 +145,7 @@ describe('pairing and sending', () => {
   it('the preview is a signed POST answered by the paired app only', async () => {
     mem['port'] = realPort;
     const before = seen.length;
-    const page = { url: 'https://news.example/a', canonicalUrl: '', title: 'A Story', meta: [] as [string, string][], jsonLd: [], pageNumber: '', isPdf: false, bylines: [], authorBio: [] };
+    const page = { url: 'https://news.example/a', canonicalUrl: '', title: 'A Story', meta: [] as [string, string][], jsonLd: [], pageNumber: '', isPdf: false };
     const r = await previewCard(page, 'One.\nTwo.');
     expect(r).toEqual({ ok: true, cite: { text: 'Writer 26 [A Story]', markFrom: 0, markTo: 9 }, paragraphs: ['One.', 'Two.'], site: 'News' });
     expect(seen.slice(before).every((s) => s.path === '/hello' && !s.body.includes('One.'))).toBe(true);

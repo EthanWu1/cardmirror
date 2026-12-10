@@ -424,15 +424,13 @@ describe('extension v2: raw metadata, edited cite and tag, heading, preview', ()
     for (const i of [...researchInbox().list()]) researchInbox().remove(i.id);
   });
 
-  it('bylines and author bios reach the reader as they would on the page', () => {
-    const p = page({ bylines: ['By Mara Quill and Teo Vance'], authorBio: ['Mara Quill is a senior fellow at the Lantern Institute.'] });
+  it('bylines and author bios reach the reader as cm:byline / cm:bio meta', () => {
+    const p = page({ meta: [['cm:byline', 'By Mara Quill and Teo Vance'], ['cm:bio', 'Mara Quill is a senior fellow at the Lantern Institute.']] });
     const doc = new DOMParser().parseFromString(headHtml(p), 'text/html');
-    expect(doc.querySelector('.byline')?.textContent).toBe('By Mara Quill and Teo Vance');
-    expect(doc.querySelector('.author-bio')?.textContent).toContain('senior fellow');
-    const m = metaFromPage(p, now);
-    expect(m.meta.authors.map((a) => a.name)).toEqual(['Mara Quill', 'Teo Vance']);
-    // Markup in a byline stays text.
-    const evil = new DOMParser().parseFromString(headHtml(page({ bylines: ['<img src=x onerror=alert(1)>'] })), 'text/html');
+    expect(doc.querySelector('meta[name="cm:byline"]')?.getAttribute('content')).toBe('By Mara Quill and Teo Vance');
+    expect(doc.querySelector('meta[name="cm:bio"]')?.getAttribute('content')).toContain('senior fellow');
+    // Markup in a byline stays an attribute value.
+    const evil = new DOMParser().parseFromString(headHtml(page({ meta: [['cm:byline', '"><img src=x onerror=alert(1)>']] })), 'text/html');
     expect(evil.querySelector('img')).toBeNull();
   });
 

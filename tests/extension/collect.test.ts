@@ -135,18 +135,32 @@ describe('content script collection', () => {
       <div class="author-bio"><p>Mara Quill is a senior fellow at the Lantern Institute.</p></div>
       </article></body></html>`);
     const p = collectPage(doc, 'https://lantern.example/a');
-    expect(p.meta.map(([n]) => n)).toEqual([
-      'citation_author', 'citation_author_institution', 'citation_author', 'citation_author_institution', 'dc.date', 'article:published_time', 'twitter:data1',
+    expect(p.meta).toEqual([
+      ['citation_author', 'Quill, Mara'],
+      ['citation_author_institution', 'Lantern Institute'],
+      ['citation_author', 'Vance, Teo'],
+      ['citation_author_institution', 'Harbor College'],
+      ['dc.date', '2025-04-28'],
+      ['article:published_time', '2025-04-28T10:00:00Z'],
+      ['twitter:data1', 'Mara Quill'],
+      ['cm:byline', 'By Mara Quill and Teo Vance'],
+      ['cm:byline', 'Mara Quill'],
+      ['cm:bio', 'Mara Quill is a senior fellow at the Lantern Institute.'],
     ]);
-    expect(p.bylines).toEqual(['By Mara Quill and Teo Vance', 'Mara Quill']);
-    expect(p.authorBio).toEqual(['Mara Quill is a senior fellow at the Lantern Institute.']);
+  });
+
+  it('a page’s own cm: tags are not taken; bios are capped', () => {
+    const doc = load(`<html><head><meta name="cm:byline" content="Planted"></head><body><article><p>x</p>
+      <div class="author-bio">Ann Lee is a fellow. ${'word '.repeat(400)}</div></article></body></html>`);
+    const p = collectPage(doc, 'https://lantern.example/e');
+    expect(p.meta.filter(([, v]) => v === 'Planted')).toEqual([]);
+    expect(p.meta.filter(([n]) => n === 'cm:bio').every(([, v]) => v.length <= 1500)).toBe(true);
   });
 
   it('with no named bio box, the last paragraphs count only when they describe a person', () => {
-    const doc = load('<html><body><article><p>Story text here.</p><p>Teo Vance is a reporter for the Lantern.</p></article></body></html>');
-    expect(collectPage(doc, 'https://lantern.example/b').authorBio).toEqual(['Teo Vance is a reporter for the Lantern.']);
-    const plain = load('<html><body><article><p>Story text here.</p><p>The grid is a network.</p></article></body></html>');
-    expect(collectPage(plain, 'https://lantern.example/c').authorBio).toEqual([]);
+    const bios = (html: string): string[] => collectPage(load(html), 'https://lantern.example/b').meta.filter(([n]) => n === 'cm:bio').map(([, v]) => v);
+    expect(bios('<html><body><article><p>Story text here.</p><p>Teo Vance is a reporter for the Lantern.</p></article></body></html>')).toEqual(['Teo Vance is a reporter for the Lantern.']);
+    expect(bios('<html><body><article><p>Story text here.</p><p>The grid is a network.</p></article></body></html>')).toEqual([]);
   });
 
   it('cleans the selection on the page and keeps the raw text', () => {

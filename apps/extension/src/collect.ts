@@ -15,16 +15,14 @@ export interface CollectedPage {
   canonicalUrl: string;
   title: string;
   /** Raw head meta, in page order (repeated tags kept): citation_*, dc.*,
-   *  og:*, article:*, twitter:* and a few others the cite reader knows. */
+   *  og:*, article:*, twitter:* and a few others the cite reader knows;
+   *  then the page's byline candidates as ["cm:byline", text] and the
+   *  author-bio region as ["cm:bio", text] (the app's reader takes both). */
   meta: Array<[string, string]>;
   /** Raw JSON-LD script texts, size-capped. */
   jsonLd: string[];
   pageNumber: string;
   isPdf: boolean;
-  /** Text of elements that look like bylines. */
-  bylines: string[];
-  /** A short author-bio region near the article's end. */
-  authorBio: string[];
 }
 
 export interface CollectedSelection {
@@ -53,7 +51,7 @@ const MAX_JSONLD_LEN = 200_000;
 const MAX_BYLINES = 20;
 const MAX_BYLINE_LEN = 300;
 const MAX_BIOS = 10;
-const MAX_BIO_LEN = 2000;
+const MAX_BIO_LEN = 1500;
 
 const BLOCK = new Set([
   'P', 'DIV', 'LI', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE', 'TD', 'TH', 'DD', 'DT',
@@ -225,7 +223,8 @@ export function authorBioRegion(doc: Document): string[] {
     const tk = tokens(el);
     if (!tk.some((t) => BIO_NAME.test(t)) && !BIO_PAIR.test(tk.join(' '))) continue;
     const t = ws(el.textContent);
-    if (t.length >= 20 && t.length <= MAX_BIO_LEN) add(t);
+    // A long box is cut to the cap (its start names the author).
+    if (t.length >= 20 && t.length <= MAX_BIO_LEN * 3) add(t);
   }
   if (out.length === 0) {
     const scope = doc.querySelector('article') ?? doc.querySelector('main') ?? doc.body;
@@ -260,12 +259,16 @@ export function collectPage(doc: Document, url: string): CollectedPage {
     url: webUrl(url),
     canonicalUrl,
     title: ws(doc.title).slice(0, 1000),
-    meta: metaPairs(doc),
+    // The page's own tags (room kept for the byline and bio pairs), then
+    // the bylines and bios as the reader's cm:byline / cm:bio pairs.
+    meta: [
+      ...metaPairs(doc).slice(0, MAX_META - MAX_BYLINES - MAX_BIOS),
+      ...bylineCandidates(doc).map((b): [string, string] => ['cm:byline', b]),
+      ...authorBioRegion(doc).map((b): [string, string] => ['cm:bio', b]),
+    ],
     jsonLd: jsonLd(doc),
     pageNumber: isPdf ? pageFromUrl(url) : '',
     isPdf,
-    bylines: bylineCandidates(doc),
-    authorBio: authorBioRegion(doc),
   };
 }
 

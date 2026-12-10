@@ -406,20 +406,23 @@ describe('the server', () => {
 describe('v2 payload: raw metadata, tag, edited cite, heading', () => {
   const full = (): CardsPayload => {
     const p = payload();
-    p.page.bylines = ['By Mara Quill'];
-    p.page.authorBio = ['Mara Quill is a fellow at the Lantern Institute.'];
-    p.page.meta.push(['citation_author_institution', 'Lantern Institute'], ['citation_author', 'Quill, Mara'], ['twitter:label1', 'Written by']);
+    p.page.meta.push(
+      ['citation_author_institution', 'Lantern Institute'],
+      ['citation_author', 'Quill, Mara'],
+      ['twitter:label1', 'Written by'],
+      ['cm:byline', 'By Mara Quill'],
+      ['cm:bio', 'Mara Quill is a fellow at the Lantern Institute.'],
+    );
     p.cards[0]!.tag = 'Storage fails';
     p.cards[0]!.cite = { text: 'Quill 25 [cite]', markFrom: 0, markTo: 8 };
     p.heading = 'Storage answers';
     return p;
   };
-  it('accepts the new fields and keeps repeated meta in order', () => {
+  it('accepts the new fields and keeps repeated meta in order, bylines and bios as cm: pairs', () => {
     const v = validateCardsPayload(full());
     expect(v.ok).toBe(true);
     if (!v.ok) return;
-    expect(v.value.page.bylines).toEqual(['By Mara Quill']);
-    expect(v.value.page.meta.map(([n]) => n)).toEqual(['citation_title', 'citation_author_institution', 'citation_author', 'twitter:label1']);
+    expect(v.value.page.meta.map(([n]) => n)).toEqual(['citation_title', 'citation_author_institution', 'citation_author', 'twitter:label1', 'cm:byline', 'cm:bio']);
     expect(v.value.cards[0]!.cite).toEqual({ text: 'Quill 25 [cite]', markFrom: 0, markTo: 8 });
     expect(v.value.heading).toBe('Storage answers');
   });
@@ -428,14 +431,20 @@ describe('v2 payload: raw metadata, tag, edited cite, heading', () => {
   });
   it('rejects over-cap and malformed raw metadata', () => {
     const many = full();
-    many.page.bylines = Array.from({ length: RAW_META_CAPS.bylines + 1 }, () => 'x');
-    expect(validateCardsPayload(many)).toMatchObject({ ok: false, error: 'page.bylines: too many items' });
+    for (let i = 0; i < RAW_META_CAPS.bylines; i++) many.page.meta.push(['cm:byline', `By ${i}`]);
+    expect(validateCardsPayload(many)).toMatchObject({ ok: false, error: 'page.meta: too many cm:byline' });
+    const longByline = full();
+    longByline.page.meta.push(['cm:byline', 'x'.repeat(RAW_META_CAPS.bylineLen + 1)]);
+    expect(validateCardsPayload(longByline).ok).toBe(false);
     const long = full();
-    long.page.authorBio = ['x'.repeat(RAW_META_CAPS.authorBioLen + 1)];
+    long.page.meta.push(['cm:bio', 'x'.repeat(RAW_META_CAPS.authorBioLen + 1)]);
     expect(validateCardsPayload(long).ok).toBe(false);
-    const wrong = full() as unknown as { page: Record<string, unknown> };
-    wrong.page['bylines'] = [42];
+    const wrong = full() as unknown as { page: { meta: unknown[] } };
+    wrong.page.meta.push(['cm:byline', 42]);
     expect(validateCardsPayload(wrong).ok).toBe(false);
+    const field = full() as unknown as { page: Record<string, unknown> };
+    field.page['bylines'] = ['By Mara Quill'];
+    expect(validateCardsPayload(field).ok).toBe(false);
     const extra = full() as unknown as { page: Record<string, unknown> };
     extra.page['cookies'] = 'x';
     expect(validateCardsPayload(extra).ok).toBe(false);
