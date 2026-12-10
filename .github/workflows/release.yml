@@ -243,6 +243,16 @@ jobs:
           PAIRING_TOKEN: ${{ secrets.PAIRING_TOKEN }}
         run: node apps/desktop/scripts/inject-relay-token.cjs
 
+      - name: Bake the shared card library link into the build
+        # The first-run "Download the card library?" prompt needs the
+        # pack's Google Drive link. It comes from the CARD_PACK_JSON secret
+        # (the contents of apps/desktop/card-pack.json) and is written into
+        # this ephemeral checkout only; the link is never committed. No-op
+        # (no prompt, no button) if the secret isn't set.
+        env:
+          CARD_PACK_JSON: ${{ secrets.CARD_PACK_JSON }}
+        run: node apps/desktop/scripts/write-card-pack.cjs
+
       - name: Build and publish desktop installer
         env:
           # electron-builder reads GH_TOKEN (not GITHUB_TOKEN) for

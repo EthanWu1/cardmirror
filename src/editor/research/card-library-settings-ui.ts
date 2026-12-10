@@ -12,13 +12,15 @@ import { settings } from '../settings.js';
 import { showToast } from '../toast.js';
 import { showConfirm } from '../confirm-dialog.js';
 import { isCaselistSignedIn, onCaselistSessionChange } from '../caselist/caselist-session.js';
-import { addCardLibrarySources, cardLibraryAvailable, getCardLibraryClient, type CardLibraryClient } from '../card-library-client.js';
+import { addCardLibrarySources, cardLibraryAvailable, exportCardLibraryPack, getCardLibraryClient, type CardLibraryClient } from '../card-library-client.js';
 import { resolveBulkDownload } from '../card-library-download.js';
 import {
   CARD_LIBRARY_CASELISTS,
+  type CardLibraryExportStatus,
   type CardLibrarySourceInfo,
   type CardLibraryStatus,
 } from '../card-library-protocol.js';
+import { startCardPackDownload } from '../card-pack-offer.js';
 import './card-library.css';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -52,7 +54,9 @@ export function sourceStatusText(s: CardLibrarySourceInfo): string {
       return d && d.got > 0 ? `Downloading (${formatBytes(d.got)})` : 'Downloading…';
     }
     case 'copying':
-      return 'Copying the zip…';
+      return s.kind === 'pack' ? 'Copying the pack…' : 'Copying the zip…';
+    case 'checking':
+      return 'Checking the pack…';
     case 'queued':
       return s.filesDone > 0 ? `Waiting (${s.filesDone.toLocaleString()} of ${s.files.toLocaleString()} files read)` : 'Waiting to be read';
     case 'indexing':
@@ -66,7 +70,23 @@ export function sourceStatusText(s: CardLibrarySourceInfo): string {
   }
 }
 
-const KIND_LABEL: Record<CardLibrarySourceInfo['kind'], string> = { caselist: 'openCaselist', zip: 'Zip', folder: 'Folder' };
+const KIND_LABEL: Record<CardLibrarySourceInfo['kind'], string> = { caselist: 'openCaselist', zip: 'Zip', folder: 'Folder', pack: 'Pack' };
+
+/** One line for a library pack export. */
+export function exportStatusText(e: CardLibraryExportStatus): string {
+  switch (e.state) {
+    case 'running': {
+      const pct = e.files > 0 ? Math.floor((100 * e.filesDone) / e.files) : 0;
+      return `Exporting ${e.fileName}: ${pct}% (${e.cards.toLocaleString()} cards, ${formatBytes(e.bytes)})…`;
+    }
+    case 'done':
+      return `Saved ${e.fileName}: ${e.cards.toLocaleString()} cards, ${formatBytes(e.bytes)}${e.skipped > 0 ? ` (${e.skipped.toLocaleString()} could not be read again)` : ''}. Next to it is ${e.fileName.replace(/\.cmpack$/i, '')}.card-pack.json with its size, card count and checksum: add the Google Drive link to it and use it as apps/desktop/card-pack.json.`;
+    case 'cancelled':
+      return 'Export cancelled.';
+    case 'error':
+      return e.error ?? 'The export failed.';
+  }
+}
 
 export function buildCardLibrarySettingsEditor(row: HTMLElement, clientOverride?: () => Promise<CardLibraryClient | null>): HTMLElement {
   const wrap = el('div', 'pmd-card-library-settings');
@@ -97,6 +117,28 @@ export function buildCardLibrarySettingsEditor(row: HTMLElement, clientOverride?
     button('Rebuild', () => void rebuild(), 'Read every source again from the start'),
   );
 
+  // The shared library (builds with a pack link): download it here too,
+  // e.g. after "Not now" at first run.
+  const sharedHead = el('div', 'pmd-card-library-head', 'Shared card library');
+  const sharedRow = el('div', 'pmd-card-library-row');
+  sharedHead.hidden = true;
+  sharedRow.hidden = true;
+
+  // Library packs: export the whole library as one file (for sharing),
+  // or import one.
+  const packHead = el('div', 'pmd-card-library-head', 'Library pack');
+  const packNote = el('div', 'pmd-card-library-note');
+  packNote.setAttribute('aria-live', 'polite');
+  const exportBtn = button(
+    'Export library pack…',
+    () => void startExport(),
+    'Write every distinct card (with its full text and highlighting) to one file another CardMirror can import',
+  );
+  const cancelExportBtn = button('Cancel export', () => void withClient((c) => c.cancelExport()));
+  cancelExportBtn.hidden = true;
+  const packActions = el('div', 'pmd-card-library-row');
+  packActions.append(exportBtn, cancelExportBtn, button('Import library pack…', () => void add('pack'), 'Add a .cmpack file someone shared; it replaces an older pack'));
+
   const caselistHead = el('div', 'pmd-card-library-head', 'openCaselist bulk downloads');
   const caselistNote = el('div', 'pmd-card-library-note');
   const caselistRows = el('div');
@@ -109,7 +151,22 @@ export function buildCardLibrarySettingsEditor(row: HTMLElement, clientOverride?
   const tbody = el('tbody');
   table.append(thead, tbody);
 
-  wrap.append(showAllLabel, summary, actions, message, caselistHead, caselistNote, caselistRows, sourcesHead, table);
+  wrap.append(
+    showAllLabel,
+    summary,
+    actions,
+    message,
+    sharedHead,
+    sharedRow,
+    caselistHead,
+    caselistNote,
+    caselistRows,
+    packHead,
+    packActions,
+    packNote,
+    sourcesHead,
+    table,
+  );
 
   let last: CardLibraryStatus | null = null;
   const busyCaselists = new Set<string>();
@@ -138,7 +195,58 @@ export function buildCardLibrarySettingsEditor(row: HTMLElement, clientOverride?
     render(await c.status());
   }
 
-  async function add(kind: 'zip' | 'folder'): Promise<void> {
+  async function startExport(): Promise<void> {
+    const r = await exportCardLibraryPack();
+    if (!r) {
+      say('Exporting needs the desktop app.', true);
+      return;
+    }
+    if (!r.started) {
+      if (r.note) say(r.note, true);
+      return;
+    }
+    say(last?.busy ? 'Exporting in the background. The library is still reading sources; the pack holds the cards read so far.' : 'Exporting in the background.');
+    void refresh();
+  }
+
+  async function downloadShared(): Promise<void> {
+    await withClient(async (c) => {
+      await startCardPackDownload(c, (m) => showToast(m));
+      await refresh();
+    });
+  }
+
+  function renderShared(st: CardLibraryStatus): void {
+    const bp = st.builtInPack;
+    sharedHead.hidden = !bp;
+    sharedRow.hidden = !bp;
+    sharedRow.replaceChildren();
+    if (!bp) return;
+    const pack = [...st.sources].reverse().find((s) => s.kind === 'pack');
+    const about = [bp.sizeBytes > 0 ? `about ${formatBytes(bp.sizeBytes)}` : '', bp.cards > 0 ? `${bp.cards.toLocaleString()} cards` : ''].filter(Boolean).join(' · ');
+    if (!pack || pack.status === 'error') {
+      sharedRow.append(el('span', pack ? 'pmd-card-library-error' : 'pmd-card-library-note', pack ? sourceStatusText(pack) : `The card library others use${about ? ` (${about})` : ''}.`));
+      sharedRow.append(button(pack ? 'Try again' : 'Download card library', () => void downloadShared(), 'Download the shared card library and set it up in the background'));
+      return;
+    }
+    if (pack.status === 'done') {
+      sharedRow.append(el('span', 'pmd-card-library-note', `Card library ready: ${st.unique.toLocaleString()} cards.`));
+      return;
+    }
+    sharedRow.append(el('span', 'pmd-card-library-note', sourceStatusText(pack)));
+    if (pack.status === 'downloading') sharedRow.append(button('Cancel', () => void withClient((c) => c.cancelDownload(pack.id).then(refresh))));
+  }
+
+  function renderExport(st: CardLibraryStatus): void {
+    const e = st.export;
+    const running = e?.state === 'running';
+    exportBtn.disabled = running;
+    cancelExportBtn.hidden = !running;
+    packNote.textContent = e ? exportStatusText(e) : 'Export writes every distinct card to one .cmpack file, to share; Import adds one.';
+    packNote.classList.toggle('pmd-card-library-error', e?.state === 'error');
+  }
+
+  async function add(kind: 'zip' | 'folder' | 'pack'): Promise<void> {
     const r = await addCardLibrarySources(kind);
     if (!r) {
       say('Adding sources needs the desktop app.', true);
@@ -238,6 +346,8 @@ export function buildCardLibrarySettingsEditor(row: HTMLElement, clientOverride?
     const state = !st.ready ? 'Loading…' : st.paused ? 'Paused' : st.busy ? 'Working in the background' : 'Up to date';
     summary.textContent = `${st.unique.toLocaleString()} distinct cards (${st.cards.toLocaleString()} read) · ${formatBytes(st.diskBytes)} on disk · ${state}`;
     pauseBtn.textContent = st.paused ? 'Resume' : 'Pause';
+    renderShared(st);
+    renderExport(st);
     renderCaselists();
     tbody.replaceChildren();
     if (st.sources.length === 0) {

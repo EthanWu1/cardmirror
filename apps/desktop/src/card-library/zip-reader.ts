@@ -32,6 +32,13 @@ export interface ZipLimits {
   /** Past this size, an entry may inflate at most `maxRatio` times. */
   ratioFloorBytes: number;
   maxRatio: number;
+  /** Which entry names to keep (default: Word documents only,
+   *  `acceptableEntryName`). The name checks for "..", drive letters,
+   *  leading slashes and control characters always run first. */
+  accept?: (name: string) => boolean;
+  /** All kept entries may unpack to at most this many times the zip's own
+   *  size (default MAX_ARCHIVE_RATIO). */
+  maxArchiveRatio?: number;
 }
 
 /** All entries together may unpack to at most this many times the zip's
@@ -82,15 +89,21 @@ const SIG_CEN = 0x02014b50;
 const SIG_LOC = 0x04034b50;
 const MAX_CD_BYTES = 512 * 1024 * 1024;
 
-/** Is this zip entry name safe and a Word document we want? */
-export function acceptableEntryName(name: string): boolean {
+/** Is this zip entry name safe: no "..", no drive letter, no leading
+ *  slash, no control character, not a directory? */
+export function safeEntryName(name: string): boolean {
   if (!name || name.length > 1024) return false;
   if (/[\u0000-\u001f]/.test(name)) return false;
   if (name.endsWith('/') || name.endsWith('\\')) return false;
   const norm = name.replace(/\\/g, '/');
   if (norm.startsWith('/') || /^[A-Za-z]:/.test(norm)) return false;
-  const parts = norm.split('/');
-  if (parts.some((p) => p === '..')) return false;
+  return !norm.split('/').some((p) => p === '..');
+}
+
+/** Is this zip entry name safe and a Word document we want? */
+export function acceptableEntryName(name: string): boolean {
+  if (!safeEntryName(name)) return false;
+  const parts = name.replace(/\\/g, '/').split('/');
   if (parts[0] === '__MACOSX') return false;
   const base = parts[parts.length - 1] ?? '';
   if (base.startsWith('~$') || base.startsWith('._')) return false;
@@ -196,7 +209,7 @@ async function readDirectory(fh: fsp.FileHandle, size: number, limits: ZipLimits
       e += 4 + len;
     }
     at = extraEnd + commentLen;
-    if (!acceptableEntryName(name)) {
+    if (!safeEntryName(name) || !(limits.accept ?? acceptableEntryName)(name)) {
       if (!name.endsWith('/')) skipped++;
       continue;
     }
@@ -215,7 +228,7 @@ async function readDirectory(fh: fsp.FileHandle, size: number, limits: ZipLimits
   }
   // Word files inside a zip are already compressed, so a real bulk zip
   // unpacks to about its own size. Far past that is a bomb.
-  if (totalBytes > Math.max(size * MAX_ARCHIVE_RATIO, MIN_TOTAL_CAP)) throw new ZipError('Zip would unpack too large');
+  if (totalBytes > Math.max(size * (limits.maxArchiveRatio ?? MAX_ARCHIVE_RATIO), MIN_TOTAL_CAP)) throw new ZipError('Zip would unpack too large');
   // Entries never share or overlap their data: many directory entries
   // pointing at one stream would inflate the same bytes over and over.
   const byOffset = entries.map((x) => [x.localOffset, x.compressedSize] as const).sort((a, b) => a[0] - b[0]);
@@ -253,13 +266,18 @@ export class ZipFile {
     return this.directory.entries;
   }
 
-  /** The entry's bytes, inflated and checked. */
-  async read(entry: ZipEntry): Promise<Uint8Array> {
+  /** The entry's stored (compressed) bytes, as they are in the file. */
+  async readRaw(entry: ZipEntry): Promise<Buffer> {
     const head = await readAt(this.fh, entry.localOffset, 30);
     if (head.readUInt32LE(0) !== SIG_LOC) throw new ZipError('Zip entry header is damaged');
     const start = entry.localOffset + 30 + head.readUInt16LE(26) + head.readUInt16LE(28);
     if (start + entry.compressedSize > this.size) throw new ZipError('Zip entry out of range');
-    const raw = await readAt(this.fh, start, entry.compressedSize);
+    return readAt(this.fh, start, entry.compressedSize);
+  }
+
+  /** The entry's bytes, inflated and checked. */
+  async read(entry: ZipEntry): Promise<Uint8Array> {
+    const raw = await this.readRaw(entry);
     let out: Buffer;
     if (entry.method === 0) {
       out = raw;

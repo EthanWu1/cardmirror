@@ -28,6 +28,9 @@ export interface CardLibraryClient {
   remove(id: number): Promise<void>;
   rebuild(): Promise<void>;
   pause(paused: boolean): Promise<void>;
+  /** Fetch the shared library pack whose link is built into this copy. */
+  downloadPack(): Promise<{ started: boolean; note?: string }>;
+  cancelExport(): Promise<void>;
   onChanged(handler: () => void): () => void;
   onStatus(handler: (status: CardLibraryStatus) => void): () => void;
 }
@@ -59,11 +62,31 @@ export function setCardLibraryClientForTests(client: CardLibraryClient | null): 
   clientPromise = client ? Promise.resolve(client) : null;
 }
 
-/** Show the zip / folder picker; null when this shell cannot. */
-export async function addCardLibrarySources(kind: 'zip' | 'folder'): Promise<{ added: number; errors: string[] } | null> {
-  const host = getElectronHost() as { cardLibraryAdd?: (k: 'zip' | 'folder') => Promise<{ added: number; errors: string[] } | null> } | null;
+/** Show the zip / folder / pack picker; null when this shell cannot. */
+export async function addCardLibrarySources(kind: 'zip' | 'folder' | 'pack'): Promise<{ added: number; errors: string[] } | null> {
+  const host = getElectronHost() as { cardLibraryAdd?: (k: 'zip' | 'folder' | 'pack') => Promise<{ added: number; errors: string[] } | null> } | null;
   if (!host || typeof host.cardLibraryAdd !== 'function') return null;
   return host.cardLibraryAdd(kind);
+}
+
+/** Does this copy carry a shared card library pack link? Asks main only
+ *  (the card library service is not started). False on other shells. */
+export async function hasBuiltInCardPack(): Promise<boolean> {
+  const host = getElectronHost() as { cardLibraryBuiltInPack?: () => Promise<{ sizeBytes: number; cards: number } | null> } | null;
+  if (!host || typeof host.cardLibraryBuiltInPack !== 'function') return false;
+  try {
+    return (await host.cardLibraryBuiltInPack()) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Show the save dialog and start a library pack export; null when this
+ *  shell cannot. */
+export async function exportCardLibraryPack(): Promise<{ started: boolean; note?: string } | null> {
+  const host = getElectronHost() as { cardLibraryExport?: () => Promise<{ started: boolean; note?: string }> } | null;
+  if (!host || typeof host.cardLibraryExport !== 'function') return null;
+  return host.cardLibraryExport();
 }
 
 async function acquire(): Promise<CardLibraryClient | null> {
@@ -158,6 +181,8 @@ export function wrapCardLibraryPort(port: MessagePort, onDead: () => void = () =
     remove: (id) => request('remove', { id }, LONG_TIMEOUT_MS),
     rebuild: () => request('rebuild', {}, LONG_TIMEOUT_MS),
     pause: (paused) => request('pause', { paused }, LONG_TIMEOUT_MS),
+    downloadPack: () => request('downloadPack', {}, LONG_TIMEOUT_MS),
+    cancelExport: () => request('cancelExport', {}),
     onChanged: (h) => {
       changed.add(h);
       return () => changed.delete(h);

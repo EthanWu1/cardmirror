@@ -98,6 +98,9 @@ export class CardTable {
   slotCount = 0;
   /** Sources whose cards no longer count. */
   readonly removed = new Set<number>();
+  /** How many teams one card stands for: 1, except a library pack's card,
+   *  which carries the count the pack was made with. */
+  teamWeight: (id: number) => number = () => 1;
 
   private ensure(n: number): void {
     const need = n * RECORD_BYTES;
@@ -190,7 +193,7 @@ export class CardTable {
       this.slotTeams.ensure(slot + 1);
       this.slotLastTeam.ensure(slot + 1);
       this.slotBest.a[slot] = id;
-      this.slotTeams.a[slot] = 1;
+      this.slotTeams.a[slot] = Math.max(1, Math.min(0xffff, this.teamWeight(id)));
       this.slotLastTeam.a[slot] = team;
       this.cardSlot.a[id] = slot;
       return true;
@@ -200,7 +203,7 @@ export class CardTable {
     // side), so a change of team is a new team.
     if (this.slotLastTeam.a[slot] !== team) {
       this.slotLastTeam.a[slot] = team;
-      if (this.slotTeams.a[slot]! < 0xffff) this.slotTeams.a[slot]!++;
+      this.slotTeams.a[slot] = Math.min(0xffff, this.slotTeams.a[slot]! + Math.max(1, this.teamWeight(id)));
     }
     const best = this.slotBest.a[slot]!;
     if (this.dead(best) || this.better(id, best)) {

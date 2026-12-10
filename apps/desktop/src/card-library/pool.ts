@@ -7,20 +7,22 @@
  */
 
 import { Worker } from 'node:worker_threads';
-import type { ExtractedCard } from './extract.js';
+import type { ExportWant, ExportedCard, ExtractedCard } from './extract.js';
 
 export const CARD_PARSE_TIMEOUT_MS = 90_000;
 
 export interface CardWorkerJob {
-  op: 'extract' | 'card';
+  op: 'extract' | 'card' | 'export';
   bytes: Uint8Array;
   idx?: number;
   tag?: string;
+  want?: ExportWant[];
 }
 
 export interface CardPool {
   extract(bytes: Uint8Array): Promise<ExtractedCard[]>;
   card(bytes: Uint8Array, idx: number, tag: string): Promise<unknown>;
+  exportCards(bytes: Uint8Array, want: ExportWant[]): Promise<Array<ExportedCard | null>>;
   close(): Promise<void>;
 }
 
@@ -84,7 +86,7 @@ export function createCardPool(workerPath: string, size: number, opts: { timeout
     worker.on('exit', onExit);
     const bytes = new Uint8Array(item.job.bytes.byteLength);
     bytes.set(item.job.bytes);
-    worker.postMessage({ id, op: item.job.op, bytes, idx: item.job.idx, tag: item.job.tag }, [bytes.buffer]);
+    worker.postMessage({ id, op: item.job.op, bytes, idx: item.job.idx, tag: item.job.tag, want: item.job.want }, [bytes.buffer]);
   }
 
   function next(): void {
@@ -106,6 +108,7 @@ export function createCardPool(workerPath: string, size: number, opts: { timeout
   return {
     extract: (bytes) => submit({ op: 'extract', bytes }) as Promise<ExtractedCard[]>,
     card: (bytes, idx, tag) => submit({ op: 'card', bytes, idx, tag }),
+    exportCards: (bytes, want) => submit({ op: 'export', bytes, want }) as Promise<Array<ExportedCard | null>>,
     async close() {
       closed = true;
       for (const w of waiting.splice(0)) w.reject(new Error('pool closed'));
