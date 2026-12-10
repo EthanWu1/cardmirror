@@ -241,7 +241,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
     if (toApi && opts.bearer) headers['Authorization'] = `Bearer ${opts.bearer}`;
     let res: Response;
     try {
-      res = await fetchImpl(target, { headers, credentials: 'omit', cache: 'no-store', redirect: toApi ? 'manual' : 'error', signal: opts.signal } as RequestInit);
+      res = await fetchImpl(target, { headers, credentials: 'omit', cache: 'no-store', redirect: 'manual', signal: opts.signal } as RequestInit);
     } catch {
       if (opts.signal?.aborted) throw new DownloadError('cancelled', 'Download cancelled.');
       if (++attempt >= maxAttempts) throw new DownloadError('offline', 'Can’t reach the download. Check your connection and try again.');
@@ -250,7 +250,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       await sleep(wait, opts.signal);
       continue;
     }
-    if (toApi && res.status >= 300 && res.status < 400) {
+    if (res.status >= 300 && res.status < 400) {
       void res.body?.cancel().catch(() => {});
       const loc = res.headers.get('Location');
       if (!loc || ++redirects > 3) throw new DownloadError('refused', 'The download server answered oddly. Try again later.');
@@ -258,7 +258,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       viaRedirect = true;
       continue;
     }
-    if (res.status === 401) {
+    if (res.status === 401 && toApi) {
       void res.body?.cancel().catch(() => {});
       throw new DownloadError('auth', 'Your openCaselist sign-in expired. Sign in again and press Update.');
     }
@@ -278,7 +278,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       await fsp.rm(opts.partPath, { force: true });
       continue;
     }
-    if (res.status === 404 || res.status === 403 || res.status === 410) {
+    if (res.status === 404 || res.status === 403 || res.status === 410 || res.status === 401) {
       void res.body?.cancel().catch(() => {});
       throw new DownloadError('gone', 'That bulk file is no longer offered (openCaselist makes a new one each week). Press Update to get the newest.');
     }

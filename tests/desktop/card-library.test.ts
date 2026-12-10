@@ -467,13 +467,25 @@ describe('bulk download: hosts, signed-in route, disk', () => {
       const h = (init?.headers ?? {}) as Record<string, string>;
       seen.push({ url, auth: h['Authorization'], redirect: (init as RequestInit).redirect });
       if (url.startsWith('https://api.opencaselist.com/')) return new Response(null, { status: 302, headers: { Location: 'https://storage.example.net/b/x.zip?sig=1' } });
+      // Storage hops once more (a region redirect) before serving the file.
+      if (url.startsWith('https://storage.example.net/')) return new Response(null, { status: 307, headers: { Location: 'https://eu.storage.example.net/b/x.zip?sig=1' } });
       return bodyResponse(data, 200, { 'Content-Length': '300' });
     };
     const total = await downloadResumable({ url: API_URL, partPath: path.join(tmp, 'api.part'), fetch, bearer: 'tok-123', freeBytes: async () => 1e12 });
     expect(total).toBe(300);
     expect(seen[0]).toMatchObject({ auth: 'Bearer tok-123', redirect: 'manual' });
-    expect(seen[1]).toMatchObject({ url: 'https://storage.example.net/b/x.zip?sig=1', redirect: 'error' });
+    expect(seen[1]).toMatchObject({ url: 'https://storage.example.net/b/x.zip?sig=1' });
+    expect(seen[2]).toMatchObject({ url: 'https://eu.storage.example.net/b/x.zip?sig=1' });
     expect(seen[1]!.auth).toBeUndefined();
+    expect(seen[2]!.auth).toBeUndefined();
+  });
+
+  it('a 401 from storage is an expired link, not an expired sign-in', async () => {
+    const fetch: FetchLike = async (url) =>
+      url.startsWith('https://api.opencaselist.com/')
+        ? new Response(null, { status: 302, headers: { Location: 'https://storage.example.net/x.zip' } })
+        : new Response(null, { status: 401 });
+    await expect(downloadResumable({ url: API_URL, partPath: path.join(tmp, 's401.part'), fetch, bearer: 't' })).rejects.toMatchObject({ kind: 'gone' });
   });
 
   it('never sends the token to a public link, and refuses a redirect to a local address', async () => {
