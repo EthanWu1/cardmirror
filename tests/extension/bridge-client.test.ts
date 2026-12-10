@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as http from 'node:http';
 import { ExtBridge, helloProof, requestSignature, type StoredPairing } from '../../apps/desktop/src/ext-bridge';
-import { findBridge, pair, parsePairingCode, sendCards, signRequest, verifyProof, type Stored } from '../../apps/extension/src/bridge-client';
+import { findBridge, pair, parsePairingCode, previewCard, sendCards, signRequest, verifyProof, type Stored } from '../../apps/extension/src/bridge-client';
 
 const EXT = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
 
@@ -51,6 +51,7 @@ const bridge = new ExtBridge({
   },
   deliver: (p) => delivered.push(p),
   duplicateCheck: async () => ({ duplicate: false, where: '' }),
+  preview: async (q) => ({ cite: { text: `Writer 26 [${q.page.title}]`, markFrom: 0, markTo: 9 }, paragraphs: q.text.split('\n'), site: 'News' }),
   randomCode: () => '654321',
 });
 const seen: { path: string; headers: http.IncomingHttpHeaders; body: string }[] = [];
@@ -132,13 +133,22 @@ describe('pairing and sending', () => {
   it('more than 50 selections go in pieces of 50, all of them, in order', async () => {
     delivered.length = 0;
     mem['port'] = realPort; // sendCards tries the remembered port first
-    const page = { url: 'https://news.example/a', canonicalUrl: '', title: 'A', meta: [] as [string, string][], jsonLd: [], pageNumber: '', isPdf: false };
+    const page = { url: 'https://news.example/a', canonicalUrl: '', title: 'A', meta: [] as [string, string][], jsonLd: [], pageNumber: '', isPdf: false, bylines: ['By A. Writer'], authorBio: [] };
     const sels = Array.from({ length: 120 }, (_, i) => ({ text: `Selection ${i}.`, before: [], after: [] }));
-    const r = await sendCards({ page, selection: sels[0]! }, sels, { target: 'inbox', pageNumber: '' });
-    expect(r).toEqual({ ok: true, message: '120 cards sent to CardMirror.' });
+    const r = await sendCards([{ page, cards: sels }], { target: 'inbox' });
+    expect(r).toEqual({ ok: true, message: '120 cards sent to CardMirror.', sent: 120 });
     const got = (delivered as { cards: { text: string }[] }[]).flatMap((p) => p.cards.map((c) => c.text));
     expect(delivered.map((p) => (p as { cards: unknown[] }).cards.length)).toEqual([50, 50, 20]);
     expect(got).toEqual(sels.map((s) => s.text));
+  });
+
+  it('the preview is a signed POST answered by the paired app only', async () => {
+    mem['port'] = realPort;
+    const before = seen.length;
+    const page = { url: 'https://news.example/a', canonicalUrl: '', title: 'A Story', meta: [] as [string, string][], jsonLd: [], pageNumber: '', isPdf: false, bylines: [], authorBio: [] };
+    const r = await previewCard(page, 'One.\nTwo.');
+    expect(r).toEqual({ ok: true, cite: { text: 'Writer 26 [A Story]', markFrom: 0, markTo: 9 }, paragraphs: ['One.', 'Two.'], site: 'News' });
+    expect(seen.slice(before).every((s) => s.path === '/hello' && !s.body.includes('One.'))).toBe(true);
   });
 
   it('once the app forgets the pairing, the extension is unpaired', async () => {

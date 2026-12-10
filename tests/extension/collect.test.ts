@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { collect, collectPage, pageFromUrl, rangeText } from '../../apps/extension/src/collect.js';
 import { libraryUrl, validLibraryPrefix } from '../../apps/extension/src/library.js';
 import { validateCardsPayload } from '../../apps/desktop/src/ext-bridge.js';
+import { draftBody, newDraft, outgoing } from '../../apps/extension/src/panel-logic.js';
 
 const PAGE = `<!doctype html><html><head>
 <title>Grid Operators Brace for a Record Summer | The Lantern</title>
@@ -109,8 +110,50 @@ describe('content script collection', () => {
     const doc = load(PAGE);
     const sel = select(doc, 'p3', 0, 'p4', 4);
     const c = collect(doc, sel, 'https://lantern.example/2025/grid-summer');
-    const v = validateCardsPayload({ target: 'inbox', page: c.page, cards: [c.selection] });
+    const d = newDraft({ id: 'c1', at: 0, collected: c })!;
+    const out = outgoing({ ...d, tag: 'A tag', citeEdit: 'Quill 25 [edited]' });
+    if ('error' in out) throw new Error(out.error);
+    const v = validateCardsPayload({ target: 'inbox', page: out.page, cards: [out.card], heading: 'Grid' });
     expect(v.ok).toBe(true);
+    // The raw clean-up data stays in the extension.
+    expect(validateCardsPayload({ target: 'inbox', page: c.page, cards: [c.selection] }).ok).toBe(false);
+  });
+
+  it('sends raw metadata: every citation_*, dc, og, article, twitter tag in order, bylines and the bio', () => {
+    const doc = load(`<!doctype html><html><head><title>T</title>
+      <meta name="citation_author" content="Quill, Mara">
+      <meta name="citation_author_institution" content="Lantern Institute">
+      <meta name="citation_author" content="Vance, Teo">
+      <meta name="citation_author_institution" content="Harbor College">
+      <meta name="dc.date" content="2025-04-28">
+      <meta property="article:published_time" content="2025-04-28T10:00:00Z">
+      <meta name="twitter:data1" content="Mara Quill">
+      <meta name="robots" content="index">
+      </head><body><article>
+      <p class="byline">By <a rel="author" href="/mq">Mara Quill</a> and Teo Vance</p>
+      <p>Body text.</p>
+      <div class="author-bio"><p>Mara Quill is a senior fellow at the Lantern Institute.</p></div>
+      </article></body></html>`);
+    const p = collectPage(doc, 'https://lantern.example/a');
+    expect(p.meta.map(([n]) => n)).toEqual([
+      'citation_author', 'citation_author_institution', 'citation_author', 'citation_author_institution', 'dc.date', 'article:published_time', 'twitter:data1',
+    ]);
+    expect(p.bylines).toEqual(['By Mara Quill and Teo Vance', 'Mara Quill']);
+    expect(p.authorBio).toEqual(['Mara Quill is a senior fellow at the Lantern Institute.']);
+  });
+
+  it('with no named bio box, the last paragraphs count only when they describe a person', () => {
+    const doc = load('<html><body><article><p>Story text here.</p><p>Teo Vance is a reporter for the Lantern.</p></article></body></html>');
+    expect(collectPage(doc, 'https://lantern.example/b').authorBio).toEqual(['Teo Vance is a reporter for the Lantern.']);
+    const plain = load('<html><body><article><p>Story text here.</p><p>The grid is a network.</p></article></body></html>');
+    expect(collectPage(plain, 'https://lantern.example/c').authorBio).toEqual([]);
+  });
+
+  it('cleans the selection on the page and keeps the raw text', () => {
+    const doc = load('<html><body><article><p id="a">Grid load rose.<sup>1</sup></p><div class="ad-slot"><p>Buy now</p></div><p id="b">Then it fell.</p></article></body></html>');
+    const c = collect(doc, select(doc, 'a', 0, 'b', 13), 'https://lantern.example/d');
+    expect(c.selection!.text).toBe('Grid load rose.1\nBuy now\nThen it fell.');
+    expect(draftBody(newDraft({ id: 'x', at: 0, collected: c })!)).toBe('Grid load rose.\nThen it fell.');
   });
 });
 
@@ -136,7 +179,9 @@ describe('manifest', () => {
   it('asks only for the minimal permissions and loopback hosts, no remote code', () => {
     const m = JSON.parse(readFileSync(resolve(__dirname, '../../apps/extension/static/manifest.json'), 'utf8'));
     expect(m.manifest_version).toBe(3);
-    expect([...m.permissions].sort()).toEqual(['activeTab', 'contextMenus', 'scripting', 'storage']);
+    expect([...m.permissions].sort()).toEqual(['activeTab', 'contextMenus', 'scripting', 'sidePanel', 'storage']);
+    expect(m.side_panel.default_path).toBe('panel.html');
+    expect(m.action.default_popup).toBeUndefined();
     expect(m.host_permissions.every((h: string) => /^http:\/\/127\.0\.0\.1:\d+\/\*$/.test(h))).toBe(true);
     expect(m.content_scripts).toBeUndefined();
     expect(m.content_security_policy.extension_pages).toBe("script-src 'self'; object-src 'self'");

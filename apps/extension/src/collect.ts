@@ -2,24 +2,38 @@
  * What "Cut to CardMirror" reads from a page: the selection (paragraph
  * breaks kept), a few paragraphs around it, and the head metadata the app
  * builds the cite from. Pure DOM: no chrome.* here, so it is tested with
- * jsdom (tests/extension/collect.test.ts). Nothing is summarized, cut or
- * rewritten: the card body is exactly the selection.
+ * jsdom (tests/extension/collect.test.ts). Nothing is summarized or
+ * rewritten: the card body is the selection. The clean-up (shared
+ * card-clean.ts) only marks junk and layout repairs; the raw text is kept
+ * next to it and the side panel shows every edit so it can be undone.
  */
+
+import { cleanRange, cleanText, type Cleaned } from '../../../src/shared/card-clean.js';
 
 export interface CollectedPage {
   url: string;
   canonicalUrl: string;
   title: string;
+  /** Raw head meta, in page order (repeated tags kept): citation_*, dc.*,
+   *  og:*, article:*, twitter:* and a few others the cite reader knows. */
   meta: Array<[string, string]>;
+  /** Raw JSON-LD script texts, size-capped. */
   jsonLd: string[];
   pageNumber: string;
   isPdf: boolean;
+  /** Text of elements that look like bylines. */
+  bylines: string[];
+  /** A short author-bio region near the article's end. */
+  authorBio: string[];
 }
 
 export interface CollectedSelection {
+  /** The selection as read (raw: nothing removed). */
   text: string;
   before: string[];
   after: string[];
+  /** The clean-up, every edit kept so the preview can show and undo it. */
+  clean: Cleaned;
 }
 
 export interface Collected {
@@ -32,8 +46,14 @@ const MAX_META = 400;
 const MAX_TEXT = 100_000;
 const MAX_CONTEXT_LEN = 20_000;
 
-/** Head meta tags the app's cite reader understands. */
-const META_NAME = /^(?:citation_|dc\.|dcterms\.|og:|article:|prism\.|bepress_|eprints\.|twitter:(?:title|site|creator)$|author$|byl$|description$|date$|pubdate$|publish-date$|parsely-|sailthru\.date$|application-name$|datepublished$)/i;
+/** Head meta tags the app's cite reader understands (raw: all of each family). */
+const META_NAME = /^(?:citation_|dc\.|dcterms\.|og:|article:|prism\.|bepress_|eprints\.|twitter:|author$|byl$|description$|date$|pubdate$|publish-date$|parsely-|sailthru\.date$|application-name$|datepublished$)/i;
+const MAX_JSONLD = 10;
+const MAX_JSONLD_LEN = 200_000;
+const MAX_BYLINES = 20;
+const MAX_BYLINE_LEN = 300;
+const MAX_BIOS = 10;
+const MAX_BIO_LEN = 2000;
 
 const BLOCK = new Set([
   'P', 'DIV', 'LI', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE', 'TD', 'TH', 'DD', 'DT',
@@ -153,9 +173,67 @@ function jsonLd(doc: Document): string[] {
   const out: string[] = [];
   for (const s of Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))) {
     const t = (s.textContent ?? '').trim();
-    if (!t || t.length > 200_000) continue;
+    if (!t || t.length > MAX_JSONLD_LEN) continue;
     out.push(t);
-    if (out.length >= 10) break;
+    if (out.length >= MAX_JSONLD) break;
+  }
+  return out;
+}
+
+const BYLINE_SELECTOR = [
+  '[rel~="author"]', '[itemprop~="author"]', '.byline', '.by-line', '.author', '.author-name', '.article-author',
+  '[class*="byline"]', '[class*="Byline"]', '[class*="author-name"]', '[class*="authorName"]', '[data-testid*="byline"]', 'address',
+].join(', ');
+
+/** Text of elements that look like bylines: short, unique, in page order. */
+export function bylineCandidates(doc: Document): string[] {
+  const out: string[] = [];
+  for (const el of Array.from(doc.querySelectorAll(BYLINE_SELECTOR))) {
+    if (hidden(el) || el.closest('nav, footer, aside')) continue;
+    const t = ws(el.textContent);
+    if (!t || t.length > MAX_BYLINE_LEN || out.includes(t)) continue;
+    // An outer box that only repeats a candidate already taken adds nothing.
+    out.push(t);
+    if (out.length >= MAX_BYLINES) break;
+  }
+  return out;
+}
+
+const BIO_NAME = /^(?:bio|bios|biography|authorbio|contributor|contributors)$/;
+const BIO_PAIR = /\b(?:author (?:bio|info|details|description)|about (?:the )?author)\b/;
+/** "Mara Quill is a senior fellow at …": a sentence that describes a person. */
+const BIO_TEXT = /\b(?:is|was|serves as)\s+(?:an?|the)\b.{0,160}\b(?:professor|fellow|editor|reporter|correspondent|director|author|writer|researcher|analyst|lecturer|scholar|journalist|economist|scientist|columnist|student|chair|president|member|associate)\b/i;
+
+function tokens(el: Element): string[] {
+  return `${el.getAttribute('class') ?? ''} ${el.getAttribute('id') ?? ''}`
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
+
+/** A short author-bio region near the end of the article: boxes named like
+ *  a bio, else the article's last paragraphs when they describe a person. */
+export function authorBioRegion(doc: Document): string[] {
+  const out: string[] = [];
+  const add = (t: string): void => {
+    const s = ws(t).slice(0, MAX_BIO_LEN);
+    if (s && !out.includes(s) && !out.some((o) => o.includes(s)) && out.length < MAX_BIOS) out.push(s);
+  };
+  for (const el of Array.from(doc.querySelectorAll('div, section, aside, footer, p, span'))) {
+    if (hidden(el)) continue;
+    const tk = tokens(el);
+    if (!tk.some((t) => BIO_NAME.test(t)) && !BIO_PAIR.test(tk.join(' '))) continue;
+    const t = ws(el.textContent);
+    if (t.length >= 20 && t.length <= MAX_BIO_LEN) add(t);
+  }
+  if (out.length === 0) {
+    const scope = doc.querySelector('article') ?? doc.querySelector('main') ?? doc.body;
+    const ps = scope ? Array.from(scope.querySelectorAll('p')).filter((p) => !hidden(p) && ws(p.textContent)) : [];
+    for (const p of ps.slice(-3)) {
+      const t = ws(p.textContent);
+      if (t.length <= 600 && BIO_TEXT.test(t)) add(t);
+    }
   }
   return out;
 }
@@ -163,7 +241,7 @@ function jsonLd(doc: Document): string[] {
 const webUrl = (u: string): string => (/^https?:\/\//i.test(u) ? u.slice(0, 4096) : '');
 
 /** Best effort: Chrome's PDF viewer writes #page=N only after navigation,
- *  so this is often empty and the popup lets the user type the page. */
+ *  so this is often empty and the side panel lets the user type the page. */
 export function pageFromUrl(url: string): string {
   const m = /[#&]page=(\d{1,5})\b/i.exec(url);
   return m ? m[1]! : '';
@@ -186,6 +264,8 @@ export function collectPage(doc: Document, url: string): CollectedPage {
     jsonLd: jsonLd(doc),
     pageNumber: isPdf ? pageFromUrl(url) : '',
     isPdf,
+    bylines: bylineCandidates(doc),
+    authorBio: authorBioRegion(doc),
   };
 }
 
@@ -195,5 +275,12 @@ export function collect(doc: Document, selection: Selection | null, url: string)
   const range = selection.getRangeAt(0);
   const text = rangeText(range).slice(0, MAX_TEXT);
   if (!text) return { page, selection: null };
-  return { page, selection: { text, ...surrounding(doc, range) } };
+  return { page, selection: { text, ...surrounding(doc, range), clean: cleanRange(range, { isPdf: page.isPdf }) } };
+}
+
+/** A selection the page could not be read for (Chrome's PDF viewer): the
+ *  context menu's text, cleaned as plain text. */
+export function selectionFromText(text: string): CollectedSelection {
+  const t = text.slice(0, MAX_TEXT);
+  return { text: t, before: [], after: [], clean: cleanText(t) };
 }

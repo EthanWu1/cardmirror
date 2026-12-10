@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Cut to CardMirror",
-  "version": "1.0.0",
-  "description": "Send a selection to the CardMirror app on this computer as a card, with the cite filled in from the page.",
-  "minimum_chrome_version": "110",
-  "permissions": ["activeTab", "contextMenus", "scripting", "storage"],
+  "version": "1.1.0",
+  "description": "Send a selection to the CardMirror app on this computer as a card, cleaned up and with the cite filled in from the page.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "contextMenus", "scripting", "storage", "sidePanel"],
   "host_permissions": [
     "http://127.0.0.1:47821/*",
     "http://127.0.0.1:47822/*",
@@ -16,8 +16,10 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Cut to CardMirror",
-    "default_popup": "popup.html"
+    "default_title": "Cut to CardMirror"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
   },
   "commands": {
     "cut-selection": {
