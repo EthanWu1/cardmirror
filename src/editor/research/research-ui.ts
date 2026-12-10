@@ -45,6 +45,7 @@ import {
   type SearchHandle,
   type TypeFilter,
 } from './research-api.js';
+import { createLibrarySection } from './library-ui.js';
 import './research.css';
 
 export interface ResearchDeps {
@@ -192,7 +193,9 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const closeBtn = btn('pmd-route-cancel', 'Close', () => close());
   buttons.append(closeBtn);
 
-  dialog.append(header, blurb, form, filters, status, notes, crumb, list, foot, buttons);
+  // Library databases (library-ui.ts): its own section, desktop only.
+  const library = fetcher ? createLibrarySection(view) : null;
+  dialog.append(header, blurb, form, filters, status, notes, crumb, list, ...(library ? [library.el] : []), foot, buttons);
   overlay.appendChild(dialog);
 
   let handle: SearchHandle | null = null;
@@ -204,6 +207,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     if (!open) return;
     open = false;
     handle?.cancel();
+    library?.cancel();
     popOverlay(overlayToken);
     overlay.remove();
     removeKeys();
@@ -312,6 +316,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     foot.replaceChildren();
     setStatus('Searching…');
     searchResults = [];
+    library?.search(q);
     try {
       const out = await searchAll(q, f, { fetch: fetcher, limiter }, h, (partial) => {
         if (h.cancelled || !open) return;
