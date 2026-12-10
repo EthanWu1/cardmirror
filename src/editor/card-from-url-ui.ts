@@ -66,6 +66,9 @@ let open = false;
 export interface CardFromUrlOptions {
   /** Put this in the source box and look it up straight away (the Research panel's "Cut a card"). */
   source?: string;
+  /** An article already read elsewhere (Research's library "Cut a card"):
+   *  the dialog opens on the preview with this cite and text. */
+  article?: { article: ResolvedArticle; origin: SourceOrigin };
 }
 
 export function openCardFromUrl(view: EditorView, opts: CardFromUrlOptions = {}): void {
@@ -532,7 +535,12 @@ export function openCardFromUrl(view: EditorView, opts: CardFromUrlOptions = {})
   document.body.appendChild(overlay);
   armDialogFocus(dialog, 'dialog', 'Card from URL or text');
   const prefill = opts.source?.trim() ?? '';
-  if (prefill) {
+  if (opts.article) {
+    // Already read (a library document): straight to the preview.
+    rememberedUrl = opts.article.article.meta.url;
+    const { article, origin } = opts.article;
+    setTimeout(() => showPreview(article, origin), 0);
+  } else if (prefill) {
     source.value = prefill;
     setTimeout(() => void advance(), 0);
   } else {

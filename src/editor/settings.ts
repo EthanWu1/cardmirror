@@ -547,6 +547,16 @@ export interface Settings {
    *  prefix such as https://login.proxy.example.edu/login?url=). Paywalled
    *  results open as this + the paper's address. Empty = off. */
   researchLibraryPrefix: string;
+  /** Research: also search the HCPL library databases (signed in through
+   *  the library window). Off = the kill switch: main sends nothing.
+   *  Starts off; turns on at the first successful sign-in unless the user
+   *  chose (librarySearchChosen). */
+  librarySearch: boolean;
+  /** The user set librarySearch themselves in Settings: no automatic change. */
+  librarySearchChosen: boolean;
+  /** Research: per-database on/off, keyed by database id (gale-aone…).
+   *  A database not listed follows its default. */
+  libraryDatabases: Record<string, boolean>;
   /** Research panel: search the scholarly indexes (OpenAlex, Semantic
    *  Scholar, Crossref, arXiv). Default on. */
   researchPapers: boolean;
@@ -1993,6 +2003,9 @@ const DEFAULTS: Settings = {
   prefixPresetSaveFilenames: true,
   caselistDefault: '',
   researchLibraryPrefix: '',
+  librarySearch: false,
+  librarySearchChosen: false,
+  libraryDatabases: {},
   researchPapers: true,
   researchThinkTanks: true,
   researchGovernment: true,
@@ -2471,7 +2484,8 @@ export interface SettingMeta {
     | 'pairingGroups'
     | 'pairingBlocked'
     | 'pairingReceiveFlash'
-    | 'browserExtension';
+    | 'browserExtension'
+    | 'librarySearch';
   /** Which tab this setting lives under in the settings dialog. */
   category: SettingsCategory;
   /** When set, this row is greyed out and its controls disabled unless
@@ -4112,6 +4126,17 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['ezproxy', 'proxy', 'library', 'paywall', 'off-campus access', 'research', 'journal access'],
   },
   {
+    key: 'librarySearch',
+    label: 'Library databases (HCPL)',
+    description:
+      'Research also searches Harris County Public Library databases (Gale, NewsBank, EBSCO, ProQuest). It turns on by itself the first time you sign in with your library card in the library window, unless you set it here. One search per database for each search you type, at least 3 seconds apart per vendor, first page only. Turning this off stops all library requests.',
+    kind: 'librarySearch',
+    category: 'editing',
+    section: 'Research',
+    electronOnly: true,
+    aliases: ['hcpl', 'harris county', 'library card', 'gale', 'newsbank', 'ebsco', 'proquest', 'databases', 'library search'],
+  },
+  {
     key: 'researchPapers',
     label: 'Research: search papers',
     description: 'Search the free scholarly indexes (OpenAlex, Semantic Scholar, Crossref and arXiv) for journal articles and preprints.',
@@ -5386,6 +5411,9 @@ function sanitize(s: Settings): Settings {
       typeof s.researchLibraryPrefix === 'string' && /^https?:\/\/[^\s<>"]+$/i.test(s.researchLibraryPrefix.trim()) && s.researchLibraryPrefix.trim().length <= 500
         ? s.researchLibraryPrefix.trim()
         : '',
+    librarySearch: !isLiteBuild() && s.librarySearch === true,
+    librarySearchChosen: s.librarySearchChosen === true,
+    libraryDatabases: sanitizeLibraryDatabases(s.libraryDatabases),
     // Default-on: only an explicit `false` turns a source group off.
     researchPapers: s.researchPapers !== false,
     researchThinkTanks: s.researchThinkTanks !== false,
@@ -6036,6 +6064,19 @@ function sanitizeColorSlots(
 
 /** Scout topic names: short keys ("hsld25:2025-3"), short one-line
  *  names, at most 200 entries. */
+function sanitizeLibraryDatabases(raw: unknown): Record<string, boolean> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, boolean> = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (count >= 60) break;
+    if (!/^[a-z0-9-]{1,40}$/.test(k) || typeof v !== 'boolean') continue;
+    out[k] = v;
+    count++;
+  }
+  return out;
+}
+
 function sanitizeScoutTopicNames(raw: unknown): Record<string, string> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const out: Record<string, string> = {};

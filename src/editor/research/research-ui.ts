@@ -52,6 +52,7 @@ import {
   type SearchHandle,
   type TypeFilter,
 } from './research-api.js';
+import { createLibrarySection } from './library-ui.js';
 import { GROUP_LABELS, SOURCE_GROUPS, type SourceGroup } from './policy-sources.js';
 import { mountCardsTab } from './research-cards-ui.js';
 import './research.css';
@@ -234,9 +235,12 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const closeBtn = btn('pmd-route-cancel', 'Close', () => close());
   buttons.append(closeBtn);
 
-  dialog.append(header, blurb, form, filters, chips, status, notes, crumb, list, foot, buttons);
+  // Library databases (library-ui.ts), desktop only: a late source whose hits join `list`.
+  const library = fetcher ? createLibrarySection(view) : null;
+  const libEl = library ? [library.el] : [];
+  dialog.append(header, blurb, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
-  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, crumb, list, foot], enabled: !!fetcher && !isLiteBuild() });
+  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot], enabled: !!fetcher && !isLiteBuild() });
 
   let handle: SearchHandle | null = null;
   /** The search results, kept while a References / Cited by list is shown. */
@@ -253,6 +257,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     if (!open) return;
     open = false;
     handle?.cancel();
+    library?.cancel();
     cardsTab.destroy();
     popOverlay(overlayToken);
     overlay.remove();
@@ -351,7 +356,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   function renderList(results: readonly RankedWork[], useChips = true): void {
     shownResults = results;
     chipsApply = useChips;
-    list.replaceChildren(...visibleOf(results).slice(0, 60).map(renderResult));
+    const rows = visibleOf(results).slice(0, 60);
+    list.replaceChildren(...rows.map(renderResult));
+    // Library hits (late): same paper folds into its row, the rest go below (library-ui.ts).
+    library?.setPapers(useChips ? list : null, rows.map((r) => ({ title: r.work.title, year: r.work.date?.year ?? null, doi: r.work.doi })));
     libraryHint();
   }
 
@@ -389,6 +397,9 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     foot.replaceChildren();
     setStatus('Searching…');
     searchResults = [];
+    // Library databases only from the Papers tab (not a Cards-tab search).
+    if (library && !list.parentElement?.hidden) library.search(q);
+    else library?.clear(); // a Cards-tab search: drop the old library results
     searchSettled = false;
     const live = (): boolean => !h.cancelled && open && handle === h;
     /** Results on screen; Back (from References / Cited by) returns to them. */

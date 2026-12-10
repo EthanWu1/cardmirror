@@ -125,6 +125,24 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  it out; no cookies). mode 'page' (default): { ok, kind: 'html', html } or
    *  { ok, kind: 'pdf', bytes }; mode 'api': { ok, kind: 'json' | 'xml', text }. */
   fetchArticle: (url: string, mode?: 'page' | 'api') => ipcRenderer.invoke('host:fetch-article', url, mode),
+  /** Library search (library-ipc.ts): HCPL databases through EZproxy on the
+   *  persist:library session. The card number and PIN go one way only
+   *  (libraryCardSave); nothing here ever returns them. */
+  libraryStatus: () => ipcRenderer.invoke('library:status'),
+  libraryConfigure: (enabled: boolean) => ipcRenderer.invoke('library:configure', enabled),
+  librarySearch: (query: string, dbIds: string[]) => ipcRenderer.invoke('library:search', query, dbIds),
+  libraryCancel: () => ipcRenderer.invoke('library:cancel'),
+  librarySignIn: () => ipcRenderer.invoke('library:sign-in'),
+  librarySignOut: () => ipcRenderer.invoke('library:sign-out'),
+  libraryOpen: (url: string) => ipcRenderer.invoke('library:open', url),
+  libraryCut: (url: string | null) => ipcRenderer.invoke('library:cut', url),
+  libraryCardSave: (card: string, pin: string) => ipcRenderer.invoke('library:card-save', card, pin),
+  libraryCardForget: () => ipcRenderer.invoke('library:card-forget'),
+  onLibraryChanged: (cb: () => void) => {
+    const listener = (): void => cb();
+    ipcRenderer.on('library:changed', listener);
+    return () => ipcRenderer.removeListener('library:changed', listener);
+  },
   /** Browser extension bridge (ext-bridge.ts): on/off, pairing code, revoke,
    *  the cards waiting to be taken, duplicate-check answers, and the
    *  extension folder. Status changes arrive on `ext-bridge:status`. */

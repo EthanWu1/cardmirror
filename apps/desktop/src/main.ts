@@ -53,6 +53,7 @@ import { registerFlowIpc } from './flow-bridge.js';
 import { registerPairingIpc, relayUrl } from './pairing-ipc.js';
 import { fetchArticle } from './article-fetch.js';
 import { registerExtBridgeIpc } from './ext-bridge-ipc.js';
+import { closeLibraryWindowsIfOrphaned, isLibraryWindow, registerLibraryIpc } from './library-ipc.js';
 import { LITE_BUILD } from './lite-build.js';
 import {
   readAccessibilityTreeEnabled,
@@ -776,6 +777,8 @@ function createWindow(initialDoc?: InitialDocPayload): BrowserWindow {
     // window (it would block `window-all-closed` from ever firing
     // on Windows / Linux).
     closeTimerWindowIfOrphaned();
+    // Likewise the HCPL library window (visible or hidden).
+    if (!LITE_BUILD) closeLibraryWindowsIfOrphaned(isTimerWindow);
   });
 
   mainWindow = win;
@@ -3084,6 +3087,8 @@ if (!LITE_BUILD) ipcMain.handle('host:fetch-article', (_event, url: unknown, mod
 // Browser extension ("Cut to CardMirror"): a loopback-only bridge, off
 // until Settings > Browser extension turns it on (ext-bridge.ts).
 if (!LITE_BUILD) registerExtBridgeIpc();
+// Library search (HCPL through EZproxy) on its own persist:library session (library-ipc.ts).
+if (!LITE_BUILD) registerLibraryIpc();
 // The plugin installer's allowlist fetch rides the same relay (and the
 // same self-hosted override) as pairing — a getter, so a settings change
 // takes effect without a restart. The route itself is ungated.
@@ -3996,7 +4001,7 @@ ipcMain.handle('host:place-window', async (event, req: unknown) => {
 function closeTimerWindowIfOrphaned(): void {
   if (!timerWindow || timerWindow.isDestroyed()) return;
   const others = BrowserWindow.getAllWindows().filter(
-    (w) => !w.isDestroyed() && !isTimerWindow(w),
+    (w) => !w.isDestroyed() && !isTimerWindow(w) && !isLibraryWindow(w),
   );
   if (others.length === 0) timerWindow.close();
 }
