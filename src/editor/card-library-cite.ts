@@ -94,8 +94,8 @@ const MARK_NAMES = new Set(['underline_mark', 'underline_direct', 'emphasis_mark
 /**
  * The card without cite text that leaked into its body (card-library-body.ts):
  * cite-like body paragraphs before the first underlined or highlighted text
- * are left out, and a section heading run into the first remaining
- * unmarked paragraph is cut off. Everything else is kept as it is.
+ * are left out, and, when one was, a section heading run into the first
+ * remaining unmarked paragraph is cut off. Everything else is kept.
  */
 export function stripLeakedCite(card: PMNode): PMNode {
   if (card.type.name !== 'card') return card;
@@ -114,8 +114,9 @@ export function stripLeakedCite(card: PMNode): PMNode {
   const n = leadingCiteParas(paras);
   const drop = new Set(bodies.slice(0, n).map((b) => b.index));
   const next = bodies[n];
-  // (Text offsets are content offsets only when the paragraph is all text.)
-  const cut = next && !paras[n]!.marked && next.node.content.size === next.node.textContent.length ? headingPrefix(next.node.textContent) : 0;
+  // Only after a dropped cite paragraph. (Text offsets are content offsets
+  // only when the paragraph is all text.)
+  const cut = n > 0 && next && !paras[n]!.marked && next.node.content.size === next.node.textContent.length ? headingPrefix(next.node.textContent) : 0;
   if (drop.size === 0 && cut === 0) return card;
   const kids: PMNode[] = [];
   card.forEach((child, _off, i) => {

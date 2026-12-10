@@ -83,7 +83,7 @@ import {
   type CardLibraryStanceStatus,
 } from '../../../../src/editor/card-library-protocol.js';
 import { cleanTag } from './tag-clean.js';
-import { normalizeLibraryCite, parseLibraryCite, tidyCiteFields } from './cite-normalize.js';
+import { normalizeLibraryCite, parseLibraryCite, pickCiteFields } from './cite-normalize.js';
 import { stripPreviewCite } from '../../../../src/editor/card-library-body.js';
 import { fallbackQuality } from './quality.js';
 import { rankByBandAndQuality, relaxedQueries } from './rank.js';
@@ -1822,14 +1822,11 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       const src = srcById(table.src(id));
       const citeRaw = meta.c ?? '';
       let fields: CardLibraryCiteFields | null = null;
-      try {
-        // Read again from the original cite each time, so a library (or a
-        // pack) indexed by an older CardMirror gets today's cleanup; the
-        // stored fields only when the cite cannot be read now.
-        fields = parseLibraryCite(citeRaw) ?? (meta.f ? tidyCiteFields(meta.f) : null);
-      } catch {
-        fields = null;
-      }
+      // Read again from the original cite each time, so a library (or a
+      // pack) indexed by an older CardMirror gets today's cleanup; the
+      // stored fields (tidied) when the cite cannot be read now or the new
+      // reading has less in it (fewer authors, no year).
+      fields = pickCiteFields(citeRaw, meta.f);
       const cite = normalizeLibraryCite(citeRaw, fields, meta.s ?? '');
       const storedPreview = meta.p ?? '';
       // Cite text pasted into the body, left out here too for previews

@@ -26,50 +26,85 @@ const QUAL_RE =
   /\b(?:professor|prof\.|director|fellow|lecturer|researcher|scientist|analyst|editor|correspondent|journalist|writer|author|chair|dean|president|founder|ceo|senior|associate|assistant|adjunct|emeritus|candidate|university|institute|college|school of|department|center for|centre for|ph\.?\s?d|dphil|m\.a\.|b\.a\.|j\.d\.|m\.d\.|degree|graduate|holds|received|served as|member of|policy|staff|expert)\b/i;
 /** "Name Surname" or "Surname, First" at the start. */
 const NAME_START = /^\*?\s*(?:Dr\.?\s+|Prof\.?\s+)?\p{Lu}[\p{L}'’.\-]*(?:\s+(?:\p{Lu}\.|\p{Lu}[\p{L}'’\-]*|van|von|de|del|der|da|di|la|le|bin|al-?\p{Lu}\p{L}*)){0,3}\s*[,.;(]/u;
-/** "Smith 20", "Smith and Jones ’19", "Smith et al. 21" at the start. */
-const SHORT_CITE_START = /^\*?\s*\p{Lu}[\p{L}'’.\-]*(?:\s+(?:and|&)\s+\p{Lu}[\p{L}'’.\-]*|\s+\p{Lu}[\p{L}'’.\-]*)*(?:,?\s+et\.?\s*al\.?)?\s*,?\s*['’‘]?\d{2}(?:\d{2})?['’]?(?=[\s,.;:([\]–—-]|$)/u;
+/** Capitalized words that start sentences, not names ("In 2020, …",
+ *  "Since 2008 …", "The Pentagon, …"). */
+const NOT_A_NAME =
+  /^(?:in|on|at|by|since|from|until|till|before|after|during|through|throughout|as|of|the|a|an|this|that|these|those|for|between|over|under|around|about|nearly|almost|only|some|every|each|all|when|while|if|but|and|or|so|yet|also|however|moreover|today|now|then|there|here|it|its|we|our|they|their|he|she|his|her|one|two|three|many|most|more|less|fewer|up|to|with|without|within|across|against|among|by|per|unlike|like|despite|because|although|though|even|just|still|already|according|china|russia|iran|india|japan|europe|america|africa|asia|covid)$/i;
+/** "Smith 20", "Smith and Jones ’19", "Smith et al. 21" at the start: name
+ *  words of letters (no "COVID-19"), the year, then a bracket, a comma,
+ *  a period, a dash or the end (never a word: "China 2030 goals"). */
+const SHORT_CITE_START = /^\*?\s*(\p{Lu}[\p{L}'’.\-]*\p{L})(?:\s+(?:and|&)\s+\p{Lu}[\p{L}'’.\-]*\p{L}|\s+\p{Lu}[\p{L}'’.\-]*\p{L})*(?:,?\s+et\.?\s*al\.?)?\s*,?\s+['’‘]?\d{2}(?:\d{2})?['’]?(?:\s*(?:[[(]|[–—-]|[,.;:](?=\s|$))|\s*$)/u;
 /** A numbered section heading: "1.6.2 Nuclear Weapons", "3. Indicators of …", "B. Democracy". */
 const HEADING = /^(?:\d+(?:\.\d+)+\.?|\d{1,2}[.)]|[A-H][.)]|[IVX]{1,5}[.)])\s+\p{Lu}/u;
 
+/** Most of these words are capitalized, as in a title or a list of names. */
+function titleLike(s: string, min = 0.6): boolean {
+  const ws = s.split(/\s+/).filter((w) => /\p{L}/u.test(w) && w.replace(/\P{L}/gu, '').length > 3);
+  if (ws.length === 0) return true;
+  return ws.filter((w) => /^["“(]?\p{Lu}/u.test(w)).length / ws.length >= min;
+}
+
 /** Does this body paragraph (plain text) read like a cite, qualifications
- *  or a section heading rather than evidence? */
+ *  or a section heading rather than evidence? Strict: only a short numbered
+ *  title, a name with qualifications, a URL or a cite bracket counts; when
+ *  in doubt the paragraph is evidence. */
 export function citeLikeParagraph(text: string): boolean {
   const t = text.replace(/\s+/g, ' ').trim();
   if (!t) return false;
   const words = t.split(' ').length;
-  // A numbered heading: short, and not a sentence.
-  if (HEADING.test(t) && words <= 14 && !/[.!?]["”’]?$/.test(t.replace(/^\S+\s+/, ''))) return true;
+  // A numbered heading: short, a title (no comma, mostly capitalized), not
+  // a sentence.
+  if (HEADING.test(t) && words <= 14 && !t.includes(',') && !/[.!?]["”’]?$/.test(t) && titleLike(t.replace(/^\S+\s+/, ''))) return true;
   // A multi-level section number with its heading run into the text
   // ("1.6.2 Nuclear Weapons: The Forgotten Threat68 A nearly …") is
   // handled by headingPrefix; a whole paragraph is not dropped for it.
-  if (t.length > 700) return false;
+  if (t.length > 700 || words > 120) return false;
   const url = URL_RE.test(t);
-  const date = DATE_RE.test(t);
   const qual = QUAL_RE.test(t);
-  if (/^\*/.test(t) && (qual || date || url)) return true;
+  const quoted = /["“][^"”]{3,}["”]/.test(t);
+  const nameStart = NAME_START.test(t) && !NOT_A_NAME.test(/^\*?\s*(?:Dr\.?\s+|Prof\.?\s+)?([\p{L}'’.\-]+)/u.exec(t)?.[1]?.replace(/[.'’]+$/, '') ?? '');
+  // A leading "*" (an author note) with qualifications or a URL.
+  if (/^\*/.test(t) && (qual || url)) return true;
   // A bracketed long cite: "[Savitri, "Do Coral Reefs …," 2021, https://…]",
   // "(Joachim H. Spangenberg, 2025, “The roadmap …,” Consumption …)".
-  if (/^\[/.test(t) && (qual || date || url) && /\]\s*\S{0,40}$|^\[[^\]]{0,600}$/.test(t)) return true;
-  if (/^\(/.test(t) && (date || url) && /\)\s*\S{0,40}$|^\([^)]{0,600}$/.test(t) && NAME_START.test(t.slice(1))) return true;
-  if (SHORT_CITE_START.test(t) && (qual || date || url || /[[(]/.test(t))) return true;
-  if (url && (date || qual || /["“].{3,}["”]/.test(t))) return true;
-  if (NAME_START.test(t) && qual && words <= 120) {
+  if (/^\[/.test(t) && (qual || url) && /\]\s*\S{0,40}$|^\[[^\]]{0,600}$/.test(t)) return true;
+  if (/^\(/.test(t) && (qual || url) && /\)\s*\S{0,40}$|^\([^)]{0,600}$/.test(t) && NAME_START.test(t.slice(1)) && !NOT_A_NAME.test(t.slice(1).split(/[\s,.;]/)[0]!)) return true;
+  // A short cite ("Smith 20 [", "Smith and Jones ’19, Professor …"): with a
+  // cite bracket, qualifications or a URL after it. Its own number is not
+  // the date.
+  const sc = SHORT_CITE_START.exec(t);
+  if (sc && !NOT_A_NAME.test(sc[1]!.replace(/[.'’]+$/, ''))) {
+    const after = t.slice(sc[0].length - 1);
+    if (/^\s*[[(]/.test(after) || QUAL_RE.test(after) || URL_RE.test(after)) return true;
+  }
+  // "Cho 22 What Lies Beneath …, https://…": a short cite run into the
+  // title, with the cite's URL.
+  const scWord = /^\*?\s*(\p{Lu}[\p{L}'’\-]*\p{L})(?:\s+(?:and|&)\s+\p{Lu}[\p{L}'’\-]*\p{L})?(?:\s+et\.?\s*al\.?)?\s+['’‘]?\d{2}(?:\d{2})?['’]?\s+\p{Lu}/u.exec(t);
+  if (scWord && !NOT_A_NAME.test(scWord[1]!) && url && words <= 80) return true;
+  // A URL by itself, maybe with the cutter's initials ("https://… // asw").
+  if (/^\S+$/.test(t.replace(/\s*\/\/\s*[\p{L}\-]{1,12}\s*$/u, '').replace(/^\W*/, '')) && URL_RE.test(t)) return true;
+  // A URL with a cite around it.
+  if (url && (qual || quoted) && (nameStart || words <= 60)) return true;
+  if (nameStart && qual) {
     // Names and titles ("Alan Rock. Distinguished Professor of Climate
     // Science, Example University. Owen B. Tune. …") are mostly capitalized
     // words; sentences of argument are not.
     const caps = t.split(' ').filter((w) => /^["“(]?\p{Lu}/u.test(w)).length;
     if (caps / words >= 0.45) return true;
-    if (date && words <= 40 && caps / words >= 0.3) return true;
+    if (DATE_RE.test(t) && words <= 40 && caps / words >= 0.3) return true;
   }
-  if (NAME_START.test(t) && date && /["“].{3,}["”]/.test(t)) return true;
   return false;
 }
 
 /** A section heading run into the first sentence ("1.6.2 Nuclear Weapons:
- *  The Forgotten Threat68 A nearly …"): the characters it takes, or 0. */
+ *  The Forgotten Threat68 A nearly …"): the characters it takes, or 0.
+ *  Only a title (no comma, mostly capitalized words); "2.5 billion people
+ *  lack safe water, according to UNICEF12 The …" is evidence. Callers use
+ *  it only after a cite paragraph was dropped. */
 export function headingPrefix(text: string): number {
-  const m = /^(\d+(?:\.\d+)+\.?\s+[^.!?]{3,120}?\p{L})(\d{1,3})\s+(?=\p{Lu})/u.exec(text);
-  return m ? m[0].length : 0;
+  const m = /^(\d+(?:\.\d+)+\.?\s+([^.!?,]{3,120}?\p{L}))(\d{1,3})\s+(?=\p{Lu})/u.exec(text);
+  if (!m || !/^\p{Lu}/u.test(m[2]!) || !titleLike(m[2]!, 0.6)) return 0;
+  return m[0].length;
 }
 
 export interface BodyPara {
@@ -115,7 +150,7 @@ export function stripPreviewCite(preview: string, markedLater = false): string {
   const n = leadingCiteParas(paras.map(markerPara), markedLater && /…$/.test(preview.trimEnd()));
   const rest = paras.slice(n);
   const first = rest[0];
-  if (first !== undefined && !markerPara(first).marked) {
+  if (n > 0 && first !== undefined && !markerPara(first).marked) {
     const cut = headingPrefix(first);
     if (cut > 0) rest[0] = first.slice(cut);
   }

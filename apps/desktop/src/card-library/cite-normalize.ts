@@ -507,6 +507,34 @@ function cleanPiece(s: string): string {
 }
 
 /**
+ * The cite fields to show: the cite read again now (today's cleanup), or
+ * the stored fields (tidied) when reading fails or has less in it than they
+ * do (fewer authors, or no year where they have one).
+ */
+export function pickCiteFields(raw: string, stored: CardLibraryCiteFields | null | undefined, now: Date = new Date()): CardLibraryCiteFields | null {
+  let fresh: CardLibraryCiteFields | null = null;
+  try {
+    fresh = parseLibraryCite(raw, now);
+  } catch {
+    fresh = null;
+  }
+  let old: CardLibraryCiteFields | null = null;
+  if (stored) {
+    try {
+      old = tidyCiteFields(stored, now);
+    } catch {
+      old = stored;
+    }
+  }
+  if (!fresh) return old;
+  if (!old) return fresh;
+  const authors = (f: CardLibraryCiteFields): number => (f.a ?? []).filter((a) => a.n).length;
+  if (authors(fresh) < authors(old)) return old;
+  if (!fresh.y && old.y) return old;
+  return fresh;
+}
+
+/**
  * Cite fields with leftovers of the original cite removed: footnote stars,
  * unmatched brackets ("University of Missouri, ("), "et al." inside the
  * qualifications (it becomes the "more authors" flag), the author's name
@@ -543,6 +571,8 @@ export function tidyCiteFields(f: CardLibraryCiteFields, now: Date = new Date())
     // Only a date ("March 1"), or a piece of a date.
     const left = findDates(p, [], nowYear).reduce((s, d) => s.replace(d.text, ' '), p);
     if (!/\p{L}{3}/u.test(left.replace(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?/gi, ''))) p = '';
+    // The sentence's period ("Example Journal."), not an abbreviation's.
+    else if (/\p{L}{3,}\.$/u.test(p) && !/\b(?:Inc|Corp|Ltd|Assn|Dept|Univ|Intl|Govt)\.$/i.test(p)) p = p.slice(0, -1);
   }
   if (p) out.p = p;
   const u = f.u ? cleanUrl(f.u) : '';
