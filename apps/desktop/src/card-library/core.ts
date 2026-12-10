@@ -77,12 +77,17 @@ import {
 import type { ExportWant, ExportedCard, ExtractedCard } from './extract.js';
 import {
   CARD_LIBRARY_MIN_QUALITY,
+  CARD_LIBRARY_SOURCES_SCAN,
+  type CardLibrarySourceCardsParams,
+  type CardLibrarySourcesParams,
+  type CardLibrarySourcesResult,
   type CardLibraryCiteFields,
   type CardLibraryStanceParams,
   type CardLibraryStanceResult,
   type CardLibraryStanceStatus,
 } from '../../../../src/editor/card-library-protocol.js';
 import { cleanTag } from './tag-clean.js';
+import { groupSources, sourceRow, type SourceCard } from './source-group.js';
 import { normalizeLibraryCite, parseLibraryCite, pickCiteFields } from './cite-normalize.js';
 import { stripPreviewCite } from '../../../../src/editor/card-library-body.js';
 import { fallbackQuality } from './quality.js';
@@ -168,6 +173,10 @@ export interface CardLibraryCore {
   card(id: number, tag: string): Promise<CardLibraryCardResult>;
   /** Re-order the session's latest result by the "for my argument" filter. */
   stance(session: string, params: CardLibraryStanceParams): Promise<CardLibraryStanceResult>;
+  /** The session's latest result grouped by the source its cards were cut from. */
+  sources(session: string, params: CardLibrarySourcesParams): Promise<CardLibrarySourcesResult>;
+  /** The cards of one source of the latest sources answer. */
+  sourceCards(session: string, params: CardLibrarySourceCardsParams): Promise<CardLibraryQueryResult>;
   stanceStatus(): Promise<CardLibraryStanceStatus>;
   /** Start the filter's one-time model download. */
   stanceDownload(): Promise<{ started: boolean }>;
@@ -1793,7 +1802,25 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     return n;
   }
 
-  async function extend(r: SessionResult, need: number, aborted: () => boolean): Promise<boolean> {
+  /** One extend at a time per keyword result: preparePage walks and pops
+   *  the result's shared pending heap across yields (page and sources can
+   *  both be asked for the same result). */
+  const extendTail = new WeakMap<QueryResult, Promise<unknown>>();
+
+  function extend(r: SessionResult, need: number, aborted: () => boolean): Promise<boolean> {
+    const prev = extendTail.get(r.kw) ?? Promise.resolve();
+    const run = prev.then(
+      () => extendNow(r, need, aborted),
+      () => extendNow(r, need, aborted),
+    );
+    extendTail.set(
+      r.kw,
+      run.catch(() => {}),
+    );
+    return run;
+  }
+
+  async function extendNow(r: SessionResult, need: number, aborted: () => boolean): Promise<boolean> {
     const ok = visible(r.all);
     const ctl = { aborted, yieldNow: setImmediateP };
     while (r.accepted.length < need && r.raw < r.kw.total) {
@@ -2011,6 +2038,78 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       return { ...out('ok'), cancelled: true };
     }
     return out('ok', { hits, total: r.total, scored: done.head.length, hidden: hiddenNow });
+  }
+
+  /** Each result's last sources answer: source key -> its cards in result order. */
+  const sourceRefs = new WeakMap<SessionResult, Map<string, QueryRef[]>>();
+
+  async function resultSources(session: string, params: CardLibrarySourcesParams): Promise<CardLibrarySourcesResult> {
+    const t0 = performance.now();
+    const s = sessionOf(session);
+    const r = s.result;
+    const off = (): CardLibrarySourcesResult => ({ qid: params.qid, cancelled: true, sources: [], total: 0, scanned: 0, capped: false, tookMs: performance.now() - t0 });
+    if (!r || s.resultQid !== params.qid) return off();
+    const aborted = (): boolean => closed || s.result !== r;
+    const cap = CARD_LIBRARY_SOURCES_SCAN;
+    if (!(await extend(r, cap, aborted)) || aborted()) return off();
+    const refs = r.accepted.slice(0, cap);
+    const cards: SourceCard[] = [];
+    const refOf = new Map<number, QueryRef>();
+    try {
+      for (let i = 0; i < refs.length; i++) {
+        if (i % 250 === 249) {
+          await setImmediateP();
+          if (aborted()) return off();
+        }
+        const ref = refs[i]!;
+        const id = ref.seg.rowFrom[ref.row]!;
+        const meta = readRecord(ref.seg, ref.row).anchor as unknown as RowMeta;
+        // The stored reading when it has a title or URL (cheap); else read
+        // the cite again, as a hit would.
+        let fields: CardLibraryCiteFields | null = meta.f && (meta.f.t || meta.f.u) ? meta.f : null;
+        if (!fields) {
+          try {
+            fields = pickCiteFields(meta.c ?? '', meta.f);
+          } catch {
+            fields = null;
+          }
+        }
+        refOf.set(id, ref);
+        cards.push({ id, fields, team: table.team(id), teams: table.teamsOf(id), season: table.season(id), quality: table.quality(id) });
+      }
+    } catch {
+      return off();
+    }
+    const groups = groupSources(cards);
+    const byKey = new Map<string, QueryRef[]>();
+    for (const g of groups) byKey.set(g.key, g.ids.map((id) => refOf.get(id)!));
+    sourceRefs.set(r, byKey);
+    const limit = Math.max(0, Math.min(200, params.limit | 0));
+    return {
+      qid: params.qid,
+      cancelled: false,
+      sources: groups.slice(0, limit).map(sourceRow),
+      total: groups.length,
+      scanned: refs.length,
+      capped: r.accepted.length > cap || r.raw < r.kw.total,
+      tookMs: performance.now() - t0,
+    };
+  }
+
+  async function sourceCards(session: string, params: CardLibrarySourceCardsParams): Promise<CardLibraryQueryResult> {
+    const t0 = performance.now();
+    const s = sessionOf(session);
+    const r = s.result;
+    const refs = r && s.resultQid === params.qid ? sourceRefs.get(r)?.get(String(params.key ?? '')) : undefined;
+    if (!r || !refs) return cancelled(params.qid, t0);
+    const limit = Math.max(0, Math.min(200, params.limit | 0));
+    let hits: CardLibraryHit[];
+    try {
+      hits = materialize(refs.slice(0, limit), r.stance);
+    } catch {
+      return cancelled(params.qid, t0);
+    }
+    return { qid: params.qid, cancelled: false, total: refs.length, offset: 0, hits, tookMs: performance.now() - t0 };
   }
 
   function cancel(session: string, qid: number): void {
@@ -2270,6 +2369,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     },
     card,
     stance,
+    sources: resultSources,
+    sourceCards,
     stanceStatus: async () =>
       opts.stance
         ? opts.stance.status()

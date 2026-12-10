@@ -223,6 +223,56 @@ export interface CardLibraryQueryResult {
   tookMs: number;
 }
 
+/** "Sources teams already cut": group the session's latest result by the
+ *  article or book its cards were cut from (the first cards of the result
+ *  at most, CARD_LIBRARY_SOURCES_SCAN). */
+export interface CardLibrarySourcesParams {
+  qid: number;
+  limit: number;
+}
+
+/** Matched cards read for the Sources view at most. */
+export const CARD_LIBRARY_SOURCES_SCAN = 3000;
+
+export interface CardLibrarySource {
+  /** Grouping key ("u:nytimes.com/…" or "t:<title>|<surname>"). */
+  key: string;
+  title: string;
+  publication: string;
+  /** First author and their qualifications ('' when none). */
+  author: string;
+  quals: string;
+  moreAuthors: boolean;
+  /** Publication year (else the newest season); 0 unknown. */
+  year: number;
+  url: string;
+  /** Lower-case DOI when the URL is one; ''. */
+  doi: string;
+  /** Distinct teams that cut it, and its matching cards. */
+  teams: number;
+  cards: number;
+  /** Mean card quality 0–100; -1 when none is scored. */
+  quality: number;
+}
+
+export interface CardLibrarySourcesResult {
+  qid: number;
+  cancelled: boolean;
+  sources: CardLibrarySource[];
+  /** Sources found in all (before `limit`). */
+  total: number;
+  /** Cards read, and whether the result had more than were read. */
+  scanned: number;
+  capped: boolean;
+  tookMs: number;
+}
+
+export interface CardLibrarySourceCardsParams {
+  qid: number;
+  key: string;
+  limit: number;
+}
+
 export interface CardLibraryCardResult {
   /** The card as ProseMirror JSON (tag, cite, body with marks), or null. */
   json: unknown;

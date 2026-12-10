@@ -13,6 +13,9 @@ import type {
   CardLibraryPageParams,
   CardLibraryQueryParams,
   CardLibraryQueryResult,
+  CardLibrarySourceCardsParams,
+  CardLibrarySourcesParams,
+  CardLibrarySourcesResult,
   CardLibraryStanceParams,
   CardLibraryStanceResult,
   CardLibraryStanceStatus,
@@ -39,6 +42,10 @@ export interface CardLibraryClient {
    *  model is not downloaded yet). */
   stance(params: CardLibraryStanceParams): Promise<CardLibraryStanceResult>;
   stanceStatus(): Promise<CardLibraryStanceStatus>;
+  /** The current result grouped by the article or book its cards were cut from. */
+  sources(params: CardLibrarySourcesParams): Promise<CardLibrarySourcesResult>;
+  /** One source's cards (from the last sources answer). */
+  sourceCards(params: CardLibrarySourceCardsParams): Promise<CardLibraryQueryResult>;
   /** Start the one-time model download (progress in stanceStatus). */
   stanceDownload(): Promise<{ started: boolean }>;
   onChanged(handler: () => void): () => void;
@@ -195,6 +202,8 @@ export function wrapCardLibraryPort(port: MessagePort, onDead: () => void = () =
     cancelExport: () => request('cancelExport', {}),
     stance: (params) => request('stance', params, 2 * 60_000),
     stanceStatus: () => request('stanceStatus', {}),
+    sources: (params) => request('sources', params, 60_000),
+    sourceCards: (params) => request('sourceCards', params),
     stanceDownload: () => request('stanceDownload', {}),
     onChanged: (h) => {
       changed.add(h);
