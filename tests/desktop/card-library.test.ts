@@ -444,6 +444,16 @@ describe('bulk download: hosts, signed-in route, disk', () => {
     expect(() => checkBulkUrl(`https://evil.example.com/weekly/hspolicy25/${BULK_NAME}`, 'hspolicy25', BULK_NAME)).toThrow(/evil\.example\.com/);
     expect(() => checkBulkUrl(`https://opencaselist.com.evil.example/weekly/hspolicy25/${BULK_NAME}`, 'hspolicy25', BULK_NAME)).toThrow(DownloadError);
     expect(() => checkBulkUrl(`https://files.opencaselist.com/other/${BULK_NAME}`, 'hspolicy25', BULK_NAME)).not.toThrow();
+    // openCaselist's real bucket (seen live), in any region; no other bucket.
+    expect(() => checkBulkUrl(`https://caselist-files.s3.us-east-005.backblazeb2.com/weekly/hspolicy25/${BULK_NAME}`, 'hspolicy25', BULK_NAME)).not.toThrow();
+    expect(() => checkBulkUrl(`https://caselist-files.s3.eu-central-003.backblazeb2.com/weekly/hspolicy25/${BULK_NAME}`, 'hspolicy25', BULK_NAME)).not.toThrow();
+    for (const bad of [
+      `https://evil-bucket.s3.us-east-005.backblazeb2.com/weekly/hspolicy25/${BULK_NAME}`,
+      `https://caselist-files.s3.us-east-005.backblazeb2.com.evil.example/weekly/hspolicy25/${BULK_NAME}`,
+      `https://xcaselist-files.s3.us-east-005.backblazeb2.com/weekly/hspolicy25/${BULK_NAME}`,
+    ]) {
+      expect(() => checkBulkUrl(bad, 'hspolicy25', BULK_NAME), bad).toThrow(DownloadError);
+    }
   });
 
   it('turns a bare bulk path into the signed-in route and checks it strictly', () => {

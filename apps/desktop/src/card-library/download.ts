@@ -57,9 +57,15 @@ export const MAX_BULK_BYTES = 80 * 1024 ** 3;
  *  a new file host shows up in the error instead of being fetched. */
 const BULK_HOST_SUFFIXES = ['opencaselist.com'];
 
+/** openCaselist's own Backblaze B2 bucket, "caselist-files" (seen live:
+ *  caselist-files.s3.us-east-005.backblazeb2.com). B2 bucket names are
+ *  global, so this names that one bucket in any region; other buckets on
+ *  backblazeb2.com are anyone's and stay refused. */
+const CASELIST_BUCKET_HOST = /^caselist-files\.s3\.[a-z0-9-]+\.backblazeb2\.com$/;
+
 export function bulkHostAllowed(host: string): boolean {
   const h = host.toLowerCase().replace(/\.+$/, '');
-  return BULK_HOST_SUFFIXES.some((s) => h === s || h.endsWith(`.${s}`));
+  return CASELIST_BUCKET_HOST.test(h) || BULK_HOST_SUFFIXES.some((s) => h === s || h.endsWith(`.${s}`));
 }
 
 /** A bulk file's path: plain path characters, no "..", ending in the
