@@ -3,18 +3,22 @@
  * renderer, with the user's own openCaselist session (Scout's sign-in;
  * caselist-session.ts). The renderer asks openCaselist which bulk files
  * exist (GET /caselists/{c}/downloads, Bearer token, one request at a time
- * through the shared client) and hands the newest "-all-" zip's public link
- * to the card library service, which fetches it. The token never leaves
- * this window. A 429 waits and asks again, a few times, never in parallel.
+ * through the shared client) and hands the newest "-all-" zip's link to the
+ * card library service, which fetches it. When that link is openCaselist's
+ * own signed-in route, the token goes along for that one download (kept in
+ * the service's memory, sent only to api.opencaselist.com); a public link
+ * gets no token. A 429 waits and asks again, a few times, never in parallel.
  */
 
 import { CaselistError } from './caselist/caselist-api.js';
-import { caselistClient } from './caselist/caselist-session.js';
-import { latestAllZip, type CardLibraryDownloadRequest } from './card-library-protocol.js';
+import { caselistClient, caselistToken } from './caselist/caselist-session.js';
+import { latestAllZip, needsCaselistToken, type CardLibraryDownloadRequest } from './card-library-protocol.js';
 
 export interface ResolveOptions {
   /** List call (default: the signed-in shared client). */
   list?: (caselist: string) => Promise<unknown>;
+  /** The session token (default: this window's openCaselist session). */
+  token?: () => string | null;
   sleep?: (ms: number) => Promise<void>;
   /** Called while waiting out openCaselist's rate limit. */
   onWait?: (ms: number) => void;
@@ -39,7 +43,13 @@ export async function resolveBulkDownload(caselist: string, o: ResolveOptions = 
     try {
       const zip = latestAllZip(await list(caselist), caselist);
       if (!zip) return { ok: false, kind: 'none', message: `openCaselist has no bulk file for ${caselist} yet.` };
-      return { ok: true, request: { caselist, name: zip.name, url: zip.url } };
+      const request: CardLibraryDownloadRequest = { caselist, name: zip.name, url: zip.url };
+      if (needsCaselistToken(zip.url)) {
+        const token = (o.token ?? caselistToken)();
+        if (!token) return { ok: false, kind: 'auth', message: 'Sign in to openCaselist first.' };
+        request.token = token;
+      }
+      return { ok: true, request };
     } catch (err) {
       const e = err instanceof CaselistError ? err : new CaselistError('offline');
       if (e.kind === 'rate-limit' && attempt + 1 < maxTries) {

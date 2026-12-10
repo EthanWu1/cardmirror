@@ -4,9 +4,14 @@
  * The renderer resolves the file with the user's own openCaselist session:
  * GET https://api.opencaselist.com/v1/caselists/{caselist}/downloads
  * (Bearer token, see caselist-api.ts `bulkDownloads`) answers
- * [{ name, url }], where `url` is the public object-storage link of the
- * weekly zip (https://<bucket>.<endpoint>/weekly/<caselist>/<name>). This
- * module fetches only that URL: no token, no cookies, nothing else.
+ * [{ name, url }]. The shape of `url` is not documented, so two are taken
+ * (checkBulkUrl):
+ *   - a bare path, which the renderer turns into openCaselist's signed-in
+ *     route GET /v1/download?path=<path>: the token goes with that request
+ *     only (Bearer, never a cookie), and a redirect it answers with is
+ *     followed once without the token;
+ *   - a public https link on an openCaselist host, fetched with no token.
+ * Nothing else is ever fetched, and the token is never stored.
  *
  *   - one download at a time (the core queues them);
  *   - resume: the partial file is kept and continued with a Range request
@@ -18,10 +23,21 @@
 
 import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
+import * as path from 'node:path';
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
-export type DownloadErrorKind = 'gone' | 'refused' | 'offline' | 'cancelled' | 'bad-url' | 'too-large';
+export type DownloadErrorKind = 'gone' | 'refused' | 'offline' | 'cancelled' | 'bad-url' | 'too-large' | 'auth' | 'disk';
+
+/** openCaselist's signed-in file route: GET /v1/download?path=<path>. */
+export const CASELIST_DOWNLOAD_URL = 'https://api.opencaselist.com/v1/download';
+const CASELIST_API_HOST = 'api.opencaselist.com';
+
+/** Is `u` openCaselist's signed-in download route (the only URL the
+ *  user's token is ever sent to)? */
+export function isCaselistDownloadUrl(u: URL): boolean {
+  return u.protocol === 'https:' && u.hostname.toLowerCase() === CASELIST_API_HOST && u.pathname === '/v1/download' && !u.username && !u.password && !u.port;
+}
 
 export class DownloadError extends Error {
   constructor(
@@ -36,15 +52,51 @@ export class DownloadError extends Error {
 /** Bulk zips are a few GB; past this something is wrong. */
 export const MAX_BULK_BYTES = 80 * 1024 ** 3;
 
-/** Is this a bulk-zip link we are willing to fetch for `caselist`? Public
- *  https only, a real host name (no IP literal, no localhost), and the
- *  path openCaselist's server builds: /weekly/<caselist>/<name>. */
+/** Hosts bulk zips may come from: openCaselist's own domain and its
+ *  subdomains. Any other host is refused by name, so a link pointing at
+ *  a new file host shows up in the error instead of being fetched. */
+const BULK_HOST_SUFFIXES = ['opencaselist.com'];
+
+export function bulkHostAllowed(host: string): boolean {
+  const h = host.toLowerCase().replace(/\.+$/, '');
+  return BULK_HOST_SUFFIXES.some((s) => h === s || h.endsWith(`.${s}`));
+}
+
+/** A bulk file's path: plain path characters, no "..", ending in the
+ *  file's own name (openCaselist's real folder layout is not pinned). */
+function bulkPathOk(p: string, name: string): boolean {
+  return /^[A-Za-z0-9_./-]+$/.test(p) && !p.split('/').includes('..') && (p === name || p.endsWith(`/${name}`));
+}
+
+/** Is this a bulk-zip link we are willing to fetch for `caselist`? Either
+ *  - openCaselist's signed-in route for exactly that file:
+ *    https://api.opencaselist.com/v1/download?path=weekly/<caselist>/<name>
+ *    (the bulk list may give a bare path, which the renderer turns into
+ *    this), or
+ *  - a public https link on an openCaselist host (no IP literal, no
+ *    localhost) with the path openCaselist builds: /weekly/<caselist>/<name>. */
 export function checkBulkUrl(url: string, caselist: string, name: string): URL {
   let u: URL;
   try {
     u = new URL(url);
   } catch {
     throw new DownloadError('bad-url', 'openCaselist sent a download link that is not valid.');
+  }
+  if (isCaselistDownloadUrl(u)) {
+    const keys = [...u.searchParams.keys()];
+    const p = (u.searchParams.get('path') ?? '').replace(/^\/+/, '');
+    if (
+      keys.length !== 1 ||
+      keys[0] !== 'path' ||
+      u.hash ||
+      !/^[a-z0-9]+$/.test(caselist) ||
+      !/^[a-z0-9]+-all-\d{4}-\d{2}-\d{2}\.zip$/i.test(name) ||
+      !name.toLowerCase().startsWith(`${caselist}-`) ||
+      !bulkPathOk(p, name)
+    ) {
+      throw new DownloadError('bad-url', 'openCaselist sent a download link CardMirror does not trust.');
+    }
+    return u;
   }
   // "localhost." (trailing dot) is the same host as "localhost".
   const host = u.hostname.toLowerCase().replace(/\.+$/, '');
@@ -61,11 +113,14 @@ export function checkBulkUrl(url: string, caselist: string, name: string): URL {
     !/^[a-z0-9]+$/.test(caselist) ||
     !/^[a-z0-9]+-all-\d{4}-\d{2}-\d{2}\.zip$/i.test(name) ||
     !name.toLowerCase().startsWith(`${caselist}-`) ||
-    u.pathname !== `/weekly/${caselist}/${name}` ||
+    !bulkPathOk(u.pathname.replace(/^\/+/, ''), name) ||
     u.search ||
     u.hash
   ) {
     throw new DownloadError('bad-url', 'openCaselist sent a download link CardMirror does not trust.');
+  }
+  if (!bulkHostAllowed(host)) {
+    throw new DownloadError('bad-url', `openCaselist's download link points at ${host}, which CardMirror does not download from yet.`);
   }
   return u;
 }
@@ -90,6 +145,36 @@ export interface DownloadOptions {
   /** The ETag seen when the partial file was started, if any. */
   etag?: string;
   onEtag?: (etag: string) => void;
+  /** The user's openCaselist session token. Sent (as a Bearer header) only
+   *  to openCaselist's own download route, never to a redirect target. */
+  bearer?: string;
+  /** Free bytes on the disk holding `partPath` (default: fs.statfs). */
+  freeBytes?: (dir: string) => Promise<number>;
+}
+
+/** Room kept free on the disk after a download. */
+const DISK_MARGIN = 2 * 1024 ** 3;
+
+const realFreeBytes = async (dir: string): Promise<number> => {
+  const s = await fsp.statfs(dir);
+  return Number(s.bavail) * Number(s.bsize);
+};
+
+/** Where a redirect off openCaselist's download route may go: public
+ *  https, a real host name. The token is never sent there. */
+function checkRedirect(location: string, base: string): string {
+  let u: URL;
+  try {
+    u = new URL(location, base);
+  } catch {
+    throw new DownloadError('refused', 'The download server answered oddly. Try again later.');
+  }
+  const host = u.hostname.toLowerCase().replace(/\.+$/, '');
+  const ipLike = /^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[');
+  if (u.protocol !== 'https:' || u.username || u.password || ipLike || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || !host.includes('.')) {
+    throw new DownloadError('refused', 'The download server sent CardMirror somewhere it does not download from.');
+  }
+  return u.toString();
 }
 
 const defaultSleep = (ms: number, signal?: AbortSignal): Promise<void> =>
@@ -126,7 +211,20 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
   const maxAttempts = opts.maxAttempts ?? 8;
   let etag = opts.etag;
   let attempt = 0;
+  // openCaselist's route may answer with a redirect to the file's storage;
+  // that one hop is followed once per request, without the token.
+  const origin = opts.url;
+  let redirects = 0;
+  let target = origin;
+  let viaRedirect = false;
   for (;;) {
+    // A retry asks openCaselist again (a storage link it handed out may
+    // have expired); only the hop just received is followed directly.
+    if (!viaRedirect) {
+      target = origin;
+      redirects = 0;
+    }
+    viaRedirect = false;
     if (opts.signal?.aborted) throw new DownloadError('cancelled', 'Download cancelled.');
     let got = 0;
     try {
@@ -139,9 +237,11 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       headers['Range'] = `bytes=${got}-`;
       if (etag) headers['If-Range'] = etag;
     }
+    const toApi = isCaselistDownloadUrl(new URL(target));
+    if (toApi && opts.bearer) headers['Authorization'] = `Bearer ${opts.bearer}`;
     let res: Response;
     try {
-      res = await fetchImpl(opts.url, { headers, credentials: 'omit', cache: 'no-store', redirect: 'error', signal: opts.signal } as RequestInit);
+      res = await fetchImpl(target, { headers, credentials: 'omit', cache: 'no-store', redirect: toApi ? 'manual' : 'error', signal: opts.signal } as RequestInit);
     } catch {
       if (opts.signal?.aborted) throw new DownloadError('cancelled', 'Download cancelled.');
       if (++attempt >= maxAttempts) throw new DownloadError('offline', 'Can’t reach the download. Check your connection and try again.');
@@ -149,6 +249,18 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       opts.onProgress?.({ got, total: 0, waitingMs: wait });
       await sleep(wait, opts.signal);
       continue;
+    }
+    if (toApi && res.status >= 300 && res.status < 400) {
+      void res.body?.cancel().catch(() => {});
+      const loc = res.headers.get('Location');
+      if (!loc || ++redirects > 3) throw new DownloadError('refused', 'The download server answered oddly. Try again later.');
+      target = checkRedirect(loc, target);
+      viaRedirect = true;
+      continue;
+    }
+    if (res.status === 401) {
+      void res.body?.cancel().catch(() => {});
+      throw new DownloadError('auth', 'Your openCaselist sign-in expired. Sign in again and press Update.');
     }
     if (res.status === 429 || res.status === 503) {
       void res.body?.cancel().catch(() => {});
@@ -207,7 +319,21 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
     }
     if (total > MAX_BULK_BYTES) {
       void res.body?.cancel().catch(() => {});
+      await fsp.rm(opts.partPath, { force: true }).catch(() => {});
       throw new DownloadError('too-large', 'That download is far larger than a bulk file should be.');
+    }
+    if (total > 0) {
+      let free = Infinity;
+      try {
+        free = await (opts.freeBytes ?? realFreeBytes)(path.dirname(opts.partPath));
+      } catch {
+        // Unknown free space: go on; a full disk still stops with a message.
+      }
+      if (free < total - start + DISK_MARGIN) {
+        void res.body?.cancel().catch(() => {});
+        const gb = (n: number): string => (n / 1024 ** 3).toFixed(1);
+        throw new DownloadError('disk', `Not enough disk space: this file needs ${gb(total - start)} GB more and ${gb(Math.max(0, free))} GB is free.`);
+      }
     }
     const out = fs.createWriteStream(opts.partPath, start > 0 ? { flags: 'a' } : { flags: 'w' });
     // A write error (full disk, file locked) ends the download with a
@@ -243,7 +369,11 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
     } catch (err) {
       if (!out.destroyed) await new Promise<void>((r) => out.end(() => r()));
       void res.body?.cancel().catch(() => {});
-      if (err instanceof DownloadError) throw err;
+      if (err instanceof DownloadError) {
+        // A file past its announced or sane size is not worth resuming.
+        if (err.kind === 'too-large') await fsp.rm(opts.partPath, { force: true }).catch(() => {});
+        throw err;
+      }
       if (writeErr) {
         const code = (writeErr as NodeJS.ErrnoException).code;
         throw new DownloadError(

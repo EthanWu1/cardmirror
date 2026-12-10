@@ -126,6 +126,20 @@ function marksIn(json: unknown): Set<string> {
 
 // ── zip safety ──────────────────────────────────────────────────────────
 
+describe('zip reader: shared data', () => {
+  it('refuses a zip whose directory entries point at the same data', async () => {
+    const bytes = Buffer.from(zipSync({ 'a.docx': new Uint8Array(4000).fill(65), 'b.docx': new Uint8Array(4000).fill(66) }, { level: 0 }));
+    // Point the second central-directory entry at the first entry's data.
+    const cens: number[] = [];
+    for (let i = 0; i + 4 <= bytes.length; i++) if (bytes.readUInt32LE(i) === 0x02014b50) cens.push(i);
+    expect(cens).toHaveLength(2);
+    bytes.writeUInt32LE(bytes.readUInt32LE(cens[0]! + 42), cens[1]! + 42);
+    const p = path.join(tmp, 'shared.zip');
+    fs.writeFileSync(p, bytes);
+    await expect(readZipDirectory(p, DEFAULT_ZIP_LIMITS)).rejects.toThrow(/overlap/);
+  });
+});
+
 describe('zip reader', () => {
   it('accepts only plain .docx entry names', () => {
     expect(acceptableEntryName('hspolicy25/School/Team/aff.docx')).toBe(true);
@@ -403,7 +417,7 @@ describe('card library core', () => {
 
 // ── openCaselist bulk download (mocked) ─────────────────────────────────
 
-const BULK_URL = 'https://caselist-files.s3.example-endpoint.com/weekly/hspolicy25/hspolicy25-all-2026-12-01.zip';
+const BULK_URL = 'https://files.opencaselist.com/weekly/hspolicy25/hspolicy25-all-2026-12-01.zip';
 const BULK_NAME = 'hspolicy25-all-2026-12-01.zip';
 
 function bodyResponse(bytes: Uint8Array, status: number, headers: Record<string, string>, breakAfter?: number): Response {
@@ -422,6 +436,98 @@ function bodyResponse(bytes: Uint8Array, status: number, headers: Record<string,
   });
   return new Response(stream, { status, headers });
 }
+
+describe('bulk download: hosts, signed-in route, disk', () => {
+  const API_URL = `https://api.opencaselist.com/v1/download?path=${encodeURIComponent(`weekly/hspolicy25/${BULK_NAME}`)}`;
+
+  it('refuses public links off openCaselist hosts, naming the host', () => {
+    expect(() => checkBulkUrl(`https://evil.example.com/weekly/hspolicy25/${BULK_NAME}`, 'hspolicy25', BULK_NAME)).toThrow(/evil\.example\.com/);
+    expect(() => checkBulkUrl(`https://opencaselist.com.evil.example/weekly/hspolicy25/${BULK_NAME}`, 'hspolicy25', BULK_NAME)).toThrow(DownloadError);
+    expect(() => checkBulkUrl(`https://files.opencaselist.com/other/${BULK_NAME}`, 'hspolicy25', BULK_NAME)).not.toThrow();
+  });
+
+  it('turns a bare bulk path into the signed-in route and checks it strictly', () => {
+    expect(latestAllZip([{ name: BULK_NAME, url: `weekly/hspolicy25/${BULK_NAME}` }], 'hspolicy25')!.url).toBe(API_URL);
+    expect(() => checkBulkUrl(API_URL, 'hspolicy25', BULK_NAME)).not.toThrow();
+    for (const bad of [
+      `${API_URL}&x=1`,
+      `https://api.opencaselist.com/v1/download?path=${encodeURIComponent('../secrets/hspolicy25-all-2026-12-01.zip')}`,
+      `https://api.opencaselist.com/v1/download?path=${encodeURIComponent('weekly/hspolicy25/other.zip')}`,
+      API_URL.replace('https:', 'http:'),
+      API_URL.replace('api.opencaselist.com', 'api.opencaselist.com:8443'),
+    ]) {
+      expect(() => checkBulkUrl(bad, 'hspolicy25', BULK_NAME), bad).toThrow(DownloadError);
+    }
+  });
+
+  it('sends the token only to openCaselist and follows its redirect without it', async () => {
+    const data = new Uint8Array(300).fill(7);
+    const seen: Array<{ url: string; auth?: string; redirect?: string }> = [];
+    const fetch: FetchLike = async (url, init) => {
+      const h = (init?.headers ?? {}) as Record<string, string>;
+      seen.push({ url, auth: h['Authorization'], redirect: (init as RequestInit).redirect });
+      if (url.startsWith('https://api.opencaselist.com/')) return new Response(null, { status: 302, headers: { Location: 'https://storage.example.net/b/x.zip?sig=1' } });
+      return bodyResponse(data, 200, { 'Content-Length': '300' });
+    };
+    const total = await downloadResumable({ url: API_URL, partPath: path.join(tmp, 'api.part'), fetch, bearer: 'tok-123', freeBytes: async () => 1e12 });
+    expect(total).toBe(300);
+    expect(seen[0]).toMatchObject({ auth: 'Bearer tok-123', redirect: 'manual' });
+    expect(seen[1]).toMatchObject({ url: 'https://storage.example.net/b/x.zip?sig=1', redirect: 'error' });
+    expect(seen[1]!.auth).toBeUndefined();
+  });
+
+  it('never sends the token to a public link, and refuses a redirect to a local address', async () => {
+    let auth: string | undefined = 'unset';
+    const data = new Uint8Array(10).fill(1);
+    await downloadResumable({
+      url: BULK_URL,
+      partPath: path.join(tmp, 'pub.part'),
+      bearer: 'tok-123',
+      freeBytes: async () => 1e12,
+      fetch: async (_u, init) => {
+        auth = ((init?.headers ?? {}) as Record<string, string>)['Authorization'];
+        return bodyResponse(data, 200, { 'Content-Length': '10' });
+      },
+    });
+    expect(auth).toBeUndefined();
+    await expect(
+      downloadResumable({
+        url: API_URL,
+        partPath: path.join(tmp, 'loc.part'),
+        bearer: 't',
+        fetch: async () => new Response(null, { status: 302, headers: { Location: 'https://127.0.0.1/x.zip' } }),
+      }),
+    ).rejects.toMatchObject({ kind: 'refused' });
+  });
+
+  it('asks to sign in again on 401', async () => {
+    await expect(
+      downloadResumable({ url: API_URL, partPath: path.join(tmp, 'auth.part'), bearer: 'old', fetch: async () => new Response(null, { status: 401 }) }),
+    ).rejects.toMatchObject({ kind: 'auth' });
+  });
+
+  it('stops before writing when the disk is too full, and drops an oversized partial file', async () => {
+    const part = path.join(tmp, 'disk.part');
+    await expect(
+      downloadResumable({
+        url: BULK_URL,
+        partPath: part,
+        freeBytes: async () => 1024,
+        fetch: async () => bodyResponse(new Uint8Array(10), 200, { 'Content-Length': String(5 * 1024 ** 3) }),
+      }),
+    ).rejects.toMatchObject({ kind: 'disk' });
+    const big = path.join(tmp, 'big.part');
+    await expect(
+      downloadResumable({
+        url: BULK_URL,
+        partPath: big,
+        freeBytes: async () => 1e12,
+        fetch: async () => bodyResponse(new Uint8Array(50), 200, { 'Content-Length': '20' }),
+      }),
+    ).rejects.toMatchObject({ kind: 'too-large' });
+    expect(fs.existsSync(big)).toBe(false);
+  });
+});
 
 describe('bulk download', () => {
   it('picks the newest -all- zip and trusts only the bulk path', () => {

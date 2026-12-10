@@ -73,7 +73,7 @@ import {
 } from './card-table.js';
 import type { ExtractedCard } from './extract.js';
 import { DEFAULT_ZIP_LIMITS, ZipFile, readZipDirectory, type ZipLimits } from './zip-reader.js';
-import { DownloadError, checkBulkUrl, downloadResumable, type FetchLike } from './download.js';
+import { DownloadError, checkBulkUrl, downloadResumable, isCaselistDownloadUrl, type FetchLike } from './download.js';
 
 export interface CardLibraryCoreOptions {
   /** userData; the library lives in <dataDir>/card-library. */
@@ -701,10 +701,14 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   const downloadQueue: number[] = [];
   const downloadAbort = new Map<number, AbortController>();
   let downloadRunning = false;
+  /** The user's openCaselist token per download, in memory only (never in
+   *  state.json): sent only to openCaselist's own download route. */
+  const tokens = new Map<number, string>();
 
   async function download(req: CardLibraryDownloadRequest): Promise<{ started: boolean; note?: string }> {
     await ready;
-    checkBulkUrl(req.url, req.caselist, req.name);
+    const checked = checkBulkUrl(req.url, req.caselist, req.name);
+    const token = isCaselistDownloadUrl(checked) && typeof req.token === 'string' && req.token ? req.token : undefined;
     const mine = sources.filter((s) => s.kind === 'caselist' && s.caselist === req.caselist);
     const same = mine.find((s) => s.fileName === req.name && s.status !== 'error' && s.status !== 'needs-update');
     if (same) return { started: false, note: same.status === 'downloading' ? 'Already downloading.' : 'Already the newest bulk file.' };
@@ -739,6 +743,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     }
     await fsp.mkdir(path.join(sourcesDir, String(s.id)), { recursive: true });
     await writeState();
+    if (token) tokens.set(s.id, token);
+    else tokens.delete(s.id);
     if (!downloadQueue.includes(s.id)) downloadQueue.push(s.id);
     void runDownloads();
     emitChanged();
@@ -765,9 +771,15 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     downloads.set(s.id, { got: 0, total: 0, waitingMs: 0 });
     emitStatusSoon();
     try {
-      checkBulkUrl(s.url!, s.caselist!, s.fileName!);
+      const checked = checkBulkUrl(s.url!, s.caselist!, s.fileName!);
+      const bearer = tokens.get(s.id);
+      if (isCaselistDownloadUrl(checked) && !bearer) {
+        // After a restart the token is gone (it is never saved).
+        throw new DownloadError('gone', 'Sign in to openCaselist, then press Update to continue this download.');
+      }
       await downloadResumable({
         url: s.url!,
+        ...(bearer ? { bearer } : {}),
         partPath: partPathOf(s),
         ...(opts.fetch ? { fetch: opts.fetch } : {}),
         ...(opts.sleep ? { sleep: opts.sleep } : {}),
@@ -799,11 +811,12 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     } catch (err) {
       if (!srcById(s.id)) return;
       if (err instanceof DownloadError && err.kind === 'cancelled') return;
-      s.status = err instanceof DownloadError && err.kind === 'gone' ? 'needs-update' : 'error';
+      s.status = err instanceof DownloadError && (err.kind === 'gone' || err.kind === 'auth') ? 'needs-update' : 'error';
       s.error = err instanceof Error ? err.message : String(err);
     } finally {
       downloadAbort.delete(s.id);
       downloads.delete(s.id);
+      tokens.delete(s.id);
       await writeState().catch(() => {});
       wake();
       emitChanged();

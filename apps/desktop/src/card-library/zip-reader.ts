@@ -34,6 +34,11 @@ export interface ZipLimits {
   maxRatio: number;
 }
 
+/** All entries together may unpack to at most this many times the zip's
+ *  own size (or MIN_TOTAL_CAP, for small zips). */
+const MAX_ARCHIVE_RATIO = 20;
+const MIN_TOTAL_CAP = 1024 ** 3;
+
 export const DEFAULT_ZIP_LIMITS: ZipLimits = {
   maxEntries: 400_000,
   maxTotalBytes: 200 * 1024 ** 3,
@@ -207,6 +212,17 @@ async function readDirectory(fh: fsp.FileHandle, size: number, limits: ZipLimits
     totalBytes += uncomp;
     if (totalBytes > limits.maxTotalBytes) throw new ZipError('Zip would unpack too large');
     entries.push({ index: entries.length, name, method, compressedSize: comp, size: uncomp, crc, localOffset });
+  }
+  // Word files inside a zip are already compressed, so a real bulk zip
+  // unpacks to about its own size. Far past that is a bomb.
+  if (totalBytes > Math.max(size * MAX_ARCHIVE_RATIO, MIN_TOTAL_CAP)) throw new ZipError('Zip would unpack too large');
+  // Entries never share or overlap their data: many directory entries
+  // pointing at one stream would inflate the same bytes over and over.
+  const byOffset = entries.map((x) => [x.localOffset, x.compressedSize] as const).sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < byOffset.length; i++) {
+    const [prevAt, prevComp] = byOffset[i - 1]!;
+    // A local header is at least 30 bytes, then the data.
+    if (byOffset[i]![0] < prevAt + 30 + prevComp) throw new ZipError('Zip entries overlap');
   }
   return { entries, totalEntries: total, skipped, totalBytes };
 }

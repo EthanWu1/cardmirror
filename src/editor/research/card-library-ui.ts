@@ -115,7 +115,10 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
       return null;
     }
     try {
-      return schema.nodeFromJSON(res.json);
+      // nodeFromJSON skips the schema's content and attribute checks; run them.
+      const node = schema.nodeFromJSON(res.json);
+      node.check();
+      return node;
     } catch {
       showToast('The card could not be read.');
       return null;

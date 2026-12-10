@@ -130,14 +130,40 @@ export function latestAllZip(list: unknown, caselist: string): { name: string; u
     )
     .filter((d) => /-all-\d{4}-\d{2}-\d{2}\.zip$/i.test(d.name) && d.name.toLowerCase().startsWith(`${caselist}-`))
     .sort((a, b) => (a.name < b.name ? 1 : a.name > b.name ? -1 : 0));
-  return all[0] ?? null;
+  const best = all[0];
+  return best ? { name: best.name, url: bulkFileUrl(best.url) } : null;
+}
+
+/** openCaselist's signed-in file route. */
+export const CASELIST_DOWNLOAD_URL = 'https://api.opencaselist.com/v1/download';
+
+/** A bulk list entry's `url` as something to fetch: a full https link
+ *  stays as it is; a bare path ("weekly/hsld25/…zip") becomes openCaselist's
+ *  signed-in route for that path. The service checks either shape. */
+export function bulkFileUrl(url: string): string {
+  const u = url.trim();
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith('//')) return u;
+  return `${CASELIST_DOWNLOAD_URL}?${new URLSearchParams({ path: u.replace(/^\/+/, '') }).toString()}`;
+}
+
+/** Does this download need the user's openCaselist token (it goes to
+ *  openCaselist's own signed-in route)? */
+export function needsCaselistToken(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname === 'api.opencaselist.com' && u.pathname === '/v1/download';
+  } catch {
+    return false;
+  }
 }
 
 /** The caselist download the renderer resolved with the user's own
- *  openCaselist session (GET /caselists/{c}/downloads): the service only
- *  fetches this public file URL; no token ever reaches it. */
+ *  openCaselist session (GET /caselists/{c}/downloads). `token` is set only
+ *  when the file comes through openCaselist's signed-in route; the service
+ *  keeps it in memory for that one download and sends it nowhere else. */
 export interface CardLibraryDownloadRequest {
   caselist: string;
   name: string;
   url: string;
+  token?: string;
 }

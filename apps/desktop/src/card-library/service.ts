@@ -109,7 +109,12 @@ function wirePort(port: PortLike): void {
       case 'card':
         return core.card(Number(a['id']), String(a['tag'] ?? ''));
       case 'download':
-        return core.download({ caselist: String(a['caselist'] ?? ''), name: String(a['name'] ?? ''), url: String(a['url'] ?? '') });
+        return core.download({
+          caselist: String(a['caselist'] ?? ''),
+          name: String(a['name'] ?? ''),
+          url: String(a['url'] ?? ''),
+          ...(typeof a['token'] === 'string' && a['token'] ? { token: a['token'] } : {}),
+        });
       case 'cancelDownload':
         return core.cancelDownload(Number(a['id']));
       case 'remove':

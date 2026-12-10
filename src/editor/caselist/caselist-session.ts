@@ -39,6 +39,12 @@ function liveToken(): string | null {
   return state.token;
 }
 
+/** The live session token, or null when signed out or expired. Only for
+ *  the card library's download through openCaselist's signed-in route. */
+export function caselistToken(): string | null {
+  return liveToken();
+}
+
 let client: CaselistClient | null = null;
 let clientOverride: CaselistClientOptions | null = null;
 
