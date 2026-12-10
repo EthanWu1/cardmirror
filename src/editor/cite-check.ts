@@ -31,7 +31,7 @@ import {
   type ShortCiteFormat,
 } from './cite-parse.js';
 import { normalizeCiteText } from './copy-matching-cite.js';
-import { sanitizeCiteUrl } from './cite-url.js';
+import { ARCHIVE_URL, sanitizeCiteUrl } from './cite-url.js';
 
 export type CiteIssueKind =
   | 'no-cite'
@@ -124,6 +124,9 @@ export function citeHasFormatting(card: PMNode, indices: readonly number[]): boo
 export function trackedUrls(p: ParsedCite): Array<{ from: number; to: number; clean: string }> {
   const out: Array<{ from: number; to: number; clean: string }> = [];
   for (const u of p.urls) {
+    // An archive link holds the archived page's own address, which must
+    // stay exactly as captured.
+    if (ARCHIVE_URL.test(u.text)) continue;
     const clean = sanitizeCiteUrl(u.text);
     if (clean && clean !== u.text) out.push({ from: u.from, to: u.to, clean });
   }
@@ -494,7 +497,8 @@ export function checkCardLocal(card: PMNode, opts: CiteCheckOptions): CardLocal 
   // standard cites carry no access date.
   if (p.urls.length > 0 && !p.accessDate && !p.urlOnly && !isStandardCite(p) && !(opts.format && p.short?.inline)) issues.push(issue('access-date', 'No access date'));
   if (cite.text.includes(QUAL_PLACEHOLDER)) issues.push(issue('missing-qual', 'Qualifications not filled in'));
-  if (cite.styled && citeHasFormatting(card, cite.indices)) issues.push(issue('cite-formatted', 'Underline, highlight or bold in the cite (only the oral cite is styled)'));
+  // The guide's rule, for the Default style only (classic cites keep theirs).
+  if (opts.format && cite.styled && citeHasFormatting(card, cite.indices)) issues.push(issue('cite-formatted', 'Underline, highlight or bold in the cite (only the oral cite is styled)'));
   if ((!opts.format || opts.format.sanitizeUrls) && trackedUrls(p).length > 0) issues.push(issue('url-tracking', 'URL carries tracking codes'));
 
   const shortKey = s ? normalizeCiteText(`${p.lastNames.join(' ')} ${s.date.text.replace(/^['’]/, '')}`) : '';

@@ -12,10 +12,13 @@ import { checkCardLocal, type CiteCheckOptions, type CiteIssueKind } from '../..
 import { buildFixTransaction, type CiteFixOptions } from '../../src/editor/cite-fix.js';
 import { buildStandardCite, defaultCiteFormat, QUAL_PLACEHOLDER, sanitizeCiteFormat, trimQual, type CiteFields } from '../../src/editor/cite-format.js';
 import { buildCard, buildCite } from '../../src/editor/card-from-url.js';
+import { sanitizeCiteUrl } from '../../src/editor/cite-url.js';
 
 const NOW = new Date(2026, 11, 8);
 const OPTS: CiteCheckOptions = { shortFormat: 'yy', requireUrl: true, now: NOW };
 const FIX: CiteFixOptions = { ...OPTS, dateFormat: 'mdy-dash', style: 'standard' };
+/** Check Cites while the user writes the Default (guide) style. */
+const STD: CiteCheckOptions = { ...OPTS, format: defaultCiteFormat() };
 
 const tag = (t: string) => schema.nodes['tag']!.create({ id: newHeadingId() }, schema.text(t));
 const body = (t: string) => schema.nodes['card_body']!.create(null, schema.text(t));
@@ -89,9 +92,9 @@ describe('the cite stays unformatted but for the oral cite', () => {
   it('underline, highlight, emphasis or bold on the title is flagged; Fix Cite takes it off', () => {
     for (const marks of [[m('underline_mark')], [m('highlight')], [m('emphasis_mark')], [m('bold')]]) {
       const c = plainCite(marks);
-      expect(kinds(c)).toContain('cite-formatted');
+      expect(kinds(c, STD)).toContain('cite-formatted');
       const fixed = run(c);
-      expect(kinds(fixed)).not.toContain('cite-formatted');
+      expect(kinds(fixed, STD)).not.toContain('cite-formatted');
       // The oral cite keeps its style.
       let oral = '';
       fixed.child(1).forEach((n) => {
@@ -102,9 +105,9 @@ describe('the cite stays unformatted but for the oral cite', () => {
   });
 
   it('a clean cite is not flagged; bold under the Cite style is fine', () => {
-    expect(kinds(plainCite([]))).toEqual([]);
+    expect(kinds(plainCite([]), STD)).toEqual([]);
     const c = card(tag('T'), citeOf(['Mara ', []], ['Quill ’25', [m('cite_mark'), m('bold')]], ['. Analyst at Grid Lab. “Grid.” The Lantern. April 28, 2025. https://lantern.example/grid.', []]), body('x'));
-    expect(kinds(c)).not.toContain('cite-formatted');
+    expect(kinds(c, STD)).not.toContain('cite-formatted');
   });
 });
 
@@ -137,5 +140,33 @@ describe('URLs are sanitized', () => {
     const c = withUrl(dirty, false);
     expect(kinds(c, { ...OPTS, format: off })).not.toContain('url-tracking');
     expect(run(c, { ...FIX, format: off }).child(1).textContent).toContain('utm_source');
+  });
+
+  it('archive links are never flagged or rewritten; the archived address inside stays exact', () => {
+    const wayback = 'https://web.archive.org/web/20250428000000/https://lantern.example/grid?utm_source=news&id=7';
+    const today = 'https://archive.ph/2025.04.28/https://lantern.example/grid?utm_medium=email';
+    for (const u of [wayback, today]) {
+      const c = withUrl(u, true);
+      expect(kinds(c)).not.toContain('url-tracking');
+      expect(run(c).child(1).textContent).toContain(u);
+      expect(sanitizeCiteUrl(u)).toBe(u);
+    }
+  });
+});
+
+describe('the plain-cite rule is the Default style\'s only', () => {
+  it('a classic-style user is not flagged and Fix Cite leaves their formatting', () => {
+    const c = card(
+      tag('T'),
+      citeOf(['Quill 25', [m('cite_mark')]], [' [Mara Quill, Analyst, ', []], ['"Grid,"', [m('underline_mark')]], [' The Lantern, 4-28-2025, https://lantern.example/grid, accessed 12-8-2026]', []]),
+      body('x'),
+    );
+    expect(kinds(c)).not.toContain('cite-formatted');
+    const fixed = run(c, { ...FIX, style: 'classic' });
+    let underlined = false;
+    fixed.child(1).forEach((n) => {
+      if (n.marks.some((x) => x.type.name === 'underline_mark')) underlined = true;
+    });
+    expect(underlined).toBe(true);
   });
 });

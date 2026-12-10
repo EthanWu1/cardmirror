@@ -567,7 +567,7 @@ function fixUnformat(tr: Transaction, cardPos: number, opts: CiteFixOptions): bo
   const card = cardAt(tr, cardPos);
   if (!card) return false;
   const cite = readCardCite(card, opts.now);
-  if (!cite || !cite.styled || !citeHasFormatting(card, cite.indices)) return false;
+  if (opts.style !== 'standard' || !cite || !cite.styled || !citeHasFormatting(card, cite.indices)) return false;
   for (const idx of cite.indices) {
     const at = childPos(card, cardPos, idx) + 1;
     const para = card.child(idx);

@@ -151,6 +151,88 @@ describe('qualifications', () => {
   });
 });
 
+describe('review fixes', () => {
+  it('1: a sidebar / most-read byline list never replaces the meta or JSON-LD authors', () => {
+    const body =
+      '<article><header><span class="author">By Mara Quill</span></header><p>Body text long enough to be a paragraph here.</p></article>' +
+      '<aside><ul><li class="author">Teo Vance</li><li class="author">Ines Okafor</li></ul></aside>' +
+      '<div class="most-read"><span class="author">Pia Lund</span></div>';
+    expect(names(doc('<meta name="author" content="Mara Quill">', body))).toEqual(['Mara Quill']);
+    expect(names(doc(ld({ '@type': 'NewsArticle', author: { name: 'Mara Quill' } }), body))).toEqual(['Mara Quill']);
+    // No author metadata: the byline from the article stands in, not the sidebar's.
+    expect(names(doc('', body))).toEqual(['Mara Quill']);
+    // The byline still fills a qual.
+    const d = doc('<meta name="author" content="Mara Quill">', '<article><p class="byline">By Mara Quill, Senior Fellow at Grid Lab</p></article>');
+    expect(quals(d)).toEqual(['Senior Fellow at Grid Lab']);
+  });
+
+  it('2: "Mark Quill" and "Michael Quill" are two people; institutions stay with the right one', () => {
+    expect(sameAuthor('Mark Quill', 'Michael Quill')).toBe(false);
+    expect(sameAuthor('M. Quill', 'Michael Quill')).toBe(true);
+    const d = doc(
+      '<meta name="citation_author" content="Mark Quill"><meta name="citation_author_institution" content="Ashby Institute">' +
+        '<meta name="citation_author" content="Michael Quill"><meta name="citation_author_institution" content="Fenwick University">',
+    );
+    expect(extractMeta(d, URL0, now).authors).toEqual([
+      { name: 'Mark Quill', qual: 'Ashby Institute' },
+      { name: 'Michael Quill', qual: 'Fenwick University' },
+    ]);
+  });
+
+  it('3: institutions listed after all the authors pair by position, or are dropped when the counts differ', () => {
+    const a = (n: string) => `<meta name="citation_author" content="${n}">`;
+    const i = (n: string) => `<meta name="citation_author_institution" content="${n}">`;
+    const same = doc(a('Mara Quill') + a('Teo Vance') + a('Ines Okafor') + i('Fenwick University') + i('Ashby Institute') + i('Grid Lab'));
+    expect(quals(same)).toEqual(['Fenwick University', 'Ashby Institute', 'Grid Lab']);
+    const differ = doc(a('Mara Quill') + a('Teo Vance') + a('Ines Okafor') + i('Fenwick University') + i('Ashby Institute'));
+    expect(quals(differ)).toEqual(['', '', '']);
+  });
+
+  it('4: institution text loses emails and addresses', () => {
+    const d = doc('<meta name="citation_author" content="Mara Quill"><meta name="citation_author_institution" content="Department of Economics, Fenwick University, Ashby, MA 02138, USA mquill@fenwick.example">');
+    expect(quals(d)).toEqual(['Department of Economics, Fenwick University']);
+  });
+
+  it('5: a personal site named after its author keeps the author; "Ann Media" is a person', () => {
+    const d = doc('<meta property="og:site_name" content="Mara Quill"><meta name="author" content="Mara Quill">');
+    expect(names(d)).toEqual(['Mara Quill']);
+    expect(isOrgName('Ann Media')).toBe(false);
+    expect(isOrgName('Tom Board')).toBe(false);
+    expect(isOrgName('The Lantern Media')).toBe(true);
+    expect(isOrgName('News Desk')).toBe(true);
+    expect(isOrgName('Grid Policy Network')).toBe(true);
+    // Whole words only: "Staffordshire" is not "staff".
+    expect(isOrgName('Ann Staffordshire')).toBe(false);
+  });
+
+  it('6: a trailing organisation is an affiliation; degrees are quals, not authors; Jr. stays with the name', () => {
+    expect(splitAuthorEntries('By Mara Quill and Teo Vance, Fenwick Institution')).toEqual([
+      { name: 'Mara Quill', qual: 'Fenwick Institution' },
+      { name: 'Teo Vance', qual: 'Fenwick Institution' },
+    ]);
+    expect(splitAuthorEntries('By Ines Okafor, Ph.D., and Bo Lund')).toEqual([
+      { name: 'Ines Okafor', qual: 'PhD' },
+      { name: 'Bo Lund', qual: '' },
+    ]);
+    expect(splitAuthorEntries('Teo Vance, Jr., and Bo Lund').map((e) => e.name)).toEqual(['Teo Vance Jr.', 'Bo Lund']);
+    expect(splitAuthorEntries('Grid Holdings Corporation')).toEqual([]);
+  });
+
+  it('7: the last name alone does not match someone else with that surname', () => {
+    expect(qualFromBio('Her husband, Teo Quill, a professor at Fenwick University, lives nearby.', 'Mara Quill')).toBe('');
+    expect(qualFromBio('Teo Quill is a professor at Fenwick University.', 'Mara Quill')).toBe('');
+    // Sentence starts and titles still let the last name stand alone.
+    expect(qualFromBio('She writes on grids. Quill is a fellow at Grid Lab.', 'Mara Quill')).toBe('Fellow at Grid Lab');
+    expect(qualFromBio('Dr. Quill is a fellow at Grid Lab.', 'Mara Quill')).toBe('Fellow at Grid Lab');
+  });
+
+  it('8: trailing clauses after the role are cut', () => {
+    expect(qualFromBio('Mara Quill is an economist at the Ashby Reserve who lives in Calder.', 'Mara Quill')).toBe('Economist at the Ashby Reserve');
+    expect(qualFromBio('Mara Quill is a fellow at Grid Lab, based in Calder.', 'Mara Quill')).toBe('Fellow at Grid Lab');
+    expect(qualFromBio('Mara Quill, a fellow at Grid Lab where she studies wires, said so.', 'Mara Quill')).toBe('Fellow at Grid Lab');
+  });
+});
+
 describe('hostile input stays fast (1 MB+)', () => {
   const MB = 1_100_000;
   const fast = (fn: () => unknown): void => {
