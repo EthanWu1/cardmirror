@@ -314,3 +314,41 @@
   font-size: var(--pmd-fs-sm, 0.85rem);
   line-height: 1.45;
 }
+
+/* "More from this author" / "Newer work citing this" (author-ui.ts). */
+.pmd-research-more {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0 0.6rem;
+  padding-left: 0.6rem;
+  border-left: 2px solid var(--pmd-c-dialog-border);
+}
+.pmd-research-more-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-research-more-pick [aria-pressed='true'] {
+  font-weight: 650;
+}
+.pmd-research-more-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.pmd-research-more-work {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.pmd-research-more-title {
+  font-weight: 600;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  overflow-wrap: anywhere;
+}

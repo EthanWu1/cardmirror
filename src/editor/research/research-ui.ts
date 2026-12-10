@@ -58,6 +58,7 @@ import {
 import { createLibrarySection } from './library-ui.js';
 import { GROUP_LABELS, SOURCE_GROUPS, type SourceGroup } from './policy-sources.js';
 import { mountCardsTab } from './research-cards-ui.js';
+import { citingButton, moreFromAuthorButton, type AuthorUiDeps } from './author-ui.js';
 import { mixResults, searchNews, type NewsGate, type RankedArticle } from './news-api.js';
 import './research.css';
 
@@ -259,7 +260,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const libEl = library ? [library.el] : [];
   dialog.append(header, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
-  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot] });
+  const authorDeps: AuthorUiDeps = { view, fetch: fetcher, limiter, openExternal };
+  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot], research: authorDeps });
 
   let handle: SearchHandle | null = null;
   /** The search results, kept while a References / Cited by list is shown. */
@@ -363,6 +365,15 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
         btn('pmd-research-action', 'Cited by', () => void showFollow(r, 'citedBy')),
       );
     }
+
+    // Recent work by the lead author, and newer work citing this (OpenAlex).
+    const lead = w.authors[0];
+    const more = lead
+      ? moreFromAuthorButton(li, { name: lead.name, institution: lead.institution, ...(lead.openalexId ? { openalexId: lead.openalexId } : {}) }, authorDeps)
+      : null;
+    if (more) actions.append(more);
+    const citing = w.group === 'papers' || w.doi ? citingButton(li, { ...(w.openalexId ? { openalexId: w.openalexId } : {}), ...(w.doi ? { doi: w.doi } : {}) }, authorDeps) : null;
+    if (citing) actions.append(citing);
 
     li.append(title, authors, why, access);
     if (w.abstract) {

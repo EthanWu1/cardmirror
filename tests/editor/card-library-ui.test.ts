@@ -15,11 +15,11 @@ import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { schema, newHeadingId } from '../../src/schema/index.js';
 import { insertCardsNear } from '../../src/editor/browser-ext/insert-cards.js';
 import { showToast } from '../../src/editor/toast.js';
-import { libraryCardNode, mountCardLibraryResults, teamsText } from '../../src/editor/research/card-library-ui.js';
+import { libraryCardNode, mountCardLibraryResults, sourceCutText, sourceCutUrl, sourcesSummary, teamsText } from '../../src/editor/research/card-library-ui.js';
 import { wrapCardLibraryPort, type CardLibraryClient } from '../../src/editor/card-library-client.js';
 import { resolveBulkDownload } from '../../src/editor/card-library-download.js';
 import { CaselistError } from '../../src/editor/caselist/caselist-api.js';
-import type { CardLibraryHit, CardLibraryQueryParams, CardLibraryStatus } from '../../src/editor/card-library-protocol.js';
+import type { CardLibraryHit, CardLibraryQueryParams, CardLibrarySource, CardLibraryStatus } from '../../src/editor/card-library-protocol.js';
 import { sourceStatusText, formatBytes } from '../../src/editor/research/card-library-settings-ui.js';
 import { insertCite, withLibraryHead } from '../../src/editor/card-library-cite.js';
 
@@ -61,7 +61,22 @@ const HIT: CardLibraryHit = {
   highlighted: false,
 };
 
-const STATUS: CardLibraryStatus = { ready: true, paused: false, busy: false, sources: [], cards: 10, unique: 8, diskBytes: 1024 };
+const SOURCE: CardLibrarySource = {
+  key: 'u:example.org/tariff-notes',
+  title: 'Tariff Notes',
+  publication: 'Example Review',
+  author: 'Jane Smith',
+  quals: 'professor of economics at Example University',
+  moreAuthors: false,
+  year: 2024,
+  url: 'https://example.org/tariff-notes',
+  doi: '',
+  teams: 4,
+  cards: 3,
+  quality: 80,
+};
+
+const STATUS: CardLibraryStatus ={ ready: true, paused: false, busy: false, sources: [], cards: 10, unique: 8, diskBytes: 1024 };
 
 function fakeClient(): CardLibraryClient & { queries: CardLibraryQueryParams[] } {
   const queries: CardLibraryQueryParams[] = [];
@@ -86,6 +101,8 @@ function fakeClient(): CardLibraryClient & { queries: CardLibraryQueryParams[] }
     stance: async (p) => ({ qid: p.qid, cancelled: false, state: 'missing', hits: [], total: 1, scored: 0, hidden: 0, tookMs: 0 }),
     stanceStatus: async () => ({ installed: false, downloading: false, got: 0, total: 0, bytes: 95_903_138 }),
     stanceDownload: async () => ({ started: true }),
+    sources: async (p) => ({ qid: p.qid, cancelled: false, sources: [SOURCE], total: 1, scanned: 1, capped: false, tookMs: 1 }),
+    sourceCards: async (p) => ({ qid: p.qid, cancelled: false, total: p.key === SOURCE.key ? 1 : 0, offset: 0, hits: p.key === SOURCE.key ? [HIT] : [], tookMs: 1 }),
     onChanged: () => () => {},
     onStatus: () => () => {},
   };
@@ -152,6 +169,112 @@ describe('Cards tab: card library section', () => {
     expect(pane.querySelector<HTMLElement>('.pmd-card-library-against-toggle')!.hidden).toBe(true);
     lib.destroy();
     expect(pane.querySelector('.pmd-card-library')).toBeNull();
+  });
+
+  it('switches to Sources: the most-cut articles, with Open, Cut a card and Show its cards', async () => {
+    const client = fakeClient();
+    const asked: number[] = [];
+    const sources = client.sources;
+    client.sources = async (p) => {
+      asked.push(p.qid);
+      return sources(p);
+    };
+    const opened: string[] = [];
+    const cut: string[] = [];
+    const lib = mountCardLibraryResults({
+      pane,
+      input,
+      form,
+      view,
+      insert: (v, c) => insertCardsNear(v, [c], v.state.selection.head),
+      copy: async () => true,
+      client: async () => client,
+      showAll: () => false,
+      debounceMs: 0,
+      research: { fetch: null, openExternal: (u) => opened.push(u), cutCard: (u) => cut.push(u) },
+    });
+    const viewBtn = (label: string) => [...pane.querySelectorAll<HTMLButtonElement>('.pmd-card-library-switch button')].find((b) => b.textContent === label)!;
+    expect(viewBtn('Cards').getAttribute('aria-pressed')).toBe('true');
+    expect(viewBtn('Sources').getAttribute('aria-pressed')).toBe('false');
+    input.value = 'tariffs';
+    lib.search();
+    await tick(5);
+    // Sources are asked for only when that view is opened.
+    expect(asked).toEqual([]);
+    viewBtn('Sources').click();
+    await tick(5);
+    expect(asked).toHaveLength(1);
+    expect(viewBtn('Sources').getAttribute('aria-pressed')).toBe('true');
+    expect(pane.querySelector<HTMLElement>('.pmd-card-library-results')!.hidden).toBe(true);
+    const row = pane.querySelector<HTMLElement>('.pmd-card-library-source')!;
+    expect(row.querySelector('.pmd-research-title')?.textContent).toBe('Tariff Notes');
+    expect(row.textContent).toContain('Example Review · 2024');
+    expect(row.textContent).toContain('Jane Smith, professor of economics at Example University');
+    expect(row.textContent).toContain('cut by 4 teams in 3 cards');
+    expect(pane.querySelector('.pmd-card-library-status')?.textContent).toBe('1 source from 1 matching card, most-cut first.');
+    // No network here: no OpenAlex buttons.
+    expect(row.textContent).not.toContain('More from this author');
+    const rowBtn = (label: string) => [...row.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === label)!;
+    rowBtn('Open').click();
+    rowBtn('Cut a card').click();
+    expect(opened).toEqual(['https://example.org/tariff-notes']);
+    expect(cut).toEqual(['https://example.org/tariff-notes']);
+    // Switching back and forth does not ask again.
+    viewBtn('Cards').click();
+    viewBtn('Sources').click();
+    await tick(5);
+    expect(asked).toHaveLength(1);
+
+    rowBtn('Show its cards').click();
+    await tick(5);
+    expect(viewBtn('Cards').getAttribute('aria-pressed')).toBe('true');
+    const filter = pane.querySelector<HTMLElement>('.pmd-card-library-filter')!;
+    expect(filter.hidden).toBe(false);
+    expect(filter.textContent).toContain('Cards cut from “Tariff Notes”');
+    expect(pane.querySelectorAll('.pmd-card-library-card')).toHaveLength(1);
+    expect(pane.querySelector('.pmd-card-library-status')?.textContent).toBe('1 card from this source.');
+    // Show all cards: the search again, no filter.
+    [...filter.querySelectorAll('button')].find((b) => b.textContent === 'Show all cards')!.click();
+    await tick(5);
+    expect(filter.hidden).toBe(true);
+    expect(client.queries).toHaveLength(2);
+    expect(pane.querySelector('.pmd-card-library-status')?.textContent).toBe('1 matching card.');
+    lib.destroy();
+  });
+
+  it('Sources view: a new search refreshes it, and an empty answer says why', async () => {
+    const client = fakeClient();
+    client.sources = async (p) => ({ qid: p.qid, cancelled: false, sources: [], total: 0, scanned: 1, capped: false, tookMs: 1 });
+    const lib = mountCardLibraryResults({
+      pane,
+      input,
+      form,
+      view,
+      insert: () => 'ok',
+      copy: async () => true,
+      client: async () => client,
+      showAll: () => false,
+      debounceMs: 0,
+    });
+    [...pane.querySelectorAll<HTMLButtonElement>('.pmd-card-library-switch button')].find((b) => b.textContent === 'Sources')!.click();
+    input.value = 'tariffs';
+    lib.search();
+    await tick(5);
+    expect(pane.querySelector('.pmd-card-library-status')?.textContent).toBe('The matching cards name no article or book (no URL or title in their cites).');
+    input.value = 'nothing here';
+    lib.search();
+    await tick(5);
+    expect(pane.querySelector('.pmd-card-library-status')?.textContent).toBe('No cards in the library match this.');
+    lib.destroy();
+  });
+
+  it('words for the Sources view', () => {
+    expect(sourceCutText(1, 1)).toBe('cut by 1 team in 1 card');
+    expect(sourceCutText(5, 12)).toBe('cut by 5 teams in 12 cards');
+    expect(sourceCutUrl({ url: 'https://example.org/x', doi: '10.1000/y' })).toBe('https://doi.org/10.1000/y');
+    expect(sourceCutUrl({ url: 'www.example.org/x', doi: '' })).toBe('https://www.example.org/x');
+    expect(sourceCutUrl({ url: 'Ch. 4', doi: '' })).toBe('');
+    expect(sourcesSummary({ total: 12, scanned: 3000, capped: true }, 9000)).toBe('12 sources from the first 3,000 matching cards, most-cut first.');
   });
 
   it('Insert puts the real card at the cursor with its marks', async () => {
@@ -276,10 +399,17 @@ describe('card library port client', () => {
     service.onmessage = (e: MessageEvent) => {
       const m = e.data as { id: number; op: string; args: unknown };
       if (m.op === 'status') service.postMessage({ id: m.id, ok: true, result: STATUS });
-      else service.postMessage({ id: m.id, ok: false, error: 'nope' });
+      else if (m.op === 'sources') service.postMessage({ id: m.id, ok: true, result: { qid: (m.args as { qid: number }).qid, cancelled: false, sources: [SOURCE], total: 1, scanned: 3, capped: false, tookMs: 1 } });
+      else if (m.op === 'sourceCards') {
+        const a = m.args as { qid: number; key: string; limit: number };
+        service.postMessage({ id: m.id, ok: true, result: { qid: a.qid, cancelled: a.key !== SOURCE.key, total: 1, offset: 0, hits: [HIT], tookMs: 1 } });
+      } else service.postMessage({ id: m.id, ok: false, error: 'nope' });
     };
     const client = wrapCardLibraryPort(ch.port1);
     expect((await client.status()).unique).toBe(8);
+    expect((await client.sources({ qid: 4, limit: 10 })).sources[0]!.key).toBe(SOURCE.key);
+    expect((await client.sourceCards({ qid: 4, key: SOURCE.key, limit: 10 })).hits[0]!.id).toBe(HIT.id);
+    expect((await client.sourceCards({ qid: 4, key: 'u:other', limit: 10 })).cancelled).toBe(true);
     await expect(client.rebuild()).rejects.toThrow('nope');
     const seen: number[] = [];
     client.onStatus((s) => seen.push(s.unique));
