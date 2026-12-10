@@ -21,7 +21,8 @@
 
 import type { Node as PMNode } from 'prosemirror-model';
 import { CaselistError, type DownloadedFile } from '../caselist/caselist-api.js';
-import type { CaselistRound } from '../caselist/caselist-model.js';
+import type { CaselistInfo, CaselistRound } from '../caselist/caselist-model.js';
+import { pickDefaultCaselist } from '../caselist/scout-search.js';
 import { cardKey, DownloadPacer, pullOpenSourceDocs, type DocCard, type Sleep } from '../caselist/scout-cards.js';
 
 /** Documents downloaded each time the user asks (Scout's pacer allows 8 a minute). */
@@ -58,7 +59,10 @@ export interface FoundCard {
 }
 
 export interface CardsDeps {
-  search: (q: string) => Promise<unknown>;
+  /** GET /search: `shard` (a caselist slug) is required by the API. */
+  search: (q: string, shard: string) => Promise<unknown>;
+  /** GET /caselists (to pick the shard). */
+  caselists?: () => Promise<unknown>;
   download: (path: string) => Promise<DownloadedFile>;
   /** Word bytes → document (the UI checks the size and reads off-thread). */
   parse: (bytes: Uint8Array) => Promise<PMNode>;
@@ -99,7 +103,10 @@ export function cleanCaselistQuery(q: string): string {
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
 
 /** The open-source Word files in a /search answer, newest year first,
- *  each path once. Team rows and hits without a .docx are dropped. */
+ *  each path once. Team rows and hits without a .docx are dropped. The
+ *  live API answers {id, shard, content, path}; the path is
+ *  "<caselist>/<school>/<team>/<file>", so school and team come from it
+ *  when the row has no names. */
 export function readSearchHits(data: unknown): CaselistHit[] {
   if (!Array.isArray(data)) throw new CaselistError('bad-response');
   const out: CaselistHit[] = [];
@@ -108,17 +115,20 @@ export function readSearchHits(data: unknown): CaselistHit[] {
     if (r == null || typeof r !== 'object') continue;
     const row = r as Record<string, unknown>;
     if (str(row['type']) === 'team') continue;
-    const downloadPath = str(row['download_path']);
+    const downloadPath = str(row['download_path']) || str(row['path']);
     if (!downloadPath || !/\.docx$/i.test(downloadPath) || downloadPath.includes('..') || seen.has(downloadPath)) continue;
     seen.add(downloadPath);
-    const year = Number(str(row['year']));
+    const parts = downloadPath.split('/').filter(Boolean);
+    const shardYear = /(\d{2})$/.exec(str(row['shard']) || parts[0] || '');
+    const rawYear = Number(str(row['year']));
+    const year = Number.isFinite(rawYear) && rawYear > 0 ? rawYear : shardYear ? 2000 + Number(shardYear[1]) : null;
     out.push({
       downloadPath,
-      title: str(row['title']),
+      title: str(row['title']) || (parts[parts.length - 1] ?? '').replace(/\.docx$/i, ''),
       caselist: str(row['caselist_display_name']) || str(row['caselist']) || str(row['shard']),
-      school: str(row['school_display_name']) || str(row['school']),
-      team: str(row['team_display_name']) || str(row['team']),
-      year: Number.isFinite(year) && year > 0 ? year : null,
+      school: str(row['school_display_name']) || str(row['school']) || (parts.length >= 4 ? parts[1]! : ''),
+      team: str(row['team_display_name']) || str(row['team']) || (parts.length >= 4 ? parts[2]! : ''),
+      year,
     });
   }
   // Stable: Solr's relevance order within a year.
@@ -185,13 +195,16 @@ export function previewText(body: string, max = 280): string {
  */
 export async function searchCaselistFiles(
   query: string,
+  shard: string,
   deps: CardsDeps,
   cancelled: () => boolean = () => false,
   onWait?: (ms: number) => void,
 ): Promise<CaselistHit[] | null> {
   const q = cleanCaselistQuery(query);
   if (!q) return [];
-  const cached = hitsCache.get(q.toLowerCase());
+  if (!shard.trim()) throw new CaselistError('needs-caselist');
+  const key = `${shard.trim().toLowerCase()}\u0000${q.toLowerCase()}`;
+  const cached = hitsCache.get(key);
   if (cached) return cached;
   const pacer = deps.searchPacer ?? sharedSearchPacer;
   const sleep = deps.sleep ?? realSleep;
@@ -202,9 +215,19 @@ export async function searchCaselistFiles(
   }
   if (cancelled()) return null;
   pacer.mark();
-  const hits = readSearchHits(await deps.search(q));
-  hitsCache.set(q.toLowerCase(), hits);
+  const hits = readSearchHits(await deps.search(q, shard.trim()));
+  hitsCache.set(key, hits);
   return hits;
+}
+
+/** Caselists that can be searched (current first, newest first), and the
+ *  one to search: Scout's saved caselist, or the newest current one for
+ *  its event (pickDefaultCaselist). */
+export function caselistChoices(lists: CaselistInfo[], remembered: string): { options: CaselistInfo[]; pick: CaselistInfo | null } {
+  const pick = pickDefaultCaselist(lists, remembered);
+  const options = lists.filter((c) => !c.archived);
+  if (pick && !options.includes(pick)) options.unshift(pick);
+  return { options, pick };
 }
 
 export interface CardsLoad {

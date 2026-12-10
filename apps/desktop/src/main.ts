@@ -55,6 +55,7 @@ import { fetchArticle } from './article-fetch.js';
 import { registerExtBridgeIpc } from './ext-bridge-ipc.js';
 import { closeLibraryWindowsIfOrphaned, isLibraryWindow, registerLibraryIpc } from './library-ipc.js';
 import { LITE_BUILD } from './lite-build.js';
+import { registerVerbaIpc } from './verba-library-ipc.js';
 import {
   readAccessibilityTreeEnabled,
   writeAccessibilityTreeEnabled,
@@ -3089,6 +3090,8 @@ if (!LITE_BUILD) ipcMain.handle('host:fetch-article', (_event, url: unknown, mod
 if (!LITE_BUILD) registerExtBridgeIpc();
 // Library search (HCPL through EZproxy) on its own persist:library session (library-ipc.ts).
 if (!LITE_BUILD) registerLibraryIpc();
+// The user's Verba card library (local SQLite, read-only, searched in a utilityProcess).
+registerVerbaIpc();
 // The plugin installer's allowlist fetch rides the same relay (and the
 // same self-hosted override) as pairing — a getter, so a settings change
 // takes effect without a restart. The route itself is ungated.
