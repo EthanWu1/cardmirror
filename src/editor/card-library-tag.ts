@@ -2,7 +2,7 @@
  * Rule-based tag cleanup for the card library (no AI). Only the form of a
  * tag changes, never its words: debater prefixes and markers go ("1AC —",
  * "Contention 1:", "AT:", "A2:", "[Tag]"), common shorthand is spelled out
- * (w/ → with, b/c → because), "--" becomes an em dash, a lone "i" becomes
+ * (w/ → with, b/c → because), every dash becomes "---", a lone "i" becomes
  * "I", the first letter is capitalized and the tag ends with exactly one
  * end mark ("?" and "!" are kept). The original tag is always stored too.
  */
@@ -61,13 +61,16 @@ function stripWrappingQuotes(t: string): string {
   return t;
 }
 
-/** "--" / "---" used as a dash become an em dash. */
-function emDashes(t: string): string {
-  return t.replace(/(\S?)(\s*)-{2,3}(\s*)(?=\S|$)/g, (m, before: string, sp1: string, sp2: string) => {
-    if (before === '-' || before === '<' || before === '!') return m;
-    const spaced = sp1.length > 0 || sp2.length > 0;
-    return `${before}${spaced ? ' — ' : '—'}`;
-  }).replace(/ — $/, '').replace(/\s+—\s+/g, ' — ');
+/**
+ * Every dash written as "---" (the house style for cards): em dashes, en
+ * dashes and "--" / "---" become "---" with no spaces around it. Hyphens
+ * inside words ("US-China") stay; a dash left at the very end goes.
+ */
+export function tripleDashes(t: string): string {
+  return t
+    .replace(/\s*(?:[—–―]|(?<![-<!])-{2,3}(?!-))\s*/g, '---')
+    .replace(/(?:---)+/g, '---')
+    .replace(/^---|---$/g, '');
 }
 
 /** End with exactly one end mark: "?" or "!" when the tag used one, else ".". */
@@ -90,7 +93,7 @@ export function cleanTag(raw: string): string {
   t = stripPrefixes(t);
   t = stripWrappingQuotes(t);
   for (const [re, to] of SHORTHAND) t = t.replace(re, to);
-  t = emDashes(t);
+  t = tripleDashes(t);
   // A lone lowercase "i" (not "i.e."): "i think" -> "I think", "i'm" -> "I'm".
   t = t.replace(/(^|[\s"“(])i(?=$|[\s,;:!?)"”]|['’](?:m|ve|ll|d)\b)/g, '$1I');
   t = t.replace(/\s+/g, ' ').trim();

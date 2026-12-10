@@ -258,6 +258,30 @@ export function normalizeLibraryCite(
   now: Date = new Date(),
   fmt: CiteFormat = DEFAULT_CITE_FORMAT,
 ): NormalizedCite {
+  return dashCite(normalizeCiteText(raw, fields, shortCite, now, fmt));
+}
+
+/** Every dash in the cite as "---", with the oral cite's range moved to match. */
+function dashCite(c: NormalizedCite): NormalizedCite {
+  // Private-use markers hold the mark's ends while the dashes change.
+  const FROM = '';
+  const TO = '';
+  const marked = c.markTo > c.markFrom;
+  const src = marked ? c.text.slice(0, c.markFrom) + FROM + c.text.slice(c.markFrom, c.markTo) + TO + c.text.slice(c.markTo) : c.text;
+  const out = src.replace(/\s*(?:[—–―]|(?<![-<!])-{2,3}(?!-))\s*/g, '---').replace(/(?:---)+/g, '---');
+  if (!marked) return { text: out, markFrom: 0, markTo: 0 };
+  const from = out.indexOf(FROM);
+  const to = out.indexOf(TO) - 1;
+  return { text: out.replace(FROM, '').replace(TO, ''), markFrom: from, markTo: to };
+}
+
+function normalizeCiteText(
+  raw: string,
+  fields: CardLibraryCiteFields | null,
+  shortCite = '',
+  now: Date = new Date(),
+  fmt: CiteFormat = DEFAULT_CITE_FORMAT,
+): NormalizedCite {
   if (fields && (fields.a.length > 0 || fields.y)) {
     const built = buildStandardCite(citeFieldsOf(fields), now, libraryCiteFormat(fmt));
     if (built.text) return { text: built.text, markFrom: built.markFrom, markTo: built.markTo };

@@ -34,8 +34,10 @@ describe('tag cleanup', () => {
     ['Does deterrence fail?', 'Does deterrence fail?'],
     ['It collapses !!', 'It collapses!'],
     ['  too    many   spaces ', 'Too many spaces.'],
-    ['Warming -- not war -- is the risk', 'Warming — not war — is the risk.'],
-    ['Warming---not war', 'Warming—not war.'],
+    ['Warming -- not war -- is the risk', 'Warming---not war---is the risk.'],
+    ['Warming---not war', 'Warming---not war.'],
+    ['Warming — not war – is the risk', 'Warming---not war---is the risk.'],
+    ['US-China war—extinction —', 'US-China war---extinction.'],
     ['Growth w/ tariffs fails b/c of retaliation', 'Growth with tariffs fails because of retaliation.'],
     ['Peace w/o deterrence collapses b4 2030', 'Peace without deterrence collapses before 2030.'],
     ['Trade &amp; growth go together', 'Trade and growth go together.'],
@@ -53,7 +55,7 @@ describe('tag cleanup', () => {
 
   it('never changes the words themselves', () => {
     const raw = 'Ukraine aid deters China — even w/ cuts';
-    expect(cleanTag(raw).replace(/[.—]/g, '').split(/\s+/)).toEqual(raw.replace('w/', 'with').replace('—', '').split(/\s+/).filter(Boolean));
+    expect(cleanTag(raw).replace(/\./g, '').replace(/---/g, ' ').split(/\s+/)).toEqual(raw.replace('w/', 'with').replace('—', '').split(/\s+/).filter(Boolean));
     expect(cleanTag('')).toBe('');
     // A tag that is only a marker is kept, not emptied.
     expect(cleanTag('AT:')).not.toBe('');
@@ -99,6 +101,17 @@ describe('cite normalization', () => {
     expect(c.text).toContain('professor of economics');
     expect(c.text).toContain('https://example.org/t');
     expect(c.text).not.toContain('EtDu');
+  });
+
+  it('writes every dash in the cite as ---, keeping the Cite mark on the name', () => {
+    const f = parseLibraryCite('Smith 24 [Jane Smith, professor — and former dean – at Example University; "Trade -- a History," Example Review, March 4, 2024]', NOW)!;
+    const c = normalizeLibraryCite('irrelevant', f, 'Smith 24', NOW, DEFAULT_CITE_FORMAT);
+    expect(c.text).not.toMatch(/[—–]|(?<!-)--(?!-)/);
+    expect(c.text).toContain('professor---and former dean---at');
+    expect(c.text.slice(c.markFrom, c.markTo)).toContain('Smith');
+    const raw = normalizeLibraryCite('Smith 24 — unreadable cite text', null, 'Smith 24', NOW, DEFAULT_CITE_FORMAT);
+    expect(raw.text).toContain('Smith 24---unreadable cite text');
+    expect(raw.text.slice(raw.markFrom, raw.markTo)).toBe('Smith 24');
   });
 
   it('keeps several authors', () => {
