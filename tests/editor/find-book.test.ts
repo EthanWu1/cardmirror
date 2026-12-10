@@ -14,6 +14,7 @@ import {
   bookQueryOf,
   cleanIsbn,
   findBook,
+  isBookPublisher,
   isBookUrl,
   isbnFromUrl,
   onHosts,
@@ -63,6 +64,11 @@ describe('the query', () => {
     expect(u.searchParams.get('fields')).toBe(OL_FIELDS);
     const i = new URL(openLibrarySearchUrl({ title: 'X', author: 'Y', isbn: '9780393978391' }));
     expect([...i.searchParams.keys()].sort()).toEqual(['fields', 'isbn', 'limit']);
+  });
+
+  it('isBookPublisher: a press or a books imprint, never a journal or an outlet', () => {
+    for (const p of ['Example Press', 'Oxford University Press', 'Invented Books', 'Pretend Publishing', 'Editions Fictives', 'Random House', 'W. W. Norton', 'Monthly Review Press', 'Routledge', 'Simon & Schuster']) expect(isBookPublisher(p), p).toBe(true);
+    for (const p of ['', 'BioScience', 'Journal of Pretend Economics', 'The Pretend Press Review', 'The Washington Post', 'Example Institute']) expect(isBookPublisher(p), p).toBe(false);
   });
 });
 

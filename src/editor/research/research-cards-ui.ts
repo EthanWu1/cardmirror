@@ -28,6 +28,7 @@ import { mountCardLibraryResults } from './card-library-ui.js';
 import type { AuthorUiDeps } from './author-ui.js';
 import type { CardLibrarySource } from '../card-library-protocol.js';
 import type { CardLibraryClient } from '../card-library-client.js';
+import { actionRail, btn, el, railLast } from './research-row.js';
 import './research-cards.css';
 
 export interface CardsUiDeps {
@@ -44,6 +45,10 @@ export interface CardsTabOptions {
   input: HTMLInputElement;
   /** The papers view's elements, in order; they move into the Sources tab. */
   papers: HTMLElement[];
+  /** Where the Sources | Cards switch goes (first in it); default: before the panes. */
+  toolbar?: HTMLElement;
+  /** Parts of the toolbar that belong to the Sources tab (hidden on Cards). */
+  papersToolbar?: HTMLElement[];
   deps?: Partial<CardsUiDeps>;
   /** The Research panel's network and link opener, for the card library's
    *  Open, "More from this author" and "Newer work citing this". */
@@ -79,21 +84,6 @@ let lastVerba: { query: string; showAll: boolean; path: string | null; cards: Ve
 /** Tests only: forget the last cards. */
 export function __resetCardsTabForTests(): void {
   lastVerba = null;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-function btn(cls: string, text: string, onClick: () => void, title?: string): HTMLButtonElement {
-  const b = el('button', cls, text);
-  b.type = 'button';
-  if (title) b.title = title;
-  b.addEventListener('click', onClick);
-  return b;
 }
 
 const INSERT_MESSAGES: Record<InsertResult, string> = {
@@ -138,7 +128,8 @@ export function mountCardsTab(o: CardsTabOptions): CardsTab {
     tab.setAttribute('aria-controls', pane.id);
   }
   tabs.append(papersTab, cardsTab);
-  parent.insertBefore(tabs, first);
+  if (o.toolbar) o.toolbar.prepend(tabs);
+  else parent.insertBefore(tabs, first);
   parent.insertBefore(papersPane, first);
   papersPane.append(...o.papers);
   papersPane.after(cardsPane);
@@ -198,6 +189,7 @@ export function mountCardsTab(o: CardsTabOptions): CardsTab {
     cardsTab.tabIndex = cards ? 0 : -1;
     papersPane.hidden = cards;
     cardsPane.hidden = !cards;
+    for (const e of o.papersToolbar ?? []) e.hidden = cards;
   };
 
   // ---- Verba
@@ -217,15 +209,14 @@ export function mountCardsTab(o: CardsTabOptions): CardsTab {
     const formatted = cardPreview(c.bodyMarkdown);
     if (formatted) li.append(formatted);
     else if (c.preview) li.append(el('p', 'pmd-research-card-preview', c.preview));
-    const actions = el('div', 'pmd-research-actions');
-    actions.append(
-      btn('pmd-research-action pmd-research-cut', 'Insert', () => showToast(INSERT_MESSAGES[deps.insert(o.view, verbaCardNode(c))]), 'Inserts the card at the cursor'),
-      btn('pmd-research-action', 'Copy', () => {
-        void deps.copy(o.view, verbaCardNode(c)).then((ok) => showToast(ok ? 'Card copied.' : CLIPBOARD_BUSY_MESSAGE));
-      }),
+    li.prepend(
+      actionRail(btn('pmd-research-action pmd-research-cut', 'Insert', () => showToast(INSERT_MESSAGES[deps.insert(o.view, verbaCardNode(c))]), 'Inserts the card at the cursor'), [
+        btn('pmd-research-action', 'Copy', () => {
+          void deps.copy(o.view, verbaCardNode(c)).then((ok) => showToast(ok ? 'Card copied.' : CLIPBOARD_BUSY_MESSAGE));
+        }),
+      ]),
     );
-    li.append(actions);
-    return li;
+    return railLast(li);
   }
 
   const verbaSummary = (n: number): string =>

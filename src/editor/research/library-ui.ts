@@ -30,6 +30,7 @@ import { parseLooseDate } from '../article-extract.js';
 import { openCardFromUrl, type CardFromUrlOptions } from '../card-from-url-ui.js';
 import { databaseOn, installLibraryAutoEnable, libraryApi, libraryPrefixSet, noteLibraryStatus, type DbResult, type LibraryApi } from './library-api.js';
 import { matchKeys, mergeHits, parseResults, readLibraryDocument, yearOf, type LibraryHit } from './library-parse.js';
+import { actionRail, btn, el, moreToggle, railLast } from './research-row.js';
 import './library.css';
 
 export interface LibrarySectionDeps {
@@ -58,19 +59,12 @@ export interface LibrarySection {
 
 export const SIGN_IN_LINE = 'Sign in to HCPL to include library databases';
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
+/** The sign-in hint was dismissed (this window's session). */
+let signInDismissed = false;
 
-function btn(cls: string, text: string, onClick: () => void, title?: string): HTMLButtonElement {
-  const b = el('button', cls, text);
-  b.type = 'button';
-  if (title) b.title = title;
-  b.addEventListener('click', onClick);
-  return b;
+/** Test hook: show the sign-in hint again. */
+export function __resetSignInHintForTests(): void {
+  signInDismissed = false;
 }
 
 /** Messages for databases that did not answer with results. */
@@ -116,17 +110,32 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
     status.textContent = t;
   };
 
-  function signInLine(): void {
+  /** `offer`: library search is off and never chosen, so this only offers
+   *  it; dismissed, that offer stays away for the session. A search that
+   *  found the session signed out always says so. */
+  function signInLine(offer = false): void {
     // Only for a user who set the library sign-in link.
     if (!libraryPrefixSet()) {
       root.hidden = list.childElementCount === 0 && lines.childElementCount === 0;
       return;
     }
+    // A quiet hint, not a warning.
+    if (offer && signInDismissed) {
+      root.hidden = list.childElementCount === 0 && lines.childElementCount === 0;
+      return;
+    }
     root.hidden = false;
-    const row = el('div', 'pmd-research-note pmd-research-library-signin');
+    const row = el('div', 'pmd-research-library-signin');
+    const dismiss = btn('pmd-research-hint-dismiss', '×', () => {
+      signInDismissed = true;
+      row.remove();
+      root.hidden = list.childElementCount === 0 && lines.childElementCount === 0 && !status.textContent;
+    }, 'Hide this hint');
+    dismiss.setAttribute('aria-label', 'Hide the HCPL sign-in hint');
     row.append(
-      document.createTextNode(`${SIGN_IN_LINE} `),
+      el('span', 'pmd-research-library-signin-text', `${SIGN_IN_LINE}.`),
       btn('pmd-research-link', 'Sign in', () => void api!.librarySignIn(), 'Opens the HCPL sign-in window; you sign in there yourself'),
+      dismiss,
     );
     lines.append(row);
     if (!unsubscribe && api!.onLibraryChanged) {
@@ -134,7 +143,7 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
         void api!.libraryStatus().then((st) => {
           noteLibraryStatus(st);
           const line = root.querySelector('.pmd-research-library-signin');
-          if (st.signedIn === 'yes' && line) line.replaceWith(el('div', 'pmd-research-note', 'Signed in to HCPL. Search again to include library databases.'));
+          if (st.signedIn === 'yes' && line) line.replaceWith(el('div', 'pmd-research-library-signin', 'Signed in to HCPL. Search again to include library databases.'));
         });
       });
     }
@@ -180,26 +189,27 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
     });
   }
 
-  function actions(h: LibraryHit): HTMLElement {
-    const box = el('div', 'pmd-research-actions');
-    box.append(
-      btn('pmd-research-action', 'Open', () => void api!.libraryOpen(h.url), 'Opens the document in the library window'),
-      btn('pmd-research-action pmd-research-cut', 'Cut a card', () => void cut(h), 'Opens the document, then Card from URL with its text and cite'),
-    );
-    return box;
-  }
+  const openBtn = (h: LibraryHit, cls = 'pmd-research-action'): HTMLButtonElement =>
+    btn(cls, 'Open', () => void api!.libraryOpen(h.url), 'Opens the document in the library window');
+  const cutBtn = (h: LibraryHit, cls = 'pmd-research-action pmd-research-cut'): HTMLButtonElement =>
+    btn(cls, 'Cut a card', () => void cut(h), 'Opens the document, then Card from URL with its text and cite');
 
   function renderHit(h: LibraryHit): HTMLElement {
     const li = el('li', 'pmd-research-result pmd-research-library-result');
     li.dataset['group'] = 'library';
-    const src = el('span', 'pmd-research-badge pmd-research-library-source', sourceText(h));
-    const title = el('div', 'pmd-research-title', h.title);
-    const by = [h.authors.slice(0, 3).join(', ') + (h.authors.length > 3 ? ' et al.' : ''), h.publication, h.date].filter((x) => x.trim()).join(' · ');
-    li.append(src, title);
-    if (by) li.append(el('div', 'pmd-research-authors', by));
+    const title = btn('pmd-research-title pmd-research-title-link', h.title, () => void api!.libraryOpen(h.url), 'Opens the document in the library window');
+    const meta = el('div', 'pmd-research-meta');
+    meta.append(el('span', 'pmd-research-badge pmd-research-library-source', sourceText(h)));
+    const lead = h.authors[0] ? `${h.authors[0]}${h.authors.length > 1 ? ' et al.' : ''}` : '';
+    if (lead) meta.append(el('span', 'pmd-research-authors', lead));
+    const all = h.authors.length > 1 ? el('div', 'pmd-research-authors-full', h.authors.join('; ')) : null;
+    if (all) meta.append(moreToggle(all));
+    li.append(actionRail(cutBtn(h), [openBtn(h)]), title, meta);
+    if (all) li.append(all);
+    const outlet = [h.date, h.publication].filter((x) => x.trim()).join(' · ');
+    if (outlet) li.append(el('div', 'pmd-research-why', outlet));
     if (h.snippet) li.append(el('p', 'pmd-research-library-snippet', h.snippet));
-    li.append(actions(h));
-    return li;
+    return railLast(li);
   }
 
   /** Take back what draw() put into the main list. */
@@ -228,7 +238,11 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
       }
       folded++;
       const also = el('div', 'pmd-research-library-also');
-      also.append(el('span', 'pmd-research-badge pmd-research-library-source', `Also in HCPL: ${sourceText(h)}`), actions(h));
+      also.append(
+        el('span', 'pmd-research-library-also-text', `Also in HCPL: ${sourceText(h)}`),
+        openBtn(h, 'pmd-research-sublink'),
+        cutBtn(h, 'pmd-research-sublink pmd-research-sublink-primary'),
+      );
       row.append(also);
     }
     // In the main list when one is shown; here while References / Cited by is open.
@@ -302,7 +316,7 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
       if (!query.trim()) return;
       if (!settings.get('librarySearch')) {
         // Off and never chosen: offer the sign-in (no request is made).
-        if (!settings.get('librarySearchChosen')) signInLine();
+        if (!settings.get('librarySearchChosen')) signInLine(true);
         return;
       }
       void run(query, my).catch(() => {

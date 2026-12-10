@@ -12,6 +12,7 @@
 .pmd-card-library-head {
   font-weight: 600;
   font-size: var(--pmd-fs-sm, 0.85rem);
+  color: var(--pmd-c-dialog-muted);
 }
 .pmd-card-library-more {
   align-self: flex-start;
@@ -36,16 +37,30 @@
   gap: 0.35rem;
   font-size: var(--pmd-fs-sm, 0.85rem);
 }
-/* "cut by 3 teams", "Not highlighted", "Against" */
-.pmd-card-library-badges {
-  display: flex;
+/* A card's line under its tag: tags, then the cite (two lines at most). */
+.pmd-research-meta.pmd-card-library-meta {
   flex-wrap: wrap;
-  gap: 0.35rem 0.75rem;
+  align-items: baseline;
+  row-gap: 0.15rem;
+}
+.pmd-card-library-meta > .pmd-research-card-cite {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+/* "Not highlighted", "Against": small neutral tags. */
+.pmd-card-library-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
 }
 .pmd-card-library-badge {
   padding: 0 0.4rem;
-  border: 1px solid var(--pmd-c-dialog-border, currentColor);
+  border: 1px solid color-mix(in srgb, var(--pmd-c-dialog-border) 60%, transparent);
   border-radius: var(--pmd-radius-sm, 4px);
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-xs, 0.72rem);
+  line-height: 1.45;
+  white-space: nowrap;
 }
 .pmd-card-library-cite-mark {
   font-weight: 700;

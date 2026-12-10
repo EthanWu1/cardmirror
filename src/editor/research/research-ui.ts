@@ -60,7 +60,9 @@ import { GROUP_LABELS, SOURCE_GROUPS, type SourceGroup } from './policy-sources.
 import { mountCardsTab } from './research-cards-ui.js';
 import { citingButton, moreFromAuthorButton, type AuthorUiDeps } from './author-ui.js';
 import { findBookButton } from './find-book-ui.js';
-import { bookQueryOf, isBookUrl, isbnFromUrl, type RequestGate } from './find-book.js';
+import { bookQueryOf, isBookPublisher, isBookUrl, isbnFromUrl, type RequestGate } from './find-book.js';
+import { actionRail, btn, closeOpenMenu, el, moreToggle, overflowMenu, railLast, shortQual } from './research-row.js';
+import type { LibraryApi } from './library-api.js';
 import { cardLibraryAvailable, getCardLibraryClient, type CardLibraryClient } from '../card-library-client.js';
 import type { CardLibrarySource } from '../card-library-protocol.js';
 import { nextLibraryQid } from './card-library-ui.js';
@@ -80,6 +82,8 @@ export interface ResearchDeps {
   cardLibrary?: (() => Promise<CardLibraryClient | null>) | null;
   /** Overrides the Open Library request spacing of Find this book (tests). */
   bookGate?: RequestGate;
+  /** Overrides the library databases bridge (tests); null: none. */
+  library?: LibraryApi | null;
 }
 
 /** Library sources asked for per search (the list shows LIST_MAX rows at most). */
@@ -112,21 +116,6 @@ function enabledGroups(): Record<SourceGroup, boolean> {
   };
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-function btn(cls: string, text: string, onClick: () => void, title?: string): HTMLButtonElement {
-  const b = el('button', cls, text);
-  b.type = 'button';
-  if (title) b.title = title;
-  b.addEventListener('click', onClick);
-  return b;
-}
-
 function defaultOpenExternal(url: string): void {
   if (!/^(https?:|mailto:)/i.test(url)) return;
   const host = getElectronHost();
@@ -141,6 +130,8 @@ function defaultOpenExternal(url: string): void {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
+/** A filter as a small chip: a native select (keyboard and screen readers
+ *  get the platform's own list), styled like the other chips. */
 function select<T extends string>(label: string, options: ReadonlyArray<readonly [T, string]>, value: T, id: string): { wrap: HTMLElement; sel: HTMLSelectElement } {
   const wrap = el('div', 'pmd-research-filter');
   const l = el('label', 'pmd-research-filter-label', label);
@@ -153,15 +144,37 @@ function select<T extends string>(label: string, options: ReadonlyArray<readonly
     sel.appendChild(o);
   }
   sel.value = value;
+  const sync = (): void => {
+    wrap.classList.toggle('pmd-research-filter-set', sel.selectedIndex > 0);
+  };
+  sel.addEventListener('change', sync);
+  sync();
   wrap.append(l, sel);
   return { wrap, sel };
 }
 
-const authorLine = (r: RankedWork): string => {
-  const names = r.work.authors.map((a) => a.name);
-  if (names.length === 0) return 'No author listed';
-  return names.length > 3 ? `${names.slice(0, 3).join(', ')} et al.` : names.join(', ');
-};
+/** "Name" or "Name et al.", then the lead's institution: the one-line meta. */
+function leadLine(names: readonly string[], qual: string, more: boolean): string {
+  const lead = names[0];
+  if (!lead) return '';
+  const who = names.length > 1 || more ? `${lead} et al.` : lead;
+  return qual ? `${who}, ${qual}` : who;
+}
+
+/** The meta line (kind and access tags, lead author clipped to one line, a
+ *  "more" toggle when there is more) and the hidden full list. */
+function metaLine(tags: readonly HTMLElement[], lead: string, full: string): HTMLElement[] {
+  const meta = el('div', 'pmd-research-meta');
+  meta.append(...tags);
+  if (!lead) return tags.length ? [meta] : [];
+  const who = el('span', 'pmd-research-authors', lead);
+  who.title = lead;
+  meta.append(who);
+  if (!full || full === lead) return [meta];
+  const all = el('div', 'pmd-research-authors-full', full);
+  meta.append(moreToggle(all));
+  return [meta, all];
+}
 
 export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   if (open) return;
@@ -215,50 +228,80 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     lastFilters.type,
     'pmd-research-type',
   );
-  const freeLabel = el('label', 'pmd-research-free');
-  const freeCb = el('input');
-  freeCb.type = 'checkbox';
-  freeCb.checked = lastFilters.freeOnly;
-  freeLabel.append(freeCb, document.createTextNode(' Free full text only'));
-  filters.append(date.wrap, type.wrap, freeLabel);
+  // "Free only": a toggle chip.
+  let freeOnly = lastFilters.freeOnly;
+  const freeChip = btn('pmd-research-chip pmd-research-free', 'Free only', () => {
+    freeOnly = !freeOnly;
+    freeChip.setAttribute('aria-pressed', String(freeOnly));
+  }, 'Only sources with free full text (applies on the next search)');
+  freeChip.id = 'pmd-research-free';
+  freeChip.setAttribute('aria-pressed', String(freeOnly));
+  filters.append(date.wrap, type.wrap, freeChip);
 
-  // ---- source group chips: show or hide papers / think tanks / government
+  // ---- kinds: papers / think tanks / government / news, folded into one
+  // "All kinds" chip whose menu shows or hides each group.
   const groupsOn = enabledGroups();
   const chips = el('div', 'pmd-research-chips');
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-label', 'Show sources');
-  chips.append(el('span', 'pmd-research-chips-label', 'Show:'));
-  for (const g of SOURCE_GROUPS) {
-    if (!groupsOn[g]) continue;
-    const chip = btn('pmd-research-chip', GROUP_LABELS[g], () => {
-      if (hiddenGroups.has(g)) hiddenGroups.delete(g);
-      else hiddenGroups.add(g);
-      chip.setAttribute('aria-pressed', String(!hiddenGroups.has(g)));
+  const kindButtons: HTMLButtonElement[] = [];
+  const kindsLabel = (): string => {
+    const on = kindButtons.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent ?? '');
+    if (on.length === kindButtons.length) return 'All kinds';
+    if (on.length === 0) return 'No kinds';
+    return on.length <= 2 ? on.join(', ') : `${on.length} kinds`;
+  };
+  const kindToggle = (label: string, group: string, isOn: () => boolean, flip: () => void): HTMLButtonElement => {
+    const chip = btn('pmd-research-chip', label, () => {
+      flip();
+      chip.setAttribute('aria-pressed', String(isOn()));
+      chip.setAttribute('aria-checked', String(isOn()));
+      syncKinds();
       // References / Cited by are not filtered by the chips: leave them be.
       if (!chipsApply) return;
       renderList(shownResults);
       if (searchSettled) setStatus(countLine(shownResults));
     });
-    chip.dataset['group'] = g;
-    chip.setAttribute('aria-pressed', String(!hiddenGroups.has(g)));
-    chips.append(chip);
+    chip.dataset['group'] = group;
+    chip.setAttribute('aria-pressed', String(isOn()));
+    chip.setAttribute('aria-checked', String(isOn()));
+    kindButtons.push(chip);
+    return chip;
+  };
+  for (const g of SOURCE_GROUPS) {
+    if (!groupsOn[g]) continue;
+    kindToggle(GROUP_LABELS[g], g, () => !hiddenGroups.has(g), () => {
+      if (hiddenGroups.has(g)) hiddenGroups.delete(g);
+      else hiddenGroups.add(g);
+    });
   }
   // News: not a Settings group; the chip only shows or hides the articles.
-  if (fetcher) {
-    const newsChip = btn('pmd-research-chip', 'News', () => {
-      hideNews = !hideNews;
-      newsChip.setAttribute('aria-pressed', String(!hideNews));
-      if (!chipsApply) return;
-      renderList(shownResults);
-      if (searchSettled) setStatus(countLine(shownResults));
-    });
-    newsChip.dataset['group'] = 'news';
-    newsChip.setAttribute('aria-pressed', String(!hideNews));
-    chips.append(newsChip);
+  if (fetcher) kindToggle('News', 'news', () => !hideNews, () => void (hideNews = !hideNews));
+  // A checkable menu that stays open while the user picks several.
+  const kindsMenu = overflowMenu(kindButtons, 'Kinds of source', { keepOpen: true });
+  if (kindsMenu) {
+    kindsMenu.classList.add('pmd-research-kinds');
+    for (const b of kindButtons) b.setAttribute('role', 'menuitemcheckbox');
+    chips.append(kindsMenu);
   }
+  const kindsTrigger = kindsMenu?.querySelector<HTMLButtonElement>('.pmd-research-menu-btn') ?? null;
+  if (kindsTrigger) kindsTrigger.classList.add('pmd-research-chip', 'pmd-research-select-chip');
+  function syncKinds(): void {
+    if (!kindsTrigger) return;
+    const label = kindsLabel();
+    kindsTrigger.textContent = label;
+    kindsTrigger.setAttribute('aria-label', `Kinds of source: ${label}`);
+    kindsTrigger.classList.toggle('pmd-research-filter-set', label !== 'All kinds');
+  }
+  syncKinds();
+  filters.append(chips);
 
   const status = el('div', 'pmd-research-status');
   status.setAttribute('aria-live', 'polite');
+  filters.append(status);
+  // Tabs (mounted by research-cards-ui.ts) and the filters share one bar.
+  const bar = el('div', 'pmd-research-bar');
+  bar.append(filters);
   const notes = el('div', 'pmd-research-notes');
   const crumb = el('div', 'pmd-research-crumb');
   crumb.hidden = true;
@@ -270,10 +313,11 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const closeBtn = btn('pmd-route-cancel', 'Close', () => close());
   buttons.append(closeBtn);
 
-  // Library databases (library-ui.ts), desktop only: a late source whose hits join `list`.
-  const library = fetcher ? createLibrarySection(view) : null;
+  // Library databases (library-ui.ts), desktop only: a late source whose hits
+  // join `list`; its own lines (sign-in hint, status) sit quietly below it.
+  const library = fetcher ? createLibrarySection(view, deps.library !== undefined ? { api: deps.library } : {}) : null;
   const libEl = library ? [library.el] : [];
-  dialog.append(header, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
+  dialog.append(header, form, bar, notes, crumb, list, ...libEl, foot, buttons);
   overlay.appendChild(dialog);
   const authorDeps: AuthorUiDeps = { view, fetch: fetcher, limiter, openExternal };
   const bookDeps = { fetch: fetcher, openExternal, ...(deps.bookGate ? { gate: deps.bookGate } : {}) };
@@ -283,7 +327,9 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     view,
     form,
     input,
-    papers: [filters, chips, status, notes, ...libEl, crumb, list, foot],
+    papers: [notes, crumb, list, ...libEl, foot],
+    toolbar: bar,
+    papersToolbar: [filters],
     research: authorDeps,
     ...(deps.cardLibrary ? { libraryClient: deps.cardLibrary } : {}),
   });
@@ -313,6 +359,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const close = (): void => {
     if (!open) return;
     open = false;
+    closeOpenMenu(false);
     handle?.cancel();
     newsHandle?.cancel();
     library?.cancel();
@@ -356,90 +403,103 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     void writeClipboardText(cite.text).then((ok) => showToast(ok ? 'Cite copied.' : CLIPBOARD_BUSY_MESSAGE));
   }
 
-  function renderResult(r: RankedWork): HTMLElement {
+  /** The title: a link-like button that opens `url`, or plain text. */
+  function titleOf(text: string, url: string | null, what: string): HTMLElement {
+    if (!url) return el('div', 'pmd-research-title', text);
+    const t = btn('pmd-research-title pmd-research-title-link', text, () => openExternal(url), `Open ${what}: ${url}`);
+    return t;
+  }
+
+  /** A paper, think-tank page or government document. `extra` joins the ⋯ menu. */
+  function renderResult(r: RankedWork, extra: HTMLButtonElement[] = []): HTMLElement {
     const w = r.work;
     const li = el('li', 'pmd-research-result');
     li.dataset['group'] = w.group;
-    const title = el('div', 'pmd-research-title', w.title);
-    // Think tanks and government: what it is, before the title ("RAND report").
-    if (w.kindLabel) li.append(el('div', `pmd-research-kind pmd-research-kind-${w.group}`, w.kindLabel));
-    const authors = el('div', 'pmd-research-authors', authorLine(r));
+    const free = bestFreeCopy(w);
+    const page = citeUrl(w);
+
+    // Tags: what it is ("RAND report"), and whether a free copy exists.
+    const tags: HTMLElement[] = [];
+    if (w.kindLabel) tags.push(el('span', `pmd-research-kind pmd-research-kind-${w.group}`, w.kindLabel));
+    if (free) tags.push(el('span', 'pmd-research-badge pmd-research-badge-free', free.pdf ? 'Free PDF' : 'Free'));
+    else {
+      li.classList.add('pmd-research-paywalled');
+      tags.push(el('span', 'pmd-research-badge pmd-research-badge-paywalled', 'Paywalled'));
+    }
+    const lead = w.authors[0];
+    const leadText = leadLine(
+      w.authors.map((a) => a.name),
+      lead?.institution ?? '',
+      false,
+    );
+    const fullText = w.authors.length > 1 ? w.authors.map((a) => (a.institution ? `${a.name} (${a.institution})` : a.name)).join('; ') : '';
     const why = el('div', 'pmd-research-why', r.why);
     why.title = `Why it ranks here: ${scoreBreakdown(r.parts)}`;
 
-    const access = el('div', 'pmd-research-access');
-    const free = bestFreeCopy(w);
-    if (free) {
-      const badge = el('span', 'pmd-research-badge pmd-research-badge-free', 'Free full text');
-      access.append(badge, btn('pmd-research-link', free.pdf ? `Open PDF (${free.via})` : `Open (${free.via})`, () => openExternal(free.url), free.url));
-    } else {
-      access.classList.add('pmd-research-paywalled');
-      access.append(el('span', 'pmd-research-badge pmd-research-badge-paywalled', 'Paywalled'));
-      const page = citeUrl(w);
+    // ⋯: where to read it, then the lookups.
+    const menu: Array<HTMLButtonElement | null> = [];
+    if (free) menu.push(btn('pmd-research-link', free.pdf ? `Open PDF (${free.via})` : `Open (${free.via})`, () => openExternal(free.url), free.url));
+    if (page && page !== free?.url) menu.push(btn('pmd-research-link', 'Publisher page', () => openExternal(page), page));
+    if (!free) {
       const lib = page ? libraryUrl(settings.get('researchLibraryPrefix'), page) : null;
-      if (lib) access.append(btn('pmd-research-link', 'Open through library', () => openExternal(lib), 'Opens the paper through your library sign-in link'));
-      access.append(btn('pmd-research-link', 'Ask the author', () => openExternal(askAuthorMailto(w)), 'Drafts an email asking the author for a copy (you add the address)'));
+      if (lib) menu.push(btn('pmd-research-link', 'Open through library', () => openExternal(lib), 'Opens the paper through your library sign-in link'));
+      menu.push(btn('pmd-research-link', 'Ask the author', () => openExternal(askAuthorMailto(w)), 'Drafts an email asking the author for a copy (you add the address)'));
     }
-    const page = citeUrl(w);
-    if (page && page !== free?.url) access.append(btn('pmd-research-link', 'Publisher page', () => openExternal(page), page));
-
-    const actions = el('div', 'pmd-research-actions');
-    actions.append(
-      btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: cardSource(w) }), 'Opens Card from URL with this paper'),
-      btn('pmd-research-action', 'Copy cite', () => copyCite(r)),
-    );
+    menu.push(btn('pmd-research-action', 'Copy cite', () => copyCite(r)));
     // OpenAlex follows citations by paper; a think-tank page with no DOI has none to follow.
     if (w.group === 'papers' || w.doi) {
-      actions.append(
+      menu.push(
         btn('pmd-research-action', 'References', () => void showFollow(r, 'references')),
         btn('pmd-research-action', 'Cited by', () => void showFollow(r, 'citedBy')),
       );
     }
-
     // Recent work by the lead author, and newer work citing this (OpenAlex).
-    const lead = w.authors[0];
-    const more = lead
-      ? moreFromAuthorButton(li, { name: lead.name, institution: lead.institution, ...(lead.openalexId ? { openalexId: lead.openalexId } : {}) }, authorDeps)
-      : null;
-    if (more) actions.append(more);
-    const citing = w.group === 'papers' || w.doi ? citingButton(li, { ...(w.openalexId ? { openalexId: w.openalexId } : {}), ...(w.doi ? { doi: w.doi } : {}) }, authorDeps) : null;
-    if (citing) actions.append(citing);
-    // Books, chapters and anything with no free copy: where to get it.
-    if (w.type === 'chapter' || w.venueKind === 'book' || !free) {
+    menu.push(lead ? moreFromAuthorButton(li, { name: lead.name, institution: lead.institution, ...(lead.openalexId ? { openalexId: lead.openalexId } : {}) }, authorDeps) : null);
+    menu.push(w.group === 'papers' || w.doi ? citingButton(li, { ...(w.openalexId ? { openalexId: w.openalexId } : {}), ...(w.doi ? { doi: w.doi } : {}) }, authorDeps) : null);
+    // Books and chapters only: where to get a copy.
+    if (w.type === 'chapter' || w.venueKind === 'book') {
       // A chapter: look for the book it is in (its editors are not the chapter's authors).
       const chapterOf = w.type === 'chapter' && w.venue ? w.venue : '';
-      const q = chapterOf ? bookQueryOf(chapterOf, '') : bookQueryOf(w.title, w.authors[0]?.name ?? '');
-      if (q) actions.append(findBookButton(li, q, bookDeps));
+      const q = chapterOf ? bookQueryOf(chapterOf, '') : bookQueryOf(w.title, lead?.name ?? '');
+      if (q) menu.push(findBookButton(li, q, bookDeps));
     }
+    menu.push(...extra);
 
-    li.append(title, authors, why, access);
+    const cut = btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: cardSource(w) }), 'Opens Card from URL with this paper');
+    li.append(actionRail(cut, menu), titleOf(w.title, free?.url ?? page, 'the paper'), ...metaLine(tags, leadText, fullText), why);
     if (w.abstract) {
       const det = el('details', 'pmd-research-abstract');
       det.append(el('summary', undefined, 'Abstract'), el('p', undefined, w.abstract));
       li.append(det);
     }
-    li.append(actions);
-    return li;
+    return railLast(li);
   }
 
   /** A news or magazine article: labelled, with the same Cut a card. */
-  function renderArticle(r: RankedArticle): HTMLElement {
+  function renderArticle(r: RankedArticle, extra: HTMLButtonElement[] = []): HTMLElement {
     const a = r.article;
     const li = el('li', 'pmd-research-result pmd-research-article');
     li.dataset['group'] = 'news';
-    li.append(el('div', 'pmd-research-kind pmd-research-kind-news', r.label), el('div', 'pmd-research-title', a.title));
-    if (a.author) li.append(el('div', 'pmd-research-authors', a.author));
-    if (r.why) li.append(el('div', 'pmd-research-why', r.why));
-    if (a.snippet) li.append(el('p', 'pmd-research-snippet', a.snippet));
-    const actions = el('div', 'pmd-research-actions');
-    actions.append(
-      btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: a.url }), 'Opens Card from URL with this article'),
+    const cut = btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: a.url }), 'Opens Card from URL with this article');
+    const menu = [
       btn('pmd-research-action', 'Open article', () => openExternal(a.url), a.url),
-    );
-    const more = a.author ? moreFromAuthorButton(li, { name: a.author }, authorDeps) : null;
-    if (more) actions.append(more);
-    li.append(actions);
-    return li;
+      a.author ? moreFromAuthorButton(li, { name: a.author }, authorDeps) : null,
+      ...extra,
+    ];
+    const kind = el('span', 'pmd-research-kind pmd-research-kind-news', r.label);
+    li.append(actionRail(cut, menu), titleOf(a.title, a.url, 'the article'));
+    if (a.author) {
+      li.append(...metaLine([kind], a.author, ''));
+      if (r.why) li.append(el('div', 'pmd-research-why', r.why));
+    } else {
+      // No byline: the tag and the date share one line.
+      const meta = el('div', 'pmd-research-meta');
+      meta.append(kind);
+      if (r.why) meta.append(el('span', 'pmd-research-why', r.why));
+      li.append(meta);
+    }
+    if (a.snippet) li.append(el('p', 'pmd-research-snippet', a.snippet));
+    return railLast(li);
   }
 
   /** An article or book teams already cut (card library): the paper's or
@@ -447,38 +507,38 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
    *  cards. The library's team and card counts are not shown. */
   function renderLibrary(row: LibraryRow): HTMLElement {
     const s = row.source;
+    const query = libraryQuery;
+    const showCards = btn('pmd-research-action', 'Show its cards', () => cardsTab.showSource(query, s), 'Lists the cards teams cut from this, in the Cards tab');
     let li: HTMLElement;
-    if (row.paper) li = renderResult(row.paper);
-    else if (row.article) li = renderArticle(row.article);
+    if (row.paper) li = renderResult(row.paper, [showCards]);
+    else if (row.article) li = renderArticle(row.article, [showCards]);
     else {
       li = el('li', 'pmd-research-result');
-      li.append(el('div', 'pmd-research-title', s.title || s.url || '(untitled)'));
-      if (s.author) li.append(el('div', 'pmd-research-authors', `${s.author}${s.moreAuthors ? ' et al.' : ''}${s.quals ? `, ${s.quals}` : ''}`));
+      const cutUrl = sourceCutUrl(s);
+      const openUrl = sourceOpenUrl(s);
+      const cut = cutUrl ? btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: cutUrl }), 'Opens Card from URL with this source') : null;
+      const menu: Array<HTMLButtonElement | null> = [
+        openUrl ? btn('pmd-research-action', 'Open', () => openExternal(openUrl), openUrl) : null,
+        moreFromAuthorButton(li, { name: s.author, quals: s.quals }, authorDeps),
+        s.doi ? citingButton(li, { doi: s.doi }, authorDeps) : null,
+      ];
+      // Only a plain book: a book link, or no link and a book publisher.
+      if (isBookUrl(s.url) || (!openUrl && !s.doi && isBookPublisher(s.publication))) {
+        const q = bookQueryOf(s.title, s.author, isbnFromUrl(s.url));
+        if (q) menu.push(findBookButton(li, q, bookDeps));
+      }
+      menu.push(showCards);
+      const qual = shortQual(s.quals);
+      const lead = s.author ? leadLine([s.author], qual, s.moreAuthors) : '';
+      const full = s.author && (s.quals.length > qual.length || s.moreAuthors) ? `${s.author}${s.quals ? `, ${s.quals}` : ''}` : '';
+      li.append(actionRail(cut, menu), titleOf(s.title || s.url || '(untitled)', openUrl, 'the source'));
+      if (lead) li.append(...metaLine([], lead, full));
       const outlet = [s.year ? String(s.year) : '', s.publication].filter(Boolean).join(' · ');
       if (outlet) li.append(el('div', 'pmd-research-why', outlet));
-      const actions = el('div', 'pmd-research-actions');
-      const cut = sourceCutUrl(s);
-      if (cut) actions.append(btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: cut }), 'Opens Card from URL with this source'));
-      const openUrl = sourceOpenUrl(s);
-      if (openUrl) actions.append(btn('pmd-research-action', 'Open', () => openExternal(openUrl), openUrl));
-      const more = moreFromAuthorButton(li, { name: s.author, quals: s.quals }, authorDeps);
-      if (more) actions.append(more);
-      const citing = s.doi ? citingButton(li, { doi: s.doi }, authorDeps) : null;
-      if (citing) actions.append(citing);
-      // A book (or anything with no link to open): where to get a copy.
-      if (!openUrl || isBookUrl(s.url)) {
-        const q = bookQueryOf(s.title, s.author, isbnFromUrl(s.url));
-        if (q) actions.append(findBookButton(li, q, bookDeps));
-      }
-      li.append(actions);
     }
     li.classList.add('pmd-research-library-source');
     li.dataset['source'] = s.key;
-    const query = libraryQuery;
-    li.querySelector('.pmd-research-actions')?.append(
-      btn('pmd-research-action', 'Show its cards', () => cardsTab.showSource(query, s), 'Lists the cards teams cut from this, in the Cards tab'),
-    );
-    return li;
+    return railLast(li);
   }
 
   /** Ask the card library for the sources teams cut for `q` (local, no network). */
@@ -529,6 +589,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
 
   /** `useChips` false for References / Cited by: those lists are papers and the chips do not filter them. */
   function renderList(results: readonly RankedWork[], useChips = true): void {
+    // A row's open ⋯ menu goes with its row (the kinds menu stays).
+    closeOpenMenu(false, list);
     shownResults = results;
     chipsApply = useChips;
     const rows = rowsOf(results);
@@ -550,10 +612,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     const hidden = results.length - papers + (chipsApply && hideNews ? articlesIn(rowsOf(results, true)) : 0);
     const n = papers + articles + sources;
     if (n === 0 && hidden === 0) return 'Nothing found. Try fewer words or wider filters.';
-    return `${n} result${n === 1 ? '' : 's'}${hidden > 0 ? ` (${hidden} hidden by the source chips)` : ''}`;
+    return `${n} result${n === 1 ? '' : 's'}${hidden > 0 ? ` (${hidden} hidden by the kind filter)` : ''}`;
   }
 
-  const readFilters = (): SearchFilters => ({ date: date.sel.value as DatePreset, type: type.sel.value as TypeFilter, freeOnly: freeCb.checked });
+  const readFilters = (): SearchFilters => ({ date: date.sel.value as DatePreset, type: type.sel.value as TypeFilter, freeOnly });
 
   async function runSearch(): Promise<void> {
     const q = input.value.trim();
@@ -762,7 +824,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     searchBtn.disabled = true;
     date.sel.disabled = true;
     type.sel.disabled = true;
-    freeCb.disabled = true;
+    freeChip.disabled = true;
+    if (kindsTrigger) kindsTrigger.disabled = true;
     setStatus(
       isLiteBuild()
         ? 'Research needs the internet, and this edition does not go online. It is available in the full desktop app.'
@@ -784,7 +847,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   });
   removeKeys = installModalKeys(dialog, overlayToken, (e) => {
     if (e.key === 'Escape') {
-      close();
+      // An open ⋯ menu closes first; the next Escape closes the dialog.
+      if (!closeOpenMenu()) close();
       return true;
     }
     return false;
