@@ -17,6 +17,7 @@ import { RateLimiter } from '../../src/editor/research/research-api.js';
 import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS, RIBBON_COMMAND_LABELS } from '../../src/editor/ribbon-commands.js';
 import type { FetchResult } from '../../src/editor/card-resolve.js';
 import { ARXIV_SEARCH, CROSSREF_SEARCH, OPENALEX_AUTHORS, OPENALEX_REFERENCES, OPENALEX_SEARCH } from './research-fixtures.js';
+import { CHATHAM_PREFIX, FED_REGISTER, OSTI_RECORDS, RAND_PREFIX, WP_ATLANTIC, WP_NISKANEN } from './research-policy-fixtures.js';
 
 /** A limiter whose waits pass at once (time jumps forward instead of passing). */
 const noWait = (): RateLimiter => {
@@ -65,12 +66,20 @@ let view: EditorView;
 beforeEach(() => {
   __resetResearchForTests();
   settings.set('researchLibraryPrefix', '');
+  // The paper tests below ask only the paper indexes; the policy sources
+  // have their own block at the end.
+  settings.set('researchPapers', true);
+  settings.set('researchThinkTanks', false);
+  settings.set('researchGovernment', false);
   view = makeView();
 });
 afterEach(() => {
   document.querySelectorAll('.pmd-route-overlay').forEach((o) => o.remove());
   view.destroy();
   __resetResearchForTests();
+  settings.set('researchPapers', true);
+  settings.set('researchThinkTanks', true);
+  settings.set('researchGovernment', true);
 });
 
 describe('Research command', () => {
@@ -191,5 +200,188 @@ describe('Research panel', () => {
     openResearch(view, { fetch: null });
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(dialog()).toBeNull();
+  });
+});
+
+describe('Research panel: think tanks and government', () => {
+  /** The paper routes plus every policy source. */
+  function policyFetch(): { fetch: (u: string) => Promise<FetchResult>; calls: string[] } {
+    const base = fakeFetch();
+    const calls: string[] = [];
+    return {
+      calls,
+      fetch: async (u: string) => {
+        calls.push(u);
+        if (/prefixes\/10\.7249\//.test(u)) return { ok: true, kind: 'json', text: RAND_PREFIX };
+        if (/prefixes\/10\.55317\//.test(u)) return { ok: true, kind: 'json', text: CHATHAM_PREFIX };
+        if (/atlanticcouncil\.org\/wp-json/.test(u)) return { ok: true, kind: 'json', text: WP_ATLANTIC };
+        if (/niskanencenter\.org\/wp-json/.test(u)) return { ok: true, kind: 'json', text: WP_NISKANEN };
+        if (/federalregister\.gov\/api/.test(u)) return { ok: true, kind: 'json', text: FED_REGISTER };
+        if (/osti\.gov\/api/.test(u)) return { ok: true, kind: 'json', text: OSTI_RECORDS };
+        return base.fetch(u);
+      },
+    };
+  }
+  const search = async (q: string): Promise<void> => {
+    (dialog().querySelector('.pmd-research-input') as HTMLInputElement).value = q;
+    (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+  };
+  const chip = (name: string): HTMLButtonElement => buttonsNamed(dialog().querySelector('.pmd-research-chips')!, name)[0]!;
+  const kinds = (): string[] => Array.from(dialog().querySelectorAll('.pmd-research-kind')).map((k) => k.textContent ?? '');
+
+  beforeEach(() => {
+    settings.set('researchThinkTanks', true);
+    settings.set('researchGovernment', true);
+  });
+
+  it('shows labelled policy results with the papers, and the chips hide and show each group', async () => {
+    openResearch(view, { fetch: policyFetch().fetch, limiter: noWait(), openExternal: () => {} });
+    expect(['Papers', 'Think tanks', 'Government'].map((n) => chip(n).getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true']);
+    await search('pretend policy');
+    expect(kinds()).toEqual(expect.arrayContaining(['RAND report', 'Atlantic Council analysis', 'Federal Register notice', 'DOE technical report']));
+    const all = dialog().querySelectorAll('.pmd-research-result').length;
+
+    chip('Think tanks').click();
+    expect(chip('Think tanks').getAttribute('aria-pressed')).toBe('false');
+    expect(dialog().querySelectorAll('.pmd-research-result[data-group="thinktanks"]').length).toBe(0);
+    expect(dialog().querySelectorAll('.pmd-research-result[data-group="government"]').length).toBeGreaterThan(0);
+    chip('Papers').click();
+    chip('Government').click();
+    expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(0);
+    for (const n of ['Papers', 'Think tanks', 'Government']) chip(n).click();
+    expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(all);
+  });
+
+  it('renders a title with HTML in it as text only', async () => {
+    openResearch(view, { fetch: policyFetch().fetch, limiter: noWait(), openExternal: () => {} });
+    await search('pretend policy');
+    expect(dialog().querySelector('.pmd-research-results img, .pmd-research-results script')).toBeNull();
+    const titles = Array.from(dialog().querySelectorAll('.pmd-research-title')).map((t) => t.textContent);
+    expect(titles).toContain('Imaginary alliance burden‑sharing is overdue');
+  });
+
+  it('Cut a card on a think-tank page pre-fills Card from URL with the page', async () => {
+    openResearch(view, { fetch: policyFetch().fetch, limiter: noWait(), openExternal: () => {} });
+    await search('pretend policy');
+    const li = dialog().querySelector('.pmd-research-result[data-group="thinktanks"] .pmd-research-kind')!.closest('li')!;
+    const ac = Array.from(dialog().querySelectorAll('.pmd-research-result')).find((x) => x.querySelector('.pmd-research-kind')?.textContent === 'Atlantic Council analysis')!;
+    expect(li).toBeTruthy();
+    // No DOI: no References / Cited by (OpenAlex cannot follow it).
+    expect(buttonsNamed(ac, 'References')).toHaveLength(0);
+    buttonsNamed(ac, 'Cut a card')[0]!.click();
+    const cfu = document.querySelector('.pmd-cfu-dialog') as HTMLElement;
+    expect((cfu.querySelector('.pmd-cfu-source') as HTMLTextAreaElement).value).toBe('https://www.atlanticcouncil.org/blogs/new-atlanticist/imaginary-alliance-burden-sharing/');
+    (Array.from(cfu.querySelectorAll('button')).find((b) => b.textContent === 'Cancel') as HTMLButtonElement).click();
+  });
+
+  it('a group turned off in Settings has no chip and is not asked', async () => {
+    settings.set('researchGovernment', false);
+    const f = policyFetch();
+    openResearch(view, { fetch: f.fetch, limiter: noWait(), openExternal: () => {} });
+    expect(buttonsNamed(dialog().querySelector('.pmd-research-chips')!, 'Government')).toHaveLength(0);
+    await search('pretend policy');
+    expect(f.calls.some((u) => /federalregister|osti/.test(u))).toBe(false);
+    expect(kinds()).not.toContain('Federal Register notice');
+  });
+
+  it('says so when every source group is off', async () => {
+    settings.set('researchPapers', false);
+    settings.set('researchThinkTanks', false);
+    settings.set('researchGovernment', false);
+    const f = policyFetch();
+    openResearch(view, { fetch: f.fetch, limiter: noWait(), openExternal: () => {} });
+    await search('anything');
+    expect(f.calls).toHaveLength(0);
+    expect(dialog().querySelector('.pmd-research-status')!.textContent).toContain('turned off');
+  });
+
+  it('the chips do not filter References / Cited by, and the count counts only what is shown', async () => {
+    const base = policyFetch();
+    const fetch = (u: string): Promise<FetchResult> =>
+      /api\.openalex\.org\/works\/doi:/.test(u) ? Promise.resolve({ ok: true, kind: 'json', text: '{"id":"https://openalex.org/W9990001"}' }) : base.fetch(u);
+    openResearch(view, { fetch, limiter: noWait(), openExternal: () => {} });
+    await search('pretend policy');
+    const status = (): string => dialog().querySelector('.pmd-research-status')!.textContent ?? '';
+    const shown = (): number => dialog().querySelectorAll('.pmd-research-result').length;
+
+    chip('Papers').click();
+    const visible = shown();
+    expect(dialog().querySelectorAll('.pmd-research-result[data-group="papers"]').length).toBe(0);
+    expect(status()).toMatch(new RegExp(`^${visible} results \\(\\d+ hidden by the source chips\\)$`));
+
+    // A RAND report has a DOI, so its References can be listed: they are papers, shown although Papers is off.
+    const rand = Array.from(dialog().querySelectorAll('.pmd-research-result')).find((x) => x.querySelector('.pmd-research-kind')?.textContent === 'RAND report')!;
+    buttonsNamed(rand, 'References')[0]!.click();
+    await flush();
+    expect(dialog().querySelector('.pmd-research-crumb-text')!.textContent).toContain('References of');
+    expect(shown()).toBe(2);
+    expect(status()).toBe('2 papers');
+    // A chip clicked while References is open leaves that list alone.
+    chip('Think tanks').click();
+    expect(shown()).toBe(2);
+    chip('Think tanks').click();
+
+    buttonsNamed(dialog(), '← Back to results')[0]!.click();
+    expect(shown()).toBe(visible);
+    expect(status()).toMatch(new RegExp(`^${visible} results \\(`));
+  });
+
+  describe('a slow source', () => {
+    afterEach(() => vi.useRealTimers());
+
+    /** Niskanen answers only when `answer` is called. */
+    function slowNiskanen(): { fetch: (u: string) => Promise<FetchResult>; answer: () => void } {
+      const base = policyFetch();
+      let answer: () => void = () => {};
+      return {
+        fetch: (u: string) =>
+          /niskanencenter/.test(u) ? new Promise<FetchResult>((r) => (answer = () => r({ ok: true, kind: 'json', text: WP_NISKANEN }))) : base.fetch(u),
+        answer: () => answer(),
+      };
+    }
+    const titles = (): string[] => Array.from(dialog().querySelectorAll('.pmd-research-title')).map((t) => t.textContent ?? '');
+    const submit = (): void => {
+      (dialog().querySelector('.pmd-research-input') as HTMLInputElement).value = 'pretend policy';
+      (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    };
+
+    it('does not hold up the count and ranking, and lands below what the user has scrolled to', async () => {
+      vi.useFakeTimers();
+      const s = slowNiskanen();
+      openResearch(view, { fetch: s.fetch, limiter: noWait(), openExternal: () => {} });
+      submit();
+      await vi.advanceTimersByTimeAsync(2500);
+      const status = dialog().querySelector('.pmd-research-status')!.textContent ?? '';
+      expect(status).toMatch(/^\d+ results$/);
+      expect(kinds()).not.toContain('Niskanen Center analysis');
+      const before = titles();
+
+      // The user scrolls down; then Niskanen answers.
+      Object.defineProperty(dialog(), 'scrollTop', { configurable: true, value: 120 });
+      s.answer();
+      await vi.advanceTimersByTimeAsync(50);
+      const after = titles();
+      expect(after.slice(0, before.length)).toEqual(before.slice(0, Math.min(before.length, 60)));
+      expect(kinds()).toContain('Niskanen Center analysis');
+      const n = dialog().querySelectorAll('.pmd-research-result').length;
+      expect(dialog().querySelector('.pmd-research-status')!.textContent).toBe(`${n} results`);
+    });
+
+    it('is ranked in place when the user has not scrolled', async () => {
+      vi.useFakeTimers();
+      const s = slowNiskanen();
+      openResearch(view, { fetch: s.fetch, limiter: noWait(), openExternal: () => {} });
+      submit();
+      await vi.advanceTimersByTimeAsync(2500);
+      s.answer();
+      await vi.advanceTimersByTimeAsync(50);
+      const items = Array.from(dialog().querySelectorAll('.pmd-research-result'));
+      const isNisk = (x: Element): boolean => x.querySelector('.pmd-research-kind')?.textContent === 'Niskanen Center analysis';
+      const nisk = items.findIndex(isNisk);
+      expect(nisk).toBeGreaterThanOrEqual(0);
+      // Ranked among the rest, not simply put at the end.
+      expect(items.slice(nisk).some((x) => !isNisk(x))).toBe(true);
+    });
   });
 });

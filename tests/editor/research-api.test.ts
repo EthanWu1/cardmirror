@@ -406,8 +406,21 @@ describe('searchAll', () => {
       [/arxiv/, { ok: true, kind: 'xml', text: ARXIV_SEARCH }],
     ]);
     const partials: number[] = [];
-    const out = await searchAll('imaginary levies', ANY, { fetch: f.fetch, limiter: new RateLimiter(fakeClock()), now: NOW }, newHandle(), (o) => partials.push(o.results.length));
-    expect(out.status).toEqual({ openalex: 'ok', semanticscholar: 'busy', crossref: 'ok', arxiv: 'ok' });
+    // Papers only here; the policy sources have their own tests (research-policy.test.ts).
+    const groups = { thinktanks: false, government: false };
+    const out = await searchAll('imaginary levies', ANY, { fetch: f.fetch, limiter: new RateLimiter(fakeClock()), now: NOW, groups }, newHandle(), (o) => partials.push(o.results.length));
+    expect(out.status).toEqual({
+      openalex: 'ok',
+      semanticscholar: 'busy',
+      crossref: 'ok',
+      arxiv: 'ok',
+      rand: 'skipped',
+      chathamhouse: 'skipped',
+      atlanticcouncil: 'skipped',
+      niskanen: 'skipped',
+      fedregister: 'skipped',
+      osti: 'skipped',
+    });
     expect(out.notes).toEqual(['Semantic Scholar is busy, showing other sources.']);
     expect(out.results.length).toBe(5);
     expect(partials).toHaveLength(4);
