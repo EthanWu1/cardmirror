@@ -33,6 +33,29 @@ export const GDELT_ARTLIST = JSON.stringify({
   ],
 });
 
+/** A magazine's WordPress search answer (posts with date, link, title, excerpt); invented. */
+export const GRIST_POSTS = JSON.stringify([
+  {
+    date: '2026-12-08T04:30:00',
+    link: 'https://grist.org/climate/zorbium-levy-states/',
+    title: { rendered: 'Three states weigh a zorbium levy &#8211; and its critics' },
+    excerpt: { rendered: '<p>Lawmakers in three states are weighing a <em>zorbium levy</em> that backers say would cut emissions fast [&hellip;]</p>\n', protected: false },
+  },
+  // A link to another site: dropped.
+  { date: '2026-12-07T00:00:00', link: 'https://elsewhere.example/zorbium', title: { rendered: 'Offsite zorbium story here' }, excerpt: { rendered: '' } },
+  // The same story GDELT also lists (same address): the magazine's row is kept.
+  {
+    date: '2026-12-05T09:00:00',
+    link: 'https://grist.org/energy/zorbium-levy-cuts-emissions/',
+    title: { rendered: 'Zorbium levy cuts emissions, a new study finds' },
+    excerpt: { rendered: '<p>A new study says the levy works.</p>' },
+  },
+]);
+
+export const GRIST_DUP_GDELT = JSON.stringify({
+  articles: [row('https://grist.org/energy/zorbium-levy-cuts-emissions/', 'Zorbium levy cuts emissions, a new study finds - Grist', '20261205T100000Z', 'grist.org')],
+});
+
 /** A search with no match: GDELT answers an empty object. */
 export const GDELT_EMPTY = '{}';
 

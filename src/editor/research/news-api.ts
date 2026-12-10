@@ -2,37 +2,78 @@
  * Research panel: news and magazine articles for the query, shown in the
  * same list as the papers ("Papers & articles").
  *
- *   GDELT DOC 2.0   api.gdeltproject.org/api/v2/doc/doc?mode=artlist
- *   (https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/)
+ * Main sources: magazines' own public WordPress search
+ * (/wp-json/wp/v2/posts?search=), like the think tanks in policy-sources.ts.
+ * Each was checked: the API answers without a key, robots.txt does not
+ * block it, the site's terms do not forbid automated access, and its links
+ * go straight to the publisher's page.
  *
- * Free, no key, no account. It covers roughly the last three months of
- * coverage and asks clients for at most one request every 5 seconds (it
- * answers 429 with a plain-text note otherwise), so requests here are
- * spaced 5 seconds apart, a 429 leaves it alone for a while, and an answer
- * is kept for the window's session. It lists articles (url, title, the
- * date GDELT saw it, domain, language, source country); it carries no
- * author and no snippet. Cut a card opens Card from URL on the article
- * itself, which reads the byline and text from the page.
+ *   Carbon Brief         www.carbonbrief.org    (climate; robots.txt asks 10 s between requests)
+ *   Grist                grist.org              (climate, politics)
+ *   Reason               reason.com             (politics, economics, law)
+ *   EconoFact            econofact.org          (economics)
  *
- * Network goes through the injected `Fetcher` (the desktop's vetted
- * main-process fetch, card-resolve.ts), with an 8-second budget. Nothing
- * about the user is sent: the query words only.
+ * Left out after checking: Bulletin of the Atomic Scientists, War on the
+ * Rocks and Defense News (their terms forbid automated access); Lawfare,
+ * CSIS and Just Security (behind a bot check); Foreign Policy, The
+ * Diplomat, Breaking Defense and The National Interest (API refuses);
+ * The Conversation and Vox (no such API); The Intercept (terms unclear);
+ * The Hill and Stimson (terms could not be read); Inside Climate News
+ * (its search answers, but its article pages refuse the app's fetch, so
+ * Cut a card could not read them). Bing and Google News
+ * feeds are limited to personal feed readers by their own notices.
+ *
+ * Quiet extra: GDELT DOC 2.0 (api.gdeltproject.org, artlist; free, no key;
+ * one request per 5 seconds, often busy). It lists url, title, the date it
+ * saw the article, domain, language and country; no author, no snippet.
+ *
+ * Every source is asked in parallel with an 8-second budget and its own
+ * pace; a busy, slow or failed one is left out without a word. Network goes
+ * through the injected `Fetcher` (the desktop's vetted main-process fetch,
+ * card-resolve.ts); an answer is used only from the host it was asked of.
+ * Nothing about the user is sent: the query words only.
  */
 
 import type { ArticleDate } from '../article-extract.js';
+import { parseLooseDate } from '../article-extract.js';
 import type { Fetcher, FetchResult } from '../card-resolve.js';
-import { Cancelled, dateFloor, httpUrl, normalizeTitle, type SearchFilters, type SearchHandle } from './research-api.js';
+import { Cancelled, dateFloor, httpUrl, normalizeTitle, plainTitle, type SearchFilters, type SearchHandle } from './research-api.js';
 
 export const NEWS_HOST = 'api.gdeltproject.org';
 export const NEWS_TIMEOUT_MS = 8000;
 /** GDELT asks for at most one request every 5 seconds. */
 export const NEWS_GAP_MS = 5000;
-/** How long GDELT is left alone after it said it was busy (429 / 503). */
+/** How long a source is left alone after it said it was busy (429 / 503). */
 export const NEWS_REST_MS = 60_000;
-/** Articles asked for per search (GDELT allows up to 250). */
-export const NEWS_ROWS = 75;
+/** Articles asked of GDELT per search (it allows up to 250). */
+export const NEWS_ROWS = 30;
+/** Articles asked of each magazine per search. */
+export const MAGAZINE_ROWS = 10;
 /** Articles kept after merging and ranking. */
 export const NEWS_MAX = 40;
+
+export type MagazineSource = 'carbonbrief' | 'grist' | 'reason' | 'econofact';
+export type NewsSource = MagazineSource | 'gdelt';
+
+export interface Magazine {
+  base: string;
+  name: string;
+  /** Least time between two requests (robots.txt crawl-delay, else a polite pace). */
+  gapMs: number;
+  /** The site's terms of use (checked; nothing in them forbids this); '' when it has none. */
+  terms: string;
+}
+
+export const MAGAZINES: Record<MagazineSource, Magazine> = {
+  // No website terms page was found (only membership terms, which say nothing on this).
+  carbonbrief: { base: 'https://www.carbonbrief.org', name: 'Carbon Brief', gapMs: 10_000, terms: '' },
+  grist: { base: 'https://grist.org', name: 'Grist', gapMs: 3000, terms: 'https://grist.org/terms/' },
+  reason: { base: 'https://reason.com', name: 'Reason', gapMs: 3000, terms: 'https://reason.com/terms-of-use/' },
+  econofact: { base: 'https://econofact.org', name: 'EconoFact', gapMs: 3000, terms: 'https://www.tufts.edu/about/privacy' },
+};
+export const MAGAZINE_SOURCES = Object.keys(MAGAZINES) as MagazineSource[];
+/** GDELT's answers count for a little less than a magazine's own search. */
+const GDELT_WEIGHT = 0.85;
 
 export interface NewsArticle {
   title: string;
@@ -45,18 +86,21 @@ export interface NewsArticle {
   date: ArticleDate | null;
   /** When GDELT saw it (its publication date, near enough). */
   seen: Date | null;
-  /** '' when unknown (GDELT gives none). */
+  /** '' when unknown (GDELT gives none; a magazine gives its excerpt). */
   snippet: string;
   language: string;
   country: string;
   /** Other outlets that ran the same story (merged into this one). */
   alsoIn: string[];
+  /** Where it came from, and how high its source ranked it (1 = first, toward 0 = last). */
+  source: NewsSource;
+  rel: number;
 }
 
 export interface RankedArticle {
   article: NewsArticle;
   score: number;
-  /** Matches every query word in the title, near the top of GDELT's list, and recent. */
+  /** Matches every query word in the title, near the top of its source's list, and recent. */
   strong: boolean;
   /** "Article · The Guardian" */
   label: string;
@@ -107,6 +151,19 @@ export function gdeltUrl(q: string): string | null {
   });
   p.set('format', 'json');
   return `https://${NEWS_HOST}/api/v2/doc/doc?${p.toString()}`;
+}
+
+/** A magazine's own WordPress search, best match first; null when no word is usable.
+ *  WordPress wants every word, so at most five are sent (phrases as plain words). */
+export function magazineUrl(source: MagazineSource, q: string, f: SearchFilters, now: Date): string | null {
+  const words = newsTerms(q)
+    .flatMap((t) => (t.startsWith('"') ? t.slice(1, -1).split(' ') : [t]))
+    .slice(0, 5);
+  if (words.length === 0) return null;
+  const p = new URLSearchParams({ search: words.join(' '), orderby: 'relevance', per_page: String(MAGAZINE_ROWS), _fields: 'date,link,title,excerpt' });
+  const floor = dateFloor(f.date, now);
+  if (floor) p.set('after', floor.toISOString().slice(0, 19));
+  return `${MAGAZINES[source].base}/wp-json/wp/v2/posts?${p.toString()}`;
 }
 
 // ---------------------------------------------------------------- parse
@@ -293,9 +350,80 @@ export function parseGdelt(text: string): NewsArticle[] | null {
       language: str(a['language'], 40),
       country: str(a['sourcecountry'], 80),
       alsoIn: [],
+      source: 'gdelt',
+      rel: 0,
     });
   }
-  return out;
+  return withRel(out);
+}
+
+/** Each article's place in its source's list, as 1 (first) down toward 0. */
+function withRel(list: NewsArticle[]): NewsArticle[] {
+  list.forEach((a, i) => (a.rel = 1 - i / Math.max(1, list.length)));
+  return list;
+}
+
+/** "Dec 9, 2026" style text from WordPress's local "2026-12-09T10:22:00". */
+function wpDate(s: string): { date: ArticleDate | null; seen: Date | null } {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/.exec(s);
+  if (!m) return { date: parseLooseDate(s), seen: null };
+  const seen = new Date(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!, +m[5]!, +m[6]!));
+  if (Number.isNaN(seen.getTime())) return { date: null, seen: null };
+  return { date: { year: +m[1]!, month: +m[2]!, day: +m[3]! }, seen };
+}
+
+/** An excerpt with tags, as one short plain paragraph. */
+function plainExcerpt(s: unknown, max = 320): string {
+  if (typeof s !== 'string') return '';
+  const t = plainTitle(s.slice(0, 20_000).replace(/<\/p>\s*<p[^>]*>/gi, ' '))
+    .replace(/\s*\[(?:&hellip;|…|\.\.\.)\]\s*$/, '…')
+    .replace(/\s*(?:Continue reading|Read more)\b.*$/i, '');
+  return t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, '')}…` : t;
+}
+
+/** A magazine's WordPress answer; null when it is not one. Only the site's own pages are kept. */
+export function parseMagazine(source: MagazineSource, text: string): NewsArticle[] | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(data)) return null;
+  const site = MAGAZINES[source];
+  const siteHost = bareDomain(new URL(site.base).hostname);
+  const out: NewsArticle[] = [];
+  for (const p of data.slice(0, 50)) {
+    if (!isObj(p)) continue;
+    const url = httpUrl(p['link']);
+    if (!url) continue;
+    let host = '';
+    try {
+      host = bareDomain(new URL(url).hostname);
+    } catch {
+      continue;
+    }
+    if (host !== siteHost) continue;
+    const title = plainTitle(isObj(p['title']) ? p['title']['rendered'] : p['title']);
+    if (title.length < 8) continue;
+    const { date, seen } = wpDate(str(p['date'], 30));
+    out.push({
+      title,
+      url,
+      outlet: site.name,
+      domain: siteHost,
+      author: '',
+      date,
+      seen,
+      snippet: plainExcerpt(isObj(p['excerpt']) ? p['excerpt']['rendered'] : ''),
+      language: 'English',
+      country: '',
+      alsoIn: [],
+      source,
+      rel: 0,
+    });
+  }
+  return withRel(out);
 }
 
 // ---------------------------------------------------------------- rank
@@ -316,18 +444,18 @@ const dateText = (d: ArticleDate | null): string => (d ? [d.day, d.month ? MONTH
 
 /**
  * Merge copies of one story (same page, or the same headline at several
- * outlets), drop what the filters rule out, and rank: English first, then
- * GDELT's own order (relevance), the query words in the headline, and how
- * recent it is.
+ * outlets; the first one given is kept, so magazines go before GDELT),
+ * drop what the filters rule out, and rank: English first, then the place
+ * its source gave it (relevance; GDELT's counts a little less), the query
+ * words in the headline, and how recent it is.
  */
 export function rankArticles(list: readonly NewsArticle[], q: string, f: SearchFilters, now: Date): RankedArticle[] {
   const floor = dateFloor(f.date, now);
   const terms = newsTerms(q).flatMap((t) => (t.startsWith('"') ? t.slice(1, -1).split(' ') : [t]));
-  const n = Math.max(1, list.length);
   const byUrl = new Map<string, number>();
   const byTitle = new Map<string, number>();
-  const kept: { a: NewsArticle; i: number }[] = [];
-  list.forEach((a0, i) => {
+  const kept: { a: NewsArticle }[] = [];
+  list.forEach((a0) => {
     if (f.freeOnly && isPaywalledOutlet(a0.domain)) return;
     if (floor && a0.seen && a0.seen.getTime() < floor.getTime()) return;
     const u = canonicalUrl(a0.url);
@@ -341,10 +469,10 @@ export function rankArticles(list: readonly NewsArticle[], q: string, f: SearchF
     const a = { ...a0, alsoIn: [...a0.alsoIn] };
     byUrl.set(u, kept.length);
     if (t) byTitle.set(t, kept.length);
-    kept.push({ a, i });
+    kept.push({ a });
   });
-  const ranked = kept.map(({ a, i }) => {
-    const rel = 1 - i / n;
+  const ranked = kept.map(({ a }) => {
+    const rel = a.rel * (a.source === 'gdelt' ? GDELT_WEIGHT : 1);
     const title = ` ${normalizeTitle(a.title)} `;
     const hits = terms.filter((t) => title.includes(` ${normalizeTitle(t)}`)).length;
     const match = terms.length ? hits / terms.length : 0;
@@ -352,7 +480,7 @@ export function rankArticles(list: readonly NewsArticle[], q: string, f: SearchF
     const recent = Math.exp(-days / 45);
     const score = 0.45 * rel + 0.35 * match + 0.2 * recent;
     const english = !a.language || /^english$/i.test(a.language);
-    const strong = english && match >= 0.999 && i < 5 && days <= 30;
+    const strong = english && match >= 0.999 && a.rel >= 0.8 && days <= 30;
     const also = a.alsoIn.length ? `also in ${a.alsoIn.length === 1 ? a.alsoIn[0] : `${a.alsoIn.length} other outlets`}` : '';
     const why = [dateText(a.date), english ? '' : a.language, also].filter(Boolean).join(' · ');
     return { article: a, score, strong, english, label: `Article · ${a.outlet}`, why };
@@ -397,11 +525,14 @@ interface Clock {
 }
 const realClock: Clock = { now: () => Date.now(), sleep: (ms) => new Promise((r) => setTimeout(r, ms)) };
 
-/** One request every NEWS_GAP_MS per window, and a rest after a busy answer. */
+/** One request every `gapMs` per window for one source, and a rest after a busy answer. */
 export class NewsGate {
   private next = 0;
   private restUntil = 0;
-  constructor(private readonly clock: Clock = realClock) {}
+  constructor(
+    private readonly clock: Clock = realClock,
+    private readonly gapMs = NEWS_GAP_MS,
+  ) {}
   rest(ms = NEWS_REST_MS): void {
     this.restUntil = this.clock.now() + ms;
   }
@@ -413,7 +544,7 @@ export class NewsGate {
       if (cancelled()) return false;
       const t = this.clock.now();
       if (t >= this.next) {
-        this.next = t + NEWS_GAP_MS;
+        this.next = t + this.gapMs;
         return true;
       }
       await this.clock.sleep(this.next - t);
@@ -421,19 +552,26 @@ export class NewsGate {
   }
 }
 
-let sharedGate = new NewsGate();
-/** This window's answers by query words, newest last. */
+export const NEWS_SOURCES: readonly NewsSource[] = [...MAGAZINE_SOURCES, 'gdelt'];
+
+const newGates = (): Record<NewsSource, NewsGate> =>
+  Object.fromEntries(NEWS_SOURCES.map((s) => [s, new NewsGate(realClock, s === 'gdelt' ? NEWS_GAP_MS : MAGAZINES[s].gapMs)])) as Record<NewsSource, NewsGate>;
+let sharedGates = newGates();
+/** This window's answers by request address, newest last. */
 const cache = new Map<string, NewsArticle[]>();
-const CACHE_MAX = 20;
+const CACHE_MAX = 60;
 
 export function __resetNewsForTests(): void {
   cache.clear();
-  sharedGate = new NewsGate();
+  sharedGates = newGates();
 }
 
 export interface NewsDeps {
   fetch: Fetcher;
+  /** One gate for every source (tests); else each source has its own. */
   gate?: NewsGate;
+  /** Which sources to ask (default: all). */
+  sources?: readonly NewsSource[];
   now?: Date;
   timeoutMs?: number;
 }
@@ -441,16 +579,22 @@ export interface NewsDeps {
 /** True when the filters leave room for news (a journal-type filter rules it out). */
 export const newsFits = (f: SearchFilters): boolean => f.type === 'any';
 
-/** Ask GDELT for articles on `q`. Never throws but for `Cancelled`. */
-export async function searchNews(q: string, f: SearchFilters, deps: NewsDeps, h: SearchHandle): Promise<NewsOutcome> {
-  const now = deps.now ?? new Date();
-  const url = newsFits(f) ? gdeltUrl(q) : null;
-  if (!url) return { ok: false, reason: 'skipped' };
+const hostOf = (source: NewsSource): string => (source === 'gdelt' ? NEWS_HOST : new URL(MAGAZINES[source].base).hostname);
+
+/** The request for `source`, or null when no word is usable. */
+export function newsUrl(source: NewsSource, q: string, f: SearchFilters, now: Date): string | null {
+  return source === 'gdelt' ? gdeltUrl(q) : magazineUrl(source, q, f, now);
+}
+
+type SourceAnswer = { status: 'ok'; list: NewsArticle[] } | { status: 'busy' | 'failed' | 'skipped' };
+
+/** One source: its turn, then one request within the budget. Never throws. */
+async function askSource(source: NewsSource, url: string, deps: NewsDeps, h: SearchHandle): Promise<SourceAnswer> {
   const cached = cache.get(url);
-  if (cached) return { ok: true, articles: rankArticles(cached, q, f, now) };
-  const gate = deps.gate ?? sharedGate;
-  if (gate.resting()) return { ok: false, reason: 'busy' };
-  if (!(await gate.turn(() => h.cancelled))) throw new Cancelled();
+  if (cached) return { status: 'ok', list: cached };
+  const gate = deps.gate ?? sharedGates[source];
+  if (gate.resting()) return { status: 'busy' };
+  if (!(await gate.turn(() => h.cancelled))) return { status: 'skipped' };
   let timer: ReturnType<typeof setTimeout> | undefined;
   let r: FetchResult;
   try {
@@ -465,29 +609,43 @@ export async function searchNews(q: string, f: SearchFilters, deps: NewsDeps, h:
   }
   // An answer that came is kept (and a busy one heeded) even when the
   // search was dropped meanwhile: the same words then need no new request.
-  let out: NewsOutcome;
   if (!r.ok || typeof r.text !== 'string') {
-    if (r.status === 429 || r.status === 503) gate.rest();
-    out = { ok: false, reason: r.status === 429 || r.status === 503 ? 'busy' : 'failed' };
-  } else if (!fromNewsHost(r.finalUrl)) {
-    // Only GDELT's own answer (a redirect elsewhere is not trusted).
-    out = { ok: false, reason: 'failed' };
-  } else {
-    const list = parseGdelt(r.text);
-    if (list) {
-      cache.set(url, list);
-      if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
+    if (r.status === 429 || r.status === 503) {
+      gate.rest();
+      return { status: 'busy' };
     }
-    out = list ? { ok: true, articles: rankArticles(list, q, f, now) } : { ok: false, reason: 'failed' };
+    return { status: 'failed' };
   }
-  if (h.cancelled) throw new Cancelled();
-  return out;
+  // Only the source's own answer (a redirect elsewhere is not trusted).
+  if (!fromHost(r.finalUrl, hostOf(source))) return { status: 'failed' };
+  const list = source === 'gdelt' ? parseGdelt(r.text) : parseMagazine(source, r.text);
+  if (!list) return { status: 'failed' };
+  cache.set(url, list);
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
+  return { status: 'ok', list };
 }
 
-function fromNewsHost(finalUrl: string | undefined): boolean {
+/** Ask every news source for articles on `q`, in parallel. Never throws but for `Cancelled`. */
+export async function searchNews(q: string, f: SearchFilters, deps: NewsDeps, h: SearchHandle): Promise<NewsOutcome> {
+  const now = deps.now ?? new Date();
+  if (!newsFits(f)) return { ok: false, reason: 'skipped' };
+  const asks = (deps.sources ?? NEWS_SOURCES).flatMap((s) => {
+    const url = newsUrl(s, q, f, now);
+    return url ? [{ s, url }] : [];
+  });
+  if (asks.length === 0) return { ok: false, reason: 'skipped' };
+  const answers = await Promise.all(asks.map(({ s, url }) => askSource(s, url, deps, h)));
+  if (h.cancelled) throw new Cancelled();
+  // Magazines first (in NEWS_SOURCES order), GDELT last: a copy of a story keeps the magazine's row.
+  const lists = answers.flatMap((a) => (a.status === 'ok' ? [a.list] : []));
+  if (lists.length === 0) return { ok: false, reason: answers.some((a) => a.status === 'busy') ? 'busy' : 'failed' };
+  return { ok: true, articles: rankArticles(lists.flat(), q, f, now) };
+}
+
+function fromHost(finalUrl: string | undefined, host: string): boolean {
   if (!finalUrl) return true;
   try {
-    return new URL(finalUrl).hostname === NEWS_HOST;
+    return new URL(finalUrl).hostname === host;
   } catch {
     return false;
   }

@@ -18,7 +18,7 @@ import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS, RIBBON_COMMAND_LABELS } from '
 import type { FetchResult } from '../../src/editor/card-resolve.js';
 import { ARXIV_SEARCH, CROSSREF_SEARCH, OPENALEX_AUTHORS, OPENALEX_REFERENCES, OPENALEX_SEARCH } from './research-fixtures.js';
 import { CHATHAM_PREFIX, FED_REGISTER, OSTI_RECORDS, RAND_PREFIX, WP_ATLANTIC, WP_NISKANEN } from './research-policy-fixtures.js';
-import { GDELT_ARTLIST } from './news-fixtures.js';
+import { GDELT_ARTLIST, GRIST_POSTS } from './news-fixtures.js';
 import { NewsGate, __resetNewsForTests } from '../../src/editor/research/news-api.js';
 
 /** A limiter whose waits pass at once (time jumps forward instead of passing). */
@@ -460,6 +460,21 @@ describe('Research panel: tabs and news articles', () => {
     buttonsNamed(top, 'Cut a card')[0]!.click();
     const cfu = document.querySelector('.pmd-cfu-dialog') as HTMLElement;
     expect((cfu.querySelector('.pmd-cfu-source') as HTMLTextAreaElement).value).toBe('https://news.example.com/2026/12/zorbium-levy-cuts-emissions');
+    (Array.from(cfu.querySelectorAll('button')).find((b) => b.textContent === 'Cancel') as HTMLButtonElement).click();
+  });
+
+  it('a magazine article shows its outlet and excerpt, and Cut a card gets the publisher’s own page', async () => {
+    const base = fakeFetch();
+    const fetch = async (u: string): Promise<FetchResult> =>
+      new URL(u).hostname === 'grist.org' ? { ok: true, kind: 'json', text: GRIST_POSTS, finalUrl: u } : /gdeltproject/.test(u) ? { ok: false, error: 'offline' } : base.fetch(u);
+    openResearch(view, { fetch, limiter: noWait(), newsGate: gate() });
+    await search('zorbium levy');
+    const row = Array.from(dialog().querySelectorAll('.pmd-research-article')).find((r) => r.textContent!.includes('Three states weigh'))!;
+    expect(row.querySelector('.pmd-research-kind')!.textContent).toBe('Article · Grist');
+    expect(row.querySelector('.pmd-research-snippet')!.textContent).toContain('Lawmakers in three states');
+    buttonsNamed(row, 'Cut a card')[0]!.click();
+    const cfu = document.querySelector('.pmd-cfu-dialog') as HTMLElement;
+    expect((cfu.querySelector('.pmd-cfu-source') as HTMLTextAreaElement).value).toBe('https://grist.org/climate/zorbium-levy-states/');
     (Array.from(cfu.querySelectorAll('button')).find((b) => b.textContent === 'Cancel') as HTMLButtonElement).click();
   });
 
