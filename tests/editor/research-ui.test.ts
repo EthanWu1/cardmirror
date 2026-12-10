@@ -14,6 +14,7 @@ import { schema } from '../../src/schema/index.js';
 import { settings } from '../../src/editor/settings.js';
 import { openResearch, __resetResearchForTests } from '../../src/editor/research/research-ui.js';
 import { RateLimiter } from '../../src/editor/research/research-api.js';
+import { RequestGate } from '../../src/editor/research/find-book.js';
 import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS, RIBBON_COMMAND_LABELS } from '../../src/editor/ribbon-commands.js';
 import type { FetchResult } from '../../src/editor/card-resolve.js';
 import type { CardLibraryClient } from '../../src/editor/card-library-client.js';
@@ -220,7 +221,7 @@ describe('Research panel', () => {
       return f.fetch(u);
     };
     const opened: string[] = [];
-    openResearch(view, { fetch: fetchBook, limiter: noWait(), openExternal: (u) => opened.push(u), cardLibrary: async () => client });
+    openResearch(view, { fetch: fetchBook, limiter: noWait(), bookGate: new RequestGate(0), openExternal: (u) => opened.push(u), cardLibrary: async () => client });
     const input = dialog().querySelector('.pmd-research-input') as HTMLInputElement;
     input.value = 'imaginary levies';
     (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
@@ -239,6 +240,45 @@ describe('Research panel', () => {
     expect(labels[0]).toBe('Borrow on Open Library');
     buttonsNamed(row, 'Borrow on Open Library')[0]!.click();
     expect(opened).toEqual(['https://openlibrary.org/books/OL2M']);
+  });
+
+  it('Find this book on a chapter looks for the book it is in, with no author', async () => {
+    const chapter = JSON.stringify({
+      status: 'ok',
+      message: {
+        items: [
+          {
+            DOI: '10.5555/zz.chap.1',
+            title: ['Imaginary Levies in Wartime'],
+            author: [{ given: 'Cy', family: 'Chapterwright' }],
+            issued: { 'date-parts': [[2010]] },
+            'container-title': ['The Handbook of Invented Taxes'],
+            type: 'book-chapter',
+          },
+        ],
+      },
+    });
+    const calls: string[] = [];
+    const fetch = async (u: string): Promise<FetchResult> => {
+      calls.push(u);
+      if (/crossref/.test(u)) return { ok: true, kind: 'json', text: chapter };
+      if (u.startsWith('https://openlibrary.org/')) return { ok: true, kind: 'json', text: JSON.stringify({ docs: [] }) };
+      return { ok: false, error: 'no route' };
+    };
+    openResearch(view, { fetch, limiter: noWait(), bookGate: new RequestGate(0), openExternal: () => {} });
+    const input = dialog().querySelector('.pmd-research-input') as HTMLInputElement;
+    input.value = 'imaginary levies';
+    (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    const row = Array.from(dialog().querySelectorAll<HTMLElement>('.pmd-research-result')).find((li) => li.querySelector('.pmd-research-title')!.textContent === 'Imaginary Levies in Wartime')!;
+    expect(row).toBeTruthy();
+    buttonsNamed(row, 'Find this book')[0]!.click();
+    await flush();
+    const ol = calls.filter((u) => u.startsWith('https://openlibrary.org/'));
+    expect(ol).toHaveLength(1);
+    const sent = new URL(ol[0]!);
+    expect(sent.searchParams.get('title')).toBe('The Handbook of Invented Taxes');
+    expect(sent.searchParams.has('author')).toBe(false);
   });
 
   it('offers Open through library when a sign-in link is set', async () => {
@@ -276,7 +316,7 @@ describe('Research panel', () => {
       if (second && /arxiv|semanticscholar/.test(u)) return Promise.resolve({ ok: false, error: 'offline' });
       return base.fetch(u);
     };
-    openResearch(view, { fetch, limiter: noWait(), openExternal: () => {} });
+    openResearch(view, { fetch, limiter: noWait(), bookGate: new RequestGate(0), openExternal: () => {} });
     const input = dialog().querySelector('.pmd-research-input') as HTMLInputElement;
     const submit = (): void => void (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
     input.value = 'first query';
@@ -417,7 +457,7 @@ describe('Research panel: think tanks and government', () => {
     const base = policyFetch();
     const fetch = (u: string): Promise<FetchResult> =>
       /api\.openalex\.org\/works\/doi:/.test(u) ? Promise.resolve({ ok: true, kind: 'json', text: '{"id":"https://openalex.org/W9990001"}' }) : base.fetch(u);
-    openResearch(view, { fetch, limiter: noWait(), openExternal: () => {} });
+    openResearch(view, { fetch, limiter: noWait(), bookGate: new RequestGate(0), openExternal: () => {} });
     await search('pretend policy');
     const status = (): string => dialog().querySelector('.pmd-research-status')!.textContent ?? '';
     const shown = (): number => dialog().querySelectorAll('.pmd-research-result').length;

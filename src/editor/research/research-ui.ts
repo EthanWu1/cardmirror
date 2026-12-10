@@ -60,7 +60,7 @@ import { GROUP_LABELS, SOURCE_GROUPS, type SourceGroup } from './policy-sources.
 import { mountCardsTab } from './research-cards-ui.js';
 import { citingButton, moreFromAuthorButton, type AuthorUiDeps } from './author-ui.js';
 import { findBookButton } from './find-book-ui.js';
-import { bookQueryOf, isBookUrl, isbnFromUrl } from './find-book.js';
+import { bookQueryOf, isBookUrl, isbnFromUrl, type RequestGate } from './find-book.js';
 import { cardLibraryAvailable, getCardLibraryClient, type CardLibraryClient } from '../card-library-client.js';
 import type { CardLibrarySource } from '../card-library-protocol.js';
 import { nextLibraryQid } from './card-library-ui.js';
@@ -78,6 +78,8 @@ export interface ResearchDeps {
   openExternal?: (url: string) => void;
   /** Overrides the card library client (tests); null: no card library. */
   cardLibrary?: (() => Promise<CardLibraryClient | null>) | null;
+  /** Overrides the Open Library request spacing of Find this book (tests). */
+  bookGate?: RequestGate;
 }
 
 /** Library sources asked for per search (the list shows LIST_MAX rows at most). */
@@ -274,7 +276,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   dialog.append(header, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
   const authorDeps: AuthorUiDeps = { view, fetch: fetcher, limiter, openExternal };
-  const bookDeps = { fetch: fetcher, openExternal };
+  const bookDeps = { fetch: fetcher, openExternal, ...(deps.bookGate ? { gate: deps.bookGate } : {}) };
   // The card library: the articles and books teams already cut, first in the list.
   const cardLib = deps.cardLibrary !== undefined ? deps.cardLibrary : cardLibraryAvailable() ? getCardLibraryClient : null;
   const cardsTab = mountCardsTab({
@@ -404,7 +406,9 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     if (citing) actions.append(citing);
     // Books, chapters and anything with no free copy: where to get it.
     if (w.type === 'chapter' || w.venueKind === 'book' || !free) {
-      const q = bookQueryOf(w.title, w.authors[0]?.name ?? '');
+      // A chapter: look for the book it is in (its editors are not the chapter's authors).
+      const chapterOf = w.type === 'chapter' && w.venue ? w.venue : '';
+      const q = chapterOf ? bookQueryOf(chapterOf, '') : bookQueryOf(w.title, w.authors[0]?.name ?? '');
       if (q) actions.append(findBookButton(li, q, bookDeps));
     }
 

@@ -22,11 +22,15 @@ import {
   parseOpenLibrary,
   rankOptions,
   searchLinks,
+  RequestGate,
   type BookOption,
   type BookQuery,
 } from '../../src/editor/research/find-book.js';
 import { findBookButton } from '../../src/editor/research/find-book-ui.js';
 import type { FetchResult } from '../../src/editor/card-resolve.js';
+
+/** No spacing between requests (the spacing has its own test). */
+const G = new RequestGate(0);
 
 const doc = (o: Record<string, unknown>): Record<string, unknown> => ({ key: '/works/OL100W', title: 'The Sample Book', author_name: ['Ann Example'], first_publish_year: 1999, ...o });
 const answer = (...docs: Record<string, unknown>[]): string => JSON.stringify({ numFound: docs.length, start: 0, docs });
@@ -124,7 +128,7 @@ describe('findBook', () => {
       calls.push({ url: a[0], mode: a[1], args: a.length });
       return { ok: true, kind: 'json', text: answer(doc({ ebook_access: 'public', lending_edition_s: 'OL7M' })) };
     };
-    const r = await findBook(Q, { fetch });
+    const r = await findBook(Q, { gate: G, fetch });
     expect(calls).toHaveLength(1);
     expect(calls[0]!.mode).toBe('api');
     expect(calls[0]!.args).toBe(2);
@@ -136,22 +140,54 @@ describe('findBook', () => {
   });
 
   it('gives up on Open Library after the budget and still offers the links', async () => {
-    const r = await findBook(Q, { fetch: () => new Promise<FetchResult>(() => {}), budgetMs: 20 });
+    const r = await findBook(Q, { gate: G, fetch: () => new Promise<FetchResult>(() => {}), budgetMs: 20 });
     expect(r.openLibrary.state).toBe('timeout');
     expect(r.openLibrary.note).toMatch(/didn’t answer within/);
     expect(r.options).toHaveLength(4);
   });
 
   it('reports a failed or busy Open Library, and the web edition with no fetch path', async () => {
-    expect((await findBook(Q, { fetch: async () => ({ ok: false, status: 429, error: 'x' }) })).openLibrary).toMatchObject({ state: 'error', note: expect.stringMatching(/busy/) });
-    expect((await findBook(Q, { fetch: () => Promise.reject(new Error('boom')) })).openLibrary.state).toBe('error');
-    const off = await findBook(Q, { fetch: null });
+    expect((await findBook(Q, { gate: G, fetch: async () => ({ ok: false, status: 429, error: 'x' }) })).openLibrary).toMatchObject({ state: 'error', note: expect.stringMatching(/busy/) });
+    expect((await findBook(Q, { gate: G, fetch: () => Promise.reject(new Error('boom')) })).openLibrary.state).toBe('error');
+    const off = await findBook(Q, { gate: G, fetch: null });
     expect(off.openLibrary.state).toBe('offline');
     expect(off.options).toHaveLength(4);
   });
 
+  it('does not read an answer that was redirected off Open Library', async () => {
+    const r = await findBook(Q, { gate: G, fetch: async () => ({ ok: true, kind: 'json', text: answer(doc({ ebook_access: 'public' })), finalUrl: 'https://elsewhere.example/search.json' }) });
+    expect(r.openLibrary.state).toBe('error');
+    expect(r.options.map((o) => o.kind)).not.toContain('read-free');
+  });
+
+  it('spaces Open Library requests a second apart, and sends none once out of time', async () => {
+    let t = 0;
+    const waits: number[] = [];
+    const gate = new RequestGate(1000, () => t, async (ms) => {
+      // The slot each waiting request goes out at.
+      waits.push(t + ms);
+      t += ms;
+    });
+    let sent = 0;
+    const fetch = async (): Promise<FetchResult> => (sent++, { ok: true, kind: 'json', text: answer() });
+    await Promise.all([findBook(Q, { gate, fetch }), findBook(Q, { gate, fetch }), findBook(Q, { gate, fetch })]);
+    // The first goes at once, the next two wait for their slots (1 s and 2 s on).
+    expect(waits).toEqual([1000, 2000]);
+    expect(sent).toBe(3);
+    // A slot later than the budget: timed out, and the request never goes.
+    let release: () => void = () => {};
+    const slowGate = new RequestGate(0);
+    slowGate.turn = () => new Promise<void>((res) => (release = res));
+    const calls: string[] = [];
+    const r = await findBook(Q, { gate: slowGate, budgetMs: 10, fetch: async (u) => (calls.push(u), { ok: true, kind: 'json', text: answer() }) });
+    expect(r.openLibrary.state).toBe('timeout');
+    release();
+    await flush();
+    expect(calls).toHaveLength(0);
+  });
+
   it('says Not on Open Library when nothing matches', async () => {
-    const r = await findBook(Q, { fetch: async () => ({ ok: true, kind: 'json', text: answer() }) });
+    const r = await findBook(Q, { gate: G, fetch: async () => ({ ok: true, kind: 'json', text: answer() }) });
     expect(r.openLibrary).toMatchObject({ state: 'none', note: 'Not on Open Library.' });
   });
 });
@@ -159,17 +195,20 @@ describe('findBook', () => {
 describe('the panel', () => {
   it('shows checking, then the ranked ways, opens links, and closes on a second click', async () => {
     let release: (r: FetchResult) => void = () => {};
-    const fetch = (): Promise<FetchResult> => new Promise((res) => (release = res));
+    let asked = 0;
+    const fetch = (): Promise<FetchResult> => (asked++, new Promise((res) => (release = res)));
     const opened: string[] = [];
     const row = document.createElement('li');
     document.body.append(row);
-    const b = findBookButton(row, Q, { fetch, openExternal: (u) => opened.push(u) });
+    const b = findBookButton(row, Q, { gate: G, fetch, openExternal: (u) => opened.push(u) });
     row.append(b);
     b.click();
     const panel = row.querySelector('.pmd-research-book') as HTMLElement;
     expect(panel.dataset['openLibrary']).toBe('checking');
     expect(panel.textContent).toContain('Checking Open Library…');
     expect(b.getAttribute('aria-expanded')).toBe('true');
+    await flush();
+    expect(asked).toBe(1);
     release({ ok: true, kind: 'json', text: answer(doc({ ebook_access: 'borrowable', lending_edition_s: 'OL3M' })) });
     await flush();
     expect(panel.dataset['openLibrary']).toBe('found');
@@ -181,12 +220,17 @@ describe('the panel', () => {
     b.click();
     expect(row.querySelector('.pmd-research-book')).toBeNull();
     expect(b.getAttribute('aria-expanded')).toBe('false');
+    // Reopening shows the same answer without asking again.
+    b.click();
+    await flush();
+    expect(asked).toBe(1);
+    expect(row.querySelector('.pmd-research-book-list button')!.textContent).toBe('Borrow on Open Library');
     row.remove();
   });
 
   it('shows Not on Open Library and the timeout as states', async () => {
     const row = document.createElement('li');
-    const none = findBookButton(row, Q, { fetch: async () => ({ ok: true, kind: 'json', text: answer() }), openExternal: () => {} });
+    const none = findBookButton(row, Q, { gate: G, fetch: async () => ({ ok: true, kind: 'json', text: answer() }), openExternal: () => {} });
     none.click();
     await flush();
     let panel = row.querySelector('.pmd-research-book') as HTMLElement;
@@ -194,7 +238,7 @@ describe('the panel', () => {
     expect(panel.querySelector('.pmd-research-more-status')!.textContent).toBe('Not on Open Library.');
     none.click();
 
-    const slow = findBookButton(row, Q, { fetch: () => new Promise<FetchResult>(() => {}), openExternal: () => {}, budgetMs: 10 });
+    const slow = findBookButton(row, Q, { gate: G, fetch: () => new Promise<FetchResult>(() => {}), openExternal: () => {}, budgetMs: 10 });
     slow.click();
     await new Promise((r) => setTimeout(r, 30));
     await flush();
@@ -207,9 +251,12 @@ describe('the panel', () => {
   it('drops an answer that arrives after the panel was closed', async () => {
     let release: (r: FetchResult) => void = () => {};
     const row = document.createElement('li');
-    const b = findBookButton(row, Q, { fetch: () => new Promise((res) => (release = res)), openExternal: () => {} });
+    let asked = 0;
+    const b = findBookButton(row, Q, { gate: G, fetch: () => (asked++, new Promise((res) => (release = res))), openExternal: () => {} });
     b.click();
+    await flush();
     b.click();
+    expect(asked).toBe(1);
     release({ ok: true, kind: 'json', text: answer(doc({ ebook_access: 'public' })) });
     await flush();
     expect(row.querySelector('.pmd-research-book')).toBeNull();
@@ -218,7 +265,7 @@ describe('the panel', () => {
   it('renders a hostile title as text and never opens a link off the allowed hosts', async () => {
     const opened: string[] = [];
     const row = document.createElement('li');
-    const b = findBookButton(row, { title: '<img src=x onerror=alert(1)>', author: '', isbn: '' }, { fetch: null, openExternal: (u) => opened.push(u) });
+    const b = findBookButton(row, { title: '<img src=x onerror=alert(1)>', author: '', isbn: '' }, { gate: G, fetch: null, openExternal: (u) => opened.push(u) });
     b.click();
     await flush();
     expect(row.querySelector('img')).toBeNull();

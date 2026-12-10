@@ -9,12 +9,14 @@
  */
 
 import type { Fetcher } from '../card-resolve.js';
-import { LINK_HOSTS, findBook, onHosts, type BookOption, type BookQuery, type FindBookResult } from './find-book.js';
+import { LINK_HOSTS, findBook, onHosts, type BookOption, type BookQuery, type FindBookResult, type RequestGate } from './find-book.js';
 
 export interface FindBookUiDeps {
   fetch: Fetcher | null;
   openExternal: (url: string) => void;
   budgetMs?: number;
+  /** Overrides the shared Open Library spacing (tests). */
+  gate?: RequestGate;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -55,6 +57,8 @@ export function renderFindBook(panel: HTMLElement, r: FindBookResult, deps: Find
 export function findBookButton(row: HTMLElement, query: BookQuery, deps: FindBookUiDeps): HTMLButtonElement {
   let panel: HTMLElement | null = null;
   let gen = 0;
+  /** A settled answer (found or not), kept for this row. */
+  let done: FindBookResult | null = null;
   const b = el('button', 'pmd-research-action pmd-research-more-btn pmd-research-find-book', 'Find this book');
   b.type = 'button';
   b.title = 'Open Library, HCPL catalog and e-books, interlibrary loan, Google Books';
@@ -76,7 +80,13 @@ export function findBookButton(row: HTMLElement, query: BookQuery, deps: FindBoo
     panel = p;
     row.append(p);
     b.setAttribute('aria-expanded', 'true');
-    void findBook(query, { fetch: deps.fetch, ...(deps.budgetMs !== undefined ? { budgetMs: deps.budgetMs } : {}) }).then((r) => {
+    // Reopening shows the last answer again instead of asking twice.
+    if (done) {
+      renderFindBook(p, done, deps);
+      return;
+    }
+    void findBook(query, { fetch: deps.fetch, ...(deps.budgetMs !== undefined ? { budgetMs: deps.budgetMs } : {}), ...(deps.gate ? { gate: deps.gate } : {}) }).then((r) => {
+      if (r.openLibrary.state === 'found' || r.openLibrary.state === 'none') done = r;
       if (mine !== gen || panel !== p) return;
       renderFindBook(p, r, deps);
     });

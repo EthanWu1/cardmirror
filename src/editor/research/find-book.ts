@@ -247,10 +247,33 @@ export interface FindBookResult {
   openLibrary: { state: OlState; note: string; ms: number };
 }
 
+/** Spaces requests to one service (Open Library asks for about one a second). */
+export class RequestGate {
+  private next = 0;
+  constructor(
+    private readonly gapMs = 1_000,
+    private readonly now: () => number = () => Date.now(),
+    private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+  ) {}
+
+  /** Wait for this request's slot (booked at once, in call order). */
+  async turn(): Promise<void> {
+    const t = this.now();
+    const at = Math.max(t, this.next);
+    this.next = at + this.gapMs;
+    if (at > t) await this.sleep(at - t);
+  }
+}
+
+/** One per window: the spacing holds across rows. */
+const sharedGate = new RequestGate();
+
 export interface FindBookDeps {
   fetch: Fetcher | null;
   budgetMs?: number;
   now?: () => number;
+  /** Overrides the shared Open Library spacing (tests). */
+  gate?: RequestGate;
 }
 
 /** True when `url` is https on one of `hosts` (exact name, default port). */
@@ -290,13 +313,26 @@ async function checkOpenLibrary(q: BookQuery, deps: FindBookDeps): Promise<{ sta
   const url = openLibrarySearchUrl(q);
   if (!onHosts(url, FETCH_HOSTS)) return { state: 'error', note: 'Open Library could not be checked.', option: null, isbn: '', ms: 0 };
   const budget = deps.budgetMs ?? FIND_BOOK_BUDGET_MS;
-  let r: FetchResult | typeof TIMEOUT;
+  const fetcher = deps.fetch;
+  const gate = deps.gate ?? sharedGate;
+  let late = false;
+  const ask = async (): Promise<FetchResult | null> => {
+    await gate.turn();
+    // Out of time while waiting for the slot: the request is not sent.
+    return late ? null : fetcher(url, 'api');
+  };
+  let r: FetchResult | null | typeof TIMEOUT;
   try {
-    r = await withBudget(deps.fetch(url, 'api'), budget);
+    r = await withBudget(ask(), budget);
   } catch {
     return { state: 'error', note: 'Open Library could not be reached.', option: null, isbn: '', ms: ms() };
   }
-  if (r === TIMEOUT) return { state: 'timeout', note: `Open Library didn’t answer within ${Math.round(budget / 1000)} seconds.`, option: null, isbn: '', ms: ms() };
+  if (r === TIMEOUT || r === null) {
+    late = true;
+    return { state: 'timeout', note: `Open Library didn’t answer within ${Math.round(budget / 1000)} seconds.`, option: null, isbn: '', ms: ms() };
+  }
+  // A redirect off Open Library is not read.
+  if (r.ok && r.finalUrl && !onHosts(r.finalUrl, FETCH_HOSTS)) return { state: 'error', note: 'Open Library could not be checked.', option: null, isbn: '', ms: ms() };
   if (!r.ok || typeof r.text !== 'string') {
     return { state: 'error', note: r.status === 429 ? 'Open Library is busy; try again in a moment.' : 'Open Library could not be reached.', option: null, isbn: '', ms: ms() };
   }
