@@ -13,6 +13,7 @@ import { showToast } from '../toast.js';
 import type { Fetcher } from '../card-resolve.js';
 import { Cancelled, RateLimiter, bestFreeCopy, cardSource, citeUrl, newHandle, type ResearchWork, type SearchHandle } from './research-api.js';
 import { findAuthor, newestCiting, worksOfAuthor, type AuthorCandidate, type AuthorHint } from './author-works.js';
+import { btn, el } from './research-row.js';
 
 export interface AuthorUiDeps {
   view: EditorView;
@@ -37,21 +38,6 @@ export function openExternalDefault(url: string): void {
 /** Shared by every row of the window when the caller has no limiter. */
 const fallbackLimiter = new RateLimiter();
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-function btn(cls: string, text: string, onClick: () => void, title?: string): HTMLButtonElement {
-  const b = el('button', cls, text);
-  b.type = 'button';
-  if (title) b.title = title;
-  b.addEventListener('click', onClick);
-  return b;
-}
-
 /** "2025 · Journal of X · free PDF" */
 export function workLine(w: ResearchWork): string {
   const bits: string[] = [];
@@ -65,20 +51,22 @@ export function workLine(w: ResearchWork): string {
 }
 
 function renderWork(w: ResearchWork, deps: AuthorUiDeps): HTMLElement {
+  // A tidy sub-row: title and one line on the left, two quiet links on the right.
   const li = el('li', 'pmd-research-more-work');
-  li.append(el('div', 'pmd-research-more-title', w.title));
+  const text = el('div', 'pmd-research-more-text');
+  text.append(el('div', 'pmd-research-more-title', w.title));
   const line = workLine(w);
-  if (line) li.append(el('div', 'pmd-research-why', line));
-  const actions = el('div', 'pmd-research-actions');
+  if (line) text.append(el('div', 'pmd-research-why', line));
+  const actions = el('div', 'pmd-research-sub-actions');
   const open = bestFreeCopy(w)?.url || citeUrl(w);
-  if (open) actions.append(btn('pmd-research-action', 'Open', () => deps.openExternal(open), open));
+  if (open) actions.append(btn('pmd-research-sublink', 'Open', () => deps.openExternal(open), open));
   const cut = cardSource(w);
   if (cut) {
     actions.append(
-      btn('pmd-research-action pmd-research-cut', 'Cut a card', () => (deps.cutCard ? deps.cutCard(cut) : openCardFromUrl(deps.view, { source: cut })), 'Opens Card from URL with this work'),
+      btn('pmd-research-sublink pmd-research-sublink-primary', 'Cut a card', () => (deps.cutCard ? deps.cutCard(cut) : openCardFromUrl(deps.view, { source: cut })), 'Opens Card from URL with this work'),
     );
   }
-  li.append(actions);
+  li.append(text, actions);
   return li;
 }
 
@@ -100,7 +88,9 @@ function panelButton(row: HTMLElement, label: string, title: string, load: (pane
         return;
       }
       const p = el('div', 'pmd-research-more');
+      p.setAttribute('role', 'region');
       p.setAttribute('aria-label', label);
+      p.append(panelHead(label, () => b.click()));
       panel = p;
       row.append(p);
       b.setAttribute('aria-expanded', 'true');
@@ -117,12 +107,27 @@ function panelButton(row: HTMLElement, label: string, title: string, load: (pane
   return b;
 }
 
+/** A panel's head: what it is, and Hide (the same as clicking its menu item again). */
+export function panelHead(label: string, hide: () => void): HTMLElement {
+  const head = el('div', 'pmd-research-more-head');
+  const onHide = (): void => {
+    // The Hide button goes with the panel: focus returns to the row's ⋯.
+    const back = head.closest('.pmd-research-result')?.querySelector<HTMLElement>(':scope > .pmd-research-actions .pmd-research-menu-btn');
+    hide();
+    back?.focus();
+  };
+  head.append(el('span', 'pmd-research-more-label', label), btn('pmd-research-sublink', 'Hide', onHide, `Hide “${label}”`));
+  return head;
+}
+
 function setPanelStatus(panel: HTMLElement, text: string, error = false): void {
   let s = panel.querySelector<HTMLElement>(':scope > .pmd-research-more-status');
   if (!s) {
     s = el('div', 'pmd-research-status pmd-research-more-status');
     s.setAttribute('aria-live', 'polite');
-    panel.prepend(s);
+    const head = panel.querySelector(':scope > .pmd-research-more-head');
+    if (head) head.after(s);
+    else panel.prepend(s);
   }
   s.textContent = text;
   s.classList.toggle('pmd-research-status-error', error);

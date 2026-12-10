@@ -79,6 +79,26 @@ export function isbnFromUrl(url: string): string {
   return m ? cleanIsbn(m[1]!) : '';
 }
 
+/** A publisher name that is plainly a book publisher ("Example Press",
+ *  "Penguin Books", "Routledge Publishing"); journals and outlets are not. */
+export function isBookPublisher(publication: string): boolean {
+  const p = publication.trim().replace(/[.,;]+$/, '');
+  if (!p) return false;
+  // "Monthly Review Press": a name ending in Press is a press.
+  if (/\bpress$/i.test(p)) return true;
+  if (/\b(?:journal|review|quarterly|magazine|times|post|news|bulletin|proceedings|letters)\b/i.test(p)) return false;
+  return BOOK_PUBLISHER.test(p);
+}
+
+/** Book publishing words, and the big trade and academic houses that go by name alone. */
+const BOOK_PUBLISHER = new RegExp(
+  '\\b(?:press|books|publishing|publishers|verlag|editions|' +
+    'random house|penguin|knopf|doubleday|vintage|crown|viking|scribner|norton|harper ?collins|harper|' +
+    'simon (?:&|and) schuster|hachette|little,? brown|macmillan|palgrave|bloomsbury|routledge|polity|verso|' +
+    'basic books|public ?affairs|st\\.? martin\'?s|farrar|houghton mifflin|wiley[- ]blackwell|blackwell)\\b',
+  'i',
+);
+
 /** Book links: Google Books, Open Library, Internet Archive, stores. */
 export function isBookUrl(url: string): boolean {
   return /^https?:\/\/(?:[a-z0-9-]+\.)*(?:books\.google\.[a-z.]+|openlibrary\.org|archive\.org\/details|amazon\.[a-z.]+|barnesandnoble\.com|goodreads\.com|worldcat\.org)/i.test(url) || !!isbnFromUrl(url);

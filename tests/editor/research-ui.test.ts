@@ -23,6 +23,8 @@ import { ARXIV_SEARCH, CROSSREF_SEARCH, OPENALEX_AUTHORS, OPENALEX_REFERENCES, O
 import { CHATHAM_PREFIX, FED_REGISTER, OSTI_RECORDS, RAND_PREFIX, WP_ATLANTIC, WP_NISKANEN } from './research-policy-fixtures.js';
 import { GDELT_ARTLIST, GRIST_POSTS } from './news-fixtures.js';
 import { NewsGate, __resetNewsForTests } from '../../src/editor/research/news-api.js';
+import { __resetSignInHintForTests } from '../../src/editor/research/library-ui.js';
+import type { LibraryApi } from '../../src/editor/research/library-api.js';
 
 /** A limiter whose waits pass at once (time jumps forward instead of passing). */
 const noWait = (): RateLimiter => {
@@ -131,9 +133,26 @@ describe('Research panel', () => {
     const paywalled = Array.from(items).find((li) => li.querySelector('.pmd-research-badge-paywalled'))!;
     expect(buttonsNamed(paywalled, 'Open through library')).toHaveLength(0);
     expect(dialog().querySelector('.pmd-research-foot')!.textContent).toContain('Settings');
-    // Find this book: on the paywalled row, not on the free one.
-    expect(buttonsNamed(paywalled, 'Find this book')).toHaveLength(1);
+    // Find this book: only books and chapters, so not on a journal article, paywalled or free.
+    expect(buttonsNamed(paywalled, 'Find this book')).toHaveLength(0);
     expect(buttonsNamed(first, 'Find this book')).toHaveLength(0);
+    // The row's one action is Cut a card; the rest sit in its ⋯ menu, closed until asked for.
+    expect(first.querySelector('.pmd-research-primary')!.textContent).toBe('Cut a card');
+    const menu = first.querySelector('.pmd-research-menu') as HTMLElement;
+    expect(menu.hidden).toBe(true);
+    expect(buttonsNamed(menu, 'More from this author')).toHaveLength(1);
+    const trigger = first.querySelector('.pmd-research-menu-btn') as HTMLButtonElement;
+    trigger.click();
+    expect(menu.hidden).toBe(false);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    // Escape closes the menu first, leaving the dialog open.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(menu.hidden).toBe(true);
+    expect(dialog()).toBeTruthy();
+    // The title opens the free copy.
+    (first.querySelector('.pmd-research-title') as HTMLButtonElement).click();
+    expect(opened.at(-1)).toBe(opened[0]);
+    opened.pop();
     buttonsNamed(paywalled, 'Ask the author')[0]!.click();
     expect(opened[1]!.startsWith('mailto:?subject=')).toBe(true);
     expect(f.calls.some((u) => /mailto/i.test(u))).toBe(false);
@@ -307,6 +326,92 @@ describe('Research panel', () => {
     expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(5);
   });
 
+  it('a journal article teams cut with no link gets no Find this book; its long author list sits behind "more"', async () => {
+    const article: CardLibrarySource = {
+      key: 't:pretend winter|quill', title: 'Pretend winter and imaginary crops', publication: 'BioScience', author: 'Avery Quill',
+      quals: 'Professor at Nowhere; with Bo Rook (Fellow, Invented Institute), Cy Lark and Di Wren', moreAuthors: true, year: 2024, url: '', doi: '', teams: 2, cards: 3, quality: 0,
+    };
+    const client = {
+      status: async () => ({ ready: true, paused: false, busy: false, sources: [], cards: 1, unique: 1, diskBytes: 1 }),
+      query: async (p: { qid: number }) => ({ qid: p.qid, cancelled: false, total: 1, offset: 0, hits: [], tookMs: 1 }),
+      sources: async (p: { qid: number }) => ({ qid: p.qid, cancelled: false, sources: [article], total: 1, scanned: 1, capped: false, tookMs: 1 }),
+      onChanged: () => () => {},
+      onStatus: () => () => {},
+    } as unknown as CardLibraryClient;
+    openResearch(view, { fetch: fakeFetch().fetch, limiter: noWait(), openExternal: () => {}, cardLibrary: async () => client });
+    (dialog().querySelector('.pmd-research-input') as HTMLInputElement).value = 'imaginary levies';
+    (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    const row = Array.from(dialog().querySelectorAll<HTMLElement>('.pmd-research-library-source')).find((li) => li.dataset['source'] === article.key)!;
+    expect(buttonsNamed(row, 'Find this book')).toHaveLength(0);
+    expect(buttonsNamed(row, 'Show its cards')).toHaveLength(1);
+    // One meta line: the lead author and the first part of the qualification.
+    expect(row.querySelector('.pmd-research-authors')!.textContent).toBe('Avery Quill et al., Professor at Nowhere');
+    const full = row.querySelector('.pmd-research-authors-full') as HTMLElement;
+    expect(full.hidden).toBe(true);
+    expect(full.textContent).toContain('Cy Lark and Di Wren');
+    buttonsNamed(row, 'more')[0]!.click();
+    expect(full.hidden).toBe(false);
+  });
+
+  it('the HCPL sign-in is a quiet hint that can be dismissed for the session', async () => {
+    settings.set('researchLibraryPrefix', 'https://lib.example.org/login?url=');
+    settings.set('librarySearch', false);
+    settings.set('librarySearchChosen', false);
+    const signIn = vi.fn(async () => true);
+    const library = {
+      libraryStatus: async () => ({ signedIn: 'no', databases: [{ id: 'db1', label: 'Pretend Index', vendor: 'ebsco', defaultOn: true }] }),
+      libraryConfigure: async () => ({ signedIn: 'no', databases: [] }),
+      librarySearch: async () => ({ status: 'signed-out', results: [] }),
+      librarySignIn: signIn,
+    } as unknown as LibraryApi;
+    __resetSignInHintForTests();
+    const search = async (): Promise<void> => {
+      (dialog().querySelector('.pmd-research-input') as HTMLInputElement).value = 'imaginary levies';
+      (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+      await flush();
+    };
+    openResearch(view, { fetch: fakeFetch().fetch, limiter: noWait(), openExternal: () => {}, library });
+    await search();
+    const hint = dialog().querySelector('.pmd-research-library-signin') as HTMLElement;
+    expect(hint.textContent).toContain('Sign in to HCPL to include library databases');
+    expect(hint.closest('.pmd-research-note, .pmd-research-notes > .pmd-research-note')).toBeNull();
+    buttonsNamed(hint, 'Sign in')[0]!.click();
+    expect(signIn).toHaveBeenCalledTimes(1);
+    buttonsNamed(hint, '×')[0]!.click();
+    expect(dialog().querySelector('.pmd-research-library-signin')).toBeNull();
+    await search();
+    expect(dialog().querySelector('.pmd-research-library-signin')).toBeNull();
+    // With library search on, a search that finds the session signed out still says so.
+    settings.set('librarySearch', true);
+    await search();
+    expect(dialog().querySelector('.pmd-research-library-signin')!.textContent).toContain('Sign in to HCPL');
+    settings.set('librarySearch', false);
+    __resetSignInHintForTests();
+    settings.set('researchLibraryPrefix', '');
+  });
+
+  it('the kinds chip folds Papers / News into one menu and names what is shown', async () => {
+    openResearch(view, { fetch: fakeFetch().fetch, limiter: noWait(), openExternal: () => {} });
+    const trigger = dialog().querySelector('.pmd-research-kinds .pmd-research-menu-btn') as HTMLButtonElement;
+    expect(trigger.textContent).toBe('All kinds');
+    const news = dialog().querySelector('.pmd-research-chip[data-group="news"]') as HTMLButtonElement;
+    expect(news.getAttribute('role')).toBe('menuitemcheckbox');
+    trigger.click();
+    news.click();
+    // The menu stays open while picking.
+    expect((dialog().querySelector('.pmd-research-kinds .pmd-research-menu') as HTMLElement).hidden).toBe(false);
+    expect(news.getAttribute('aria-checked')).toBe('false');
+    expect(trigger.textContent).toBe('Papers');
+    news.click();
+    expect(trigger.textContent).toBe('All kinds');
+    // Free only is a toggle chip.
+    const free = dialog().querySelector('#pmd-research-free') as HTMLButtonElement;
+    expect(free.getAttribute('aria-pressed')).toBe('false');
+    free.click();
+    expect(free.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('Back returns to the newer search, even when it was still loading', async () => {
     const base = fakeFetch();
     let second = false;
@@ -465,7 +570,7 @@ describe('Research panel: think tanks and government', () => {
     chip('Papers').click();
     const visible = shown();
     expect(dialog().querySelectorAll('.pmd-research-result[data-group="papers"]').length).toBe(0);
-    expect(status()).toMatch(new RegExp(`^${visible} results \\(\\d+ hidden by the source chips\\)$`));
+    expect(status()).toMatch(new RegExp(`^${visible} results \\(\\d+ hidden by the kind filter\\)$`));
 
     // A RAND report has a DOI, so its References can be listed: they are papers, shown although Papers is off.
     const rand = Array.from(dialog().querySelectorAll('.pmd-research-result')).find((x) => x.querySelector('.pmd-research-kind')?.textContent === 'RAND report')!;
@@ -639,7 +744,7 @@ describe('Research panel: tabs and news articles', () => {
     chip.click();
     expect(n()).toBe(0);
     expect(chip.getAttribute('aria-pressed')).toBe('false');
-    expect(dialog().querySelector('.pmd-research-status')!.textContent).toContain('hidden by the source chips');
+    expect(dialog().querySelector('.pmd-research-status')!.textContent).toContain('hidden by the kind filter');
     chip.click();
     expect(n()).toBe(before);
   });

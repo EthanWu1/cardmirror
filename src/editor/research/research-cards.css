@@ -1,28 +1,36 @@
 /* Research panel: the Papers / Cards tabs and the Cards tab
    (research-cards-ui.ts). Result rows reuse research.css. */
+/* Sources | Cards: a segmented switch at the start of the filter bar. */
 .pmd-research-tabs {
-  display: flex;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--pmd-c-dialog-border);
+  flex: 0 0 auto;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-lg, 8px);
+  background: var(--pmd-c-dialog-bg-strong);
 }
 .pmd-research-tab {
+  min-width: 4.75rem;
+  height: calc(var(--pmd-research-chip-h, 1.7rem) - 2px);
+  padding: 0 0.85rem;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--pmd-radius-md, 6px);
   background: none;
-  padding: 0.3rem 0.75rem;
-  margin-bottom: -1px;
   color: var(--pmd-c-dialog-muted);
   font: inherit;
-  font-size: var(--pmd-fs-sm, 0.85rem);
+  font-size: var(--pmd-fs-sm, 0.8rem);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 .pmd-research-tab:hover {
   color: var(--pmd-c-dialog-text);
 }
 .pmd-research-tab[aria-selected='true'] {
   color: var(--pmd-c-dialog-text);
-  border-bottom-color: var(--pmd-c-accent);
+  background: var(--pmd-c-dialog-button);
+  box-shadow: 0 1px 2px var(--pmd-c-shadow-strong, rgba(0, 0, 0, 0.2)), inset 0 0 0 1px var(--pmd-c-dialog-button-border);
 }
 .pmd-research-tab:focus-visible {
   outline: none;
@@ -67,7 +75,9 @@
   flex-wrap: wrap;
 }
 .pmd-research-verba-title {
+  font-size: var(--pmd-fs-sm, 0.8rem);
   font-weight: 600;
+  color: var(--pmd-c-dialog-muted);
 }
 .pmd-research-verba-all {
   font-size: var(--pmd-fs-sm, 0.85rem);
@@ -86,10 +96,11 @@
   color: var(--pmd-c-danger, #b42318);
 }
 .pmd-research-card-preview {
-  margin: 0;
+  margin: 0.2rem 0 0;
   font-size: var(--pmd-fs-sm, 0.85rem);
-  line-height: 1.45;
+  line-height: 1.55;
   overflow-wrap: anywhere;
+  max-width: 80ch;
 }
 /* Formatted preview: the card as it will look once inserted. */
 .pmd-research-card-preview-marked {
@@ -109,4 +120,12 @@
 }
 .pmd-research-card-cite {
   overflow-wrap: anywhere;
+  color: var(--pmd-c-dialog-muted);
+}
+/* A long cite: two lines until its "more". */
+.pmd-research-clamp:not(.pmd-research-clamp-open) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }

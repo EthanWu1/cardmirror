@@ -9,6 +9,7 @@
  */
 
 import type { Fetcher } from '../card-resolve.js';
+import { panelHead } from './author-ui.js';
 import { LINK_HOSTS, findBook, onHosts, type BookOption, type BookQuery, type FindBookResult, type RequestGate } from './find-book.js';
 
 export interface FindBookUiDeps {
@@ -28,13 +29,14 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 function optionRow(o: BookOption, deps: FindBookUiDeps): HTMLElement {
   const li = el('li', `pmd-research-book-option pmd-research-book-${o.kind}`);
-  const b = el('button', o.kind === 'search' ? 'pmd-research-link' : 'pmd-research-action pmd-research-cut', o.label);
+  const b = el('button', o.kind === 'search' ? 'pmd-research-sublink' : 'pmd-research-sublink pmd-research-sublink-primary', o.label);
   b.type = 'button';
   b.title = o.hint;
   b.addEventListener('click', () => {
     if (onHosts(o.url, LINK_HOSTS)) deps.openExternal(o.url);
   });
   li.append(b);
+  if (o.hint) li.append(el('span', 'pmd-research-book-hint', o.hint));
   return li;
 }
 
@@ -72,7 +74,9 @@ export function findBookButton(row: HTMLElement, query: BookQuery, deps: FindBoo
       return;
     }
     const p = el('div', 'pmd-research-more pmd-research-book');
+    p.setAttribute('role', 'region');
     p.setAttribute('aria-label', 'Find this book');
+    p.append(panelHead('Find this book', () => b.click()));
     const status = el('div', 'pmd-research-status pmd-research-more-status', deps.fetch ? 'Checking Open Library…' : '');
     status.setAttribute('aria-live', 'polite');
     p.append(status);

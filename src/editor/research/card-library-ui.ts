@@ -23,6 +23,7 @@ import { insertCite, libraryHitCite, withLibraryHead, type LibraryCite } from '.
 import type { CiteFormat } from '../cite-format.js';
 import { cardPreview } from './card-preview.js';
 import { moreFromAuthorButton, openExternalDefault, type AuthorUiDeps } from './author-ui.js';
+import { actionRail, btn, clampToggle, el, railLast } from './research-row.js';
 import './card-library.css';
 
 export interface CardLibraryResultsOptions {
@@ -71,22 +72,6 @@ const INSERT_MESSAGES: Record<InsertResult, string> = {
   refused: 'This document can’t be edited here, so the card was not inserted.',
 };
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-function btn(cls: string, text: string, onClick: () => void, title?: string): HTMLButtonElement {
-  const b = el('button', cls, text);
-  b.type = 'button';
-  if (title) b.title = title;
-  b.addEventListener('click', onClick);
-  return b;
-}
-
-/** "cut by 3 teams" ('' for one). */
 /**
  * A library card's JSON (from source files or a pack someone else made) as
  * a node safe to insert: it must be a card, every comment mark is dropped
@@ -342,15 +327,28 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   function renderHit(c: CardLibraryHit): HTMLElement {
     const li = el('li', 'pmd-research-result pmd-research-card pmd-card-library-card');
     li.append(el('div', 'pmd-research-title', c.tag || '(no tag)'));
-    if (c.cite) li.append(citeLine(libraryHitCite(c, citeFormat())));
-    const badges = el('div', 'pmd-research-why pmd-card-library-badges');
+    // Badges first on the cite line: small neutral tags.
+    const badges: HTMLElement[] = [];
     // Team counts only order the results; they are never shown.
-    if (c.highlighted === false) badges.append(el('span', 'pmd-card-library-badge', 'Not highlighted'));
-    if (c.stance === 'against') badges.append(el('span', 'pmd-card-library-badge pmd-card-library-against', 'Against'));
-    if (badges.childElementCount > 0) li.append(badges);
+    if (c.highlighted === false) badges.push(el('span', 'pmd-card-library-badge', 'Not highlighted'));
+    if (c.stance === 'against') badges.push(el('span', 'pmd-card-library-badge pmd-card-library-against', 'Against'));
+    if (c.cite || badges.length) {
+      const meta = el('div', 'pmd-research-meta pmd-card-library-meta');
+      if (badges.length) {
+        const box = el('span', 'pmd-card-library-badges');
+        box.append(...badges);
+        meta.append(box);
+      }
+      if (c.cite) {
+        const cite = citeLine(libraryHitCite(c, citeFormat()));
+        meta.append(cite);
+        const more = clampToggle(cite);
+        if (more) meta.append(more);
+      }
+      li.append(meta);
+    }
     const preview = c.preview ? cardPreview(c.preview) : null;
     if (preview) li.append(preview);
-    const actions = el('div', 'pmd-research-actions');
     const insert = btn(
       'pmd-research-action pmd-research-cut',
       'Insert',
@@ -375,12 +373,10 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
         })
         .catch(() => showToast('The card could not be read.'));
     });
-    actions.append(insert, copy);
     const lead = c.citeFields?.a[0];
     const author = lead ? moreFromAuthorButton(li, { name: lead.n, quals: lead.q }, authorDeps) : null;
-    if (author) actions.append(author);
-    li.append(actions);
-    return li;
+    li.prepend(actionRail(insert, [copy, author]));
+    return railLast(li);
   }
 
   const summary = (r: CardLibraryQueryResult): string => {
