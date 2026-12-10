@@ -18,6 +18,8 @@ import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS, RIBBON_COMMAND_LABELS } from '
 import type { FetchResult } from '../../src/editor/card-resolve.js';
 import { ARXIV_SEARCH, CROSSREF_SEARCH, OPENALEX_AUTHORS, OPENALEX_REFERENCES, OPENALEX_SEARCH } from './research-fixtures.js';
 import { CHATHAM_PREFIX, FED_REGISTER, OSTI_RECORDS, RAND_PREFIX, WP_ATLANTIC, WP_NISKANEN } from './research-policy-fixtures.js';
+import { GDELT_ARTLIST } from './news-fixtures.js';
+import { NewsGate, __resetNewsForTests } from '../../src/editor/research/news-api.js';
 
 /** A limiter whose waits pass at once (time jumps forward instead of passing). */
 const noWait = (): RateLimiter => {
@@ -387,5 +389,110 @@ describe('Research panel: think tanks and government', () => {
       // Ranked among the rest, not simply put at the end.
       expect(items.slice(nisk).some((x) => !isNisk(x))).toBe(true);
     });
+  });
+});
+
+describe('Research panel: tabs and news articles', () => {
+  /** The paper routes, plus GDELT answering the fake article list. */
+  function newsFetch(gdelt: FetchResult | null = { ok: true, kind: 'json', text: GDELT_ARTLIST, finalUrl: 'https://api.gdeltproject.org/api/v2/doc/doc' }) {
+    const base = fakeFetch();
+    const calls: string[] = [];
+    return {
+      calls,
+      fetch: async (u: string) => {
+        calls.push(u);
+        if (/api\.gdeltproject\.org/.test(u)) return gdelt ?? { ok: false, status: 429, error: 'The site answered 429' };
+        return base.fetch(u);
+      },
+    };
+  }
+  const gate = (): NewsGate => {
+    let t = 0;
+    return new NewsGate({ now: () => t, sleep: async (ms) => void (t += ms) });
+  };
+  const search = async (q: string): Promise<void> => {
+    (dialog().querySelector('.pmd-research-input') as HTMLInputElement).value = q;
+    (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+  };
+  beforeEach(() => __resetNewsForTests());
+
+  it('the tabs are "Papers & articles" and "Cards", with no openCaselist sign-in line or button', () => {
+    openResearch(view, { fetch: newsFetch().fetch, limiter: noWait(), newsGate: gate() });
+    const tabs = Array.from(dialog().querySelectorAll('[role="tab"]')).map((t) => t.textContent);
+    expect(tabs).toEqual(['Papers & articles', 'Cards']);
+    (dialog().querySelector('#pmd-research-tab-cards') as HTMLButtonElement).click();
+    expect(dialog().textContent).not.toMatch(/openCaselist|Cards on this/);
+    expect(buttonsNamed(dialog(), 'Also search openCaselist')).toHaveLength(0);
+    expect(buttonsNamed(dialog(), 'Sign in')).toHaveLength(0);
+    expect(dialog().querySelector('.pmd-research-cards-signin, .pmd-research-caselist')).toBeNull();
+    expect((dialog().querySelector('#pmd-research-pane-papers') as HTMLElement).hidden).toBe(true);
+    (dialog().querySelector('#pmd-research-tab-papers') as HTMLButtonElement).click();
+    expect((dialog().querySelector('#pmd-research-pane-papers') as HTMLElement).hidden).toBe(false);
+    expect((dialog().querySelector('#pmd-research-pane-cards') as HTMLElement).hidden).toBe(true);
+  });
+
+  it('mixes labelled articles into the papers, and Cut a card opens Card from URL on the article', async () => {
+    const f = newsFetch();
+    const opened: string[] = [];
+    openResearch(view, { fetch: f.fetch, limiter: noWait(), newsGate: gate(), openExternal: (u) => opened.push(u) });
+    await search('zorbium levy emissions');
+    const rows = Array.from(dialog().querySelectorAll('.pmd-research-result'));
+    const articles = rows.filter((r) => r.classList.contains('pmd-research-article'));
+    expect(articles.length).toBeGreaterThan(0);
+    // Papers lead; articles sit among them, not in a block of their own.
+    expect(rows[0]!.classList.contains('pmd-research-article')).toBe(false);
+    expect(rows.slice(-1)[0]!.classList.contains('pmd-research-article') || rows.length > articles.length).toBe(true);
+    const top = articles[0]!;
+    expect(top.querySelector('.pmd-research-kind')!.textContent).toBe('Article · news.example.com');
+    expect(top.querySelector('.pmd-research-title')!.textContent).toBe('Zorbium levy cuts emissions, study finds');
+    expect(top.querySelector('.pmd-research-why')!.textContent).toContain('also in wire.example.org');
+    // A headline with markup is shown as text.
+    const g = articles.find((a) => a.textContent!.includes('Zorbium levy: what it means'))!;
+    expect(g.querySelector('b')).toBeNull();
+    expect(dialog().querySelector('.pmd-research-status')!.textContent).toBe(`${rows.length} results`);
+    // The request carried the query words only.
+    const req = new URL(f.calls.find((u) => /gdeltproject/.test(u))!);
+    expect(req.searchParams.get('query')).toBe('zorbium levy emissions sourcelang:english');
+
+    buttonsNamed(top, 'Open article')[0]!.click();
+    expect(opened).toEqual(['https://news.example.com/2026/12/zorbium-levy-cuts-emissions']);
+    buttonsNamed(top, 'Cut a card')[0]!.click();
+    const cfu = document.querySelector('.pmd-cfu-dialog') as HTMLElement;
+    expect((cfu.querySelector('.pmd-cfu-source') as HTMLTextAreaElement).value).toBe('https://news.example.com/2026/12/zorbium-levy-cuts-emissions');
+    (Array.from(cfu.querySelectorAll('button')).find((b) => b.textContent === 'Cancel') as HTMLButtonElement).click();
+  });
+
+  it('the News chip hides and shows the articles', async () => {
+    openResearch(view, { fetch: newsFetch().fetch, limiter: noWait(), newsGate: gate() });
+    await search('zorbium levy emissions');
+    const n = (): number => dialog().querySelectorAll('.pmd-research-article').length;
+    const before = n();
+    expect(before).toBeGreaterThan(0);
+    const chip = dialog().querySelector('.pmd-research-chip[data-group="news"]') as HTMLButtonElement;
+    chip.click();
+    expect(n()).toBe(0);
+    expect(chip.getAttribute('aria-pressed')).toBe('false');
+    expect(dialog().querySelector('.pmd-research-status')!.textContent).toContain('hidden by the source chips');
+    chip.click();
+    expect(n()).toBe(before);
+  });
+
+  it('a journal-type filter leaves news out without asking for it', async () => {
+    const f = newsFetch();
+    openResearch(view, { fetch: f.fetch, limiter: noWait(), newsGate: gate() });
+    (dialog().querySelector('#pmd-research-type') as HTMLSelectElement).value = 'article';
+    await search('zorbium levy emissions');
+    expect(f.calls.some((u) => /gdeltproject/.test(u))).toBe(false);
+    expect(dialog().querySelectorAll('.pmd-research-article')).toHaveLength(0);
+  });
+
+  it('a busy news source is left out quietly: the papers and the count show as usual', async () => {
+    openResearch(view, { fetch: newsFetch(null).fetch, limiter: noWait(), newsGate: gate() });
+    await search('imaginary levies');
+    expect(dialog().querySelectorAll('.pmd-research-article')).toHaveLength(0);
+    expect(dialog().querySelector('.pmd-research-status')!.textContent).toBe('5 results');
+    expect(dialog().querySelector('.pmd-research-notes')!.textContent).toBe('');
+    expect(dialog().textContent).not.toMatch(/GDELT|busy|didn.t answer|did not answer/i);
   });
 });
