@@ -16,6 +16,7 @@ import { modelDir } from '../../evidence-index/semantic/model-spec.js';
 import type { CardLibraryStanceStatus } from '../../../../../src/editor/card-library-protocol.js';
 import type { NliScore } from './nli.js';
 import { STANCE_MODEL, STANCE_MODEL_BYTES } from './model.js';
+import { contentTokens, stemToken } from '../rank.js';
 
 export type Stance = 'for' | 'neutral' | 'against';
 
@@ -24,19 +25,42 @@ export type Stance = 'for' | 'neutral' | 'against';
 export const ENTAIL_MIN = 0.5;
 export const CONTRADICT_MIN = 0.5;
 
-export function stanceOf(s: NliScore): Stance {
+/**
+ * `onClaim`: the tag is about the claim itself (it has every content word
+ * of the claim, or nearly every word of a long one). Measured on OpenEv
+ * 2025, the model also scores "Arctic war causes extinction" or "Pandemics
+ * cause extinction" as contradicting "nuclear war causes extinction": a
+ * different cause, not a card against the claim. So a contradiction only
+ * counts as "against" when the tag is about the same thing.
+ */
+export function stanceOf(s: NliScore, onClaim = true): Stance {
   if (s.entail >= ENTAIL_MIN && s.entail >= s.contradict && s.entail >= s.neutral) return 'for';
-  if (s.contradict >= CONTRADICT_MIN && s.contradict >= s.entail && s.contradict >= s.neutral) return 'against';
+  if (onClaim && s.contradict >= CONTRADICT_MIN && s.contradict >= s.entail && s.contradict >= s.neutral) return 'against';
   return 'neutral';
+}
+
+/** Does the tag carry the claim's content words (stems, any form)? */
+export function tagOnClaim(tag: string, claim: string): boolean {
+  const want = [...new Set(contentTokens(claim).map(stemToken))];
+  if (want.length === 0) return false;
+  const have = tag.toLowerCase();
+  const got = want.filter((w) => have.includes(w)).length;
+  return want.length <= 4 ? got === want.length : got / want.length >= 0.8;
 }
 
 /**
  * The scored head of a result list in its new order: cards arguing for the
  * claim first (most confident first), then the rest in their old order;
  * cards arguing against are dropped (or put last when `against`).
+ * `onClaim[i]` (default true): see stanceOf.
  */
-export function orderByStance<T>(items: readonly T[], scores: readonly NliScore[], against: boolean): Array<{ item: T; stance: Stance }> {
-  const rows = items.map((item, i) => ({ item, i, s: scores[i]!, stance: stanceOf(scores[i]!) }));
+export function orderByStance<T>(
+  items: readonly T[],
+  scores: readonly NliScore[],
+  against: boolean,
+  onClaim?: readonly boolean[],
+): Array<{ item: T; stance: Stance }> {
+  const rows = items.map((item, i) => ({ item, i, s: scores[i]!, stance: stanceOf(scores[i]!, onClaim?.[i] ?? true) }));
   const pro = rows.filter((r) => r.stance === 'for').sort((a, b) => b.s.entail - a.s.entail || a.i - b.i);
   const mid = rows.filter((r) => r.stance === 'neutral');
   const con = rows.filter((r) => r.stance === 'against');

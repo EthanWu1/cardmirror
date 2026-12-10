@@ -142,8 +142,11 @@ export interface CardLibraryCiteFields {
   u?: string;
 }
 
-/** Strict mode (the default) hides cards scoring below this (0–100). */
-export const CARD_LIBRARY_MIN_QUALITY = 45;
+/** Strict mode (the default) hides cards scoring below this (0–100).
+ *  Tuned on OpenEv 2025 (15k cards): over show-all results for six common
+ *  queries the median is 90 and about 6% score below 55 (a cite with no
+ *  source or year, little or nothing marked, a short or broken body). */
+export const CARD_LIBRARY_MIN_QUALITY = 55;
 
 export interface CardLibraryHit {
   /** Card id (stable until the library is rebuilt). */

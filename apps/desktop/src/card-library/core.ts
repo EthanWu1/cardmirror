@@ -86,7 +86,7 @@ import { cleanTag } from './tag-clean.js';
 import { normalizeLibraryCite, parseLibraryCite } from './cite-normalize.js';
 import { fallbackQuality } from './quality.js';
 import { rankByBandAndQuality, relaxedQueries } from './rank.js';
-import { orderByStance, type StanceScorer } from './stance/stance.js';
+import { orderByStance, tagOnClaim, type StanceScorer } from './stance/stance.js';
 import type { NliScore } from './stance/nli.js';
 import { FLAG_HIGHLIGHT } from './card-table.js';
 import { SIG_BYTES } from './near-dup.js';
@@ -1250,6 +1250,9 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
 
   async function loop(): Promise<void> {
     await ready;
+    // Running from here until the first park (idle() and withLoopHeld wait
+    // for a real park, not the initial state).
+    parked = false;
     while (!closed) {
       if (stopNow()) {
         await park();
@@ -1348,8 +1351,6 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   const UPGRADE_FILES_PER_CHECKPOINT = 300;
 
   async function runUpgrade(): Promise<void> {
-    // Not parked from here on (idle() waits for the pass to finish).
-    parked = false;
     const byFile = new Map<string, number[]>();
     for (const id of toUpgrade) {
       if (table.dead(id) || table.quality(id) >= 0) continue;
@@ -1928,7 +1929,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
 
   /** The cards the stance filter scored for a result (by session result),
    *  in their keyword-and-quality order, with their scores. */
-  const stanceHeads = new WeakMap<SessionResult, { head: QueryRef[]; scores: NliScore[]; hidden: number }>();
+  const stanceHeads = new WeakMap<SessionResult, { head: QueryRef[]; scores: NliScore[]; hidden: number; onClaim: boolean[] }>();
 
   async function stance(session: string, params: CardLibraryStanceParams): Promise<CardLibraryStanceResult> {
     const t0 = performance.now();
@@ -1969,11 +1970,11 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       }
       if (!scores) return out('missing');
       if (s.result !== r) return { ...out('ok'), cancelled: true };
-      done = { head, scores, hidden: 0 };
+      done = { head, scores, hidden: 0, onClaim: pairs.map((p) => tagOnClaim(p.premise, r.query)) };
       stanceHeads.set(r, done);
     }
     const against = params.against === true;
-    const ordered = orderByStance(done.head, done.scores, against);
+    const ordered = orderByStance(done.head, done.scores, against, done.onClaim);
     const inHead = new Set(done.head);
     const rest = r.accepted.filter((ref) => !inHead.has(ref));
     r.accepted = [...ordered.map((x) => x.item), ...rest];

@@ -35,22 +35,22 @@ const CUTTER = /[([]?\s*\b(?:card\s+)?(?:cut|carded|re-?cut|recarded)\s+by\b[^)\
  *  empty brackets removed; nothing else changes. */
 export function stripCiteJunk(raw: string): string {
   let t = (raw ?? '').replace(/[​­﻿]/g, '').replace(EMOJI, ' ').replace(/\s+/g, ' ').trim();
-  // "//EW", "// zayd": a note after "//" (not the "//" of a URL).
-  t = t.replace(/(^|[^:/])\/\/(?!\/)[^/]{0,60}$/u, '$1');
-  t = t.replace(ACCESSED, '');
-  t = t.replace(CUTTER, '');
-  // Short trailing text after the long cite's closing bracket: a signature.
-  const close = /^(.*[\])])\s*([^\])]{1,40})$/su.exec(t);
-  if (close && !/https?:|www\.|\b(?:19|20)\d{2}\b/i.test(close[2]!)) t = close[1]!;
-  // A second copy of the same URL.
+  // A second copy of the same URL (first, so a note after it can go too).
   const kept = new Set<string>();
   const drop: Array<{ from: number; to: number }> = [];
   for (const u of findUrls(t)) {
-    const key = u.text.replace(/[).,;]+$/, '').replace(/^https?:\/\/(?:www\.)?/i, '').replace(/\/$/, '').toLowerCase();
+    const key = u.text.replace(/[).,;\]]+$/, '').replace(/^https?:\/\/(?:www\.)?/i, '').replace(/\/$/, '').toLowerCase();
     if (kept.has(key)) drop.push(u);
     kept.add(key);
   }
-  for (const u of drop.reverse()) t = t.slice(0, u.from) + t.slice(u.to);
+  for (const u of drop.reverse()) t = `${t.slice(0, u.from)} ${t.slice(u.to)}`;
+  t = t.replace(ACCESSED, ' ');
+  t = t.replace(CUTTER, ' ');
+  // "//EW", "// zayd": a note after "//" (not the "//" of a URL).
+  t = t.replace(/(^|[^:/])\/\/(?!\/)[^/]{0,60}$/u, '$1');
+  // Short trailing text after the long cite's closing bracket: a signature.
+  const close = /^(.*[\])])\s*([^\])]{1,40})$/su.exec(t);
+  if (close && !/https?:|www\.|\b(?:19|20)\d{2}\b/i.test(close[2]!)) t = close[1]!;
   t = t
     .replace(/\[\s*[,;.]*\s*\]|\(\s*[,;.]*\s*\)/g, ' ')
     .replace(/\s+([,;.\])])/g, '$1')
@@ -119,10 +119,22 @@ export function parseLibraryCite(raw: string, now: Date = new Date()): CardLibra
   const longBody = p.long.replace(/^[[(]\s*/, '');
   if (short && short.authors.length === 1 && names.length <= 1) {
     const last = short.authors[0]!;
+    // The parser took the lone first name as the whole author ("Matthew").
+    if (names.length === 1 && !/\s/.test(names[0]!) && names[0]!.toLowerCase() !== last.toLowerCase()) names = [`${names[0]} ${last}`];
     const firstSeg = /^([\p{Lu}][\p{L}'’.\-]*(?:\s+[\p{Lu}][\p{L}'’.\-]*)?)\s*[;,.]/u.exec(longBody)?.[1];
     if (names.length === 0 && firstSeg && !firstSeg.includes(last) && firstSeg.split(/\s+/).length <= 2 && !/\d/.test(firstSeg)) {
       names = [`${firstSeg} ${last}`];
     }
+  }
+  // "Robock & Xia 25 [Alan Robock, …, and Lili Xia, …": each short-cite
+  // surname's full name from the long cite.
+  if (short && short.authors.length > 1 && names.length < short.authors.length) {
+    const full = short.authors.map((last) => {
+      const esc = last.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const m = new RegExp(`(\\p{Lu}[\\p{L}'’\\-]*\\.?(?:\\s+\\p{Lu}\\.)*\\s+)${esc}\\b`, 'u').exec(longBody);
+      return m && !/\d/.test(m[0]) ? `${m[1]!.trim()} ${last}` : last;
+    });
+    names = full;
   }
   if (names.length === 0 && short) names = short.authors.slice();
   names = names.map(fixCaps).filter((n) => n.length <= 60);
@@ -144,48 +156,77 @@ export function parseLibraryCite(raw: string, now: Date = new Date()): CardLibra
   const url = p.urls[0] ? p.urls[0].text.replace(/[).,;\]]+$/, '') : '';
   let publication = p.source ? trimPunct(tidy(p.source)) : '';
   if (publication && (/^https?:|^www\./i.test(publication) || publication.length > 120)) publication = '';
+  // A piece of the author list or of a qualification is not a publication
+  // ("and Ian Dunlop", "at the Department of Chemistry").
+  if (publication && /^(?:and|at|of|in|for|from|with|&)\s/i.test(publication)) publication = '';
+  if (publication && names.some((n) => publication.toLowerCase().includes(n.toLowerCase()))) publication = '';
 
   // ---- qualifications: what sits between the author's name and the
   // title / publication / date / URL.
-  let quals = '';
+  const quals: string[] = names.map(() => '');
   {
     const longFrom = p.longFrom + (p.long.length - p.long.replace(/^[[(]\s*/, '').length);
     let from = longFrom;
-    const firstName = names[0];
-    if (short?.inline) from = Math.max(from, short.to);
-    else if (firstName) {
-      // Skip the author's name (as written, any case) at the start.
-      const lead = text.slice(from, from + 200);
-      const lastWord = firstName.split(/\s+/).pop()!;
-      const at = lead.toLowerCase().indexOf(lastWord.toLowerCase());
-      if (at >= 0 && at < 60) {
-        let end = from + at + lastWord.length;
-        // A co-author list right after: "Alan Robock … and Lili Xia".
-        if (names.length > 1 && !short?.inline) {
-          const lastName = names[names.length - 1]!.split(/\s+/).pop()!;
-          const at2 = text.toLowerCase().indexOf(lastName.toLowerCase(), end);
-          if (at2 >= 0 && at2 - end < 30) end = at2 + lastName.length;
-        }
-        from = end;
+    const stopsFrom = (at: number): number => {
+      const stops = [p.title?.from, p.urls[0]?.from, text.length].filter((x): x is number => typeof x === 'number' && x >= at);
+      if (publication) {
+        const pa = text.indexOf(publication, at);
+        if (pa >= 0) stops.push(pa);
       }
+      return Math.min(...stops);
+    };
+    const cleanQual = (raw: string): string => {
+      let q = raw;
+      // Dates inside the window (publication dates written early) are not quals.
+      for (const d of findDates(q, [], nowYear).sort((a, b) => b.from - a.from)) q = q.slice(0, d.from) + ' ' + q.slice(d.to);
+      q = q.replace(/["“”]/g, '').replace(/\s+/g, ' ');
+      q = trimPunct(q)
+        .replace(/[\s,;:]+\.$/, '')
+        .replace(/^(?:and|&)\s+/i, '')
+        .replace(/,?\s+(?:and|&)$/i, '')
+        .replace(/^(?:is|was)\s+(?:an?|the)\s+/i, '');
+      q = trimPunct(q);
+      // A sentence-ending period (the cite style adds its own), not one
+      // ending an abbreviation ("Ph.D.", "Inc.", "D.").
+      q = q.replace(/(\s[\p{L}]{4,})\.$/u, (m, w: string) => (w.includes('.') ? m : w));
+      // A lone first name or the author again is not a qualification.
+      return q && !PERSONISH.test(q) && qualLike(q) && q.length >= 4 ? q : '';
+    };
+    if (short?.inline) {
+      from = Math.max(from, short.to);
+      quals[0] = cleanQual(text.slice(from, stopsFrom(from)));
+    } else if (names.length > 0) {
+      // Each author's name as written (any case), then what follows it up
+      // to the next author's name: that author's qualifications.
+      const lower = text.toLowerCase();
+      const spans: Array<{ start: number; end: number }> = [];
+      let at = from;
+      for (const [i, n] of names.entries()) {
+        const parts = n.split(/\s+/);
+        let last = parts[parts.length - 1]!.toLowerCase();
+        let hit = lower.indexOf(last, at);
+        // "Kroenig ’21 [Matthew; 2021. …": only the first name is written.
+        if ((hit < 0 || hit - at > 60) && i === 0 && parts.length > 1) {
+          last = parts[0]!.toLowerCase();
+          hit = lower.indexOf(last, at);
+        }
+        if (hit < 0 || hit - at > (i === 0 ? 60 : 400)) break;
+        const first = parts.length > 1 ? lower.lastIndexOf(parts[0]!.toLowerCase(), hit) : -1;
+        spans.push({ start: first >= at && hit - first < 40 ? first : hit, end: hit + last.length });
+        at = hit + last.length;
+      }
+      spans.forEach((s, i) => {
+        const next = spans[i + 1];
+        const end = next ? next.start : stopsFrom(s.end);
+        quals[i] = cleanQual(text.slice(s.end, Math.min(end, stopsFrom(s.end))));
+      });
+      // The name is not written out in the long cite: its start is the window.
+      if (spans.length === 0) quals[0] = cleanQual(text.slice(from, stopsFrom(from)));
     }
-    const stops = [p.title?.from, p.urls[0]?.from, text.length].filter((x): x is number => typeof x === 'number' && x >= from);
-    if (publication) {
-      const at = text.indexOf(publication, from);
-      if (at >= 0) stops.push(at);
-    }
-    const to = Math.min(...stops);
-    let q = text.slice(from, to);
-    // Dates inside the window (publication dates written early) are not quals.
-    for (const d of findDates(q, [], nowYear).sort((a, b) => b.from - a.from)) q = q.slice(0, d.from) + ' ' + q.slice(d.to);
-    q = q.replace(/["“”]/g, '').replace(/\s+/g, ' ');
-    q = trimPunct(q).replace(/^(?:is|was)\s+(?:an?|the)\s+/i, '');
-    // A lone first name or the author again is not a qualification.
-    if (q && !PERSONISH.test(q) && qualLike(q) && q.length >= 4) quals = q;
   }
-  if (quals && publication && quals === publication) publication = '';
+  if (quals[0] && publication && quals[0] === publication) publication = '';
 
-  const authors = names.map((n, i) => ({ n, q: i === 0 ? quals : '' }));
+  const authors = names.map((n, i) => ({ n, q: quals[i] ?? '' }));
   const out: CardLibraryCiteFields = { a: authors };
   if (etAl) out.m = 1;
   if (date) {

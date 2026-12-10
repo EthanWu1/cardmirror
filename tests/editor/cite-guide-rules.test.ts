@@ -42,25 +42,29 @@ const fields = (over: Partial<CiteFields> = {}): CiteFields => ({
 });
 const mutable = (f: CiteFields) => ({ authors: f.authors.map((a) => ({ ...a })), date: f.date, title: f.title, publication: f.publication, url: f.url });
 
+/** The placeholder is an option now (the default leaves missing quals out). */
+const PLACEHOLDER = { ...defaultCiteFormat(), missingQual: 'placeholder' as const };
+
 describe('qualifications placeholder', () => {
   it('an author with no quals gets the placeholder, each co-author too; nothing invented', () => {
-    const c = buildStandardCite(fields({ authors: [{ name: 'Mara Quill', qual: '' }, { name: 'Teo Vance', qual: 'Analyst at Grid Lab' }, { name: 'Ines Okafor', qual: '' }] }), NOW);
+    const c = buildStandardCite(fields({ authors: [{ name: 'Mara Quill', qual: '' }, { name: 'Teo Vance', qual: 'Analyst at Grid Lab' }, { name: 'Ines Okafor', qual: '' }] }), NOW, PLACEHOLDER);
     expect(c.text).toBe(`Mara Quill ’25. ${QUAL_PLACEHOLDER}. Teo Vance. Analyst at Grid Lab. Ines Okafor. ${QUAL_PLACEHOLDER}. “Grid Operators Brace.” The Lantern. April 28, 2025. https://lantern.example/grid.`);
   });
 
-  it('the option leaves them out instead; no author means no placeholder', () => {
-    const omit = { ...defaultCiteFormat(), missingQual: 'omit' as const };
-    expect(buildStandardCite(fields(), NOW, omit).text).toBe('Mara Quill ’25. “Grid Operators Brace.” The Lantern. April 28, 2025. https://lantern.example/grid.');
-    expect(buildStandardCite(fields({ authors: [] }), NOW).text).not.toContain(QUAL_PLACEHOLDER);
-    expect(sanitizeCiteFormat({ missingQual: 'bogus' }).missingQual).toBe('placeholder');
+  it('the default leaves them out; no author means no placeholder', () => {
+    expect(defaultCiteFormat().missingQual).toBe('omit');
+    expect(buildStandardCite(fields(), NOW).text).toBe('Mara Quill ’25. “Grid Operators Brace.” The Lantern. April 28, 2025. https://lantern.example/grid.');
+    expect(buildStandardCite(fields({ authors: [] }), NOW, PLACEHOLDER).text).not.toContain(QUAL_PLACEHOLDER);
+    expect(sanitizeCiteFormat({ missingQual: 'bogus' }).missingQual).toBe('omit');
+    expect(sanitizeCiteFormat({ missingQual: 'placeholder' }).missingQual).toBe('placeholder');
     expect(sanitizeCiteFormat({ missingQual: 'omit' }).missingQual).toBe('omit');
   });
 
   it('Check Cites flags the placeholder until it is filled; the card still reads as a cite', () => {
-    const cite = buildCite(mutable(fields()), { shortFormat: 'yy', dateFormat: 'mdy-dash', now: NOW, style: 'standard' });
+    const cite = buildCite(mutable(fields()), { shortFormat: 'yy', dateFormat: 'mdy-dash', now: NOW, style: 'standard', format: PLACEHOLDER });
     const c = buildCard('Tag', cite, cite.url, ['Body text of the card.']);
     expect(kinds(c)).toEqual(['missing-qual']);
-    const filled = buildCite(mutable(fields({ authors: [{ name: 'Mara Quill', qual: 'Analyst at Grid Lab' }] })), { shortFormat: 'yy', dateFormat: 'mdy-dash', now: NOW, style: 'standard' });
+    const filled = buildCite(mutable(fields({ authors: [{ name: 'Mara Quill', qual: 'Analyst at Grid Lab' }] })), { shortFormat: 'yy', dateFormat: 'mdy-dash', now: NOW, style: 'standard', format: PLACEHOLDER });
     expect(kinds(buildCard('Tag', filled, filled.url, ['Body.']))).toEqual([]);
   });
 });
