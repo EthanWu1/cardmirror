@@ -24,6 +24,7 @@
  *     that reads anything from disk.
  *
  * Endpoints: POST /pair, POST /hello (challenge), POST /status, POST /cards,
+ * POST /preview (the cite and body the app would build, nothing filed),
  * POST /duplicate-check. The key is returned once, by /pair, and is never
  * echoed or logged after that.
  *
@@ -60,19 +61,56 @@ export interface PagePayload {
   isPdf: boolean;
 }
 
+/** A cite the user edited in the extension: the text and the part that
+ *  gets the cite mark. */
+export interface CiteEdit {
+  text: string;
+  markFrom: number;
+  markTo: number;
+}
+
 export interface CardSelection {
-  /** Exactly what the user selected; paragraphs separated by newlines. */
+  /** The selection (after the clean-up the user saw and kept);
+   *  paragraphs separated by newlines. */
   text: string;
   /** A few paragraphs before / after the selection (optional context). */
   before: string[];
   after: string[];
+  /** The tag line the user typed. Optional. */
+  tag?: string;
+  /** The cite as the user edited it; absent: the app writes it. */
+  cite?: CiteEdit;
 }
 
 export interface CardsPayload {
   target: CardTarget;
   page: PagePayload;
   cards: CardSelection[];
+  /** A heading to put the cards under (current document). Optional. */
+  heading?: string;
 }
+
+/** POST /preview: what the card will look like, before it is sent. */
+export interface PreviewQuery {
+  page: PagePayload;
+  text: string;
+}
+
+export interface PreviewAnswer {
+  cite: CiteEdit;
+  /** The body as the app will file it, one paragraph each. */
+  paragraphs: string[];
+  /** The site's name. */
+  site: string;
+}
+
+/** The page's byline and author-bio text ride in `meta` as ["cm:byline",
+ *  text] and ["cm:bio", text] pairs (the app's reader takes them there);
+ *  these caps apply to them. */
+export const RAW_META_CAPS = { bylines: 20, bylineLen: 300, authorBio: 10, authorBioLen: 1500 } as const;
+export const MAX_CITE_LEN = 5000;
+export const MAX_TAG_LEN = 2000;
+export const MAX_HEADING_LEN = 300;
 
 export interface DuplicateQuery {
   url: string;
@@ -88,8 +126,9 @@ type Check<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
-function onlyKeys(o: Record<string, unknown>, allowed: readonly string[], where: string): string | null {
-  for (const k of Object.keys(o)) if (!allowed.includes(k)) return `${where}: unknown field "${k.slice(0, 40)}"`;
+/** Only `allowed` (all required) and `optional` fields; nothing else. */
+function onlyKeys(o: Record<string, unknown>, allowed: readonly string[], where: string, optional: readonly string[] = []): string | null {
+  for (const k of Object.keys(o)) if (!allowed.includes(k) && !optional.includes(k)) return `${where}: unknown field "${k.slice(0, 40)}"`;
   for (const k of allowed) if (!(k in o)) return `${where}: missing "${k}"`;
   return null;
 }
@@ -126,12 +165,97 @@ function strList(v: unknown, maxItems: number, maxLen: number, where: string): s
 
 const err = (e: string): { ok: false; error: string } => ({ ok: false, error: e });
 
+/** A cite edit: text, and a mark inside it. */
+function validateCite(v: unknown): Check<CiteEdit> {
+  if (!isObj(v)) return err('card.cite: not an object');
+  const k = onlyKeys(v, ['text', 'markFrom', 'markTo'], 'card.cite');
+  if (k) return err(k);
+  const text = str(v['text'], MAX_CITE_LEN, 'card.cite.text', 1);
+  if (typeof text !== 'string') return err(text.error);
+  const from = v['markFrom'];
+  const to = v['markTo'];
+  if (!Number.isInteger(from) || !Number.isInteger(to)) return err('card.cite: mark must be whole numbers');
+  if ((from as number) < 0 || (to as number) < (from as number) || (to as number) > text.length) return err('card.cite: mark outside the text');
+  return { ok: true, value: { text, markFrom: from as number, markTo: to as number } };
+}
+
+function validateCard(c: unknown): Check<CardSelection> {
+  if (!isObj(c)) return err('cards: each item must be an object');
+  const ck = onlyKeys(c, ['text', 'before', 'after'], 'card', ['tag', 'cite']);
+  if (ck) return err(ck);
+  const text = str(c['text'], 100_000, 'card.text', 1);
+  if (typeof text !== 'string') return err(text.error);
+  if (!text.trim()) return err('card.text: empty');
+  const before = strList(c['before'], 5, 20_000, 'card.before');
+  if (!Array.isArray(before)) return err(before.error);
+  const after = strList(c['after'], 5, 20_000, 'card.after');
+  if (!Array.isArray(after)) return err(after.error);
+  const out: CardSelection = { text, before, after };
+  if ('tag' in c) {
+    const tag = str(c['tag'], MAX_TAG_LEN, 'card.tag');
+    if (typeof tag !== 'string') return err(tag.error);
+    if (tag.trim()) out.tag = tag;
+  }
+  if ('cite' in c) {
+    const cite = validateCite(c['cite']);
+    if (!cite.ok) return cite;
+    out.cite = cite.value;
+  }
+  return { ok: true, value: out };
+}
+
 export function validateCardsPayload(raw: unknown): Check<CardsPayload> {
   if (!isObj(raw)) return err('body: not an object');
-  const top = onlyKeys(raw, ['target', 'page', 'cards'], 'body');
+  const top = onlyKeys(raw, ['target', 'page', 'cards'], 'body', ['heading']);
   if (top) return err(top);
   if (raw['target'] !== 'inbox' && raw['target'] !== 'document') return err('target: must be "inbox" or "document"');
-  const p = raw['page'];
+  const page = validatePage(raw['page']);
+  if (!page.ok) return page;
+  const cardsRaw = raw['cards'];
+  if (!Array.isArray(cardsRaw) || cardsRaw.length < 1 || cardsRaw.length > 50) return err('cards: 1 to 50 selections');
+  const cards: CardSelection[] = [];
+  for (const c of cardsRaw) {
+    const v = validateCard(c);
+    if (!v.ok) return v;
+    cards.push(v.value);
+  }
+  const out: CardsPayload = { target: raw['target'], page: page.value, cards };
+  if ('heading' in raw) {
+    const h = str(raw['heading'], MAX_HEADING_LEN, 'heading');
+    if (typeof h !== 'string') return err(h.error);
+    if (/[\r\n]/.test(h)) return err('heading: one line');
+    if (h.trim()) out.heading = h.trim();
+  }
+  return { ok: true, value: out };
+}
+
+export function validatePreviewBody(raw: unknown): Check<PreviewQuery> {
+  if (!isObj(raw)) return err('body: not an object');
+  const k = onlyKeys(raw, ['page', 'text'], 'body');
+  if (k) return err(k);
+  const page = validatePage(raw['page']);
+  if (!page.ok) return page;
+  const text = str(raw['text'], 100_000, 'text', 1);
+  if (typeof text !== 'string') return err(text.error);
+  if (!text.trim()) return err('text: empty');
+  return { ok: true, value: { page: page.value, text } };
+}
+
+/** The app's preview answer, checked before it leaves (caps, shape). */
+export function validatePreviewAnswer(raw: unknown): Check<PreviewAnswer> {
+  if (!isObj(raw)) return err('answer: not an object');
+  const k = onlyKeys(raw, ['cite', 'paragraphs', 'site'], 'answer');
+  if (k) return err(k);
+  const cite = validateCite(raw['cite']);
+  if (!cite.ok) return cite;
+  const paragraphs = strList(raw['paragraphs'], 5000, 100_000, 'answer.paragraphs');
+  if (!Array.isArray(paragraphs)) return err(paragraphs.error);
+  const site = str(raw['site'], 200, 'answer.site');
+  if (typeof site !== 'string') return err(site.error);
+  return { ok: true, value: { cite: cite.value, paragraphs, site } };
+}
+
+function validatePage(p: unknown): Check<PagePayload> {
   if (!isObj(p)) return err('page: not an object');
   const pk = onlyKeys(p, ['url', 'canonicalUrl', 'title', 'meta', 'jsonLd', 'pageNumber', 'isPdf'], 'page');
   if (pk) return err(pk);
@@ -158,29 +282,17 @@ export function validateCardsPayload(raw: unknown): Check<CardsPayload> {
     if (typeof c !== 'string') return err(c.error);
     meta.push([n, c]);
   }
+  // Byline and bio text: their own, tighter caps.
+  // Any case: the reader may match names case-insensitively.
+  const bylines = meta.filter(([n]) => n.trim().toLowerCase() === 'cm:byline');
+  const bios = meta.filter(([n]) => n.trim().toLowerCase() === 'cm:bio');
+  if (bylines.length > RAW_META_CAPS.bylines) return err('page.meta: too many cm:byline');
+  if (bylines.some(([, c]) => c.length > RAW_META_CAPS.bylineLen)) return err('page.meta: cm:byline too long');
+  if (bios.length > RAW_META_CAPS.authorBio) return err('page.meta: too many cm:bio');
+  if (bios.some(([, c]) => c.length > RAW_META_CAPS.authorBioLen)) return err('page.meta: cm:bio too long');
   const jsonLd = strList(p['jsonLd'], 10, 200_000, 'page.jsonLd');
   if (!Array.isArray(jsonLd)) return err(jsonLd.error);
-
-  const cardsRaw = raw['cards'];
-  if (!Array.isArray(cardsRaw) || cardsRaw.length < 1 || cardsRaw.length > 50) return err('cards: 1 to 50 selections');
-  const cards: CardSelection[] = [];
-  for (const c of cardsRaw) {
-    if (!isObj(c)) return err('cards: each item must be an object');
-    const ck = onlyKeys(c, ['text', 'before', 'after'], 'card');
-    if (ck) return err(ck);
-    const text = str(c['text'], 100_000, 'card.text', 1);
-    if (typeof text !== 'string') return err(text.error);
-    if (!text.trim()) return err('card.text: empty');
-    const before = strList(c['before'], 5, 20_000, 'card.before');
-    if (!Array.isArray(before)) return err(before.error);
-    const after = strList(c['after'], 5, 20_000, 'card.after');
-    if (!Array.isArray(after)) return err(after.error);
-    cards.push({ text, before, after });
-  }
-  return {
-    ok: true,
-    value: { target: raw['target'], page: { url, canonicalUrl, title, meta, jsonLd, pageNumber, isPdf: p['isPdf'] }, cards },
-  };
+  return { ok: true, value: { url, canonicalUrl, title, meta, jsonLd, pageNumber, isPdf: p['isPdf'] } };
 }
 
 export function validatePairBody(raw: unknown): Check<{ code: string }> {
@@ -306,6 +418,9 @@ export interface BridgeDeps {
   savePairing(p: StoredPairing | null): void;
   deliver(payload: CardsPayload): void;
   duplicateCheck(q: DuplicateQuery): Promise<DuplicateAnswer>;
+  /** The card as the app would build it (cite in the user's style, the
+   *  body's paragraphs); null when no window can answer. */
+  preview?(q: PreviewQuery): Promise<PreviewAnswer | null>;
   /** Told whenever the pairing changes (so Settings can refresh). */
   onChange?(): void;
   now?: () => number;
@@ -409,7 +524,7 @@ export class ExtBridge {
     if (req.body === null) return json(413, { error: 'too-large' });
 
     const route = `${req.method.toUpperCase()} ${req.path}`;
-    const known = ['POST /pair', 'POST /hello', 'POST /status', 'POST /cards', 'POST /duplicate-check'];
+    const known = ['POST /pair', 'POST /hello', 'POST /status', 'POST /cards', 'POST /preview', 'POST /duplicate-check'];
     if (!known.includes(route)) return json(404, { error: 'not-found' });
 
     let parsed: unknown = undefined;
@@ -436,6 +551,20 @@ export class ExtBridge {
       if (!v.ok) return json(400, { error: 'schema', detail: v.error });
       this.deps.deliver(v.value);
       return json(200, { ok: true, accepted: v.value.cards.length });
+    }
+    if (route === 'POST /preview') {
+      const v = validatePreviewBody(parsed);
+      if (!v.ok) return json(400, { error: 'schema', detail: v.error });
+      let answer: unknown = null;
+      try {
+        answer = this.deps.preview ? await this.deps.preview(v.value) : null;
+      } catch {
+        answer = null;
+      }
+      if (answer === null) return json(503, { error: 'no-window' });
+      const a = validatePreviewAnswer(answer);
+      if (!a.ok) return json(500, { error: 'internal' });
+      return json(200, { cite: a.value.cite, paragraphs: a.value.paragraphs, site: a.value.site });
     }
     const v = validateDuplicateBody(parsed);
     if (!v.ok) return json(400, { error: 'schema', detail: v.error });

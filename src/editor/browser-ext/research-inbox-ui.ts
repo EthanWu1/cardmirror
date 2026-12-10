@@ -12,12 +12,10 @@ import type { EditorView } from 'prosemirror-view';
 import { pushOverlay, popOverlay } from '../overlay-stack.js';
 import { isBackdropClick } from '../backdrop-click.js';
 import { armDialogFocus, captureFocusForDialog, installModalKeys } from '../text-prompt.js';
-import { buildCite } from '../card-from-url.js';
-import { trimQual } from '../cite-format.js';
 import { collectHeadings, computeHeadingRange, TYPE_LABEL, type HeadingEntry } from '../headings.js';
 import { showToast } from '../toast.js';
 import { writeClipboardHtml } from '../clipboard-write.js';
-import { buildExtCard } from './ext-card.js';
+import { buildExtCard, citeFor } from './ext-card.js';
 import { insertCardsNear, NOT_EDITABLE_MESSAGE, type InsertResult } from './insert-cards.js';
 import { citeOptions, currentView } from './ext-receive.js';
 import { itemParagraphs, researchInbox } from './research-inbox-store.js';
@@ -119,11 +117,11 @@ export function openResearchInbox(viewArg?: EditorView | null): void {
       pane.appendChild(el('div', 'pmd-rin-empty', 'Select a card to see it here.'));
       return;
     }
-    const opts = citeOptions(new Date());
-    const authors = opts.style === 'standard' ? it.meta.authors.map((a) => ({ ...a, qual: trimQual(a.qual, opts.format?.qualMax) })) : it.meta.authors;
-    const cite = buildCite({ authors, date: it.meta.date, title: it.meta.title, publication: it.meta.publication, url: it.meta.url }, opts);
+    const cite = it.cite ?? citeFor(it.meta, citeOptions(new Date()));
 
     const card = el('div', 'pmd-rin-card');
+    if (it.heading) card.appendChild(el('div', 'pmd-rin-heading', `Under: ${it.heading}`));
+    if (it.tag) card.appendChild(el('div', 'pmd-rin-tag', it.tag));
     const citeEl = el('div', 'pmd-rin-cite');
     citeEl.append(
       document.createTextNode(cite.text.slice(0, cite.markFrom)),
@@ -198,7 +196,7 @@ export function openResearchInbox(viewArg?: EditorView | null): void {
     underBtn.disabled = !v;
     if (!v) pane.appendChild(el('div', 'pmd-rin-note', 'Open a document to insert this card.'));
 
-    const built = (): PMNode => buildExtCard(it.meta, itemParagraphs(it), citeOptions(new Date()));
+    const built = (): PMNode => buildExtCard(it.meta, itemParagraphs(it), citeOptions(new Date()), { tag: it.tag, cite: it.cite });
     // The item leaves the inbox only once the document really took the card.
     const placed = (r: InsertResult): void => {
       if (r !== 'ok') {

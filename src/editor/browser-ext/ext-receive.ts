@@ -18,7 +18,9 @@ import { showToast } from '../toast.js';
 import { insertCardsNear, NOT_EDITABLE_MESSAGE, type InsertResult } from './insert-cards.js';
 import { citeMetaForDoi, type Fetcher } from '../card-resolve.js';
 import { getSpeechDocResolver } from '../speech-doc-registry.js';
-import { buildExtCard, metaFromPage, selectionParagraphs, withPage, type CardBuildOptions, type ExtCardsPayload } from './ext-card.js';
+import { buildExtCard, citeFor, metaFromPage, selectionParagraphs, withPage, type CardBuildOptions, type ExtCardsPayload, type ExtPage, type PageMeta } from './ext-card.js';
+import { schema } from '../../schema/index.js';
+import { newHeadingId } from '../../schema/ids.js';
 import { researchInbox, type ResearchItem } from './research-inbox-store.js';
 import { docSourceKeys, sourceKeys } from './source-key.js';
 
@@ -48,6 +50,9 @@ export interface ExtBridgeApi {
   onExtBridgeIncoming(h: () => void): () => void;
   onExtBridgeDupQuery(h: (q: { id: number; url: string; doi: string }) => void): () => void;
   onExtBridgeStatus(h: (st: ExtBridgeStatus) => void): () => void;
+  /** The extension's preview (POST /preview); older shells lack these. */
+  extBridgePreviewAnswer?(id: number, answer: PreviewResult | null): Promise<void>;
+  onExtBridgePreviewQuery?(h: (q: { id: number; page: ExtPage; text: string }) => void): () => void;
   fetchArticle?: Fetcher;
 }
 
@@ -85,20 +90,39 @@ export interface ReceiveDeps {
  * the cursor (target "document", when a document is open) or a Research
  * inbox item. Returns what was done, for the toast and for tests.
  */
-export async function receivePayload(p: ExtCardsPayload, deps: ReceiveDeps): Promise<{ inserted: number; filed: number; site: string }> {
-  const now = deps.now ?? new Date();
-  const page = metaFromPage(p.page, now);
-  let meta = page.meta;
-  // A scholarly page names its DOI: the cite comes from the registries, as
-  // in Card from URL (the page's own fields fill any gaps).
-  if (page.doi && deps.fetcher) {
+/** The cite fields for a page: its own metadata, or the DOI registries'
+ *  when the page names a DOI (as in Card from URL). */
+export async function resolvePageMeta(pageIn: ExtPage, fetcher: Fetcher | null, now: Date): Promise<PageMeta> {
+  const page = metaFromPage(pageIn, now);
+  if (page.doi && fetcher) {
     try {
-      const fromDoi = await citeMetaForDoi({ fetch: deps.fetcher, now }, page.doi, meta);
-      if (fromDoi) meta = p.page.pageNumber.trim() ? { ...fromDoi, publication: withPage(fromDoi.publication, p.page.pageNumber) } : fromDoi;
+      const fromDoi = await citeMetaForDoi({ fetch: fetcher, now }, page.doi, page.meta);
+      if (fromDoi) return { ...page, meta: pageIn.pageNumber.trim() ? { ...fromDoi, publication: withPage(fromDoi.publication, pageIn.pageNumber) } : fromDoi };
     } catch {
       /* keep the page's own fields */
     }
   }
+  return page;
+}
+
+export interface PreviewResult {
+  cite: { text: string; markFrom: number; markTo: number };
+  paragraphs: string[];
+  site: string;
+}
+
+/** What the extension's preview shows: the cite as the app will write it
+ *  and the body's paragraphs. Nothing is filed. */
+export async function buildPreview(q: { page: ExtPage; text: string }, fetcher: Fetcher | null, now: Date = new Date()): Promise<PreviewResult> {
+  const page = await resolvePageMeta(q.page, fetcher, now);
+  const cite = citeFor(page.meta, citeOptions(now));
+  return { cite: { text: cite.text, markFrom: cite.markFrom, markTo: cite.markTo }, paragraphs: selectionParagraphs(q.text), site: page.site.slice(0, 200) };
+}
+
+export async function receivePayload(p: ExtCardsPayload, deps: ReceiveDeps): Promise<{ inserted: number; filed: number; site: string }> {
+  const now = deps.now ?? new Date();
+  const page = await resolvePageMeta(p.page, deps.fetcher, now);
+  const meta = page.meta;
   const keys = sourceKeys([p.page.url, p.page.canonicalUrl, meta.url], page.doi);
   const view = deps.activeView();
   const opts = citeOptions(now);
@@ -107,8 +131,9 @@ export async function receivePayload(p: ExtCardsPayload, deps: ReceiveDeps): Pro
   const sels = p.cards.map((sel) => ({ sel, paragraphs: selectionParagraphs(sel.text) })).filter((s) => s.paragraphs.length > 0);
   if (p.target === 'document' && view && !view.isDestroyed && sels.length > 0) {
     // All of the payload's cards go in as one piece, in the order they were cut.
-    const cards = sels.map((s) => buildExtCard(meta, s.paragraphs, opts));
-    const r = insertCardsNear(view, cards, view.state.selection.head);
+    const cards = sels.map((s) => buildExtCard(meta, s.paragraphs, opts, { tag: s.sel.tag, cite: s.sel.cite }));
+    const lead = p.heading ? schema.nodes['block']!.create({ id: newHeadingId() }, schema.text(p.heading)) : undefined;
+    const r = insertCardsNear(view, cards, view.state.selection.head, lead);
     if (r === 'ok') inserted = cards.length;
     else notEditable = r; // they go to the inbox instead of being lost
   }
@@ -127,6 +152,9 @@ export async function receivePayload(p: ExtCardsPayload, deps: ReceiveDeps): Pro
       widenBefore: 0,
       widenAfter: 0,
       keys,
+      ...(sel.tag ? { tag: sel.tag } : {}),
+      ...(sel.cite ? { cite: sel.cite } : {}),
+      ...(p.heading ? { heading: p.heading } : {}),
     });
   }
   if (items.length) researchInbox().add(items);
@@ -226,6 +254,13 @@ export function initExtBridgeReceiver(getActiveView: () => EditorView | null): v
   api.onExtBridgeIncoming(() => void take());
   // Cards that arrived while no window was listening.
   void take();
+  // Main checked the query's shape (ext-bridge.ts validatePreviewBody).
+  api.onExtBridgePreviewQuery?.((q) => {
+    void buildPreview(q, fetcher)
+      .catch(() => null)
+      .then((a) => api.extBridgePreviewAnswer?.(q.id, a))
+      .catch(() => {});
+  });
   api.onExtBridgeDupQuery((q) => {
     const where = findDuplicate(sourceKeys([q.url], q.doi), openViews(getActiveView()));
     void api.extBridgeDupAnswer(q.id, { duplicate: where !== '', where }).catch(() => {});

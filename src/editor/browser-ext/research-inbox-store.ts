@@ -28,6 +28,12 @@ export interface ResearchItem {
   keys: string[];
   /** Wayback Machine copy, when one was saved. */
   archiveUrl?: string;
+  /** The tag typed in the extension. */
+  tag?: string;
+  /** The cite as edited in the extension (used instead of the cite style). */
+  cite?: { text: string; markFrom: number; markTo: number };
+  /** The heading chosen in the extension, shown with the card. */
+  heading?: string;
 }
 
 export const STORAGE_KEY = 'cardmirror.researchInbox.v1';

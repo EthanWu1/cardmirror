@@ -104,7 +104,7 @@ export function buildBrowserExtensionEditor(row: HTMLElement): HTMLElement {
     if (st?.code && st.codeExpiresAt) {
       code.textContent = st.codeDisplay ?? st.code;
       const mins = Math.max(1, Math.ceil((st.codeExpiresAt - Date.now()) / 60000));
-      codeNote.textContent = `Type this in the extension’s popup. It works once and expires in ${mins} min.`;
+      codeNote.textContent = `Type this in the extension’s Settings (side panel, gear button). It works once and expires in ${mins} min.`;
     } else {
       code.textContent = '— — —';
       codeNote.textContent = st?.paired ? 'Paired. Get a new code only to pair another browser (it replaces this one).' : 'Get a code to pair the extension.';

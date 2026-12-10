@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Cut to CardMirror</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="2" /><path d="M5.5 7h9M5.5 10h6M5.5 13h7.5" /></svg>
+        <span class="brand-name">Cut to CardMirror</span>
+      </div>
+      <button id="connBtn" class="conn" type="button" title="Connection and settings"><span class="dot" aria-hidden="true"></span><span id="connText">Looking for CardMirror…</span></button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" aria-pressed="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" /><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6" /></svg>
+      </button>
+    </header>
+
+    <main id="cardView">
+      <section id="empty" class="empty">
+        <svg class="empty-art" viewBox="0 0 64 48" aria-hidden="true"><rect x="10" y="4" width="44" height="40" rx="3" /><path d="M17 13h22M17 20h30M17 26h26M17 32h18" /></svg>
+        <p class="empty-title">Select text on a page, then cut it.</p>
+        <p class="empty-hint">Right-click the selection and choose <b>Cut to CardMirror</b>, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>.</p>
+        <button id="cutBtn" class="btn primary" type="button">Cut selection</button>
+        <p id="emptyMsg" class="empty-msg" role="status"></p>
+      </section>
+
+      <section id="editor" hidden>
+        <div id="dupWarn" class="notice" hidden></div>
+        <article class="sheet" aria-label="Card preview">
+          <textarea id="tag" class="tag" rows="1" placeholder="Type the tag" aria-label="Tag" spellcheck="true"></textarea>
+          <div id="cite" class="cite" contenteditable="plaintext-only" role="textbox" aria-label="Cite" spellcheck="false"></div>
+          <p id="citeNote" class="cite-note" hidden></p>
+          <div id="body" class="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Card body"></div>
+          <div id="review" class="body review" hidden aria-label="Removed text: select a piece to restore it"></div>
+        </article>
+
+        <div class="clean">
+          <button id="countLine" class="count" type="button" aria-pressed="false" aria-controls="review"></button>
+          <p id="editNote" class="edit-note" hidden>You edited the body. Changing a clean-up option replaces your edits.</p>
+          <div class="toggles">
+            <label class="switch"><input type="checkbox" id="optClean" checked /><span>Clean up</span></label>
+            <label class="switch"><input type="checkbox" id="optHeadings" /><span>Keep headings</span></label>
+            <label class="switch"><input type="checkbox" id="optFootnotes" /><span>Keep footnote markers</span></label>
+            <div class="seg" role="group" aria-labelledby="figLabel">
+              <span id="figLabel" class="seg-label">Figures</span>
+              <button type="button" class="seg-btn" data-fig="omit" aria-pressed="true">Omit</button>
+              <button type="button" class="seg-btn" data-fig="include" aria-pressed="false">Include</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Where cards go: shown with an open card or a batch (Send all uses it too). -->
+      <div id="sendBox" class="send" hidden>
+          <div class="field">
+            <label for="target">Send to</label>
+            <select id="target">
+              <option value="inbox">Research inbox</option>
+              <option value="document">Current document</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="heading">Heading</label>
+            <input id="heading" maxlength="300" placeholder="Optional" autocomplete="off" />
+          </div>
+          <div class="field" id="pageField" hidden>
+            <label for="page">Page</label>
+            <input id="page" maxlength="20" placeholder="e.g. 12" inputmode="numeric" autocomplete="off" />
+          </div>
+          <div id="actions" class="actions">
+            <label class="switch"><input type="checkbox" id="batchMode" /><span>Batch</span></label>
+            <button id="discardBtn" class="btn quiet" type="button">Discard</button>
+            <button id="cutAgainBtn" class="btn quiet" type="button" title="Replace this card with the page's current selection">Cut new</button>
+            <button id="sendBtn" class="btn primary" type="button">Send card</button>
+          </div>
+      </div>
+
+      <section id="batch" class="batch" hidden aria-labelledby="batchCount">
+        <div class="batch-head">
+          <h2 id="batchCount" class="batch-title"></h2>
+          <button id="batchClear" class="btn quiet" type="button">Clear</button>
+          <button id="batchSend" class="btn" type="button">Send all</button>
+        </div>
+        <ol id="batchList" class="batch-list"></ol>
+      </section>
+
+      <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    </main>
+
+    <section id="settingsView" class="settings" hidden aria-labelledby="settingsTitle">
+      <div class="settings-head">
+        <button id="backBtn" class="btn quiet" type="button">Back to card</button>
+        <h2 id="settingsTitle">Settings</h2>
+      </div>
+      <div class="group">
+        <h3>Connection</h3>
+        <p id="status" class="status">Looking for CardMirror…</p>
+        <div id="pairBox" hidden>
+          <label for="code">Pairing code</label>
+          <p class="hint">In CardMirror: Settings › General › Browser extension.</p>
+          <div class="inline">
+            <input id="code" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="123-456-2" />
+            <button id="pairBtn" class="btn primary" type="button">Pair</button>
+          </div>
+        </div>
+        <p id="pairMsg" class="msg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="group">
+        <h3>Library sign-in</h3>
+        <label for="libPrefix">Sign-in link</label>
+        <p class="hint">Your library’s proxy link. The page address goes after it.</p>
+        <input id="libPrefix" placeholder="https://login.proxy.library.example/login?url=" autocomplete="off" />
+        <button id="libOpen" class="btn" type="button">Open this page through the library</button>
+        <p id="libNote" class="msg" role="status"></p>
+      </div>
+    </section>
+    <script src="panel.js"></script>
+  </body>
+</html>

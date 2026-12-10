@@ -12,7 +12,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 await build({
-  entryPoints: ['background', 'content', 'popup'].map((n) => join(here, 'src', `${n}.ts`)),
+  entryPoints: ['background', 'content', 'panel'].map((n) => join(here, 'src', `${n}.ts`)),
   outdir: out,
   bundle: true,
   format: 'iife',
@@ -28,8 +28,8 @@ for (const f of readdirSync(join(here, 'static'))) copyFileSync(join(here, 'stat
 
 // The manifest must parse and name only files that exist.
 const manifest = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
-const referenced = [manifest.background?.service_worker, manifest.action?.default_popup].filter(Boolean);
-const html = readFileSync(join(out, manifest.action.default_popup), 'utf8');
+const referenced = [manifest.background?.service_worker, manifest.side_panel?.default_path].filter(Boolean);
+const html = readFileSync(join(out, manifest.side_panel.default_path), 'utf8');
 for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) referenced.push(m[1]);
 referenced.push('content.js');
 const missing = referenced.filter((f) => !existsSync(join(out, f)));

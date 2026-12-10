@@ -17,7 +17,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { extractMeta, type ArticleMeta } from '../article-extract.js';
 import { pageScholar } from '../scholarly-meta.js';
 import { outletFromUrl } from '../cite-fix.js';
-import { buildCard, buildCite, type CiteFormatOptions } from '../card-from-url.js';
+import { buildCard, buildCite, type BuiltCite, type CiteFormatOptions } from '../card-from-url.js';
 import { trimQual } from '../cite-format.js';
 import { isHomepage } from './source-key.js';
 
@@ -31,15 +31,27 @@ export interface ExtPage {
   pageNumber: string;
   isPdf: boolean;
 }
+/** A cite the user edited in the extension. */
+export interface ExtCite {
+  text: string;
+  markFrom: number;
+  markTo: number;
+}
 export interface ExtSelection {
   text: string;
   before: string[];
   after: string[];
+  /** The tag the user typed. */
+  tag?: string;
+  /** The cite as the user edited it (else the app writes it). */
+  cite?: ExtCite;
 }
 export interface ExtCardsPayload {
   target: 'inbox' | 'document';
   page: ExtPage;
   cards: ExtSelection[];
+  /** A heading the cards go under (current document). */
+  heading?: string;
 }
 
 /** A canonical URL that is only the site's front page, on an article page:
@@ -120,10 +132,28 @@ export interface CardBuildOptions extends CiteFormatOptions {
   titleLine?: boolean;
 }
 
-/** The card: an empty tag, the cite in the user's style, the paragraphs. */
-export function buildExtCard(meta: ArticleMeta, paragraphs: readonly string[], opts: CardBuildOptions): PMNode {
+/** The cite in the user's style. */
+export function citeFor(meta: ArticleMeta, opts: CardBuildOptions): BuiltCite {
   const authors = opts.style === 'standard' ? meta.authors.map((a) => ({ ...a, qual: trimQual(a.qual, opts.format?.qualMax) })) : meta.authors;
-  const fields = { authors, date: meta.date, title: meta.title, publication: meta.publication, url: meta.url };
-  const cite = buildCite(fields, opts);
-  return buildCard('', cite, fields.url, paragraphs, opts.titleLine ? { title: meta.title } : {});
+  return buildCite({ authors, date: meta.date, title: meta.title, publication: meta.publication, url: meta.url }, opts);
+}
+
+/** A cite the user edited: the text as typed, its mark, and the URL linked
+ *  only where it still stands in the text. */
+export function editedCite(c: ExtCite, url: string): BuiltCite {
+  const u = url.trim();
+  const at = u && /^https?:\/\//i.test(u) ? c.text.indexOf(u, c.markTo) : -1;
+  return { text: c.text, markFrom: c.markFrom, markTo: c.markTo, shortLength: c.markTo, urlAt: at, url: at >= 0 ? u : '' };
+}
+
+export interface CardExtras {
+  tag?: string;
+  cite?: ExtCite;
+}
+
+/** The card: the tag (empty unless typed), the cite in the user's style
+ *  (or as the user edited it), the paragraphs. */
+export function buildExtCard(meta: ArticleMeta, paragraphs: readonly string[], opts: CardBuildOptions, extras: CardExtras = {}): PMNode {
+  const cite = extras.cite ? editedCite(extras.cite, meta.url) : citeFor(meta, opts);
+  return buildCard(extras.tag ?? '', cite, meta.url, paragraphs, opts.titleLine ? { title: meta.title } : {});
 }

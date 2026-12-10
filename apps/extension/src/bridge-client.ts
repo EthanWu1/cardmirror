@@ -17,7 +17,7 @@
  *     body). A copy is refused (replay), as is a changed body or an old one.
  */
 
-import type { Collected, CollectedSelection } from './collect.js';
+import type { CollectedPage } from './collect.js';
 
 export const BRIDGE_PORTS = [47821, 47822, 47823, 47824, 47825];
 /** The most cards the app accepts in one request (ext-bridge.ts). */
@@ -88,13 +88,13 @@ export async function signRequest(proofKey: string, method: string, path: string
   return { 'X-CM-Ts': ts, 'X-CM-Nonce': nonce, 'X-CM-Sig': sig };
 }
 
-async function call(port: number, path: string, init: { method?: string; key?: string; body?: unknown } = {}): Promise<{ status: number; body: any }> {
+async function call(port: number, path: string, init: { method?: string; key?: string; body?: unknown; timeoutMs?: number } = {}): Promise<{ status: number; body: any }> {
   const method = init.method ?? 'GET';
   const bodyText = init.body !== undefined ? JSON.stringify(init.body) : '';
   const headers: Record<string, string> = init.key ? await signRequest(init.key, method, path, port, bodyText) : {};
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 4000);
+  const timer = setTimeout(() => ctl.abort(), init.timeoutMs ?? 4000);
   try {
     const r = await fetch(`${base(port)}${path}`, {
       method,
@@ -208,30 +208,99 @@ export async function pair(input: string, ports: readonly number[] = BRIDGE_PORT
   }
 }
 
-export async function sendCards(
-  collected: Collected,
-  selections: CollectedSelection[],
-  opts: { target: 'inbox' | 'document'; pageNumber: string },
-): Promise<{ ok: boolean; message: string }> {
+/** One card as the app takes it (ext-bridge.ts CardSelection). */
+export interface OutCard {
+  text: string;
+  before: string[];
+  after: string[];
+  tag?: string;
+  cite?: CiteEdit;
+}
+
+export interface CiteEdit {
+  text: string;
+  markFrom: number;
+  markTo: number;
+}
+
+/** Cards from one page. */
+export interface OutGroup {
+  page: CollectedPage;
+  cards: OutCard[];
+}
+
+export type SendResult = { ok: boolean; message: string; sent: number };
+
+const OFFLINE = 'CardMirror is not running, or Settings > General > Browser extension is off.';
+const UNPAIRED = 'Not paired. Open Settings here and type the code from CardMirror.';
+
+function refusal(r: { status: number; body: any }): string {
+  if (r.status === 401) return r.body?.error === 'stale' ? 'This computer’s clock is off by more than a minute.' : 'Not paired any more. Pair again with a new code.';
+  if (r.status === 413) return 'That selection is too large to send.';
+  return `CardMirror refused it (${r.body?.detail ?? r.body?.error ?? r.status}).`;
+}
+
+/** Send cards, page by page, in order; at most CARDS_PER_REQUEST per request. */
+export async function sendCards(groups: readonly OutGroup[], opts: { target: 'inbox' | 'document'; heading?: string }): Promise<SendResult> {
+  const total = groups.reduce((n, g) => n + g.cards.length, 0);
+  if (total === 0) return { ok: false, message: 'Nothing to send.', sent: 0 };
   const stored = await loadStored();
   const st = await findBridge(stored);
-  if (st.kind === 'offline') return { ok: false, message: 'CardMirror is not running, or Settings > Browser extension is off.' };
-  if (st.kind === 'unpaired') return { ok: false, message: 'Not paired. Open the extension and type the code from CardMirror.' };
-  const page = { ...collected.page, pageNumber: (opts.pageNumber || collected.page.pageNumber).slice(0, 20) };
-  // The app takes at most CARDS_PER_REQUEST per request: send in pieces, in order.
+  if (st.kind === 'offline') return { ok: false, message: OFFLINE, sent: 0 };
+  if (st.kind === 'unpaired') return { ok: false, message: UNPAIRED, sent: 0 };
+  const heading = (opts.heading ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   let sent = 0;
-  let r: { status: number; body: any } = { status: 0, body: null };
-  while (sent < selections.length) {
-    const piece = selections.slice(sent, sent + CARDS_PER_REQUEST);
-    r = await call(st.port, '/cards', { method: 'POST', key: stored.proofKey, body: { target: opts.target, page, cards: piece } });
-    if (r.status !== 200) break;
-    sent += piece.length;
+  for (const g of groups) {
+    const page = { ...g.page, pageNumber: g.page.pageNumber.slice(0, 20) };
+    for (let i = 0; i < g.cards.length; i += CARDS_PER_REQUEST) {
+      const piece = g.cards.slice(i, i + CARDS_PER_REQUEST);
+      const body = { target: opts.target, page, cards: piece, ...(heading ? { heading } : {}) };
+      let r: { status: number; body: any };
+      try {
+        r = await call(st.port, '/cards', { method: 'POST', key: stored.proofKey, body });
+      } catch {
+        // Timed out or the app went away: say how many went, so a batch
+        // keeps only the rest.
+        return { ok: false, message: sent > 0 ? `Sent ${sent} of ${total} cards; then CardMirror stopped answering.` : OFFLINE, sent };
+      }
+      if (r.status !== 200) {
+        const why = refusal(r);
+        return { ok: false, message: sent > 0 ? `Sent ${sent} of ${total} cards; the rest were refused. ${why}` : why, sent };
+      }
+      sent += piece.length;
+    }
   }
-  if (sent > 0 && sent < selections.length) return { ok: false, message: `Sent ${sent} of ${selections.length} cards; the rest were refused (${r.body?.error ?? r.status}).` };
-  if (r.status === 200) return { ok: true, message: `${selections.length === 1 ? 'Card' : `${selections.length} cards`} sent to CardMirror.` };
-  if (r.status === 401) return { ok: false, message: r.body?.error === 'stale' ? 'This computer’s clock is off by more than a minute.' : 'Not paired any more. Pair again with a new code.' };
-  if (r.status === 413) return { ok: false, message: 'That selection is too large to send.' };
-  return { ok: false, message: `CardMirror refused it (${r.body?.detail ?? r.body?.error ?? r.status}).` };
+  return { ok: true, message: `${total === 1 ? 'Card' : `${total} cards`} sent to CardMirror.`, sent };
+}
+
+export type PreviewResult =
+  | { ok: true; cite: CiteEdit; paragraphs: string[]; site: string }
+  | { ok: false; message: string };
+
+/** Ask the app what the card will look like: the cite in the user's style
+ *  and the body's paragraphs. The extension writes no cite of its own. */
+export async function previewCard(page: CollectedPage, text: string): Promise<PreviewResult> {
+  const stored = await loadStored();
+  const st = await findBridge(stored);
+  if (st.kind === 'offline') return { ok: false, message: OFFLINE };
+  if (st.kind === 'unpaired') return { ok: false, message: UNPAIRED };
+  try {
+    const r = await call(st.port, '/preview', { method: 'POST', key: stored.proofKey, body: { page, text }, timeoutMs: 9000 });
+    const c = r.body?.cite;
+    if (r.status === 200 && c && typeof c.text === 'string' && Number.isInteger(c.markFrom) && Number.isInteger(c.markTo) && Array.isArray(r.body.paragraphs)) {
+      return {
+        ok: true,
+        cite: { text: c.text, markFrom: c.markFrom, markTo: c.markTo },
+        paragraphs: (r.body.paragraphs as unknown[]).filter((p): p is string => typeof p === 'string'),
+        site: typeof r.body.site === 'string' ? r.body.site : '',
+      };
+    }
+    if (r.status === 503) return { ok: false, message: 'Open a CardMirror window to see the cite.' };
+    if (r.status === 404) return { ok: false, message: 'Update CardMirror to see the cite here.' };
+    return { ok: false, message: refusal(r) };
+  } catch {
+    return { ok: false, message: 'CardMirror did not answer in time.' };
+  }
 }
 
 export async function duplicateCheck(url: string): Promise<'inbox' | 'document' | ''> {

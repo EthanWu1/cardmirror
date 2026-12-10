@@ -17,7 +17,7 @@ import {
 } from '../../src/editor/browser-ext/ext-card.js';
 import { citeKeys, docSourceKeys, doiKey, isHomepage, sourceKeys, urlKey } from '../../src/editor/browser-ext/source-key.js';
 import { itemParagraphs, researchInbox, ResearchInboxStore, STORAGE_KEY, type ResearchItem } from '../../src/editor/browser-ext/research-inbox-store.js';
-import { findDuplicate, receivePayload, saveToWayback } from '../../src/editor/browser-ext/ext-receive.js';
+import { buildPreview, findDuplicate, receivePayload, saveToWayback } from '../../src/editor/browser-ext/ext-receive.js';
 import { sectionHeadings, insertCardNear } from '../../src/editor/browser-ext/research-inbox-ui.js';
 import { PMD_READ_MODE_TOGGLE, readModePlugin } from '../../src/editor/read-mode-plugin.js';
 
@@ -416,5 +416,96 @@ describe('Wayback and headings', () => {
     const order: string[] = [];
     state.doc.forEach((n) => order.push(n.type.name === 'card' ? n.lastChild!.textContent : n.textContent));
     expect(order).toEqual(['Alpha', 'a1', 'new', 'Beta', 'b1']);
+  });
+});
+
+describe('extension v2: raw metadata, edited cite and tag, heading, preview', () => {
+  beforeEach(() => {
+    for (const i of [...researchInbox().list()]) researchInbox().remove(i.id);
+  });
+
+  it('the extension’s raw metadata gives every author with their qual (institutions by position)', () => {
+    const p = page({
+      meta: [
+        ['citation_author', 'Quill, Mara'],
+        ['citation_author_institution', 'Lantern Institute for Grid Studies'],
+        ['citation_author', 'Vance, Teo'],
+        ['citation_author_institution', 'Harbor College'],
+        ['cm:byline', 'By Mara Quill and Teo Vance'],
+        ['cm:bio', 'Mara Quill is a senior fellow at the Lantern Institute for Grid Studies.'],
+      ],
+    });
+    const authors = metaFromPage(p, now).meta.authors;
+    expect(authors.map((a) => a.name)).toEqual(['Mara Quill', 'Teo Vance']);
+    expect(authors.every((a) => a.qual.length > 0)).toBe(true);
+    expect(authors[1]!.qual).toContain('Harbor College');
+  });
+
+  it('with only bylines and bios (no citation tags), cm:byline names the authors', () => {
+    const p = page({ meta: [['cm:byline', 'By Mara Quill and Teo Vance'], ['cm:bio', 'Mara Quill is a senior fellow at the Lantern Institute.']] });
+    expect(metaFromPage(p, now).meta.authors.map((a) => a.name)).toEqual(['Mara Quill', 'Teo Vance']);
+  });
+
+  it('bylines and author bios reach the reader as cm:byline / cm:bio meta', () => {
+    const p = page({ meta: [['cm:byline', 'By Mara Quill and Teo Vance'], ['cm:bio', 'Mara Quill is a senior fellow at the Lantern Institute.']] });
+    const doc = new DOMParser().parseFromString(headHtml(p), 'text/html');
+    expect(doc.querySelector('meta[name="cm:byline"]')?.getAttribute('content')).toBe('By Mara Quill and Teo Vance');
+    expect(doc.querySelector('meta[name="cm:bio"]')?.getAttribute('content')).toContain('senior fellow');
+    // Markup in a byline stays an attribute value.
+    const evil = new DOMParser().parseFromString(headHtml(page({ meta: [['cm:byline', '"><img src=x onerror=alert(1)>']] })), 'text/html');
+    expect(evil.querySelector('img')).toBeNull();
+  });
+
+  it('a typed tag and an edited cite go into the card as given', () => {
+    const m = metaFromPage(page(), now);
+    const card = buildExtCard(m.meta, ['Body.'], standard, { tag: 'Storage fails', cite: { text: 'Quill 25 [edited cite]', markFrom: 0, markTo: 8 } });
+    expect(card.child(0).textContent).toBe('Storage fails');
+    expect(card.child(1).textContent).toBe('Quill 25 [edited cite]');
+    let marked = '';
+    card.child(1).forEach((t) => {
+      if (t.marks.some((mk) => mk.type.name === 'cite_mark')) marked += t.text;
+    });
+    expect(marked).toBe('Quill 25');
+  });
+
+  it('to the document under a heading; to the inbox keeping tag, cite and heading', async () => {
+    let state = EditorState.create({ schema });
+    const view = {
+      get state() {
+        return state;
+      },
+      isDestroyed: false,
+      dispatch: (tr: import('prosemirror-state').Transaction) => {
+        state = state.apply(tr);
+      },
+    } as unknown as import('prosemirror-view').EditorView;
+    const p: ExtCardsPayload = {
+      target: 'document',
+      heading: 'Storage answers',
+      page: page(),
+      cards: [{ text: 'One.', before: [], after: [], tag: 'Tag A' }],
+    };
+    const r = await receivePayload(p, { activeView: () => view, fetcher: null, now, wayback: false, toast: () => {} });
+    expect(r.inserted).toBe(1);
+    const order: string[] = [];
+    state.doc.forEach((n) => order.push(`${n.type.name}:${n.type.name === 'card' ? n.firstChild!.textContent : n.textContent}`));
+    expect(order.filter((o) => !o.startsWith('paragraph'))).toEqual(['block:Storage answers', 'card:Tag A']);
+
+    const inboxCard = { ...p.cards[0]!, cite: { text: 'Edited', markFrom: 0, markTo: 6 } };
+    await receivePayload({ ...p, target: 'inbox', cards: [inboxCard] }, { activeView: () => null, fetcher: null, now, wayback: false, toast: () => {} });
+    const it0 = researchInbox().list()[0]!;
+    expect(it0.tag).toBe('Tag A');
+    expect(it0.cite?.text).toBe('Edited');
+    expect(it0.heading).toBe('Storage answers');
+  });
+
+  it('the preview builds the cite in the user’s style and splits the body, filing nothing', async () => {
+    const p = page({ meta: [['og:site_name', 'The Lantern'], ['citation_author', 'Quill, Mara'], ['citation_publication_date', '2025/04/28']] });
+    const a = await buildPreview({ page: p, text: 'First.\nSecond.' }, null, now);
+    expect(a.paragraphs).toEqual(['First.', 'Second.']);
+    expect(a.site).toBe('The Lantern');
+    expect(a.cite.text).toContain('Quill');
+    expect(a.cite.markTo).toBeGreaterThan(a.cite.markFrom);
+    expect(researchInbox().list()).toHaveLength(0);
   });
 });

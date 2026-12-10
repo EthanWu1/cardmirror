@@ -125,6 +125,16 @@
   overflow-wrap: anywhere;
   margin-bottom: 0.4rem;
 }
+.pmd-rin-tag {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  margin-bottom: 0.25rem;
+}
+.pmd-rin-heading {
+  color: var(--pmd-c-text-muted);
+  font-size: var(--pmd-fs-sm);
+  margin-bottom: 0.35rem;
+}
 .pmd-rin-p {
   margin: 0.4rem 0;
   overflow-wrap: anywhere;
