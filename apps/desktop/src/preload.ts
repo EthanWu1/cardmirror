@@ -394,6 +394,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
   requestEvidenceIndexPort: () => {
     ipcRenderer.send('host:evidence-index-port');
   },
+  /** Same, for the card library service (Research's Cards tab). Arrives
+   *  as the `cardmirror:card-library-port` window message. */
+  requestCardLibraryPort: () => {
+    ipcRenderer.send('host:card-library-port');
+  },
+  /** Pick zip files ('zip') or folders ('folder') for the card library;
+   *  main hands the picked paths straight to the service. */
+  cardLibraryAdd: (kind: 'zip' | 'folder') =>
+    ipcRenderer.invoke('host:card-library-add', kind) as Promise<{ added: number; errors: string[] }>,
   /** Ask main for a MessagePort to the document host (documents shown
    *  in more than one window). Arrives as the
    *  `cardmirror:doc-host-port` window message, with the view's name. */
@@ -1298,4 +1307,7 @@ ipcRenderer.on('host:file-index-port', (event) => {
 });
 ipcRenderer.on('host:evidence-index-port', (event) => {
   window.postMessage({ type: 'cardmirror:evidence-index-port' }, '*', event.ports);
+});
+ipcRenderer.on('host:card-library-port', (event) => {
+  window.postMessage({ type: 'cardmirror:card-library-port' }, '*', event.ports);
 });

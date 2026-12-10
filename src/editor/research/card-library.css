@@ -1,0 +1,56 @@
+/* Research's Cards tab: the card library section (card-library-ui.ts) and
+   Settings > Card library (card-library-settings-ui.ts). Result rows reuse
+   research.css. */
+.pmd-card-library {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.pmd-card-library[hidden] {
+  display: none;
+}
+.pmd-card-library-head {
+  font-weight: 600;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-card-library-more {
+  align-self: flex-start;
+}
+.pmd-card-library-more[hidden] {
+  display: none;
+}
+
+.pmd-card-library-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-card-library-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.pmd-card-library-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.pmd-card-library-table th,
+.pmd-card-library-table td {
+  text-align: left;
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
+  vertical-align: top;
+}
+.pmd-card-library-table th {
+  color: var(--pmd-c-dialog-muted);
+  font-weight: 600;
+}
+.pmd-card-library-error {
+  color: var(--pmd-c-danger, #b42318);
+}
+.pmd-card-library-note {
+  color: var(--pmd-c-dialog-muted);
+}

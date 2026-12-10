@@ -32,6 +32,7 @@ import {
   type CaselistHit,
   type FoundCard,
 } from './research-cards.js';
+import { mountCardLibraryResults } from './card-library-ui.js';
 import './research-cards.css';
 
 export interface CardsUiDeps extends CardsDeps {
@@ -171,6 +172,8 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
   const moreBtn = btn('pmd-research-action', 'Read more documents', () => void run(false));
   moreBtn.hidden = true;
   cardsPane.append(intro, signInRow, findRow, status, list, moreBtn);
+  // The local card library comes first and searches as the user types.
+  const library = o.enabled ? mountCardLibraryResults({ pane: cardsPane, input: o.input, form: o.form, view: o.view, insert: deps.insert, copy: deps.copy }) : null;
 
   let alive = true;
   let gen = 0;
@@ -338,6 +341,7 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
   const openCards = (): void => {
     select('cards');
     if (!o.enabled) return;
+    library?.search();
     // Opening the tab is asking. The same topic again shows what was
     // loaded (run reuses it); an empty box only says what to do.
     if (cleanCaselistQuery(o.input.value)) void run(true);
@@ -374,6 +378,7 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
     destroy: () => {
       alive = false;
       gen++;
+      library?.destroy();
       o.form.removeEventListener('submit', onSubmit);
     },
   };

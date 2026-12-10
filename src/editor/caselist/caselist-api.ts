@@ -299,6 +299,14 @@ export class CaselistClient {
     return this.json(`/search?${params.toString()}`);
   }
 
+  /** A caselist's bulk downloads (GET /caselists/{c}/downloads, signed
+   *  in): [{ name, url }], e.g. "hspolicy25-all-2026-11-03.zip" and its
+   *  public object-storage link. The card library fetches the newest
+   *  "-all-" zip from that link (no token goes with it). */
+  bulkDownloads(caselist: string): Promise<unknown> {
+    return this.json(`/caselists/${enc(caselist)}/downloads`);
+  }
+
   /** Download one open-source file by its openCaselist path. */
   async download(path: string): Promise<DownloadedFile> {
     return this.serial(async () => {

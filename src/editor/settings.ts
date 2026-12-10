@@ -554,6 +554,10 @@ export interface Settings {
   librarySearch: boolean;
   /** The user set librarySearch themselves in Settings: no automatic change. */
   librarySearchChosen: boolean;
+  /** Card library (Research's Cards tab): show every card, without the
+   *  quality filters (no cite, body over 1,500 words, tag over 40 words).
+   *  Default off: filters on. */
+  cardLibraryShowAll: boolean;
   /** Research: per-database on/off, keyed by database id (gale-aone…).
    *  A database not listed follows its default. */
   libraryDatabases: Record<string, boolean>;
@@ -2005,6 +2009,7 @@ const DEFAULTS: Settings = {
   researchLibraryPrefix: '',
   librarySearch: false,
   librarySearchChosen: false,
+  cardLibraryShowAll: false,
   libraryDatabases: {},
   researchPapers: true,
   researchThinkTanks: true,
@@ -2485,7 +2490,8 @@ export interface SettingMeta {
     | 'pairingBlocked'
     | 'pairingReceiveFlash'
     | 'browserExtension'
-    | 'librarySearch';
+    | 'librarySearch'
+    | 'cardLibrary';
   /** Which tab this setting lives under in the settings dialog. */
   category: SettingsCategory;
   /** When set, this row is greyed out and its controls disabled unless
@@ -3111,6 +3117,17 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'caselist',
     section: 'Scout',
     aliases: ['opencaselist', 'season', 'topic', 'scout', 'prep out', 'wiki'],
+  },
+  {
+    key: 'cardLibraryShowAll',
+    label: 'Card library',
+    description:
+      'Cards other teams cut, kept on this computer and searched instantly from Research’s Cards tab. Sources: openCaselist bulk downloads (signed in with your own account) and zip files or folders of Word files, such as OpenEv. The same card cut by many teams shows once, as its best copy (full cite, most highlighting, newest season). By default cards without a cite, with a body over 1,500 words or a tag over 40 words are hidden; tick "Show all cards" to see them.',
+    kind: 'cardLibrary',
+    category: 'caselist',
+    section: 'Card library',
+    electronOnly: true,
+    aliases: ['card library', 'opencaselist', 'bulk download', 'openev', 'cards', 'backfiles', 'verba', 'dedupe'],
   },
   {
     key: 'sendDocPrefix',
@@ -5413,6 +5430,7 @@ function sanitize(s: Settings): Settings {
         : '',
     librarySearch: !isLiteBuild() && s.librarySearch === true,
     librarySearchChosen: s.librarySearchChosen === true,
+    cardLibraryShowAll: s.cardLibraryShowAll === true,
     libraryDatabases: sanitizeLibraryDatabases(s.libraryDatabases),
     // Default-on: only an explicit `false` turns a source group off.
     researchPapers: s.researchPapers !== false,

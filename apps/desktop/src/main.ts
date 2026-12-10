@@ -1652,6 +1652,77 @@ ipcMain.on('host:evidence-index-port', (event) => {
   event.sender.postMessage('host:evidence-index-port', null, [port2]);
 });
 
+// ── Card library service (Research's Cards tab) ─────────────────────
+// Same shape again (card-library/service.ts), its own index under
+// userData/card-library so Search Evidence is never flooded. Its card
+// reader runs in worker threads, so that script too comes from the
+// asarUnpack copy. Zip files and folders reach the service ONLY from here,
+// after the user picked them in the dialog below.
+let cardLibraryService: Electron.UtilityProcess | null = null;
+let cardLibraryReq = 0;
+const cardLibraryWaiters = new Map<number, (r: { added: number; errors: string[] }) => void>();
+
+function ensureCardLibraryService(): Electron.UtilityProcess {
+  if (cardLibraryService) return cardLibraryService;
+  const worker = path
+    .join(__dirname, 'card-library-worker.cjs')
+    .replace(`${path.sep}app.asar${path.sep}`, `${path.sep}app.asar.unpacked${path.sep}`);
+  const svc = utilityProcess.fork(path.join(__dirname, 'card-library-service.cjs'), [], {
+    serviceName: 'cardmirror-card-library',
+    env: { ...process.env, CM_CARD_LIBRARY_DATA_DIR: app.getPath('userData'), CM_CARD_LIBRARY_WORKER: worker },
+  });
+  svc.on('message', (msg: { type?: string; reqId?: number; added?: number; errors?: string[] }) => {
+    if (msg?.type !== 'addPathsResult' || typeof msg.reqId !== 'number') return;
+    const done = cardLibraryWaiters.get(msg.reqId);
+    cardLibraryWaiters.delete(msg.reqId);
+    done?.({ added: Number(msg.added) || 0, errors: Array.isArray(msg.errors) ? msg.errors.map(String) : [] });
+  });
+  svc.on('exit', () => {
+    if (cardLibraryService === svc) cardLibraryService = null;
+    for (const [, done] of cardLibraryWaiters) done({ added: 0, errors: ['The card library stopped. Try again.'] });
+    cardLibraryWaiters.clear();
+  });
+  cardLibraryService = svc;
+  return svc;
+}
+
+ipcMain.on('host:card-library-port', (event) => {
+  const { port1, port2 } = new MessageChannelMain();
+  ensureCardLibraryService().postMessage({ type: 'port' }, [port1]);
+  event.sender.postMessage('host:card-library-port', null, [port2]);
+});
+
+/** A sensible first folder for the zip picker: an existing Verba imports
+ *  folder (where OpenEv zips usually sit), else Downloads. */
+function cardLibraryDefaultPath(): string {
+  const home = os.homedir();
+  for (const p of [
+    path.join(home, 'OneDrive', 'Desktop', 'verba', 'imports'),
+    path.join(home, 'Desktop', 'verba', 'imports'),
+    path.join(home, 'Documents', 'verba', 'imports'),
+  ]) {
+    if (existsSync(p)) return p;
+  }
+  return app.getPath('downloads');
+}
+
+ipcMain.handle('host:card-library-add', async (event, kind: unknown) => {
+  const win = ownerWindow(event.sender);
+  const folder = kind === 'folder';
+  const result = await dialog.showOpenDialog(win ?? new BrowserWindow({ show: false }), {
+    title: folder ? 'Add a folder of Word files to the card library' : 'Add zip files to the card library',
+    defaultPath: cardLibraryDefaultPath(),
+    properties: folder ? ['openDirectory', 'multiSelections'] : ['openFile', 'multiSelections'],
+    filters: folder ? [] : [{ name: 'Zip files', extensions: ['zip'] }],
+  });
+  if (result.canceled || result.filePaths.length === 0) return { added: 0, errors: [] };
+  const reqId = ++cardLibraryReq;
+  return new Promise<{ added: number; errors: string[] }>((resolve) => {
+    cardLibraryWaiters.set(reqId, resolve);
+    ensureCardLibraryService().postMessage({ type: 'addPaths', reqId, paths: result.filePaths });
+  });
+});
+
 // ── Document host (documents shown in more than one window) ─────────
 // Same shape as the file-index service: main forks the process and
 // hands out one MessagePort per request, then stays out of the loop.

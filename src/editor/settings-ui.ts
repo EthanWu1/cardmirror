@@ -88,6 +88,7 @@ import { showToast } from './toast.js';
 import { buildCiteFormatEditor } from './cite-format-ui.js';
 import { buildBrowserExtensionEditor } from './browser-ext/ext-settings-ui.js';
 import { buildLibrarySettingsEditor } from './research/library-settings-ui.js';
+import { buildCardLibrarySettingsEditor } from './research/card-library-settings-ui.js';
 import { setIcon, CUSTOM_BUTTON_ICONS, type IconName } from './icons';
 import { availableRibbonCommandIds } from './ribbon-availability.js';
 import { commandLabelFor, RIBBON_COMMAND_LABELS, type RibbonCommandId, ribbonKeyStringFor, formatKeyForDisplay } from './ribbon-commands.js';
@@ -1699,6 +1700,10 @@ class SettingsModal {
     } else if (meta.kind === 'librarySearch') {
       row.appendChild(text);
       row.appendChild(buildLibrarySettingsEditor(row));
+      return row;
+    } else if (meta.kind === 'cardLibrary') {
+      row.appendChild(text);
+      row.appendChild(buildCardLibrarySettingsEditor(row));
       return row;
     } else if (meta.kind === 'pairingPartners') {
       row.appendChild(text);

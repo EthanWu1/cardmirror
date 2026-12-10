@@ -1,0 +1,140 @@
+/**
+ * Word bytes -> library cards, with no DOM. The same Word importer the app
+ * uses to open a .docx (fromDocx) and Scout's card walk (extractDoc), so a
+ * card here is exactly the card the user would see opening the file.
+ *
+ * A library card keeps only what search and ranking need (tag, cite, a
+ * short preview, the body's dedupe hash, its size and how much of it is
+ * underlined or highlighted). The body itself with its marks stays in the
+ * source file: Insert re-reads it (`cardJsonAt`) by its place in the file.
+ */
+
+import type { Node as PMNode } from 'prosemirror-model';
+import { fromDocx } from '../../../../src/import/index.js';
+import { assertSafeDocxSize, extractDoc, placeableCard } from '../../../../src/editor/caselist/scout-cards.js';
+
+export interface ExtractedCard {
+  /** Place among the document's cards (0 = first). */
+  idx: number;
+  tag: string;
+  /** The first cite paragraph, whole ('' when the card has none). */
+  cite: string;
+  /** "Smith 19": the cite's bolded author-date part, or a guess. */
+  shortCite: string;
+  /** The body's first characters, plain text. */
+  preview: string;
+  /** Two 32-bit hashes of the body's normalized text (dedupe key). */
+  hashHi: number;
+  hashLo: number;
+  /** Body words. */
+  words: number;
+  tagWords: number;
+  /** Body characters that are underlined, highlighted or emphasized. */
+  marked: number;
+  /** The cite is a full one with a 4-digit year. */
+  fullCite: boolean;
+}
+
+const PREVIEW_CHARS = 320;
+const MARK_NAMES = new Set(['underline_mark', 'underline_direct', 'emphasis_mark', 'highlight']);
+
+/** Lowercase letters and digits only, single spaces: the same card cut by
+ *  two teams with different highlighting or spacing hashes the same. */
+export function normalizeBody(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+/** FNV-1a and a second multiplicative hash over UTF-16 units. */
+export function bodyHash(norm: string): { hi: number; lo: number } {
+  let a = 0x811c9dc5;
+  let b = 0x9e3779b1;
+  for (let i = 0; i < norm.length; i++) {
+    const c = norm.charCodeAt(i);
+    a ^= c;
+    a = Math.imul(a, 0x01000193);
+    b = Math.imul(b ^ c, 0x85ebca6b);
+    b ^= b >>> 13;
+  }
+  b = Math.imul(b ^ (b >>> 16), 0xc2b2ae35);
+  return { hi: a >>> 0, lo: (b ^ (b >>> 16)) >>> 0 };
+}
+
+const countWords = (s: string): number => {
+  const t = s.trim();
+  return t ? t.split(/\s+/).length : 0;
+};
+
+const YEAR4 = /\b(?:19|20)\d{2}\b/;
+
+/** The cite's short form: its cite-marked (bolded) part, else "Name YY". */
+export function shortCiteOf(citePara: PMNode | null, cite: string): string {
+  let marked = '';
+  citePara?.descendants((n) => {
+    if (n.isText && n.marks.some((m) => m.type.name === 'cite_mark')) marked += n.text ?? '';
+    return true;
+  });
+  marked = marked.replace(/\s+/g, ' ').trim();
+  if (marked) return marked.slice(0, 80);
+  const m = /^\s*([\p{Lu}][\p{L}'’.-]*(?:\s+(?:and|&)\s+[\p{Lu}][\p{L}'’.-]*|\s+et\s+al\.?)?)\s*,?\s*['’]?(\d{4}|\d{2})\b/u.exec(cite);
+  return m ? `${m[1]} ${m[2]}` : '';
+}
+
+/** Is `cite` a full cite (more than the short form) with a 4-digit year? */
+export function isFullCite(cite: string, shortCite: string): boolean {
+  return cite.length >= shortCite.length + 25 && YEAR4.test(cite);
+}
+
+/** Every card of an imported document, as library cards. */
+export function libraryCardsOf(doc: PMNode): ExtractedCard[] {
+  const out: ExtractedCard[] = [];
+  extractDoc(doc).cards.forEach((c, idx) => {
+    if (!c.body) return;
+    let citePara = null as PMNode | null;
+    let marked = 0;
+    c.node.forEach((child) => {
+      if (child.type.name === 'cite_paragraph' && !citePara) citePara = child;
+      if (child.type.name !== 'card_body') return;
+      child.descendants((n) => {
+        if (n.isText && n.marks.some((m) => MARK_NAMES.has(m.type.name))) marked += n.text?.length ?? 0;
+        return true;
+      });
+    });
+    const cite = c.cite.replace(/\s+/g, ' ').trim();
+    const shortCite = shortCiteOf(citePara, cite);
+    const { hi, lo } = bodyHash(normalizeBody(c.body));
+    out.push({
+      idx,
+      tag: c.tag,
+      cite,
+      shortCite,
+      preview: c.body.length > PREVIEW_CHARS ? `${c.body.slice(0, PREVIEW_CHARS - 1)}…` : c.body,
+      hashHi: hi,
+      hashLo: lo,
+      words: countWords(c.body),
+      tagWords: countWords(c.tag),
+      marked,
+      fullCite: isFullCite(cite, shortCite),
+    });
+  });
+  return out;
+}
+
+/** Word bytes -> library cards (zip-bomb checked first). */
+export async function extractLibraryCards(bytes: Uint8Array): Promise<ExtractedCard[]> {
+  assertSafeDocxSize(bytes);
+  return libraryCardsOf(await fromDocx(bytes));
+}
+
+/** The card at `idx` (or, if the file changed, the first card with this
+ *  tag) as placeable ProseMirror JSON: tag, cite and body with every mark,
+ *  fresh heading ids, no comment marks. Null when it is not there. */
+export async function cardJsonAt(bytes: Uint8Array, idx: number, tag: string): Promise<unknown> {
+  assertSafeDocxSize(bytes);
+  const cards = extractDoc(await fromDocx(bytes)).cards;
+  let card = cards[idx];
+  if (!card || (tag && card.tag !== tag)) card = cards.find((c) => c.tag === tag) ?? (tag ? undefined : card);
+  return card ? placeableCard(card.node).toJSON() : null;
+}
