@@ -21,8 +21,10 @@
  *     publication, and "Ch. 4" / "p. 65-67" replaces the URL.
  *   - Court case: the judge is the author (the court when no judge), the
  *     case name the (unquoted) title, "reporter, court" the publication.
- *   - Missing pieces are dropped, never written as placeholders. With no
- *     author the publication is the oral cite.
+ *   - Missing pieces are dropped. The one exception: an author with no
+ *     qualifications gets "[Qualifications]" (an option), which Check
+ *     Cites flags until it is filled; nothing is invented in its place.
+ *     With no author the publication is the oral cite.
  *   - URLs are sanitized (cite-url.ts).
  *
  * `CiteFormat` (Settings → Cites → Cite format) changes each of these: the
@@ -126,7 +128,15 @@ export interface CiteFormat {
   sanitizeUrls: boolean;
   /** Qualifications longer than this are cut at a comma; 0 = no limit. */
   qualMax: number;
+  /** An author the source gives no qualifications for: write the
+   *  placeholder (`QUAL_PLACEHOLDER`, which Check Cites flags until it is
+   *  filled in) or leave the qualifications out. */
+  missingQual: 'placeholder' | 'omit';
 }
+
+/** Stands where an author's qualifications go until the user fills them
+ *  in. Nothing is ever invented in its place. */
+export const QUAL_PLACEHOLDER = '[Qualifications]';
 
 export const DEFAULT_CITE_FORMAT: Readonly<CiteFormat> = Object.freeze({
   elements: CITE_ELEMENTS.map((key) => ({ key, on: true })),
@@ -143,6 +153,7 @@ export const DEFAULT_CITE_FORMAT: Readonly<CiteFormat> = Object.freeze({
   markScope: 'last-year',
   sanitizeUrls: true,
   qualMax: 160,
+  missingQual: 'placeholder',
 }) as Readonly<CiteFormat>;
 
 /** A fresh, editable copy of the default format. */
@@ -186,6 +197,7 @@ export function sanitizeCiteFormat(raw: unknown): CiteFormat {
     markScope: oneOf(r['markScope'], ['last-year', 'last', 'last-fullyear', 'name'] as const, d.markScope),
     sanitizeUrls: typeof r['sanitizeUrls'] === 'boolean' ? r['sanitizeUrls'] : d.sanitizeUrls,
     qualMax: r['qualMax'] === 0 ? 0 : intIn(r['qualMax'], 20, 400, d.qualMax),
+    missingQual: oneOf(r['missingQual'], ['placeholder', 'omit'] as const, d.missingQual),
   };
 }
 
@@ -271,6 +283,13 @@ export function oralDateToken(d: CiteDate, now: Date, fmt: CiteFormat = DEFAULT_
 export function trimQual(q: string, max = 160): string {
   let t = tidy(q).replace(/[.;,]+$/, '');
   if (max <= 0) return t;
+  // A list of publications is not a qualification (the guide): "…, author
+  // of X and Y" goes when a role is left.
+  const noBooks = t
+    .replace(/(?:,\s*|\s+and\s+)(?:the\s+)?(?:co-?)?author of\b.*$/i, '')
+    .replace(/[.;,]?\s+(?:his|her|their)\s+(?:latest|new|newest|most recent|forthcoming|recent)\s+books?\b.*$/i, '')
+    .trim();
+  if (noBooks.length >= 8) t = noBooks;
   const roles = t.split(/\s*[;|]\s*/).filter(Boolean);
   if (roles.length > 2) t = roles.slice(0, 2).join(', ');
   return limitLength(t, max);
@@ -388,11 +407,15 @@ export function buildStandardCite(f: CiteFields, now: Date, fmt: CiteFormat = DE
         markFrom = nameLastAt;
         markTo = head.length;
     }
-    if (tidy(first.qual)) quals.push({ text: limitLength(tidy(first.qual).replace(/[.;,]+$/, ''), fmt.qualMax) });
+    const qualPiece = (q: string): void => {
+      if (tidy(q)) quals.push({ text: limitLength(tidy(q).replace(/[.;,]+$/, ''), fmt.qualMax) });
+      else if (fmt.missingQual === 'placeholder') quals.push({ text: QUAL_PLACEHOLDER });
+    };
+    qualPiece(first.qual);
     if (fmt.coauthors === 'listed') {
       for (const a of listed.slice(1)) {
         quals.push({ text: tidy(a.name) });
-        if (tidy(a.qual)) quals.push({ text: limitLength(tidy(a.qual).replace(/[.;,]+$/, ''), fmt.qualMax) });
+        qualPiece(a.qual);
       }
       if (etAl) quals.push({ text: fmt.etAl });
     }

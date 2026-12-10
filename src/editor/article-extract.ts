@@ -15,8 +15,7 @@
  * text wins, and its paragraphs come back cleaned (article-text.ts).
  */
 
-import { findDates, readDateToken, titleCaseName, authorLastNames } from './cite-parse.js';
-import { outletFromUrl } from './cite-fix.js';
+import { findDates, readDateToken, titleCaseName, authorLastNames } from './cite-parse.js';import { outletFromUrl } from './cite-fix.js';
 import { cleanParagraph } from './article-text.js';
 
 export interface ArticleAuthor {
@@ -48,13 +47,19 @@ export interface ExtractedArticle {
 
 const ws = (s: string | null | undefined): string => (s ?? '').replace(/\s+/g, ' ').trim();
 
+const MAX_META_VALUE = 2000;
+
 function metaContent(doc: Document, ...keys: string[]): string[] {
   const out: string[] = [];
   const want = new Set(keys.map((k) => k.toLowerCase()));
   for (const m of Array.from(doc.querySelectorAll('meta'))) {
     const k = (m.getAttribute('name') ?? m.getAttribute('property') ?? m.getAttribute('itemprop') ?? '').toLowerCase();
     if (!want.has(k)) continue;
-    const v = ws(m.getAttribute('content'));
+    // Page text is untrusted: a value longer than any title, name or bio
+    // is skipped before any pattern reads it.
+    const raw = m.getAttribute('content') ?? '';
+    if (raw.length > MAX_META_VALUE) continue;
+    const v = ws(raw);
     if (v) out.push(v);
   }
   return out;
@@ -87,7 +92,147 @@ export function parseLooseDate(s: string, nowYear = new Date().getFullYear()): A
 
 // ---------------------------------------------------------------- names
 
-const NAME_NOISE = /\b(?:staff writer|staff reporter|contributing writer|correspondent|reporter|columnist|contributor|editor|opinion writer|special to [^,]+|for [A-Z][\w ]+? News)\b/gi;
+const NAME_NOISE = /\b(?:staff writer|staff reporter|contributing writer|opinion contributor|guest contributor|guest author|correspondent|reporter|columnist|contributor|editor|opinion writer|special to [^,]+|for [A-Z][\w ]+? News)\b/gi;
+
+/** Page text is untrusted and can be huge: an author / byline / meta value
+ *  longer than this is not a name and is skipped; bio text is cut to
+ *  `MAX_BIO` before any sentence scan. */
+const MAX_AUTHOR_VALUE = 300;
+const MAX_BIO = 1500;
+const capBio = (s: string): string => (s.length > MAX_BIO ? s.slice(0, MAX_BIO) : s);
+
+/** Drop email addresses (and "mailto:" links) token by token. */
+function stripEmails(s: string): string {
+  return s
+    .split(/\s+/)
+    .filter((tok) => !tok.includes('@') || /^@\w+$/.test(tok))
+    .join(' ');
+}
+
+/** Words that start (or make) a role, never a name: "Senior Fellow at X". */
+const ROLE_WORD =
+  /^(?:professor|prof\.?|fellow|senior|director|editor|reporter|writer|correspondent|columnist|contributor|analyst|associate|assistant|lecturer|researcher|research|chair|chairman|chairwoman|president|dean|staff|economist|scientist|counsel|attorney|lawyer|partner|founder|co-founder|cofounder|ceo|cto|executive|chief|head|manager|adviser|advisor|officer|deputy|visiting|adjunct|distinguished|former|emeritus|emerita|student|candidate|journalist|author|host|producer|commentator|strategist|consultant|coordinator|member|vice|principal|secretary|ambassador|instructor|teacher|historian|physician|engineer|postdoctoral|doctoral|phd|graduate|undergraduate|retired|board|nonresident|non-resident|lead|program|policy|legal|general|national|international|political|managing|contributing|opinion|guest|science|technology|security|defense|foreign|white|washington|bureau)$/i;
+
+/** Orgs posing as authors: "Editorial Board", "Staff", "Reuters". Strong
+ *  words make an organisation wherever they stand (whole words only). */
+const ORG_STRONG =
+  /(?:^|[^\p{L}])(?:staff|editorial|editors|newsroom|institute|institution|university|foundation|council|association|society|committee|department|ministry|corporation|company|inc|llc|ltd|corp|admin|administrator|anonymous|contributors|associated press|press release|webmaster|website|newsletter)(?=$|[^\p{L}])/iu;
+/** Weak words ("Media", "Board", "News") are also surnames or given names:
+ *  they make an organisation only with "The" in front, after another
+ *  organisation word ("News Desk"), as a one-word name, or ending a name
+ *  of three words or more ("Grid Policy Network"). */
+const ORG_WEAK = /^(?:board|team|desk|news|wire|agency|media|magazine|journal|bureau|network|group|press|times|post|daily|weekly|review|report|center|centre|lab|labs|project|office|service)$/i;
+const ORG_EXACT = /^(?:reuters|ap|afp|upi|bloomberg news|cnn|bbc|npr|pbs|the conversation|guest|admin|staff|editor|editors|unknown)$/i;
+
+function orgByWords(name: string): boolean {
+  if (ORG_STRONG.test(name)) return true;
+  const words = ws(name).split(/\s+/).map((w) => w.replace(/[^\p{L}]/gu, ''));
+  const weakAt = words.map((w) => ORG_WEAK.test(w));
+  if (!weakAt.some(Boolean)) return false;
+  if (words.length === 1) return true;
+  if (/^the$/i.test(words[0]!)) return true;
+  if (weakAt.some((w, i) => w && i > 0 && weakAt[i - 1])) return true;
+  return words.length >= 3 && weakAt[words.length - 1] === true;
+}
+
+/** Two to four capitalised words, no organisation word: a person's name. */
+function personLike(name: string): boolean {
+  const words = ws(name).split(/\s+/);
+  return words.length >= 2 && words.length <= 4 && looksLikePersonName(name) && !ORG_STRONG.test(name) && !/^the\s/i.test(name);
+}
+
+/** A phrase that reads as a role / qualification rather than a name. */
+export function isRolePhrase(s: string): boolean {
+  const t = ws(s).replace(/^(?:is\s+)?(?:an?|the|our|its)\s+/i, '');
+  if (!t) return false;
+  if (/^\p{Ll}/u.test(t)) return true;
+  const firstWord = t.split(/\s+/)[0]!.replace(/[,.;:]+$/, '');
+  if (ROLE_WORD.test(firstWord)) return true;
+  // "Ann's colleague", "Writer at X": a lone role word anywhere with "at" / "of".
+  return /\s(?:at|of|for|with|in)\s/i.test(t) && t.split(/\s+/).some((w) => ROLE_WORD.test(w.replace(/[,.;:]+$/, '')) && !/^(?:general|national|international|political|white|washington|science|technology|security|defense|foreign|program|policy|legal|board|lead|bureau)$/i.test(w));
+}
+
+/** Whether `name` is an outlet, a desk or a generic label, not a person.
+ *  `outlets` are the page's own names (site name, publisher, host). */
+export function isOrgName(name: string, outlets: readonly string[] = [], soleAuthor = false): boolean {
+  const n = foldKey(name);
+  if (!n) return true;
+  if (ORG_EXACT.test(ws(name))) return true;
+  // A personal site named after its author ("Ann Wilde" on annwilde.example):
+  // the only author, named like a person, stays.
+  if (soleAuthor && personLike(name)) return false;
+  if (orgByWords(name)) return true;
+  for (const o of outlets) {
+    const k = foldKey(o);
+    if (!k) continue;
+    if (n === k || n === k.replace(/^the /, '') || `the ${n}` === k) return true;
+    // "lantern.example" host vs "Lantern".
+    const host = k.replace(/^www\./, '').split('.')[0] ?? '';
+    if (host.length > 3 && n.replace(/\s+/g, '') === host) return true;
+  }
+  return false;
+}
+
+function foldKey(s: string): string {
+  return ws(s)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[’']/g, "'")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}' .-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Same person? Last names equal and first initials agree ("J. Smith" =
+ *  "John Smith"; "Ann Smith" ≠ "Bo Smith"). */
+export function sameAuthor(a: string, b: string): boolean {
+  const ka = foldKey(a);
+  const kb = foldKey(b);
+  if (!ka || !kb) return false;
+  if (ka === kb) return true;
+  const la = foldKey(authorLastNames(a)[0] ?? ka.split(' ').pop() ?? '');
+  const lb = foldKey(authorLastNames(b)[0] ?? kb.split(' ').pop() ?? '');
+  if (!la || la !== lb) return false;
+  const fa = ka.split(' ')[0]!.replace(/\.$/, '');
+  const fb = kb.split(' ')[0]!.replace(/\.$/, '');
+  if (fa === la || fb === lb) return true; // one is a bare surname
+  // An initial meets any first name with that letter ("J. Smith" = "John
+  // Smith"); two spelled-out first names must agree ("Mark" ≠ "Michael").
+  if (fa.length === 1 || fb.length === 1) return fa[0] === fb[0];
+  return fa === fb;
+}
+
+/** The first sentence of a bio; "U.S.", "Ph.D." and initials do not end it. */
+export function firstSentence(s: string): string {
+  const t = ws(s.length > MAX_BIO ? s.slice(0, MAX_BIO) : s);
+  const re = /([.!?])\s+(?=["“(]?\p{Lu})/gu;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(t))) {
+    // The token before the mark, found by scanning back (never the whole prefix).
+    let k = m.index;
+    while (k > 0 && !/\s/.test(t[k - 1]!) && m.index - k < 40) k--;
+    const lastTok = t.slice(k, m.index);
+    if (m[1] === '.' && /^(?:\p{Lu}|[\p{L}.]*\.\p{L}+|Dr|Mr|Mrs|Ms|Mx|Jr|Sr|St|No|Inc|Co|Corp|Ltd|Gov|Sen|Rep|Prof|Mt|Ft|vs|e\.g|i\.e|etc|Univ|Dept|Assoc|Gen|Col|Lt|Capt|Adm|Sgt)$/u.test(lastTok)) continue;
+    return t.slice(0, m.index + 1);
+  }
+  return t;
+}
+
+/** "Ann Smith Senior Fellow" (a byline whose role was glued on) → name +
+ *  role. Two name words at least stay the name. */
+function splitGluedRole(s: string): { name: string; qual: string } {
+  const words = ws(s).split(/\s+/);
+  for (let i = 2; i < words.length; i++) {
+    if (ROLE_WORD.test(words[i]!.replace(/[,.;:]+$/, '')) && /^\p{Lu}/u.test(words[i]!)) {
+      // "Ann Senior Smith" is a name: the role must run to the end or
+      // carry "at" / "of" / a second role word.
+      const rest = words.slice(i).join(' ');
+      if (words.length - i >= 2 || isRolePhrase(rest)) return { name: words.slice(0, i).join(' '), qual: rest };
+    }
+  }
+  return { name: ws(s), qual: '' };
+}
 
 /** "SMITH, JOHN" → "John Smith"; "Smith, John A." → "John A. Smith". */
 function flipCommaName(s: string): string {
@@ -102,11 +247,27 @@ function flipCommaName(s: string): string {
 
 /** A person's name tidied: no "By", no roles, title case when ALL CAPS. */
 export function cleanName(raw: string): string {
-  let s = ws(raw)
-    .replace(/^(?:written\s+)?by[:\s]+/i, '')
+  return cleanAuthorEntry(raw).name;
+}
+
+/** A byline entry tidied into the name and any role glued onto it. */
+export function cleanAuthorEntry(raw: string): ArticleAuthor {
+  if (raw.length > MAX_AUTHOR_VALUE) return { name: '', qual: '' };
+  // Emails, handles and "(email)" / "Follow" links travel with bylines.
+  let s = ws(stripEmails(raw))
+    .replace(/\((?:email|e-mail|twitter|x|bio|website)\)/gi, ' ')
+    .replace(/\s+(?:follow|email|e-mail)(?:\s+(?:on\s+)?(?:twitter|x|@\S+))?\s*$/i, '')
+    .replace(/(^|\s)@\w+/g, ' ');
+  s = ws(s)
+    .replace(/^(?:written\s+|reported\s+|posted\s+)?by[:\s]+/i, '')
     .replace(/^authors?:\s*/i, '')
-    .replace(/^(?:dr|prof|professor|mr|mrs|ms|mx|sir|dame|rev|hon)\.?\s+(?=\p{Lu})/iu, '')
-    .replace(/,?\s+(?:ph\.?\s?d|m\.?d|j\.?d|esq)\.?$/i, '')
+    .replace(/^(?:dr|prof|professor|mr|mrs|ms|mx|sir|dame|rev|hon)\.?\s+(?=\p{Lu})/iu, '');
+  // "Jane Doe PhD": the degree is a qualification, not part of the name.
+  let degree = '';
+  s = s.replace(/,?\s+(ph\.?\s?d|m\.?d|j\.?d|esq)\.?$/i, (_m, d: string) => {
+    degree = degreeText(d);
+    return '';
+  })
     .replace(/\s*[|•·]\s.*$/, '')
     .replace(NAME_NOISE, '')
     .replace(/^@/, '')
@@ -114,7 +275,9 @@ export function cleanName(raw: string): string {
     .replace(/^[\s,;:–—-]+/, '');
   s = flipCommaName(s);
   if (s === s.toUpperCase() && /\p{Lu}{2}/u.test(s)) s = titleCaseName(s);
-  return ws(s);
+  const { name, qual } = splitGluedRole(s);
+  const q = [cleanQual(qual), degree].filter(Boolean).join(', ');
+  return { name: ws(name).replace(/[\s,;:–—-]+$/, ''), qual: q };
 }
 
 function looksLikePersonName(s: string): boolean {
@@ -127,30 +290,133 @@ function looksLikePersonName(s: string): boolean {
 
 /** "Ann Smith and Bo Jones", "Ann Smith, Bo Jones & Cy Lee" → three names. */
 export function splitNames(raw: string): string[] {
-  const s = ws(raw).replace(/^(?:written\s+)?by[:\s]+/i, '');
-  if (!s) return [];
-  // "Smith, John" (one comma, no spaces before it) is one flipped name.
-  if (/^[^,\s]+,\s*[^,]+$/.test(s) && !/\s(?:and|&)\s/i.test(s) && s.split(/\s+/).length <= 4) {
-    const one = cleanName(s);
-    return one ? [one] : [];
-  }
-  return s
-    .split(/\s*(?:,\s*and\s+|,\s*&\s*|\s+and\s+|\s*&\s*|\s*;\s*|,\s*)\s*/i)
-    .map(cleanName)
-    .filter((n) => looksLikePersonName(n) || (n.length > 1 && n.length <= 60 && !isUrlish(n) && /^\p{Lu}/u.test(n) && /\s/.test(n)));
+  return splitAuthorEntries(raw).map((a) => a.name);
 }
 
-function addAuthors(into: ArticleAuthor[], names: readonly string[], qual = ''): void {
-  for (const raw of names) {
-    const name = cleanName(raw);
-    if (!name || isUrlish(name)) continue;
-    const key = name.toLowerCase();
-    const existing = into.find((a) => a.name.toLowerCase() === key);
-    if (existing) {
-      if (!existing.qual && qual) existing.qual = qual;
+const nameOk = (n: string): boolean => looksLikePersonName(n) || (n.length > 1 && n.length <= 60 && !isUrlish(n) && /^\p{Lu}/u.test(n) && /\s/.test(n));
+
+/**
+ * A byline / author string → each author in order, with the role written
+ * after a name kept as that author's qualification:
+ *   "By Ann Smith, Bo Jones and Cy Lee"            → three, no quals
+ *   "Ann Smith, Senior Fellow at X, and Bo Jones"   → Ann (Senior Fellow at X), Bo
+ *   "Ann Smith, Professor of Law, Fenwick University" → Ann (Professor of Law, Fenwick University)
+ *   "Smith, John"                                    → John Smith
+ */
+export function splitAuthorEntries(raw: string): ArticleAuthor[] {
+  if (raw.length > MAX_AUTHOR_VALUE) return [];
+  const s = ws(raw).replace(/^(?:written\s+|reported\s+)?by[:\s]+/i, '');
+  if (!s) return [];
+  // "Smith, John" (one comma, no spaces before it) is one flipped name.
+  if (/^[^,\s]+,\s*[^,]+$/.test(s) && !/\s(?:and|&)\s/i.test(s) && s.split(/\s+/).length <= 4 && !isRolePhrase(s.split(',')[1]!) && !DEGREE.test(s.split(',')[1]!.trim()) && !NAME_SUFFIX.test(s.split(',')[1]!.trim())) {
+    const one = cleanAuthorEntry(s);
+    return one.name ? [one] : [];
+  }
+  const out: ArticleAuthor[] = [];
+  let lastWasQual = false;
+  // The authors the last comma piece named ("Ann Smith and Bo Jones").
+  let lastGroup: ArticleAuthor[] = [];
+  const addQual = (a: ArticleAuthor, q: string): void => {
+    a.qual = a.qual ? `${a.qual}, ${q}` : q;
+  };
+  for (const piece0 of s.split(/\s*[;,]\s*/)) {
+    const piece = piece0.replace(/^(?:and|&)\s+/i, '').trim();
+    if (!piece) continue;
+    const prev = out[out.length - 1];
+    // "Jr." / "III" belong to the name; a degree ("Ph.D.") is a qualification.
+    if (prev && NAME_SUFFIX.test(piece)) {
+      prev.name = `${prev.name} ${piece.replace(/^(jr|sr)$/i, '$1.')}`;
       continue;
     }
-    into.push({ name, qual: ws(qual) });
+    if (prev && DEGREE.test(piece)) {
+      addQual(prev, degreeText(piece));
+      continue;
+    }
+    // A role after a name is that name's qualification; an organisation
+    // right after a role continues it ("Professor of Law, Fenwick University").
+    if (prev && (isRolePhrase(piece) || (lastWasQual && isOrgName(piece)))) {
+      addQual(prev, cleanQual(piece));
+      lastWasQual = true;
+      continue;
+    }
+    // An organisation right after names is their affiliation: "By Ann
+    // Smith and Bo Jones, Fenwick Institution" → both at Fenwick.
+    if (lastGroup.length > 0 && orgByWords(piece)) {
+      for (const a of lastGroup) if (!a.qual) a.qual = cleanQual(piece);
+      lastWasQual = true;
+      continue;
+    }
+    lastWasQual = false;
+    lastGroup = [];
+    // "Ann Smith and Bo Jones" inside one comma piece.
+    for (const part of piece.split(/\s+(?:and|&)\s+|\s*&\s*/i)) {
+      const e = cleanAuthorEntry(part);
+      if (!e.name || !nameOk(e.name) || orgByWords(e.name)) continue;
+      out.push(e);
+      lastGroup.push(e);
+      if (e.qual) lastWasQual = true;
+    }
+  }
+  return out;
+}
+
+/** Name suffixes kept with the name; degrees, which go to the quals. */
+const NAME_SUFFIX = /^(?:jr|sr|ii|iii|iv)\.?$/i;
+const DEGREE = /^(?:ph\.?\s?d|m\.?d|j\.?d|esq|m\.?b\.?a|m\.?p\.?p|ll\.?m|d\.?phil)\.?$/i;
+/** "Ph.D." → "PhD", "J.D." → "JD" (the guide writes "PhD", "JD"). */
+function degreeText(d: string): string {
+  const t = d.replace(/[.\s]/g, '');
+  return /^esq$/i.test(t) ? 'Esq.' : /^phd$/i.test(t) ? 'PhD' : /^dphil$/i.test(t) ? 'DPhil' : /^llm$/i.test(t) ? 'LLM' : t.toUpperCase();
+}
+
+/** Add authors not already listed (same person by `sameAuthor`); a listed
+ *  author gains a missing qual, and a fuller first name ("J." → "John"). */
+function addAuthors(into: ArticleAuthor[], names: readonly string[], qual = ''): void {
+  addEntries(into, names.map((n) => ({ name: n, qual })));
+}
+
+function addEntries(into: ArticleAuthor[], entries: readonly ArticleAuthor[]): void {
+  for (const raw of entries) {
+    const e = cleanAuthorEntry(raw.name);
+    const name = e.name;
+    const qual = ws(raw.qual) || e.qual;
+    if (!name || isUrlish(name)) continue;
+    const existing = into.find((a) => sameAuthor(a.name, name));
+    if (existing) {
+      if (!existing.qual && qual) existing.qual = qual;
+      const [ef, nf] = [existing.name.split(' ')[0]!, name.split(' ')[0]!];
+      if (/^\p{L}\.?$/u.test(ef) && nf.length > 2 && !/\.$/.test(nf)) existing.name = name;
+      continue;
+    }
+    into.push({ name, qual });
+  }
+}
+
+const INSTITUTION = /\b(?:universit\w*|universidad|université|universität|institut\w*|college|school|academy|center|centre|laborator\w*|hospital|foundation|council|corporation|inc|llc|ltd|agency|ministry|department of (?:state|defense|energy|the \w+)|bank|fund|commission|organi[sz]ation|association|society|museum|library)\b/i;
+
+/**
+ * A registry affiliation ("Department of Economics, Fenwick University,
+ * Ashby, MA 02138, USA") made succinct: everything after the institution
+ * (city, state, postcode, country, email) goes. Nothing is added.
+ */
+export function shortenAffiliation(aff0: string): string {
+  const aff = capBio(aff0);
+  const parts = ws(aff).replace(/\.$/, '').split(/\s*[,;]\s*/).filter(Boolean);
+  if (parts.length <= 1) return ws(aff).replace(/\.$/, '');
+  let inst = -1;
+  parts.forEach((p, i) => {
+    if (INSTITUTION.test(p) && !/\d|@/.test(p)) inst = i;
+  });
+  const kept = inst >= 0 ? parts.slice(0, inst + 1) : parts.filter((p) => !/\d|@/.test(p)).slice(0, 2);
+  return kept.filter((p) => !/@/.test(p)).join(', ');
+}
+
+/** Fill each author's missing qual from another list of the same people. */
+export function fillQuals(into: ArticleAuthor[], from: readonly ArticleAuthor[]): void {
+  for (const a of into) {
+    if (ws(a.qual)) continue;
+    const hit = from.find((b) => ws(b.qual) && sameAuthor(a.name, b.name));
+    if (hit) a.qual = ws(hit.qual);
   }
 }
 
@@ -188,11 +454,38 @@ function typesOf(o: Json): string[] {
   return (Array.isArray(t) ? t : [t]).filter((x): x is string => typeof x === 'string');
 }
 
+/** A JSON-LD string, cut to `MAX_META_VALUE` before it is tidied. */
 function str(v: unknown): string {
-  if (typeof v === 'string') return ws(v);
+  const cut = (s: string): string => ws(s.length > MAX_META_VALUE ? s.slice(0, MAX_META_VALUE) : s);
+  if (typeof v === 'string') return cut(v);
   if (Array.isArray(v)) return str(v[0]);
-  if (v && typeof v === 'object' && typeof (v as Json)['name'] === 'string') return ws((v as Json)['name'] as string);
+  if (v && typeof v === 'object' && typeof (v as Json)['name'] === 'string') return cut((v as Json)['name'] as string);
   return '';
+}
+
+/** A JSON-LD Person's qualification: "jobTitle at affiliation" (or
+ *  worksFor), else the role sentence of its description. Never invented:
+ *  '' when the page gives none. */
+function ldPersonQual(o: Json, name: string, deref: (v: unknown) => unknown): string {
+  const job = str(o['jobTitle']);
+  const orgs: string[] = [];
+  for (const k of ['affiliation', 'worksFor', 'memberOf']) {
+    const v = o[k];
+    for (const x of Array.isArray(v) ? v : v ? [v] : []) {
+      const n = str(deref(x));
+      if (n && !orgs.includes(n)) orgs.push(n);
+    }
+  }
+  const aff = orgs[0] ?? '';
+  let qual = '';
+  if (job && aff) qual = job.toLowerCase().includes(aff.toLowerCase()) || /\s(?:at|of|with)\s/i.test(job) ? job : `${job} at ${aff}`;
+  else qual = job || aff;
+  if (!qual) {
+    const desc = capBio(str(o['description']));
+    const lead = firstSentence(desc);
+    if (desc) qual = qualFromBio(desc, name) || (/^\p{Lu}/u.test(lead) && lead.length <= 200 && isRolePhrase(lead) ? lead : '');
+  }
+  return cleanQual(qual);
 }
 
 interface LdArticle {
@@ -211,23 +504,27 @@ function readJsonLd(doc: Document): LdArticle | null {
   for (const o of objs) if (typeof o['@id'] === 'string') byId.set(o['@id'] as string, o);
   const deref = (v: unknown): unknown => (v && typeof v === 'object' && !Array.isArray(v) && typeof (v as Json)['@id'] === 'string' && Object.keys(v as Json).length === 1 ? byId.get((v as Json)['@id'] as string) ?? v : v);
   const authors: ArticleAuthor[] = [];
-  const rawAuthors = art['author'] ?? art['creator'];
-  for (const a0 of Array.isArray(rawAuthors) ? rawAuthors : rawAuthors ? [rawAuthors] : []) {
+  const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : v ? [v] : []);
+  // Every author: "author", then "creator" / "contributor" when author is absent.
+  const rawAuthors = list(art['author']).length > 0 ? list(art['author']) : list(art['creator']);
+  for (const a0 of rawAuthors.flatMap((x) => list(deref(x)))) {
     const a = deref(a0);
     if (typeof a === 'string') {
-      addAuthors(authors, splitNames(a));
+      addEntries(authors, splitAuthorEntries(a));
       continue;
     }
     if (!a || typeof a !== 'object') continue;
     const o = a as Json;
-    // Organisation authors are publishers, not people — kept only when
-    // there is no person at all (handled by the caller's fallback).
-    if (typesOf(o).includes('Organization')) continue;
-    const name = str(o['name']);
-    const job = str(o['jobTitle']);
-    const aff = str(deref(o['affiliation']) ?? deref(o['worksFor']));
-    const qual = job && aff && !job.toLowerCase().includes(aff.toLowerCase()) ? `${job} at ${aff}` : job || aff;
-    if (name) addAuthors(authors, splitNames(name).length > 1 ? splitNames(name) : [name], qual);
+    // Organisation authors are publishers, not people.
+    if (typesOf(o).some((t) => /Organization|Corporation|NGO|Organisation|WebSite|Brand/.test(t))) continue;
+    const given = str(o['givenName']);
+    const family = str(o['familyName']);
+    const name = str(o['name']) || [given, family].filter(Boolean).join(' ');
+    if (!name) continue;
+    const qual = ldPersonQual(o, name, deref);
+    const split = splitAuthorEntries(name);
+    if (split.length > 1) addEntries(authors, split);
+    else addEntries(authors, [{ name, qual: qual || split[0]?.qual || '' }]);
   }
   const pub = deref(art['publisher']) ?? deref(art['isPartOf']);
   const mainEntity = deref(art['mainEntityOfPage']);
@@ -250,7 +547,35 @@ const BYLINE_SELECTORS = [
   '.byline', '.byline a', '[class*="byline"]', '.author', '[class*="author-name"]',
 ];
 
-function bylineAuthors(doc: Document): { names: string[]; qual: string } {
+/** Byline candidates the browser extension read off the page and sent as
+ *  `<meta name="cm:byline">` (it has no body to search). */
+const EXT_BYLINE = 'cm:byline';
+/** Author bio text the extension found ("X is a senior fellow at Y."). */
+const EXT_BIO = 'cm:bio';
+
+/** A class token that names a sidebar, a most-read list, comments … (by
+ *  whole token: "has-sidebar" on a page wrapper is not one). */
+const OUTSIDE_TOKEN = /^(?:sidebar|side-bar|most-?read|popular|trending|recirc|related|recommend(?:ed|ations)?|more-stories|comments?|widget)(?:$|[-_])/i;
+
+/** Whether `el` sits in an aside, nav, footer, sidebar, most-read list or comments. */
+function outsideArticle(el: Element): boolean {
+  for (let e: Element | null = el; e; e = e.parentElement) {
+    const tag = e.tagName.toLowerCase();
+    if (tag === 'aside' || tag === 'nav' || tag === 'footer') return true;
+    const role = e.getAttribute('role');
+    if (role === 'complementary' || role === 'navigation') return true;
+    const tokens = `${e.getAttribute('class') ?? ''} ${e.getAttribute('id') ?? ''}`.split(/\s+/);
+    if (tokens.some((t) => t && OUTSIDE_TOKEN.test(t))) return true;
+  }
+  return false;
+}
+
+function bylineAuthors(doc: Document): ArticleAuthor[] {
+  const sent = metaContent(doc, EXT_BYLINE);
+  for (const text of sent) {
+    const parsed = parseBylineText(text);
+    if (parsed.entries.length > 0) return parsed.entries;
+  }
   for (const sel of BYLINE_SELECTORS) {
     let els: Element[];
     try {
@@ -258,44 +583,42 @@ function bylineAuthors(doc: Document): { names: string[]; qual: string } {
     } catch {
       continue;
     }
-    const names: string[] = [];
-    let qual = '';
+    const found: ArticleAuthor[] = [];
+    // Sidebars, most-read lists and footers name other articles' authors.
+    els = els.filter((el) => !outsideArticle(el));
+    // Inside the article or its header when the page has one there.
+    const inside = els.filter((el) => el.closest('article, header, main, [itemprop="articleBody"], [role="main"]'));
+    if (inside.length > 0) els = inside;
     for (const el of els) {
-      if (el.closest('footer, nav, .comments, #comments, [class*="related"], [class*="comment"]')) continue;
       const text = ws(el.textContent);
-      if (!text || text.length > 160) continue;
-      const parsed = parseBylineText(text);
-      names.push(...parsed.names);
-      if (!qual && parsed.qual) qual = parsed.qual;
+      if (!text || text.length > 200) continue;
+      addEntries(found, parseBylineText(text).entries);
     }
-    const unique = [...new Set(names)];
-    if (unique.length > 0) return { names: unique, qual };
+    if (found.length > 0) return found;
   }
   // A bare text line "By Ann Smith and Bo Jones" anywhere near the top.
   for (const el of Array.from(doc.querySelectorAll('p, div, span, address')).slice(0, 400)) {
-    if (el.children.length > 3) continue;
+    if (el.children.length > 3 || outsideArticle(el)) continue;
     const text = ws(el.textContent);
-    if (!/^by\s+\p{Lu}/iu.test(text) || text.length > 160) continue;
+    if (!/^by\s+\p{Lu}/iu.test(text) || text.length > 200) continue;
     const parsed = parseBylineText(text);
-    if (parsed.names.length > 0) return parsed;
+    if (parsed.entries.length > 0) return parsed.entries;
   }
-  return { names: [], qual: '' };
+  return [];
 }
 
-/** "By Ann Smith, Professor of Law at Yale" → names + qual; "By A and B | May 3" → names. */
-export function parseBylineText(text: string): { names: string[]; qual: string } {
-  let s = ws(text).replace(/^(?:written\s+)?by[:\s]+/i, '');
+/** "By Ann Smith, Professor of Law at Yale" → names + qual; "By A and B | May 3" → names.
+ *  `entries` holds each author with the role written after their name. */
+export function parseBylineText(text: string): { names: string[]; qual: string; entries: ArticleAuthor[] } {
+  if (text.length > MAX_AUTHOR_VALUE) return { names: [], qual: '', entries: [] };
+  let s = ws(text).replace(/^(?:written\s+|reported\s+)?by[:\s]+/i, '');
   s = s.replace(/\s*(?:[|•·]|\s[–—]\s).*$/, '');
   // Drop a trailing date ("…, March 3, 2024" / "… Updated 3/4/24").
   const d = findDates(s).find((h) => h.year !== null);
   if (d) s = s.slice(0, d.from).replace(/[\s,;–—-]*(?:published|updated|posted|on)?[\s,;–—-]*$/i, '');
-  // "Ann Smith, Professor of Law at Yale" — the comma segment after a
-  // single name that reads as a role (lower-case word or a role word).
-  const m = /^([^,]+?),\s*((?:an?\s+|the\s+)?(?:\p{Ll}|(?:Professor|Senior|Fellow|Director|Associate|Assistant|Distinguished|Chair|President|Lecturer|Research|Visiting|Former|Chief|Dean|Editor|Analyst|Executive|Founder|Partner|Adjunct)\b).*)$/u.exec(s);
-  if (m && splitNames(m[1]!).length === 1) {
-    return { names: splitNames(m[1]!), qual: cleanQual(m[2]!) };
-  }
-  return { names: splitNames(s).filter(looksLikePersonName), qual: '' };
+  const entries = splitAuthorEntries(s).filter((e) => looksLikePersonName(e.name));
+  const qual = entries.length === 1 ? entries[0]!.qual : '';
+  return { names: entries.map((e) => e.name), qual, entries };
 }
 
 function cleanQual(s: string): string {
@@ -303,26 +626,90 @@ function cleanQual(s: string): string {
   return q ? q.charAt(0).toUpperCase() + q.slice(1) : '';
 }
 
+/** A role, strictly: one of its first four words is a role word
+ *  ("a nonresident senior fellow at", "an economics professor"). */
+function readsAsRole(s: string): boolean {
+  const words = ws(s).replace(/^(?:an?|the|our|its)\s+/i, '').split(/\s+/).slice(0, 4);
+  return words.some((w) => ROLE_WORD.test(w.replace(/[,.;:]+$/, '')) && !/^(?:general|national|international|political|white|washington|science|technology|security|defense|foreign|program|policy|legal|board|lead|bureau|graduate)$/i.test(w.replace(/[,.;:]+$/, '')))
+    || /^(?:an?\s+)?(?:member|author|co-?author|expert|specialist|scholar|alumn\w*|graduate)\b/i.test(ws(s).replace(/^(?:an?|the)\s+/i, ''));
+}
+
 const BIO_SELECTORS = [
   '[class*="author-bio"]', '[class*="authorBio"]', '[class*="about-author"]', '[class*="about-the-author"]',
-  '[class*="author-info"]', '[class*="contributor-bio"]', '[class*="bio"]', '[itemprop="author"] [itemprop="description"]',
-  '[itemprop="author"] [itemprop="jobTitle"]',
+  '[class*="author-info"]', '[class*="contributor-bio"]', '[class*="bio"]', '[class*="tagline"]', '[class*="contributor"]',
+  '[itemprop="author"] [itemprop="description"]', '[itemprop="author"] [itemprop="jobTitle"]',
 ];
 
-/** "Ann Smith is a senior fellow at Brookings. She …" → "Senior fellow at Brookings". */
-export function qualFromBio(bio: string, name: string): string {
-  const text = ws(bio);
-  if (!text) return '';
+const escRe = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * An author's qualification from bio text, as the page words it:
+ *   "Ann Smith is a senior fellow at Brookings. She …" → "Senior fellow at Brookings"
+ *   "Ann Smith, a professor of economics at Fenwick, said …" → "Professor of economics at Fenwick"
+ * `fullName`: only the whole name counts (text from the article body,
+ * where the last name alone could be anyone's).
+ */
+export function qualFromBio(bio: string, name: string, fullName = false): string {
+  const text = ws(capBio(bio));
+  if (!text || !ws(name) || name.length > MAX_AUTHOR_VALUE) return '';
   const last = authorLastNames(name)[0] ?? name;
-  const esc = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`(?:${esc(name)}|${esc(last)})\\s*(?:,[^,]{0,40},)?\\s+(?:is|was|serves as|works as)\\s+(.+?)(?:\\.(?:\\s|$)|;|$)`, 'i');
-  const m = re.exec(text);
-  if (m) return cleanQual(m[1]!).slice(0, 200);
+  const firstName = ws(name).split(/\s+/)[0] ?? '';
+  const who = fullName || last === name ? escRe(name) : `${escRe(name)}|${escRe(last)}`;
+  // Each mention of the author; the last name alone counts only when no
+  // other first name stands right before it ("her husband, John Smith"
+  // is not Ann Smith).
+  const mention = new RegExp(`(?:^|[^\\p{L}])(${who})(?=[^\\p{L}]|$)`, 'giu');
+  const isRe = /\s*(?:,[^,]{0,40},)?\s+(?:is|serves as|works as|currently serves as)\s+/iy;
+  const appRe = /,\s+((?:an?|the)\s+[^,;]{3,160}?)(?:,|;|\.(?:\s|$)|$)/iuy;
+  let m: RegExpExecArray | null;
+  let guard = 0;
+  while ((m = mention.exec(text)) && guard++ < 50) {
+    const said = m[1]!;
+    const start = m.index + m[0].length - said.length;
+    if (foldKey(said) !== foldKey(name)) {
+      const before = /(\p{Lu}[\p{L}'’.-]*)\s+$/u.exec(text.slice(Math.max(0, start - 40), start));
+      const w = before?.[1] ?? '';
+      const title = /^(?:dr|prof|professor|mr|mrs|ms|mx|sen|rep|gov|gen|judge|justice)\.?$/i.test(w);
+      const sentenceEnd = /\.$/.test(w) && w.replace(/\./g, '').length > 1;
+      const initial = /^\p{Lu}\.$/u.test(w);
+      if (w && !title && !sentenceEnd && (initial ? w[0] !== firstName[0] : foldKey(w) !== foldKey(firstName))) continue;
+    }
+    const end = m.index + m[0].length;
+    isRe.lastIndex = end;
+    const at = isRe.exec(text);
+    if (at) {
+      const q = trimBioClause(firstSentence(text.slice(end + at[0].length)).replace(/[.;]$/, '').split(/;\s/)[0]!);
+      if (readsAsRole(q)) return cleanQual(q).slice(0, 240);
+    }
+    // Appositive: "Ann Smith, a professor of economics at Fenwick, …".
+    appRe.lastIndex = end;
+    const app = appRe.exec(text);
+    if (app && readsAsRole(app[1]!)) return cleanQual(trimBioClause(app[1]!));
+  }
   return '';
 }
 
+/** A bio's role without what follows it: "…at the Fed who lives in Ohio"
+ *  → "…at the Fed". */
+function trimBioClause(q: string): string {
+  const cut = /\s+(?:who|which|where|whose)\s|,?\s+(?:based in|lives|living in|resides|currently living)\b/i.exec(q);
+  return (cut ? q.slice(0, cut.index) : q).trim();
+}
+
+/** Quals from bio boxes, the extension's bio text, and bio lines at the
+ *  end of the article ("Ann Smith is a senior fellow at …"). */
 function bioQuals(doc: Document, authors: ArticleAuthor[]): void {
+  const need = (): boolean => authors.some((a) => !a.qual);
+  const tryText = (text: string, fullName: boolean): void => {
+    for (const a of authors) {
+      if (a.qual) continue;
+      const q = qualFromBio(text, a.name, fullName);
+      if (q) a.qual = q;
+    }
+  };
+  for (const text of metaContent(doc, EXT_BIO)) tryText(text, false);
   for (const sel of BIO_SELECTORS) {
+    if (!need()) return;
     let els: Element[];
     try {
       els = Array.from(doc.querySelectorAll(sel));
@@ -332,16 +719,19 @@ function bioQuals(doc: Document, authors: ArticleAuthor[]): void {
     for (const el of els) {
       const text = ws(el.textContent);
       if (!text || text.length > 1500) continue;
-      for (const a of authors) {
-        if (a.qual) continue;
-        if (el.matches('[itemprop="jobTitle"]')) {
-          if (authors.length === 1) a.qual = cleanQual(text);
-          continue;
-        }
-        const q = qualFromBio(text, a.name);
-        if (q) a.qual = q;
+      if (el.matches('[itemprop="jobTitle"]')) {
+        if (authors.length === 1 && !authors[0]!.qual) authors[0]!.qual = cleanQual(text);
+        continue;
       }
+      tryText(text, false);
     }
+  }
+  if (!need() || !doc.body) return;
+  // The article's last paragraphs: many sites end with an italic bio line.
+  const paras = Array.from(doc.body.querySelectorAll('p, em, i')).filter((p) => !p.closest('nav, header, [class*="comment"], [class*="related"]'));
+  for (const p of paras.slice(-15)) {
+    const text = ws(p.textContent);
+    if (text && text.length <= 800) tryText(text, true);
   }
 }
 
@@ -393,6 +783,101 @@ function outletName(url: string): string {
 
 // ---------------------------------------------------------------- metadata
 
+/**
+ * Every author the page names, in its order. Each source gives a list:
+ * citation_author (with citation_author_institution paired by position),
+ * JSON-LD, Dublin Core, author / article:author / parsely meta, the
+ * byline. The strongest list with anyone in it leads; a weaker list that
+ * holds all of those people and more (JSON-LD naming three where the
+ * meta tag names one) replaces it. Quals are then pooled across the lists
+ * by person.
+ */
+/**
+ * citation_author tags with their institutions. Highwire puts each
+ * institution right after its author (A, I, A, I, I): each goes with the
+ * author before it (the first one counts). Some pages list every author
+ * and then every institution (A, A, A, I, I, I): those pair by position
+ * when the counts match, and are dropped when they do not (a guess would
+ * give someone another person's affiliation). Institution text is made
+ * succinct: emails and addresses go.
+ */
+function citationAuthors(doc: Document): ArticleAuthor[] {
+  const events: Array<{ author: boolean; v: string }> = [];
+  for (const m of Array.from(doc.querySelectorAll('meta'))) {
+    const key = (m.getAttribute('name') ?? m.getAttribute('property') ?? '').toLowerCase();
+    const raw = m.getAttribute('content') ?? '';
+    if (raw.length > MAX_AUTHOR_VALUE) continue;
+    const v = ws(raw);
+    if (!v) continue;
+    if (key === 'citation_author' || key === 'dc.contributor.author') events.push({ author: true, v });
+    else if (key === 'citation_authors') {
+      for (const n of v.split(/\s*;\s*/)) if (n) events.push({ author: true, v: n });
+    } else if (key === 'citation_author_institution' || key === 'citation_author_affiliation') {
+      const inst = shortenAffiliation(ws(stripEmails(v)));
+      if (inst) events.push({ author: false, v: inst });
+    }
+  }
+  const authorEvents = events.filter((e) => e.author);
+  const instEvents = events.filter((e) => !e.author);
+  const lastAuthorAt = events.map((e) => e.author).lastIndexOf(true);
+  const firstInstAt = events.findIndex((e) => !e.author);
+  const block = authorEvents.length >= 2 && firstInstAt > lastAuthorAt && instEvents.length > 0;
+  const out: ArticleAuthor[] = [];
+  if (block) {
+    const paired = instEvents.length === authorEvents.length;
+    authorEvents.forEach((a, i) => addEntries(out, [{ name: a.v, qual: paired ? instEvents[i]!.v : '' }]));
+    return out;
+  }
+  let current: ArticleAuthor | null = null;
+  for (const e of events) {
+    if (e.author) {
+      const before = out.length;
+      addEntries(out, [{ name: e.v, qual: '' }]);
+      current = out.length > before ? out[out.length - 1]! : out.find((a) => sameAuthor(a.name, cleanName(e.v))) ?? null;
+    } else if (current && !current.qual) {
+      current.qual = e.v;
+    }
+  }
+  return out;
+}
+
+function readAuthors(doc: Document, ld: LdArticle | null, outlets: readonly string[]): ArticleAuthor[] {
+  const people = (entries: readonly ArticleAuthor[]): ArticleAuthor[] => {
+    const out: ArticleAuthor[] = [];
+    const sole = entries.length === 1;
+    addEntries(out, entries.filter((e) => !isOrgName(cleanAuthorEntry(e.name).name, outlets, sole)));
+    return out;
+  };
+  const structured: ArticleAuthor[][] = [
+    people(citationAuthors(doc)),
+    people(ld?.authors ?? []),
+    people(metaContent(doc, 'dc.creator', 'dcterms.creator').flatMap(splitAuthorEntries)),
+    people(
+      metaContent(doc, 'author', 'article:author', 'parsely-author', 'sailthru.author', 'byl', 'twitter:creator:name', 'twitter:data1')
+        .filter((v) => !isUrlish(v) && v.length <= MAX_AUTHOR_VALUE)
+        .flatMap(splitAuthorEntries)
+        .filter((e) => looksLikePersonName(e.name)),
+    ),
+  ];
+  const byline = people(bylineAuthors(doc));
+  // The strongest meta / JSON-LD list leads; another of those naming the
+  // same people and more replaces it. The byline (page text, which can
+  // catch a sidebar's names) never replaces them: it only fills quals,
+  // or stands in when the page has no author metadata at all.
+  let best = structured.find((l) => l.length > 0) ?? byline;
+  for (const l of structured) {
+    if (l.length > best.length && best.every((a) => l.some((b) => sameAuthor(a.name, b.name)))) best = l;
+  }
+  const lists = [...structured, byline];
+  const out = best.map((a) => ({ ...a }));
+  for (const l of lists) {
+    fillQuals(out, l);
+    // A fuller name for the same person ("J. Smith" → "John Smith").
+    addEntries(out, l.filter((b) => out.some((a) => sameAuthor(a.name, b.name))));
+  }
+  return out;
+}
+
 export function extractMeta(doc: Document, pageUrl: string, now: Date = new Date()): ArticleMeta {
   const nowYear = now.getFullYear();
   const ld = readJsonLd(doc);
@@ -415,34 +900,14 @@ export function extractMeta(doc: Document, pageUrl: string, now: Date = new Date
     }
   }
 
-  // Authors.
-  const authors: ArticleAuthor[] = [];
-  const citationAuthors = Array.from(doc.querySelectorAll('meta[name="citation_author"], meta[name="citation_author_institution"]'));
-  let lastCitation: ArticleAuthor | null = null;
-  for (const m of citationAuthors) {
-    const v = ws(m.getAttribute('content'));
-    if (!v) continue;
-    if (m.getAttribute('name') === 'citation_author') {
-      addAuthors(authors, [v]);
-      lastCitation = authors[authors.length - 1] ?? null;
-    } else if (lastCitation && !lastCitation.qual) {
-      lastCitation.qual = v;
-    }
-  }
-  if (authors.length === 0 && ld) for (const a of ld.authors) addAuthors(authors, [a.name], a.qual);
-  if (authors.length === 0) addAuthors(authors, metaContent(doc, 'dc.creator', 'dcterms.creator').flatMap(splitNames));
-  if (authors.length === 0) {
-    const named = [...metaContent(doc, 'author', 'parsely-author', 'sailthru.author', 'byl', 'article:author', 'twitter:data1')]
-      .filter((v) => !isUrlish(v))
-      .flatMap(splitNames)
-      .filter(looksLikePersonName);
-    addAuthors(authors, named);
-  }
-  const byline = bylineAuthors(doc);
-  if (authors.length === 0) addAuthors(authors, byline.names, byline.qual);
-  else if (byline.qual && authors.length === 1 && byline.names.some((n) => n.toLowerCase() === authors[0]!.name.toLowerCase()) && !authors[0]!.qual) {
-    authors[0]!.qual = byline.qual;
-  }
+  // Authors: every source read, outlets posing as authors dropped.
+  const outlets = [
+    ...metaContent(doc, 'og:site_name', 'application-name', 'citation_publisher', 'dc.publisher', 'dcterms.publisher', 'citation_journal_title'),
+    ld?.publication ?? '',
+    hostOf(url || pageUrl),
+    (url || pageUrl) ? outletFromUrl(url || pageUrl) ?? '' : '',
+  ].filter(Boolean);
+  const authors = readAuthors(doc, ld, outlets);
   bioQuals(doc, authors);
 
   // Date.

@@ -147,6 +147,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'cardFromUrl',
       'research',
       'researchInbox',
+      'insertFootnoteMarkers',
       'checkCites',
       'fixCiteAtCursor',
       'fixAllCites',

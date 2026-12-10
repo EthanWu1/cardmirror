@@ -73,7 +73,12 @@ function keepParams(pairs: string[], host: string): string[] {
 const DOI_RE = /^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/|(?:dx\.)?doi\.org\/)?(10\.\d{4,9}\/\S+)$/i;
 
 /** One cite URL, sanitized (see the module comment). */
+/** Archive links (Wayback, archive.today and its mirrors, Perma.cc) hold
+ *  the archived page's own address: they are left exactly as written. */
+export const ARCHIVE_URL = /^(?:https?:\/\/)?(?:[\w-]+\.)*(?:web\.archive\.org|archive\.org\/web|archive\.today|archive\.ph|archive\.is|archive\.li|archive\.vn|archive\.fo|archive\.md|webcitation\.org|perma\.cc)(?:[/:?#]|$)/i;
+
 export function sanitizeCiteUrl(raw: string): string {
+  if (ARCHIVE_URL.test(raw.trim())) return raw.trim();
   let s = raw.trim().replace(/&amp;/gi, '&');
   if (!s) return '';
   const doi = DOI_RE.exec(s);

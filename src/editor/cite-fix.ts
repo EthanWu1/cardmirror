@@ -41,6 +41,8 @@ import {
   readCardCite,
   shortMarkOk,
   spacingEdits,
+  citeHasFormatting,
+  trackedUrls,
   type CardCite,
   type CiteCheckOptions,
 } from './cite-check.js';
@@ -56,7 +58,7 @@ export interface CiteFixOptions extends CiteCheckOptions {
   style?: CiteStyle;
 }
 
-export type CiteFixKind = 'dedupe' | 'split' | 'copy' | 'short' | 'normalize' | 'spacing' | 'access' | 'style';
+export type CiteFixKind = 'dedupe' | 'split' | 'copy' | 'short' | 'normalize' | 'spacing' | 'access' | 'style' | 'sanitize' | 'unformat';
 
 export const FIX_LABELS: Record<CiteFixKind, string> = {
   dedupe: 'removed a repeated cite',
@@ -67,6 +69,8 @@ export const FIX_LABELS: Record<CiteFixKind, string> = {
   spacing: 'fixed spacing',
   access: 'added the access date',
   style: 'styled the short cite',
+  sanitize: 'cleaned tracking codes out of the URL',
+  unformat: 'took underline / highlight / bold out of the cite',
 };
 
 interface TextEdit {
@@ -534,6 +538,55 @@ function fixStyle(tr: Transaction, cardPos: number, opts: CiteFixOptions): boole
   return true;
 }
 
+/** URLs in the cite lose their tracking codes; a link on the URL follows. */
+function fixSanitize(tr: Transaction, cardPos: number, opts: CiteFixOptions): boolean {
+  if (opts.format && !opts.format.sanitizeUrls) return false;
+  const card = cardAt(tr, cardPos);
+  if (!card) return false;
+  const cite = readCardCite(card, opts.now);
+  if (!cite) return false;
+  const edits = trackedUrls(cite.parsed);
+  if (edits.length === 0) return false;
+  const linkType = schema.marks['link']!;
+  const placed = edits
+    .map((e) => ({ a: posOf(card, cardPos, cite, e.from), b: posOf(card, cardPos, cite, e.to), clean: e.clean }))
+    .sort((x, y) => y.a - x.a);
+  for (const { a, b, clean } of placed) {
+    const $a = tr.doc.resolve(a);
+    const had = tr.doc.rangeHasMark(a, b, linkType);
+    const marks = $a.marksAcross(tr.doc.resolve(b)) ?? $a.marks();
+    const keep = marks.filter((m) => m.type !== linkType);
+    tr.replaceWith(a, b, schema.text(clean, had ? [...keep, linkType.create({ href: clean })] : keep));
+  }
+  return true;
+}
+
+/** The cite stays plain but for the Cite style (the guide): underline,
+ *  emphasis, highlight, and bold outside the oral cite come off. */
+function fixUnformat(tr: Transaction, cardPos: number, opts: CiteFixOptions): boolean {
+  const card = cardAt(tr, cardPos);
+  if (!card) return false;
+  const cite = readCardCite(card, opts.now);
+  if (opts.style !== 'standard' || !cite || !cite.styled || !citeHasFormatting(card, cite.indices)) return false;
+  for (const idx of cite.indices) {
+    const at = childPos(card, cardPos, idx) + 1;
+    const para = card.child(idx);
+    for (const name of ['underline_mark', 'underline_direct', 'emphasis_mark', 'highlight']) {
+      const t = schema.marks[name];
+      if (t) tr.removeMark(at, at + para.content.size, t);
+    }
+    const bold = schema.marks['bold'];
+    if (bold) {
+      para.forEach((child, offset) => {
+        if (child.isText && bold.isInSet(child.marks) && !child.marks.some((m) => m.type.name === 'cite_mark')) {
+          tr.removeMark(at + offset, at + offset + child.nodeSize, bold);
+        }
+      });
+    }
+  }
+  return true;
+}
+
 // ---------------------------------------------------------------- entry points
 
 /** Run every applicable fix on the card at `cardPos`. Returns what ran. */
@@ -562,6 +615,8 @@ export function fixCard(tr: Transaction, cardPos: number, opts: CiteFixOptions):
   step('normalize', () => fixNormalize(tr, cardPos, opts));
   step('spacing', () => fixSpacing(tr, cardPos, opts));
   step('access', () => fixAccessDate(tr, cardPos, opts));
+  step('sanitize', () => fixSanitize(tr, cardPos, opts));
+  step('unformat', () => fixUnformat(tr, cardPos, opts));
   step('style', () => fixStyle(tr, cardPos, opts));
   return done;
 }

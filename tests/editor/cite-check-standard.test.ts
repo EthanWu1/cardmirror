@@ -128,7 +128,7 @@ describe('Fix Cite in the standard style', () => {
   it('builds a URL-only cite in the standard style, sanitized, the oral cite marked', () => {
     const meta = extractUrlMeta(['By Ann Smith and Bo Jones | Updated June 2, 2021', 'Body text.'], 'https://www.reuters.com/x?utm_source=tw', NOW)!;
     const built = buildCiteFromMeta(meta, 'https://www.reuters.com/x?utm_source=tw', FIX, null);
-    expect(built.text).toBe('Ann Smith ’21. Bo Jones. Reuters. June 2, 2021. https://www.reuters.com/x.');
+    expect(built.text).toBe('Ann Smith ’21. [Qualifications]. Bo Jones. [Qualifications]. Reuters. June 2, 2021. https://www.reuters.com/x.');
     expect(built.text.slice(built.markFrom, built.markTo)).toBe('Smith ’21');
   });
 

@@ -241,6 +241,14 @@ export function buildCiteFormatEditor(): HTMLElement {
     );
     opts.appendChild(checkRow('Clean tracking codes out of URLs', () => f.sanitizeUrls, (v) => update((g) => (g.sanitizeUrls = v))));
     opts.appendChild(numberRow('Qualifications limit (characters, 0 = none)', 0, 400, () => f.qualMax, (v) => update((g) => (g.qualMax = v))));
+    opts.appendChild(
+      selectRow(
+        'Author with no qualifications found',
+        [['placeholder', 'Write “[Qualifications]” to fill in'], ['omit', 'Leave them out']] as const,
+        () => f.missingQual,
+        (v) => update((g) => (g.missingQual = v)),
+      ),
+    );
     wrap.appendChild(opts);
   };
 
