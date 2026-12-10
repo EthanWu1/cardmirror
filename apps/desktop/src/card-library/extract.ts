@@ -98,7 +98,12 @@ export function libraryCardsOf(doc: PMNode): ExtractedCard[] {
       if (child.type.name === 'cite_paragraph' && !citePara) citePara = child;
       if (child.type.name !== 'card_body') return;
       child.descendants((n) => {
-        if (n.isText && n.marks.some((m) => MARK_NAMES.has(m.type.name))) marked += n.text?.length ?? 0;
+        if (!n.isText) return true;
+        // Underlined text counts once and highlighted text once more, so of
+        // two equally underlined copies the highlighted one wins.
+        const len = n.text?.length ?? 0;
+        if (n.marks.some((m) => MARK_NAMES.has(m.type.name) && m.type.name !== 'highlight')) marked += len;
+        if (n.marks.some((m) => m.type.name === 'highlight')) marked += len;
         return true;
       });
     });
