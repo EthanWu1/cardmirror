@@ -186,7 +186,7 @@ describe('Cards tab: your card library', () => {
     const first = rows[0] as HTMLElement;
     expect(first.querySelector('.pmd-research-title')!.textContent).toBe('Zorbium tax cuts emissions');
     expect(first.querySelector('.pmd-research-card-cite')!.textContent).toBe("Vale '24 · Beta School · samplepolicy24");
-    expect(first.textContent).toContain('also cut by 2 schools');
+    expect(first.textContent).not.toContain('also cut by');
     expect(first.textContent).not.toContain('short cite only');
     expect((rows[1] as HTMLElement).textContent).toContain('short cite only');
     expect(h.root.querySelector('.pmd-research-verba-status')!.textContent).toBe('2 cards from your library.');

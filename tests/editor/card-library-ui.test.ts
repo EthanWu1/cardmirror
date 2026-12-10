@@ -154,7 +154,8 @@ describe('Cards tab: card library section', () => {
     const rows = pane.querySelectorAll('.pmd-card-library-card');
     expect(rows).toHaveLength(1);
     expect(rows[0]!.textContent).toContain('Tariffs hurt growth.');
-    expect(rows[0]!.textContent).toContain('cut by 4 teams');
+    // Team counts are never shown.
+    expect(rows[0]!.textContent).not.toMatch(/cut by|teams?\b/i);
     expect(rows[0]!.textContent).toContain('Not highlighted');
     // No "where it came from" line.
     expect(rows[0]!.textContent).not.toContain('OpenEv 2025');

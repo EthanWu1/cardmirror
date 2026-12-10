@@ -344,8 +344,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     li.append(el('div', 'pmd-research-title', c.tag || '(no tag)'));
     if (c.cite) li.append(citeLine(libraryHitCite(c, citeFormat())));
     const badges = el('div', 'pmd-research-why pmd-card-library-badges');
-    const teams = teamsText(c.teams);
-    if (teams) badges.append(el('span', 'pmd-card-library-teams', teams));
+    // Team counts only order the results; they are never shown.
     if (c.highlighted === false) badges.append(el('span', 'pmd-card-library-badge', 'Not highlighted'));
     if (c.stance === 'against') badges.append(el('span', 'pmd-card-library-badge pmd-card-library-against', 'Against'));
     if (badges.childElementCount > 0) li.append(badges);

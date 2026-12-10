@@ -209,7 +209,6 @@ export function mountCardsTab(o: CardsTabOptions): CardsTab {
     li.append(meta);
     const notes: string[] = [];
     if (!c.fullCite) notes.push('short cite only');
-    if (c.otherSchools > 0) notes.push(`also cut by ${plural(c.otherSchools, 'school')}`);
     if (notes.length) {
       const why = el('div', 'pmd-research-why pmd-research-card-source', notes.join(' · '));
       if (!c.fullCite) why.title = 'This copy has only a short cite. Fix the cite after inserting it.';
