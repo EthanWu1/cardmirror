@@ -130,6 +130,9 @@ describe('Research panel', () => {
     const paywalled = Array.from(items).find((li) => li.querySelector('.pmd-research-badge-paywalled'))!;
     expect(buttonsNamed(paywalled, 'Open through library')).toHaveLength(0);
     expect(dialog().querySelector('.pmd-research-foot')!.textContent).toContain('Settings');
+    // Find this book: on the paywalled row, not on the free one.
+    expect(buttonsNamed(paywalled, 'Find this book')).toHaveLength(1);
+    expect(buttonsNamed(first, 'Find this book')).toHaveLength(0);
     buttonsNamed(paywalled, 'Ask the author')[0]!.click();
     expect(opened[1]!.startsWith('mailto:?subject=')).toBe(true);
     expect(f.calls.some((u) => /mailto/i.test(u))).toBe(false);
@@ -180,6 +183,9 @@ describe('Research panel', () => {
     for (const name of ['Cut a card', 'Open', 'Show its cards', 'More from this author']) expect(buttonsNamed(items[0]!, name)).toHaveLength(1);
     expect(buttonsNamed(items[1]!, 'Show its cards')).toHaveLength(1);
     expect(buttonsNamed(items[1]!, 'Newer work citing this')).toHaveLength(1);
+    // A web brief with its own link is not a book; the free paper is not either.
+    expect(buttonsNamed(items[0]!, 'Find this book')).toHaveLength(0);
+    expect(buttonsNamed(items[1]!, 'Find this book')).toHaveLength(0);
 
     buttonsNamed(items[0]!, 'Show its cards')[0]!.click();
     await flush();
@@ -191,6 +197,48 @@ describe('Research panel', () => {
     expect(filter.textContent).toContain('Cards cut from “The Levy Brief”');
     expect(dialog().querySelectorAll('.pmd-card-library-card')).toHaveLength(1);
     expect(dialog().querySelector('.pmd-card-library-switch')).toBeNull();
+  });
+
+  it('a book teams cut (no link) gets Find this book, which checks Open Library with the title and surname only', async () => {
+    const book: CardLibrarySource = {
+      key: 't:the invented tome|roe', title: 'The Invented Tome: A Study', publication: 'Example Press', author: 'Jo Roe', quals: 'professor at Nowhere',
+      moreAuthors: false, year: 2001, url: '', doi: '', teams: 3, cards: 4, quality: 0,
+    };
+    const client = {
+      status: async () => ({ ready: true, paused: false, busy: false, sources: [], cards: 1, unique: 1, diskBytes: 1 }),
+      query: async (p: { qid: number }) => ({ qid: p.qid, cancelled: false, total: 1, offset: 0, hits: [], tookMs: 1 }),
+      sources: async (p: { qid: number }) => ({ qid: p.qid, cancelled: false, sources: [book], total: 1, scanned: 1, capped: false, tookMs: 1 }),
+      onChanged: () => () => {},
+      onStatus: () => () => {},
+    } as unknown as CardLibraryClient;
+    const f = fakeFetch();
+    const fetchBook = async (u: string): Promise<FetchResult> => {
+      if (u.startsWith('https://openlibrary.org/')) {
+        f.calls.push(u);
+        return { ok: true, kind: 'json', text: JSON.stringify({ docs: [{ key: '/works/OL1W', title: 'The Invented Tome', author_name: ['Jo Roe'], ebook_access: 'borrowable', lending_edition_s: 'OL2M' }] }) };
+      }
+      return f.fetch(u);
+    };
+    const opened: string[] = [];
+    openResearch(view, { fetch: fetchBook, limiter: noWait(), openExternal: (u) => opened.push(u), cardLibrary: async () => client });
+    const input = dialog().querySelector('.pmd-research-input') as HTMLInputElement;
+    input.value = 'imaginary levies';
+    (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    const row = Array.from(dialog().querySelectorAll<HTMLElement>('.pmd-research-library-source')).find((li) => li.dataset['source'] === book.key)!;
+    expect(row).toBeTruthy();
+    buttonsNamed(row, 'Find this book')[0]!.click();
+    await flush();
+    const ol = f.calls.filter((u) => u.includes('openlibrary.org'));
+    expect(ol).toHaveLength(1);
+    const sent = new URL(ol[0]!);
+    expect(sent.searchParams.get('title')).toBe('The Invented Tome');
+    expect(sent.searchParams.get('author')).toBe('Roe');
+    expect(ol[0]).not.toMatch(/Nowhere|professor|Jo%20Roe|Jo\+Roe/);
+    const labels = Array.from(row.querySelectorAll('.pmd-research-book-list button')).map((b) => b.textContent);
+    expect(labels[0]).toBe('Borrow on Open Library');
+    buttonsNamed(row, 'Borrow on Open Library')[0]!.click();
+    expect(opened).toEqual(['https://openlibrary.org/books/OL2M']);
   });
 
   it('offers Open through library when a sign-in link is set', async () => {

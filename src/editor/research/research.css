@@ -342,6 +342,13 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+/* Find this book: the ways to get it, one row each, best first. */
+.pmd-research-book-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.75rem;
+}
 .pmd-research-more-work {
   display: flex;
   flex-direction: column;
