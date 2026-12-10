@@ -11,22 +11,28 @@ import {
   cleanNewsTitle,
   gdeltUrl,
   isPaywalledOutlet,
+  MAGAZINES,
+  magazineUrl,
   mixResults,
   NEWS_GAP_MS,
+  NEWS_SOURCES,
   NewsGate,
   newsTerms,
   outletName,
   parseGdelt,
+  parseMagazine,
   parseSeenDate,
   rankArticles,
   searchNews,
   type NewsArticle,
+  type NewsSource,
 } from '../../src/editor/research/news-api.js';
 import { Cancelled, DEFAULT_FILTERS, newHandle } from '../../src/editor/research/research-api.js';
 import type { FetchResult } from '../../src/editor/card-resolve.js';
-import { GDELT_ARTLIST, GDELT_BUSY_TEXT, GDELT_EMPTY } from './news-fixtures.js';
+import { GDELT_ARTLIST, GDELT_BUSY_TEXT, GDELT_EMPTY, GRIST_DUP_GDELT, GRIST_POSTS } from './news-fixtures.js';
 
 const NOW = new Date(Date.UTC(2026, 11, 10, 12));
+const GDELT_ONLY: readonly NewsSource[] = ['gdelt'];
 
 /** A gate whose waits pass at once; `t` shows how far time jumped. */
 function fakeGate() {
@@ -112,6 +118,69 @@ describe('parse', () => {
   });
 });
 
+describe('magazines', () => {
+  it('asks each magazine’s own WordPress search, best match first, with the query words only', () => {
+    const u = new URL(magazineUrl('grist', '"carbon tax" effects on growth', { ...DEFAULT_FILTERS, date: '1y' }, NOW)!);
+    expect(u.origin).toBe('https://grist.org');
+    expect(u.pathname).toBe('/wp-json/wp/v2/posts');
+    expect(u.searchParams.get('search')).toBe('carbon tax effects growth');
+    expect(u.searchParams.get('orderby')).toBe('relevance');
+    expect(u.searchParams.get('after')).toBe('2025-12-10T12:00:00');
+    expect([...u.searchParams.keys()].sort()).toEqual(['_fields', 'after', 'orderby', 'per_page', 'search']);
+    expect(magazineUrl('reason', 'of a', DEFAULT_FILTERS, NOW)).toBeNull();
+    // Every magazine is https and checked (a terms link, or none found).
+    for (const m of Object.values(MAGAZINES)) expect(m.base.startsWith('https://')).toBe(true);
+    expect(NEWS_SOURCES[NEWS_SOURCES.length - 1]).toBe('gdelt');
+  });
+
+  it('reads posts: plain title, the publisher’s own link, date and a short excerpt; other sites dropped', () => {
+    const list = parseMagazine('grist', GRIST_POSTS)!;
+    expect(list).toHaveLength(2);
+    const first = list[0]!;
+    expect(first.title).toBe('Three states weigh a zorbium levy – and its critics');
+    expect(first.url).toBe('https://grist.org/climate/zorbium-levy-states/');
+    expect(first.outlet).toBe('Grist');
+    expect(first.date).toEqual({ year: 2026, month: 12, day: 8 });
+    expect(first.snippet).toBe('Lawmakers in three states are weighing a zorbium levy that backers say would cut emissions fast…');
+    expect(first.source).toBe('grist');
+    expect(list.some((a) => a.url.includes('elsewhere.example'))).toBe(false);
+    expect(parseMagazine('grist', '{"code":"rest_cannot_access"}')).toBeNull();
+    expect(parseMagazine('grist', 'not json')).toBeNull();
+  });
+
+  it('asks every source in parallel; a busy or failed one is left out, a copy keeps the magazine’s row', async () => {
+    const calls: string[] = [];
+    const fetch = async (u: string): Promise<FetchResult> => {
+      calls.push(u);
+      const host = new URL(u).hostname;
+      if (host === 'grist.org') return { ok: true, kind: 'json', text: GRIST_POSTS, finalUrl: u };
+      if (host === 'api.gdeltproject.org') return { ok: true, kind: 'json', text: GRIST_DUP_GDELT, finalUrl: u };
+      if (host === 'reason.com') return { ok: false, status: 429, error: 'busy' };
+      return { ok: false, error: 'offline' };
+    };
+    const o = await searchNews('zorbium levy', DEFAULT_FILTERS, { fetch, gate: fakeGate().gate, now: NOW }, newHandle());
+    expect(new Set(calls.map((u) => new URL(u).hostname))).toEqual(
+      new Set(['www.carbonbrief.org', 'grist.org', 'reason.com', 'econofact.org', 'api.gdeltproject.org']),
+    );
+    expect(o.ok).toBe(true);
+    if (!o.ok) return;
+    const same = o.articles.filter((a) => /cuts emissions/.test(a.article.title));
+    expect(same).toHaveLength(1);
+    expect(same[0]!.article.source).toBe('grist');
+    expect(same[0]!.label).toBe('Article · Grist');
+  });
+
+  it('an answer from another host is not used', async () => {
+    const fetch = async (u: string): Promise<FetchResult> => ({ ok: true, kind: 'json', text: GRIST_POSTS, finalUrl: 'https://elsewhere.example/wp-json' });
+    expect(await searchNews('zorbium levy', DEFAULT_FILTERS, { fetch, gate: fakeGate().gate, now: NOW, sources: ['grist'] }, newHandle())).toEqual({ ok: false, reason: 'failed' });
+  });
+
+  it('each source keeps its own pace (Carbon Brief asks 10 seconds between requests)', () => {
+    expect(MAGAZINES.carbonbrief.gapMs).toBe(10_000);
+    expect(Object.values(MAGAZINES).every((m) => m.gapMs >= 3000)).toBe(true);
+  });
+});
+
 describe('rank', () => {
   const list = (): NewsArticle[] => parseGdelt(GDELT_ARTLIST)!;
 
@@ -179,19 +248,19 @@ describe('request', () => {
       calls.push(`${mode}:${u}`);
       return ok(GDELT_ARTLIST);
     };
-    const o = await searchNews('zorbium levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, newHandle());
+    const o = await searchNews('zorbium levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate, now: NOW }, newHandle());
     expect(o.ok && o.articles.length).toBeGreaterThan(3);
     expect(calls).toHaveLength(1);
     expect(calls[0]!.startsWith('api:https://api.gdeltproject.org/')).toBe(true);
-    await searchNews('zorbium levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, newHandle());
+    await searchNews('zorbium levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate, now: NOW }, newHandle());
     expect(calls).toHaveLength(1);
   });
 
   it('spaces requests 5 seconds apart', async () => {
     const { gate, clock } = fakeGate();
     const fetch = async (): Promise<FetchResult> => ok(GDELT_EMPTY);
-    await searchNews('alpha levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, newHandle());
-    await searchNews('beta levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, newHandle());
+    await searchNews('alpha levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate, now: NOW }, newHandle());
+    await searchNews('beta levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate, now: NOW }, newHandle());
     expect(clock.t).toBe(NEWS_GAP_MS);
   });
 
@@ -202,19 +271,19 @@ describe('request', () => {
       n++;
       return { ok: false, status: 429, error: 'The site answered 429' };
     };
-    expect(await searchNews('alpha levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, newHandle())).toEqual({ ok: false, reason: 'busy' });
-    expect(await searchNews('beta levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, newHandle())).toEqual({ ok: false, reason: 'busy' });
+    expect(await searchNews('alpha levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate, now: NOW }, newHandle())).toEqual({ ok: false, reason: 'busy' });
+    expect(await searchNews('beta levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate, now: NOW }, newHandle())).toEqual({ ok: false, reason: 'busy' });
     expect(n).toBe(1);
   });
 
   it('gives up after its budget, and on a non-JSON or foreign answer', async () => {
     const { gate } = fakeGate();
     const slow = (): Promise<FetchResult> => new Promise(() => {});
-    expect(await searchNews('alpha levy', DEFAULT_FILTERS, { fetch: slow, gate, now: NOW, timeoutMs: 5 }, newHandle())).toEqual({ ok: false, reason: 'failed' });
+    expect(await searchNews('alpha levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch: slow, gate, now: NOW, timeoutMs: 5 }, newHandle())).toEqual({ ok: false, reason: 'failed' });
     const text = async (): Promise<FetchResult> => ok(GDELT_BUSY_TEXT);
-    expect(await searchNews('beta levy', DEFAULT_FILTERS, { fetch: text, gate, now: NOW }, newHandle())).toEqual({ ok: false, reason: 'failed' });
+    expect(await searchNews('beta levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch: text, gate, now: NOW }, newHandle())).toEqual({ ok: false, reason: 'failed' });
     const moved = async (): Promise<FetchResult> => ({ ...ok(GDELT_ARTLIST), finalUrl: 'https://elsewhere.example/doc' });
-    expect(await searchNews('gamma levy', DEFAULT_FILTERS, { fetch: moved, gate, now: NOW }, newHandle())).toEqual({ ok: false, reason: 'failed' });
+    expect(await searchNews('gamma levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch: moved, gate, now: NOW }, newHandle())).toEqual({ ok: false, reason: 'failed' });
   });
 
   it('is not asked when a journal-type filter is on or no word is usable', async () => {
@@ -224,8 +293,8 @@ describe('request', () => {
       return ok(GDELT_ARTLIST);
     };
     const { gate } = fakeGate();
-    expect(await searchNews('zorbium levy', { ...DEFAULT_FILTERS, type: 'article' }, { fetch, gate }, newHandle())).toEqual({ ok: false, reason: 'skipped' });
-    expect(await searchNews('of a', DEFAULT_FILTERS, { fetch, gate }, newHandle())).toEqual({ ok: false, reason: 'skipped' });
+    expect(await searchNews('zorbium levy', { ...DEFAULT_FILTERS, type: 'article' }, { sources: GDELT_ONLY, fetch, gate }, newHandle())).toEqual({ ok: false, reason: 'skipped' });
+    expect(await searchNews('of a', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate }, newHandle())).toEqual({ ok: false, reason: 'skipped' });
     expect(n).toBe(0);
   });
 
@@ -238,8 +307,8 @@ describe('request', () => {
       return ok(GDELT_ARTLIST);
     };
     const { gate } = fakeGate();
-    await expect(searchNews('zorbium levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, h)).rejects.toBeInstanceOf(Cancelled);
-    const again = await searchNews('zorbium levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, newHandle());
+    await expect(searchNews('zorbium levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate, now: NOW }, h)).rejects.toBeInstanceOf(Cancelled);
+    const again = await searchNews('zorbium levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate, now: NOW }, newHandle());
     expect(again.ok).toBe(true);
     expect(n).toBe(1);
   });
@@ -252,7 +321,7 @@ describe('request', () => {
     };
     const h = newHandle();
     h.cancel();
-    await expect(searchNews('zorbium levy', DEFAULT_FILTERS, { fetch, gate: fakeGate().gate }, h)).rejects.toBeInstanceOf(Cancelled);
+    await expect(searchNews('zorbium levy', DEFAULT_FILTERS, { sources: GDELT_ONLY, fetch, gate: fakeGate().gate }, h)).rejects.toBeInstanceOf(Cancelled);
     expect(n).toBe(0);
   });
 });
