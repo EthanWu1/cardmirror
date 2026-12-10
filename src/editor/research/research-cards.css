@@ -39,11 +39,59 @@
   display: none;
 }
 
-.pmd-research-cards-intro {
-  margin: 0;
-  color: var(--pmd-c-dialog-muted);
+.pmd-research-verba,
+.pmd-research-caselist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+.pmd-research-verba[hidden] {
+  display: none;
+}
+.pmd-research-caselist {
+  border-top: 1px solid var(--pmd-c-dialog-border);
+  padding-top: 0.75rem;
+}
+.pmd-research-verba-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.pmd-research-verba-title {
+  font-weight: 600;
+}
+.pmd-research-verba-all,
+.pmd-research-caselist-pick {
   font-size: var(--pmd-fs-sm, 0.85rem);
-  line-height: 1.45;
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-research-caselist-pick[hidden] {
+  display: none;
+}
+.pmd-research-cards-find {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pmd-research-caselist > .pmd-research-action[hidden] {
+  display: none;
+}
+.pmd-research-caselist > .pmd-research-action {
+  align-self: flex-start;
+}
+.pmd-verba-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.pmd-verba-status {
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-verba-status-error {
+  color: var(--pmd-c-danger, #b42318);
 }
 .pmd-research-cards-signin {
   font-size: var(--pmd-fs-sm, 0.85rem);

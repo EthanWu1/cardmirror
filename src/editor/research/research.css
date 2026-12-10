@@ -7,12 +7,6 @@
   width: 58rem;
   height: min(52rem, calc(100vh - 2 * var(--pmd-dialog-margin)));
 }
-.pmd-research-dialog .pmd-research-blurb {
-  margin: 0;
-  color: var(--pmd-c-dialog-muted);
-  line-height: 1.45;
-}
-
 .pmd-research-form {
   display: flex;
   gap: 0.5rem;

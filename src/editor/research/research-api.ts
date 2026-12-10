@@ -784,13 +784,17 @@ export function openAlexSearchUrl(q: string, f: SearchFilters, now: Date): strin
   return `https://api.openalex.org/works?${p.toString()}`;
 }
 
-const S2_FIELDS = 'title,authors,year,venue,journal,publicationDate,externalIds,openAccessPdf,citationCount,publicationTypes,abstract,url';
+/** Only what the parser reads (no `journal` or `url`: `venue` and the DOI
+ *  cover them). A lighter answer fails less often on the keyless pool. */
+const S2_FIELDS = 'title,authors,year,venue,publicationDate,externalIds,openAccessPdf,citationCount,publicationTypes,abstract';
+/** Semantic Scholar rows per search: fewer than the other sources, for the same reason. */
+export const S2_LIMIT = 15;
 const S2_TYPES: Partial<Record<TypeFilter, string>> = { article: 'JournalArticle,Review', chapter: 'BookSection' };
 
 /** null when the type filter is one Semantic Scholar cannot express. */
 export function semanticScholarSearchUrl(q: string, f: SearchFilters, now: Date): string | null {
   if (f.type === 'report' || f.type === 'preprint') return null;
-  const p = new URLSearchParams({ query: q, limit: String(PER_SOURCE), fields: S2_FIELDS });
+  const p = new URLSearchParams({ query: q, limit: String(S2_LIMIT), fields: S2_FIELDS });
   const floor = dateFloor(f.date, now);
   if (floor) p.set('publicationDateOrYear', `${isoDay(floor)}:`);
   const t = S2_TYPES[f.type];
@@ -814,6 +818,9 @@ export function crossrefSearchUrl(q: string, f: SearchFilters, now: Date): strin
   return `https://api.crossref.org/works?${p.toString()}`;
 }
 
+/** arXiv rows per search (a smaller Atom answer comes back sooner). */
+export const ARXIV_LIMIT = 10;
+
 /** null unless preprints are wanted (arXiv holds only preprints). */
 export function arxivSearchUrl(q: string, f: SearchFilters): string | null {
   if (f.type !== 'any' && f.type !== 'preprint') return null;
@@ -824,7 +831,7 @@ export function arxivSearchUrl(q: string, f: SearchFilters): string | null {
     .slice(0, 12);
   if (words.length === 0) return null;
   const sq = words.map((x) => `all:${x}`).join(' AND ');
-  const p = new URLSearchParams({ search_query: sq, start: '0', max_results: '15', sortBy: 'relevance' });
+  const p = new URLSearchParams({ search_query: sq, start: '0', max_results: String(ARXIV_LIMIT), sortBy: 'relevance' });
   return `https://export.arxiv.org/api/query?${p.toString()}`;
 }
 
@@ -885,10 +892,21 @@ const realClock: Clock = {
 /** Spaces requests to each service; shared by every search in the window. */
 export class RateLimiter {
   private next: Partial<Record<SourceName, number>> = {};
+  private restUntil: Partial<Record<SourceName, number>> = {};
   constructor(
     private readonly clock: Clock = realClock,
     private readonly gaps: Record<SourceName, number> = MIN_GAP_MS,
   ) {}
+
+  /** Leave `source` alone for `ms` (it said it was busy). */
+  rest(source: SourceName, ms: number): void {
+    this.restUntil[source] = this.clock.now() + ms;
+  }
+
+  /** True while `source` is being left alone after a busy answer. */
+  resting(source: SourceName): boolean {
+    return this.clock.now() < (this.restUntil[source] ?? 0);
+  }
 
   /** Wait for this service's turn; false when `cancelled` turns true while
    *  waiting. A slot is booked only at the moment a request really goes out,
@@ -940,9 +958,20 @@ export type SourceStatus = 'ok' | 'busy' | 'failed' | 'skipped';
 export interface SearchOutcome {
   results: RankedWork[];
   status: Partial<Record<SourceName, SourceStatus>>;
-  /** One calm line per service that did not answer, e.g. "Semantic Scholar is busy, showing other sources." */
+  /** Empty while any source answers. A source that is busy or slow is
+   *  dropped quietly; only when every source asked failed is there one
+   *  line, ALL_SOURCES_DOWN. */
   notes: string[];
 }
+
+/** The one note, when no source asked answered at all. */
+export const ALL_SOURCES_DOWN = 'Search sources didn’t answer. Try again.';
+/** How long Semantic Scholar is left alone after a 429 / busy answer. */
+export const S2_REST_MS = 2 * 60_000;
+/** arXiv is often slow; it gets longer than the browser-facing default
+ *  but never holds the core answer (it settles after it, like a slow
+ *  policy source). */
+export const ARXIV_TIMEOUT_MS = 12_000;
 
 export class Cancelled extends Error {
   constructor() {
@@ -1038,12 +1067,11 @@ async function call(
 /** A request given up before it went out: no note blames this source. */
 const NOT_ASKED = 'Not asked in time.';
 
-function failNote(source: SourceName, r: FetchResult): { status: SourceStatus; note: string } {
-  const name = SOURCE_LABELS[source];
-  if (r.status === 429 || r.status === 503) return { status: 'busy', note: `${name} is busy, showing other sources.` };
-  if (/too long/i.test(r.error ?? '')) return { status: 'failed', note: `${name} did not answer in time, showing other sources.` };
-  return { status: 'failed', note: `${name} could not be reached, showing other sources.` };
-}
+const failStatus = (r: FetchResult): SourceStatus => (r.status === 429 || r.status === 503 ? 'busy' : 'failed');
+
+/** Sources the core answer does not wait for past CORE_GRACE_MS: the
+ *  policy sources and arXiv (slow, and only preprints). */
+const isSlowSource = (s: SourceName): boolean => s === 'arxiv' || !isPaperSource(s);
 
 const PARSERS: Record<PaperSource, (text: string) => ResearchWork[]> = {
   openalex: parseOpenAlexList,
@@ -1087,6 +1115,8 @@ export async function searchAll(
   const on = (s: SourceName): boolean => deps.groups?.[SOURCE_GROUP[s]] !== false;
   const urlOf = (s: SourceName): string | null => {
     if (!on(s)) return null;
+    // Busy lately (429 / 503): left alone for a while, without a word.
+    if (deps.limiter.resting(s)) return null;
     switch (s) {
       case 'openalex':
         return openAlexSearchUrl(q, filters, now);
@@ -1110,22 +1140,16 @@ export async function searchAll(
   };
   const lists: Partial<Record<SourceName, ResearchWork[]>> = {};
   const status: Partial<Record<SourceName, SourceStatus>> = {};
-  const paperNotes: string[] = [];
-  /** Policy sources that did not answer, named in one calm line. */
-  const policyDown: SourceName[] = [];
   const order: SourceName[] = [...PAPER_SOURCES, ...POLICY_SOURCES];
   const poolTail = new Map<string, Promise<void>>();
   const outcome = (): SearchOutcome => {
     const merged = mergeWorks(order.map((s) => lists[s] ?? []));
-    const notes = [...paperNotes];
-    if (policyDown.length > 0) {
-      const names = order.filter((s) => policyDown.includes(s)).map((s) => SOURCE_LABELS[s]);
-      notes.push(`${names.join(', ')} did not answer, showing other sources.`);
-    }
-    return { results: rankWorks(applyFilters(merged, filters, now), filters, now), status: { ...status }, notes };
+    // One line only when every source asked has settled and none answered.
+    const allDown = asked.length > 0 && asked.every((s) => settled.has(s)) && !asked.some((s) => status[s] === 'ok');
+    return { results: rankWorks(applyFilters(merged, filters, now), filters, now), status: { ...status }, notes: allDown ? [ALL_SOURCES_DOWN] : [] };
   };
-  // The core answer: every paper source plus the policy sources that are in
-  // by CORE_GRACE_MS after the papers. Slow policy sources come after it.
+  // The core answer: the quick paper sources plus the slow ones (arXiv,
+  // policy) that are in by CORE_GRACE_MS after them. The rest come after it.
   const settled = new Set<SourceName>();
   const asked = order.filter((s) => !!urlOf(s));
   let coreFired = false;
@@ -1139,13 +1163,13 @@ export async function searchAll(
   const checkCore = (): void => {
     if (coreFired) return;
     if (asked.every((s) => settled.has(s))) return fireCore();
-    const papersIn = asked.filter(isPaperSource).every((s) => settled.has(s));
-    if (papersIn && graceTimer === undefined) graceTimer = setTimeout(fireCore, CORE_GRACE_MS);
+    const quickIn = asked.filter((s) => !isSlowSource(s)).every((s) => settled.has(s));
+    if (quickIn && graceTimer === undefined) graceTimer = setTimeout(fireCore, CORE_GRACE_MS);
   };
   checkCore();
   await Promise.all(
     order.map(async (source) => {
-      const url = urlOf(source);
+      const url = asked.includes(source) ? urlOf(source) : null;
       if (!url) {
         status[source] = 'skipped';
         return;
@@ -1161,19 +1185,19 @@ export async function searchAll(
         const mine = new Promise<void>((r) => (done = r));
         poolTail.set(pool, (after ?? Promise.resolve()).then(() => mine));
       }
-      const timeoutMs = policy ? POLICY_TIMEOUT_MS : source === 'crossref' ? CROSSREF_TIMEOUT_MS : undefined;
+      const timeoutMs = policy ? POLICY_TIMEOUT_MS : source === 'crossref' ? CROSSREF_TIMEOUT_MS : source === 'arxiv' ? ARXIV_TIMEOUT_MS : undefined;
       const r = await call(deps, handle, source, url, { timeoutMs, after, done });
       if (r.ok && typeof r.text === 'string') {
         lists[source] = parse(source, r.text).map((w, i) => ({ ...w, ranks: { [source]: i } }));
         status[source] = 'ok';
       } else if (r.error === NOT_ASKED) {
-        // The request ahead of it was the slow one, and that one has its own note.
+        // The request ahead of it in its pool was the slow one.
         status[source] = 'skipped';
       } else {
-        const f = failNote(source, r);
-        status[source] = f.status;
-        if (policy) policyDown.push(source);
-        else paperNotes.push(f.note);
+        status[source] = failStatus(r);
+        // Semantic Scholar's keyless pool says 429 when it is crowded:
+        // leave it alone for a while instead of asking again at once.
+        if (source === 'semanticscholar' && status[source] === 'busy') deps.limiter.rest(source, S2_REST_MS);
       }
       settled.add(source);
       if (!handle.cancelled) onPartial?.(outcome());

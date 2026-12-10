@@ -50,6 +50,7 @@ export type CaselistErrorKind =
   | 'rate-limit'
   | 'not-found'
   | 'server'
+  | 'needs-caselist'
   | 'bad-response';
 
 export class CaselistError extends Error {
@@ -80,6 +81,8 @@ export function caselistMessage(kind: CaselistErrorKind): string {
       return 'That isn’t on openCaselist anymore. It may have been renamed or removed.';
     case 'server':
       return 'openCaselist had a problem answering. Try again in a moment.';
+    case 'needs-caselist':
+      return 'openCaselist needs a caselist to search: pick one.';
     case 'bad-response':
       return 'openCaselist sent something unexpected. Try again in a moment.';
   }
@@ -289,14 +292,23 @@ export class CaselistClient {
   }
 
   /** Full-text search over open-source files (GET /search?q=&shard=).
-   *  The server allows 4 searches a minute per user and answers 400 when
-   *  `q` holds any of | ~ ^ ; ? ! & % $ * + = (callers strip them). Rows:
-   *  team matches (`type` 'team'), then up to 100 file hits with
-   *  `download_path`, `title`, `snippet`, school/team/caselist names. */
-  search(q: string, shard?: string): Promise<unknown> {
-    const params = new URLSearchParams({ q });
-    if (shard) params.set('shard', shard);
-    return this.json(`/search?${params.toString()}`);
+   *  The live API (OpenAPI at /v1/docs) requires BOTH `q` and `shard` (a
+   *  caselist slug such as "hsld25"); without a shard it answers 400 to
+   *  every search. It allows 4 searches a minute per user and also answers
+   *  400 when `q` holds any of | ~ ^ ; ? ! & % $ * + = (callers strip
+   *  them). Rows: {id, shard, content, path} (older answers also carried
+   *  `download_path`, `title` and school/team names). A 400 comes back as
+   *  'needs-caselist', never the generic server message. */
+  async search(q: string, shard: string): Promise<unknown> {
+    const slug = shard.trim();
+    if (!slug) throw new CaselistError('needs-caselist');
+    const params = new URLSearchParams({ q, shard: slug });
+    try {
+      return await this.json(`/search?${params.toString()}`);
+    } catch (err) {
+      if (err instanceof CaselistError && err.status === 400) throw new CaselistError('needs-caselist', 400);
+      throw err;
+    }
   }
 
   /** Download one open-source file by its openCaselist path. */

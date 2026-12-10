@@ -565,6 +565,12 @@ export interface Settings {
   researchThinkTanks: boolean;
   /** Research panel: search government sources (Federal Register, OSTI). Default on. */
   researchGovernment: boolean;
+  /** Research > Cards: the Verba card library (a local SQLite file). null =
+   *  not set: Verba's usual place is used when that file exists. '' = off. */
+  verbaLibraryPath: string | null;
+  /** Research > Cards: show every Verba card (no hiding of uncut or
+   *  oversized cards). Default off. */
+  verbaShowAll: boolean;
   /** Scout: the user's names for topic periods ("Space col"), keyed
    *  "<caselist>:<period>". Set by renaming a period in the Scout dialog. */
   scoutTopicNames: Record<string, string>;
@@ -2009,6 +2015,8 @@ const DEFAULTS: Settings = {
   researchPapers: true,
   researchThinkTanks: true,
   researchGovernment: true,
+  verbaLibraryPath: null,
+  verbaShowAll: false,
   scoutTopicNames: {},
   sendDocPrefix: 'SEND_',
   readDocPrefix: 'READ_',
@@ -2485,7 +2493,8 @@ export interface SettingMeta {
     | 'pairingBlocked'
     | 'pairingReceiveFlash'
     | 'browserExtension'
-    | 'librarySearch';
+    | 'librarySearch'
+    | 'verbaLibrary';
   /** Which tab this setting lives under in the settings dialog. */
   category: SettingsCategory;
   /** When set, this row is greyed out and its controls disabled unless
@@ -4137,6 +4146,17 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['hcpl', 'harris county', 'library card', 'gale', 'newsbank', 'ebsco', 'proquest', 'databases', 'library search'],
   },
   {
+    key: 'verbaLibraryPath',
+    label: 'Card library (Verba)',
+    description:
+      'The Research panel’s Cards tab searches your Verba card library first. Paste the full path to Verba’s library.db (usually verba\\server\\data\\library.db). It is only ever read, never changed. Leave empty to turn it off.',
+    kind: 'verbaLibrary',
+    category: 'editing',
+    section: 'Research',
+    electronOnly: true,
+    aliases: ['verba', 'card library', 'library.db', 'cards on this', 'sqlite', 'card database'],
+  },
+  {
     key: 'researchPapers',
     label: 'Research: search papers',
     description: 'Search the free scholarly indexes (OpenAlex, Semantic Scholar, Crossref and arXiv) for journal articles and preprints.',
@@ -5418,6 +5438,11 @@ function sanitize(s: Settings): Settings {
     researchPapers: s.researchPapers !== false,
     researchThinkTanks: s.researchThinkTanks !== false,
     researchGovernment: s.researchGovernment !== false,
+    verbaLibraryPath:
+      typeof s.verbaLibraryPath === 'string' && s.verbaLibraryPath.length <= 1024 && !/[\u0000-\u001f]/.test(s.verbaLibraryPath)
+        ? s.verbaLibraryPath.trim()
+        : null,
+    verbaShowAll: s.verbaShowAll === true,
     scoutTopicNames: sanitizeScoutTopicNames(s.scoutTopicNames),
     sendDocPrefix: typeof s.sendDocPrefix === 'string' ? s.sendDocPrefix : 'SEND_',
     readDocPrefix: typeof s.readDocPrefix === 'string' ? s.readDocPrefix : 'READ_',
