@@ -303,6 +303,12 @@ interface ElectronAPI {
    *  port arrives as the `cardmirror:evidence-index-port` window message.
    *  Optional: older shells lack the service. */
   requestEvidenceIndexPort?: () => void;
+  /** Same hand-off for the card library service; the port arrives as the
+   *  `cardmirror:card-library-port` window message. */
+  requestCardLibraryPort?: () => void;
+  /** Pick zip files or folders for the card library (main forwards the
+   *  picked paths to the service). */
+  cardLibraryAdd?: (kind: 'zip' | 'folder') => Promise<{ added: number; errors: string[] }>;
   requestDocHostPort?: () => void;
   writeFileAtPath(
     filePath: string,
@@ -1033,6 +1039,22 @@ export class ElectronHost implements Host {
     if (typeof fn !== 'function') return false;
     fn();
     return true;
+  }
+
+  /** Kick the card-library-port hand-off. False when the shell has none. */
+  requestCardLibraryPort(): boolean {
+    const fn = api().requestCardLibraryPort;
+    if (typeof fn !== 'function') return false;
+    fn();
+    return true;
+  }
+
+  /** Show the zip / folder picker for the card library; null when the
+   *  shell has no card library. */
+  async cardLibraryAdd(kind: 'zip' | 'folder'): Promise<{ added: number; errors: string[] } | null> {
+    const fn = api().cardLibraryAdd;
+    if (typeof fn !== 'function') return null;
+    return fn(kind);
   }
 
   async writeFileAtPath(

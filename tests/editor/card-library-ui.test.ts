@@ -1,0 +1,266 @@
+// @vitest-environment jsdom
+/**
+ * The card library in the renderer: the Cards tab section searches as the
+ * user types and Insert puts the real card (marks kept) at the cursor
+ * through the Cards tab's insert path; the port client; and resolving an
+ * openCaselist bulk download with the user's session (mocked: 401, 429).
+ * All data is invented.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('../../src/editor/toast.js', () => ({ showToast: vi.fn() }));
+
+import { EditorState } from 'prosemirror-state';
+import { EditorView } from 'prosemirror-view';
+import type { Mark, Node as PMNode } from 'prosemirror-model';
+import { schema, newHeadingId } from '../../src/schema/index.js';
+import { insertCardsNear } from '../../src/editor/browser-ext/insert-cards.js';
+import { showToast } from '../../src/editor/toast.js';
+import { mountCardLibraryResults, teamsText } from '../../src/editor/research/card-library-ui.js';
+import { wrapCardLibraryPort, type CardLibraryClient } from '../../src/editor/card-library-client.js';
+import { resolveBulkDownload } from '../../src/editor/card-library-download.js';
+import { CaselistError } from '../../src/editor/caselist/caselist-api.js';
+import type { CardLibraryHit, CardLibraryQueryParams, CardLibraryStatus } from '../../src/editor/card-library-protocol.js';
+import { sourceStatusText, formatBytes } from '../../src/editor/research/card-library-settings-ui.js';
+
+function makeView(): EditorView {
+  const doc = schema.nodes['doc']!.createChecked(null, [schema.nodes['paragraph']!.create(null, schema.text('Notes'))]);
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  return new EditorView(el, { state: EditorState.create({ doc }) });
+}
+
+function libraryCard(): PMNode {
+  return schema.nodes['card']!.createChecked(null, [
+    schema.nodes['tag']!.create({ id: newHeadingId() }, schema.text('Tariffs hurt growth')),
+    schema.nodes['cite_paragraph']!.create(null, [schema.text('Smith 24', [schema.marks['cite_mark']!.create()]), schema.text(', Jane Smith, Example Review, 2024')]),
+    schema.nodes['card_body']!.create(null, [
+      schema.text('Tariffs', [schema.marks['underline_mark']!.create(), schema.marks['highlight']!.create({ color: 'cyan' })]),
+      schema.text(' raise prices', [schema.marks['underline_mark']!.create()]),
+      schema.text(' for everyone.'),
+    ]),
+  ]);
+}
+
+const HIT: CardLibraryHit = {
+  id: 7,
+  tag: 'Tariffs hurt growth',
+  cite: 'Smith 24, Jane Smith, Example Review, 2024',
+  shortCite: 'Smith 24',
+  preview: 'Tariffs raise prices for everyone.',
+  source: 'OpenEv 2025 · Camp',
+  season: 2025,
+  teams: 4,
+  words: 5,
+  tier: 0,
+};
+
+const STATUS: CardLibraryStatus = { ready: true, paused: false, busy: false, sources: [], cards: 10, unique: 8, diskBytes: 1024 };
+
+function fakeClient(): CardLibraryClient & { queries: CardLibraryQueryParams[] } {
+  const queries: CardLibraryQueryParams[] = [];
+  return {
+    queries,
+    status: async () => STATUS,
+    query: async (p) => {
+      queries.push(p);
+      const hits = /tariff/i.test(p.query) ? [HIT] : [];
+      return { qid: p.qid, cancelled: false, total: hits.length, offset: 0, hits, tookMs: 3 };
+    },
+    page: async (p) => ({ qid: p.qid, cancelled: false, total: 1, offset: p.offset, hits: [], tookMs: 1 }),
+    cancel: () => {},
+    card: async (id) => ({ json: id === 7 ? libraryCard().toJSON() : null }),
+    download: async () => ({ started: true }),
+    cancelDownload: async () => {},
+    remove: async () => {},
+    rebuild: async () => {},
+    pause: async () => {},
+    onChanged: () => () => {},
+    onStatus: () => () => {},
+  };
+}
+
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+
+describe('Cards tab: card library section', () => {
+  let view: EditorView;
+  let pane: HTMLElement;
+  let form: HTMLFormElement;
+  let input: HTMLInputElement;
+
+  beforeEach(() => {
+    view = makeView();
+    pane = document.createElement('div');
+    pane.append(document.createElement('section'));
+    form = document.createElement('form');
+    input = document.createElement('input');
+    form.append(input);
+    document.body.append(form, pane);
+    vi.mocked(showToast).mockClear();
+  });
+  afterEach(() => {
+    view.destroy();
+    document.body.replaceChildren();
+  });
+
+  it('comes first, searches as the user types, and shows the teams count', async () => {
+    const client = fakeClient();
+    const lib = mountCardLibraryResults({
+      pane,
+      input,
+      form,
+      view,
+      insert: (v, c) => insertCardsNear(v, [c], v.state.selection.head),
+      copy: async () => true,
+      client: async () => client,
+      showAll: () => false,
+      debounceMs: 0,
+    });
+    expect(lib.active).toBe(true);
+    expect(pane.firstElementChild?.className).toContain('pmd-card-library');
+    input.value = 'tariffs';
+    input.dispatchEvent(new Event('input'));
+    await tick(5);
+    expect(client.queries).toHaveLength(1);
+    expect(client.queries[0]!.all).toBe(false);
+    const rows = pane.querySelectorAll('.pmd-card-library-card');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.textContent).toContain('Tariffs hurt growth');
+    expect(rows[0]!.textContent).toContain('cut by 4 teams');
+    expect(pane.textContent).toContain('1 card in the library');
+    lib.destroy();
+    expect(pane.querySelector('.pmd-card-library')).toBeNull();
+  });
+
+  it('Insert puts the real card at the cursor with its marks', async () => {
+    const lib = mountCardLibraryResults({
+      pane,
+      input,
+      form,
+      view,
+      insert: (v, c) => insertCardsNear(v, [c], v.state.selection.head),
+      copy: async () => true,
+      client: async () => fakeClient(),
+      debounceMs: 0,
+      showAll: () => false,
+    });
+    input.value = 'tariffs';
+    lib.search();
+    await tick(5);
+    const insert = [...pane.querySelectorAll('button')].find((b) => b.textContent === 'Insert')!;
+    insert.click();
+    await tick(5);
+    let card: PMNode | null = null;
+    view.state.doc.forEach((n) => {
+      if (n.type.name === 'card') card = n;
+    });
+    expect(card).not.toBeNull();
+    const marks = new Set<string>();
+    card!.descendants((n) => {
+      n.marks.forEach((m: Mark) => marks.add(m.type.name));
+    });
+    expect(marks).toEqual(new Set(['cite_mark', 'underline_mark', 'highlight']));
+    expect(vi.mocked(showToast)).toHaveBeenCalledWith('Card inserted.');
+    lib.destroy();
+  });
+
+  it('keeps raising query ids after the panel is closed and opened again', async () => {
+    const client = fakeClient();
+    const mount = () =>
+      mountCardLibraryResults({ pane, input, form, view, insert: () => 'ok', copy: async () => true, client: async () => client, debounceMs: 0, showAll: () => false });
+    const a = mount();
+    for (const q of ['t', 'ta', 'tar', 'tariffs']) {
+      input.value = q;
+      a.search();
+      await tick(2);
+    }
+    a.destroy();
+    const b = mount();
+    input.value = 'tariff';
+    b.search();
+    await tick(2);
+    const ids = client.queries.map((q) => q.qid);
+    expect(ids[ids.length - 1]).toBeGreaterThan(Math.max(...ids.slice(0, -1)));
+    b.destroy();
+  });
+
+  it('is absent where the shell has no card library', () => {
+    const lib = mountCardLibraryResults({ pane, input, form, view, insert: () => 'ok', copy: async () => true });
+    expect(lib.active).toBe(false);
+    expect(pane.querySelector('.pmd-card-library')).toBeNull();
+  });
+
+  it('words', () => {
+    expect(teamsText(1)).toBe('');
+    expect(teamsText(3)).toBe('cut by 3 teams');
+    expect(formatBytes(1.5 * 1024 ** 3)).toBe('1.5 GB');
+    expect(
+      sourceStatusText({ id: 1, kind: 'caselist', label: 'hspolicy25', season: 2025, status: 'downloading', files: 0, filesDone: 0, filesFailed: 0, cards: 0, bytes: 0, addedAt: 0, download: { name: 'x', got: 512 * 1024 ** 2, total: 1024 ** 3 } }),
+    ).toBe('Downloading 50% (512.0 MB of 1.0 GB)');
+  });
+});
+
+describe('card library port client', () => {
+  it('answers requests and passes pushes on', async () => {
+    const ch = new MessageChannel();
+    const service = ch.port2;
+    service.onmessage = (e: MessageEvent) => {
+      const m = e.data as { id: number; op: string; args: unknown };
+      if (m.op === 'status') service.postMessage({ id: m.id, ok: true, result: STATUS });
+      else service.postMessage({ id: m.id, ok: false, error: 'nope' });
+    };
+    const client = wrapCardLibraryPort(ch.port1);
+    expect((await client.status()).unique).toBe(8);
+    await expect(client.rebuild()).rejects.toThrow('nope');
+    const seen: number[] = [];
+    client.onStatus((s) => seen.push(s.unique));
+    service.postMessage({ push: 'status', status: { ...STATUS, unique: 9 } });
+    await tick(10);
+    expect(seen).toEqual([9]);
+    ch.port1.close();
+    ch.port2.close();
+  });
+});
+
+describe('resolving an openCaselist bulk download', () => {
+  const LIST = [
+    { name: 'hsld25-all-2026-11-24.zip', url: 'https://b.example.com/weekly/hsld25/hsld25-all-2026-11-24.zip' },
+    { name: 'hsld25-all-2026-12-01.zip', url: 'https://b.example.com/weekly/hsld25/hsld25-all-2026-12-01.zip' },
+  ];
+
+  it('picks the newest all zip', async () => {
+    const r = await resolveBulkDownload('hsld25', { list: async () => LIST });
+    expect(r).toEqual({ ok: true, request: { caselist: 'hsld25', name: 'hsld25-all-2026-12-01.zip', url: LIST[1]!.url } });
+  });
+
+  it('reports a signed-out session (401) without retrying', async () => {
+    let calls = 0;
+    const r = await resolveBulkDownload('hsld25', {
+      list: async () => {
+        calls++;
+        throw new CaselistError('auth', 401);
+      },
+    });
+    expect(r).toMatchObject({ ok: false, kind: 'auth' });
+    expect(calls).toBe(1);
+  });
+
+  it('waits on 429, one request at a time, then succeeds', async () => {
+    const waits: number[] = [];
+    let calls = 0;
+    const r = await resolveBulkDownload('hsld25', {
+      sleep: async (ms) => void waits.push(ms),
+      list: async () => {
+        calls++;
+        if (calls < 3) throw new CaselistError('rate-limit', 429);
+        return LIST;
+      },
+    });
+    expect(r.ok).toBe(true);
+    expect(waits).toEqual([30_000, 60_000]);
+  });
+
+  it('says when there is no bulk file yet', async () => {
+    const r = await resolveBulkDownload('hsld25', { list: async () => [] });
+    expect(r).toMatchObject({ ok: false, kind: 'none' });
+  });
+});

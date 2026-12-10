@@ -44,6 +44,25 @@ buildSync({
   logLevel: 'warning',
 });
 
+// The card library service (utilityProcess entry) and its worker_threads
+// card reader. The worker is listed in asarUnpack, like the evidence one.
+buildSync({
+  entryPoints: [path.join(__dirname, '..', 'src', 'card-library', 'service.ts')],
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  outfile: path.join(__dirname, '..', 'dist', 'card-library-service.cjs'),
+  logLevel: 'warning',
+});
+buildSync({
+  entryPoints: [path.join(__dirname, '..', 'src', 'card-library', 'card-worker.ts')],
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  outfile: path.join(__dirname, '..', 'dist', 'card-library-worker.cjs'),
+  logLevel: 'warning',
+});
+
 // The document host (utilityProcess entry): holds documents shown in
 // more than one window. Bundled because it imports the editor's schema
 // and document plugins from src/.

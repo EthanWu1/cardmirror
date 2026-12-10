@@ -45,6 +45,7 @@ import {
 } from './research-cards.js';
 import { verbaApi, verbaOff, verbaPathSetting, type VerbaApi, type VerbaCard } from './verba-api.js';
 import { parseVerbaBody, verbaCardNode } from './verba-cards.js';
+import { mountCardLibraryResults } from './card-library-ui.js';
 import './research-cards.css';
 
 /** Words shown in a card's preview. */
@@ -279,6 +280,11 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
   moreBtn.hidden = true;
   caseBox.append(signInRow, findRow, status, list, moreBtn);
   cardsPane.append(verbaBox, caseBox);
+  // The card library is the first source (it prepends itself) and searches
+  // as the user types. With it, Verba shows only when a path is set.
+  const library = mountCardLibraryResults({ pane: cardsPane, input: o.input, form: o.form, view: o.view, insert: deps.insert, copy: deps.copy });
+  const verbaShown = (): boolean => !!deps.verba && (!library.active || !!verbaPathSetting());
+  verbaBox.hidden = !verbaShown();
 
   let alive = true;
   let gen = 0;
@@ -349,7 +355,8 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
 
   async function runVerba(prefix: boolean): Promise<void> {
     const api = deps.verba;
-    if (!api || !alive) return;
+    verbaBox.hidden = !verbaShown();
+    if (!api || !alive || verbaBox.hidden) return;
     // Every call is the newest: any answer still out is dropped when it lands.
     const my = ++verbaGen;
     if (verbaOff()) {
@@ -582,6 +589,7 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
     select('cards');
     // Opening the tab searches the card library (local, no request goes out).
     void runVerba(false);
+    library.search();
     if (!o.enabled) return;
     if (!cleanCaselistQuery(o.input.value)) showSignedOut();
   };
@@ -630,6 +638,7 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
     destroy: () => {
       alive = false;
       gen++;
+      library.destroy();
       verbaGen++;
       clearTimeout(typeTimer);
       o.form.removeEventListener('submit', onSubmit);

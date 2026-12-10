@@ -40,6 +40,7 @@
     "asarUnpack": [
       "dist/voice/**",
       "dist/evidence-parse-worker.cjs",
+      "dist/card-library-worker.cjs",
       "dist/semantic/**",
       "node_modules/koffi/**",
       "node_modules/@koromix/**"
