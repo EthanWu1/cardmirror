@@ -14,6 +14,7 @@ import { fromDocx } from '../../../../src/import/index.js';
 import { assertSafeDocxSize, extractDoc, placeableCard } from '../../../../src/editor/caselist/scout-cards.js';
 import { cardExtras, type CardExtras } from './enrich.js';
 import { cleanTag } from './tag-clean.js';
+import { stripLeakedCite } from '../../../../src/editor/card-library-cite.js';
 
 export interface ExtractedCard {
   /** Place among the document's cards (0 = first). */
@@ -116,7 +117,14 @@ const escapeMarkers = (s: string): string =>
 export function markedPreview(card: PMNode, max = PREVIEW_CHARS): string {
   let left = max;
   const paras: string[] = [];
-  card.forEach((child) => {
+  // Cite text pasted into the body's first paragraphs is not previewed.
+  let shown = card;
+  try {
+    shown = stripLeakedCite(card);
+  } catch {
+    shown = card;
+  }
+  shown.forEach((child) => {
     if (child.type.name !== 'card_body' || left <= 0) return;
     let out = '';
     child.descendants((n) => {

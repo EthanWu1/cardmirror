@@ -13,7 +13,8 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { schema } from '../schema/index.js';
 import { buildStandardCite, DEFAULT_CITE_FORMAT, type CiteFields, type CiteFormat } from './cite-format.js';
 import type { CardLibraryCiteFields, CardLibraryHit } from './card-library-protocol.js';
-import { cleanTag } from './card-library-tag.js';
+import { cleanTag, dashText } from './card-library-tag.js';
+import { headingPrefix, leadingCiteParas, type BodyPara } from './card-library-body.js';
 
 /** Cite fields as the cite builder takes them. */
 export function citeFieldsOf(f: CardLibraryCiteFields): CiteFields {
@@ -40,13 +41,29 @@ export interface LibraryCite {
   markTo: number;
 }
 
+/** Every dash in the cite as "---" (URLs kept; dashText), with the oral
+ *  cite's range moved to match. */
+export function dashCite(c: LibraryCite): LibraryCite {
+  // Private-use markers hold the mark's ends while the dashes change.
+  const FROM = '';
+  const TO = '';
+  const marked = c.markTo > c.markFrom;
+  const src = marked ? c.text.slice(0, c.markFrom) + FROM + c.text.slice(c.markFrom, c.markTo) + TO + c.text.slice(c.markTo) : c.text;
+  const out = dashText(src);
+  if (!marked) return { text: out, markFrom: 0, markTo: 0 };
+  const from = out.indexOf(FROM);
+  const to = out.indexOf(TO) - 1;
+  if (from < 0 || to < from) return { text: out.replace(FROM, '').replace(TO, ''), markFrom: 0, markTo: 0 };
+  return { text: out.replace(FROM, '').replace(TO, ''), markFrom: from, markTo: to };
+}
+
 /** A hit's cite in `fmt`: rebuilt from its fields when it has them, else
- *  the cleaned cite the library sent. */
+ *  the cleaned cite the library sent. Dashes as "---" either way. */
 export function libraryHitCite(hit: Pick<CardLibraryHit, 'cite' | 'citeMark' | 'citeFields'>, fmt?: CiteFormat, now: Date = new Date()): LibraryCite {
   const f = hit.citeFields;
   if (f && fmt && (f.a.length > 0 || f.y)) {
     const built = buildStandardCite(citeFieldsOf(f), now, libraryCiteFormat(fmt));
-    if (built.text) return { text: built.text, markFrom: built.markFrom, markTo: built.markTo };
+    if (built.text) return dashCite({ text: built.text, markFrom: built.markFrom, markTo: built.markTo });
   }
   const [from, to] = hit.citeMark ?? [0, 0];
   return { text: hit.cite, markFrom: from, markTo: to <= hit.cite.length ? to : 0 };
@@ -72,13 +89,53 @@ function citeParagraph(cite: LibraryCite, attrs: Record<string, unknown> | null)
   return schema.nodes['cite_paragraph']!.create(attrs, kids);
 }
 
+const MARK_NAMES = new Set(['underline_mark', 'underline_direct', 'emphasis_mark', 'highlight']);
+
+/**
+ * The card without cite text that leaked into its body (card-library-body.ts):
+ * cite-like body paragraphs before the first underlined or highlighted text
+ * are left out, and a section heading run into the first remaining
+ * unmarked paragraph is cut off. Everything else is kept as it is.
+ */
+export function stripLeakedCite(card: PMNode): PMNode {
+  if (card.type.name !== 'card') return card;
+  const bodies: Array<{ index: number; node: PMNode }> = [];
+  card.forEach((child, _off, i) => {
+    if (child.type.name === 'card_body') bodies.push({ index: i, node: child });
+  });
+  const paras: BodyPara[] = bodies.map(({ node }) => {
+    let marked = false;
+    node.descendants((n) => {
+      if (n.isText && n.marks.some((m) => MARK_NAMES.has(m.type.name))) marked = true;
+      return !marked;
+    });
+    return { text: node.textContent, marked };
+  });
+  const n = leadingCiteParas(paras);
+  const drop = new Set(bodies.slice(0, n).map((b) => b.index));
+  const next = bodies[n];
+  // (Text offsets are content offsets only when the paragraph is all text.)
+  const cut = next && !paras[n]!.marked && next.node.content.size === next.node.textContent.length ? headingPrefix(next.node.textContent) : 0;
+  if (drop.size === 0 && cut === 0) return card;
+  const kids: PMNode[] = [];
+  card.forEach((child, _off, i) => {
+    if (drop.has(i)) return;
+    kids.push(next && i === next.index && cut > 0 ? child.cut(cut) : child);
+  });
+  const out = card.type.create(card.attrs, kids, card.marks);
+  out.check();
+  return out;
+}
+
 /**
  * The card (already checked by libraryCardNode) with its own tag cleaned
  * and the library cite: the tag's text is replaced only when cleaning
  * changed it (so its own marks stay otherwise; an empty tag stays empty),
  * the first cite paragraph is replaced by the cite (one is added after the
  * tag when there was none). Pass a null cite to keep the original.
- * Everything else, the body and its marks included, is kept.
+ * Cite text pasted into the body's first paragraphs is left out
+ * (stripLeakedCite); everything else, the body and its marks included, is
+ * kept.
  */
 export function withLibraryHead(card: PMNode, cite: LibraryCite | null): PMNode {
   if (card.type.name !== 'card') return card;
@@ -101,5 +158,6 @@ export function withLibraryHead(card: PMNode, cite: LibraryCite | null): PMNode 
   if (!citeDone && kids.length > 0) kids.splice(1, 0, citeParagraph(cite!, null));
   const out = card.type.create(card.attrs, kids, card.marks);
   out.check();
-  return out;
+  // Cite text pasted into the body is not inserted twice.
+  return stripLeakedCite(out);
 }

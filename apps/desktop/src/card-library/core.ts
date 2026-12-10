@@ -83,7 +83,8 @@ import {
   type CardLibraryStanceStatus,
 } from '../../../../src/editor/card-library-protocol.js';
 import { cleanTag } from './tag-clean.js';
-import { normalizeLibraryCite, parseLibraryCite } from './cite-normalize.js';
+import { normalizeLibraryCite, parseLibraryCite, tidyCiteFields } from './cite-normalize.js';
+import { stripPreviewCite } from '../../../../src/editor/card-library-body.js';
 import { fallbackQuality } from './quality.js';
 import { rankByBandAndQuality, relaxedQueries } from './rank.js';
 import { orderByStance, tagOnClaim, type StanceScorer } from './stance/stance.js';
@@ -1822,13 +1823,18 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       const citeRaw = meta.c ?? '';
       let fields: CardLibraryCiteFields | null = null;
       try {
-        // Rows indexed before cite fields existed are read here.
-        fields = meta.f !== undefined ? meta.f : parseLibraryCite(citeRaw);
+        // Read again from the original cite each time, so a library (or a
+        // pack) indexed by an older CardMirror gets today's cleanup; the
+        // stored fields only when the cite cannot be read now.
+        fields = parseLibraryCite(citeRaw) ?? (meta.f ? tidyCiteFields(meta.f) : null);
       } catch {
         fields = null;
       }
       const cite = normalizeLibraryCite(citeRaw, fields, meta.s ?? '');
-      const preview = meta.p ?? '';
+      const storedPreview = meta.p ?? '';
+      // Cite text pasted into the body, left out here too for previews
+      // stored by an older CardMirror (new ones are made without it).
+      const preview = stripPreviewCite(storedPreview, table.marked(id) > 0);
       const label = stance?.get(id);
       hits.push({
         id,
@@ -1846,7 +1852,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         words: table.words(id),
         tier: ref.tier,
         quality: table.quality(id),
-        highlighted: (table.flags(id) & FLAG_HIGHLIGHT) !== 0 || preview.includes('=='),
+        highlighted: (table.flags(id) & FLAG_HIGHLIGHT) !== 0 || storedPreview.includes('=='),
         ...(label ? { stance: label } : {}),
       });
     }
@@ -1900,8 +1906,16 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     if (!(await extend(r, Math.max(limit, RANK_POOL), aborted)) || aborted()) return cancelled(qid, t0);
     if (r.total < RELAX_BELOW && !(await addRelaxed(r, aborted))) return cancelled(qid, t0);
     if (aborted()) return cancelled(qid, t0);
-    // Tag match first, then quality (rank.ts).
-    const ranked = rankByBandAndQuality(r.accepted.map((ref) => ({ ref, tier: ref.tier, quality: table.quality(ref.seg.rowFrom[ref.row]!) })));
+    // Tag match first, then highlighted cards, then quality (rank.ts).
+    const ranked = rankByBandAndQuality(
+      r.accepted.map((ref) => {
+        const id = ref.seg.rowFrom[ref.row]!;
+        const quality = table.quality(id);
+        // The highlight flag is set with the score: unknown until scored.
+        const highlighted = quality < 0 ? undefined : (table.flags(id) & FLAG_HIGHLIGHT) !== 0;
+        return { ref, tier: ref.tier, quality, highlighted };
+      }),
+    );
     r.accepted = ranked.map((x) => x.ref);
     let hits: CardLibraryHit[];
     try {

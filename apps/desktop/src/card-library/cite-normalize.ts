@@ -17,9 +17,9 @@
  * next to the fields.
  */
 
-import { parseCite, titleCaseName, findUrls, findDates } from '../../../../src/editor/cite-parse.js';
+import { parseCite, titleCaseName, findUrls, findDates, expandTwoDigitYear } from '../../../../src/editor/cite-parse.js';
 import { buildStandardCite, DEFAULT_CITE_FORMAT, type CiteFormat } from '../../../../src/editor/cite-format.js';
-import { citeFieldsOf, libraryCiteFormat } from '../../../../src/editor/card-library-cite.js';
+import { citeFieldsOf, dashCite, libraryCiteFormat } from '../../../../src/editor/card-library-cite.js';
 import type { CardLibraryCiteFields } from '../../../../src/editor/card-library-protocol.js';
 
 const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}️‍⃣]/gu;
@@ -64,7 +64,16 @@ export function stripCiteJunk(raw: string): string {
 }
 
 const tidy = (s: string | null | undefined): string => (s ?? '').replace(/\s+/g, ' ').trim();
-const trimPunct = (s: string): string => s.replace(/^[\s,;:.\-–—|[(]+|[\s,;:\-–—|\])]+$/g, '').trim();
+/** Punctuation trimmed from both ends; a closing bracket at the end stays
+ *  when it closes one in the text ("61(2)"). */
+const trimPunct = (s: string): string => {
+  let t = s.replace(/^[\s,;:.\-–—|[(]+|[\s,;:\-–—|]+$/g, '');
+  for (let guard = 0; guard < 8 && /[\])]$/.test(t); guard++) {
+    if (balanceBrackets(t) === t) break;
+    t = t.slice(0, -1).replace(/[\s,;:\-–—|]+$/, '');
+  }
+  return t.trim();
+};
 
 /** "STARR" -> "Starr"; mixed-case names are left as written. */
 function fixCaps(name: string): string {
@@ -138,15 +147,30 @@ export function parseLibraryCite(raw: string, now: Date = new Date()): CardLibra
   }
   if (names.length === 0 && short) names = short.authors.slice();
   names = names.map(fixCaps).filter((n) => n.length <= 60);
+  const hadNames = names.length > 0;
+  names = fixNames(names, text);
+  // Only "names" that are not names ("unrecognizable transformation"): the
+  // paragraph is not a cite this can read.
+  if (hadNames && names.length === 0) return null;
+  // No author, and the text starts like a sentence, not a cite.
+  if (names.length === 0 && /^\s*\p{Ll}/u.test(text)) return null;
 
   // ---- date: the publication date when it agrees with the short cite's
   // year, else the short cite's year.
   let date: { year: number; month: number | null; day: number | null } | null = null;
   const pd = p.pubDate;
-  const shortYear = short?.year ?? null;
+  // "Arab Herald, May 2, 2013": the "2" after a month is a day, not ’02.
+  const dayNotYear = !!short?.date && new RegExp(`${MONTH}\\s*$`, 'i').test(text.slice(0, short.date.from));
+  const shortYear = dayNotYear ? null : (short?.year ?? null);
   if (pd?.year && (shortYear === null || pd.year === shortYear)) date = { year: pd.year, month: pd.month, day: pd.day };
   else if (shortYear) date = { year: shortYear, month: null, day: null };
   else if (pd?.year) date = { year: pd.year, month: pd.month, day: pd.day };
+  // The parser missed the short cite ("Gladkov 24’[Sergei …"): its year.
+  const lead = leadAuthors(text);
+  if (!date && !short && lead.year) {
+    const y = Number(lead.year);
+    date = { year: lead.year.length === 2 ? expandTwoDigitYear(y, nowYear) : y, month: null, day: null };
+  }
   if (date && (date.year < 1500 || date.year > nowYear + 1)) date = null;
 
   if (names.length === 0 && !date) return null;
@@ -166,12 +190,16 @@ export function parseLibraryCite(raw: string, now: Date = new Date()): CardLibra
   const quals: string[] = names.map(() => '');
   {
     const longFrom = p.longFrom + (p.long.length - p.long.replace(/^[[(]\s*/, '').length);
-    let from = longFrom;
+    // With no short cite found by the parser, the long cite starts after
+    // the one read here.
+    let from = !short && lead.end > longFrom ? lead.end : longFrom;
     const stopsFrom = (at: number): number => {
       const stops = [p.title?.from, p.urls[0]?.from, text.length].filter((x): x is number => typeof x === 'number' && x >= at);
       if (publication) {
-        const pa = text.indexOf(publication, at);
-        if (pa >= 0) stops.push(pa);
+        // Its last place: the same name can sit in the qualifications
+        // ("Director at Global Citizen … “Title,” Global Citizen").
+        const pa = text.lastIndexOf(publication);
+        if (pa >= at) stops.push(pa);
       }
       return Math.min(...stops);
     };
@@ -211,8 +239,13 @@ export function parseLibraryCite(raw: string, now: Date = new Date()): CardLibra
           hit = lower.indexOf(last, at);
         }
         if (hit < 0 || hit - at > (i === 0 ? 60 : 400)) break;
+        // "Starr 17, senior scientist at X, (Steven, 2017, …": the name opens
+        // the bracketed long cite after the quals; the quals are before it.
         const first = parts.length > 1 ? lower.lastIndexOf(parts[0]!.toLowerCase(), hit) : -1;
-        spans.push({ start: first >= at && hit - first < 40 ? first : hit, end: hit + last.length });
+        const start = first >= at && hit - first < 40 ? first : hit;
+        const gap = text.slice(at, start);
+        if (i === 0 && /[([]\s*\*{0,2}$/.test(gap) && /\p{L}{3}/u.test(gap)) break;
+        spans.push({ start, end: hit + last.length });
         at = hit + last.length;
       }
       spans.forEach((s, i) => {
@@ -237,6 +270,283 @@ export function parseLibraryCite(raw: string, now: Date = new Date()): CardLibra
   if (title) out.t = title;
   if (publication) out.p = publication;
   if (url) out.u = url;
+  return tidyCiteFields(out, now);
+}
+
+// ── author names ─────────────────────────────────────────────────────────
+
+/** Titles and degrees that are not part of a name ("Dr.", "PhD"). */
+const TITLE_WORD = /^(?:Dr|Prof|Professor|Mr|Mrs|Ms|Sir|PhD|Ph\.?D|MD|M\.?A|B\.?A|JD|J\.?D|MPP|MPH|Esq)\.?,?$/i;
+/** Words that make a "name" a qualification, a place or a publication. */
+const NOT_NAME =
+  /\b(?:professor|director|fellow|advis[eo]r|university|institute|college|school|department|cent(?:er|re)|journal|vol|editor|writer|correspondent|research(?:er)?|scientist|analyst|chair|dean|president|ceo|founder|senior|associate|assistant|lecturer|candidate|student|degree|member|policy|review|news|times|press|foundation|council|program|office|published|accessed|altruism|relations|production)\b|(?:^|\s)(?:the|of|and|for|in|at|is|was|who)(?=\s|$)/i;
+const NAME_STOP = new Set(['the', 'a', 'an', 'in', 'of', 'at', 'by', 'for', 'and', 'from', 'on', 'to', 'with', 'dear']);
+const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** A name without "*" footnote marks and leading/trailing titles. */
+function bareName(n: string): string {
+  const words = n
+    .replace(/\*+/g, ' ')
+    .replace(/['’‘]+(?=\s|$)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean);
+  while (words.length > 1 && TITLE_WORD.test(words[0]!)) words.shift();
+  while (words.length > 1 && TITLE_WORD.test(words[words.length - 1]!)) words.pop();
+  return words.join(' ').replace(/,$/, '');
+}
+
+/** Could this be a person's (or an organization's) name? */
+function nameLike(n: string): boolean {
+  return /^\p{Lu}/u.test(n) && !/\d/.test(n) && n.split(/\s+/).length <= 5 && !NOT_NAME.test(n);
+}
+
+const NAME_WORD = "[\\p{Lu}][\\p{L}'’.\\-]*\\*{0,3}";
+const PARTICLE = '(?:van|von|de|del|der|da|di|la|le|bin|al)';
+const ONE_NAME = `${NAME_WORD}(?:\\s+(?:${NAME_WORD}|${PARTICLE}))*`;
+/** The cite's own short form at its start: "Larsen 20", "Robock and Xia 25",
+ *  "Dr. Charles Fletcher et al 24", "Pueyo ‘18". */
+const LEAD = new RegExp(`^\\s*(${ONE_NAME}(?:\\s*(?:,|\\band\\b|&)\\s*${ONE_NAME})*)(?:,?\\s+et\\.?\\s*al\\.?)?\\s*,?\\s*['’‘]?\\s*(\\d{4}|\\d{2})(?![\\d/])['’]?`, 'u');
+
+interface LeadAuthor {
+  /** As written, titles and "*" removed ("Charles Fletcher", "Larsen"). */
+  name: string;
+  surname: string;
+}
+
+/** The authors named by the cite's leading short cite, or none, with the
+ *  short cite's year as written ("24", "2024"; '' when none). */
+export function leadAuthors(text: string): { authors: LeadAuthor[]; end: number; year: string } {
+  const m = LEAD.exec(text);
+  if (!m) return { authors: [], end: 0, year: '' };
+  const authors = m[1]!
+    .split(/\s*(?:,|\band\b|&)\s*/)
+    .map(bareName)
+    .filter((n) => n && !TITLE_WORD.test(n))
+    .map((name) => ({ name, surname: name.split(' ').pop()! }));
+  return { authors, end: m.index + m[0].length, year: m[2]! };
+}
+
+/** The fullest form of `surname` the cite writes ("Tilman A. Ruff"), or a
+ *  first name given in brackets ("(Nicklas, 6-25-2020" -> "Nicklas Larsen"),
+ *  or the surname alone. */
+function fullName(lead: LeadAuthor, text: string, from: number, first: boolean): string {
+  if (lead.name.includes(' ')) return lead.name;
+  const s = lead.surname;
+  const rest = text.slice(from);
+  const re = new RegExp(`((?:(?:[\\p{Lu}][\\p{L}'’\\-]*\\.?|[\\p{Lu}]\\.)\\s+){1,3})((?:[\\p{Lu}][\\p{L}'’]*-)?${esc(s)})(?![\\p{L}'’\\-])`, 'gu');
+  for (const m of rest.matchAll(re)) {
+    const given = m[1]!.trim().split(/\s+/);
+    while (given.length > 0 && TITLE_WORD.test(given[0]!)) given.shift();
+    if (given.length === 0) continue;
+    if (given.some((w) => NAME_STOP.has(w.toLowerCase()) || NOT_NAME.test(w))) continue;
+    return `${given.join(' ')} ${m[2]}`;
+  }
+  // A first name in brackets: "(David, 6-16-2020", "[Kohei; …", "(*Leopold and".
+  const br = new RegExp(
+    `[\\[(]\\s*\\*{0,2}(?:\\d[\\d/.\\-]*\\s*[,;]\\s*)?([\\p{Lu}][\\p{L}'’\\-]+(?:\\s+[\\p{Lu}]\\.?)*)\\s*(?:[,;]|\\band\\b)`,
+    'u',
+  ).exec(rest);
+  if (first && br && !NOT_NAME.test(br[1]!) && !TITLE_WORD.test(br[1]!) && fold(br[1]!) !== fold(s)) return `${br[1]} ${s}`;
+  // A first name right after the short cite: "Pueyo ‘18. Salvador, Department …".
+  const after = /^\s*[.;[]\s*([\p{Lu}][\p{L}'’\-]+)\s*[,;]/u.exec(rest);
+  if (first && after && !NOT_NAME.test(after[1]!) && !TITLE_WORD.test(after[1]!)) return `${after[1]} ${s}`;
+  return s;
+}
+
+/**
+ * Author names checked against the cite's leading short cite: a "name"
+ * that is really a qualification or a publication ("Senior Advisor",
+ * "Effective Altruism") or a lone first name ("Charles") is replaced by
+ * the short cite's author, written as fully as the cite writes it; titles
+ * and degrees go ("PhD Thorstad" -> "David Thorstad").
+ */
+function fixNames(names: string[], text: string): string[] {
+  const { authors: lead, end } = leadAuthors(text);
+  let out = names.map(bareName).filter((n) => n);
+  // An acronym short cite ("GPP 17") names an organization written out later.
+  if (lead.length === 0 || /^\p{Lu}{2,}$/u.test(lead[0]!.surname)) {
+    return out.filter((n, i) => (i === 0 ? /^[\p{Lu}\p{N}]/u.test(n) : nameLike(n)));
+  }
+  lead.forEach((a, i) => {
+    const cur = out[i];
+    const has = cur !== undefined && fold(cur).includes(fold(a.surname));
+    if (cur !== undefined && has && cur.includes(' ') && nameLike(cur)) return;
+    if (i > 0 && cur !== undefined && !has && nameLike(cur)) return;
+    const full = fullName(a, text, end, i === 0);
+    if (cur === undefined) {
+      if (i === out.length) out.push(full);
+      return;
+    }
+    // Keep a fuller name the parser found ("Alan Robock" over "Robock").
+    out[i] = has && cur.split(' ').length > full.split(' ').length && nameLike(cur) ? cur : full;
+  });
+  out = out.filter((n, i) => i === 0 || nameLike(n));
+  // The same person twice.
+  return out.filter((n, i) => out.findIndex((x) => fold(x) === fold(n)) === i);
+}
+
+// ── field cleanup ────────────────────────────────────────────────────────
+
+/** Unmatched brackets removed (a matched pair stays: "61(2)"). */
+export function balanceBrackets(s: string): string {
+  const chars = [...s];
+  const stack: number[] = [];
+  const drop = new Set<number>();
+  const pair: Record<string, string> = { ')': '(', ']': '[' };
+  chars.forEach((c, i) => {
+    if (c === '(' || c === '[') stack.push(i);
+    else if (c === ')' || c === ']') {
+      const top = stack[stack.length - 1];
+      if (top !== undefined && chars[top] === pair[c]) stack.pop();
+      else drop.add(i);
+    }
+  });
+  for (const i of stack) drop.add(i);
+  return chars.filter((_c, i) => !drop.has(i)).join('');
+}
+
+/** Spaces and punctuation tidied after pieces were cut out. */
+function tidyPunct(s: string): string {
+  return s
+    .replace(/\(\s*[,;.:]*\s*\)|\[\s*[,;.:]*\s*\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,;.:)\]])/g, '$1')
+    .replace(/([([])\s+/g, '$1')
+    .replace(/([,;:])(?:\s*[,;:.])+/g, '$1')
+    .replace(/\.(?:\s*[,;:])+/g, '.')
+    .replace(/^[\s,;:.\-–—|]+|[\s,;:\-–—|]+$/g, '')
+    .trim();
+}
+
+/** URL with trailing junk removed ("…/page~~/." -> "…/page"). */
+export function cleanUrl(u: string): string {
+  let t = u.trim();
+  for (let guard = 0; guard < 6; guard++) {
+    const before = t;
+    t = t.replace(/[~*^|`'"”’<>{}.,;:!]+$/, '');
+    // A closing bracket the URL did not open.
+    if (/[)\]]$/.test(t) && balanceBrackets(t) !== t) t = t.slice(0, -1);
+    // A slash left alone after junk ("~~/").
+    t = t.replace(/[~*^|`]+\/$/, '');
+    if (t === before) break;
+  }
+  return t;
+}
+
+/** One author's qualifications with the cite's leftovers removed. */
+function cleanQuals(q: string, name: string, nowYear: number): { q: string; etAl: boolean } {
+  let t = q;
+  let etAl = false;
+  if (/\bet\.?\s*al\b\.?/i.test(t)) {
+    etAl = true;
+    t = t.replace(/,?\s*\bet\.?\s*al\b\.?/gi, ' ');
+  }
+  // "*Ph.D. Australian National University**B.A. …": footnote stars.
+  // Stars glued between two items separate them; others just go.
+  t = t.replace(/(?<=[\p{L}\p{N}.)])\*+(?=[\p{L}\p{N}])/gu, '; ').replace(/\*+/g, ' ');
+  // The long cite's own bracket ("… University of Missouri, (Steven, 2017"):
+  // cut at a bracket that opens on the author's first name or a date.
+  const firstName = name.split(' ')[0] ?? '';
+  // A bracket opening on a date counts only when a title or URL follows
+  // ("(2002) at Harvard" is a qualification).
+  const open = new RegExp(`[([]\\s*\\*{0,2}(?:${firstName.length > 1 ? `${esc(firstName)}(?![\\p{L}])|` : ''}\\d)`, 'u').exec(t);
+  if (open && open.index > 0) {
+    const after = t.slice(open.index);
+    const onName = firstName.length > 1 && new RegExp(`^[([]\\s*\\*{0,2}${esc(firstName)}`, 'u').test(after);
+    if (onName || /["“]|https?:|www\./i.test(after) || /^[([][^)\]]*$/.test(after)) t = t.slice(0, open.index);
+  }
+  t = balanceBrackets(t);
+  // The short cite's year left at the start ("’18. Salvador, …", "22. Co-Founder").
+  t = t.replace(/^[\s,;:.]*['’‘]?\d{2}(?:\d{2})?['’]?(?![\d/\-])[\s,;:.]*/, '');
+  // The author's name again at the start ("von Weizsäcker is a German …",
+  // "Salvador, Department of …").
+  const parts = name.split(' ');
+  for (const cand of [name, parts.slice(-2).join(' '), parts[parts.length - 1]!, parts.length > 1 ? parts[0]! : '']) {
+    if (cand.length < 3) continue;
+    const m = new RegExp(`^\\s*${esc(cand)}(?![\\p{L}])[\\s,;:]*`, 'iu').exec(t);
+    if (m) {
+      t = t.slice(m[0].length);
+      break;
+    }
+  }
+  t = t.replace(/^(?:(?:he|she|they)\s+)?(?:is|was|are|were)\s+(?:an?\s+|the\s+)?/i, '').replace(/^an?\s+(?=\p{Ll})/u, '');
+  // A short date standing alone between separators ("; 08-24 ;").
+  t = t.replace(/(^|[;,])\s*\d{1,2}[-/.]\d{2,4}\s*(?=[;,]|$)/g, '$1');
+  // A first name left at the end ("… Studies. Nicklas").
+  if (firstName.length > 1) t = t.replace(new RegExp(`[\\s,;.]+${esc(firstName)}\\s*$`, 'u'), '');
+  // "Published", "Date published:" left before a date that was taken out.
+  t = t.replace(/[\s,;]*\b(?:date\s+)?(?:published|accessed|updated|posted)(?:\s+on)?\s*:?\s*$/i, '');
+  for (const d of findDates(t, [], nowYear).filter((x) => x.to === t.length || /^[\s,;.)]*$/.test(t.slice(x.to)))) t = t.slice(0, d.from);
+  t = tidyPunct(t);
+  // A cut-off end ("… Department of Food Studies at").
+  for (let guard = 0; guard < 4; guard++) {
+    const next = t.replace(/[\s,;:]+(?:at|of|for|in|the|and|with|from|on|by|to|&)$/i, '');
+    if (next === t) break;
+    t = tidyPunct(next);
+  }
+  // A sentence-ending period (the cite style adds its own), not one ending
+  // an abbreviation ("Ph.D.", "Inc.").
+  t = t.replace(/(\s[\p{L}]{4,})\.$/u, (m, w: string) => (w.includes('.') ? m : w));
+  return { q: /\p{L}{3}/u.test(t) ? t : '', etAl };
+}
+
+/** A title or publication with stray brackets, stars and pieces removed. */
+function cleanPiece(s: string): string {
+  let t = s.replace(/\*+/g, ' ');
+  // An opening bracket cut off before it closed ("Research. 61(2"): it
+  // goes with what follows it when that has no words.
+  const cut = t.replace(/[([][^()[\]]*$/, (m) => (/\p{L}{2}/u.test(m) ? m : ''));
+  // …and a volume number left before it ("Research. 61").
+  if (cut !== t) t = cut.replace(/[.,]\s*\d{1,4}\s*$/, '');
+  t = balanceBrackets(t).replace(/["“”]/g, '');
+  t = tidyPunct(t).replace(/[,;:]+$/, '');
+  return /\p{L}{2}/u.test(t) ? t : '';
+}
+
+/**
+ * Cite fields with leftovers of the original cite removed: footnote stars,
+ * unmatched brackets ("University of Missouri, ("), "et al." inside the
+ * qualifications (it becomes the "more authors" flag), the author's name
+ * repeated at the start of the qualifications, a publication that is only
+ * a date, and junk after a URL ("~~/."). Safe to run more than once, and on
+ * fields read by an older CardMirror (query time).
+ */
+export function tidyCiteFields(f: CardLibraryCiteFields, now: Date = new Date()): CardLibraryCiteFields {
+  const nowYear = now.getFullYear();
+  const out: CardLibraryCiteFields = { a: [] };
+  let etAl = f.m === 1;
+  for (const a of f.a) {
+    const n = bareName(a.n);
+    if (!n) continue;
+    const { q, etAl: e } = cleanQuals(a.q ?? '', n, nowYear);
+    if (e) etAl = true;
+    out.a.push({ n, q });
+  }
+  if (etAl) out.m = 1;
+  if (f.y) out.y = f.y;
+  if (f.mo) out.mo = f.mo;
+  if (f.d) out.d = f.d;
+  const t = f.t ? cleanPiece(f.t) : '';
+  if (t) out.t = t;
+  let p = f.p ? cleanPiece(f.p) : '';
+  if (p) {
+    // A date written before the publication ("2024. Journal of …").
+    const lead = findDates(p, [], nowYear).find((d) => d.from === 0);
+    if (lead) p = tidyPunct(p.slice(lead.to));
+    // …or after it ("Effective Altruism. July 14").
+    const tail = findDates(p, [], nowYear).find((d) => d.from > 0 && /^[\s,;.]*$/.test(p.slice(d.to)));
+    if (tail) p = tidyPunct(p.slice(0, tail.from));
+    p = tidyPunct(p.replace(new RegExp(`[,.;]?\\s*${MONTH}\\s+\\d{1,2}(?:st|nd|rd|th)?\\s*$`, 'i'), ''));
+    // Only a date ("March 1"), or a piece of a date.
+    const left = findDates(p, [], nowYear).reduce((s, d) => s.replace(d.text, ' '), p);
+    if (!/\p{L}{3}/u.test(left.replace(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?/gi, ''))) p = '';
+  }
+  if (p) out.p = p;
+  const u = f.u ? cleanUrl(f.u) : '';
+  if (u) out.u = u;
   return out;
 }
 
@@ -261,19 +571,6 @@ export function normalizeLibraryCite(
   return dashCite(normalizeCiteText(raw, fields, shortCite, now, fmt));
 }
 
-/** Every dash in the cite as "---", with the oral cite's range moved to match. */
-function dashCite(c: NormalizedCite): NormalizedCite {
-  // Private-use markers hold the mark's ends while the dashes change.
-  const FROM = '';
-  const TO = '';
-  const marked = c.markTo > c.markFrom;
-  const src = marked ? c.text.slice(0, c.markFrom) + FROM + c.text.slice(c.markFrom, c.markTo) + TO + c.text.slice(c.markTo) : c.text;
-  const out = src.replace(/\s*(?:[—–―]|(?<![-<!])-{2,3}(?!-))\s*/g, '---').replace(/(?:---)+/g, '---');
-  if (!marked) return { text: out, markFrom: 0, markTo: 0 };
-  const from = out.indexOf(FROM);
-  const to = out.indexOf(TO) - 1;
-  return { text: out.replace(FROM, '').replace(TO, ''), markFrom: from, markTo: to };
-}
 
 function normalizeCiteText(
   raw: string,
@@ -283,7 +580,7 @@ function normalizeCiteText(
   fmt: CiteFormat = DEFAULT_CITE_FORMAT,
 ): NormalizedCite {
   if (fields && (fields.a.length > 0 || fields.y)) {
-    const built = buildStandardCite(citeFieldsOf(fields), now, libraryCiteFormat(fmt));
+    const built = buildStandardCite(citeFieldsOf(tidyCiteFields(fields, now)), now, libraryCiteFormat(fmt));
     if (built.text) return { text: built.text, markFrom: built.markFrom, markTo: built.markTo };
   }
   const text = stripCiteJunk(raw);

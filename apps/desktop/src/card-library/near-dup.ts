@@ -77,7 +77,31 @@ export function sigMatches(a: ArrayLike<number>, b: ArrayLike<number>): number {
   return n;
 }
 
-export const isNearCopy = (a: ArrayLike<number>, b: ArrayLike<number>): boolean => sigMatches(a, b) >= NEAR_DUP_MIN_MATCH;
+/** Fewest agreeing values for the containment test (8/24: Jaccard ~0.33). */
+export const CONTAIN_MIN_MATCH = 8;
+/** Share of the shorter body's shingles that must be in the longer one. */
+export const CONTAIN_MIN = 0.8;
+
+/**
+ * Two bodies are near copies when their shingle sets mostly agree, or when
+ * one body is mostly inside the other: a longer cut of the same article,
+ * or a copy with the cite pasted into its first lines. Containment comes
+ * from the Jaccard estimate (matches / SIG_K) and the two sizes:
+ * |A ∩ B| = J (|A| + |B|) / (1 + J), over the smaller set. `wordsA` and
+ * `wordsB` are the bodies' word counts (0: unknown, Jaccard only).
+ */
+export function nearCopyByMatches(matches: number, wordsA = 0, wordsB = 0): boolean {
+  if (matches >= NEAR_DUP_MIN_MATCH) return true;
+  if (matches < CONTAIN_MIN_MATCH || wordsA <= 0 || wordsB <= 0) return false;
+  const j = matches / SIG_K;
+  const a = Math.max(1, wordsA - SHINGLE + 1);
+  const b = Math.max(1, wordsB - SHINGLE + 1);
+  const inter = (j * (a + b)) / (1 + j);
+  return inter / Math.min(a, b) >= CONTAIN_MIN;
+}
+
+export const isNearCopy = (a: ArrayLike<number>, b: ArrayLike<number>, wordsA = 0, wordsB = 0): boolean =>
+  nearCopyByMatches(sigMatches(a, b), wordsA, wordsB);
 
 /** Exact Jaccard of two bodies' shingle sets (tests and tuning). */
 export function shingleJaccard(a: string, b: string): number {

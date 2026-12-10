@@ -143,7 +143,8 @@ describe('Cards tab: card library section', () => {
     expect(rows[0]!.textContent).not.toContain('OpenEv 2025');
     // The cite is rebuilt in the user's style (Default: "Smith ’24").
     expect(rows[0]!.querySelector('.pmd-card-library-cite-mark')?.textContent).toBe('Smith ’24');
-    expect(pane.textContent).toContain('1 card in the library');
+    expect(pane.textContent).toContain('1 matching card.');
+    expect(pane.textContent).not.toMatch(/\d\s*ms\b/);
     // The model is not downloaded: a one-time download button, no toggle.
     const dl = pane.querySelector<HTMLButtonElement>('.pmd-card-library-stance-download')!;
     expect(dl.hidden).toBe(false);

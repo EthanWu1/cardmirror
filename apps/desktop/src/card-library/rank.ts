@@ -72,13 +72,18 @@ export function relaxedQueries(query: string): QueryVariant[] {
 export interface Ranked {
   tier: number;
   quality: number;
+  /** The body has highlighting (a fully cut card). False only when known
+   *  to have none; undefined (not scored yet) ranks as highlighted. */
+  highlighted?: boolean;
 }
 
-/** Sort in place: band, then quality (unscored counts as 50), then the
+/** Sort in place: band, then highlighted (fully cut) cards before cards
+ *  with no highlighting, then quality (unscored counts as 50), then the
  *  order the items came in. */
 export function rankByBandAndQuality<T extends Ranked>(items: T[]): T[] {
   const order = new Map<T, number>();
   items.forEach((x, i) => order.set(x, i));
   const q = (x: Ranked): number => (x.quality < 0 ? 50 : x.quality);
-  return items.sort((a, b) => bandOf(a.tier) - bandOf(b.tier) || q(b) - q(a) || order.get(a)! - order.get(b)!);
+  const cut = (x: Ranked): number => (x.highlighted === false ? 1 : 0);
+  return items.sort((a, b) => bandOf(a.tier) - bandOf(b.tier) || cut(a) - cut(b) || q(b) - q(a) || order.get(a)! - order.get(b)!);
 }

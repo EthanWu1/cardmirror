@@ -19,7 +19,7 @@
  * sum.
  */
 
-import { SIG_BYTES, SIG_K, NEAR_DUP_MIN_MATCH } from './near-dup.js';
+import { SIG_BYTES, SIG_K, nearCopyByMatches } from './near-dup.js';
 
 export const RECORD_BYTES = 32;
 /** Most slots compared with a new one under one author-year key. */
@@ -245,13 +245,20 @@ export class CardTable {
     return out;
   }
 
-  /** Is card `a` a better variant than card `b`? A higher quality score
-   *  first (when both are scored), then a full cite with a 4-digit year,
-   *  then any cite, then more underlined/highlighted text, then the newer
-   *  season. Ties keep `b` (the earlier card). */
+  /** Is card `a` a better variant than card `b`? When both are scored: a
+   *  highlighted (fully cut) copy over one with no highlighting, then the
+   *  higher quality score (which counts the cite's fullness). Then a full
+   *  cite with a 4-digit year, then any cite, then more
+   *  underlined/highlighted text, then the newer season. Ties keep `b`
+   *  (the earlier card). */
   better(a: number, b: number): boolean {
     const qa = this.quality(a);
     const qb = this.quality(b);
+    if (qa >= 0 && qb >= 0) {
+      const ha = this.flags(a) & FLAG_HIGHLIGHT;
+      const hb = this.flags(b) & FLAG_HIGHLIGHT;
+      if (ha !== hb) return ha > hb;
+    }
     if (qa >= 0 && qb >= 0 && qa !== qb) return qa > qb;
     if ((qa >= 0) !== (qb >= 0)) return qa >= 0;
     const fa = this.flags(a);
@@ -320,7 +327,8 @@ export class CardTable {
       const other = list[i]!;
       if (this.find(other) === this.find(slot)) continue;
       // The other slot's first card holds its body's signature.
-      if (this.sigMatches(id, this.slotFirst.a[other]!) >= NEAR_DUP_MIN_MATCH) this.union(slot, other);
+      const first = this.slotFirst.a[other]!;
+      if (nearCopyByMatches(this.sigMatches(id, first), this.words(id), this.words(first))) this.union(slot, other);
     }
     list.push(slot);
   }

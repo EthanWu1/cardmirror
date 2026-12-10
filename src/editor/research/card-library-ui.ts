@@ -201,7 +201,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     list.replaceChildren(...r.hits.map(renderHit));
     more.hidden = shown >= total;
     const hid = r.hidden > 0 ? ` ${r.hidden} against this hidden.` : '';
-    setStatus(`${baseStatus}${hid} For your argument first (${Math.round(r.tookMs)} ms).`);
+    setStatus(`${baseStatus}${hid} Cards for your argument first.`);
   }
 
   async function startDownload(): Promise<void> {
@@ -305,7 +305,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   const summary = (r: CardLibraryQueryResult): string => {
     if (r.total === 0) return 'No cards in the library match this.';
     const n = r.total.toLocaleString();
-    return `${n} card${r.total === 1 ? '' : 's'} in the library (${Math.round(r.tookMs)} ms).`;
+    return r.total === 1 ? '1 matching card.' : `${n} matching cards.`;
   };
 
   async function run(): Promise<void> {
