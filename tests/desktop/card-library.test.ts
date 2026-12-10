@@ -274,10 +274,12 @@ describe('card library core', () => {
     // "tariffs" is in three tags (one card) and in the strait card's cite.
     const res = await ask(core, 'tariffs');
     expect(res.total).toBe(2);
-    expect(res.hits[1]!.tag).toBe('Strait closure spikes oil');
+    expect(res.hits[1]!.tagRaw).toBe('Strait closure spikes oil');
+    // Shown cleaned: one end mark.
+    expect(res.hits[1]!.tag).toBe('Strait closure spikes oil.');
     expect(res.hits[1]!.tier).toBe(6);
     const hit = res.hits[0]!;
-    expect(hit.tag).toBe('Tariffs crush the economy');
+    expect(hit.tagRaw).toBe('Tariffs crush the economy');
     expect(hit.teams).toBe(3);
     expect(hit.season).toBe(2025);
     expect(hit.shortCite).toBe('Smith 24');
@@ -305,22 +307,24 @@ describe('card library core', () => {
     await core.idle();
 
     const filtered = await ask(core, 'economics');
-    expect(filtered.hits.map((h) => h.tag)).toEqual(['Economics of tariffs', 'Oil shock']);
+    expect(filtered.hits.map((h) => h.tagRaw)).toEqual(['Economics of tariffs', 'Oil shock']);
     expect(filtered.hits[0]!.tier).toBeLessThan(filtered.hits[1]!.tier);
     expect(filtered.hits[1]!.tier).toBe(6);
 
     const all = await ask(core, 'economics', true);
     expect(all.total).toBe(5);
-    expect(all.hits.map((h) => h.tag)).toContain('Uncited economics claim');
-    expect(all.hits.map((h) => h.tag)).toContain('Economics long card');
+    expect(all.hits.map((h) => h.tagRaw)).toContain('Uncited economics claim');
+    expect(all.hits.map((h) => h.tagRaw)).toContain('Economics long card');
   });
 
   it('picks up where it stopped after a restart, without double counting', async () => {
     const files: Zippable = {};
+    // Twelve different articles (near copies of one article would group).
+    const body = (seed: string) => Array.from({ length: 24 }, (_, k) => `${seed}w${k}`).join(' ');
     for (let i = 0; i < 6; i++) {
       files[`Camp/Team${i}/f.docx`] = await docxOf([
-        { tag: `Topic ${i} first`, ...FULL, body: `${SHIP_BODY} variant ${i} one`, marked: 'underline' },
-        { tag: `Topic ${i} second`, ...FULL, body: `${TARIFF_BODY} variant ${i} two`, marked: 'underline' },
+        { tag: `Topic ${i} first`, ...FULL, body: body(`a${i}`), marked: 'underline' },
+        { tag: `Topic ${i} second`, ...FULL, body: body(`b${i}`), marked: 'underline' },
       ]);
     }
     const z = writeZip('openev-2023.zip', files);
@@ -360,14 +364,14 @@ describe('card library core', () => {
     const core = makeCore();
     await core.addPaths([z24, z25]);
     await core.idle();
-    expect((await ask(core, 'tariffs')).hits[0]!.tag).toBe('New tariffs card');
+    expect((await ask(core, 'tariffs')).hits[0]!.tagRaw).toBe('New tariffs card');
 
     const s25 = core.status().sources.find((s) => s.label === 'OpenEv 2025')!;
     await core.remove(s25.id);
     await core.idle();
     const after = await ask(core, 'tariffs');
     expect(after.total).toBe(1);
-    expect(after.hits[0]!.tag).toBe('Old tariffs card');
+    expect(after.hits[0]!.tagRaw).toBe('Old tariffs card');
     expect(after.hits[0]!.teams).toBe(1);
     // The user's own zip is untouched; CardMirror's copy is gone.
     expect(fs.existsSync(z25)).toBe(true);
@@ -376,7 +380,7 @@ describe('card library core', () => {
     await core.rebuild();
     await core.idle();
     expect(core.status().cards).toBe(1);
-    expect((await ask(core, 'tariffs')).hits[0]!.tag).toBe('Old tariffs card');
+    expect((await ask(core, 'tariffs')).hits[0]!.tagRaw).toBe('Old tariffs card');
   });
 
   it('a disk error stops the source with a message; Remove and Pause still answer', async () => {

@@ -156,6 +156,18 @@ for (const name of ['embed-worker', 'search-worker']) {
     logLevel: 'warning',
   });
 }
+// The card library's "for my argument" NLI worker: onnxruntime-web too, so
+// it lives in dist/semantic/ beside the same wasm (asarUnpack dist/semantic/**).
+buildSync({
+  entryPoints: [path.join(__dirname, '..', 'src', 'card-library', 'stance', 'stance-worker.ts')],
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  outfile: path.join(semanticOut, 'stance-worker.cjs'),
+  banner: { js: "const __cmImportMetaUrl = require('url').pathToFileURL(__filename).href;" },
+  define: { 'import.meta.url': '__cmImportMetaUrl' },
+  logLevel: 'warning',
+});
 const ortDist = path.dirname(require.resolve('onnxruntime-web/ort-wasm-simd-threaded.wasm'));
 for (const file of ['ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs']) {
   fs.copyFileSync(path.join(ortDist, file), path.join(semanticOut, file));

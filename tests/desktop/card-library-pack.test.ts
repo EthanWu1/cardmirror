@@ -194,7 +194,7 @@ describe('library pack: export then import', () => {
     const a = await buildLibrary(path.join(tmp, 'owner'));
     const stA = a.status();
     expect(stA.unique).toBe(3);
-    const hitA = (await ask(a, 'tariffs')).hits.find((h) => h.tag === 'Tariffs crush the economy')!;
+    const hitA = (await ask(a, 'tariffs')).hits.find((h) => h.tagRaw === 'Tariffs crush the economy')!;
     expect(hitA.teams).toBe(3);
 
     const file = path.join(tmp, 'out', 'CardMirror-library-2026-12-09.cmpack');
@@ -210,7 +210,15 @@ describe('library pack: export then import', () => {
 
     // The manifest checks out.
     const pack = await PackFile.open(file, { verify: true });
-    expect(pack.manifest).toMatchObject({ format: 'cardmirror-card-pack', version: 1, cards: 3, chunks: 1 });
+    expect(pack.manifest).toMatchObject({ format: 'cardmirror-card-pack', version: 2, cards: 3, chunks: 1 });
+    const metas = await pack.meta(0);
+    const tariff = metas.find((m) => m.t === 'Tariffs crush the economy')!;
+    expect(tariff.q).toBe(hitA.quality);
+    expect(tariff.ct).toBe('Tariffs crush the economy.');
+    expect(tariff.cc).toContain('Smith');
+    expect(tariff.cc).not.toContain('[Qualifications]');
+    expect(tariff.sg).toMatch(/^[0-9a-f]{96}$/);
+    expect(tariff.cf?.a[0]?.n).toBe('Jane Smith');
     expect([...(await pack.teams())].sort()).toEqual([1, 1, 3]);
     await pack.close();
 
@@ -229,9 +237,15 @@ describe('library pack: export then import', () => {
     expect(stB.unique).toBe(3);
 
     const res = await ask(b, 'tariffs');
-    const hit = res.hits.find((h) => h.tag === 'Tariffs crush the economy')!;
+    const hit = res.hits.find((h) => h.tagRaw === 'Tariffs crush the economy')!;
     expect(hit).toBeTruthy();
     expect(hit.teams).toBe(3);
+    // Version 2: the score, cleaned tag and cite come along.
+    expect(hit.quality).toBe(hitA.quality);
+    expect(hit.quality).toBeGreaterThan(0);
+    expect(hit.tag).toBe(hitA.tag);
+    expect(hit.citeFields).toEqual(hitA.citeFields);
+    expect(hit.highlighted).toBe(true);
     expect(hit.season).toBe(2025);
     expect(hit.shortCite).toBe('Smith 24');
     expect(hit.cite).toBe(hitA.cite);
@@ -286,7 +300,9 @@ describe('library pack: export then import', () => {
 
   it('a newer pack replaces the older one', async () => {
     const p1 = craftPack('one.cmpack', { cards: [{ ...META, t: 'Old pack card', hi: 11 }] });
-    const p2 = craftPack('two.cmpack', { cards: [{ ...META, t: 'New pack card', hi: 22 }, { ...META, t: 'Second new card', hi: 33 }] });
+    // Two different articles (the same body twice would group as near copies).
+    const other = cardNode({ tag: 'Second new card', short: 'Doe 23', body: 'Entirely different words about another subject for this second card', marked: 'underline' }).toJSON();
+    const p2 = craftPack('two.cmpack', { cards: [{ ...META, t: 'New pack card', hi: 22 }, { ...META, t: 'Second new card', hi: 33 }], bodies: [BODY, other] });
     const core = makeCore(path.join(tmp, 'data'));
     await core.addPaths([p1]);
     await core.idle();
@@ -345,9 +361,20 @@ describe('library pack: an existing library', () => {
     ]);
     expect(st.cards).toBe(5);
     expect(st.unique).toBe(3);
-    // Nothing was read again, rewritten or fetched.
+    // Nothing was fetched. The cards were scored from the zips already on
+    // disk: each record keeps its first 26 bytes (hash, place, team, size,
+    // flags other than "highlighted") and gains a score in byte 27; the
+    // near-copy signatures go to a new sigs.bin.
     expect(fetched).toEqual([]);
-    expect(fs.readFileSync(path.join(lib, 'cards.bin')).equals(cardsBefore)).toBe(true);
+    const cardsAfter = fs.readFileSync(path.join(lib, 'cards.bin'));
+    expect(cardsAfter.length).toBe(cardsBefore.length);
+    for (let i = 0; i < cardsBefore.length / 32; i++) {
+      expect(cardsAfter.subarray(i * 32, i * 32 + 26).equals(cardsBefore.subarray(i * 32, i * 32 + 26))).toBe(true);
+      expect(cardsBefore[i * 32 + 27]).toBe(0);
+      expect(cardsAfter[i * 32 + 27]).toBeGreaterThan(0);
+    }
+    expect(fs.statSync(path.join(lib, 'sigs.bin')).size).toBe((cardsBefore.length / 32) * 52);
+    expect(st.upgrading).toBe(0);
     expect(fs.readdirSync(path.join(lib, 'index')).sort()).toEqual(['seg-1.idx', 'seg-1.rec', 'seg-2.idx', 'seg-2.rec', 'seg-3.idx', 'seg-3.rec']);
 
     const res = await ask(core, 'deterrence');
@@ -387,7 +414,8 @@ describe('library pack: refused on import', () => {
   });
 
   it('manifest problems', async () => {
-    expect(await importError(craftPack('v2.cmpack', { manifest: { version: 2 } }))).toMatch(/newer CardMirror/);
+    expect(await importError(craftPack('v3.cmpack', { manifest: { version: 3 } }))).toMatch(/newer CardMirror/);
+    expect(await importError(craftPack('v0.cmpack', { manifest: { version: 0 } }))).toMatch(/newer CardMirror|not a CardMirror|version/i);
     expect(await importError(craftPack('fmt.cmpack', { manifest: { format: 'something-else' } }))).toMatch(/not a CardMirror library pack/);
     expect(await importError(craftPack('count.cmpack', { manifest: { cards: 2 } }))).toMatch(/manifest|files its manifest lists/);
     expect(await importError(craftPack('teams.cmpack', { teams: new Uint8Array(6) }))).toMatch(/files its manifest lists/);

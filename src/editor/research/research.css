@@ -6,6 +6,21 @@
   --pmd-dialog-max-w: 58rem;
   width: 58rem;
   height: min(52rem, calc(100vh - 2 * var(--pmd-dialog-margin)));
+  /* A column: the Close row sits at the bottom edge (no empty band under
+     it when the results are short) and nothing in it shrinks. */
+  display: flex;
+  flex-direction: column;
+}
+.pmd-research-dialog > * {
+  flex-shrink: 0;
+}
+.pmd-route-dialog.pmd-research-dialog > .pmd-text-prompt-buttons {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  /* A rule instead of the offset shadow: it marks where the cards scroll
+     under the row, and the row covers no more than its own height. */
+  border-top: 1px solid var(--pmd-c-dialog-border);
+  box-shadow: 0 var(--pmd-dialog-pad, 1.5rem) 0 0 var(--pmd-c-dialog-bg);
 }
 .pmd-research-form {
   display: flex;

@@ -22,6 +22,9 @@ import { createCardLibraryCore, parseBuiltInPack } from './core.js';
 import { createCardPool, type CardPool } from './pool.js';
 import { cardJsonAt, exportCardsAt, extractLibraryCards, type ExportedCard, type ExtractedCard } from './extract.js';
 import { BUILT_IN_CARD_PACK } from './card-pack-build.js';
+import * as path from 'node:path';
+import { createStanceScorer } from './stance/stance.js';
+import type { FetchLike } from '../evidence-index/semantic/download.js';
 
 interface PortLike {
   on(event: 'message', handler: (e: { data: unknown; ports: PortLike[] }) => void): void;
@@ -74,6 +77,20 @@ const broadcast = (msg: unknown): void => {
   }
 };
 
+// The "for my argument" filter's NLI worker (dist/semantic/stance-worker.cjs,
+// asar-unpacked beside onnxruntime-web's wasm). Absent: the filter is off.
+const stanceDir = process.env['CM_CARD_LIBRARY_STANCE_DIR'];
+const stanceScorer =
+  stanceDir && fs.existsSync(path.join(stanceDir, 'stance-worker.cjs'))
+    ? createStanceScorer({
+        dataDir,
+        workerPath: path.join(stanceDir, 'stance-worker.cjs'),
+        wasmDir: stanceDir,
+        fetch: globalThis.fetch as unknown as FetchLike,
+        threads: Math.max(1, Math.min(os.cpus().length - 1, 4)),
+      })
+    : null;
+
 const core = createCardLibraryCore({
   dataDir,
   concurrency: poolSize,
@@ -81,6 +98,7 @@ const core = createCardLibraryCore({
   cardJson: (bytes, idx, tag) => viaPool<unknown>((p) => p.card(bytes, idx, tag), () => cardJsonAt(bytes, idx, tag)),
   exportCards: (bytes, want) => viaPool<Array<ExportedCard | null>>((p) => p.exportCards(bytes, want), () => exportCardsAt(bytes, want)),
   builtInPack: parseBuiltInPack(BUILT_IN_CARD_PACK),
+  ...(stanceScorer ? { stance: stanceScorer } : {}),
   onChanged: () => broadcast({ push: 'changed' }),
   onStatus: (status) => broadcast({ push: 'status', status }),
 });
@@ -111,6 +129,12 @@ function wirePort(port: PortLike): void {
         return null;
       case 'card':
         return core.card(Number(a['id']), String(a['tag'] ?? ''));
+      case 'stance':
+        return core.stance(session, { qid: Number(a['qid']) || 0, limit: Number(a['limit']) || 0, against: a['against'] === true });
+      case 'stanceStatus':
+        return core.stanceStatus();
+      case 'stanceDownload':
+        return core.stanceDownload();
       case 'download':
         return core.download({
           caselist: String(a['caselist'] ?? ''),

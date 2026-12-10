@@ -13,6 +13,9 @@ import type {
   CardLibraryPageParams,
   CardLibraryQueryParams,
   CardLibraryQueryResult,
+  CardLibraryStanceParams,
+  CardLibraryStanceResult,
+  CardLibraryStanceStatus,
   CardLibraryStatus,
 } from './card-library-protocol.js';
 
@@ -31,6 +34,13 @@ export interface CardLibraryClient {
   /** Fetch the shared library pack whose link is built into this copy. */
   downloadPack(): Promise<{ started: boolean; note?: string }>;
   cancelExport(): Promise<void>;
+  /** Score the current result's top cards with the "for my argument"
+   *  filter and return its first page reordered (state 'missing': the
+   *  model is not downloaded yet). */
+  stance(params: CardLibraryStanceParams): Promise<CardLibraryStanceResult>;
+  stanceStatus(): Promise<CardLibraryStanceStatus>;
+  /** Start the one-time model download (progress in stanceStatus). */
+  stanceDownload(): Promise<{ started: boolean }>;
   onChanged(handler: () => void): () => void;
   onStatus(handler: (status: CardLibraryStatus) => void): () => void;
 }
@@ -183,6 +193,9 @@ export function wrapCardLibraryPort(port: MessagePort, onDead: () => void = () =
     pause: (paused) => request('pause', { paused }, LONG_TIMEOUT_MS),
     downloadPack: () => request('downloadPack', {}, LONG_TIMEOUT_MS),
     cancelExport: () => request('cancelExport', {}),
+    stance: (params) => request('stance', params, 2 * 60_000),
+    stanceStatus: () => request('stanceStatus', {}),
+    stanceDownload: () => request('stanceDownload', {}),
     onChanged: (h) => {
       changed.add(h);
       return () => changed.delete(h);

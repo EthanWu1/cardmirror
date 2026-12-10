@@ -1348,6 +1348,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   const UPGRADE_FILES_PER_CHECKPOINT = 300;
 
   async function runUpgrade(): Promise<void> {
+    // Not parked from here on (idle() waits for the pass to finish).
+    parked = false;
     const byFile = new Map<string, number[]>();
     for (const id of toUpgrade) {
       if (table.dead(id) || table.quality(id) >= 0) continue;

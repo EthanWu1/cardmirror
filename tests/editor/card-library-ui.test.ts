@@ -43,8 +43,12 @@ function libraryCard(): PMNode {
 
 const HIT: CardLibraryHit = {
   id: 7,
-  tag: 'Tariffs hurt growth',
-  cite: 'Smith 24, Jane Smith, Example Review, 2024',
+  tag: 'Tariffs hurt growth.',
+  tagRaw: 'tariffs hurt growth',
+  cite: 'Smith 24. Jane Smith. 2024. “Tariff Notes.” Example Review.',
+  citeMark: [0, 8],
+  citeFields: { a: [{ n: 'Jane Smith', q: '' }], y: 2024, t: 'Tariff Notes', p: 'Example Review' },
+  citeRaw: 'Smith 24, Jane Smith, Example Review, 2024 zz 🥬',
   shortCite: 'Smith 24',
   preview: 'Tariffs raise prices for everyone.',
   source: 'OpenEv 2025 · Camp',
@@ -52,6 +56,8 @@ const HIT: CardLibraryHit = {
   teams: 4,
   words: 5,
   tier: 0,
+  quality: 70,
+  highlighted: false,
 };
 
 const STATUS: CardLibraryStatus = { ready: true, paused: false, busy: false, sources: [], cards: 10, unique: 8, diskBytes: 1024 };
@@ -76,6 +82,9 @@ function fakeClient(): CardLibraryClient & { queries: CardLibraryQueryParams[] }
     pause: async () => {},
     downloadPack: async () => ({ started: true }),
     cancelExport: async () => {},
+    stance: async (p) => ({ qid: p.qid, cancelled: false, state: 'missing', hits: [], total: 1, scored: 0, hidden: 0, tookMs: 0 }),
+    stanceStatus: async () => ({ installed: false, downloading: false, got: 0, total: 0, bytes: 95_903_138 }),
+    stanceDownload: async () => ({ started: true }),
     onChanged: () => () => {},
     onStatus: () => () => {},
   };
@@ -126,9 +135,19 @@ describe('Cards tab: card library section', () => {
     expect(client.queries[0]!.all).toBe(false);
     const rows = pane.querySelectorAll('.pmd-card-library-card');
     expect(rows).toHaveLength(1);
-    expect(rows[0]!.textContent).toContain('Tariffs hurt growth');
+    expect(rows[0]!.textContent).toContain('Tariffs hurt growth.');
     expect(rows[0]!.textContent).toContain('cut by 4 teams');
+    expect(rows[0]!.textContent).toContain('Not highlighted');
+    // No "where it came from" line.
+    expect(rows[0]!.textContent).not.toContain('OpenEv 2025');
+    // The cite is rebuilt in the user's style (Default: "Smith ’24").
+    expect(rows[0]!.querySelector('.pmd-card-library-cite-mark')?.textContent).toBe('Smith ’24');
     expect(pane.textContent).toContain('1 card in the library');
+    // The model is not downloaded: a one-time download button, no toggle.
+    const dl = pane.querySelector<HTMLButtonElement>('.pmd-card-library-stance-download')!;
+    expect(dl.hidden).toBe(false);
+    expect(dl.textContent).toBe('Download the “for my argument” filter (~96 MB)');
+    expect(pane.querySelector<HTMLElement>('.pmd-card-library-against-toggle')!.hidden).toBe(true);
     lib.destroy();
     expect(pane.querySelector('.pmd-card-library')).toBeNull();
   });
@@ -161,7 +180,54 @@ describe('Cards tab: card library section', () => {
       n.marks.forEach((m: Mark) => marks.add(m.type.name));
     });
     expect(marks).toEqual(new Set(['cite_mark', 'underline_mark', 'highlight']));
+    // The cleaned tag and the library cite replace the originals; the body
+    // and its marks are untouched.
+    expect(card!.child(0).textContent).toBe('Tariffs hurt growth.');
+    const cite = card!.child(1);
+    expect(cite.type.name).toBe('cite_paragraph');
+    expect(cite.textContent).not.toContain('🥬');
+    expect(cite.textContent).not.toContain('[Qualifications]');
+    expect(cite.textContent).toContain('Smith ’24');
+    expect(cite.textContent).toContain('Tariff Notes');
+    const marked: string[] = [];
+    cite.forEach((t) => {
+      if (t.marks.some((m) => m.type.name === 'cite_mark')) marked.push(t.textContent);
+    });
+    expect(marked.join('')).toContain('Smith ’24');
+    expect(card!.child(2).textContent).toBe('Tariffs raise prices for everyone.');
     expect(vi.mocked(showToast)).toHaveBeenCalledWith('Card inserted.');
+    lib.destroy();
+  });
+
+  it('reorders with the "for my argument" filter and can show cards against too', async () => {
+    const client = fakeClient();
+    const against: boolean[] = [];
+    const forHit = { ...HIT, id: 8, tag: 'Tariffs do hurt growth.', stance: 'for' as const };
+    const antiHit = { ...HIT, id: 9, tag: 'Tariffs help growth.', stance: 'against' as const };
+    client.stance = async (p) => {
+      against.push(p.against === true);
+      const hits = p.against ? [forHit, antiHit] : [forHit];
+      return { qid: p.qid, cancelled: false, state: 'ok', hits, total: hits.length, scored: 2, hidden: p.against ? 0 : 1, tookMs: 40 };
+    };
+    const lib = mountCardLibraryResults({ pane, input, form, view, insert: () => 'ok', copy: async () => true, client: async () => client, debounceMs: 0, showAll: () => false });
+    input.value = 'tariffs';
+    lib.search();
+    await tick(10);
+    let rows = pane.querySelectorAll('.pmd-card-library-card');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.textContent).toContain('Tariffs do hurt growth.');
+    expect(pane.textContent).toContain('1 against this hidden');
+    const toggle = pane.querySelector<HTMLElement>('.pmd-card-library-against-toggle')!;
+    expect(toggle.hidden).toBe(false);
+    expect(pane.querySelector<HTMLElement>('.pmd-card-library-stance-download')!.hidden).toBe(true);
+    const box = toggle.querySelector('input')!;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    await tick(10);
+    rows = pane.querySelectorAll('.pmd-card-library-card');
+    expect(rows).toHaveLength(2);
+    expect(rows[1]!.textContent).toContain('Against');
+    expect(against).toEqual([false, true]);
     lib.destroy();
   });
 

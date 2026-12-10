@@ -18,7 +18,9 @@ import { settings } from '../settings.js';
 import { CLIPBOARD_BUSY_MESSAGE } from '../clipboard-write.js';
 import type { InsertResult } from '../browser-ext/insert-cards.js';
 import { cardLibraryAvailable, getCardLibraryClient, type CardLibraryClient } from '../card-library-client.js';
-import type { CardLibraryHit, CardLibraryQueryResult } from '../card-library-protocol.js';
+import type { CardLibraryHit, CardLibraryQueryResult, CardLibraryStanceResult } from '../card-library-protocol.js';
+import { libraryHitCite, withLibraryHead, type LibraryCite } from '../card-library-cite.js';
+import type { CiteFormat } from '../cite-format.js';
 import { cardPreview } from './card-preview.js';
 import './card-library.css';
 
@@ -98,6 +100,31 @@ export function teamsText(n: number): string {
   return n > 1 ? `cut by ${n} teams` : '';
 }
 
+/** The cite line, its short cite bold like the Cite mark. */
+function citeLine(cite: LibraryCite): HTMLElement {
+  const div = el('div', 'pmd-research-authors pmd-research-card-cite');
+  const t = cite.text;
+  const from = Math.max(0, Math.min(cite.markFrom, t.length));
+  const to = Math.max(from, Math.min(cite.markTo, t.length));
+  if (from > 0) div.append(t.slice(0, from));
+  if (to > from) div.append(el('strong', 'pmd-card-library-cite-mark', t.slice(from, to)));
+  if (to < t.length) div.append(t.slice(to));
+  return div;
+}
+
+const citeFormat = (): CiteFormat | undefined => {
+  try {
+    return settings.get('citeFormat');
+  } catch {
+    return undefined;
+  }
+};
+
+/** "~96 MB" */
+export function sizeText(bytes: number): string {
+  return `~${Math.max(1, Math.round(bytes / 1_000_000))} MB`;
+}
+
 export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibraryResults {
   const getClient = o.client ?? getCardLibraryClient;
   const showAll = o.showAll ?? (() => settings.get('cardLibraryShowAll'));
@@ -113,7 +140,23 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   list.setAttribute('aria-label', 'Cards from the card library');
   const more = btn('pmd-research-action pmd-card-library-more', 'Show more', () => void loadMore());
   more.hidden = true;
-  section.append(head, status, list, more);
+  // The "for my argument" filter: a one-time download, then a toggle.
+  const stanceBar = el('div', 'pmd-card-library-stance');
+  let stanceBytes = 96_000_000;
+  const download = btn('pmd-research-action pmd-card-library-stance-download', '', () => void startDownload());
+  const setDownloadText = (): void => {
+    download.textContent = `Download the “for my argument” filter (${sizeText(stanceBytes)})`;
+  };
+  setDownloadText();
+  download.title = 'Downloads a small language model once; it runs on this computer and hides cards that argue against what you typed.';
+  download.hidden = true;
+  const againstLabel = el('label', 'pmd-card-library-against-toggle');
+  const againstBox = el('input');
+  againstBox.type = 'checkbox';
+  againstLabel.append(againstBox, ' Show cards against this too');
+  againstLabel.hidden = true;
+  stanceBar.append(download, againstLabel);
+  section.append(head, stanceBar, status, list, more);
   o.pane.prepend(section);
 
   let alive = true;
@@ -122,16 +165,85 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   let total = 0;
   let lastQuery = '';
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let downloading = false;
+  let baseStatus = '';
 
   const setStatus = (msg: string, tone: 'info' | 'error' = 'info'): void => {
     status.textContent = msg;
     status.classList.toggle('pmd-research-status-error', tone === 'error');
   };
 
+  /** Reorder the current result with the filter (or offer its download). */
+  async function applyStance(client: CardLibraryClient, my: number): Promise<void> {
+    let r: CardLibraryStanceResult;
+    try {
+      r = await client.stance({ qid: my, limit: Math.max(shown, LIBRARY_PAGE), against: againstBox.checked });
+    } catch {
+      return;
+    }
+    if (!alive || my !== qid || r.cancelled) return;
+    if (r.state === 'missing') {
+      againstLabel.hidden = true;
+      if (!downloading) {
+        const st = await client.stanceStatus().catch(() => null);
+        if (st?.bytes) stanceBytes = st.bytes;
+        setDownloadText();
+        // Nothing to offer where the filter cannot run (no worker here).
+        download.hidden = !st || (!!st.error && !st.downloading && st.total === 0 && /not available/i.test(st.error));
+      }
+      return;
+    }
+    if (r.state !== 'ok' || r.scored === 0) return;
+    download.hidden = true;
+    againstLabel.hidden = false;
+    total = r.total;
+    shown = r.hits.length;
+    list.replaceChildren(...r.hits.map(renderHit));
+    more.hidden = shown >= total;
+    const hid = r.hidden > 0 ? ` ${r.hidden} against this hidden.` : '';
+    setStatus(`${baseStatus}${hid} For your argument first (${Math.round(r.tookMs)} ms).`);
+  }
+
+  async function startDownload(): Promise<void> {
+    const client = await getClient();
+    if (!client || downloading) return;
+    downloading = true;
+    download.disabled = true;
+    try {
+      await client.stanceDownload();
+      for (;;) {
+        await new Promise((res) => setTimeout(res, 800));
+        if (!alive) return;
+        const st = await client.stanceStatus();
+        if (st.installed) break;
+        if (!st.downloading && st.error) throw new Error(st.error);
+        const pct = st.total > 0 ? Math.floor((100 * st.got) / st.total) : 0;
+        download.textContent = `Downloading the filter… ${pct}%`;
+      }
+      download.hidden = true;
+      lastQuery = '';
+      void run();
+    } catch (err) {
+      setStatus(`The filter could not be downloaded: ${err instanceof Error ? err.message : String(err)}`, 'error');
+      setDownloadText();
+    } finally {
+      downloading = false;
+      download.disabled = false;
+    }
+  }
+
+  const onAgainst = (): void => {
+    void getClient().then((client) => {
+      if (client && alive && shown > 0) void applyStance(client, qid);
+    });
+  };
+  againstBox.addEventListener('change', onAgainst);
+
   async function cardNode(c: CardLibraryHit): Promise<PMNode | null> {
     const client = await getClient();
     if (!client) return null;
-    const res = await client.card(c.id, c.tag);
+    // The card is found in its file by its original tag.
+    const res = await client.card(c.id, c.tagRaw ?? c.tag);
     if (!res.json) {
       showToast(res.error ?? 'The card could not be read.');
       return null;
@@ -140,7 +252,8 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
       // nodeFromJSON skips the schema's content and attribute checks; run them.
       const node = libraryCardNode(res.json);
       if (!node) throw new Error('not a card');
-      return node;
+      // The cleaned tag and the cite in the user's style; body and marks kept.
+      return withLibraryHead(node, c.tag, c.cite ? libraryHitCite(c, citeFormat()) : null);
     } catch {
       showToast('The card could not be read.');
       return null;
@@ -150,9 +263,13 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   function renderHit(c: CardLibraryHit): HTMLElement {
     const li = el('li', 'pmd-research-result pmd-research-card pmd-card-library-card');
     li.append(el('div', 'pmd-research-title', c.tag || '(no tag)'));
-    if (c.cite) li.append(el('div', 'pmd-research-authors pmd-research-card-cite', c.cite));
-    const where = [c.source, teamsText(c.teams)].filter(Boolean).join(' · ');
-    if (where) li.append(el('div', 'pmd-research-why pmd-research-card-source', where));
+    if (c.cite) li.append(citeLine(libraryHitCite(c, citeFormat())));
+    const badges = el('div', 'pmd-research-why pmd-card-library-badges');
+    const teams = teamsText(c.teams);
+    if (teams) badges.append(el('span', 'pmd-card-library-teams', teams));
+    if (c.highlighted === false) badges.append(el('span', 'pmd-card-library-badge', 'Not highlighted'));
+    if (c.stance === 'against') badges.append(el('span', 'pmd-card-library-badge pmd-card-library-against', 'Against'));
+    if (badges.childElementCount > 0) li.append(badges);
     const preview = c.preview ? cardPreview(c.preview) : null;
     if (preview) li.append(preview);
     const actions = el('div', 'pmd-research-actions');
@@ -233,7 +350,9 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
         return;
       }
     }
-    setStatus(summary(r));
+    baseStatus = summary(r);
+    setStatus(baseStatus);
+    if (r.total > 0) void applyStance(client, my);
   }
 
   async function loadMore(): Promise<void> {
@@ -290,6 +409,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
       if (timer) clearTimeout(timer);
       o.input.removeEventListener('input', schedule);
       o.form.removeEventListener('submit', onSubmit);
+      againstBox.removeEventListener('change', onAgainst);
       section.remove();
     },
   };

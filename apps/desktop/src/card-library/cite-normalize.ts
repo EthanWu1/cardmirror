@@ -18,7 +18,8 @@
  */
 
 import { parseCite, titleCaseName, findUrls, findDates } from '../../../../src/editor/cite-parse.js';
-import { buildStandardCite, DEFAULT_CITE_FORMAT, type CiteFields, type CiteFormat } from '../../../../src/editor/cite-format.js';
+import { buildStandardCite, DEFAULT_CITE_FORMAT, type CiteFormat } from '../../../../src/editor/cite-format.js';
+import { citeFieldsOf, libraryCiteFormat } from '../../../../src/editor/card-library-cite.js';
 import type { CardLibraryCiteFields } from '../../../../src/editor/card-library-protocol.js';
 
 const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}️‍⃣]/gu;
@@ -198,23 +199,7 @@ export function parseLibraryCite(raw: string, now: Date = new Date()): CardLibra
   return out;
 }
 
-/** Cite fields as the cite builder takes them. */
-export function citeFieldsOf(f: CardLibraryCiteFields): CiteFields {
-  return {
-    authors: f.a.map((x) => ({ name: x.n, qual: x.q })),
-    ...(f.m ? { moreAuthors: true } : {}),
-    date: f.y ? { year: f.y, month: f.mo ?? null, day: f.mo && f.d ? f.d : null } : null,
-    title: f.t ?? '',
-    publication: f.p ?? '',
-    url: f.u ?? '',
-  };
-}
-
-/** The format library cites are written in: the user's (or the default),
- *  never with the qualifications placeholder. */
-export function libraryCiteFormat(fmt: CiteFormat = DEFAULT_CITE_FORMAT): CiteFormat {
-  return { ...fmt, elements: fmt.elements.map((e) => ({ ...e })), missingQual: 'omit' };
-}
+export { citeFieldsOf, libraryCiteFormat };
 
 export interface NormalizedCite {
   text: string;
