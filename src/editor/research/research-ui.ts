@@ -27,6 +27,7 @@ import { getElectronHost } from '../host/index.js';
 import { writeClipboardText, CLIPBOARD_BUSY_MESSAGE } from '../clipboard-write.js';
 import { buildCite } from '../card-from-url.js';
 import { desktopFetcher, openCardFromUrl } from '../card-from-url-ui.js';
+import { openSourceReader } from '../source-reader-ui.js';
 import type { Fetcher } from '../card-resolve.js';
 import {
   ALL_SOURCES_DOWN,
@@ -410,6 +411,20 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     return t;
   }
 
+  /** ⋯ "Read and cut": Research closes and the source opens in the reader
+   *  panel beside the document, to cut cards from while reading. */
+  function readAndCutButton(source: string, what: string): HTMLButtonElement {
+    return btn(
+      'pmd-research-action pmd-research-read-cut',
+      'Read and cut',
+      () => {
+        close();
+        openSourceReader(view, { source }, { fetcher, openExternal });
+      },
+      `Opens this ${what} in a reader beside your document, to cut cards while you read`,
+    );
+  }
+
   /** A paper, think-tank page or government document. `extra` joins the ⋯ menu. */
   function renderResult(r: RankedWork, extra: HTMLButtonElement[] = []): HTMLElement {
     const w = r.work;
@@ -437,7 +452,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     why.title = `Why it ranks here: ${scoreBreakdown(r.parts)}`;
 
     // ⋯: where to read it, then the lookups.
-    const menu: Array<HTMLButtonElement | null> = [];
+    const menu: Array<HTMLButtonElement | null> = [readAndCutButton(cardSource(w), 'paper')];
     if (free) menu.push(btn('pmd-research-link', free.pdf ? `Open PDF (${free.via})` : `Open (${free.via})`, () => openExternal(free.url), free.url));
     if (page && page !== free?.url) menu.push(btn('pmd-research-link', 'Publisher page', () => openExternal(page), page));
     if (!free) {
@@ -482,6 +497,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     li.dataset['group'] = 'news';
     const cut = btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: a.url }), 'Opens Card from URL with this article');
     const menu = [
+      readAndCutButton(a.url, 'article'),
       btn('pmd-research-action', 'Open article', () => openExternal(a.url), a.url),
       a.author ? moreFromAuthorButton(li, { name: a.author }, authorDeps) : null,
       ...extra,
@@ -518,6 +534,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
       const openUrl = sourceOpenUrl(s);
       const cut = cutUrl ? btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: cutUrl }), 'Opens Card from URL with this source') : null;
       const menu: Array<HTMLButtonElement | null> = [
+        cutUrl ? readAndCutButton(cutUrl, 'source') : null,
         openUrl ? btn('pmd-research-action', 'Open', () => openExternal(openUrl), openUrl) : null,
         moreFromAuthorButton(li, { name: s.author, quals: s.quals }, authorDeps),
         s.doi ? citingButton(li, { doi: s.doi }, authorDeps) : null,
