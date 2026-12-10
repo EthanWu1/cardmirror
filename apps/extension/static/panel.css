@@ -234,6 +234,8 @@ main,
 .settings {
   padding: var(--space-5);
   display: grid;
+  /* One column that never grows past the panel (long batch lines ellipsize). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 
@@ -638,6 +640,7 @@ select {
 .actions {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
   margin-top: var(--space-2);

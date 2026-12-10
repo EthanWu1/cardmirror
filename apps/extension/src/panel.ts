@@ -29,6 +29,8 @@ const connText = $<HTMLSpanElement>('connText');
 const empty = $<HTMLElement>('empty');
 const emptyMsg = $<HTMLElement>('emptyMsg');
 const editor = $<HTMLElement>('editor');
+const sendBox = $<HTMLElement>('sendBox');
+const actionsRow = $<HTMLElement>('actions');
 const dupWarn = $<HTMLElement>('dupWarn');
 const tagIn = $<HTMLTextAreaElement>('tag');
 const citeEl = $<HTMLElement>('cite');
@@ -92,6 +94,7 @@ function renderAll(): void {
   const d = draft;
   empty.hidden = !!d;
   editor.hidden = !d;
+  syncSendBox();
   if (!d) return;
   if (document.activeElement !== tagIn) tagIn.value = d.tag;
   autoGrow();
@@ -233,11 +236,20 @@ function setOptions(o: Partial<CleanOptions>): void {
   if (hadEdit) say(msg, 'Your body edits were replaced by the clean-up options.', null);
 }
 
+/** Send to and Heading show with an open card or a batch (Send all uses
+ *  them); the page field and the card's buttons only with a card. */
+function syncSendBox(): void {
+  sendBox.hidden = !draft && batchBox.hidden;
+  actionsRow.hidden = !draft;
+  if (!draft) pageField.hidden = true;
+}
+
 // ---------------------------------------------------------------- batch
 
 async function renderBatch(): Promise<void> {
   const items = await queue.list();
   batchBox.hidden = items.length === 0 && !batchMode.checked;
+  syncSendBox();
   batchCount.textContent = items.length === 1 ? '1 card in the batch' : `${items.length} cards in the batch`;
   (document.getElementById('batchSend') as HTMLButtonElement).disabled = items.length === 0;
   (document.getElementById('batchClear') as HTMLButtonElement).disabled = items.length === 0;
@@ -388,11 +400,14 @@ $<HTMLButtonElement>('batchSend').addEventListener('click', async (e) => {
 });
 $<HTMLButtonElement>('batchClear').addEventListener('click', () => void queue.clear().then(renderBatch));
 
-$<HTMLButtonElement>('cutBtn').addEventListener('click', async () => {
-  say(emptyMsg, 'Reading the selection…');
+async function cutNow(): Promise<void> {
+  say(draft ? msg : emptyMsg, 'Reading the selection…');
   const cut = (await chrome.runtime.sendMessage({ type: 'cut' })) as PendingCut | undefined;
   await takeCut(cut);
-});
+}
+$<HTMLButtonElement>('cutBtn').addEventListener('click', () => void cutNow());
+// With a card open: cut the page's current selection in its place.
+$<HTMLButtonElement>('cutAgainBtn').addEventListener('click', () => void cutNow());
 
 settingsBtn.addEventListener('click', () => showView(settingsView.hidden));
 connBtn.addEventListener('click', () => showView(true));

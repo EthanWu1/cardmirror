@@ -52,8 +52,10 @@
             </div>
           </div>
         </div>
+      </section>
 
-        <div class="send">
+      <!-- Where cards go: shown with an open card or a batch (Send all uses it too). -->
+      <div id="sendBox" class="send" hidden>
           <div class="field">
             <label for="target">Send to</label>
             <select id="target">
@@ -69,13 +71,13 @@
             <label for="page">Page</label>
             <input id="page" maxlength="20" placeholder="e.g. 12" inputmode="numeric" autocomplete="off" />
           </div>
-          <div class="actions">
+          <div id="actions" class="actions">
             <label class="switch"><input type="checkbox" id="batchMode" /><span>Batch</span></label>
             <button id="discardBtn" class="btn quiet" type="button">Discard</button>
+            <button id="cutAgainBtn" class="btn quiet" type="button" title="Replace this card with the page's current selection">Cut new</button>
             <button id="sendBtn" class="btn primary" type="button">Send card</button>
           </div>
-        </div>
-      </section>
+      </div>
 
       <section id="batch" class="batch" hidden aria-labelledby="batchCount">
         <div class="batch-head">
