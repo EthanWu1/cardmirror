@@ -46,6 +46,7 @@ import {
   type TypeFilter,
 } from './research-api.js';
 import { createLibrarySection } from './library-ui.js';
+import { mountCardsTab } from './research-cards-ui.js';
 import './research.css';
 
 export interface ResearchDeps {
@@ -197,6 +198,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const library = fetcher ? createLibrarySection(view) : null;
   dialog.append(header, blurb, form, filters, status, notes, crumb, list, ...(library ? [library.el] : []), foot, buttons);
   overlay.appendChild(dialog);
+  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, status, notes, crumb, list, ...(library ? [library.el] : []), foot], enabled: !!fetcher && !isLiteBuild() });
 
   let handle: SearchHandle | null = null;
   /** The search results, kept while a References / Cited by list is shown. */
@@ -208,6 +210,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     open = false;
     handle?.cancel();
     library?.cancel();
+    cardsTab.destroy();
     popOverlay(overlayToken);
     overlay.remove();
     removeKeys();
@@ -316,7 +319,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     foot.replaceChildren();
     setStatus('Searching…');
     searchResults = [];
-    library?.search(q);
+    // Library databases only from the Papers tab (not a Cards-tab search).
+    if (library && !library.el.parentElement?.hidden) library.search(q);
     try {
       const out = await searchAll(q, f, { fetch: fetcher, limiter }, h, (partial) => {
         if (h.cancelled || !open) return;

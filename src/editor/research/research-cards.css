@@ -1,0 +1,72 @@
+/* Research panel: the Papers / Cards tabs and the Cards tab
+   (research-cards-ui.ts). Result rows reuse research.css. */
+.pmd-research-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--pmd-c-dialog-border);
+}
+.pmd-research-tab {
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  padding: 0.3rem 0.75rem;
+  margin-bottom: -1px;
+  color: var(--pmd-c-dialog-muted);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pmd-research-tab:hover {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-research-tab[aria-selected='true'] {
+  color: var(--pmd-c-dialog-text);
+  border-bottom-color: var(--pmd-c-accent);
+}
+.pmd-research-tab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pmd-c-focus, var(--pmd-c-accent));
+}
+
+.pmd-research-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+}
+.pmd-research-pane[hidden] {
+  display: none;
+}
+
+.pmd-research-cards-intro {
+  margin: 0;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  line-height: 1.45;
+}
+.pmd-research-cards-signin {
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-research-cards-signin[hidden] {
+  display: none;
+}
+.pmd-research-cards-find {
+  display: flex;
+  gap: 0.5rem;
+}
+.pmd-research-card-preview {
+  margin: 0;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pmd-research-card-cite {
+  overflow-wrap: anywhere;
+}
+.pmd-research-cards > .pmd-research-action[hidden] {
+  display: none;
+}
+.pmd-research-cards > .pmd-research-action {
+  align-self: flex-start;
+}
