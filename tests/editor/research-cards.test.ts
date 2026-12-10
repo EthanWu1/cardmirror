@@ -465,6 +465,40 @@ describe('Cards tab', () => {
     expect((h.root.querySelector('.pmd-research-cards-signin') as HTMLElement).hidden).toBe(false);
   });
 
+  it('a document that failed because the sign-in expired is read again after signing in', async () => {
+    const mock = mockFetch([hitRow(1)], { [PATH(1)]: await docx(taxCard()) });
+    const client = new CaselistClient({ fetch: mock.fetch, token: () => 'test-token' });
+    let signedIn = true;
+    let downloads = 0;
+    h = mount({
+      ...depsFor(mock),
+      signedIn: () => signedIn,
+      signIn: async () => {
+        signedIn = true;
+        return true;
+      },
+      download: async (p) => {
+        downloads += 1;
+        if (downloads === 1) {
+          signedIn = false;
+          throw new CaselistError('auth', 401);
+        }
+        return client.download(p);
+      },
+    });
+    cardsTab(h.root).click();
+    await flush();
+    const line = h.root.querySelector('.pmd-research-cards-signin') as HTMLElement;
+    expect(line.hidden).toBe(false);
+    expect(h.root.querySelectorAll('.pmd-research-card')).toHaveLength(0);
+    named(line, 'Sign in')[0]!.click();
+    await flush();
+    await flush();
+    expect(downloads).toBe(2);
+    expect(mock.searches).toHaveLength(1);
+    expect(h.root.querySelectorAll('.pmd-research-card')).toHaveLength(1);
+  });
+
   it('is off, with a note, where the edition cannot go online', async () => {
     const mock = mockFetch([], {});
     h = mount({ ...depsFor(mock), signedIn: () => true }, 'carbon tax', false);

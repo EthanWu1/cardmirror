@@ -26,8 +26,11 @@ import { cardKey, DownloadPacer, pullOpenSourceDocs, type DocCard, type Sleep } 
 
 /** Documents downloaded each time the user asks (Scout's pacer allows 8 a minute). */
 export const DOCS_PER_LOAD = 4;
-/** Searches in any 60 seconds, at most (openCaselist allows 4). */
-export const SEARCH_PACE_MAX = 3;
+/** Searches in any 60 seconds, at most. openCaselist allows 4 per user;
+ *  this pacer is per window, so two windows together stay at 4. (A third
+ *  window could still hit the limit; openCaselist then answers 429 and
+ *  the tab says to wait a minute.) */
+export const SEARCH_PACE_MAX = 2;
 /** Cards shown, at most. */
 export const MAX_CARDS = 60;
 
@@ -210,6 +213,8 @@ export interface CardsLoad {
   failed: number;
   /** Why the first failure happened ('' when none). */
   reason: string;
+  /** Download paths that could not be read (worth one more try). */
+  failedPaths: string[];
 }
 
 const hitLabel = (h: CaselistHit): string => [h.team, h.school, h.caselist].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
@@ -245,10 +250,12 @@ export async function readCardsFrom(
   let read = 0;
   let failed = 0;
   let reason = '';
+  const failedPaths: string[] = [];
   for (const d of pull.docs) {
     if (d.status === 'failed') {
       failed += 1;
       reason ||= d.reason ?? '';
+      failedPaths.push(d.round.opensource);
       continue;
     }
     if (d.status !== 'ok') continue;
@@ -263,7 +270,7 @@ export async function readCardsFrom(
     }
   }
   cards.sort((a, b) => b.score - a.score);
-  return { cards, read, failed, reason };
+  return { cards, read, failed, reason, failedPaths };
 }
 
 function fakeRound(id: number, path: string): CaselistRound {

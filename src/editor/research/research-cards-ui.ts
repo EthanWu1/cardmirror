@@ -77,8 +77,11 @@ function defaultDeps(): CardsUiDeps {
 interface CardsState {
   query: string;
   hits: CaselistHit[] | null;
-  /** Hits already read. */
+  /** Hits already tried. */
   offset: number;
+  /** Hits that failed once (signed out, offline, …): tried again first, once. */
+  retry: CaselistHit[];
+  retried: Set<string>;
   cards: FoundCard[];
   seen: Set<string>;
   read: number;
@@ -226,7 +229,7 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
 
   const render = (s: CardsState): void => {
     list.replaceChildren(...s.cards.slice(0, MAX_CARDS).map(renderCard));
-    const rest = s.hits ? s.hits.length - s.offset : 0;
+    const rest = s.hits ? s.hits.length - s.offset + s.retry.length : 0;
     moreBtn.hidden = rest <= 0 || s.cards.length >= MAX_CARDS;
     moreBtn.textContent = `Read ${Math.min(DOCS_PER_LOAD, rest)} more document${Math.min(DOCS_PER_LOAD, rest) === 1 ? '' : 's'}`;
   };
@@ -256,14 +259,14 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
     const my = ++gen;
     const stale = (): boolean => !alive || my !== gen;
     let s = last;
-    if (s && s.query === q && fresh && s.hits && s.offset > 0) {
+    if (s && s.query === q && fresh && s.hits && s.offset > 0 && s.retry.length === 0) {
       // This topic is loaded already: show it, ask nothing.
       render(s);
       setStatus(summary(s));
       return;
     }
     if (!s || s.query !== q) {
-      s = { query: q, hits: null, offset: 0, cards: [], seen: new Set(), read: 0, failed: 0 };
+      s = { query: q, hits: null, offset: 0, retry: [], retried: new Set(), cards: [], seen: new Set(), read: 0, failed: 0 };
       last = s;
       list.replaceChildren();
       moreBtn.hidden = true;
@@ -279,7 +282,10 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
         if (stale() || !hits) return;
         state.hits = hits;
       }
-      const batch = state.hits.slice(state.offset);
+      // Documents that failed last time first (once), then the next new ones.
+      const retry = state.retry.slice(0, DOCS_PER_LOAD);
+      const next = state.hits.slice(state.offset, state.offset + DOCS_PER_LOAD - retry.length);
+      const batch = [...retry, ...next];
       if (state.hits.length === 0) {
         setStatus('No open-source documents on openCaselist match this. Try other words.');
         return;
@@ -295,7 +301,12 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
         setStatus(`Reading document ${Math.min(done + 1, total)} of ${total}…${wait}${left ? ` (${left})` : ''}`);
       });
       if (stale() || !load) return;
-      state.offset += Math.min(DOCS_PER_LOAD, batch.length);
+      state.offset += next.length;
+      for (const h of retry) state.retried.add(h.downloadPath);
+      state.retry = [
+        ...state.retry.slice(retry.length),
+        ...next.filter((h) => load.failedPaths.includes(h.downloadPath) && !state.retried.has(h.downloadPath)),
+      ];
       state.cards.push(...load.cards);
       state.cards.sort((a, b) => b.score - a.score);
       state.read += load.read;
