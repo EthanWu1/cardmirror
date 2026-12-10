@@ -487,6 +487,74 @@ describe('Research panel: tabs and news articles', () => {
     expect(dialog().querySelectorAll('.pmd-research-article')).toHaveLength(0);
   });
 
+  /** GDELT answers only when `release` is called. */
+  function heldNews() {
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    const base = fakeFetch();
+    const calls: string[] = [];
+    const fetch = async (u: string): Promise<FetchResult> => {
+      calls.push(u);
+      if (/gdeltproject/.test(u)) {
+        await held;
+        return { ok: true, kind: 'json', text: GDELT_ARTLIST, finalUrl: 'https://api.gdeltproject.org/api/v2/doc/doc' };
+      }
+      return base.fetch(u);
+    };
+    return { fetch, calls, release: () => release() };
+  }
+
+  it('articles that arrive while References is open show after Back', async () => {
+    const n = heldNews();
+    openResearch(view, { fetch: n.fetch, limiter: noWait(), newsGate: gate() });
+    await search('zorbium levy emissions');
+    expect(dialog().querySelectorAll('.pmd-research-article')).toHaveLength(0);
+    buttonsNamed(dialog().querySelector('.pmd-research-result')!, 'References')[0]!.click();
+    await flush();
+    n.release();
+    await flush();
+    // Not mixed into the references list.
+    expect(dialog().querySelectorAll('.pmd-research-article')).toHaveLength(0);
+    buttonsNamed(dialog(), '← Back to results')[0]!.click();
+    expect(dialog().querySelectorAll('.pmd-research-article').length).toBeGreaterThan(0);
+  });
+
+  it('an answer for an older search is dropped', async () => {
+    const n = heldNews();
+    openResearch(view, { fetch: n.fetch, limiter: noWait(), newsGate: gate() });
+    await search('zorbium levy emissions');
+    (dialog().querySelector('#pmd-research-type') as HTMLSelectElement).value = 'preprint';
+    await search('imaginary levies');
+    n.release();
+    await flush();
+    expect(dialog().querySelectorAll('.pmd-research-article')).toHaveLength(0);
+    expect(n.calls.filter((u) => /gdeltproject/.test(u))).toHaveLength(1);
+  });
+
+  it('articles that arrive after the user scrolled go below the papers, not between them', async () => {
+    const n = heldNews();
+    openResearch(view, { fetch: n.fetch, limiter: noWait(), newsGate: gate() });
+    await search('zorbium levy emissions');
+    const papers = dialog().querySelectorAll('.pmd-research-result').length;
+    dialog().scrollTop = 200;
+    n.release();
+    await flush();
+    const rows = Array.from(dialog().querySelectorAll('.pmd-research-result'));
+    expect(rows.length).toBeGreaterThan(papers);
+    expect(rows.slice(0, papers).some((r) => r.classList.contains('pmd-research-article'))).toBe(false);
+    expect(rows.slice(papers).every((r) => r.classList.contains('pmd-research-article'))).toBe(true);
+  });
+
+  it('when every paper source fails, the articles still show with a count', async () => {
+    const fetch = async (u: string): Promise<FetchResult> =>
+      /gdeltproject/.test(u) ? { ok: true, kind: 'json', text: GDELT_ARTLIST, finalUrl: 'https://api.gdeltproject.org/x' } : { ok: false, error: 'offline' };
+    openResearch(view, { fetch, limiter: noWait(), newsGate: gate() });
+    await search('zorbium levy emissions');
+    const n = dialog().querySelectorAll('.pmd-research-article').length;
+    expect(n).toBeGreaterThan(0);
+    expect(dialog().querySelector('.pmd-research-status')!.textContent).toBe(`${n} results`);
+  });
+
   it('a busy news source is left out quietly: the papers and the count show as usual', async () => {
     openResearch(view, { fetch: newsFetch(null).fetch, limiter: noWait(), newsGate: gate() });
     await search('imaginary levies');

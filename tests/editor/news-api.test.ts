@@ -49,6 +49,9 @@ describe('query', () => {
     expect(newsTerms('Does nuclear war cause extinction?')).toEqual(['nuclear', 'war', 'cause', 'extinction']);
     expect(newsTerms('"carbon tax" and the EU')).toEqual(['"carbon tax"']);
     expect(newsTerms('a an of')).toEqual([]);
+    // A quoted single word is checked like any other (GDELT refuses very short ones).
+    expect(newsTerms('"ai" deterrence')).toEqual(['deterrence']);
+    expect(newsTerms('"zorbium" levy')).toEqual(['zorbium', 'levy']);
   });
 
   it('asks GDELT for an English article list as JSON, with the query words only', () => {
@@ -224,6 +227,21 @@ describe('request', () => {
     expect(await searchNews('zorbium levy', { ...DEFAULT_FILTERS, type: 'article' }, { fetch, gate }, newHandle())).toEqual({ ok: false, reason: 'skipped' });
     expect(await searchNews('of a', DEFAULT_FILTERS, { fetch, gate }, newHandle())).toEqual({ ok: false, reason: 'skipped' });
     expect(n).toBe(0);
+  });
+
+  it('an answer that lands after the search was dropped is still kept for the same words', async () => {
+    let n = 0;
+    const h = newHandle();
+    const fetch = async (): Promise<FetchResult> => {
+      n++;
+      h.cancel();
+      return ok(GDELT_ARTLIST);
+    };
+    const { gate } = fakeGate();
+    await expect(searchNews('zorbium levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, h)).rejects.toBeInstanceOf(Cancelled);
+    const again = await searchNews('zorbium levy', DEFAULT_FILTERS, { fetch, gate, now: NOW }, newHandle());
+    expect(again.ok).toBe(true);
+    expect(n).toBe(1);
   });
 
   it('a cancelled search throws Cancelled and sends nothing', async () => {

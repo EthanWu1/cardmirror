@@ -270,6 +270,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   let searchSettled = false;
   /** The search's news articles, ranked (mixed into the list with the papers). */
   let newsArticles: RankedArticle[] = [];
+  /** The news request: its own handle, so References / Cited by do not drop it. */
+  let newsHandle: SearchHandle | null = null;
+  /** Articles that came in after the user scrolled: listed below, not mixed in. */
+  let newsBelow = false;
   /** Same work across two answers of one search (the merge keys). */
   const keyOf = (w: ResearchWork): string => (w.doi ? `doi:${w.doi}` : w.arxivId ? `arxiv:${w.arxivId}` : `t:${normalizeTitle(w.title)}`);
 
@@ -278,6 +282,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     if (!open) return;
     open = false;
     handle?.cancel();
+    newsHandle?.cancel();
     library?.cancel();
     cardsTab.destroy();
     popOverlay(overlayToken);
@@ -390,8 +395,16 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   /** Whether the list on screen is a search (the chips apply) rather than References / Cited by. */
   let chipsApply = true;
   const visibleOf = (results: readonly RankedWork[]): readonly RankedWork[] => (chipsApply ? results.filter((r) => !hiddenGroups.has(r.work.group)) : results);
-  /** The rows on screen: papers, with the articles mixed in for a search. */
-  const rowsOf = (results: readonly RankedWork[]) => mixResults(visibleOf(results), chipsApply && !hideNews ? newsArticles : [], LIST_MAX);
+  /** The rows on screen: papers, with the articles mixed in for a search
+   *  (or, when they came after the user scrolled, below the papers). */
+  const rowsOf = (results: readonly RankedWork[], news = chipsApply && !hideNews) => {
+    const papers = visibleOf(results);
+    const articles = news ? newsArticles : [];
+    if (!newsBelow) return mixResults(papers, articles, LIST_MAX);
+    const rows = mixResults(papers, [], LIST_MAX);
+    return [...rows, ...mixResults([], articles, Math.max(Math.floor(LIST_MAX / 3), LIST_MAX - rows.length))];
+  };
+  const articlesIn = (rows: ReturnType<typeof rowsOf>): number => rows.filter((row) => row.kind === 'article').length;
 
   /** `useChips` false for References / Cited by: those lists are papers and the chips do not filter them. */
   function renderList(results: readonly RankedWork[], useChips = true): void {
@@ -408,8 +421,9 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   /** "12 results", counting only what the chips leave visible (articles as listed). */
   function countLine(results: readonly RankedWork[]): string {
     const papers = visibleOf(results).length;
-    const articles = rowsOf(results).filter((row) => row.kind === 'article').length;
-    const hidden = results.length - papers + (chipsApply && hideNews ? newsArticles.length : 0);
+    const articles = articlesIn(rowsOf(results));
+    // Hidden articles: as many as the News chip would list.
+    const hidden = results.length - papers + (chipsApply && hideNews ? articlesIn(rowsOf(results, true)) : 0);
     const n = papers + articles;
     if (n === 0 && hidden === 0) return 'Nothing found. Try fewer words or wider filters.';
     return `${n} result${n === 1 ? '' : 's'}${hidden > 0 ? ` (${hidden} hidden by the source chips)` : ''}`;
@@ -442,6 +456,9 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     setStatus('Searching…');
     searchResults = [];
     newsArticles = [];
+    newsBelow = false;
+    // Reopening mid-search shows nothing old under the new words.
+    lastResults = [];
     lastNews = [];
     /** True when every paper source failed (the one error line). */
     let papersDown = false;
@@ -472,12 +489,18 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     };
     // News and magazine articles: their own request, never waited for; a
     // busy, slow or failed answer just leaves the articles out.
-    void searchNews(q, f, { fetch: fetcher, ...(deps.newsGate ? { gate: deps.newsGate } : {}) }, h)
+    newsHandle?.cancel();
+    const nh = newHandle();
+    newsHandle = nh;
+    void searchNews(q, f, { fetch: fetcher, ...(deps.newsGate ? { gate: deps.newsGate } : {}) }, nh)
       .then((o) => {
-        if (!live() || !o.ok) return;
+        if (nh.cancelled || !open || newsHandle !== nh || !o.ok) return;
         newsArticles = o.articles;
         lastNews = o.articles;
+        // References / Cited by on screen: Back shows them with the search.
         if (!crumb.hidden) return;
+        // The user is reading further down: no reshuffle, the articles go below.
+        newsBelow = (dialog.scrollTop || 0) + (list.scrollTop || 0) > 0;
         renderList(searchResults);
         if (searchSettled || papersDown) setStatus(countLine(searchResults));
       })

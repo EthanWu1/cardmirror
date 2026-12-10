@@ -80,9 +80,12 @@ export function newsTerms(q: string): string[] {
   const out: string[] = [];
   const rest = q.replace(/"([^"]+)"/g, (_m, p: string) => {
     const words = p.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? [];
-    if (words.length >= 2) out.push(`"${words.join(' ')}"`);
-    else if (words[0]) out.push(words[0]);
-    return ' ';
+    if (words.length >= 2) {
+      out.push(`"${words.join(' ')}"`);
+      return ' ';
+    }
+    // One quoted word: checked like any other word below.
+    return ` ${words[0] ?? ''} `;
   });
   for (const w of rest.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? []) {
     const word = w.replace(/^['-]+|['-]+$/g, '');
@@ -418,13 +421,14 @@ export class NewsGate {
   }
 }
 
-const sharedGate = new NewsGate();
+let sharedGate = new NewsGate();
 /** This window's answers by query words, newest last. */
 const cache = new Map<string, NewsArticle[]>();
 const CACHE_MAX = 20;
 
 export function __resetNewsForTests(): void {
   cache.clear();
+  sharedGate = new NewsGate();
 }
 
 export interface NewsDeps {
@@ -459,25 +463,32 @@ export async function searchNews(q: string, f: SearchFilters, deps: NewsDeps, h:
   } finally {
     clearTimeout(timer);
   }
-  if (h.cancelled) throw new Cancelled();
+  // An answer that came is kept (and a busy one heeded) even when the
+  // search was dropped meanwhile: the same words then need no new request.
+  let out: NewsOutcome;
   if (!r.ok || typeof r.text !== 'string') {
-    if (r.status === 429 || r.status === 503) {
-      gate.rest();
-      return { ok: false, reason: 'busy' };
+    if (r.status === 429 || r.status === 503) gate.rest();
+    out = { ok: false, reason: r.status === 429 || r.status === 503 ? 'busy' : 'failed' };
+  } else if (!fromNewsHost(r.finalUrl)) {
+    // Only GDELT's own answer (a redirect elsewhere is not trusted).
+    out = { ok: false, reason: 'failed' };
+  } else {
+    const list = parseGdelt(r.text);
+    if (list) {
+      cache.set(url, list);
+      if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
     }
-    return { ok: false, reason: 'failed' };
+    out = list ? { ok: true, articles: rankArticles(list, q, f, now) } : { ok: false, reason: 'failed' };
   }
-  // Only GDELT's own answer (a redirect elsewhere is not trusted).
-  if (r.finalUrl) {
-    try {
-      if (new URL(r.finalUrl).hostname !== NEWS_HOST) return { ok: false, reason: 'failed' };
-    } catch {
-      return { ok: false, reason: 'failed' };
-    }
+  if (h.cancelled) throw new Cancelled();
+  return out;
+}
+
+function fromNewsHost(finalUrl: string | undefined): boolean {
+  if (!finalUrl) return true;
+  try {
+    return new URL(finalUrl).hostname === NEWS_HOST;
+  } catch {
+    return false;
   }
-  const list = parseGdelt(r.text);
-  if (!list) return { ok: false, reason: 'failed' };
-  cache.set(url, list);
-  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
-  return { ok: true, articles: rankArticles(list, q, f, now) };
 }
