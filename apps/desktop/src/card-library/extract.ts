@@ -120,7 +120,7 @@ export function markedPreview(card: PMNode, max = PREVIEW_CHARS): string {
   // Cite text pasted into the body's first paragraphs is not previewed.
   let shown = card;
   try {
-    shown = stripLeakedCite(card);
+    shown = stripLeakedCite(card, true);
   } catch {
     shown = card;
   }

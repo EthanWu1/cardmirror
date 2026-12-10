@@ -14,7 +14,7 @@ import { schema } from '../schema/index.js';
 import { buildStandardCite, DEFAULT_CITE_FORMAT, type CiteFields, type CiteFormat } from './cite-format.js';
 import type { CardLibraryCiteFields, CardLibraryHit } from './card-library-protocol.js';
 import { cleanTag, dashText } from './card-library-tag.js';
-import { headingPrefix, leadingCiteParas, type BodyPara } from './card-library-body.js';
+import { leadingCiteParas, type BodyPara } from './card-library-body.js';
 
 /** Cite fields as the cite builder takes them. */
 export function citeFieldsOf(f: CardLibraryCiteFields): CiteFields {
@@ -92,12 +92,14 @@ function citeParagraph(cite: LibraryCite, attrs: Record<string, unknown> | null)
 const MARK_NAMES = new Set(['underline_mark', 'underline_direct', 'emphasis_mark', 'highlight']);
 
 /**
- * The card without cite text that leaked into its body (card-library-body.ts):
- * body paragraphs of the card's own cite before the first underlined or
- * highlighted text are left out, and, when one was, a section heading run into the first
- * remaining unmarked paragraph is cut off. Everything else is kept.
+ * The card without near-exact copies of its own cite pasted into the body
+ * (card-library-body.ts): before the first underlined or highlighted text,
+ * a bare URL paragraph, or one with the cite's URL whose words are the
+ * cite's, is left out. `forPreview`: also what only the preview hides (a
+ * copy of the cite's words naming its author and year). Everything else is
+ * kept as it is.
  */
-export function stripLeakedCite(card: PMNode): PMNode {
+export function stripLeakedCite(card: PMNode, forPreview = false): PMNode {
   if (card.type.name !== 'card') return card;
   const bodies: Array<{ index: number; node: PMNode }> = [];
   const cites: string[] = [];
@@ -114,17 +116,12 @@ export function stripLeakedCite(card: PMNode): PMNode {
     return { text: node.textContent, marked };
   });
   // Compared with the card's own cite (all its cite paragraphs).
-  const n = leadingCiteParas(paras, cites.join('\n'));
+  const n = leadingCiteParas(paras, cites.join('\n'), false, forPreview);
+  if (n === 0) return card;
   const drop = new Set(bodies.slice(0, n).map((b) => b.index));
-  const next = bodies[n];
-  // Only after a dropped cite paragraph. (Text offsets are content offsets
-  // only when the paragraph is all text.)
-  const cut = n > 0 && next && !paras[n]!.marked && next.node.content.size === next.node.textContent.length ? headingPrefix(next.node.textContent) : 0;
-  if (drop.size === 0 && cut === 0) return card;
   const kids: PMNode[] = [];
   card.forEach((child, _off, i) => {
-    if (drop.has(i)) return;
-    kids.push(next && i === next.index && cut > 0 ? child.cut(cut) : child);
+    if (!drop.has(i)) kids.push(child);
   });
   const out = card.type.create(card.attrs, kids, card.marks);
   out.check();
