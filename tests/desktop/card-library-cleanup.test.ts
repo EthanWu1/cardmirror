@@ -125,9 +125,12 @@ describe('cite leftovers', () => {
     const stored = { a: [{ n: 'Ann Roe', q: 'Professor at Example University' }, { n: 'Bo Li', q: '' }], y: 2021, t: 'Title' };
     // Unreadable now: the stored fields, tidied.
     expect(pickCiteFields('whereas the text starts like a sentence', stored, NOW)).toEqual(tidyCiteFields(stored, NOW));
-    // Fewer authors or no year: the stored fields.
-    expect(pickCiteFields('Roe 21. Professor at Example University. “Title.”', stored, NOW)!.a.length).toBe(2);
+    // No year: the stored fields.
     expect(pickCiteFields('Ann Roe and Bo Li. Example University.', stored, NOW)!.y).toBe(2021);
+    // Fewer authors is not a reason: old extra "authors" were often not names.
+    const fake = { a: [{ n: 'John Smith', q: 'Professor' }, { n: 'Yale University', q: '' }], y: 2020 };
+    expect(pickCiteFields('Smith 20, Professor at Yale, 2020', fake, NOW)!.a.map((a) => a.n)).not.toContain('Yale University');
+    expect(pickCiteFields('Roe 21. Professor at Example University. “Title.”', stored, NOW)!.a.length).toBe(1);
     // As good or better: the new reading.
     expect(pickCiteFields('Roe and Li 21. Professors at Example University. “Title.” Example Journal.', stored, NOW)!.p).toBe('Example Journal');
     expect(pickCiteFields('Roe 21. Professor at Example University.', null, NOW)!.y).toBe(2021);
@@ -139,30 +142,43 @@ describe('cite leftovers', () => {
 });
 
 describe('cite text in the body', () => {
-  it('knows cite paragraphs from evidence', () => {
-    expect(citeLikeParagraph('Alan Rock. Distinguished Professor of Climate Science, Example University. Owen B. Tune. Professor of Atmospheric Science, Example College.')).toBe(true);
-    expect(citeLikeParagraph('*English not native language. Zia Rozen-Bakher, March 17 2022, Example Journal, https://example.org/z')).toBe(true);
-    expect(citeLikeParagraph('1.6.2 Nuclear Weapons: The Forgotten Threat')).toBe(true);
-    expect(citeLikeParagraph('Weiss 15, Ph.D. candidate, Anthropology, Example University. (Joe, December 2015, “Futures.”')).toBe(true);
-    expect(citeLikeParagraph('[Sam, "Do Reefs Make Oxygen?," Example Science, July 2021, https://example.org/r]')).toBe(true);
-    expect(citeLikeParagraph('https://example.org/2022/11/drought // asw')).toBe(true);
-    expect(citeLikeParagraph('Cho 22 What Lies Beneath the Ice?, Example Planet, Ren Cho, contributor, September 13, 2022, https://example.org/ice')).toBe(true);
-    expect(citeLikeParagraph('As a result of the 2019 Defense Act, the Pentagon started a project which asked two companies to design reactors.')).toBe(false);
-    expect(citeLikeParagraph('Professor Smith argues that the war in 2022 changed everything about how states see deterrence, and the evidence is strong.')).toBe(false);
+  const ROCK = 'Rock and Tune 25 [Alan Rock, Distinguished Professor of Climate Science, Example University; Owen B. Tune, Professor of Atmospheric Science, Example College; “Winter Again,” Example Journal, 2025, https://example.org/winter]';
+  const ZIA = 'Rozen-Bakher 22 [Zia Rozen-Bakher; Example Journal; March 17 2022]';
+
+  it('drops only text of the card’s own cite', () => {
+    // (b) Its words are the cite's words: an author bio.
+    expect(citeLikeParagraph('Alan Rock. Distinguished Professor of Climate Science, Example University. Owen B. Tune. Professor of Atmospheric Science, Example College.', ROCK)).toBe(true);
+    // The same bio against another card's cite: kept.
+    expect(citeLikeParagraph('Alan Rock. Distinguished Professor of Climate Science, Example University. Owen B. Tune. Professor of Atmospheric Science, Example College.', 'Lee 21 [Kim Lee, Reporter, Example Daily]')).toBe(false);
+    // (b) A Rozen-Bakher style line.
+    expect(citeLikeParagraph('*English not native language. Zia Rozen-Bakher, March 17 2022, Example Journal', ZIA)).toBe(true);
+    // (a) A bare URL, with or without the cutter's initials, whatever the cite.
+    expect(citeLikeParagraph('https://example.org/2022/11/drought // asw', 'Lee 21')).toBe(true);
+    expect(citeLikeParagraph('https://example.org/other')).toBe(true);
+    // (c) The cite's URL in a line that is not a sentence.
+    expect(citeLikeParagraph('Rock, Tune, Winter Again — https://example.org/winter/', ROCK)).toBe(true);
+    // (c) Surname and year, not a sentence.
+    expect(citeLikeParagraph('Alan Rock ’25, Example Univ; read online', ROCK)).toBe(true);
+    // …but a sentence with them is evidence.
+    expect(citeLikeParagraph('Rock (2025) shows that a winter would follow a war.', ROCK)).toBe(false);
+    // No cite: only a bare URL goes.
+    expect(citeLikeParagraph('Alan Rock. Distinguished Professor of Climate Science, Example University.')).toBe(false);
   });
 
   it('leaves cite paragraphs out of the preview only before the first marked text', () => {
-    const p = 'Alan Rock. Distinguished Professor, Example University. Owen B. Tune. Professor, Example College.\n\n<u>Nuclear war</u> ==causes== a winter.\n\nKim Lee. Professor at Example University.';
-    expect(stripPreviewCite(p)).toBe('<u>Nuclear war</u> ==causes== a winter.\n\nKim Lee. Professor at Example University.');
+    const p = 'Alan Rock. Distinguished Professor, Example University. Owen B. Tune. Professor, Example College.\n\n<u>Nuclear war</u> ==causes== a winter.\n\nAlan Rock. Professor at Example University.';
+    expect(stripPreviewCite(p, ROCK)).toBe('<u>Nuclear war</u> ==causes== a winter.\n\nAlan Rock. Professor at Example University.');
     // No marked text and no sign of any: nothing is dropped.
-    expect(stripPreviewCite('Alan Rock. Professor, Example University.\n\nPlain text.')).toBe('Alan Rock. Professor, Example University.\n\nPlain text.');
-    // A heading run into the first sentence, after a dropped cite.
-    expect(stripPreviewCite('Alan Rock. Professor, Example University.\n\n1.6.2 Nuclear Weapons: The Forgotten Threat68 A nearly forgotten risk grows.\n\n==war==')).toBe('A nearly forgotten risk grows.\n\n==war==');
+    expect(stripPreviewCite('Alan Rock. Professor, Example University.\n\nPlain text.', ROCK)).toBe('Alan Rock. Professor, Example University.\n\nPlain text.');
+    // A heading after a dropped cite goes, as one run into the first sentence.
+    expect(stripPreviewCite('Alan Rock. Professor, Example University.\n\n1.6.2 Nuclear Weapons: The Forgotten Threat\n\n==war==', ROCK)).toBe('==war==');
+    expect(stripPreviewCite('Alan Rock. Professor, Example University.\n\n1.6.2 Nuclear Weapons: The Forgotten Threat68 A nearly forgotten risk grows.\n\n==war==', ROCK)).toBe('A nearly forgotten risk grows.\n\n==war==');
     // No cite dropped: the heading stays.
-    expect(stripPreviewCite('1.6.2 Nuclear Weapons: The Forgotten Threat68 A nearly forgotten risk grows.\n\n==war==')).toBe('1.6.2 Nuclear Weapons: The Forgotten Threat68 A nearly forgotten risk grows.\n\n==war==');
+    expect(stripPreviewCite('1.6.2 Nuclear Weapons: The Forgotten Threat68 A nearly forgotten risk grows.\n\n==war==', ROCK)).toBe('1.6.2 Nuclear Weapons: The Forgotten Threat68 A nearly forgotten risk grows.\n\n==war==');
+    expect(stripPreviewCite('1. Nuclear Proliferation\n\n==war==', ROCK)).toBe('1. Nuclear Proliferation\n\n==war==');
   });
 
-  // Ordinary openings of evidence: never cite-like, never cut.
+  // Ordinary openings of evidence: never dropped, never cut.
   const MUST_KEEP = [
     'In 2020, the Pentagon released a report warning that the risk of war was rising.',
     'COVID-19 killed over a million Americans by 2022, and the toll is still growing.',
@@ -177,32 +193,65 @@ describe('cite text in the body', () => {
     'The war killed millions.12 Scientists at Example University say a second one would be worse.',
     'Russia 2024: the year the arms control regime collapsed, said one senior fellow.',
     '1. The United States must lead, because no other state will act.',
+    'Title 42 (a public health order) let border agents expel migrants.',
+    'Title 42, the public health policy, let border agents expel migrants at the southern border.',
+    'Article 51 (self-defense) of the UN Charter permits force only after an armed attack.',
+    'Apollo 11 (the first landing) proved American technological dominance.',
+    "Vision 2030, Saudi Arabia's plan, depends on university graduates entering the workforce.",
+    'Iraq 2003 - the invasion that policy experts still debate - cost trillions.',
+    'Chinese President Xi Jinping, speaking at the Communist Party Congress in Beijing, warned Taiwan.',
+    'Professor John Smith, a senior fellow at Harvard University, argues that Russia will invade Ukraine in 2025.',
+    'Researchers at the university posted the data at https://data.gov/x showing warming accelerated.',
+    'The Department of Energy says on its site (https://energy.gov) that grid failures doubled.',
+    '[T]he Department of Defense must invest in resilience or lose the next war [emphasis added]',
+    'Mearsheimer 2014 found that NATO expansion provoked Russia.',
+    'Smith (2020) shows that deterrence fails.',
+    'Smith, a professor at Yale, said "the danger is real."',
   ];
+  // Cites a must-keep sentence is checked against: a short one, one that
+  // shares the sentence's surname and year, and a long one.
+  const CITES = ['Smith 20', 'Smith 25 [John Smith, Professor at Harvard University, 2025]', ROCK];
 
-  it('keeps ordinary evidence openings', () => {
-    for (const s of MUST_KEEP) {
-      expect(citeLikeParagraph(s), s).toBe(false);
-      const p = `${s}\n\n==war== follows.`;
-      expect(stripPreviewCite(p, true), s).toBe(p);
-    }
+  it('keeps ordinary evidence openings on the preview and Insert paths', () => {
     const u = (t: string) => schema.text(t, [schema.marks['underline_mark']!.create()]);
-    const node = schema.nodes['card']!.createChecked(null, [
-      schema.nodes['tag']!.create({ id: newHeadingId() }, schema.text('Tag')),
-      schema.nodes['cite_paragraph']!.create(null, schema.text('Rock 25')),
-      ...MUST_KEEP.map((s) => schema.nodes['card_body']!.create(null, schema.text(s))),
-      schema.nodes['card_body']!.create(null, [schema.text('A war '), u('would cause'), schema.text(' a winter.')]),
-    ]);
-    const out = stripLeakedCite(node);
-    expect(out.childCount).toBe(node.childCount);
-    for (let i = 0; i < MUST_KEEP.length; i++) expect(out.child(i + 2).textContent).toBe(MUST_KEEP[i]);
+    for (const cite of CITES) {
+      for (const s of MUST_KEEP) {
+        expect(citeLikeParagraph(s, cite), `${s} | ${cite}`).toBe(false);
+        const p = `${s}\n\n==war== follows.`;
+        expect(stripPreviewCite(p, cite, true), s).toBe(p);
+      }
+      const node = schema.nodes['card']!.createChecked(null, [
+        schema.nodes['tag']!.create({ id: newHeadingId() }, schema.text('Tag')),
+        schema.nodes['cite_paragraph']!.create(null, schema.text(cite)),
+        ...MUST_KEEP.map((s) => schema.nodes['card_body']!.create(null, schema.text(s))),
+        schema.nodes['card_body']!.create(null, [schema.text('A war '), u('would cause'), schema.text(' a winter.')]),
+      ]);
+      const out = stripLeakedCite(node);
+      expect(out.childCount).toBe(node.childCount);
+      for (let i = 0; i < MUST_KEEP.length; i++) expect(out.child(i + 2).textContent).toBe(MUST_KEEP[i]);
+      // Each one alone first, too.
+      for (const s of MUST_KEEP) {
+        const one = schema.nodes['card']!.createChecked(null, [
+          schema.nodes['tag']!.create({ id: newHeadingId() }, schema.text('Tag')),
+          schema.nodes['cite_paragraph']!.create(null, schema.text(cite)),
+          schema.nodes['card_body']!.create(null, schema.text(s)),
+          schema.nodes['card_body']!.create(null, [u('marked')]),
+        ]);
+        expect(stripLeakedCite(one).textContent, s).toBe(one.textContent);
+        const ins = withLibraryHead(one, null);
+        expect(ins.childCount, s).toBe(one.childCount);
+        expect(ins.child(2).textContent, s).toBe(s);
+      }
+    }
   });
 
   it('Insert and the stored preview leave the leaked cite out; evidence and marks stay', () => {
     const u = (t: string) => schema.text(t, [schema.marks['underline_mark']!.create()]);
     const node = schema.nodes['card']!.createChecked(null, [
       schema.nodes['tag']!.create({ id: newHeadingId() }, schema.text('Tag')),
-      schema.nodes['cite_paragraph']!.create(null, schema.text('Rock 25')),
+      schema.nodes['cite_paragraph']!.create(null, schema.text(ROCK)),
       schema.nodes['card_body']!.create(null, schema.text('Alan Rock. Distinguished Professor of Climate Science, Example University. Owen B. Tune. Professor, Example College.')),
+      schema.nodes['card_body']!.create(null, schema.text('https://example.org/winter')),
       schema.nodes['card_body']!.create(null, [schema.text('A war '), u('would cause'), schema.text(' a winter.')]),
       schema.nodes['card_body']!.create(null, schema.text('Kim Lee. Professor at Example University.')),
     ]);
@@ -210,6 +259,7 @@ describe('cite text in the body', () => {
     expect(out.childCount).toBe(4);
     expect(out.child(2).textContent).toBe('A war would cause a winter.');
     expect(out.child(3).textContent).toBe('Kim Lee. Professor at Example University.');
+    // Insert matches against the card's own cite even when the library cite replaces it.
     expect(withLibraryHead(node, { text: 'Alan Rock ’25.', markFrom: 0, markTo: 13 }).childCount).toBe(4);
     expect(markedPreview(node)).toBe('A war <u>would cause</u> a winter.\n\nKim Lee. Professor at Example University.');
   });
