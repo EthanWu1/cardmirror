@@ -128,6 +128,14 @@
   overflow-wrap: anywhere;
 }
 
+/* A news article's short summary, when the source gives one. */
+.pmd-research-snippet {
+  margin: 0;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
 .pmd-research-status {
   color: var(--pmd-c-dialog-muted);
   font-size: var(--pmd-fs-sm, 0.85rem);

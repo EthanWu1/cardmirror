@@ -1,7 +1,9 @@
 /**
  * The Research panel: one search box over OpenAlex, Semantic Scholar,
  * Crossref and arXiv, plus free think-tank and government sources
- * (policy-sources.ts), with date / type / free-text filters and chips that
+ * (policy-sources.ts) and news and magazine articles (news-api.ts, mixed
+ * into the same list, at most about a third of it while there are papers),
+ * with date / type / free-text filters and chips that
  * show or hide each source group. Each result
  * says why it ranks where it does, whether a free legal copy exists, and
  * offers: Cut a card (the Card from URL dialog, pre-filled), Copy cite,
@@ -56,12 +58,15 @@ import {
 import { createLibrarySection } from './library-ui.js';
 import { GROUP_LABELS, SOURCE_GROUPS, type SourceGroup } from './policy-sources.js';
 import { mountCardsTab } from './research-cards-ui.js';
+import { mixResults, searchNews, type NewsGate, type RankedArticle } from './news-api.js';
 import './research.css';
 
 export interface ResearchDeps {
   /** Overrides the desktop fetcher (tests). */
   fetch?: Fetcher | null;
   limiter?: RateLimiter;
+  /** Overrides the news request spacing (tests). */
+  newsGate?: NewsGate;
   /** Overrides how links and mail drafts are opened (tests). */
   openExternal?: (url: string) => void;
 }
@@ -74,8 +79,13 @@ let open = false;
 let lastQuery = '';
 let lastFilters: SearchFilters = { date: 'any', type: 'any', freeOnly: false };
 let lastResults: RankedWork[] = [];
+let lastNews: RankedArticle[] = [];
 /** Source groups the user hid with the chips (this window's session). */
 let hiddenGroups = new Set<SourceGroup>();
+/** The News chip (this window's session). */
+let hideNews = false;
+/** Rows in the list at most. */
+const LIST_MAX = 60;
 
 /** The source groups Settings has on (each is on unless turned off there). */
 function enabledGroups(): Record<SourceGroup, boolean> {
@@ -158,7 +168,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   input.placeholder = 'e.g. carbon tax economic effects';
   input.autocomplete = 'off';
   input.spellcheck = false;
-  input.setAttribute('aria-label', 'Search papers');
+  input.setAttribute('aria-label', 'Search papers and articles');
   input.value = lastQuery;
   const searchBtn = el('button', 'pmd-text-prompt-ok pmd-research-search-btn', 'Search');
   searchBtn.type = 'submit';
@@ -217,6 +227,19 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     chip.setAttribute('aria-pressed', String(!hiddenGroups.has(g)));
     chips.append(chip);
   }
+  // News: not a Settings group; the chip only shows or hides the articles.
+  if (fetcher) {
+    const newsChip = btn('pmd-research-chip', 'News', () => {
+      hideNews = !hideNews;
+      newsChip.setAttribute('aria-pressed', String(!hideNews));
+      if (!chipsApply) return;
+      renderList(shownResults);
+      if (searchSettled) setStatus(countLine(shownResults));
+    });
+    newsChip.dataset['group'] = 'news';
+    newsChip.setAttribute('aria-pressed', String(!hideNews));
+    chips.append(newsChip);
+  }
 
   const status = el('div', 'pmd-research-status');
   status.setAttribute('aria-live', 'polite');
@@ -236,7 +259,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const libEl = library ? [library.el] : [];
   dialog.append(header, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
-  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot], enabled: !!fetcher && !isLiteBuild() });
+  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot] });
 
   let handle: SearchHandle | null = null;
   /** The search results, kept while a References / Cited by list is shown. */
@@ -245,6 +268,12 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   let shownResults: readonly RankedWork[] = [];
   /** True once the search's core answer is in and the status shows a count. */
   let searchSettled = false;
+  /** The search's news articles, ranked (mixed into the list with the papers). */
+  let newsArticles: RankedArticle[] = [];
+  /** The news request: its own handle, so References / Cited by do not drop it. */
+  let newsHandle: SearchHandle | null = null;
+  /** Articles that came in after the user scrolled: listed below, not mixed in. */
+  let newsBelow = false;
   /** Same work across two answers of one search (the merge keys). */
   const keyOf = (w: ResearchWork): string => (w.doi ? `doi:${w.doi}` : w.arxivId ? `arxiv:${w.arxivId}` : `t:${normalizeTitle(w.title)}`);
 
@@ -253,6 +282,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     if (!open) return;
     open = false;
     handle?.cancel();
+    newsHandle?.cancel();
     library?.cancel();
     cardsTab.destroy();
     popOverlay(overlayToken);
@@ -344,26 +374,58 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     return li;
   }
 
+  /** A news or magazine article: labelled, with the same Cut a card. */
+  function renderArticle(r: RankedArticle): HTMLElement {
+    const a = r.article;
+    const li = el('li', 'pmd-research-result pmd-research-article');
+    li.dataset['group'] = 'news';
+    li.append(el('div', 'pmd-research-kind pmd-research-kind-news', r.label), el('div', 'pmd-research-title', a.title));
+    if (a.author) li.append(el('div', 'pmd-research-authors', a.author));
+    if (r.why) li.append(el('div', 'pmd-research-why', r.why));
+    if (a.snippet) li.append(el('p', 'pmd-research-snippet', a.snippet));
+    const actions = el('div', 'pmd-research-actions');
+    actions.append(
+      btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: a.url }), 'Opens Card from URL with this article'),
+      btn('pmd-research-action', 'Open article', () => openExternal(a.url), a.url),
+    );
+    li.append(actions);
+    return li;
+  }
+
   /** Whether the list on screen is a search (the chips apply) rather than References / Cited by. */
   let chipsApply = true;
   const visibleOf = (results: readonly RankedWork[]): readonly RankedWork[] => (chipsApply ? results.filter((r) => !hiddenGroups.has(r.work.group)) : results);
+  /** The rows on screen: papers, with the articles mixed in for a search
+   *  (or, when they came after the user scrolled, below the papers). */
+  const rowsOf = (results: readonly RankedWork[], news = chipsApply && !hideNews) => {
+    const papers = visibleOf(results);
+    const articles = news ? newsArticles : [];
+    if (!newsBelow) return mixResults(papers, articles, LIST_MAX);
+    const rows = mixResults(papers, [], LIST_MAX);
+    return [...rows, ...mixResults([], articles, Math.max(Math.floor(LIST_MAX / 3), LIST_MAX - rows.length))];
+  };
+  const articlesIn = (rows: ReturnType<typeof rowsOf>): number => rows.filter((row) => row.kind === 'article').length;
 
   /** `useChips` false for References / Cited by: those lists are papers and the chips do not filter them. */
   function renderList(results: readonly RankedWork[], useChips = true): void {
     shownResults = results;
     chipsApply = useChips;
-    const rows = visibleOf(results).slice(0, 60);
-    list.replaceChildren(...rows.map(renderResult));
+    const rows = rowsOf(results);
+    list.replaceChildren(...rows.map((row) => (row.kind === 'paper' ? renderResult(row.item) : renderArticle(row.item))));
+    const papers = rows.flatMap((row) => (row.kind === 'paper' ? [row.item] : []));
     // Library hits (late): same paper folds into its row, the rest go below (library-ui.ts).
-    library?.setPapers(useChips ? list : null, rows.map((r) => ({ title: r.work.title, year: r.work.date?.year ?? null, doi: r.work.doi })));
+    library?.setPapers(useChips ? list : null, papers.map((r) => ({ title: r.work.title, year: r.work.date?.year ?? null, doi: r.work.doi })));
     libraryHint();
   }
 
-  /** "12 results", counting only what the chips leave visible. */
+  /** "12 results", counting only what the chips leave visible (articles as listed). */
   function countLine(results: readonly RankedWork[]): string {
-    const n = visibleOf(results).length;
-    const hidden = results.length - n;
-    if (results.length === 0) return 'Nothing found. Try fewer words or wider filters.';
+    const papers = visibleOf(results).length;
+    const articles = articlesIn(rowsOf(results));
+    // Hidden articles: as many as the News chip would list.
+    const hidden = results.length - papers + (chipsApply && hideNews ? articlesIn(rowsOf(results, true)) : 0);
+    const n = papers + articles;
+    if (n === 0 && hidden === 0) return 'Nothing found. Try fewer words or wider filters.';
     return `${n} result${n === 1 ? '' : 's'}${hidden > 0 ? ` (${hidden} hidden by the source chips)` : ''}`;
   }
 
@@ -393,6 +455,13 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     foot.replaceChildren();
     setStatus('Searching…');
     searchResults = [];
+    newsArticles = [];
+    newsBelow = false;
+    // Reopening mid-search shows nothing old under the new words.
+    lastResults = [];
+    lastNews = [];
+    /** True when every paper source failed (the one error line). */
+    let papersDown = false;
     // Library databases only from the Papers tab (not a Cards-tab search).
     if (library && !list.parentElement?.hidden) library.search(q);
     else library?.clear(); // a Cards-tab search: drop the old library results
@@ -413,10 +482,31 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     // every source asked failed is there one line (ALL_SOURCES_DOWN).
     const statusFor = (o: SearchOutcome): void => {
       const answered = Object.values(o.status).some((s) => s === 'ok');
-      if (o.notes.includes(ALL_SOURCES_DOWN)) setStatus(ALL_SOURCES_DOWN, 'error');
-      else if (!answered) setStatus('Searching…');
+      papersDown = o.notes.includes(ALL_SOURCES_DOWN);
+      if (papersDown && newsArticles.length === 0) setStatus(ALL_SOURCES_DOWN, 'error');
+      else if (!answered && !papersDown) setStatus('Searching…');
       else if (crumb.hidden) setStatus(countLine(searchResults));
     };
+    // News and magazine articles: their own request, never waited for; a
+    // busy, slow or failed answer just leaves the articles out.
+    newsHandle?.cancel();
+    const nh = newHandle();
+    newsHandle = nh;
+    void searchNews(q, f, { fetch: fetcher, ...(deps.newsGate ? { gate: deps.newsGate } : {}) }, nh)
+      .then((o) => {
+        if (nh.cancelled || !open || newsHandle !== nh || !o.ok) return;
+        newsArticles = o.articles;
+        lastNews = o.articles;
+        // References / Cited by on screen: Back shows them with the search.
+        if (!crumb.hidden) return;
+        // The user is reading further down: no reshuffle, the articles go below.
+        newsBelow = (dialog.scrollTop || 0) + (list.scrollTop || 0) > 0;
+        renderList(searchResults);
+        if (searchSettled || papersDown) setStatus(countLine(searchResults));
+      })
+      .catch(() => {
+        /* cancelled */
+      });
     /** A slow source's answer after the core: ranked in place while the user is at
      *  the top of the list, else appended below what they are reading. */
     const addLate = (results: RankedWork[]): void => {
@@ -546,9 +636,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
         ? 'Research needs the internet, and this edition does not go online. It is available in the full desktop app.'
         : 'Research is available in the desktop app. The web edition cannot reach the paper indexes (the browser blocks it).',
     );
-  } else if (lastResults.length > 0) {
+  } else if (lastResults.length > 0 || lastNews.length > 0) {
     // Reopened after a search this session: show it again without asking the services again.
     searchResults = lastResults;
+    newsArticles = lastNews;
     renderList(searchResults);
     searchSettled = true;
     setStatus(countLine(searchResults));
@@ -576,5 +667,7 @@ export function __resetResearchForTests(): void {
   lastQuery = '';
   lastFilters = { date: 'any', type: 'any', freeOnly: false };
   lastResults = [];
+  lastNews = [];
   hiddenGroups = new Set();
+  hideNews = false;
 }
