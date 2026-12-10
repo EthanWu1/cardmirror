@@ -36,6 +36,8 @@ const FIXABLE = new Set<CiteIssueKind>([
   'spacing',
   'access-date',
   'dup-cite',
+  'url-tracking',
+  'cite-formatted',
 ]);
 
 /** Most rows the list renders; the toast and markers still cover the rest. */

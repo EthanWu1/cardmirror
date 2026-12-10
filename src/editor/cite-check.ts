@@ -18,7 +18,7 @@
  * are a cheap map pass over the cached results.
  */
 import type { Node as PMNode } from 'prosemirror-model';
-import { formatHasPlace, shortFormatOf, type CiteFormat } from './cite-format.js';
+import { QUAL_PLACEHOLDER, formatHasPlace, shortFormatOf, type CiteFormat } from './cite-format.js';
 import {
   OBJ,
   REPORTER_RE,
@@ -31,6 +31,7 @@ import {
   type ShortCiteFormat,
 } from './cite-parse.js';
 import { normalizeCiteText } from './copy-matching-cite.js';
+import { ARCHIVE_URL, sanitizeCiteUrl } from './cite-url.js';
 
 export type CiteIssueKind =
   | 'no-cite'
@@ -51,7 +52,10 @@ export type CiteIssueKind =
   | 'short-format'
   | 'short-unstyled'
   | 'spacing'
-  | 'access-date';
+  | 'access-date'
+  | 'missing-qual'
+  | 'cite-formatted'
+  | 'url-tracking';
 
 export type CiteSeverity = 'error' | 'warn' | 'info';
 
@@ -91,7 +95,43 @@ export const SEVERITY: Record<CiteIssueKind, CiteSeverity> = {
   'short-unstyled': 'info',
   spacing: 'info',
   'access-date': 'info',
+  'missing-qual': 'warn',
+  'cite-formatted': 'warn',
+  'url-tracking': 'info',
 };
+
+/** Marks the guide keeps out of a cite: it stays plain but for the Cite
+ *  style on the oral cite (bold is fine only under that style). */
+const CITE_FORMAT_MARKS = new Set(['underline_mark', 'underline_direct', 'emphasis_mark', 'highlight']);
+
+/** Whether the cite paragraphs carry underline, emphasis, highlight, or
+ *  bold outside the Cite style. */
+export function citeHasFormatting(card: PMNode, indices: readonly number[]): boolean {
+  for (const idx of indices) {
+    let found = false;
+    card.child(idx).forEach((child) => {
+      if (found || !child.isText) return;
+      const names = child.marks.map((m) => m.type.name);
+      if (names.some((n) => CITE_FORMAT_MARKS.has(n))) found = true;
+      else if (names.includes('bold') && !names.includes('cite_mark') && (child.text ?? '').trim()) found = true;
+    });
+    if (found) return true;
+  }
+  return false;
+}
+
+/** URLs in the cite that still carry tracking codes or text fragments. */
+export function trackedUrls(p: ParsedCite): Array<{ from: number; to: number; clean: string }> {
+  const out: Array<{ from: number; to: number; clean: string }> = [];
+  for (const u of p.urls) {
+    // An archive link holds the archived page's own address, which must
+    // stay exactly as captured.
+    if (ARCHIVE_URL.test(u.text)) continue;
+    const clean = sanitizeCiteUrl(u.text);
+    if (clean && clean !== u.text) out.push({ from: u.from, to: u.to, clean });
+  }
+  return out;
+}
 
 const SEVERITY_RANK: Record<CiteSeverity, number> = { error: 0, warn: 1, info: 2 };
 
@@ -456,6 +496,10 @@ export function checkCardLocal(card: PMNode, opts: CiteCheckOptions): CardLocal 
   if (spacingEdits(cite.text, p.urls, cite.joins).length > 0) issues.push(issue('spacing', 'Spacing or punctuation'));
   // standard cites carry no access date.
   if (p.urls.length > 0 && !p.accessDate && !p.urlOnly && !isStandardCite(p) && !(opts.format && p.short?.inline)) issues.push(issue('access-date', 'No access date'));
+  if (cite.text.includes(QUAL_PLACEHOLDER)) issues.push(issue('missing-qual', 'Qualifications not filled in'));
+  // The guide's rule, for the Default style only (classic cites keep theirs).
+  if (opts.format && cite.styled && citeHasFormatting(card, cite.indices)) issues.push(issue('cite-formatted', 'Underline, highlight or bold in the cite (only the oral cite is styled)'));
+  if ((!opts.format || opts.format.sanitizeUrls) && trackedUrls(p).length > 0) issues.push(issue('url-tracking', 'URL carries tracking codes'));
 
   const shortKey = s ? normalizeCiteText(`${p.lastNames.join(' ')} ${s.date.text.replace(/^['’]/, '')}`) : '';
   const sourceKey = p.urls[0]

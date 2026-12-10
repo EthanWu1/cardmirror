@@ -19,7 +19,7 @@
  * Network and PDF reading are injected, so tests run on recorded answers.
  */
 
-import { extractArticle, splitNames, type ArticleMeta, type ExtractedArticle } from './article-extract.js';
+import { extractArticle, isRolePhrase, sameAuthor, shortenAffiliation, splitNames, type ArticleMeta, type ExtractedArticle } from './article-extract.js';
 import { outletFromUrl } from './cite-fix.js';
 import { journalPublication } from './cite-format.js';
 import { extractPdfText, type PdfExtract } from './pdf-text.js';
@@ -132,8 +132,17 @@ function pdfUnchecked(x: PdfExtract): number[] {
 }
 
 function recordMeta(rec: ScholarRecord, fallback: ArticleMeta | null, url: string): ArticleMeta {
+  const authors = rec.authors.length > 0 ? rec.authors.map((a) => ({ ...a, qual: shortenAffiliation(a.qual) })) : (fallback?.authors ?? []).map((a) => ({ ...a }));
+  // The page's own quals ("Professor of Law at …") beat a registry's bare
+  // affiliation: take the page's for each person it names.
+  if (rec.authors.length > 0 && fallback) {
+    for (const a of authors) {
+      const hit = fallback.authors.find((b) => b.qual.trim() && sameAuthor(a.name, b.name));
+      if (hit && (!a.qual || /\s(?:at|of)\s/i.test(hit.qual) || isRolePhrase(hit.qual))) a.qual = hit.qual;
+    }
+  }
   return {
-    authors: rec.authors.length > 0 ? rec.authors.map((a) => ({ ...a })) : (fallback?.authors ?? []).map((a) => ({ ...a })),
+    authors,
     date: rec.date ?? fallback?.date ?? null,
     title: rec.title || fallback?.title || '',
     // A journal carries its place: "Journal, vol. 35, no. 2, p. 324–333".

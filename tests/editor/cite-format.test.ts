@@ -55,7 +55,7 @@ describe('buildStandardCite', () => {
       }),
       NOW,
     );
-    expect(c.text.startsWith('Mara Quill ’25. Student at Fenwick. Ivo Brandt. Tess Arden. Student at Lyle High School. “Debate')).toBe(true);
+    expect(c.text.startsWith('Mara Quill ’25. Student at Fenwick. Ivo Brandt. [Qualifications]. Tess Arden. Student at Lyle High School. “Debate')).toBe(true);
     expect(c.text).not.toContain('et. al.');
   });
 
@@ -127,7 +127,7 @@ describe('buildStandardCite', () => {
     );
     expect(ch.urlAt).toBe(-1);
     const pages = buildStandardCite(base({ kind: 'book', authors: [{ name: 'Owen Hale', qual: '' }], date: { year: 2020, month: null, day: null }, title: 'Ending Pacts', publication: 'A Guide to Pacts', bookPages: '48', url: '' }), NOW);
-    expect(pages.text).toBe('Owen Hale ’20. “Ending Pacts.” A Guide to Pacts. 2020. p. 48.');
+    expect(pages.text).toBe('Owen Hale ’20. [Qualifications]. “Ending Pacts.” A Guide to Pacts. 2020. p. 48.');
   });
 
   it('court case: judge as author, unquoted case name, reporter + court', () => {
@@ -154,12 +154,12 @@ describe('buildStandardCite', () => {
     expect(marked(court)).toBe('Supreme Court of Vermont ’99');
   });
 
-  it('missing pieces are dropped, never placeholders; no author → publication is the oral cite', () => {
+  it('missing pieces are dropped (quals get a placeholder); no author → publication is the oral cite', () => {
     const noAuthor = buildStandardCite(base({ authors: [] }), NOW);
     expect(noAuthor.text).toBe('The Lantern ’25. “Debate Team Wins Big, Led by Coach Ortiz.” April 28, 2025. https://lantern.example/debate-wins/.');
     expect(marked(noAuthor)).toBe('The Lantern ’25');
     const bare = buildStandardCite({ authors: [{ name: 'Mara Quill', qual: '' }], date: null, title: '', publication: '', url: '' }, NOW);
-    expect(bare.text).toBe('Mara Quill.');
+    expect(bare.text).toBe('Mara Quill. [Qualifications].');
     expect(bare.text).not.toMatch(/n\.d\.|undefined|null|“”/);
     expect(marked(bare)).toBe('Quill');
   });

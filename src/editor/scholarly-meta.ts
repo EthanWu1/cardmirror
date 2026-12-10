@@ -16,7 +16,7 @@
  */
 
 import type { ArticleAuthor, ArticleDate } from './article-extract.js';
-import { cleanName, parseLooseDate } from './article-extract.js';
+import { cleanName, fillQuals, parseLooseDate } from './article-extract.js';
 import { cleanParagraph } from './article-text.js';
 import { findDoi, parseArxivId } from './source-id.js';
 
@@ -529,14 +529,7 @@ function mergeAuthors(lists: ArticleAuthor[][]): ArticleAuthor[] {
   const base = lists.find((l) => l.length > 0);
   if (!base) return [];
   const out = base.map((a) => ({ ...a }));
-  const lastOf = (n: string): string => n.toLowerCase().split(/\s+/).pop() ?? '';
-  for (const list of lists) {
-    for (const a of list) {
-      if (!a.qual) continue;
-      const hit = out.find((o) => !o.qual && lastOf(o.name) === lastOf(a.name));
-      if (hit) hit.qual = a.qual;
-    }
-  }
+  for (const list of lists) fillQuals(out, list);
   return out;
 }
 
