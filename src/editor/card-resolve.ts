@@ -19,7 +19,8 @@
  * Network and PDF reading are injected, so tests run on recorded answers.
  */
 
-import { extractArticle, isRolePhrase, sameAuthor, shortenAffiliation, splitNames, type ArticleMeta, type ExtractedArticle } from './article-extract.js';
+import { extractArticle, isLoginHandle, isRolePhrase, sameAuthor, shortenAffiliation, splitNames, type ArticleDate, type ArticleMeta, type ExtractedArticle } from './article-extract.js';
+import { findDates } from './cite-parse.js';
 import { outletFromUrl } from './cite-fix.js';
 import { journalPublication } from './cite-format.js';
 import { extractPdfText, type PdfExtract } from './pdf-text.js';
@@ -392,6 +393,18 @@ async function resolveReference(deps: ResolveDeps, query: string, now: Date): Pr
   }
 }
 
+/**
+ * The date on a report's cover: the first date with at least a month in
+ * the top of page 1 ("March 2024", "Updated May 3, 2024"). Think-tank and
+ * government PDFs carry no registry record, and a bare year this high up
+ * is as often a report number or a law's name, so it is not taken.
+ */
+export function pdfCoverDate(headText: string, now: Date): ArticleDate | null {
+  const top = headText.slice(0, 1200);
+  const hit = findDates(top, [], now.getFullYear()).find((h) => h.year !== null && h.month !== null);
+  return hit && hit.year !== null ? { year: hit.year, month: hit.month, day: hit.day } : null;
+}
+
 /** A PDF (fetched or a local file): its text, and a cite from its DOI / arXiv id when it names one. */
 export async function resolvePdfBytes(deps: ResolveDeps, bytes: Uint8Array, url: string, now: Date, knownDoi?: string): Promise<Resolved> {
   const x = await (async () => {
@@ -420,8 +433,11 @@ export async function resolvePdfBytes(deps: ResolveDeps, bytes: Uint8Array, url:
   }
   const citeUrl = rec?.doi ? doiUrl(rec.doi) : rec?.arxivId ? `https://arxiv.org/abs/${rec.arxivId}` : url;
   const fallback: ArticleMeta = {
-    authors: splitNames(x.info.author).map((name) => ({ name, qual: '' })),
-    date: null,
+    // The info dictionary's author is often the login that made the file ("jdoe").
+    authors: splitNames(x.info.author)
+      .filter((name) => !isLoginHandle(name))
+      .map((name) => ({ name, qual: '' })),
+    date: pdfCoverDate(x.headText, now),
     title: x.info.title && !/^(?:untitled|microsoft word|document\d*)\b/i.test(x.info.title) && !/\.(?:docx?|pdf|tex)$/i.test(x.info.title) ? x.info.title : '',
     publication: url ? outletFromUrl(url) ?? '' : '',
     url: citeUrl,

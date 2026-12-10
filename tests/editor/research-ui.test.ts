@@ -17,6 +17,7 @@ import { RateLimiter } from '../../src/editor/research/research-api.js';
 import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS, RIBBON_COMMAND_LABELS } from '../../src/editor/ribbon-commands.js';
 import type { FetchResult } from '../../src/editor/card-resolve.js';
 import { ARXIV_SEARCH, CROSSREF_SEARCH, OPENALEX_AUTHORS, OPENALEX_REFERENCES, OPENALEX_SEARCH } from './research-fixtures.js';
+import { CHATHAM_PREFIX, FED_REGISTER, OSTI_RECORDS, RAND_PREFIX, WP_ATLANTIC, WP_NISKANEN } from './research-policy-fixtures.js';
 
 /** A limiter whose waits pass at once (time jumps forward instead of passing). */
 const noWait = (): RateLimiter => {
@@ -65,12 +66,20 @@ let view: EditorView;
 beforeEach(() => {
   __resetResearchForTests();
   settings.set('researchLibraryPrefix', '');
+  // The paper tests below ask only the paper indexes; the policy sources
+  // have their own block at the end.
+  settings.set('researchPapers', true);
+  settings.set('researchThinkTanks', false);
+  settings.set('researchGovernment', false);
   view = makeView();
 });
 afterEach(() => {
   document.querySelectorAll('.pmd-route-overlay').forEach((o) => o.remove());
   view.destroy();
   __resetResearchForTests();
+  settings.set('researchPapers', true);
+  settings.set('researchThinkTanks', true);
+  settings.set('researchGovernment', true);
 });
 
 describe('Research command', () => {
@@ -191,5 +200,99 @@ describe('Research panel', () => {
     openResearch(view, { fetch: null });
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(dialog()).toBeNull();
+  });
+});
+
+describe('Research panel: think tanks and government', () => {
+  /** The paper routes plus every policy source. */
+  function policyFetch(): { fetch: (u: string) => Promise<FetchResult>; calls: string[] } {
+    const base = fakeFetch();
+    const calls: string[] = [];
+    return {
+      calls,
+      fetch: async (u: string) => {
+        calls.push(u);
+        if (/prefixes\/10\.7249\//.test(u)) return { ok: true, kind: 'json', text: RAND_PREFIX };
+        if (/prefixes\/10\.55317\//.test(u)) return { ok: true, kind: 'json', text: CHATHAM_PREFIX };
+        if (/atlanticcouncil\.org\/wp-json/.test(u)) return { ok: true, kind: 'json', text: WP_ATLANTIC };
+        if (/niskanencenter\.org\/wp-json/.test(u)) return { ok: true, kind: 'json', text: WP_NISKANEN };
+        if (/federalregister\.gov\/api/.test(u)) return { ok: true, kind: 'json', text: FED_REGISTER };
+        if (/osti\.gov\/api/.test(u)) return { ok: true, kind: 'json', text: OSTI_RECORDS };
+        return base.fetch(u);
+      },
+    };
+  }
+  const search = async (q: string): Promise<void> => {
+    (dialog().querySelector('.pmd-research-input') as HTMLInputElement).value = q;
+    (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+  };
+  const chip = (name: string): HTMLButtonElement => buttonsNamed(dialog().querySelector('.pmd-research-chips')!, name)[0]!;
+  const kinds = (): string[] => Array.from(dialog().querySelectorAll('.pmd-research-kind')).map((k) => k.textContent ?? '');
+
+  beforeEach(() => {
+    settings.set('researchThinkTanks', true);
+    settings.set('researchGovernment', true);
+  });
+
+  it('shows labelled policy results with the papers, and the chips hide and show each group', async () => {
+    openResearch(view, { fetch: policyFetch().fetch, limiter: noWait(), openExternal: () => {} });
+    expect(['Papers', 'Think tanks', 'Government'].map((n) => chip(n).getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true']);
+    await search('pretend policy');
+    expect(kinds()).toEqual(expect.arrayContaining(['RAND report', 'Atlantic Council analysis', 'Federal Register notice', 'DOE technical report']));
+    const all = dialog().querySelectorAll('.pmd-research-result').length;
+
+    chip('Think tanks').click();
+    expect(chip('Think tanks').getAttribute('aria-pressed')).toBe('false');
+    expect(dialog().querySelectorAll('.pmd-research-result[data-group="thinktanks"]').length).toBe(0);
+    expect(dialog().querySelectorAll('.pmd-research-result[data-group="government"]').length).toBeGreaterThan(0);
+    chip('Papers').click();
+    chip('Government').click();
+    expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(0);
+    for (const n of ['Papers', 'Think tanks', 'Government']) chip(n).click();
+    expect(dialog().querySelectorAll('.pmd-research-result').length).toBe(all);
+  });
+
+  it('renders a title with HTML in it as text only', async () => {
+    openResearch(view, { fetch: policyFetch().fetch, limiter: noWait(), openExternal: () => {} });
+    await search('pretend policy');
+    expect(dialog().querySelector('.pmd-research-results img, .pmd-research-results script')).toBeNull();
+    const titles = Array.from(dialog().querySelectorAll('.pmd-research-title')).map((t) => t.textContent);
+    expect(titles).toContain('Imaginary alliance burden‑sharing is overdue');
+  });
+
+  it('Cut a card on a think-tank page pre-fills Card from URL with the page', async () => {
+    openResearch(view, { fetch: policyFetch().fetch, limiter: noWait(), openExternal: () => {} });
+    await search('pretend policy');
+    const li = dialog().querySelector('.pmd-research-result[data-group="thinktanks"] .pmd-research-kind')!.closest('li')!;
+    const ac = Array.from(dialog().querySelectorAll('.pmd-research-result')).find((x) => x.querySelector('.pmd-research-kind')?.textContent === 'Atlantic Council analysis')!;
+    expect(li).toBeTruthy();
+    // No DOI: no References / Cited by (OpenAlex cannot follow it).
+    expect(buttonsNamed(ac, 'References')).toHaveLength(0);
+    buttonsNamed(ac, 'Cut a card')[0]!.click();
+    const cfu = document.querySelector('.pmd-cfu-dialog') as HTMLElement;
+    expect((cfu.querySelector('.pmd-cfu-source') as HTMLTextAreaElement).value).toBe('https://www.atlanticcouncil.org/blogs/new-atlanticist/imaginary-alliance-burden-sharing/');
+    (Array.from(cfu.querySelectorAll('button')).find((b) => b.textContent === 'Cancel') as HTMLButtonElement).click();
+  });
+
+  it('a group turned off in Settings has no chip and is not asked', async () => {
+    settings.set('researchGovernment', false);
+    const f = policyFetch();
+    openResearch(view, { fetch: f.fetch, limiter: noWait(), openExternal: () => {} });
+    expect(buttonsNamed(dialog().querySelector('.pmd-research-chips')!, 'Government')).toHaveLength(0);
+    await search('pretend policy');
+    expect(f.calls.some((u) => /federalregister|osti/.test(u))).toBe(false);
+    expect(kinds()).not.toContain('Federal Register notice');
+  });
+
+  it('says so when every source group is off', async () => {
+    settings.set('researchPapers', false);
+    settings.set('researchThinkTanks', false);
+    settings.set('researchGovernment', false);
+    const f = policyFetch();
+    openResearch(view, { fetch: f.fetch, limiter: noWait(), openExternal: () => {} });
+    await search('anything');
+    expect(f.calls).toHaveLength(0);
+    expect(dialog().querySelector('.pmd-research-status')!.textContent).toContain('turned off');
   });
 });

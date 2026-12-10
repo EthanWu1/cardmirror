@@ -66,6 +66,59 @@
   margin: 0;
 }
 
+/* Source group chips: Papers / Think tanks / Government, each a toggle. */
+.pmd-research-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: -0.25rem;
+}
+.pmd-research-chips-label {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  margin-right: 0.15rem;
+}
+.pmd-research-chip {
+  min-height: 1.6rem;
+  padding: 0.05rem 0.7rem;
+  border: 1px solid var(--pmd-c-dialog-button-border);
+  border-radius: 999px;
+  background: var(--pmd-c-dialog-button);
+  color: var(--pmd-c-dialog-muted);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+  cursor: pointer;
+}
+.pmd-research-chip[aria-pressed='true'] {
+  color: var(--pmd-c-accent);
+  border-color: var(--pmd-c-accent);
+  background: color-mix(in srgb, var(--pmd-c-accent) 12%, transparent);
+  font-weight: 600;
+}
+.pmd-research-chip:hover {
+  background: var(--pmd-c-dialog-button-hover);
+}
+.pmd-research-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pmd-c-focus, var(--pmd-c-accent));
+}
+
+/* "RAND report", "Federal Register rule": what a non-paper result is. */
+.pmd-research-kind {
+  width: max-content;
+  max-width: 100%;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pmd-c-dialog-text);
+  background: var(--pmd-c-dialog-bg-strong);
+  border: 1px solid var(--pmd-c-dialog-border);
+  overflow-wrap: anywhere;
+}
+
 .pmd-research-status {
   color: var(--pmd-c-dialog-muted);
   font-size: var(--pmd-fs-sm, 0.85rem);

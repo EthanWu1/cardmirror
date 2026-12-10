@@ -1,6 +1,8 @@
 /**
  * The Research panel: one search box over OpenAlex, Semantic Scholar,
- * Crossref and arXiv, with date / type / free-text filters. Each result
+ * Crossref and arXiv, plus free think-tank and government sources
+ * (policy-sources.ts), with date / type / free-text filters and chips that
+ * show or hide each source group. Each result
  * says why it ranks where it does, whether a free legal copy exists, and
  * offers: Cut a card (the Card from URL dialog, pre-filled), Copy cite,
  * References, Cited by, Ask the author (a mailto: draft with no address),
@@ -45,6 +47,7 @@ import {
   type SearchHandle,
   type TypeFilter,
 } from './research-api.js';
+import { GROUP_LABELS, SOURCE_GROUPS, type SourceGroup } from './policy-sources.js';
 import './research.css';
 
 export interface ResearchDeps {
@@ -63,6 +66,17 @@ let open = false;
 let lastQuery = '';
 let lastFilters: SearchFilters = { date: 'any', type: 'any', freeOnly: false };
 let lastResults: RankedWork[] = [];
+/** Source groups the user hid with the chips (this window's session). */
+let hiddenGroups = new Set<SourceGroup>();
+
+/** The source groups Settings has on (each is on unless turned off there). */
+function enabledGroups(): Record<SourceGroup, boolean> {
+  return {
+    papers: settings.get('researchPapers') !== false,
+    thinktanks: settings.get('researchThinkTanks') !== false,
+    government: settings.get('researchGovernment') !== false,
+  };
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -130,7 +144,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const blurb = el(
     'p',
     'pmd-text-prompt-detail pmd-research-blurb',
-    'Search OpenAlex, Semantic Scholar, Crossref and arXiv at once. Each result says why it ranks where it does and where a free, legal copy is.',
+    'Search papers (OpenAlex, Semantic Scholar, Crossref, arXiv), think tanks (RAND, Chatham House, Atlantic Council, Niskanen Center) and government sources (Federal Register, OSTI) at once. Each result says why it ranks where it does and where a free, legal copy is.',
   );
 
   // ---- search row
@@ -179,6 +193,25 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   freeLabel.append(freeCb, document.createTextNode(' Free full text only'));
   filters.append(date.wrap, type.wrap, freeLabel);
 
+  // ---- source group chips: show or hide papers / think tanks / government
+  const groupsOn = enabledGroups();
+  const chips = el('div', 'pmd-research-chips');
+  chips.setAttribute('role', 'group');
+  chips.setAttribute('aria-label', 'Show sources');
+  chips.append(el('span', 'pmd-research-chips-label', 'Show:'));
+  for (const g of SOURCE_GROUPS) {
+    if (!groupsOn[g]) continue;
+    const chip = btn('pmd-research-chip', GROUP_LABELS[g], () => {
+      if (hiddenGroups.has(g)) hiddenGroups.delete(g);
+      else hiddenGroups.add(g);
+      chip.setAttribute('aria-pressed', String(!hiddenGroups.has(g)));
+      renderList(shownResults);
+    });
+    chip.dataset['group'] = g;
+    chip.setAttribute('aria-pressed', String(!hiddenGroups.has(g)));
+    chips.append(chip);
+  }
+
   const status = el('div', 'pmd-research-status');
   status.setAttribute('aria-live', 'polite');
   const notes = el('div', 'pmd-research-notes');
@@ -192,12 +225,14 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const closeBtn = btn('pmd-route-cancel', 'Close', () => close());
   buttons.append(closeBtn);
 
-  dialog.append(header, blurb, form, filters, status, notes, crumb, list, foot, buttons);
+  dialog.append(header, blurb, form, filters, chips, status, notes, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
 
   let handle: SearchHandle | null = null;
   /** The search results, kept while a References / Cited by list is shown. */
   let searchResults: RankedWork[] = [];
+  /** What the list shows now (before the chips hide any of it). */
+  let shownResults: readonly RankedWork[] = [];
 
   let removeKeys = (): void => {};
   const close = (): void => {
@@ -246,7 +281,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   function renderResult(r: RankedWork): HTMLElement {
     const w = r.work;
     const li = el('li', 'pmd-research-result');
+    li.dataset['group'] = w.group;
     const title = el('div', 'pmd-research-title', w.title);
+    // Think tanks and government: what it is, before the title ("RAND report").
+    if (w.kindLabel) li.append(el('div', `pmd-research-kind pmd-research-kind-${w.group}`, w.kindLabel));
     const authors = el('div', 'pmd-research-authors', authorLine(r));
     const why = el('div', 'pmd-research-why', r.why);
     why.title = `Why it ranks here: ${scoreBreakdown(r.parts)}`;
@@ -271,9 +309,14 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     actions.append(
       btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: cardSource(w) }), 'Opens Card from URL with this paper'),
       btn('pmd-research-action', 'Copy cite', () => copyCite(r)),
-      btn('pmd-research-action', 'References', () => void showFollow(r, 'references')),
-      btn('pmd-research-action', 'Cited by', () => void showFollow(r, 'citedBy')),
     );
+    // OpenAlex follows citations by paper; a think-tank page with no DOI has none to follow.
+    if (w.group === 'papers' || w.doi) {
+      actions.append(
+        btn('pmd-research-action', 'References', () => void showFollow(r, 'references')),
+        btn('pmd-research-action', 'Cited by', () => void showFollow(r, 'citedBy')),
+      );
+    }
 
     li.append(title, authors, why, access);
     if (w.abstract) {
@@ -286,7 +329,9 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   }
 
   function renderList(results: readonly RankedWork[]): void {
-    list.replaceChildren(...results.slice(0, 60).map(renderResult));
+    shownResults = results;
+    const visible = results.filter((r) => !hiddenGroups.has(r.work.group));
+    list.replaceChildren(...visible.slice(0, 60).map(renderResult));
     libraryHint();
   }
 
@@ -298,6 +343,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     if (!q) {
       setStatus('Type what you are looking for first.', 'error');
       input.focus();
+      return;
+    }
+    if (!SOURCE_GROUPS.some((g) => groupsOn[g])) {
+      setStatus('Every Research source is turned off. Turn one on in Settings (Research).', 'error');
       return;
     }
     handle?.cancel();
@@ -313,7 +362,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     setStatus('Searching…');
     searchResults = [];
     try {
-      const out = await searchAll(q, f, { fetch: fetcher, limiter }, h, (partial) => {
+      const out = await searchAll(q, f, { fetch: fetcher, limiter, groups: groupsOn }, h, (partial) => {
         if (h.cancelled || !open) return;
         // Back (from References / Cited by) returns to what is on screen now.
         searchResults = partial.results;
@@ -420,4 +469,5 @@ export function __resetResearchForTests(): void {
   lastQuery = '';
   lastFilters = { date: 'any', type: 'any', freeOnly: false };
   lastResults = [];
+  hiddenGroups = new Set();
 }

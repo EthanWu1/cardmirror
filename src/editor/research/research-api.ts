@@ -8,6 +8,10 @@
  *   Crossref          api.crossref.org/works?query=
  *   arXiv             export.arxiv.org/api/query?search_query=
  *
+ * and the free policy sources in policy-sources.ts (think tanks and
+ * government: RAND, Chatham House, Atlantic Council, Niskanen Center,
+ * the Federal Register, OSTI), each with an 8-second budget.
+ *
  * Legal sources only: OpenAlex's open-access locations, arXiv, PubMed
  * Central and Semantic Scholar's open-access PDF. No shadow library or
  * mirror is ever asked, and nothing here gets around a paywall: the only
@@ -30,22 +34,50 @@ import { findDoi, parseArxivId } from '../source-id.js';
 import { journalPublication } from '../cite-format.js';
 import type { CiteFields } from '../card-from-url.js';
 import type { Fetcher, FetchResult } from '../card-resolve.js';
+// Used only inside functions: policy-sources imports this module back.
+import { POLICY_SOURCES, POLICY_TIMEOUT_MS, parsePolicy, policyUrl, type PolicySource, type SourceGroup } from './policy-sources.js';
 
 // ---------------------------------------------------------------- model
 
-export type SourceName = 'openalex' | 'semanticscholar' | 'crossref' | 'arxiv';
+export type PaperSource = 'openalex' | 'semanticscholar' | 'crossref' | 'arxiv';
+export type SourceName = PaperSource | PolicySource;
+export const PAPER_SOURCES: readonly PaperSource[] = ['openalex', 'semanticscholar', 'crossref', 'arxiv'];
 export const SOURCE_LABELS: Record<SourceName, string> = {
   openalex: 'OpenAlex',
   semanticscholar: 'Semantic Scholar',
   crossref: 'Crossref',
   arxiv: 'arXiv',
+  rand: 'RAND',
+  chathamhouse: 'Chatham House',
+  atlanticcouncil: 'Atlantic Council',
+  niskanen: 'Niskanen Center',
+  fedregister: 'Federal Register',
+  osti: 'OSTI',
+};
+
+/** Which group of the panel's chips each service belongs to. (Written out, not
+ *  spread from policy-sources: that module imports this one, so nothing of
+ *  it may be read while this module loads.) */
+export const SOURCE_GROUP: Record<SourceName, SourceGroup> = {
+  openalex: 'papers',
+  semanticscholar: 'papers',
+  crossref: 'papers',
+  arxiv: 'papers',
+  rand: 'thinktanks',
+  chathamhouse: 'thinktanks',
+  atlanticcouncil: 'thinktanks',
+  niskanen: 'thinktanks',
+  fedregister: 'government',
+  osti: 'government',
 };
 
 export type WorkType = 'article' | 'preprint' | 'report' | 'chapter' | 'other';
-export type VenueKind = 'journal' | 'conference' | 'book' | 'preprint' | 'other';
+/** 'policy': a think tank's or a government body's own publication. */
+export type VenueKind = 'journal' | 'conference' | 'book' | 'preprint' | 'policy' | 'other';
 
-/** Where a free copy came from; the order of this list is the order they are tried. */
-export const FREE_ORDER = ['openalex-best', 'openalex-oa-url', 'openalex-location', 'arxiv', 'pmc', 'semanticscholar'] as const;
+/** Where a free copy came from; the order of this list is the order they are tried.
+ *  'source-site': the think tank's or agency's own page or PDF. */
+export const FREE_ORDER = ['openalex-best', 'openalex-oa-url', 'openalex-location', 'arxiv', 'pmc', 'semanticscholar', 'source-site'] as const;
 export type FreeKind = (typeof FREE_ORDER)[number];
 
 export interface FreeCandidate {
@@ -93,6 +125,10 @@ export interface ResearchWork {
   ranks: Partial<Record<SourceName, number>>;
   /** Filled in after the search for the first author, when OpenAlex knows them. */
   firstAuthorStats?: AuthorStats;
+  /** Papers, a think tank's work, or a government document (the panel's chips). */
+  group: SourceGroup;
+  /** What it is, shown on the result ("RAND report", "Federal Register rule"); '' for papers. */
+  kindLabel: string;
 }
 
 export const emptyWork = (): ResearchWork => ({
@@ -116,6 +152,8 @@ export const emptyWork = (): ResearchWork => ({
   abstract: '',
   free: [],
   ranks: {},
+  group: 'papers',
+  kindLabel: '',
 });
 
 export type DatePreset = '6m' | '1y' | '3y' | 'any';
@@ -461,7 +499,7 @@ export function parseArxivList(text: string): ResearchWork[] {
 // ---------------------------------------------------------------- merge
 
 const TYPE_STRENGTH: Record<WorkType, number> = { article: 4, chapter: 3, report: 2, preprint: 1, other: 0 };
-const VENUE_STRENGTH: Record<VenueKind, number> = { journal: 4, conference: 3, book: 2, preprint: 1, other: 0 };
+const VENUE_STRENGTH: Record<VenueKind, number> = { journal: 4, conference: 3, book: 2, policy: 2, preprint: 1, other: 0 };
 
 /** Fold `b` into `a` (a keeps its fields where it has them; the stronger venue wins). */
 function mergeInto(a: ResearchWork, b: ResearchWork): void {
@@ -487,6 +525,11 @@ function mergeInto(a: ResearchWork, b: ResearchWork): void {
   if (TYPE_STRENGTH[b.type] > TYPE_STRENGTH[a.type]) a.type = b.type;
   a.inDoaj = a.inDoaj || b.inDoaj;
   a.citedBy = Math.max(a.citedBy, b.citedBy);
+  // A think tank's or agency's own copy of something an index also lists: it is theirs.
+  if (a.group === 'papers' && b.group !== 'papers') {
+    a.group = b.group;
+    a.kindLabel = b.kindLabel;
+  }
   // Authors: keep the list with institutions; fill missing institutions by name.
   if (a.authors.length === 0) a.authors = b.authors.map((x) => ({ ...x }));
   else {
@@ -581,7 +624,7 @@ export interface RankWeights {
 
 export const WEIGHTS: RankWeights = {
   free: 3,
-  venue: { journal: 2, conference: 1.4, book: 1.1, preprint: 0.7, other: 0.2 },
+  venue: { journal: 2, conference: 1.4, book: 1.1, policy: 1.4, preprint: 0.7, other: 0.2 },
   doaj: 0.2,
   citations: 0.8,
   recency: 2,
@@ -645,16 +688,18 @@ export function scoreWork(w: ResearchWork, filters: SearchFilters, now: Date, we
   return { score, parts };
 }
 
-const VENUE_WORD: Record<VenueKind, string> = { journal: 'journal', conference: 'conference', book: 'book', preprint: 'preprint', other: '' };
+const VENUE_WORD: Record<VenueKind, string> = { journal: 'journal', conference: 'conference', book: 'book', policy: '', preprint: 'preprint', other: '' };
 
 /** The short reasons line shown under each result. */
 export function whyLine(w: ResearchWork): string {
+  // (A think tank's or agency's kind, "RAND report", is the result's label, not repeated here.)
   const bits: string[] = [];
   if (w.date) bits.push(String(w.date.year));
   if (w.venue) bits.push(w.venue);
   else if (VENUE_WORD[w.venueKind]) bits.push(VENUE_WORD[w.venueKind]);
   if (w.venueKind === 'preprint' && w.venue && !/arxiv|preprint|rxiv/i.test(w.venue)) bits.push('preprint');
-  bits.push(`${w.citedBy.toLocaleString('en-US')} citation${w.citedBy === 1 ? '' : 's'}`);
+  // Policy pages are not cited by papers the way papers are: no count unless there is one.
+  if (w.group === 'papers' || w.citedBy > 0) bits.push(`${w.citedBy.toLocaleString('en-US')} citation${w.citedBy === 1 ? '' : 's'}`);
   const best = bestFreeCopy(w);
   if (best) bits.push(best.pdf ? 'free PDF' : 'free full text');
   const inst = w.authors.find((a) => a.institution);
@@ -739,7 +784,7 @@ export function semanticScholarSearchUrl(q: string, f: SearchFilters, now: Date)
 }
 
 const CR_TYPES: Record<Exclude<TypeFilter, 'any'>, string> = { article: 'journal-article', preprint: 'posted-content', report: 'report', chapter: 'book-chapter' };
-const CR_SELECT = 'DOI,title,subtitle,author,issued,published,container-title,publisher,type,is-referenced-by-count,URL,volume,issue,page,abstract';
+export const CR_SELECT ='DOI,title,subtitle,author,issued,published,container-title,publisher,type,is-referenced-by-count,URL,volume,issue,page,abstract';
 
 /** null when only free full text is wanted: Crossref cannot say what is free. */
 export function crossrefSearchUrl(q: string, f: SearchFilters, now: Date): string | null {
@@ -800,6 +845,15 @@ export const MIN_GAP_MS: Record<SourceName, number> = {
   semanticscholar: 1100,
   crossref: 250,
   arxiv: 3100,
+  // The policy sources get one request per search; these gaps only matter
+  // when searches follow each other quickly. Niskanen's robots.txt asks for
+  // ten seconds between requests.
+  rand: 250,
+  chathamhouse: 250,
+  atlanticcouncil: 1000,
+  niskanen: 10_000,
+  fedregister: 500,
+  osti: 500,
 };
 
 export interface Clock {
@@ -843,6 +897,8 @@ export interface SearchDeps {
   fetch: Fetcher;
   limiter: RateLimiter;
   now?: Date;
+  /** Source groups turned off in Settings are not asked (default: all on). */
+  groups?: GroupSwitches;
 }
 
 /** One search; `cancel()` drops it (queued requests never go out; answers are ignored). */
@@ -878,13 +934,74 @@ export class Cancelled extends Error {
   }
 }
 
-async function call(deps: SearchDeps, h: SearchHandle, source: SourceName, url: string): Promise<FetchResult> {
-  if (!(await deps.limiter.turn(source, () => h.cancelled))) throw new Cancelled();
+const TIMED_OUT = 'The source took too long to answer.';
+
+/** How long a policy source may wait for its turn (the request before it
+ *  in its pool, its rate-limit gap) before it is given up for this search. */
+export const POLICY_WAIT_MS = 15_000;
+
+/** `p`, or `fallback` once `ms` have passed (the timer is always cleared). */
+async function within<T>(p: Promise<T>, ms: number | undefined, fallback: T, onLate: () => void): Promise<T> {
+  if (!ms) return p;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      p,
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => {
+          onLate();
+          resolve(fallback);
+        }, ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * One request to `source`: first its turn (`after`, the request before it
+ * in its pool, then the rate-limit gap), then the request itself. With
+ * `timeoutMs` the request gets that long once it is out, and the wait for
+ * the turn gets POLICY_WAIT_MS; past either, a failure comes back and the
+ * other sources go on. `done` runs when the request has really settled
+ * (not when it was given up on), so a pool never has two out at once.
+ */
+async function call(
+  deps: SearchDeps,
+  h: SearchHandle,
+  source: SourceName,
+  url: string,
+  opts: { timeoutMs?: number; after?: Promise<void>; done?: () => void } = {},
+): Promise<FetchResult> {
+  let gaveUp = false;
+  const giveUp = (): void => {
+    gaveUp = true;
+  };
+  const late: FetchResult = { ok: false, error: TIMED_OUT };
+  let sent: Promise<FetchResult> | null = null;
+  const turn = (async (): Promise<boolean> => {
+    if (opts.after) await opts.after;
+    return deps.limiter.turn(source, () => h.cancelled || gaveUp);
+  })();
   let r: FetchResult;
   try {
-    r = await deps.fetch(url, 'api');
-  } catch (err) {
-    r = { ok: false, error: err instanceof Error ? err.message : String(err) };
+    const go = await within(turn, opts.timeoutMs ? POLICY_WAIT_MS : undefined, false, giveUp);
+    if (!go || gaveUp) {
+      r = late;
+    } else {
+      sent = (async (): Promise<FetchResult> => {
+        try {
+          return await deps.fetch(url, 'api');
+        } catch (err) {
+          return { ok: false, error: err instanceof Error ? err.message : String(err) };
+        }
+      })();
+      r = await within(sent, opts.timeoutMs, late, giveUp);
+    }
+  } finally {
+    if (sent) void (sent as Promise<FetchResult>).finally(() => opts.done?.());
+    else opts.done?.();
   }
   if (h.cancelled) throw new Cancelled();
   return r;
@@ -897,12 +1014,22 @@ function failNote(source: SourceName, r: FetchResult): { status: SourceStatus; n
   return { status: 'failed', note: `${name} could not be reached, showing other sources.` };
 }
 
-const PARSERS: Record<SourceName, (text: string) => ResearchWork[]> = {
+const PARSERS: Record<PaperSource, (text: string) => ResearchWork[]> = {
   openalex: parseOpenAlexList,
   semanticscholar: parseSemanticScholarList,
   crossref: parseCrossrefList,
   arxiv: parseArxivList,
 };
+
+const isPaperSource = (s: SourceName): s is PaperSource => (PAPER_SOURCES as readonly string[]).includes(s);
+
+/** Sources served by one service that allows one request at a time:
+ *  Crossref's public pool answers 429 to a second concurrent request
+ *  (x-concurrency-limit: 1), so its searches go out one after another. */
+const POOL: Partial<Record<SourceName, string>> = { crossref: 'crossref', rand: 'crossref', chathamhouse: 'crossref' };
+
+/** Which source groups to ask; every group is on unless set to false. */
+export type GroupSwitches = Partial<Record<SourceGroup, boolean>>;
 
 /**
  * Ask every service that can answer these filters, merge, filter and rank.
@@ -918,35 +1045,73 @@ export async function searchAll(
 ): Promise<SearchOutcome> {
   const now = deps.now ?? new Date();
   const q = query.replace(/\s+/g, ' ').trim().slice(0, 300);
-  const urls: Record<SourceName, string | null> = {
-    openalex: openAlexSearchUrl(q, filters, now),
-    semanticscholar: semanticScholarSearchUrl(q, filters, now),
-    crossref: crossrefSearchUrl(q, filters, now),
-    arxiv: arxivSearchUrl(q, filters),
+  const on = (s: SourceName): boolean => deps.groups?.[SOURCE_GROUP[s]] !== false;
+  const urlOf = (s: SourceName): string | null => {
+    if (!on(s)) return null;
+    switch (s) {
+      case 'openalex':
+        return openAlexSearchUrl(q, filters, now);
+      case 'semanticscholar':
+        return semanticScholarSearchUrl(q, filters, now);
+      case 'crossref':
+        return crossrefSearchUrl(q, filters, now);
+      case 'arxiv':
+        return arxivSearchUrl(q, filters);
+      default:
+        return policyUrl(s, q, filters, now);
+    }
+  };
+  const parse = (s: SourceName, text: string): ResearchWork[] => {
+    try {
+      return isPaperSource(s) ? PARSERS[s](text) : parsePolicy(s, text);
+    } catch {
+      // A source's answer can never break the search: unreadable means empty.
+      return [];
+    }
   };
   const lists: Partial<Record<SourceName, ResearchWork[]>> = {};
   const status: Partial<Record<SourceName, SourceStatus>> = {};
-  const notes: string[] = [];
-  const order: SourceName[] = ['openalex', 'semanticscholar', 'crossref', 'arxiv'];
+  const paperNotes: string[] = [];
+  /** Policy sources that did not answer, named in one calm line. */
+  const policyDown: SourceName[] = [];
+  const order: SourceName[] = [...PAPER_SOURCES, ...POLICY_SOURCES];
+  const poolTail = new Map<string, Promise<void>>();
   const outcome = (): SearchOutcome => {
     const merged = mergeWorks(order.map((s) => lists[s] ?? []));
-    return { results: rankWorks(applyFilters(merged, filters, now), filters, now), status: { ...status }, notes: [...notes] };
+    const notes = [...paperNotes];
+    if (policyDown.length > 0) {
+      const names = order.filter((s) => policyDown.includes(s)).map((s) => SOURCE_LABELS[s]);
+      notes.push(`${names.join(', ')} did not answer, showing other sources.`);
+    }
+    return { results: rankWorks(applyFilters(merged, filters, now), filters, now), status: { ...status }, notes };
   };
   await Promise.all(
     order.map(async (source) => {
-      const url = urls[source];
+      const url = urlOf(source);
       if (!url) {
         status[source] = 'skipped';
         return;
       }
-      const r = await call(deps, handle, source, url);
+      const policy = !isPaperSource(source);
+      // One at a time per pool: wait for the one before; the next goes once
+      // this request has settled (call runs `done` then, even after a timeout).
+      const pool = POOL[source];
+      let done: (() => void) | undefined;
+      let after: Promise<void> | undefined;
+      if (pool) {
+        after = poolTail.get(pool);
+        const mine = new Promise<void>((r) => (done = r));
+        poolTail.set(pool, (after ?? Promise.resolve()).then(() => mine));
+      }
+      const r = await call(deps, handle, source, url, { timeoutMs: policy ? POLICY_TIMEOUT_MS : undefined, after, done });
       if (r.ok && typeof r.text === 'string') {
-        lists[source] = PARSERS[source](r.text).map((w, i) => ({ ...w, ranks: { [source]: i } }));
+        lists[source] = parse(source, r.text).map((w, i) => ({ ...w, ranks: { [source]: i } }));
         status[source] = 'ok';
       } else {
         const f = failNote(source, r);
         status[source] = f.status;
-        notes.push(f.note);
+        if (policy) policyDown.push(source);
+        else paperNotes.push(f.note);
       }
       onPartial?.(outcome());
     }),
@@ -1067,6 +1232,9 @@ export function citeFieldsOf(w: ResearchWork): CiteFields {
  * else the landing page.
  */
 export function cardSource(w: ResearchWork): string {
+  // A think tank's or agency's own page carries the byline, date and full
+  // text; its PDF does not carry the cite as well.
+  if (w.group !== 'papers' && !w.doi && w.landingUrl) return w.landingUrl;
   const best = bestFreeCopy(w);
   if (best && (best.kind === 'arxiv' || best.kind === 'pmc')) return best.url;
   if (w.doi) return `https://doi.org/${w.doi}`;
