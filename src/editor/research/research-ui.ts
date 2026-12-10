@@ -48,6 +48,7 @@ import {
   type TypeFilter,
 } from './research-api.js';
 import { GROUP_LABELS, SOURCE_GROUPS, type SourceGroup } from './policy-sources.js';
+import { mountCardsTab } from './research-cards-ui.js';
 import './research.css';
 
 export interface ResearchDeps {
@@ -227,6 +228,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
 
   dialog.append(header, blurb, form, filters, chips, status, notes, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
+  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, crumb, list, foot], enabled: !!fetcher && !isLiteBuild() });
 
   let handle: SearchHandle | null = null;
   /** The search results, kept while a References / Cited by list is shown. */
@@ -239,6 +241,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     if (!open) return;
     open = false;
     handle?.cancel();
+    cardsTab.destroy();
     popOverlay(overlayToken);
     overlay.remove();
     removeKeys();

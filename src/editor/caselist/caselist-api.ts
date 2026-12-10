@@ -30,6 +30,8 @@
  *     (markdown text) plus the round's side/tournament/round/opponent/judge.
  *   - GET /download?path=<opensource path> → the file (Content-Disposition
  *     is exposed to scripts).
+ *   - GET /search?q=<text>[&shard=<caselist>] → full-text (Solr) search of
+ *     open-source files; 4 searches a minute per user.
  * Terms of Service: no downloading past the rate limits, no scraping. This
  * client only fetches what the user asks for, one request at a time.
  *
@@ -284,6 +286,17 @@ export class CaselistClient {
 
   cites(caselist: string, school: string, team: string): Promise<unknown> {
     return this.json(`/caselists/${enc(caselist)}/schools/${enc(school)}/teams/${enc(team)}/cites`);
+  }
+
+  /** Full-text search over open-source files (GET /search?q=&shard=).
+   *  The server allows 4 searches a minute per user and answers 400 when
+   *  `q` holds any of | ~ ^ ; ? ! & % $ * + = (callers strip them). Rows:
+   *  team matches (`type` 'team'), then up to 100 file hits with
+   *  `download_path`, `title`, `snippet`, school/team/caselist names. */
+  search(q: string, shard?: string): Promise<unknown> {
+    const params = new URLSearchParams({ q });
+    if (shard) params.set('shard', shard);
+    return this.json(`/search?${params.toString()}`);
   }
 
   /** Download one open-source file by its openCaselist path. */
