@@ -141,15 +141,13 @@ function mount(verba: VerbaApi | null, query = 'zorbium tax') {
   const view = new EditorView(host, { state: EditorState.create({ doc }) });
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3)));
   const openSettings = vi.fn();
-  const caseSearch = vi.fn(async () => []);
-  const tab = mountCardsTab({ view, form, input, papers: [papers], enabled: true, deps: { verba, openSettings, search: caseSearch, signedIn: () => true } });
+  const tab = mountCardsTab({ view, form, input, papers: [papers], deps: { verba, openSettings } });
   return {
     root,
     input,
     form,
     view,
     openSettings,
-    caseSearch,
     destroy: () => {
       tab.destroy();
       view.destroy();
@@ -177,13 +175,12 @@ afterEach(() => {
 });
 
 describe('Cards tab: your card library', () => {
-  it('opening the tab searches the library (strict), not openCaselist; rows show tag, cite, school, division and other schools', async () => {
+  it('opening the tab searches the library (strict); rows show tag, cite, school, division and other schools', async () => {
     const verba = fakeVerba([VC(), VC({ id: 'v2', tag: 'Short one', cite: "Orr '22", shortCite: "Orr '22", fullCite: false, otherSchools: 0 })]);
     h = mount(verba);
     cardsTab(h.root).click();
     await flush();
     expect(verba.calls).toEqual([{ q: 'zorbium tax', strict: true, prefix: false, path: null }]);
-    expect(h.caseSearch).not.toHaveBeenCalled();
     const rows = h.root.querySelectorAll('.pmd-research-verba-card');
     expect(rows).toHaveLength(2);
     const first = rows[0] as HTMLElement;

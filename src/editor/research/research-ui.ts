@@ -236,7 +236,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const libEl = library ? [library.el] : [];
   dialog.append(header, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
-  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot], enabled: !!fetcher && !isLiteBuild() });
+  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot] });
 
   let handle: SearchHandle | null = null;
   /** The search results, kept while a References / Cited by list is shown. */

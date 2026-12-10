@@ -35,13 +35,12 @@
   gap: 0.75rem;
   min-height: 0;
 }
-/* The Cards pane stacks two lists (your library, then openCaselist) inside
+/* The Cards pane stacks two lists (the card library, then Verba) inside
    the panel's one scroll area. Its parts must keep their full height: with
    min-height 0 and shrinking allowed, flexbox squeezed each section below
    its content and the two lists were drawn on top of each other. */
 .pmd-research-cards > *,
-.pmd-research-verba > *,
-.pmd-research-caselist > * {
+.pmd-research-verba > * {
   flex-shrink: 0;
 }
 .pmd-research-cards .pmd-research-results {
@@ -51,8 +50,7 @@
   display: none;
 }
 
-.pmd-research-verba,
-.pmd-research-caselist {
+.pmd-research-verba {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -60,10 +58,6 @@
 }
 .pmd-research-verba[hidden] {
   display: none;
-}
-.pmd-research-caselist {
-  border-top: 1px solid var(--pmd-c-dialog-border);
-  padding-top: 0.75rem;
 }
 .pmd-research-verba-head {
   display: flex;
@@ -75,23 +69,9 @@
 .pmd-research-verba-title {
   font-weight: 600;
 }
-.pmd-research-verba-all,
-.pmd-research-caselist-pick {
+.pmd-research-verba-all {
   font-size: var(--pmd-fs-sm, 0.85rem);
   color: var(--pmd-c-dialog-muted);
-}
-.pmd-research-caselist-pick[hidden] {
-  display: none;
-}
-.pmd-research-cards-find {
-  align-items: center;
-  flex-wrap: wrap;
-}
-.pmd-research-caselist > .pmd-research-action[hidden] {
-  display: none;
-}
-.pmd-research-caselist > .pmd-research-action {
-  align-self: flex-start;
 }
 .pmd-verba-settings {
   display: flex;
@@ -104,16 +84,6 @@
 }
 .pmd-verba-status-error {
   color: var(--pmd-c-danger, #b42318);
-}
-.pmd-research-cards-signin {
-  font-size: var(--pmd-fs-sm, 0.85rem);
-}
-.pmd-research-cards-signin[hidden] {
-  display: none;
-}
-.pmd-research-cards-find {
-  display: flex;
-  gap: 0.5rem;
 }
 .pmd-research-card-preview {
   margin: 0;
@@ -134,10 +104,4 @@
 }
 .pmd-research-card-cite {
   overflow-wrap: anywhere;
-}
-.pmd-research-cards > .pmd-research-action[hidden] {
-  display: none;
-}
-.pmd-research-cards > .pmd-research-action {
-  align-self: flex-start;
 }
