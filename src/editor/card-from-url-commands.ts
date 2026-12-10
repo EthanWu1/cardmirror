@@ -5,7 +5,7 @@
  * palette, rebindable, and grouped with the other cite tools.
  */
 
-export type CardFromUrlCommandId = 'cardFromUrl' | 'researchInbox';
+export type CardFromUrlCommandId = 'cardFromUrl' | 'researchInbox' | 'insertFootnoteMarkers';
 
 interface CardFromUrlCommandSpec {
   label: string;
@@ -24,6 +24,12 @@ export const CARD_FROM_URL_COMMANDS: Record<CardFromUrlCommandId, CardFromUrlCom
   researchInbox: {
     label: 'Research Inbox',
     aliases: ['inbox', 'browser extension', 'cut to cardmirror', 'cards from browser', 'extension cards'],
+    key: '',
+  },
+  // The guide's footnote markers around the selected body paragraphs.
+  insertFootnoteMarkers: {
+    label: 'Mark as Footnote',
+    aliases: ['footnote', 'footnote begins', 'footnote ends', 'include footnote', 'endnote'],
     key: '',
   },
 };

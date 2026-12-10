@@ -83,6 +83,7 @@ import {
   isCardFromUrlCommandId,
   type CardFromUrlCommandId,
 } from './card-from-url-commands.js';
+import { insertFootnoteMarkers } from './footnote-markers.js';
 import { openCardFromUrl } from './card-from-url-ui.js';
 import { openResearchInbox } from './browser-ext/research-inbox-ui.js';
 import {
@@ -6549,6 +6550,7 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
   // exhaustive over the hand-written ids.
   // Card from URL / text: opens its dialog over the view it was run in.
   if (isCardFromUrlCommandId(id)) {
+    if (id === 'insertFootnoteMarkers') return insertFootnoteMarkers();
     return (_state, dispatch, view) => {
       if (!dispatch) return true;
       if (id === 'researchInbox') {
