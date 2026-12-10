@@ -25,6 +25,7 @@ import { verbaApi, verbaOff, verbaPathSetting, type VerbaApi, type VerbaCard } f
 import { verbaCardNode } from './verba-cards.js';
 import { cardPreview } from './card-preview.js';
 import { mountCardLibraryResults } from './card-library-ui.js';
+import type { AuthorUiDeps } from './author-ui.js';
 import './research-cards.css';
 
 export interface CardsUiDeps {
@@ -42,6 +43,9 @@ export interface CardsTabOptions {
   /** The papers view's elements, in order; they move into the Papers & articles tab. */
   papers: HTMLElement[];
   deps?: Partial<CardsUiDeps>;
+  /** The Research panel's network and link opener, for the card library's
+   *  Open, "More from this author" and "Newer work citing this". */
+  research?: Partial<AuthorUiDeps>;
 }
 
 /** Typing pause before a search-as-you-type query. */
@@ -148,7 +152,15 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
   cardsPane.append(verbaBox);
   // The card library is the first source (it prepends itself) and searches
   // as the user types. With it, Verba shows only when a path is set.
-  const library = mountCardLibraryResults({ pane: cardsPane, input: o.input, form: o.form, view: o.view, insert: deps.insert, copy: deps.copy });
+  const library = mountCardLibraryResults({
+    pane: cardsPane,
+    input: o.input,
+    form: o.form,
+    view: o.view,
+    insert: deps.insert,
+    copy: deps.copy,
+    ...(o.research ? { research: o.research } : {}),
+  });
   const verbaShown = (): boolean => !!deps.verba && (!library.active || !!verbaPathSetting());
   verbaBox.hidden = !verbaShown();
 

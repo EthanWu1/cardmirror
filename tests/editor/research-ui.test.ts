@@ -120,6 +120,9 @@ describe('Research panel', () => {
 
     buttonsNamed(first, 'Open PDF (Nowhere Repository)')[0]!.click();
     expect(opened).toEqual(['https://repo.example.edu/bitstream/77/paper.pdf']);
+    // OpenAlex follow-ups on every paper: the lead author's newer work, and newer work citing it.
+    expect(buttonsNamed(first, 'More from this author')).toHaveLength(1);
+    expect(buttonsNamed(first, 'Newer work citing this')).toHaveLength(1);
 
     // Paywalled: no library link until one is set; Ask the author drafts a mailto.
     const paywalled = Array.from(items).find((li) => li.querySelector('.pmd-research-badge-paywalled'))!;

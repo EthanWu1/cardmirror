@@ -131,6 +131,10 @@ function wirePort(port: PortLike): void {
         return core.card(Number(a['id']), String(a['tag'] ?? ''));
       case 'stance':
         return core.stance(session, { qid: Number(a['qid']) || 0, limit: Number(a['limit']) || 0, against: a['against'] === true });
+      case 'sources':
+        return core.sources(session, { qid: Number(a['qid']) || 0, limit: Number(a['limit']) || 0 });
+      case 'sourceCards':
+        return core.sourceCards(session, { qid: Number(a['qid']) || 0, key: String(a['key'] ?? ''), limit: Number(a['limit']) || 0 });
       case 'stanceStatus':
         return core.stanceStatus();
       case 'stanceDownload':

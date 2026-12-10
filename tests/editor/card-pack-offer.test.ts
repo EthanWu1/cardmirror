@@ -54,6 +54,8 @@ function fakeClient(st: CardLibraryStatus, calls: string[]): CardLibraryClient {
     stance: async () => ({ qid: 0, cancelled: true, state: 'ok', hits: [], total: 0, scored: 0, hidden: 0, tookMs: 0 }),
     stanceStatus: async () => ({ installed: false, downloading: false, got: 0, total: 0, bytes: 0 }),
     stanceDownload: async () => ({ started: false }),
+    sources: async (p) => ({ qid: p.qid, cancelled: true, sources: [], total: 0, scanned: 0, capped: false, tookMs: 0 }),
+    sourceCards: async (p) => ({ qid: p.qid, cancelled: true, total: 0, offset: 0, hits: [], tookMs: 0 }),
     onChanged: () => () => {},
     onStatus: () => () => {},
   };

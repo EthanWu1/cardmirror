@@ -768,7 +768,7 @@ export function applyFilters(works: readonly ResearchWork[], filters: SearchFilt
 
 export const PER_SOURCE = 25;
 
-const OA_SELECT =
+export const OA_SELECT =
   'id,doi,title,display_name,publication_date,publication_year,type,cited_by_count,authorships,primary_location,best_oa_location,locations,open_access,ids,biblio,abstract_inverted_index';
 
 const OA_TYPES: Record<Exclude<TypeFilter, 'any'>, string> = { article: 'article|review', preprint: 'preprint', report: 'report', chapter: 'book-chapter' };
@@ -1062,6 +1062,12 @@ async function call(
   }
   if (h.cancelled) throw new Cancelled();
   return r;
+}
+
+/** One OpenAlex request outside a search (author and citing-work lookups):
+ *  the shared rate limit, and the policy sources' 8-second budget. */
+export function openAlexGet(deps: SearchDeps, h: SearchHandle, url: string): Promise<FetchResult> {
+  return call(deps, h, 'openalex', url, { timeoutMs: POLICY_TIMEOUT_MS });
 }
 
 /** A request given up before it went out: no note blames this source. */
