@@ -459,6 +459,7 @@ import { startEvidenceWarmup } from './evidence-warmup.js';
 import { startMeaningSearch } from './meaning-search.js';
 import { getFileIndexClient, type FileIndexClient } from './file-search-client.js';
 import { installBodyVisibilityClasses, paneVisibilityChanged } from './visibility-classes.js';
+import { openFlowillionLazy } from '../game/flowillion/open.js';
 
 // Install the last-resort error hooks before ANY app wiring — an exception
 // during boot or in a fire-and-forget flow must never be invisible again.
@@ -3292,6 +3293,12 @@ if (docMenuBtn) {
         ],
       },
       {
+        title: 'Practice',
+        items: [
+          { label: 'Flowillion (Daily Debate Trivia)…', commandId: 'flowillion', run: () => runRibbonCommandById('flowillion') },
+        ],
+      },
+      {
         title: 'Select',
         items: [
           {
@@ -5237,6 +5244,8 @@ const VIEWLESS_RIBBON_COMMANDS = new Set<AnyCommandId>([
   // openCaselist dialogs work from Home with no document open.
   'prepOut',
   'importFromCaselist',
+  // The daily trivia game is its own dialog; no document needed.
+  'flowillion',
 ]);
 
 function runViewlessRibbon(id: AnyCommandId): void {
@@ -5290,6 +5299,7 @@ function runViewlessRibbon(id: AnyCommandId): void {
     case 'collabToggleChat': ribbonContext.collabToggleChat(); return;
     case 'prepOut': ribbonContext.prepOut(); return;
     case 'importFromCaselist': ribbonContext.importFromCaselist(); return;
+    case 'flowillion': openFlowillionLazy(); return;
     // Multi-pane workspace navigation. Each dispatches into the
     // shell via dynamic import — keeps single-doc bundles free
     // of the shell's deps. All no-op in single-doc mode (the
@@ -11207,6 +11217,7 @@ const NATIVE_MENU_COMMANDS: RibbonCommandId[] = [
   // Help
   'openSettings',
   'openShortcutsReference',
+  'flowillion',
 ];
 
 /** Snapshot the current keybinding for each menu-bound command

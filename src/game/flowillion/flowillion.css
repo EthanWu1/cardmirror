@@ -1,0 +1,363 @@
+/* Flowillion (flowillion-ui.ts). Rides the shared route-dialog surface
+   and buttons; its own parts are the strip of seven flow columns, the
+   prompt set like a resolution, and answers drawn as highlighted card
+   text in the four highlighter colours of the rarity levels. */
+.pmd-flow-dialog {
+  --pmd-dialog-max-w: 40rem;
+  --pmd-flow-rule: color-mix(in srgb, var(--pmd-c-dialog-border) 70%, transparent);
+  --pmd-flow-ink: #17181a;
+  --pmd-flow-common: #a9c8f2;
+  --pmd-flow-uncommon: #91dbb0;
+  --pmd-flow-rare: #f3db6c;
+  --pmd-flow-deep: #d3a9f6;
+  --pmd-flow-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --pmd-dialog-max-h: 46rem;
+  width: 40rem;
+}
+/* Only the body scrolls; the header, strip and buttons keep their size. */
+.pmd-flow-dialog > * {
+  flex-shrink: 0;
+}
+.pmd-flow-dialog > .pmd-flow-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---- header: the name at the left, which day at the right */
+.pmd-flow-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.pmd-flow-title {
+  font-family: var(--pmd-flow-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.pmd-flow-day {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-md);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- the strip: seven flow columns, ruled like a flow sheet */
+.pmd-flow-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 1px solid var(--pmd-flow-rule);
+  border-radius: var(--pmd-radius-sm);
+  overflow: hidden;
+}
+.pmd-flow-strip[hidden] {
+  display: none;
+}
+.pmd-flow-cell {
+  height: 1.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--pmd-fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--pmd-c-dialog-muted);
+  border-left: 1px solid var(--pmd-flow-rule);
+}
+.pmd-flow-cell:first-child {
+  border-left: none;
+}
+.pmd-flow-cell-now {
+  color: var(--pmd-c-dialog-text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--pmd-c-accent);
+}
+.pmd-flow-cell-common,
+.pmd-flow-cell-uncommon,
+.pmd-flow-cell-rare,
+.pmd-flow-cell-deep {
+  color: var(--pmd-flow-ink);
+  font-weight: 600;
+}
+.pmd-flow-cell-common { background: var(--pmd-flow-common); }
+.pmd-flow-cell-uncommon { background: var(--pmd-flow-uncommon); }
+.pmd-flow-cell-rare { background: var(--pmd-flow-rare); }
+.pmd-flow-cell-deep { background: var(--pmd-flow-deep); }
+.pmd-flow-cell-miss {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, var(--pmd-flow-rule) 5px 6px);
+}
+
+.pmd-flow-body {
+  min-height: 12rem;
+  overflow-y: auto;
+}
+
+/* ---- a prompt */
+.pmd-flow-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0.6rem 0 0.2rem;
+}
+.pmd-flow-meta {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-flow-event {
+  color: var(--pmd-c-dialog-text);
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-pill);
+  padding: 0.05rem 0.55rem;
+}
+.pmd-flow-practice .pmd-flow-event {
+  border-style: dashed;
+}
+.pmd-flow-prompt {
+  margin: 0;
+  font-family: var(--pmd-flow-serif);
+  font-size: 1.6rem;
+  line-height: 1.25;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+.pmd-flow-form {
+  display: flex;
+  flex-direction: column;
+}
+.pmd-flow-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.pmd-flow-dialog .pmd-flow-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--pmd-fs-xl);
+  padding: 0.45rem 0.6rem;
+}
+/* The timer: a hairline under the answer box that drains left to right. */
+.pmd-flow-timer {
+  height: 2px;
+  margin-top: 0.35rem;
+  background: var(--pmd-flow-rule);
+  border-radius: 1px;
+  overflow: hidden;
+}
+.pmd-flow-timer-fill {
+  height: 100%;
+  background: var(--pmd-c-dialog-muted);
+  transform-origin: left center;
+  transition-property: transform;
+  transition-timing-function: linear;
+}
+.pmd-flow-still .pmd-flow-timer-fill {
+  transition: none;
+}
+.pmd-flow-secs {
+  min-height: 1.1rem;
+  margin-top: -0.6rem;
+  text-align: right;
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-dialog-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pmd-flow-secs-low {
+  color: var(--pmd-c-dialog-text);
+}
+
+/* ---- answers as highlighted card text */
+.pmd-flow-hl {
+  color: var(--pmd-flow-ink);
+  padding: 0.02em 0.3em;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.pmd-flow-hl-common { background: var(--pmd-flow-common); }
+.pmd-flow-hl-uncommon { background: var(--pmd-flow-uncommon); }
+.pmd-flow-hl-rare { background: var(--pmd-flow-rare); }
+.pmd-flow-hl-deep { background: var(--pmd-flow-deep); }
+.pmd-flow-hl-miss {
+  background: none;
+  color: var(--pmd-c-dialog-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--pmd-c-dialog-muted) 60%, transparent);
+  padding-left: 0;
+}
+.pmd-flow-empty {
+  font-family: var(--pmd-flow-serif);
+  font-style: italic;
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-flow-verdict .pmd-flow-empty {
+  font-size: 1.3rem;
+}
+.pmd-flow-answer-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.pmd-flow-verdict .pmd-flow-answer-line .pmd-flow-hl {
+  font-family: var(--pmd-flow-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+.pmd-flow-meta-plain {
+  font-family: var(--pmd-flow-serif);
+  font-size: var(--pmd-fs-xl);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-flow-tier {
+  display: inline-flex;
+  gap: 0.4rem;
+  font-size: var(--pmd-fs-md);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-flow-tier-name {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-flow-tier-pts {
+  font-variant-numeric: tabular-nums;
+}
+.pmd-flow-muted {
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-flow-small {
+  font-size: var(--pmd-fs-sm);
+}
+
+/* ---- how to play */
+.pmd-flow-howto p {
+  margin: 0 0 0.7rem;
+  max-width: 62ch;
+  line-height: 1.5;
+}
+.pmd-flow-lede {
+  font-family: var(--pmd-flow-serif);
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.pmd-flow-text {
+  font-size: var(--pmd-fs-lg);
+}
+.pmd-flow-legend {
+  list-style: none;
+  margin: 0.4rem 0 1rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: max-content max-content 1fr;
+  gap: 0.45rem 0.9rem;
+  align-items: baseline;
+}
+.pmd-flow-legend-row {
+  display: contents;
+}
+.pmd-flow-legend-row .pmd-flow-hl {
+  font-family: var(--pmd-flow-serif);
+  font-size: var(--pmd-fs-xl);
+  font-weight: 600;
+  justify-self: start;
+}
+.pmd-flow-legend-pts {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-flow-legend-blurb {
+  color: var(--pmd-c-dialog-muted);
+}
+
+/* ---- results */
+.pmd-flow-score {
+  font-family: var(--pmd-flow-serif);
+  padding-top: 0.4rem;
+}
+.pmd-flow-score-num {
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pmd-flow-score-of {
+  font-size: var(--pmd-fs-xl);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-flow-score-sub {
+  min-height: 1rem;
+  font-size: var(--pmd-fs-md);
+  color: var(--pmd-c-dialog-muted);
+  margin: 0.2rem 0 0.6rem;
+}
+.pmd-flow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pmd-flow-item {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--pmd-flow-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.pmd-flow-item-prompt {
+  font-size: var(--pmd-fs-md);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-flow-item .pmd-flow-answer-line .pmd-flow-hl {
+  font-family: var(--pmd-flow-serif);
+  font-size: var(--pmd-fs-xl);
+  font-weight: 600;
+}
+.pmd-flow-all-summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: var(--pmd-fs-sm);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-flow-all-summary:hover,
+.pmd-flow-all[open] > .pmd-flow-all-summary {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-flow-all-group {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.6rem;
+  margin-top: 0.45rem;
+  font-size: var(--pmd-fs-md);
+}
+.pmd-flow-all-tier {
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-flow-all-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.35rem;
+  line-height: 1.55;
+}
+.pmd-flow-hl-yours {
+  outline: 2px solid var(--pmd-c-dialog-text);
+  outline-offset: 1px;
+}
+
+.pmd-flow-foot {
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .pmd-flow-prompt {
+    font-size: 1.3rem;
+  }
+  .pmd-flow-verdict .pmd-flow-answer-line .pmd-flow-hl {
+    font-size: 1.3rem;
+  }
+  .pmd-flow-all-group {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}
