@@ -15,7 +15,7 @@ import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { schema, newHeadingId } from '../../src/schema/index.js';
 import { insertCardsNear } from '../../src/editor/browser-ext/insert-cards.js';
 import { showToast } from '../../src/editor/toast.js';
-import { mountCardLibraryResults, teamsText } from '../../src/editor/research/card-library-ui.js';
+import { libraryCardNode, mountCardLibraryResults, teamsText } from '../../src/editor/research/card-library-ui.js';
 import { wrapCardLibraryPort, type CardLibraryClient } from '../../src/editor/card-library-client.js';
 import { resolveBulkDownload } from '../../src/editor/card-library-download.js';
 import { CaselistError } from '../../src/editor/caselist/caselist-api.js';
@@ -264,5 +264,31 @@ describe('resolving an openCaselist bulk download', () => {
   it('says when there is no bulk file yet', async () => {
     const r = await resolveBulkDownload('hsld25', { list: async () => [] });
     expect(r).toMatchObject({ ok: false, kind: 'none' });
+  });
+});
+
+describe('libraryCardNode', () => {
+  const card = (marks: Mark[] = []) =>
+    schema.nodes['card']!.createChecked(null, [
+      schema.nodes['tag']!.create({ id: newHeadingId() }, schema.text('Invented tag')),
+      schema.nodes['card_body']!.create(null, schema.text('Invented body text', marks)),
+    ]);
+
+  it('accepts a card and drops comment marks', () => {
+    const withComment = card([schema.marks['comment_range']!.create({ threadId: 'someone-elses-thread' })]);
+    const node = libraryCardNode(withComment.toJSON())!;
+    expect(node.type.name).toBe('card');
+    let comments = 0;
+    node.descendants((n) => {
+      if (n.marks.some((m) => m.type.name === 'comment_range')) comments++;
+      return true;
+    });
+    expect(comments).toBe(0);
+    expect(node.textContent).toContain('Invented body text');
+  });
+
+  it('refuses anything that is not a card', () => {
+    const para = schema.nodes['card_body']!.create(null, schema.text('Loose text'));
+    expect(libraryCardNode(para.toJSON())).toBeNull();
   });
 });

@@ -190,19 +190,24 @@ export interface BuiltInPack {
   sha256: string;
 }
 
-/** The built-in pack from build-time JSON, or null when there is none or
- *  its link is not a Google Drive file link. */
+/** The built-in pack from build-time JSON, or null when there is none, its
+ *  link is not a Google Drive file link, or it has no sha256 (without one a
+ *  swapped Drive file would be accepted, so no pack is offered). */
 export function parseBuiltInPack(x: unknown): BuiltInPack | null {
   const o = x as Partial<BuiltInPack> | null;
   if (!o || typeof o !== 'object' || typeof o.url !== 'string' || !o.url.trim()) return null;
   if (!driveFileId(o.url)) return null;
   const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
   const sha = typeof o.sha256 === 'string' && /^[0-9a-f]{64}$/i.test(o.sha256.trim()) ? o.sha256.trim().toLowerCase() : '';
+  if (!sha) return null;
   return { url: o.url.trim(), sizeBytes: num(o.sizeBytes), cards: num(o.cards), sha256: sha };
 }
 
 /** A pack download with no size given is capped here. */
 export const PACK_DEFAULT_MAX_BYTES = 10 * 1024 ** 3;
+
+/** A pack card's JSON larger than this is refused (a real card is KBs). */
+export const MAX_CARD_JSON_CHARS = 2 * 1024 * 1024;
 
 interface SourceState {
   id: number;
@@ -561,9 +566,13 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     }
   }
 
-  /** A newer pack is in: the packs before it leave the library. */
+  /** A newer pack is in: older packs FROM THE SAME PLACE leave the library.
+   *  The built-in (downloaded) pack only replaces the built-in pack, and a
+   *  pack file the user imported only replaces earlier imported ones, so a
+   *  small pack from a friend never deletes the big shared download. */
   async function dropOlderPacks(s: SourceState): Promise<void> {
-    for (const old of sources.filter((x) => x.kind === 'pack' && x.id < s.id)) await removeNow(old.id);
+    const builtIn = (x: SourceState): boolean => x.origin === 'built-in';
+    for (const old of sources.filter((x) => x.kind === 'pack' && x.id < s.id && builtIn(x) === builtIn(s))) await removeNow(old.id);
   }
 
   /** Slots, indexed bits and the repair list from the records + segments. */
@@ -2001,7 +2010,10 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       if (s.kind === 'pack') {
         // Straight from the pack; fresh heading ids every time.
         const stored = reader.pack ? await reader.pack.cardJson(table.entry(id), table.idx(id)) : null;
-        return stored ? { json: reId(stored, () => crypto.randomUUID()) } : { json: null, error: 'The card could not be found in the library pack.' };
+        if (!stored) return { json: null, error: 'The card could not be found in the library pack.' };
+        // A card is a few KB; one this big would freeze the editor.
+        if (JSON.stringify(stored).length > MAX_CARD_JSON_CHARS) return { json: null, error: 'That card is too large to insert.' };
+        return { json: reId(stored, () => crypto.randomUUID()) };
       }
       const bytes = await reader.read(table.entry(id));
       const json = await opts.cardJson(bytes, table.idx(id), typeof tag === 'string' ? tag : '');

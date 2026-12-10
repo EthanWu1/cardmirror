@@ -520,6 +520,10 @@ describe('Google Drive links', () => {
       cards: 2,
       sha256: 'ab'.repeat(32),
     });
+    // No sha256 (or a bad one): no pack is offered, so a swapped Drive file
+    // can never be installed unchecked.
+    expect(parseBuiltInPack({ url: `https://drive.google.com/file/d/${ID}/view`, sizeBytes: 5, cards: 2 })).toBeNull();
+    expect(parseBuiltInPack({ url: `https://drive.google.com/file/d/${ID}/view`, sha256: 'xyz' })).toBeNull();
   });
 });
 
