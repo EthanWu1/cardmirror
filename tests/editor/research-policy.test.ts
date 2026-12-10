@@ -320,7 +320,7 @@ describe('searchAll with the policy sources', () => {
     await vi.advanceTimersByTimeAsync(POLICY_TIMEOUT_MS + 10);
     const out = await p;
     expect(out.status.niskanen).toBe('failed');
-    expect(out.notes).toEqual(['Niskanen Center did not answer, showing other sources.']);
+    expect(out.notes).toEqual([]);
     expect(out.results.some((r) => r.work.kindLabel === 'RAND report')).toBe(true);
     expect(out.results.some((r) => r.work.kindLabel === 'Niskanen Center analysis')).toBe(false);
     expect(partials.length).toBe(6);
@@ -338,7 +338,7 @@ describe('searchAll with the policy sources', () => {
     expect(out.status.rand).toBe('failed');
     expect(out.status.atlanticcouncil).toBe('busy');
     expect(out.status.fedregister).toBe('ok');
-    expect(out.notes).toEqual(['RAND, Atlantic Council did not answer, showing other sources.']);
+    expect(out.notes).toEqual([]);
     expect(out.results.map((r) => r.work.kindLabel).sort()).toEqual(['Chatham House paper', 'Niskanen Center analysis']);
   });
 
@@ -397,10 +397,10 @@ describe('searchAll with the policy sources', () => {
     const out = await p;
     expect(out.status.rand).toBe('failed');
     expect(out.status.chathamhouse).toBe('ok');
-    expect(out.notes).toEqual(['RAND did not answer, showing other sources.']);
+    expect(out.notes).toEqual([]);
   });
 
-  it('a slow Crossref paper search has its own limit, frees RAND and Chatham House, and the note names Crossref', async () => {
+  it('a slow Crossref paper search has its own limit, frees RAND and Chatham House, with no note', async () => {
     vi.useFakeTimers();
     const f = routes([
       [/api\.crossref\.org\/works/, () => new Promise<FetchResult>(() => {})],
@@ -413,7 +413,7 @@ describe('searchAll with the policy sources', () => {
     expect(out.status.crossref).toBe('failed');
     expect(out.status.rand).toBe('ok');
     expect(out.status.chathamhouse).toBe('ok');
-    expect(out.notes).toEqual(['Crossref did not answer in time, showing other sources.']);
+    expect(out.notes).toEqual([]);
   });
 
   it('the core answer comes once the papers and quick sources are in; a slow source only arrives later', async () => {

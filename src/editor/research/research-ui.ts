@@ -27,6 +27,7 @@ import { buildCite } from '../card-from-url.js';
 import { desktopFetcher, openCardFromUrl } from '../card-from-url-ui.js';
 import type { Fetcher } from '../card-resolve.js';
 import {
+  ALL_SOURCES_DOWN,
   Cancelled,
   RateLimiter,
   addAuthorStats,
@@ -148,11 +149,6 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const overlay = el('div', 'pmd-route-overlay');
   const dialog = el('div', 'pmd-route-dialog pmd-text-prompt-dialog pmd-research-dialog');
   const header = el('div', 'pmd-route-header', 'Research');
-  const blurb = el(
-    'p',
-    'pmd-text-prompt-detail pmd-research-blurb',
-    'Search papers (OpenAlex, Semantic Scholar, Crossref, arXiv), think tanks (RAND, Chatham House, Atlantic Council, Niskanen Center) and government sources (Federal Register, OSTI) at once. Each result says why it ranks where it does and where a free, legal copy is.',
-  );
 
   // ---- search row
   const form = el('form', 'pmd-research-form');
@@ -238,7 +234,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   // Library databases (library-ui.ts), desktop only: a late source whose hits join `list`.
   const library = fetcher ? createLibrarySection(view) : null;
   const libEl = library ? [library.el] : [];
-  dialog.append(header, blurb, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
+  dialog.append(header, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
   const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot], enabled: !!fetcher && !isLiteBuild() });
 
@@ -413,9 +409,12 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     let stats: Map<string, AuthorStats> | null = null;
     let pendingLate: RankedWork[] | null = null;
     let core = false;
+    // No line per source: a busy or slow one is dropped quietly. Only when
+    // every source asked failed is there one line (ALL_SOURCES_DOWN).
     const statusFor = (o: SearchOutcome): void => {
       const answered = Object.values(o.status).some((s) => s === 'ok');
-      if (!answered) setStatus('None of the services answered. Check your connection and try again.', 'error');
+      if (o.notes.includes(ALL_SOURCES_DOWN)) setStatus(ALL_SOURCES_DOWN, 'error');
+      else if (!answered) setStatus('Searching…');
       else if (crumb.hidden) setStatus(countLine(searchResults));
     };
     /** A slow source's answer after the core: ranked in place while the user is at
@@ -456,7 +455,6 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
         h,
         (partial) => {
           if (!live()) return;
-          setNotes(partial.notes);
           if (core) addLate(partial.results);
           else show(partial.results);
         },
@@ -464,7 +462,6 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
           if (!live()) return;
           core = true;
           show(coreOut.results);
-          setNotes(coreOut.notes);
           searchSettled = true;
           statusFor(coreOut);
           // One extra request for the lead authors' h-index, then re-rank; slow
@@ -491,7 +488,6 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
         },
       );
       if (!live()) return;
-      setNotes(out.notes);
       addLate(out.results);
       statusFor(out);
     } catch (err) {

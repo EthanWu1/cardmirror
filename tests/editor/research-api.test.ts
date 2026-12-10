@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 /** Research panel: parsing invented answers from each service, merge, ranking, free-copy order, library link, mailto, rate limits. */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  ALL_SOURCES_DOWN,
+  ARXIV_TIMEOUT_MS,
+  CORE_GRACE_MS,
+  S2_REST_MS,
+  type SearchOutcome,
   RateLimiter,
   applyFilters,
   arxivSearchUrl,
@@ -281,6 +286,15 @@ describe('query URLs', () => {
     expect(urls[1]).toContain('publicationDateOrYear=2023-12-09%3A');
     expect(urls[3]).toContain('search_query=all%3Acarbon+AND+all%3Atax');
   });
+  it('asks Semantic Scholar and arXiv for a light answer: fewer rows, only the fields read', () => {
+    const s2 = new URL(semanticScholarSearchUrl('carbon tax', ANY, NOW)!);
+    expect(s2.searchParams.get('limit')).toBe('15');
+    const fields = s2.searchParams.get('fields')!.split(',');
+    expect(fields).not.toContain('journal');
+    expect(fields).not.toContain('url');
+    expect(fields).toEqual(expect.arrayContaining(['title', 'authors', 'externalIds', 'openAccessPdf', 'abstract']));
+    expect(new URL(arxivSearchUrl('carbon tax', ANY)!).searchParams.get('max_results')).toBe('10');
+  });
   it('skips services that cannot answer the filters', () => {
     expect(crossrefSearchUrl('x', { ...ANY, freeOnly: true }, NOW)).toBeNull();
     expect(arxivSearchUrl('x', { ...ANY, type: 'article' })).toBeNull();
@@ -398,7 +412,7 @@ function routeFetch(routes: Array<[RegExp, FetchResult]>): { fetch: (u: string) 
 }
 
 describe('searchAll', () => {
-  it('merges every service and explains one that is busy', async () => {
+  it('merges every service; a busy one is dropped without a note', async () => {
     const f = routeFetch([
       [/api\.openalex\.org\/works\?/, { ok: true, kind: 'json', text: OPENALEX_SEARCH }],
       [/semanticscholar/, { ok: false, status: 429, error: 'The site answered 429' }],
@@ -421,10 +435,77 @@ describe('searchAll', () => {
       fedregister: 'skipped',
       osti: 'skipped',
     });
-    expect(out.notes).toEqual(['Semantic Scholar is busy, showing other sources.']);
+    expect(out.notes).toEqual([]);
     expect(out.results.length).toBe(5);
     expect(partials).toHaveLength(4);
     expect(f.calls.every((u) => !/mailto/i.test(u))).toBe(true);
+  });
+
+  it('leaves Semantic Scholar alone for about two minutes after a 429, quietly', async () => {
+    const clock = fakeClock();
+    const limiter = new RateLimiter(clock);
+    const f = routeFetch([
+      [/api\.openalex\.org\/works\?/, { ok: true, kind: 'json', text: OPENALEX_SEARCH }],
+      [/semanticscholar/, { ok: false, status: 429, error: 'The site answered 429' }],
+      [/crossref/, { ok: true, kind: 'json', text: CROSSREF_SEARCH }],
+      [/arxiv/, { ok: true, kind: 'xml', text: ARXIV_SEARCH }],
+    ]);
+    const groups = { thinktanks: false, government: false };
+    const run = () => searchAll('imaginary levies', ANY, { fetch: f.fetch, limiter, now: NOW, groups }, newHandle());
+    await run();
+    const s2Calls = (): number => f.calls.filter((u) => /semanticscholar/.test(u)).length;
+    expect(s2Calls()).toBe(1);
+    clock.t += 60_000;
+    const second = await run();
+    expect(s2Calls()).toBe(1); // still resting
+    expect(second.status.semanticscholar).toBe('skipped');
+    expect(second.notes).toEqual([]);
+    clock.t += S2_REST_MS;
+    await run();
+    expect(s2Calls()).toBe(2); // asked again after the rest
+  });
+
+  it('one line, only when every source asked failed', async () => {
+    const f = routeFetch([[/./, { ok: false, error: 'The site took too long to answer.' }]]);
+    const groups = { thinktanks: false, government: false };
+    const notes: string[][] = [];
+    const out = await searchAll('x', ANY, { fetch: f.fetch, limiter: new RateLimiter(fakeClock()), now: NOW, groups }, newHandle(), (o) => notes.push(o.notes));
+    expect(out.notes).toEqual([ALL_SOURCES_DOWN]);
+    expect(ALL_SOURCES_DOWN).toBe('Search sources didn’t answer. Try again.');
+    // Partial answers while some sources were still out never carried it.
+    expect(notes.slice(0, -1).every((n) => n.length === 0)).toBe(true);
+  });
+
+  it('arXiv gets a longer timeout but never holds the core answer', async () => {
+    vi.useFakeTimers();
+    try {
+      let arxivAsked = false;
+      const fetch = async (u: string): Promise<FetchResult> => {
+        if (/arxiv/.test(u)) {
+          arxivAsked = true;
+          return new Promise<FetchResult>(() => {}); // never answers
+        }
+        if (/openalex/.test(u)) return { ok: true, kind: 'json', text: OPENALEX_SEARCH };
+        if (/crossref/.test(u)) return { ok: true, kind: 'json', text: CROSSREF_SEARCH };
+        return { ok: true, kind: 'json', text: SEMANTIC_SCHOLAR_SEARCH };
+      };
+      const groups = { thinktanks: false, government: false };
+      let core: SearchOutcome | null = null;
+      const done = searchAll('x', ANY, { fetch, limiter: new RateLimiter(fakeClock()), now: NOW, groups }, newHandle(), undefined, (o) => (core = o));
+      await vi.advanceTimersByTimeAsync(CORE_GRACE_MS + 50);
+      expect(arxivAsked).toBe(true);
+      expect(core).not.toBeNull();
+      expect(core!.status.arxiv).toBeUndefined();
+      expect(core!.notes).toEqual([]);
+      // Still out at 11 s; given up at ARXIV_TIMEOUT_MS, quietly.
+      await vi.advanceTimersByTimeAsync(ARXIV_TIMEOUT_MS);
+      const out = await done;
+      expect(out.status.arxiv).toBe('failed');
+      expect(out.notes).toEqual([]);
+      expect(out.results.length).toBeGreaterThan(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('throws Cancelled when a newer search replaces it', async () => {
