@@ -61,16 +61,41 @@ function stripWrappingQuotes(t: string): string {
   return t;
 }
 
+/** Web addresses, which keep their own hyphens and dashes. */
+const URL_RE = /\b(?:https?:\/\/|www\.)\S+/gi;
+
 /**
- * Every dash written as "---" (the house style for cards): em dashes, en
- * dashes and "--" / "---" become "---" with no spaces around it. Hyphens
- * inside words ("US-China") stay; a dash left at the very end goes.
+ * Every dash in running text written as "---", URLs left alone: em and en
+ * dashes, "--" / "---", and a single hyphen used as a dash (a space on
+ * either side: "extinction - even", "extinction- even", "war -even").
+ * Hyphens inside words ("US-China", "well-known") stay, and so does a
+ * hanging hyphen before "and" / "or" / "to" ("pre- and post-war").
+ */
+export function dashText(t: string): string {
+  const one = (s: string): string =>
+    s
+      .replace(/\s*(?:[—–―]|(?<![-<!])-{2,3}(?!-))\s*/g, '---')
+      // A hyphen with spaces on both sides, between words or numbers.
+      .replace(/(?<=\S)\s+-\s+(?=\S)/g, '---')
+      // A hyphen with a space on one side only, next to a word.
+      .replace(/(?<=[\p{L}\p{N}.,;:!?)\]"”’'])-\s+(?!(?:and|or|to|&)\s)(?=[\p{L}\p{N}"“‘'([])/gu, '---')
+      .replace(/(?<=[\p{L}\p{N}.,;:!?)\]"”’'])\s+-(?=[\p{L}"“‘'([])/gu, '---')
+      .replace(/(?:---)+/g, '---');
+  let out = '';
+  let at = 0;
+  for (const m of t.matchAll(URL_RE)) {
+    out += one(t.slice(at, m.index)) + m[0];
+    at = m.index + m[0].length;
+  }
+  return out + one(t.slice(at));
+}
+
+/**
+ * Every dash written as "---" (the house style for cards; see dashText),
+ * with no spaces around it. A dash left at the very start or end goes.
  */
 export function tripleDashes(t: string): string {
-  return t
-    .replace(/\s*(?:[—–―]|(?<![-<!])-{2,3}(?!-))\s*/g, '---')
-    .replace(/(?:---)+/g, '---')
-    .replace(/^---|---$/g, '');
+  return dashText(t).replace(/^---|---$/g, '');
 }
 
 /** End with exactly one end mark: "?" or "!" when the tag used one, else ".". */

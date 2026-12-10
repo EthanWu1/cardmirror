@@ -128,7 +128,12 @@
 .pmd-research-card-preview-marked u {
   color: var(--pmd-c-dialog-text);
 }
-.pmd-research-card-preview-marked mark {
+/* Highlighted text is black on yellow, as in Word, in every theme: the
+   underline and bold inside a highlight must not take the theme's text
+   color (white in dark themes). */
+.pmd-research-card-preview-marked mark,
+.pmd-research-card-preview-marked mark *,
+.pmd-research-card-preview-marked :is(u, strong) mark {
   background: #ffff00;
   color: #000;
 }
