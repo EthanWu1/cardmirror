@@ -231,11 +231,19 @@ describe('large input stays fast', () => {
   it('2,000 levels of nesting clean quickly and keep the text', () => {
     const open = Array.from({ length: 2000 }, (_, i) => (i % 2 ? '<span>' : '<div>')).join('');
     const close = Array.from({ length: 2000 }, (_, i) => (i % 2 ? '</span>' : '</div>')).reverse().join('');
+    // Timed against jsdom's own cost of building the same tree: jsdom itself
+    // grows with depth (a fixed 1500 ms bound failed under a loaded full
+    // run), while the old depth x text clean-up ran far past the build cost.
     const t0 = performance.now();
-    const c = cleanHtml(`<p>Start.</p>${open}<b>Deep text here.</b>${close}<p>End.</p>`);
-    const ms = performance.now() - t0;
+    document.body.innerHTML = `<article id="root"><p>Start.</p>${open}<b>Deep text here.</b>${close}<p>End.</p></article>`;
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById('root')!);
+    const build = performance.now() - t0;
+    const t1 = performance.now();
+    const c = cleanRange(r, {});
+    const ms = performance.now() - t1;
     expect(originalText(c)).toContain('Deep text here.');
-    expect(ms).toBeLessThan(1500);
+    expect(ms).toBeLessThan(build * 4 + 250);
   });
 
   it('a junk box with a huge subtree is not read as text (only text-free rules apply)', () => {
