@@ -115,7 +115,7 @@ interface CardsState {
 }
 let last: CardsState | null = null;
 /** This window's last Verba answer. */
-let lastVerba: { query: string; showAll: boolean; cards: VerbaCard[] } | null = null;
+let lastVerba: { query: string; showAll: boolean; path: string | null; cards: VerbaCard[] } | null = null;
 /** The caselists, read once per window. */
 let caselistsCache: CaselistInfo[] | null = null;
 
@@ -295,6 +295,8 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
   async function runVerba(prefix: boolean): Promise<void> {
     const api = deps.verba;
     if (!api || !alive) return;
+    // Every call is the newest: any answer still out is dropped when it lands.
+    const my = ++verbaGen;
     if (verbaOff()) {
       verbaList.replaceChildren();
       setVerbaStatus('Your card library is off.', 'info', true);
@@ -302,19 +304,20 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
     }
     const q = o.input.value.trim();
     if (!q) {
+      verbaList.replaceChildren();
       setVerbaStatus('Type a topic in the search box.');
       return;
     }
     const all = settings.get('verbaShowAll');
-    if (lastVerba && lastVerba.query === q && lastVerba.showAll === all) {
+    const libPath = verbaPathSetting();
+    if (lastVerba && lastVerba.query === q && lastVerba.showAll === all && lastVerba.path === libPath) {
       verbaList.replaceChildren(...lastVerba.cards.map(renderVerba));
       setVerbaStatus(verbaSummary(lastVerba.cards.length));
       return;
     }
-    const my = ++verbaGen;
     if (!verbaList.firstChild) setVerbaStatus('Searching your library…');
     try {
-      const reply = await api.verbaSearch(verbaPathSetting(), q, !all, prefix);
+      const reply = await api.verbaSearch(libPath, q, !all, prefix);
       if (!alive || my !== verbaGen) return;
       if (!reply.ok) {
         verbaList.replaceChildren();
@@ -322,7 +325,7 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
         return;
       }
       // A prefix answer is not cached: the finished word is asked again on Search.
-      if (!prefix) lastVerba = { query: q, showAll: all, cards: reply.cards };
+      if (!prefix) lastVerba = { query: q, showAll: all, path: libPath, cards: reply.cards };
       verbaList.replaceChildren(...reply.cards.map(renderVerba));
       setVerbaStatus(verbaSummary(reply.cards.length));
     } catch (err) {
@@ -562,7 +565,7 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
     render(last);
     setStatus(summary(last));
   }
-  if (lastVerba && deps.verba) {
+  if (lastVerba && deps.verba && lastVerba.path === verbaPathSetting()) {
     verbaList.replaceChildren(...lastVerba.cards.map(renderVerba));
     setVerbaStatus(verbaSummary(lastVerba.cards.length));
   }

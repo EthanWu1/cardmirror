@@ -244,8 +244,8 @@ export class VerbaLibrary {
            (SELECT rowid, bm25(cards_fts, 10.0, 3.0, 2.0, 1.0) AS score FROM cards_fts WHERE cards_fts MATCH ? ORDER BY score LIMIT ${CANDIDATES}) h
          JOIN cards c ON c.rowid = h.rowid ORDER BY h.score`,
       );
-      this.byGroup = this.db.prepare(`SELECT ${ROW_COLS} FROM cards c WHERE c.canonicalGroupKey = ? LIMIT 40`);
-      this.byFingerprint = this.db.prepare(`SELECT ${ROW_COLS} FROM cards c WHERE c.contentFingerprint = ? LIMIT 40`);
+      this.byGroup = this.db.prepare(`SELECT ${ROW_COLS} FROM cards c WHERE c.canonicalGroupKey = ? ORDER BY c.hasHighlight DESC, c.highlightWordCount DESC LIMIT 40`);
+      this.byFingerprint = this.db.prepare(`SELECT ${ROW_COLS} FROM cards c WHERE c.contentFingerprint = ? ORDER BY c.hasHighlight DESC, c.highlightWordCount DESC LIMIT 40`);
       this.full = this.db.prepare(
         `SELECT coalesce(shortCite, '') AS shortCite, substr(coalesce(body_markdown, ''), 1, ${MAX_MARKDOWN}) AS md,
                 substr(coalesce(body_plain, ''), 1, 1200) AS plain, canonicalGroupKey AS g, contentFingerprint AS f
@@ -277,7 +277,8 @@ export class VerbaLibrary {
     }
     const out: Array<{ card: VerbaCard; rank: number }> = [];
     for (const [rank, g] of groups.entries()) {
-      const hit = hits.find((h) => h.group === g)!;
+      // The hit that let the group in (in strict mode, one that passes).
+      const hit = hits.find((h) => h.group === g && (!strict || passesQuality(h)))!;
       const variants = this.variantsOf(hit);
       const pool = strict ? variants.filter(passesQuality) : variants;
       const best = bestVariant(pool.length ? pool : [hit]) ?? hit;

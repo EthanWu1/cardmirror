@@ -114,6 +114,9 @@ beforeAll(() => {
     // Duplicates by fingerprint only (no group key).
     { id: 'fp-1', tag: 'Quexal levy fails', shortCite: "Orr '22", md: cut('quexal levy'), school: 'Epsilon', fp: 'same-fp', group: null },
     { id: 'fp-2', tag: 'Quexal levy fails', shortCite: "Orr '22", md: cut('quexal levy'), school: 'Zeta', fp: 'same-fp', group: null },
+    // A group whose best-ranked copy is uncut: strict mode shows the cut copy, never the uncut one.
+    { id: 'g2-raw', tag: 'Plinkett tariff plinkett tariff plinkett', shortCite: "Ash '21", md: 'plinkett tariff plinkett tariff, nothing marked', group: 'ash21::y' },
+    { id: 'g2-cut', tag: 'Plinkett tariff', shortCite: "Ash '21", md: cut('plinkett tariff'), group: 'ash21::y', school: 'Theta' },
     // Hostile text, to show it comes back as data.
     { id: 'hostile', tag: 'Hostile <script>alert(1)</script> blorptax', shortCite: "Evil '23", md: '<img src=x onerror=alert(1)> ==<u>blorptax</u>== <u onclick="x()">clicky</u>' },
   ]);
@@ -182,6 +185,12 @@ describe('search', () => {
     const lastFull = cards.map((c) => c.fullCite).lastIndexOf(true);
     expect(lastFull).toBeLessThan(firstShort);
     expect(cards.find((c) => c.id === 'body')!.fullCite).toBe(false);
+  });
+
+  it('strict: a group let in by a later cut copy never shows its uncut top hit', () => {
+    const l = open(lib);
+    expect(l.search('plinkett tariff').map((c) => c.id)).toEqual(['g2-cut']);
+    expect(l.search('plinkett tariff', { strict: false }).map((c) => c.id)).toHaveLength(1);
   });
 
   it('folds by content fingerprint when there is no group key', () => {

@@ -221,6 +221,40 @@ describe('Cards tab: your card library', () => {
     }
   });
 
+  it('a late answer never replaces a newer one (empty box, cached topic)', async () => {
+    const pending: Array<(cards: VerbaCard[]) => void> = [];
+    const verba: VerbaApi = {
+      verbaCheck: async (p) => ({ ok: true, path: p ?? '' }),
+      verbaSearch: (p) => new Promise((resolve) => pending.push((cards) => resolve({ ok: true, path: p ?? '', cards, ms: 1 }))),
+    };
+    h = mount(verba);
+    cardsTab(h.root).click();
+    await flush();
+    pending.shift()!([VC()]);
+    await flush();
+    expect(h.root.querySelectorAll('.pmd-research-verba-card')).toHaveLength(1);
+    // A search goes out, then the box is emptied before it answers.
+    h.input.value = 'zorbium tax war';
+    h.form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    h.input.value = '';
+    h.form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    pending.shift()!([VC({ id: 'late', tag: 'Late answer' })]);
+    await flush();
+    expect(h.root.querySelectorAll('.pmd-research-verba-card')).toHaveLength(0);
+    // Back to the cached topic while another search is out: the cache stays.
+    h.input.value = 'zorbium tax war';
+    h.form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    h.input.value = 'zorbium tax';
+    h.form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    pending.shift()!([VC({ id: 'late2', tag: 'Late answer two' })]);
+    await flush();
+    expect(h.root.querySelector('.pmd-research-verba-card .pmd-research-title')!.textContent).toBe('Zorbium tax cuts emissions');
+  });
+
   it('Show all Verba cards turns the filters off and is remembered', async () => {
     const verba = fakeVerba([VC()]);
     h = mount(verba);

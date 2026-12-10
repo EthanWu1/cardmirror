@@ -33,6 +33,9 @@ function failAll(msg: string): void {
 }
 
 function service(): UtilityProcess {
+  // Kept until its `exit` event (pid is undefined both before `spawn` and
+  // after exit, so it cannot tell a starting process from a dead one). A
+  // request sent in the brief gap before `exit` fails at that event.
   if (svc) return svc;
   const child = utilityProcess.fork(path.join(__dirname, 'verba-library-service.js'), [], {
     serviceName: 'cardmirror-verba-library',
