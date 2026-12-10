@@ -25,6 +25,11 @@ if (!parsed || typeof parsed.url !== 'string' || !parsed.url.trim()) {
   console.error('[write-card-pack] CARD_PACK_JSON has no "url"');
   process.exit(1);
 }
+// The sha256 is what stops a swapped Drive file from being installed.
+if (typeof parsed.sha256 !== 'string' || !/^[0-9a-f]{64}$/i.test(parsed.sha256.trim())) {
+  console.error('[write-card-pack] CARD_PACK_JSON needs "sha256" (the .card-pack.json written by Export has it)');
+  process.exit(1);
+}
 const out = path.join(__dirname, '..', 'card-pack.json');
 fs.writeFileSync(out, `${JSON.stringify(parsed, null, 2)}\n`);
 console.log(`[write-card-pack] wrote ${out}`);

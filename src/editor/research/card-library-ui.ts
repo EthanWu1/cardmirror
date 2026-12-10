@@ -72,6 +72,28 @@ function btn(cls: string, text: string, onClick: () => void, title?: string): HT
 }
 
 /** "cut by 3 teams" ('' for one). */
+/**
+ * A library card's JSON (from source files or a pack someone else made) as
+ * a node safe to insert: it must be a card, every comment mark is dropped
+ * (a pack could otherwise tie its text to comment threads in the user's
+ * document), and the schema's content and attribute checks run (which
+ * nodeFromJSON alone skips). Throws on anything else.
+ */
+export function libraryCardNode(json: unknown): PMNode | null {
+  const node = schema.nodeFromJSON(json);
+  if (node.type.name !== 'card') return null;
+  const strip = (n: PMNode): PMNode => {
+    const marks = n.marks.filter((m) => m.type.name !== 'comment_range');
+    if (n.isText) return n.mark(marks);
+    const kids: PMNode[] = [];
+    n.forEach((k) => kids.push(strip(k)));
+    return n.type.create(n.attrs, kids, marks);
+  };
+  const clean = strip(node);
+  clean.check();
+  return clean;
+}
+
 export function teamsText(n: number): string {
   return n > 1 ? `cut by ${n} teams` : '';
 }
@@ -116,8 +138,8 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     }
     try {
       // nodeFromJSON skips the schema's content and attribute checks; run them.
-      const node = schema.nodeFromJSON(res.json);
-      node.check();
+      const node = libraryCardNode(res.json);
+      if (!node) throw new Error('not a card');
       return node;
     } catch {
       showToast('The card could not be read.');

@@ -56,6 +56,10 @@ function cardPackDefine() {
     const raw = require('fs').readFileSync(file, 'utf8');
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.url === 'string' && parsed.url.trim()) {
+      // Without the sha256 a swapped Drive file would be accepted.
+      if (typeof parsed.sha256 !== 'string' || !/^[0-9a-f]{64}$/i.test(parsed.sha256.trim())) {
+        throw new Error('card-pack.json needs "sha256" (the .card-pack.json written by Export has it)');
+      }
       pack = {
         url: parsed.url.trim(),
         sizeBytes: Number(parsed.sizeBytes) || 0,
