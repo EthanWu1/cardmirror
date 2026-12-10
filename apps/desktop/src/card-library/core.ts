@@ -72,6 +72,20 @@ import {
   strHash,
 } from './card-table.js';
 import type { ExtractedCard } from './extract.js';
+import {
+  CARD_LIBRARY_MIN_QUALITY,
+  type CardLibraryCiteFields,
+  type CardLibraryStanceParams,
+  type CardLibraryStanceResult,
+  type CardLibraryStanceStatus,
+} from '../../../../src/editor/card-library-protocol.js';
+import { cleanTag } from './tag-clean.js';
+import { normalizeLibraryCite, parseLibraryCite } from './cite-normalize.js';
+import { fallbackQuality } from './quality.js';
+import { rankByBandAndQuality, relaxedQueries } from './rank.js';
+import { orderByStance, type StanceScorer } from './stance/stance.js';
+import { FLAG_HIGHLIGHT } from './card-table.js';
+import { SIG_BYTES } from './near-dup.js';
 import { DEFAULT_ZIP_LIMITS, ZipFile, readZipDirectory, type ZipLimits } from './zip-reader.js';
 import { DownloadError, checkBulkUrl, downloadResumable, isCaselistDownloadUrl, type FetchLike } from './download.js';
 
@@ -99,6 +113,11 @@ export interface CardLibraryCoreOptions {
   maxFolderFiles?: number;
   onStatus?(status: CardLibraryStatus): void;
   onChanged?(): void;
+  /** The "for my argument" NLI model (absent: the filter reports
+   *  'missing' and results stay keyword-and-quality only). */
+  stance?: StanceScorer;
+  /** Cards the stance filter scores at a time. Default 60. */
+  stanceTop?: number;
 }
 
 export interface CardLibraryCore {
@@ -117,6 +136,11 @@ export interface CardLibraryCore {
   cancel(session: string, qid: number): void;
   closeSession(session: string): void;
   card(id: number, tag: string): Promise<CardLibraryCardResult>;
+  /** Re-order the session's latest result by the "for my argument" filter. */
+  stance(session: string, params: CardLibraryStanceParams): Promise<CardLibraryStanceResult>;
+  stanceStatus(): Promise<CardLibraryStanceStatus>;
+  /** Start the filter's one-time model download. */
+  stanceDownload(): Promise<{ started: boolean }>;
   /** Resolves when nothing is downloading, copying or waiting to index. */
   idle(): Promise<void>;
   close(): Promise<void>;
@@ -169,6 +193,9 @@ interface RowMeta {
   p: string;
   /** Entry name inside the source. */
   n: string;
+  /** The cite read into fields (absent in rows indexed before fields
+   *  existed: read from `c` when shown). */
+  f?: CardLibraryCiteFields | null;
 }
 
 interface PendingFile {
@@ -182,6 +209,11 @@ interface SessionResult {
   accepted: QueryRef[];
   raw: number;
   total: number;
+  query: string;
+  /** Card ids in `accepted` (relaxed queries add only new ones). */
+  seen: Set<number>;
+  /** Stance labels of scored cards, by id. */
+  stance: Map<number, 'for' | 'neutral' | 'against'>;
 }
 
 interface Session {
@@ -253,6 +285,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   const sourcesDir = path.join(root, 'sources');
   const statePath = path.join(root, 'state.json');
   const cardsPath = path.join(root, 'cards.bin');
+  /** Per card: author-year key and body signature (near-dup.ts). */
+  const sigsPath = path.join(root, 'sigs.bin');
   const concurrency = Math.max(1, opts.concurrency ?? 2);
   const flushRows = opts.flushRows ?? 20_000;
   const flushDelayMs = opts.flushDelayMs ?? 20_000;
@@ -317,22 +351,43 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     let count = table.persisted;
     if (table.count !== table.persisted) {
       count = table.count;
-      const bytes = table.unpersisted();
-      const fh = await fsp.open(cardsPath, 'r+').catch(() => fsp.open(cardsPath, 'w+'));
-      try {
-        // Cut any tail a crash left past the last checkpoint first.
-        const size = (await fh.stat()).size;
-        if (size !== table.persisted * RECORD_BYTES) await fh.truncate(table.persisted * RECORD_BYTES);
-        await fh.write(bytes, 0, bytes.length, table.persisted * RECORD_BYTES);
-        await fh.sync();
-      } finally {
-        await fh.close();
-      }
+      // Signatures first: cards.bin's length is what counts as written.
+      await appendAt(sigsPath, table.unpersistedSigs(), table.persisted * SIG_BYTES);
+      await appendAt(cardsPath, table.unpersisted(), table.persisted * RECORD_BYTES);
     }
     // One synchronous step: count, progress and the new segment together.
     table.persisted = count;
     for (const [id, p] of progress) checkpoint.set(id, p);
     onCommit?.();
+  }
+
+  /** Write `bytes` at `at` (cutting any tail a crash left past it first;
+   *  a shorter file, from before signatures existed, is padded with
+   *  "no signature" records) and fsync. */
+  async function appendAt(file: string, bytes: Uint8Array, at: number): Promise<void> {
+    const fh = await fsp.open(file, 'r+').catch(() => fsp.open(file, 'w+'));
+    try {
+      const size = (await fh.stat()).size;
+      if (size > at) await fh.truncate(at);
+      else if (size < at && file === sigsPath) {
+        // Pad with the table's own (empty) records for the missing cards.
+        const all = table.allSigs();
+        await fh.write(all, size, at - size, size);
+      }
+      await fh.write(bytes, 0, bytes.length, at);
+      await fh.sync();
+    } finally {
+      await fh.close();
+    }
+  }
+
+  /** Rewrite cards.bin and sigs.bin whole (after the upgrade pass scored
+   *  old cards in place). */
+  async function rewriteCards(): Promise<void> {
+    const sigs = table.allSigs();
+    const recs = table.allRecords();
+    await writeAtomic(sigsPath, Buffer.from(sigs.buffer, sigs.byteOffset, sigs.byteLength));
+    await writeAtomic(cardsPath, Buffer.from(recs.buffer, recs.byteOffset, recs.byteLength));
   }
 
   async function load(): Promise<void> {
@@ -354,7 +409,10 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       try {
         const buf = await fsp.readFile(cardsPath);
         const want = Math.max(0, st.cardCount | 0) * RECORD_BYTES;
-        table.load(buf.subarray(0, Math.min(want, buf.length)));
+        // sigs.bin is absent in a library from before signatures: its
+        // cards load unscored and the upgrade pass fills them in.
+        const sigs = await fsp.readFile(sigsPath).catch(() => new Uint8Array(0));
+        table.load(buf.subarray(0, Math.min(want, buf.length)), sigs);
       } catch {
         table.load(new Uint8Array(0));
       }

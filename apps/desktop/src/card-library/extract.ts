@@ -12,6 +12,7 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import { fromDocx } from '../../../../src/import/index.js';
 import { assertSafeDocxSize, extractDoc, placeableCard } from '../../../../src/editor/caselist/scout-cards.js';
+import { cardExtras, type CardExtras } from './enrich.js';
 
 export interface ExtractedCard {
   /** Place among the document's cards (0 = first). */
@@ -33,6 +34,8 @@ export interface ExtractedCard {
   marked: number;
   /** The cite is a full one with a 4-digit year. */
   fullCite: boolean;
+  /** Quality score, cite fields, near-copy key and signature (enrich.ts). */
+  extras?: CardExtras;
 }
 
 const PREVIEW_CHARS = 320;
@@ -161,6 +164,7 @@ export function libraryCardsOf(doc: PMNode): ExtractedCard[] {
       tagWords: countWords(c.tag),
       marked,
       fullCite: isFullCite(cite, shortCite),
+      extras: cardExtras(c.node, c.tag, cite, shortCite, c.body),
     });
   });
   return out;
