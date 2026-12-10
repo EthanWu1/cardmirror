@@ -1485,7 +1485,12 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     if (s.kind === 'pack') {
       if (!reader.pack) throw new Error('not a pack');
       const cards = parseMetaChunk(bytes, reader.pack.chunkSize(entry)).map(extractedOf);
-      // A version 1 pack has no scores: score its cards from their bodies.
+      // Scores and near-copy signatures are taken as written only from the
+      // built-in pack (its sha256 is pinned in this build). Anyone else's
+      // pack could claim a top score or another card's signature to push
+      // real cards out of their group, so its cards are scored here from
+      // their bodies, as a version 1 pack's are.
+      if (s.origin !== 'built-in') for (const c of cards) delete c.extras;
       if (cards.some((c) => !c.extras)) {
         const bodies = await reader.pack.bodyChunk(entry);
         for (const c of cards) {
@@ -1827,7 +1832,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       const label = stance?.get(id);
       hits.push({
         id,
-        tag: trim(cleanTag(rec.text) || rec.text, HIT_TEXT_MAX),
+        tag: trim(rec.text === '(no tag)' ? rec.text : cleanTag(rec.text) || rec.text, HIT_TEXT_MAX),
         tagRaw: trim(rec.text, HIT_TEXT_MAX),
         cite: trim(cite.text, HIT_TEXT_MAX),
         citeMark: cite.markTo <= HIT_TEXT_MAX ? [cite.markFrom, cite.markTo] : [0, 0],
@@ -1970,8 +1975,13 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       }
       if (!scores) return out('missing');
       if (s.result !== r) return { ...out('ok'), cancelled: true };
-      done = { head, scores, hidden: 0, onClaim: pairs.map((p) => tagOnClaim(p.premise, r.query)) };
-      stanceHeads.set(r, done);
+      // Another call for this result may have finished while this one
+      // waited for the model: keep its bookkeeping (its hidden count).
+      done = stanceHeads.get(r);
+      if (!done) {
+        done = { head, scores, hidden: 0, onClaim: pairs.map((p) => tagOnClaim(p.premise, r.query)) };
+        stanceHeads.set(r, done);
+      }
     }
     const against = params.against === true;
     const ordered = orderByStance(done.head, done.scores, against, done.onClaim);

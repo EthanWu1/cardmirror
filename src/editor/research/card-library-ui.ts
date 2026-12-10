@@ -19,7 +19,7 @@ import { CLIPBOARD_BUSY_MESSAGE } from '../clipboard-write.js';
 import type { InsertResult } from '../browser-ext/insert-cards.js';
 import { cardLibraryAvailable, getCardLibraryClient, type CardLibraryClient } from '../card-library-client.js';
 import type { CardLibraryHit, CardLibraryQueryResult, CardLibraryStanceResult } from '../card-library-protocol.js';
-import { libraryHitCite, withLibraryHead, type LibraryCite } from '../card-library-cite.js';
+import { insertCite, libraryHitCite, withLibraryHead, type LibraryCite } from '../card-library-cite.js';
 import type { CiteFormat } from '../cite-format.js';
 import { cardPreview } from './card-preview.js';
 import './card-library.css';
@@ -253,7 +253,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
       const node = libraryCardNode(res.json);
       if (!node) throw new Error('not a card');
       // The cleaned tag and the cite in the user's style; body and marks kept.
-      return withLibraryHead(node, c.tag, c.cite ? libraryHitCite(c, citeFormat()) : null);
+      return withLibraryHead(node, insertCite(c, citeFormat()));
     } catch {
       showToast('The card could not be read.');
       return null;

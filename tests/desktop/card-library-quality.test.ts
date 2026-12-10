@@ -387,6 +387,16 @@ describe('card library core: groups, quality and stance', () => {
     const page = await core.page('s', { qid: q, offset: 0, limit: 50 });
     expect(page.hits[0]!.tagRaw).toBe('Nuclear war leads to extinction');
     q++;
+
+    // Two calls overlapping (the toggle clicked while the model runs): the
+    // totals stay right whichever finishes last.
+    await core.query('s', { qid: q, query: 'nuclear war', limit: 50, all: true });
+    const [x, y] = await Promise.all([core.stance('s', { qid: q, limit: 50 }), core.stance('s', { qid: q, limit: 50, against: true })]);
+    expect([x.total, y.total].sort()).toEqual([2, 3]);
+    expect((await core.stance('s', { qid: q, limit: 50 })).total).toBe(2);
+    expect((await core.stance('s', { qid: q, limit: 50, against: true })).total).toBe(3);
+    expect((await core.stance('s', { qid: q, limit: 50 })).total).toBe(2);
+    q++;
   });
 });
 

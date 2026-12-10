@@ -13,6 +13,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { schema } from '../schema/index.js';
 import { buildStandardCite, DEFAULT_CITE_FORMAT, type CiteFields, type CiteFormat } from './cite-format.js';
 import type { CardLibraryCiteFields, CardLibraryHit } from './card-library-protocol.js';
+import { cleanTag } from './card-library-tag.js';
 
 /** Cite fields as the cite builder takes them. */
 export function citeFieldsOf(f: CardLibraryCiteFields): CiteFields {
@@ -51,6 +52,15 @@ export function libraryHitCite(hit: Pick<CardLibraryHit, 'cite' | 'citeMark' | '
   return { text: hit.cite, markFrom: from, markTo: to <= hit.cite.length ? to : 0 };
 }
 
+/** The cite to write into an inserted card: null (keep the card's own)
+ *  when the library could only send a shortened cleaned copy. */
+export function insertCite(hit: Pick<CardLibraryHit, 'cite' | 'citeMark' | 'citeFields'>, fmt?: CiteFormat, now: Date = new Date()): LibraryCite | null {
+  if (!hit.cite) return null;
+  const c = libraryHitCite(hit, fmt, now);
+  const rebuilt = c.text !== hit.cite;
+  return rebuilt || !hit.cite.endsWith('…') ? c : null;
+}
+
 function citeParagraph(cite: LibraryCite, attrs: Record<string, unknown> | null): PMNode {
   const t = cite.text;
   const kids: PMNode[] = [];
@@ -63,18 +73,20 @@ function citeParagraph(cite: LibraryCite, attrs: Record<string, unknown> | null)
 }
 
 /**
- * The card (already checked by libraryCardNode) with the cleaned tag and
- * the library cite: the tag's text is replaced only when cleaning changed
- * it (so its own marks stay otherwise), the first cite paragraph is
- * replaced by the cite (one is added after the tag when there was none).
+ * The card (already checked by libraryCardNode) with its own tag cleaned
+ * and the library cite: the tag's text is replaced only when cleaning
+ * changed it (so its own marks stay otherwise; an empty tag stays empty),
+ * the first cite paragraph is replaced by the cite (one is added after the
+ * tag when there was none). Pass a null cite to keep the original.
  * Everything else, the body and its marks included, is kept.
  */
-export function withLibraryHead(card: PMNode, tag: string, cite: LibraryCite | null): PMNode {
+export function withLibraryHead(card: PMNode, cite: LibraryCite | null): PMNode {
   if (card.type.name !== 'card') return card;
   const kids: PMNode[] = [];
   let citeDone = !cite || !cite.text;
   card.forEach((child, _off, i) => {
     if (i === 0 && child.type.name === 'tag') {
+      const tag = cleanTag(child.textContent);
       const same = !tag || child.textContent === tag;
       kids.push(same ? child : child.type.create(child.attrs, schema.text(tag)));
       return;

@@ -21,6 +21,7 @@ import { resolveBulkDownload } from '../../src/editor/card-library-download.js';
 import { CaselistError } from '../../src/editor/caselist/caselist-api.js';
 import type { CardLibraryHit, CardLibraryQueryParams, CardLibraryStatus } from '../../src/editor/card-library-protocol.js';
 import { sourceStatusText, formatBytes } from '../../src/editor/research/card-library-settings-ui.js';
+import { insertCite, withLibraryHead } from '../../src/editor/card-library-cite.js';
 
 function makeView(): EditorView {
   const doc = schema.nodes['doc']!.createChecked(null, [schema.nodes['paragraph']!.create(null, schema.text('Notes'))]);
@@ -330,6 +331,31 @@ describe('resolving an openCaselist bulk download', () => {
   it('says when there is no bulk file yet', async () => {
     const r = await resolveBulkDownload('hsld25', { list: async () => [] });
     expect(r).toMatchObject({ ok: false, kind: 'none' });
+  });
+});
+
+describe('withLibraryHead', () => {
+  const make = (tagText: string, citeText: string) =>
+    schema.nodes['card']!.createChecked(null, [
+      schema.nodes['tag']!.create({ id: newHeadingId() }, tagText ? schema.text(tagText) : null),
+      schema.nodes['cite_paragraph']!.create(null, schema.text(citeText)),
+      schema.nodes['card_body']!.create(null, schema.text('Body', [schema.marks['highlight']!.create({ color: 'cyan' })])),
+    ]);
+
+  it('cleans the card’s own tag, keeps an empty tag empty, keeps the body marks', () => {
+    const a = withLibraryHead(make('1AC — tariffs hurt growth', 'Old cite'), { text: 'New cite', markFrom: 0, markTo: 3 });
+    expect(a.child(0).textContent).toBe('Tariffs hurt growth.');
+    expect(a.child(1).textContent).toBe('New cite');
+    expect(a.child(2).firstChild!.marks.map((m) => m.type.name)).toEqual(['highlight']);
+    const b = withLibraryHead(make('', 'Old cite'), null);
+    expect(b.child(0).textContent).toBe('');
+    expect(b.child(1).textContent).toBe('Old cite');
+  });
+
+  it('keeps the original cite when the library only sent a shortened copy', () => {
+    const long = `${'x'.repeat(598)}…`;
+    expect(insertCite({ cite: long, citeMark: [0, 0], citeFields: null })).toBeNull();
+    expect(insertCite({ cite: 'Short cite', citeMark: [0, 5], citeFields: null })).toEqual({ text: 'Short cite', markFrom: 0, markTo: 5 });
   });
 });
 

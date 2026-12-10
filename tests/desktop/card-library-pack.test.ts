@@ -316,6 +316,20 @@ describe('library pack: export then import', () => {
     expect((await ask(core, 'new card')).total).toBe(2);
   });
 
+  it('a version 2 pack from anyone but the built-in link is scored here, not as it claims', async () => {
+    const forged = { ...META, t: 'Forged top card', hi: 44, q: 100, ay: 12345, sg: 'ab12'.repeat(24), hl: 999 };
+    const p = craftPack('forged.cmpack', { cards: [forged], manifest: { version: 2 } });
+    const core = makeCore(path.join(tmp, 'forged'));
+    await core.addPaths([p]);
+    await core.idle();
+    expect(core.status().sources[0]!.status).toBe('done');
+    const hit = (await ask(core, 'forged')).hits[0]!;
+    expect(hit.quality).toBeGreaterThanOrEqual(0);
+    expect(hit.quality).toBeLessThan(100);
+    // BODY is underlined, not highlighted.
+    expect(hit.highlighted).toBe(false);
+  });
+
   it('the writer goes past one chunk', async () => {
     const file = path.join(tmp, 'many.cmpack');
     const w = await PackWriter.create(file, { chunkCards: 4, level: 1 });
