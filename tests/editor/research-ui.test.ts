@@ -14,6 +14,7 @@ import { schema } from '../../src/schema/index.js';
 import { settings } from '../../src/editor/settings.js';
 import { openResearch, __resetResearchForTests } from '../../src/editor/research/research-ui.js';
 import { RateLimiter } from '../../src/editor/research/research-api.js';
+import { RequestGate } from '../../src/editor/research/find-book.js';
 import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS, RIBBON_COMMAND_LABELS } from '../../src/editor/ribbon-commands.js';
 import type { FetchResult } from '../../src/editor/card-resolve.js';
 import type { CardLibraryClient } from '../../src/editor/card-library-client.js';
@@ -130,6 +131,9 @@ describe('Research panel', () => {
     const paywalled = Array.from(items).find((li) => li.querySelector('.pmd-research-badge-paywalled'))!;
     expect(buttonsNamed(paywalled, 'Open through library')).toHaveLength(0);
     expect(dialog().querySelector('.pmd-research-foot')!.textContent).toContain('Settings');
+    // Find this book: on the paywalled row, not on the free one.
+    expect(buttonsNamed(paywalled, 'Find this book')).toHaveLength(1);
+    expect(buttonsNamed(first, 'Find this book')).toHaveLength(0);
     buttonsNamed(paywalled, 'Ask the author')[0]!.click();
     expect(opened[1]!.startsWith('mailto:?subject=')).toBe(true);
     expect(f.calls.some((u) => /mailto/i.test(u))).toBe(false);
@@ -180,6 +184,9 @@ describe('Research panel', () => {
     for (const name of ['Cut a card', 'Open', 'Show its cards', 'More from this author']) expect(buttonsNamed(items[0]!, name)).toHaveLength(1);
     expect(buttonsNamed(items[1]!, 'Show its cards')).toHaveLength(1);
     expect(buttonsNamed(items[1]!, 'Newer work citing this')).toHaveLength(1);
+    // A web brief with its own link is not a book; the free paper is not either.
+    expect(buttonsNamed(items[0]!, 'Find this book')).toHaveLength(0);
+    expect(buttonsNamed(items[1]!, 'Find this book')).toHaveLength(0);
 
     buttonsNamed(items[0]!, 'Show its cards')[0]!.click();
     await flush();
@@ -191,6 +198,87 @@ describe('Research panel', () => {
     expect(filter.textContent).toContain('Cards cut from “The Levy Brief”');
     expect(dialog().querySelectorAll('.pmd-card-library-card')).toHaveLength(1);
     expect(dialog().querySelector('.pmd-card-library-switch')).toBeNull();
+  });
+
+  it('a book teams cut (no link) gets Find this book, which checks Open Library with the title and surname only', async () => {
+    const book: CardLibrarySource = {
+      key: 't:the invented tome|roe', title: 'The Invented Tome: A Study', publication: 'Example Press', author: 'Jo Roe', quals: 'professor at Nowhere',
+      moreAuthors: false, year: 2001, url: '', doi: '', teams: 3, cards: 4, quality: 0,
+    };
+    const client = {
+      status: async () => ({ ready: true, paused: false, busy: false, sources: [], cards: 1, unique: 1, diskBytes: 1 }),
+      query: async (p: { qid: number }) => ({ qid: p.qid, cancelled: false, total: 1, offset: 0, hits: [], tookMs: 1 }),
+      sources: async (p: { qid: number }) => ({ qid: p.qid, cancelled: false, sources: [book], total: 1, scanned: 1, capped: false, tookMs: 1 }),
+      onChanged: () => () => {},
+      onStatus: () => () => {},
+    } as unknown as CardLibraryClient;
+    const f = fakeFetch();
+    const fetchBook = async (u: string): Promise<FetchResult> => {
+      if (u.startsWith('https://openlibrary.org/')) {
+        f.calls.push(u);
+        return { ok: true, kind: 'json', text: JSON.stringify({ docs: [{ key: '/works/OL1W', title: 'The Invented Tome', author_name: ['Jo Roe'], ebook_access: 'borrowable', lending_edition_s: 'OL2M' }] }) };
+      }
+      return f.fetch(u);
+    };
+    const opened: string[] = [];
+    openResearch(view, { fetch: fetchBook, limiter: noWait(), bookGate: new RequestGate(0), openExternal: (u) => opened.push(u), cardLibrary: async () => client });
+    const input = dialog().querySelector('.pmd-research-input') as HTMLInputElement;
+    input.value = 'imaginary levies';
+    (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    const row = Array.from(dialog().querySelectorAll<HTMLElement>('.pmd-research-library-source')).find((li) => li.dataset['source'] === book.key)!;
+    expect(row).toBeTruthy();
+    buttonsNamed(row, 'Find this book')[0]!.click();
+    await flush();
+    const ol = f.calls.filter((u) => u.includes('openlibrary.org'));
+    expect(ol).toHaveLength(1);
+    const sent = new URL(ol[0]!);
+    expect(sent.searchParams.get('title')).toBe('The Invented Tome');
+    expect(sent.searchParams.get('author')).toBe('Roe');
+    expect(ol[0]).not.toMatch(/Nowhere|professor|Jo%20Roe|Jo\+Roe/);
+    const labels = Array.from(row.querySelectorAll('.pmd-research-book-list button')).map((b) => b.textContent);
+    expect(labels[0]).toBe('Borrow on Open Library');
+    buttonsNamed(row, 'Borrow on Open Library')[0]!.click();
+    expect(opened).toEqual(['https://openlibrary.org/books/OL2M']);
+  });
+
+  it('Find this book on a chapter looks for the book it is in, with no author', async () => {
+    const chapter = JSON.stringify({
+      status: 'ok',
+      message: {
+        items: [
+          {
+            DOI: '10.5555/zz.chap.1',
+            title: ['Imaginary Levies in Wartime'],
+            author: [{ given: 'Cy', family: 'Chapterwright' }],
+            issued: { 'date-parts': [[2010]] },
+            'container-title': ['The Handbook of Invented Taxes'],
+            type: 'book-chapter',
+          },
+        ],
+      },
+    });
+    const calls: string[] = [];
+    const fetch = async (u: string): Promise<FetchResult> => {
+      calls.push(u);
+      if (/crossref/.test(u)) return { ok: true, kind: 'json', text: chapter };
+      if (u.startsWith('https://openlibrary.org/')) return { ok: true, kind: 'json', text: JSON.stringify({ docs: [] }) };
+      return { ok: false, error: 'no route' };
+    };
+    openResearch(view, { fetch, limiter: noWait(), bookGate: new RequestGate(0), openExternal: () => {} });
+    const input = dialog().querySelector('.pmd-research-input') as HTMLInputElement;
+    input.value = 'imaginary levies';
+    (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    const row = Array.from(dialog().querySelectorAll<HTMLElement>('.pmd-research-result')).find((li) => li.querySelector('.pmd-research-title')!.textContent === 'Imaginary Levies in Wartime')!;
+    expect(row).toBeTruthy();
+    buttonsNamed(row, 'Find this book')[0]!.click();
+    await flush();
+    const ol = calls.filter((u) => u.startsWith('https://openlibrary.org/'));
+    expect(ol).toHaveLength(1);
+    const sent = new URL(ol[0]!);
+    expect(sent.searchParams.get('title')).toBe('The Handbook of Invented Taxes');
+    expect(sent.searchParams.has('author')).toBe(false);
   });
 
   it('offers Open through library when a sign-in link is set', async () => {
@@ -228,7 +316,7 @@ describe('Research panel', () => {
       if (second && /arxiv|semanticscholar/.test(u)) return Promise.resolve({ ok: false, error: 'offline' });
       return base.fetch(u);
     };
-    openResearch(view, { fetch, limiter: noWait(), openExternal: () => {} });
+    openResearch(view, { fetch, limiter: noWait(), bookGate: new RequestGate(0), openExternal: () => {} });
     const input = dialog().querySelector('.pmd-research-input') as HTMLInputElement;
     const submit = (): void => void (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
     input.value = 'first query';
@@ -369,7 +457,7 @@ describe('Research panel: think tanks and government', () => {
     const base = policyFetch();
     const fetch = (u: string): Promise<FetchResult> =>
       /api\.openalex\.org\/works\/doi:/.test(u) ? Promise.resolve({ ok: true, kind: 'json', text: '{"id":"https://openalex.org/W9990001"}' }) : base.fetch(u);
-    openResearch(view, { fetch, limiter: noWait(), openExternal: () => {} });
+    openResearch(view, { fetch, limiter: noWait(), bookGate: new RequestGate(0), openExternal: () => {} });
     await search('pretend policy');
     const status = (): string => dialog().querySelector('.pmd-research-status')!.textContent ?? '';
     const shown = (): number => dialog().querySelectorAll('.pmd-research-result').length;
