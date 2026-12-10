@@ -295,4 +295,93 @@ describe('Research panel: think tanks and government', () => {
     expect(f.calls).toHaveLength(0);
     expect(dialog().querySelector('.pmd-research-status')!.textContent).toContain('turned off');
   });
+
+  it('the chips do not filter References / Cited by, and the count counts only what is shown', async () => {
+    const base = policyFetch();
+    const fetch = (u: string): Promise<FetchResult> =>
+      /api\.openalex\.org\/works\/doi:/.test(u) ? Promise.resolve({ ok: true, kind: 'json', text: '{"id":"https://openalex.org/W9990001"}' }) : base.fetch(u);
+    openResearch(view, { fetch, limiter: noWait(), openExternal: () => {} });
+    await search('pretend policy');
+    const status = (): string => dialog().querySelector('.pmd-research-status')!.textContent ?? '';
+    const shown = (): number => dialog().querySelectorAll('.pmd-research-result').length;
+
+    chip('Papers').click();
+    const visible = shown();
+    expect(dialog().querySelectorAll('.pmd-research-result[data-group="papers"]').length).toBe(0);
+    expect(status()).toMatch(new RegExp(`^${visible} results \\(\\d+ hidden by the source chips\\)$`));
+
+    // A RAND report has a DOI, so its References can be listed: they are papers, shown although Papers is off.
+    const rand = Array.from(dialog().querySelectorAll('.pmd-research-result')).find((x) => x.querySelector('.pmd-research-kind')?.textContent === 'RAND report')!;
+    buttonsNamed(rand, 'References')[0]!.click();
+    await flush();
+    expect(dialog().querySelector('.pmd-research-crumb-text')!.textContent).toContain('References of');
+    expect(shown()).toBe(2);
+    expect(status()).toBe('2 papers');
+    // A chip clicked while References is open leaves that list alone.
+    chip('Think tanks').click();
+    expect(shown()).toBe(2);
+    chip('Think tanks').click();
+
+    buttonsNamed(dialog(), '← Back to results')[0]!.click();
+    expect(shown()).toBe(visible);
+    expect(status()).toMatch(new RegExp(`^${visible} results \\(`));
+  });
+
+  describe('a slow source', () => {
+    afterEach(() => vi.useRealTimers());
+
+    /** Niskanen answers only when `answer` is called. */
+    function slowNiskanen(): { fetch: (u: string) => Promise<FetchResult>; answer: () => void } {
+      const base = policyFetch();
+      let answer: () => void = () => {};
+      return {
+        fetch: (u: string) =>
+          /niskanencenter/.test(u) ? new Promise<FetchResult>((r) => (answer = () => r({ ok: true, kind: 'json', text: WP_NISKANEN }))) : base.fetch(u),
+        answer: () => answer(),
+      };
+    }
+    const titles = (): string[] => Array.from(dialog().querySelectorAll('.pmd-research-title')).map((t) => t.textContent ?? '');
+    const submit = (): void => {
+      (dialog().querySelector('.pmd-research-input') as HTMLInputElement).value = 'pretend policy';
+      (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    };
+
+    it('does not hold up the count and ranking, and lands below what the user has scrolled to', async () => {
+      vi.useFakeTimers();
+      const s = slowNiskanen();
+      openResearch(view, { fetch: s.fetch, limiter: noWait(), openExternal: () => {} });
+      submit();
+      await vi.advanceTimersByTimeAsync(2500);
+      const status = dialog().querySelector('.pmd-research-status')!.textContent ?? '';
+      expect(status).toMatch(/^\d+ results$/);
+      expect(kinds()).not.toContain('Niskanen Center analysis');
+      const before = titles();
+
+      // The user scrolls down; then Niskanen answers.
+      Object.defineProperty(dialog(), 'scrollTop', { configurable: true, value: 120 });
+      s.answer();
+      await vi.advanceTimersByTimeAsync(50);
+      const after = titles();
+      expect(after.slice(0, before.length)).toEqual(before.slice(0, Math.min(before.length, 60)));
+      expect(kinds()).toContain('Niskanen Center analysis');
+      const n = dialog().querySelectorAll('.pmd-research-result').length;
+      expect(dialog().querySelector('.pmd-research-status')!.textContent).toBe(`${n} results`);
+    });
+
+    it('is ranked in place when the user has not scrolled', async () => {
+      vi.useFakeTimers();
+      const s = slowNiskanen();
+      openResearch(view, { fetch: s.fetch, limiter: noWait(), openExternal: () => {} });
+      submit();
+      await vi.advanceTimersByTimeAsync(2500);
+      s.answer();
+      await vi.advanceTimersByTimeAsync(50);
+      const items = Array.from(dialog().querySelectorAll('.pmd-research-result'));
+      const isNisk = (x: Element): boolean => x.querySelector('.pmd-research-kind')?.textContent === 'Niskanen Center analysis';
+      const nisk = items.findIndex(isNisk);
+      expect(nisk).toBeGreaterThanOrEqual(0);
+      // Ranked among the rest, not simply put at the end.
+      expect(items.slice(nisk).some((x) => !isNisk(x))).toBe(true);
+    });
+  });
 });

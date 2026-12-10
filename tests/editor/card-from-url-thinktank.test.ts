@@ -101,6 +101,24 @@ describe('think-tank PDFs', () => {
     expect(pdfCoverDate('The Pretend Act of 2019\nAn overview', now)).toBeNull();
   });
 
+  it('cover dates: version and section numbers, document-number lines, and the last date wins', () => {
+    // Version, section and numeric dates are not cover dates.
+    expect(pdfCoverDate('Pretend Guidance\nVersion 3.12.2024\nSection 4/5/21', now)).toBeNull();
+    expect(pdfCoverDate('Pretend Standard Rev. 10/2023\nPart 12-2021', now)).toBeNull();
+    // A full ISO date with a 4-digit year counts.
+    expect(pdfCoverDate('Pretend Lab Report\n2023-09-14\nPrepared for an invented office', now)).toEqual({ year: 2023, month: 9, day: 14 });
+    // A date inside a document-number line belongs to that document.
+    expect(pdfCoverDate('Implementing Executive Order 14028 of May 12, 2021\nPretend Agency\nFebruary 2024', now)).toEqual({ year: 2024, month: 2, day: null });
+    expect(pdfCoverDate('Executive Order 14028 of May 12, 2021\nAn invented summary', now)).toBeNull();
+    expect(pdfCoverDate('Public Law 117-58, November 15, 2021\nPretend Act explained', now)).toBeNull();
+    // The cover names the original first and the update after it: the last one wins.
+    expect(pdfCoverDate('Pretend Programs\nOriginally published January 2022\nUpdated 7 March 2024', now)).toEqual({ year: 2024, month: 3, day: 7 });
+    // Day-month-year and abbreviated months.
+    expect(pdfCoverDate('Pretend Brief · Sept. 9, 2025', now)).toEqual({ year: 2025, month: 9, day: 9 });
+    // A year far in the future is not a date.
+    expect(pdfCoverDate('Pretend Outlook to March 2090', now)).toBeNull();
+  });
+
   it('builds the cite from the PDF when no registry knows it: cover date, host as publisher, no login author', async () => {
     const pdfText = async (): Promise<PdfExtract> => ({
       paragraphs: ['Pretend Deterrence in an Imaginary Strait', 'June 2025', 'Body text of the invented report goes on for a while and says things.'],

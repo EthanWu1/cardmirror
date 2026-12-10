@@ -613,6 +613,8 @@ export function citeUrl(w: ResearchWork): string {
 
 export interface RankWeights {
   free: number;
+  /** Share of `free` for a work free only on its own source site (0..1). */
+  sourceSiteFree: number;
   venue: Record<VenueKind, number>;
   doaj: number;
   citations: number;
@@ -624,7 +626,8 @@ export interface RankWeights {
 
 export const WEIGHTS: RankWeights = {
   free: 3,
-  venue: { journal: 2, conference: 1.4, book: 1.1, policy: 1.4, preprint: 0.7, other: 0.2 },
+  sourceSiteFree: 0.4,
+  venue: { journal: 2, conference: 1.4, book: 1.1, policy: 1, preprint: 0.7, other: 0.2 },
   doaj: 0.2,
   citations: 0.8,
   recency: 2,
@@ -670,11 +673,24 @@ function relevanceOf(w: ResearchWork): number {
   return Math.min(1, 1 / (1 + best / 8) + 0.05 * (ranks.length - 1));
 }
 
+/**
+ * The free-text part of the score. A think tank's or agency's own page is
+ * free by nature, so being free says little about it: a work whose only
+ * free copy is its source site gets `sourceSiteFree` of the bonus, and
+ * ranking stays driven by relevance (a weak policy hit must not outrank a
+ * strong, well-cited paper just for being free).
+ */
+function freeBonus(w: ResearchWork, weights: RankWeights): number {
+  const copies = freeCopies(w);
+  if (copies.length === 0) return 0;
+  return copies.every((f) => f.kind === 'source-site') ? weights.free * weights.sourceSiteFree : weights.free;
+}
+
 export function scoreWork(w: ResearchWork, filters: SearchFilters, now: Date, weights: RankWeights = WEIGHTS): { score: number; parts: RankParts } {
   const age = ageYears(w.date, now);
   const parts: RankParts = {
     relevance: weights.relevance * relevanceOf(w),
-    free: freeCopies(w).length > 0 ? weights.free : 0,
+    free: freeBonus(w, weights),
     venue: weights.venue[w.venueKind] + (w.inDoaj ? weights.doaj : 0),
     citations: weights.citations * Math.log10(1 + w.citedBy),
     recency: age === null ? 0 : weights.recency * RECENCY_SCALE[filters.date] * Math.pow(0.5, age / HALF_LIFE[filters.date]),
@@ -938,7 +954,10 @@ const TIMED_OUT = 'The source took too long to answer.';
 
 /** How long a policy source may wait for its turn (the request before it
  *  in its pool, its rate-limit gap) before it is given up for this search. */
-export const POLICY_WAIT_MS = 15_000;
+export const POLICY_WAIT_MS = 20_000;
+/** The paper Crossref search shares Crossref's one-at-a-time pool with
+ *  RAND and Chatham House, so it gets its own limit and never holds them. */
+export const CROSSREF_TIMEOUT_MS = 10_000;
 
 /** `p`, or `fallback` once `ms` have passed (the timer is always cleared). */
 async function within<T>(p: Promise<T>, ms: number | undefined, fallback: T, onLate: () => void): Promise<T> {
@@ -978,6 +997,14 @@ async function call(
   const giveUp = (): void => {
     gaveUp = true;
   };
+  // The pool slot goes to the next request once this one settles or is
+  // given up on, whichever comes first (a slow source never holds it).
+  let released = false;
+  const release = (): void => {
+    if (released) return;
+    released = true;
+    opts.done?.();
+  };
   const late: FetchResult = { ok: false, error: TIMED_OUT };
   let sent: Promise<FetchResult> | null = null;
   const turn = (async (): Promise<boolean> => {
@@ -988,7 +1015,8 @@ async function call(
   try {
     const go = await within(turn, opts.timeoutMs ? POLICY_WAIT_MS : undefined, false, giveUp);
     if (!go || gaveUp) {
-      r = late;
+      // Never asked: it was the one ahead of it (or the rate-limit gap) that was slow.
+      r = { ok: false, error: NOT_ASKED };
     } else {
       sent = (async (): Promise<FetchResult> => {
         try {
@@ -997,15 +1025,18 @@ async function call(
           return { ok: false, error: err instanceof Error ? err.message : String(err) };
         }
       })();
+      void sent.finally(release);
       r = await within(sent, opts.timeoutMs, late, giveUp);
     }
   } finally {
-    if (sent) void (sent as Promise<FetchResult>).finally(() => opts.done?.());
-    else opts.done?.();
+    release();
   }
   if (h.cancelled) throw new Cancelled();
   return r;
 }
+
+/** A request given up before it went out: no note blames this source. */
+const NOT_ASKED = 'Not asked in time.';
 
 function failNote(source: SourceName, r: FetchResult): { status: SourceStatus; note: string } {
   const name = SOURCE_LABELS[source];
@@ -1028,13 +1059,20 @@ const isPaperSource = (s: SourceName): s is PaperSource => (PAPER_SOURCES as rea
  *  (x-concurrency-limit: 1), so its searches go out one after another. */
 const POOL: Partial<Record<SourceName, string>> = { crossref: 'crossref', rand: 'crossref', chathamhouse: 'crossref' };
 
+/** How long past the paper sources the core answer waits for policy sources. */
+export const CORE_GRACE_MS = 2000;
+
 /** Which source groups to ask; every group is on unless set to false. */
 export type GroupSwitches = Partial<Record<SourceGroup, boolean>>;
 
 /**
  * Ask every service that can answer these filters, merge, filter and rank.
  * `onPartial` gets the ranked list each time another service answers, so
- * the panel fills in as answers arrive. Throws `Cancelled` when cancelled.
+ * the panel fills in as answers arrive. `onCore` fires once, when the paper
+ * sources and the quick policy sources are in (a slow policy source is not
+ * waited for past CORE_GRACE_MS): the panel settles its status and ranking
+ * then, and later answers only append. The returned promise has every
+ * source. Throws `Cancelled` when cancelled.
  */
 export async function searchAll(
   query: string,
@@ -1042,6 +1080,7 @@ export async function searchAll(
   deps: SearchDeps,
   handle: SearchHandle,
   onPartial?: (o: SearchOutcome) => void,
+  onCore?: (o: SearchOutcome) => void,
 ): Promise<SearchOutcome> {
   const now = deps.now ?? new Date();
   const q = query.replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -1085,6 +1124,25 @@ export async function searchAll(
     }
     return { results: rankWorks(applyFilters(merged, filters, now), filters, now), status: { ...status }, notes };
   };
+  // The core answer: every paper source plus the policy sources that are in
+  // by CORE_GRACE_MS after the papers. Slow policy sources come after it.
+  const settled = new Set<SourceName>();
+  const asked = order.filter((s) => !!urlOf(s));
+  let coreFired = false;
+  let graceTimer: ReturnType<typeof setTimeout> | undefined;
+  const fireCore = (): void => {
+    if (coreFired || handle.cancelled) return;
+    coreFired = true;
+    clearTimeout(graceTimer);
+    onCore?.(outcome());
+  };
+  const checkCore = (): void => {
+    if (coreFired) return;
+    if (asked.every((s) => settled.has(s))) return fireCore();
+    const papersIn = asked.filter(isPaperSource).every((s) => settled.has(s));
+    if (papersIn && graceTimer === undefined) graceTimer = setTimeout(fireCore, CORE_GRACE_MS);
+  };
+  checkCore();
   await Promise.all(
     order.map(async (source) => {
       const url = urlOf(source);
@@ -1103,20 +1161,27 @@ export async function searchAll(
         const mine = new Promise<void>((r) => (done = r));
         poolTail.set(pool, (after ?? Promise.resolve()).then(() => mine));
       }
-      const r = await call(deps, handle, source, url, { timeoutMs: policy ? POLICY_TIMEOUT_MS : undefined, after, done });
+      const timeoutMs = policy ? POLICY_TIMEOUT_MS : source === 'crossref' ? CROSSREF_TIMEOUT_MS : undefined;
+      const r = await call(deps, handle, source, url, { timeoutMs, after, done });
       if (r.ok && typeof r.text === 'string') {
         lists[source] = parse(source, r.text).map((w, i) => ({ ...w, ranks: { [source]: i } }));
         status[source] = 'ok';
+      } else if (r.error === NOT_ASKED) {
+        // The request ahead of it was the slow one, and that one has its own note.
+        status[source] = 'skipped';
       } else {
         const f = failNote(source, r);
         status[source] = f.status;
         if (policy) policyDown.push(source);
         else paperNotes.push(f.note);
       }
-      onPartial?.(outcome());
+      settled.add(source);
+      if (!handle.cancelled) onPartial?.(outcome());
+      checkCore();
     }),
   );
   if (handle.cancelled) throw new Cancelled();
+  fireCore();
   return outcome();
 }
 

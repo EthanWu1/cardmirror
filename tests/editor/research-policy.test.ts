@@ -8,16 +8,24 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  CORE_GRACE_MS,
+  CROSSREF_TIMEOUT_MS,
   RateLimiter,
   cardSource,
   citeFieldsOf,
+  emptyWork,
   mergeWorks,
   newHandle,
   parseCrossrefList,
+  WEIGHTS,
+  rankWorks,
+  scoreWork,
   searchAll,
   whyLine,
   type Clock,
+  type ResearchWork,
   type SearchFilters,
+  type SearchOutcome,
 } from '../../src/editor/research/research-api.js';
 import {
   POLICY_TIMEOUT_MS,
@@ -244,6 +252,52 @@ const POLICY_ROUTES: Array<[RegExp, FetchResult]> = [
   [/osti\.gov\/api/, { ok: true, kind: 'json', text: OSTI_RECORDS }],
 ];
 
+describe('ranking policy results against papers', () => {
+  const paper = (rank: number, citedBy: number): ResearchWork => ({
+    ...emptyWork(),
+    title: 'An Invented Study of Pretend Deterrence',
+    doi: '10.5555/pretend.1',
+    type: 'article',
+    venue: 'Journal of Imaginary Studies',
+    venueKind: 'journal',
+    citedBy,
+    date: { year: 2020, month: 6, day: null },
+    ranks: { openalex: rank },
+  });
+  const policy = (rank: number): ResearchWork => ({
+    ...emptyWork(),
+    title: 'A Short Invented Post on Pretend Deterrence',
+    type: 'report',
+    group: 'thinktanks',
+    kindLabel: 'Atlantic Council analysis',
+    venue: 'Atlantic Council',
+    venueKind: 'policy',
+    landingUrl: 'https://www.atlanticcouncil.org/blogs/pretend-post/',
+    free: [{ url: 'https://www.atlanticcouncil.org/blogs/pretend-post/', kind: 'source-site', via: 'Atlantic Council', pdf: false }],
+    date: { year: 2026, month: 10, day: 1 },
+    ranks: { atlanticcouncil: rank },
+  });
+
+  it('a strong, well-cited paywalled paper beats a weak policy hit that is free on its own site', () => {
+    const ranked = rankWorks([policy(6), paper(2, 120)], ANY, NOW);
+    expect(ranked[0]!.work.venueKind).toBe('journal');
+    expect(ranked[1]!.parts.free).toBeLessThan(3);
+    // With the old weights (full free bonus, policy venue 1.4) the weak post came first.
+    const old = { ...WEIGHTS, sourceSiteFree: 1, venue: { ...WEIGHTS.venue, policy: 1.4 } };
+    expect(scoreWork(policy(6), ANY, NOW, old).score).toBeGreaterThan(scoreWork(paper(2, 120), ANY, NOW, old).score);
+  });
+
+  it('a top policy hit still beats a weak paper', () => {
+    const ranked = rankWorks([paper(10, 5), policy(0)], ANY, NOW);
+    expect(ranked[0]!.work.venueKind).toBe('policy');
+  });
+
+  it('a paper with a repository copy keeps the full free bonus', () => {
+    const w: ResearchWork = { ...paper(2, 0), free: [{ url: 'https://repo.example/x.pdf', kind: 'openalex-oa-url', via: 'Example Repository', pdf: true }] };
+    expect(rankWorks([w], ANY, NOW)[0]!.parts.free).toBe(3);
+  });
+});
+
 describe('searchAll with the policy sources', () => {
   it('asks each policy source once, labels every result, and ranks them with the papers', async () => {
     const f = routes(POLICY_ROUTES);
@@ -322,31 +376,79 @@ describe('searchAll with the policy sources', () => {
     expect(out.status.chathamhouse).toBe('ok');
   });
 
-  it('a pooled request that times out keeps the pool until it really settles', async () => {
+  it('a pooled request that times out gives the pool to the next one at its time limit', async () => {
     vi.useFakeTimers();
-    let inFlight = 0;
-    let most = 0;
-    const tracked = (ms: number, text: string) => (): Promise<FetchResult> => {
-      inFlight++;
-      most = Math.max(most, inFlight);
-      return new Promise((r) =>
-        setTimeout(() => {
-          inFlight--;
-          r({ ok: true, kind: 'json', text });
-        }, ms),
-      );
+    const sentAt: Record<string, number> = {};
+    const start = Date.now();
+    const tracked = (name: string, ms: number, text: string) => (): Promise<FetchResult> => {
+      sentAt[name] = Date.now() - start;
+      return new Promise((r) => setTimeout(() => r({ ok: true, kind: 'json', text }), ms));
     };
-    // RAND answers after 12 s (past its 8 s limit); Chatham House must not go out before then.
+    // RAND answers after 30 s (far past its 8 s limit); Chatham House goes out at RAND's limit, not after 30 s.
     const f = routes([
-      [/prefixes\/10\.7249\//, tracked(12_000, RAND_PREFIX)],
-      [/prefixes\/10\.55317\//, tracked(10, CHATHAM_PREFIX)],
+      [/prefixes\/10\.7249\//, tracked('rand', 30_000, RAND_PREFIX)],
+      [/prefixes\/10\.55317\//, tracked('chatham', 10, CHATHAM_PREFIX)],
+      ...POLICY_ROUTES,
     ]);
     const p = searchAll('pretend', ANY, { fetch: f.fetch, limiter: new RateLimiter(fakeClock()), now: NOW, groups: { papers: false, government: false } }, newHandle());
-    await vi.advanceTimersByTimeAsync(13_000);
+    await vi.advanceTimersByTimeAsync(POLICY_TIMEOUT_MS + 100);
+    expect(sentAt['chatham']).toBeGreaterThanOrEqual(POLICY_TIMEOUT_MS);
+    await vi.advanceTimersByTimeAsync(30_000);
     const out = await p;
     expect(out.status.rand).toBe('failed');
     expect(out.status.chathamhouse).toBe('ok');
-    expect(most).toBe(1);
+    expect(out.notes).toEqual(['RAND did not answer, showing other sources.']);
+  });
+
+  it('a slow Crossref paper search has its own limit, frees RAND and Chatham House, and the note names Crossref', async () => {
+    vi.useFakeTimers();
+    const f = routes([
+      [/api\.crossref\.org\/works/, () => new Promise<FetchResult>(() => {})],
+      [/openalex|semanticscholar|arxiv/, { ok: true, kind: 'json', text: '{}' }],
+      ...POLICY_ROUTES,
+    ]);
+    const p = searchAll('pretend', ANY, { fetch: f.fetch, limiter: new RateLimiter(fakeClock()), now: NOW, groups: { government: false } }, newHandle());
+    await vi.advanceTimersByTimeAsync(CROSSREF_TIMEOUT_MS + POLICY_TIMEOUT_MS);
+    const out = await p;
+    expect(out.status.crossref).toBe('failed');
+    expect(out.status.rand).toBe('ok');
+    expect(out.status.chathamhouse).toBe('ok');
+    expect(out.notes).toEqual(['Crossref did not answer in time, showing other sources.']);
+  });
+
+  it('the core answer comes once the papers and quick sources are in; a slow source only arrives later', async () => {
+    vi.useFakeTimers();
+    let answerNiskanen: (r: FetchResult) => void = () => {};
+    const f = routes([
+      [/niskanencenter/, () => new Promise<FetchResult>((r) => (answerNiskanen = r))],
+      [/openalex|semanticscholar|arxiv|api\.crossref\.org\/works/, { ok: true, kind: 'json', text: '{}' }],
+      ...POLICY_ROUTES,
+    ]);
+    const cores: SearchOutcome[] = [];
+    let settled = false;
+    const p = searchAll('pretend', ANY, { fetch: f.fetch, limiter: new RateLimiter(fakeClock()), now: NOW }, newHandle(), undefined, (o) => cores.push(o)).then((o) => {
+      settled = true;
+      return o;
+    });
+    await vi.advanceTimersByTimeAsync(CORE_GRACE_MS + 50);
+    expect(cores).toHaveLength(1);
+    expect(settled).toBe(false);
+    expect(cores[0]!.status.niskanen).toBeUndefined();
+    expect(cores[0]!.results.some((r) => r.work.kindLabel === 'RAND report')).toBe(true);
+    expect(cores[0]!.results.some((r) => r.work.kindLabel === 'Niskanen Center analysis')).toBe(false);
+    answerNiskanen({ ok: true, kind: 'json', text: WP_NISKANEN });
+    const out = await p;
+    expect(cores).toHaveLength(1);
+    expect(out.status.niskanen).toBe('ok');
+    expect(out.results.some((r) => r.work.kindLabel === 'Niskanen Center analysis')).toBe(true);
+  });
+
+  it('with every source quick, the core answer is the whole answer', async () => {
+    const f = routes(POLICY_ROUTES);
+    const cores: SearchOutcome[] = [];
+    const out = await searchAll('pretend', ANY, { fetch: f.fetch, limiter: new RateLimiter(fakeClock()), now: NOW, groups: { papers: false } }, newHandle(), undefined, (o) => cores.push(o));
+    expect(cores).toHaveLength(1);
+    expect(cores[0]!.results.length).toBe(out.results.length);
   });
 
   it('a group turned off in Settings is not asked', async () => {

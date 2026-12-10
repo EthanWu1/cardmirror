@@ -20,7 +20,6 @@
  */
 
 import { extractArticle, isLoginHandle, isRolePhrase, sameAuthor, shortenAffiliation, splitNames, type ArticleDate, type ArticleMeta, type ExtractedArticle } from './article-extract.js';
-import { findDates } from './cite-parse.js';
 import { outletFromUrl } from './cite-fix.js';
 import { journalPublication } from './cite-format.js';
 import { extractPdfText, type PdfExtract } from './pdf-text.js';
@@ -393,16 +392,57 @@ async function resolveReference(deps: ResolveDeps, query: string, now: Date): Pr
   }
 }
 
+const COVER_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const COVER_MONTH = '(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
+/** "May 12, 2021", "May 2021", "12 May 2021", or ISO "2021-05-12" (a 4-digit year always). */
+const COVER_DATE = new RegExp(
+  `\\b${COVER_MONTH}\\s+(?:(\\d{1,2})(?:st|nd|rd|th)?,?\\s+)?(\\d{4})\\b` +
+    `|\\b(\\d{1,2})\\s+${COVER_MONTH}\\s+(\\d{4})\\b` +
+    `|\\b(\\d{4})-(\\d{2})-(\\d{2})\\b`,
+  'gi',
+);
+/** A document-number line: its date belongs to the document cited, not this one
+ *  ("Executive Order 14028 of May 12, 2021", "Public Law 117-58", "FR Doc. 2024-1234"). */
+const DOC_NUMBER_LINE = /\b(?:executive\s+order|proclamation|public\s+law|pub\.\s*l\.|docket|fr\s+doc|report\s+(?:no|number)|no\.|number|vol\.|volume)\s*[A-Z]{0,4}[-\s]?\d/i;
+
 /**
- * The date on a report's cover: the first date with at least a month in
- * the top of page 1 ("March 2024", "Updated May 3, 2024"). Think-tank and
- * government PDFs carry no registry record, and a bare year this high up
- * is as often a report number or a law's name, so it is not taken.
+ * The date on a report's cover, read from the top of page 1. Only a date with
+ * a month name ("March 2024", "Updated May 3, 2024") or a full ISO date counts:
+ * bare numbers this high up are as often version, section or report numbers.
+ * The last such date wins (a cover lists the original before "Updated ..."),
+ * and lines that cite another document by number are skipped.
  */
 export function pdfCoverDate(headText: string, now: Date): ArticleDate | null {
   const top = headText.slice(0, 1200);
-  const hit = findDates(top, [], now.getFullYear()).find((h) => h.year !== null && h.month !== null);
-  return hit && hit.year !== null ? { year: hit.year, month: hit.month, day: hit.day } : null;
+  const maxYear = now.getFullYear() + 1;
+  let best: ArticleDate | null = null;
+  for (const line of top.split(/\r?\n/)) {
+    if (DOC_NUMBER_LINE.test(line)) continue;
+    COVER_DATE.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = COVER_DATE.exec(line))) {
+      let year: number;
+      let month: number;
+      let day: number | null;
+      if (m[7]) {
+        year = Number(m[7]);
+        month = Number(m[8]);
+        day = Number(m[9]);
+      } else if (m[5]) {
+        year = Number(m[6]);
+        month = COVER_MONTHS.indexOf(m[5].slice(0, 3).toLowerCase()) + 1;
+        day = Number(m[4]);
+      } else {
+        year = Number(m[3]);
+        month = COVER_MONTHS.indexOf((m[1] ?? '').slice(0, 3).toLowerCase()) + 1;
+        day = m[2] ? Number(m[2]) : null;
+      }
+      if (year < 1900 || year > maxYear || month < 1 || month > 12) continue;
+      if (day !== null && (day < 1 || day > 31)) continue;
+      best = { year, month, day };
+    }
+  }
+  return best;
 }
 
 /** A PDF (fetched or a local file): its text, and a cite from its DOI / arXiv id when it names one. */

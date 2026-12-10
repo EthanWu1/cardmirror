@@ -39,11 +39,16 @@ import {
   libraryUrl,
   newHandle,
   scoreBreakdown,
+  normalizeTitle,
+  rankWorks,
   searchAll,
+  type AuthorStats,
+  type ResearchWork,
   type DatePreset,
   type FollowKind,
   type RankedWork,
   type SearchFilters,
+  type SearchOutcome,
   type SearchHandle,
   type TypeFilter,
 } from './research-api.js';
@@ -206,7 +211,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
       if (hiddenGroups.has(g)) hiddenGroups.delete(g);
       else hiddenGroups.add(g);
       chip.setAttribute('aria-pressed', String(!hiddenGroups.has(g)));
+      // References / Cited by are not filtered by the chips: leave them be.
+      if (!chipsApply) return;
       renderList(shownResults);
+      if (searchSettled) setStatus(countLine(shownResults));
     });
     chip.dataset['group'] = g;
     chip.setAttribute('aria-pressed', String(!hiddenGroups.has(g)));
@@ -235,6 +243,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   let searchResults: RankedWork[] = [];
   /** What the list shows now (before the chips hide any of it). */
   let shownResults: readonly RankedWork[] = [];
+  /** True once the search's core answer is in and the status shows a count. */
+  let searchSettled = false;
+  /** Same work across two answers of one search (the merge keys). */
+  const keyOf = (w: ResearchWork): string => (w.doi ? `doi:${w.doi}` : w.arxivId ? `arxiv:${w.arxivId}` : `t:${normalizeTitle(w.title)}`);
 
   let removeKeys = (): void => {};
   const close = (): void => {
@@ -331,11 +343,24 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     return li;
   }
 
-  function renderList(results: readonly RankedWork[]): void {
+  /** Whether the list on screen is a search (the chips apply) rather than References / Cited by. */
+  let chipsApply = true;
+  const visibleOf = (results: readonly RankedWork[]): readonly RankedWork[] => (chipsApply ? results.filter((r) => !hiddenGroups.has(r.work.group)) : results);
+
+  /** `useChips` false for References / Cited by: those lists are papers and the chips do not filter them. */
+  function renderList(results: readonly RankedWork[], useChips = true): void {
     shownResults = results;
-    const visible = results.filter((r) => !hiddenGroups.has(r.work.group));
-    list.replaceChildren(...visible.slice(0, 60).map(renderResult));
+    chipsApply = useChips;
+    list.replaceChildren(...visibleOf(results).slice(0, 60).map(renderResult));
     libraryHint();
+  }
+
+  /** "12 results", counting only what the chips leave visible. */
+  function countLine(results: readonly RankedWork[]): string {
+    const n = visibleOf(results).length;
+    const hidden = results.length - n;
+    if (results.length === 0) return 'Nothing found. Try fewer words or wider filters.';
+    return `${n} result${n === 1 ? '' : 's'}${hidden > 0 ? ` (${hidden} hidden by the source chips)` : ''}`;
   }
 
   const readFilters = (): SearchFilters => ({ date: date.sel.value as DatePreset, type: type.sel.value as TypeFilter, freeOnly: freeCb.checked });
@@ -364,30 +389,100 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     foot.replaceChildren();
     setStatus('Searching…');
     searchResults = [];
-    try {
-      const out = await searchAll(q, f, { fetch: fetcher, limiter, groups: groupsOn }, h, (partial) => {
-        if (h.cancelled || !open) return;
-        // Back (from References / Cited by) returns to what is on screen now.
-        searchResults = partial.results;
-        renderList(partial.results);
-        setNotes(partial.notes);
-      });
-      if (h.cancelled || !open) return;
-      searchResults = out.results;
-      lastResults = out.results;
-      renderList(out.results);
-      setNotes(out.notes);
-      const answered = Object.values(out.status).some((s) => s === 'ok');
+    searchSettled = false;
+    const live = (): boolean => !h.cancelled && open && handle === h;
+    /** Results on screen; Back (from References / Cited by) returns to them. */
+    const show = (results: RankedWork[]): void => {
+      searchResults = results;
+      lastResults = results;
+      // While References / Cited by is open, the list on screen is not the search.
+      if (crumb.hidden) renderList(results);
+    };
+    // Lead authors' h-index, once the core answer is ranked (null until then).
+    let stats: Map<string, AuthorStats> | null = null;
+    let pendingLate: RankedWork[] | null = null;
+    let core = false;
+    const statusFor = (o: SearchOutcome): void => {
+      const answered = Object.values(o.status).some((s) => s === 'ok');
       if (!answered) setStatus('None of the services answered. Check your connection and try again.', 'error');
-      else setStatus(out.results.length ? `${out.results.length} result${out.results.length === 1 ? '' : 's'}` : 'Nothing found. Try fewer words or wider filters.');
-      // Lead authors' h-index, one extra request, then re-rank.
-      if (out.results.length) {
-        const ranked = await addAuthorStats(out.results, f, { fetch: fetcher, limiter }, h);
-        if (h.cancelled || !open) return;
-        searchResults = ranked;
-        lastResults = ranked;
-        renderList(ranked);
+      else if (crumb.hidden) setStatus(countLine(searchResults));
+    };
+    /** A slow source's answer after the core: ranked in place while the user is at
+     *  the top of the list, else appended below what they are reading. */
+    const addLate = (results: RankedWork[]): void => {
+      if (!stats) {
+        pendingLate = results;
+        return;
       }
+      const known = stats;
+      const withStats = results.map((r) => {
+        const id = r.work.authors[0]?.openalexId ?? '';
+        const s = id ? known.get(id) : undefined;
+        return s ? { ...r.work, firstAuthorStats: s } : r.work;
+      });
+      const scrolled = (dialog.scrollTop || 0) + (list.scrollTop || 0) > 0 || !crumb.hidden;
+      let next: RankedWork[];
+      if (!scrolled) next = rankWorks(withStats, f, new Date());
+      else {
+        // Keep what is on screen in place; only works not shown yet go below it.
+        const have = new Set(searchResults.map((r) => r.work));
+        const shownKeys = new Set(searchResults.map((r) => keyOf(r.work)));
+        const fresh = rankWorks(
+          withStats.filter((w) => !have.has(w) && !shownKeys.has(keyOf(w))),
+          f,
+          new Date(),
+        );
+        next = [...searchResults, ...fresh];
+      }
+      show(next);
+      if (searchSettled && crumb.hidden) setStatus(countLine(next));
+    };
+    try {
+      const out = await searchAll(
+        q,
+        f,
+        { fetch: fetcher, limiter, groups: groupsOn },
+        h,
+        (partial) => {
+          if (!live()) return;
+          setNotes(partial.notes);
+          if (core) addLate(partial.results);
+          else show(partial.results);
+        },
+        (coreOut) => {
+          if (!live()) return;
+          core = true;
+          show(coreOut.results);
+          setNotes(coreOut.notes);
+          searchSettled = true;
+          statusFor(coreOut);
+          // One extra request for the lead authors' h-index, then re-rank; slow
+          // sources that answered meanwhile are folded in after.
+          void (async () => {
+            let ranked = coreOut.results;
+            try {
+              if (coreOut.results.length) ranked = await addAuthorStats(coreOut.results, f, { fetch: fetcher, limiter }, h);
+            } catch {
+              /* cancelled or failed: keep the plain ranking */
+            }
+            if (!live()) return;
+            const byAuthor = new Map<string, AuthorStats>();
+            for (const r of ranked) {
+              const id = r.work.authors[0]?.openalexId;
+              if (id && r.work.firstAuthorStats) byAuthor.set(id, r.work.firstAuthorStats);
+            }
+            stats = byAuthor;
+            show(ranked);
+            if (crumb.hidden) setStatus(countLine(ranked));
+            if (pendingLate) addLate(pendingLate);
+            pendingLate = null;
+          })();
+        },
+      );
+      if (!live()) return;
+      setNotes(out.notes);
+      addLate(out.results);
+      statusFor(out);
     } catch (err) {
       if (err instanceof Cancelled || !open) return;
       setStatus(`The search failed (${err instanceof Error ? err.message : String(err)}).`, 'error');
@@ -406,7 +501,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
         crumb.hidden = true;
         setNotes([]);
         renderList(searchResults);
-        setStatus(searchResults.length ? `${searchResults.length} result${searchResults.length === 1 ? '' : 's'}` : '');
+        setStatus(searchResults.length ? countLine(searchResults) : '');
       }),
       el('span', 'pmd-research-crumb-text', `${what} “${r.work.title}”`),
     );
@@ -418,7 +513,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     try {
       const results = await follow(r.work, kind, { fetch: fetcher, limiter }, h);
       if (h.cancelled || !open) return;
-      renderList(results);
+      // The chips pick search sources; References / Cited by are shown whole.
+      renderList(results, false);
       setStatus(results.length ? `${results.length} paper${results.length === 1 ? '' : 's'}` : kind === 'references' ? 'OpenAlex lists no references for this paper.' : 'OpenAlex knows of no papers citing this one yet.');
     } catch (err) {
       if (err instanceof Cancelled || !open) return;
@@ -447,7 +543,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     // Reopened after a search this session: show it again without asking the services again.
     searchResults = lastResults;
     renderList(searchResults);
-    setStatus(`${searchResults.length} result${searchResults.length === 1 ? '' : 's'}`);
+    searchSettled = true;
+    setStatus(countLine(searchResults));
   }
 
   overlay.addEventListener('click', (e) => {
