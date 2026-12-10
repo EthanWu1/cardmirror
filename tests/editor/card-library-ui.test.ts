@@ -163,6 +163,26 @@ describe('Cards tab: card library section', () => {
     lib.destroy();
   });
 
+  it('keeps raising query ids after the panel is closed and opened again', async () => {
+    const client = fakeClient();
+    const mount = () =>
+      mountCardLibraryResults({ pane, input, form, view, insert: () => 'ok', copy: async () => true, client: async () => client, debounceMs: 0, showAll: () => false });
+    const a = mount();
+    for (const q of ['t', 'ta', 'tar', 'tariffs']) {
+      input.value = q;
+      a.search();
+      await tick(2);
+    }
+    a.destroy();
+    const b = mount();
+    input.value = 'tariff';
+    b.search();
+    await tick(2);
+    const ids = client.queries.map((q) => q.qid);
+    expect(ids[ids.length - 1]).toBeGreaterThan(Math.max(...ids.slice(0, -1)));
+    b.destroy();
+  });
+
   it('is absent where the shell has no card library', () => {
     const lib = mountCardLibraryResults({ pane, input, form, view, insert: () => 'ok', copy: async () => true });
     expect(lib.active).toBe(false);

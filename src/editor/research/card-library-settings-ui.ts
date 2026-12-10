@@ -264,21 +264,31 @@ export function buildCardLibrarySettingsEditor(row: HTMLElement, clientOverride?
   void refresh().catch(() => {
     summary.textContent = 'The card library is not available.';
   });
-  // Live updates while the row is on the page.
-  let seen = false;
+  // Live updates while the row is on the page; once it has left (Settings
+  // closed), the listeners go. Checked on every event and every few seconds,
+  // so an idle library does not keep them.
   let off: (() => void) | null = null;
+  let gone = false;
+  const mountedAt = Date.now();
+  const stillHere = (): boolean => {
+    if (gone) return false;
+    // Give the caller a moment to put the row on the page.
+    if (wrap.isConnected || Date.now() - mountedAt < 2000) return true;
+    gone = true;
+    off?.();
+    offSession();
+    clearInterval(sweep);
+    return false;
+  };
   void getClient().then((c) => {
-    if (!c) return;
+    if (!c || gone) return;
     off = c.onStatus((st) => {
-      if (wrap.isConnected) seen = true;
-      else if (seen) {
-        off?.();
-        offSession();
-        return;
-      }
-      render(st);
+      if (stillHere()) render(st);
     });
   });
-  const offSession = onCaselistSessionChange(() => renderCaselists());
+  const offSession = onCaselistSessionChange(() => {
+    if (stillHere()) renderCaselists();
+  });
+  const sweep = setInterval(stillHere, 5000);
   return wrap;
 }

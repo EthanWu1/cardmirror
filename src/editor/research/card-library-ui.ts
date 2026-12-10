@@ -46,6 +46,9 @@ export interface CardLibraryResults {
 
 export const LIBRARY_PAGE = 30;
 
+/** Last query id sent from this window (every mount shares it). */
+let windowQid = 0;
+
 const INSERT_MESSAGES: Record<InsertResult, string> = {
   ok: 'Card inserted.',
   'read-mode': 'This document is in read mode. Leave read mode to insert the card.',
@@ -166,7 +169,10 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     const q = o.input.value.trim();
     if (q === lastQuery && shown > 0) return;
     lastQuery = q;
-    const my = ++qid;
+    // Query ids rise across the whole window: the service keeps one session
+    // per window and ignores an id lower than one it has seen.
+    qid = ++windowQid;
+    const my = qid;
     if (!q) {
       list.replaceChildren();
       more.hidden = true;

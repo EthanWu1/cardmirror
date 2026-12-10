@@ -46,7 +46,8 @@ export function checkBulkUrl(url: string, caselist: string, name: string): URL {
   } catch {
     throw new DownloadError('bad-url', 'openCaselist sent a download link that is not valid.');
   }
-  const host = u.hostname.toLowerCase();
+  // "localhost." (trailing dot) is the same host as "localhost".
+  const host = u.hostname.toLowerCase().replace(/\.+$/, '');
   const ipLike = /^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[');
   if (
     u.protocol !== 'https:' ||
@@ -93,11 +94,15 @@ export interface DownloadOptions {
 
 const defaultSleep = (ms: number, signal?: AbortSignal): Promise<void> =>
   new Promise((resolve) => {
-    const t = setTimeout(resolve, ms);
-    signal?.addEventListener('abort', () => {
+    const onAbort = (): void => {
       clearTimeout(t);
       resolve();
-    });
+    };
+    const t = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 
 function retryAfterMs(res: Response, attempt: number): number {
@@ -205,28 +210,47 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       throw new DownloadError('too-large', 'That download is far larger than a bulk file should be.');
     }
     const out = fs.createWriteStream(opts.partPath, start > 0 ? { flags: 'a' } : { flags: 'w' });
+    // A write error (full disk, file locked) ends the download with a
+    // message; it must never go unheard (an unheard stream error crashes
+    // the process).
+    let writeErr = null as NodeJS.ErrnoException | null;
+    const failed = new Promise<never>((_, reject) => {
+      out.on('error', (e: NodeJS.ErrnoException) => {
+        writeErr = e;
+        reject(e);
+      });
+    });
+    failed.catch(() => {});
     let pos = start;
     let lastReport = 0;
     try {
       if (!res.body) throw new Error('no body');
       const reader = res.body.getReader();
       for (;;) {
-        const { value, done } = await reader.read();
+        const { value, done } = await Promise.race([reader.read(), failed]);
         if (done) break;
         if (!value) continue;
         pos += value.byteLength;
         if (pos > MAX_BULK_BYTES || (total > 0 && pos > total)) throw new DownloadError('too-large', 'The download is larger than announced.');
-        if (!out.write(value)) await new Promise<void>((r) => out.once('drain', () => r()));
+        if (!out.write(value)) await Promise.race([new Promise<void>((r) => out.once('drain', () => r())), failed]);
         const now = Date.now();
         if (now - lastReport > 250) {
           lastReport = now;
           opts.onProgress?.({ got: pos, total, waitingMs: 0 });
         }
       }
-      await new Promise<void>((resolve, reject) => out.end((err?: Error | null) => (err ? reject(err) : resolve())));
+      await Promise.race([new Promise<void>((resolve, reject) => out.end((err?: Error | null) => (err ? reject(err) : resolve()))), failed]);
     } catch (err) {
-      await new Promise<void>((r) => out.end(() => r()));
+      if (!out.destroyed) await new Promise<void>((r) => out.end(() => r()));
+      void res.body?.cancel().catch(() => {});
       if (err instanceof DownloadError) throw err;
+      if (writeErr) {
+        const code = (writeErr as NodeJS.ErrnoException).code;
+        throw new DownloadError(
+          'refused',
+          code === 'ENOSPC' ? 'The disk is full. Free some space, then press Update to continue the download.' : `Could not save the download (${code ?? 'write error'}). Press Update to try again.`,
+        );
+      }
       if (opts.signal?.aborted) throw new DownloadError('cancelled', 'Download cancelled.');
       // Interrupted mid-stream: keep what arrived and continue from there.
       if (++attempt >= maxAttempts) throw new DownloadError('offline', 'The download kept stopping. Try again later; it will continue where it left off.');

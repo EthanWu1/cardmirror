@@ -197,7 +197,10 @@ async function readDirectory(fh: fsp.FileHandle, size: number, limits: ZipLimits
     }
     const encrypted = (flags & 0x1) !== 0;
     const ratioBad = uncomp > limits.ratioFloorBytes && uncomp > comp * limits.maxRatio;
-    if (encrypted || (method !== 0 && method !== 8) || uncomp > limits.maxEntryBytes || ratioBad || localOffset >= size) {
+    // The compressed size is capped too (it is read into memory whole), and
+    // a stored entry must be the size it says.
+    const compBad = comp > limits.maxEntryBytes || (method === 0 && comp !== uncomp);
+    if (encrypted || (method !== 0 && method !== 8) || uncomp > limits.maxEntryBytes || compBad || ratioBad || localOffset >= size) {
       skipped++;
       continue;
     }
@@ -246,7 +249,10 @@ export class ZipFile {
       out = raw;
     } else {
       try {
-        out = zlib.inflateRawSync(raw, { maxOutputLength: Math.max(1, entry.size) });
+        // Inflated on libuv's thread pool, so searches keep answering.
+        out = await new Promise<Buffer>((resolve, reject) =>
+          zlib.inflateRaw(raw, { maxOutputLength: Math.max(1, entry.size) }, (err, buf) => (err ? reject(err) : resolve(buf))),
+        );
       } catch {
         throw new ZipError('Zip entry could not be inflated');
       }

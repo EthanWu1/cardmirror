@@ -279,7 +279,17 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
    *  claims files whose cards are not on disk yet. */
   const checkpoint = new Map<number, { next: number; cards: number; failed: number }>();
 
-  async function writeState(): Promise<void> {
+  /** state.json writes run one at a time, each with the state as it is
+   *  when its turn comes, so an older snapshot never lands last. */
+  let stateChain: Promise<void> = Promise.resolve();
+
+  function writeState(): Promise<void> {
+    const run = stateChain.then(writeStateNow, writeStateNow);
+    stateChain = run.catch(() => {});
+    return run;
+  }
+
+  async function writeStateNow(): Promise<void> {
     const st: StateFile = {
       v: 1,
       nextSrc,
@@ -298,12 +308,15 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   }
 
   /** Append the new card records and fsync them (before state.json names
-   *  the larger count). */
-  async function persistCards(): Promise<void> {
+   *  the larger count). `onCommit` runs in the same step as the new count
+   *  and progress are adopted, so no state.json write sees one without the
+   *  other. */
+  async function persistCards(onCommit?: () => void): Promise<void> {
     // Progress as of now: files read so far match the cards written below.
     const progress = sources.map((s) => [s.id, { next: s.next, cards: s.cards, failed: s.failed }] as const);
+    let count = table.persisted;
     if (table.count !== table.persisted) {
-      const count = table.count;
+      count = table.count;
       const bytes = table.unpersisted();
       const fh = await fsp.open(cardsPath, 'r+').catch(() => fsp.open(cardsPath, 'w+'));
       try {
@@ -315,9 +328,11 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       } finally {
         await fh.close();
       }
-      table.persisted = count;
     }
+    // One synchronous step: count, progress and the new segment together.
+    table.persisted = count;
     for (const [id, p] of progress) checkpoint.set(id, p);
+    onCommit?.();
   }
 
   async function load(): Promise<void> {
@@ -377,6 +392,14 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       if (!live.has(name) && /^\d+$/.test(name)) await fsp.rm(path.join(sourcesDir, name), { recursive: true, force: true }).catch(() => {});
     }
     await writeState();
+    // An update that finished just before a crash: drop the copy it replaces.
+    for (const s of [...sources]) {
+      if (s.status !== 'done' || s.replaces === undefined) continue;
+      const old = s.replaces;
+      delete s.replaces;
+      if (srcById(old)) await removeNow(old);
+      else await writeState();
+    }
   }
 
   /** Slots, indexed bits and the repair list from the records + segments. */
@@ -687,14 +710,19 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     if (same) return { started: false, note: same.status === 'downloading' ? 'Already downloading.' : 'Already the newest bulk file.' };
     // An unfinished earlier attempt for this caselist: reuse it (and its
     // partial file when it is the same zip).
+    if (mine.some((x) => downloadAbort.has(x.id) || downloadQueue.includes(x.id))) return { started: false, note: 'Already downloading.' };
     let s = mine.find((x) => (x.status === 'downloading' || x.status === 'error' || x.status === 'needs-update') && x.cards === 0);
     if (s) {
-      if (s.fileName !== req.name) await fsp.rm(partPathOf(s), { force: true }).catch(() => {});
+      if (s.fileName !== req.name) {
+        // Another week's file: start over (the partial file and its ETag
+        // belong to the old one). The same file continues where it stopped.
+        await fsp.rm(partPathOf(s), { force: true }).catch(() => {});
+        delete s.etag;
+      }
       s.fileName = req.name;
       s.url = req.url;
       s.status = 'downloading';
       delete s.error;
-      delete s.etag;
     } else {
       const old = mine.find((x) => x.status === 'done' || x.status === 'indexing' || x.status === 'queued');
       s = newSource({
@@ -842,18 +870,35 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         await park();
         continue;
       }
-      if (repair.size > 0) {
+      let s: SourceState | null = null;
+      try {
+        if (repair.size > 0) {
+          loopBusy = true;
+          await runRepair();
+          continue;
+        }
+        s = nextSource();
+        if (!s) {
+          await park();
+          continue;
+        }
         loopBusy = true;
-        await runRepair();
-        continue;
+        await indexSource(s);
+      } catch (err) {
+        // A disk error (full disk, a file held by another program): stop
+        // this source with a message instead of stopping the loop for good.
+        // Rebuild reads it again; nothing past the last checkpoint is lost
+        // from disk.
+        const msg = err instanceof Error ? err.message : String(err);
+        const target = s ?? nextSource();
+        if (target && srcById(target.id)) {
+          target.status = 'error';
+          target.error = `Indexing stopped: ${msg}. Free some disk space or close programs using the library, then press Rebuild.`;
+        }
+        repair.clear();
+        await writeState().catch(() => {});
+        emitChanged();
       }
-      const s = nextSource();
-      if (!s) {
-        await park();
-        continue;
-      }
-      loopBusy = true;
-      await indexSource(s);
     }
   }
 
@@ -937,13 +982,16 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     const files = [...batch.values()];
     batch = new Map();
     batchRows = 0;
+    let seg: Segment | null = null;
     if (files.length > 0) {
       const builder = new SegmentBuilder();
       for (const f of files) builder.addFile(f.meta, f.rows);
-      const seg = await builder.write(indexDir, nextSeg++);
-      segments = [...segments, seg];
+      seg = await builder.write(indexDir, nextSeg++);
     }
-    await persistCards();
+    // The segment joins the list only once its cards are on disk.
+    await persistCards(() => {
+      if (seg) segments = [...segments, seg];
+    });
     await writeState();
     if (files.length > 0) {
       // Open results keep paging their own segments; the next query sees
@@ -1130,7 +1178,9 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       sess.result = null;
       sess.resultQid = 0;
     }
-    await persistCards();
+    // A card file that cannot be written (the error the source stopped on)
+    // must not block the remove: state.json then keeps the last good count.
+    await persistCards().catch(() => {});
     await writeState();
     if (s) await fsp.rm(path.join(sourcesDir, String(id)), { recursive: true, force: true }).catch(() => {});
     sourceBytes.delete(id);
@@ -1150,7 +1200,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   async function rebuild(): Promise<void> {
     await ready;
     await withLoopHeld(async () => {
-      for (const s of segments) retire(s);
+      const oldSegments = segments;
       segments = [];
       batch = new Map();
       batchRows = 0;
@@ -1160,7 +1210,6 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       }
       table.reset();
       repair.clear();
-      await fsp.rm(cardsPath, { force: true }).catch(() => {});
       for (const s of sources) {
         s.next = 0;
         s.cards = 0;
@@ -1173,7 +1222,11 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         await dropReader(s.id);
         checkpoint.set(s.id, { next: 0, cards: 0, failed: 0 });
       }
+      // The emptied state goes to disk first: a crash after this re-reads
+      // everything; a crash before it keeps the old library whole.
       await writeState();
+      await fsp.rm(cardsPath, { force: true }).catch(() => {});
+      for (const s of oldSegments) retire(s);
     });
     emitChanged();
   }

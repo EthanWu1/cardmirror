@@ -364,6 +364,26 @@ describe('card library core', () => {
     expect((await ask(core, 'tariffs')).hits[0]!.tag).toBe('Old tariffs card');
   });
 
+  it('a disk error stops the source with a message; Remove and Pause still answer', async () => {
+    const z = writeZip('openev-2022.zip', {
+      'Camp/T/a.docx': await docxOf([{ tag: 'Disk error card', ...FULL, body: TARIFF_BODY, marked: 'underline' }]),
+    });
+    const dataDir = path.join(tmp, 'diskerr');
+    const core = makeCore(dataDir);
+    await core.ready;
+    // cards.bin cannot be written: it is a folder.
+    fs.mkdirSync(path.join(dataDir, 'card-library', 'cards.bin'), { recursive: true });
+    await core.addPaths([z]);
+    await core.idle();
+    const src = core.status().sources[0]!;
+    expect(src.status).toBe('error');
+    expect(src.error).toMatch(/Indexing stopped/);
+    await core.setPaused(true);
+    await core.setPaused(false);
+    await core.remove(src.id);
+    expect(core.status().sources).toHaveLength(0);
+  });
+
   it('reads a folder in place', async () => {
     const folder = path.join(tmp, 'mine');
     fs.mkdirSync(path.join(folder, 'Aff'), { recursive: true });
@@ -447,6 +467,17 @@ describe('bulk download', () => {
     expect(calls[2]!['Range']).toBe('bytes=1800-');
     expect(calls[2]!['If-Range']).toBe('"v1"');
     expect(new Uint8Array(fs.readFileSync(part))).toEqual(data);
+  });
+
+  it('turns a failed write into a download error instead of a crash', async () => {
+    // The partial file's place is taken by a folder, so writing fails.
+    const part = path.join(tmp, 'blocked.part');
+    fs.mkdirSync(part);
+    const data = new Uint8Array(100).fill(1);
+    await expect(
+      downloadResumable({ url: BULK_URL, partPath: part, sleep: async () => {}, fetch: async () => bodyResponse(data, 200, { 'Content-Length': '100' }) }),
+    ).rejects.toBeInstanceOf(DownloadError);
+    expect(() => checkBulkUrl('https://localhost./weekly/hspolicy25/' + BULK_NAME, 'hspolicy25', BULK_NAME)).toThrow(DownloadError);
   });
 
   it('says the file is gone on 404 and gives up after repeated 429s', async () => {
