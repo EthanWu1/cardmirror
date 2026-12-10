@@ -75,6 +75,22 @@ import {
   strHash,
 } from './card-table.js';
 import type { ExportWant, ExportedCard, ExtractedCard } from './extract.js';
+import {
+  CARD_LIBRARY_MIN_QUALITY,
+  type CardLibraryCiteFields,
+  type CardLibraryStanceParams,
+  type CardLibraryStanceResult,
+  type CardLibraryStanceStatus,
+} from '../../../../src/editor/card-library-protocol.js';
+import { cleanTag } from './tag-clean.js';
+import { normalizeLibraryCite, parseLibraryCite } from './cite-normalize.js';
+import { fallbackQuality } from './quality.js';
+import { rankByBandAndQuality, relaxedQueries } from './rank.js';
+import { orderByStance, tagOnClaim, type StanceScorer } from './stance/stance.js';
+import type { NliScore } from './stance/nli.js';
+import { FLAG_HIGHLIGHT } from './card-table.js';
+import { SIG_BYTES } from './near-dup.js';
+import { extrasFromJson } from './enrich.js';
 import { DEFAULT_ZIP_LIMITS, ZipFile, readZipDirectory, type ZipLimits } from './zip-reader.js';
 import { DownloadError, checkBulkUrl, downloadResumable, isCaselistDownloadUrl, type FetchLike } from './download.js';
 import {
@@ -87,6 +103,7 @@ import {
   fileSha256,
   metaName,
   metaOf,
+  extrasMeta,
   parseMetaChunk,
   reId,
   type PackCardMeta,
@@ -125,6 +142,11 @@ export interface CardLibraryCoreOptions {
   maxFolderFiles?: number;
   onStatus?(status: CardLibraryStatus): void;
   onChanged?(): void;
+  /** The "for my argument" NLI model (absent: the filter reports
+   *  'missing' and results stay keyword-and-quality only). */
+  stance?: StanceScorer;
+  /** Cards the stance filter scores at a time. Default 60. */
+  stanceTop?: number;
 }
 
 export interface CardLibraryCore {
@@ -143,6 +165,11 @@ export interface CardLibraryCore {
   cancel(session: string, qid: number): void;
   closeSession(session: string): void;
   card(id: number, tag: string): Promise<CardLibraryCardResult>;
+  /** Re-order the session's latest result by the "for my argument" filter. */
+  stance(session: string, params: CardLibraryStanceParams): Promise<CardLibraryStanceResult>;
+  stanceStatus(): Promise<CardLibraryStanceStatus>;
+  /** Start the filter's one-time model download. */
+  stanceDownload(): Promise<{ started: boolean }>;
   /** Write every distinct card to a library pack at `file` (a path main
    *  got from the save dialog), in the background. */
   exportPack(file: string): Promise<{ started: boolean; note?: string }>;
@@ -236,6 +263,9 @@ interface RowMeta {
   p: string;
   /** Entry name inside the source. */
   n: string;
+  /** The cite read into fields (absent in rows indexed before fields
+   *  existed: read from `c` when shown). */
+  f?: CardLibraryCiteFields | null;
 }
 
 interface PendingFile {
@@ -249,6 +279,11 @@ interface SessionResult {
   accepted: QueryRef[];
   raw: number;
   total: number;
+  query: string;
+  /** Card ids in `accepted` (relaxed queries add only new ones). */
+  seen: Set<number>;
+  /** Stance labels of scored cards, by id. */
+  stance: Map<number, 'for' | 'neutral' | 'against'>;
 }
 
 interface Session {
@@ -322,6 +357,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   const sourcesDir = path.join(root, 'sources');
   const statePath = path.join(root, 'state.json');
   const cardsPath = path.join(root, 'cards.bin');
+  /** Per card: author-year key and body signature (near-dup.ts). */
+  const sigsPath = path.join(root, 'sigs.bin');
   const concurrency = Math.max(1, opts.concurrency ?? 2);
   const flushRows = opts.flushRows ?? 20_000;
   const flushDelayMs = opts.flushDelayMs ?? 20_000;
@@ -395,22 +432,43 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     let count = table.persisted;
     if (table.count !== table.persisted) {
       count = table.count;
-      const bytes = table.unpersisted();
-      const fh = await fsp.open(cardsPath, 'r+').catch(() => fsp.open(cardsPath, 'w+'));
-      try {
-        // Cut any tail a crash left past the last checkpoint first.
-        const size = (await fh.stat()).size;
-        if (size !== table.persisted * RECORD_BYTES) await fh.truncate(table.persisted * RECORD_BYTES);
-        await fh.write(bytes, 0, bytes.length, table.persisted * RECORD_BYTES);
-        await fh.sync();
-      } finally {
-        await fh.close();
-      }
+      // Signatures first: cards.bin's length is what counts as written.
+      await appendAt(sigsPath, table.unpersistedSigs(), table.persisted * SIG_BYTES);
+      await appendAt(cardsPath, table.unpersisted(), table.persisted * RECORD_BYTES);
     }
     // One synchronous step: count, progress and the new segment together.
     table.persisted = count;
     for (const [id, p] of progress) checkpoint.set(id, p);
     onCommit?.();
+  }
+
+  /** Write `bytes` at `at` (cutting any tail a crash left past it first;
+   *  a shorter file, from before signatures existed, is padded with
+   *  "no signature" records) and fsync. */
+  async function appendAt(file: string, bytes: Uint8Array, at: number): Promise<void> {
+    const fh = await fsp.open(file, 'r+').catch(() => fsp.open(file, 'w+'));
+    try {
+      const size = (await fh.stat()).size;
+      if (size > at) await fh.truncate(at);
+      else if (size < at && file === sigsPath) {
+        // Pad with the table's own (empty) records for the missing cards.
+        const all = table.allSigs();
+        await fh.write(all, size, at - size, size);
+      }
+      await fh.write(bytes, 0, bytes.length, at);
+      await fh.sync();
+    } finally {
+      await fh.close();
+    }
+  }
+
+  /** Rewrite cards.bin and sigs.bin whole (after the upgrade pass scored
+   *  old cards in place). */
+  async function rewriteCards(): Promise<void> {
+    const sigs = table.allSigs();
+    const recs = table.allRecords();
+    await writeAtomic(sigsPath, Buffer.from(sigs.buffer, sigs.byteOffset, sigs.byteLength));
+    await writeAtomic(cardsPath, Buffer.from(recs.buffer, recs.byteOffset, recs.byteLength));
   }
 
   async function load(): Promise<void> {
@@ -432,7 +490,10 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       try {
         const buf = await fsp.readFile(cardsPath);
         const want = Math.max(0, st.cardCount | 0) * RECORD_BYTES;
-        table.load(buf.subarray(0, Math.min(want, buf.length)));
+        // sigs.bin is absent in a library from before signatures: its
+        // cards load unscored and the upgrade pass fills them in.
+        const sigs = await fsp.readFile(sigsPath).catch(() => new Uint8Array(0));
+        table.load(buf.subarray(0, Math.min(want, buf.length)), sigs);
       } catch {
         table.load(new Uint8Array(0));
       }
@@ -477,6 +538,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       }
     }
     rebuildDerived();
+    // Cards from before quality scores: scored in the background.
+    toUpgrade = table.unscored();
     // Removed sources' directories that a crash left behind.
     const live = new Set(sources.map((s) => String(s.id)));
     for (const name of await fsp.readdir(sourcesDir).catch(() => [] as string[])) {
@@ -614,6 +677,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       sources: sources.map(info),
       cards,
       unique: table.uniqueCount(),
+      groups: table.groupTotal(),
+      upgrading: toUpgrade.length,
       diskBytes,
       ...(builtInPack ? { builtInPack: { sizeBytes: builtInPack.sizeBytes, cards: builtInPack.cards } } : {}),
       ...(exportStatus ? { export: { ...exportStatus } } : {}),
@@ -1185,6 +1250,9 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
 
   async function loop(): Promise<void> {
     await ready;
+    // Running from here until the first park (idle() and withLoopHeld wait
+    // for a real park, not the initial state).
+    parked = false;
     while (!closed) {
       if (stopNow()) {
         await park();
@@ -1198,6 +1266,11 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
           continue;
         }
         s = nextSource();
+        if (!s && upgradeQueue().length > 0) {
+          loopBusy = true;
+          await runUpgrade();
+          continue;
+        }
         if (!s) {
           await park();
           continue;
@@ -1249,7 +1322,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       };
       batch.set(key, pf);
     }
-    const meta: RowMeta = { c: c.cite, s: c.shortCite, p: c.preview, n: entryName };
+    const meta: RowMeta = { c: c.cite, s: c.shortCite, p: c.preview, n: entryName, ...(c.extras ? { f: c.extras.f } : {}) };
     pf.rows.push({
       kind: 'tag',
       text: c.tag || c.shortCite || '(no tag)',
@@ -1263,8 +1336,86 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     table.indexed.a[id] = 1;
   }
 
+  // ── upgrade: score cards read before scores existed ──────────────────
+  //
+  // A library from an older CardMirror has cards with no quality score and
+  // no near-copy signature. Nothing is downloaded again: each such card's
+  // file is read again from the copy already on disk (a source zip, a
+  // folder, or a library pack's stored bodies), its score and signature
+  // written into its record in place, and every few hundred files the
+  // card files are rewritten and slots and groups recomputed. Until a card
+  // is scored it shows as it did before (strict mode lets it through).
+
+  let toUpgrade: number[] = [];
+  const upgradeQueue = (): number[] => (paused ? [] : toUpgrade);
+  const UPGRADE_FILES_PER_CHECKPOINT = 300;
+
+  async function runUpgrade(): Promise<void> {
+    const byFile = new Map<string, number[]>();
+    for (const id of toUpgrade) {
+      if (table.dead(id) || table.quality(id) >= 0) continue;
+      const key = fileKey(table.src(id), table.entry(id));
+      const list = byFile.get(key);
+      if (list) list.push(id);
+      else byFile.set(key, [id]);
+    }
+    toUpgrade = [];
+    let files = 0;
+    let changed = false;
+    const checkpointUpgrade = async (): Promise<void> => {
+      if (!changed) return;
+      changed = false;
+      await rewriteCards();
+      rebuildDerived();
+      for (const sess of sessions.values()) {
+        sess.result = null;
+        sess.resultQid = 0;
+      }
+      emitChanged();
+    };
+    for (const [, list] of byFile) {
+      if (stopNow()) {
+        // Picked up again on the next turn of the loop.
+        toUpgrade.push(...list);
+        continue;
+      }
+      const first = list[0]!;
+      const s = srcById(table.src(first));
+      if (!s) continue;
+      let cards: ExtractedCard[] | null = null;
+      try {
+        cards = await cardsOf(s, await readerOf(s), table.entry(first));
+      } catch {
+        cards = null;
+      }
+      for (const id of list) {
+        const c = cards?.find((x) => x.idx === table.idx(id) && x.hashHi === table.hashHi(id) && x.hashLo === table.hashLo(id));
+        if (c?.extras && c.extras.sig.length > 0) {
+          table.setQuality(id, c.extras.q, c.extras.hl > 0);
+          table.setSig(id, c.extras.ay, c.extras.sig);
+        } else {
+          // The card can no longer be read: score it from its record.
+          const f = table.flags(id);
+          table.setQuality(id, fallbackQuality({ hasCite: (f & FLAG_HAS_CITE) !== 0, fullCite: (f & FLAG_FULL_CITE) !== 0, marked: table.marked(id), words: table.words(id) }), false);
+        }
+        changed = true;
+      }
+      if (++files % UPGRADE_FILES_PER_CHECKPOINT === 0) await checkpointUpgrade();
+      emitStatusSoon();
+    }
+    await checkpointUpgrade();
+  }
+
+  /** A card's score and signature as record fields (none: unscored, the
+   *  upgrade pass scores it later). */
+  function extrasRecord(c: ExtractedCard): { quality?: number; ayKey?: number; sig?: ArrayLike<number> } {
+    const x = c.extras;
+    return x && x.sig.length > 0 ? { quality: x.q, ayKey: x.ay, sig: x.sig } : {};
+  }
+
   function flagsOf(c: ExtractedCard): number {
     let f = 0;
+    if (c.extras && c.extras.hl > 0) f |= FLAG_HIGHLIGHT;
     if (c.cite) f |= FLAG_HAS_CITE;
     if (c.fullCite) f |= FLAG_FULL_CITE;
     if (c.words > CARD_LIBRARY_MAX_BODY_WORDS) f |= FLAG_LONG_BODY;
@@ -1293,6 +1444,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         season: c.season ?? s.season,
         flags: flagsOf(c),
         words: c.words,
+        ...extrasRecord(c),
       });
       if (table.place(id)) addRow(s, entry, pack ? (c.source ?? '') : entryName, id, c);
     }
@@ -1332,7 +1484,22 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     const bytes = await reader.read(entry);
     if (s.kind === 'pack') {
       if (!reader.pack) throw new Error('not a pack');
-      return parseMetaChunk(bytes, reader.pack.chunkSize(entry)).map(extractedOf);
+      const cards = parseMetaChunk(bytes, reader.pack.chunkSize(entry)).map(extractedOf);
+      // Scores and near-copy signatures are taken as written only from the
+      // built-in pack (its sha256 is pinned in this build). Anyone else's
+      // pack could claim a top score or another card's signature to push
+      // real cards out of their group, so its cards are scored here from
+      // their bodies, as a version 1 pack's are.
+      if (s.origin !== 'built-in') for (const c of cards) delete c.extras;
+      if (cards.some((c) => !c.extras)) {
+        const bodies = await reader.pack.bodyChunk(entry);
+        for (const c of cards) {
+          if (c.extras) continue;
+          const x = extrasFromJson(bodies[c.idx], c.tag, c.cite, c.shortCite);
+          if (x) c.extras = x;
+        }
+      }
+      return cards;
     }
     return opts.extract(bytes);
   }
@@ -1556,6 +1723,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         sess.resultQid = 0;
       }
       table.reset();
+      toUpgrade = [];
       repair.clear();
       for (const s of sources) {
         s.next = 0;
@@ -1598,13 +1766,18 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     return s;
   }
 
+  /** Shown: the one card of its group of near copies; in strict mode (not
+   *  "Show all") also a cite, sane sizes and a quality score at or above
+   *  CARD_LIBRARY_MIN_QUALITY (a card not scored yet passes). */
   function visible(all: boolean): (seg: Segment, row: number) => boolean {
     return (seg, row) => {
       const id = seg.rowFrom[row]!;
-      if (!table.isBest(id)) return false;
+      if (!table.isShown(id)) return false;
       if (all) return true;
       const f = table.flags(id);
-      return (f & FLAG_HAS_CITE) !== 0 && (f & FILTERED_FLAGS) === 0;
+      if ((f & FLAG_HAS_CITE) === 0 || (f & FILTERED_FLAGS) !== 0) return false;
+      const q = table.quality(id);
+      return q < 0 || q >= CARD_LIBRARY_MIN_QUALITY;
     };
   }
 
@@ -1628,32 +1801,77 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       const refs = pageRefs(r.kw, r.raw, chunk);
       if (refs.length === 0) break;
       r.raw += refs.length;
-      for (const ref of refs) if (ok(ref.seg, ref.row)) r.accepted.push(ref);
+      for (const ref of refs) {
+        if (!ok(ref.seg, ref.row)) continue;
+        const id = ref.seg.rowFrom[ref.row]!;
+        if (r.seen.has(id)) continue;
+        r.seen.add(id);
+        r.accepted.push(ref);
+      }
     }
     return true;
   }
 
-  function materialize(refs: QueryRef[]): CardLibraryHit[] {
+  function materialize(refs: QueryRef[], stance?: Map<number, 'for' | 'neutral' | 'against'>): CardLibraryHit[] {
     const hits: CardLibraryHit[] = [];
     for (const ref of refs) {
       const rec = readRecord(ref.seg, ref.row);
       const meta = rec.anchor as unknown as RowMeta;
       const id = ref.seg.rowFrom[ref.row]!;
       const src = srcById(table.src(id));
+      const citeRaw = meta.c ?? '';
+      let fields: CardLibraryCiteFields | null = null;
+      try {
+        // Rows indexed before cite fields existed are read here.
+        fields = meta.f !== undefined ? meta.f : parseLibraryCite(citeRaw);
+      } catch {
+        fields = null;
+      }
+      const cite = normalizeLibraryCite(citeRaw, fields, meta.s ?? '');
+      const preview = meta.p ?? '';
+      const label = stance?.get(id);
       hits.push({
         id,
-        tag: trim(rec.text, HIT_TEXT_MAX),
-        cite: trim(meta.c ?? '', HIT_TEXT_MAX),
+        tag: trim(rec.text === '(no tag)' ? rec.text : cleanTag(rec.text) || rec.text, HIT_TEXT_MAX),
+        tagRaw: trim(rec.text, HIT_TEXT_MAX),
+        cite: trim(cite.text, HIT_TEXT_MAX),
+        citeMark: cite.markTo <= HIT_TEXT_MAX ? [cite.markFrom, cite.markTo] : [0, 0],
+        citeFields: fields,
+        citeRaw: trim(citeRaw, HIT_TEXT_MAX),
         shortCite: meta.s ?? '',
-        preview: meta.p ?? '',
+        preview,
         source: sourceText(src, meta.n ?? ''),
         season: table.season(id),
         teams: table.teamsOf(id),
         words: table.words(id),
         tier: ref.tier,
+        quality: table.quality(id),
+        highlighted: (table.flags(id) & FLAG_HIGHLIGHT) !== 0 || preview.includes('=='),
+        ...(label ? { stance: label } : {}),
       });
     }
     return hits;
+  }
+
+  /** Visible cards ranked before the first page is cut (more are paged in
+   *  match order after these). */
+  const RANK_POOL = 400;
+  /** Below this many matches, relaxed queries add more (rank.ts). */
+  const RELAX_BELOW = 60;
+  const RELAX_EACH = 150;
+
+  /** Cards the relaxed queries find beyond the typed one, at their band. */
+  async function addRelaxed(r: SessionResult, aborted: () => boolean): Promise<boolean> {
+    for (const v of relaxedQueries(r.query)) {
+      if (aborted()) return false;
+      const kw = await runQuery(segments, v.query, { aborted, yieldNow: setImmediateP });
+      if (!kw) return false;
+      const sub: SessionResult = { kw, all: r.all, accepted: [], raw: 0, total: 0, query: v.query, seen: r.seen, stance: r.stance };
+      if (!(await extend(sub, RELAX_EACH, aborted))) return false;
+      for (const ref of sub.accepted) r.accepted.push({ ...ref, tier: Math.max(ref.tier, v.minTier) });
+      r.total += sub.accepted.length;
+    }
+    return true;
   }
 
   const cancelled = (qid: number, t0: number): CardLibraryQueryResult => ({
@@ -1676,9 +1894,15 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     const kw = await runQuery(segments, String(params.query ?? ''), { aborted, yieldNow: setImmediateP });
     if (!kw || aborted()) return cancelled(qid, t0);
     const all = params.all === true;
-    const r: SessionResult = { kw, all, accepted: [], raw: 0, total: countVisible(kw, visible(all)) };
+    const query = String(params.query ?? '');
+    const r: SessionResult = { kw, all, accepted: [], raw: 0, total: countVisible(kw, visible(all)), query, seen: new Set(), stance: new Map() };
     const limit = Math.max(0, Math.min(200, params.limit | 0));
-    if (!(await extend(r, limit, aborted)) || aborted()) return cancelled(qid, t0);
+    if (!(await extend(r, Math.max(limit, RANK_POOL), aborted)) || aborted()) return cancelled(qid, t0);
+    if (r.total < RELAX_BELOW && !(await addRelaxed(r, aborted))) return cancelled(qid, t0);
+    if (aborted()) return cancelled(qid, t0);
+    // Tag match first, then quality (rank.ts).
+    const ranked = rankByBandAndQuality(r.accepted.map((ref) => ({ ref, tier: ref.tier, quality: table.quality(ref.seg.rowFrom[ref.row]!) })));
+    r.accepted = ranked.map((x) => x.ref);
     let hits: CardLibraryHit[];
     try {
       hits = materialize(r.accepted.slice(0, limit));
@@ -1701,11 +1925,81 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     if (!(await extend(r, offset + limit, aborted))) return cancelled(params.qid, t0);
     let hits: CardLibraryHit[];
     try {
-      hits = materialize(r.accepted.slice(offset, offset + limit));
+      hits = materialize(r.accepted.slice(offset, offset + limit), r.stance);
     } catch {
       return cancelled(params.qid, t0);
     }
     return { qid: params.qid, cancelled: false, total: r.total, offset, hits, tookMs: performance.now() - t0 };
+  }
+
+  /** The cards the stance filter scored for a result (by session result),
+   *  in their keyword-and-quality order, with their scores. */
+  const stanceHeads = new WeakMap<SessionResult, { head: QueryRef[]; scores: NliScore[]; hidden: number; onClaim: boolean[] }>();
+
+  async function stance(session: string, params: CardLibraryStanceParams): Promise<CardLibraryStanceResult> {
+    const t0 = performance.now();
+    const s = sessionOf(session);
+    const r = s.result;
+    const limit = Math.max(0, Math.min(200, params.limit | 0));
+    const out = (state: CardLibraryStanceResult['state'], extra: Partial<CardLibraryStanceResult> = {}): CardLibraryStanceResult => ({
+      qid: params.qid,
+      cancelled: false,
+      state,
+      hits: [],
+      total: r?.total ?? 0,
+      scored: 0,
+      hidden: 0,
+      tookMs: performance.now() - t0,
+      ...extra,
+    });
+    if (!r || s.resultQid !== params.qid) return { ...out('ok'), cancelled: true };
+    if (!opts.stance) return out('missing');
+    let done = stanceHeads.get(r);
+    if (!done) {
+      const head = r.accepted.slice(0, Math.max(1, opts.stanceTop ?? 60));
+      if (head.length === 0) return out('ok');
+      let pairs: Array<{ premise: string; hypothesis: string }>;
+      try {
+        pairs = head.map((ref) => {
+          const text = readRecord(ref.seg, ref.row).text;
+          return { premise: cleanTag(text) || text, hypothesis: r.query };
+        });
+      } catch {
+        return { ...out('ok'), cancelled: true };
+      }
+      let scores: NliScore[] | null;
+      try {
+        scores = await opts.stance.score(pairs);
+      } catch (err) {
+        return out('error', { error: err instanceof Error ? err.message : String(err) });
+      }
+      if (!scores) return out('missing');
+      if (s.result !== r) return { ...out('ok'), cancelled: true };
+      // Another call for this result may have finished while this one
+      // waited for the model: keep its bookkeeping (its hidden count).
+      done = stanceHeads.get(r);
+      if (!done) {
+        done = { head, scores, hidden: 0, onClaim: pairs.map((p) => tagOnClaim(p.premise, r.query)) };
+        stanceHeads.set(r, done);
+      }
+    }
+    const against = params.against === true;
+    const ordered = orderByStance(done.head, done.scores, against, done.onClaim);
+    const inHead = new Set(done.head);
+    const rest = r.accepted.filter((ref) => !inHead.has(ref));
+    r.accepted = [...ordered.map((x) => x.item), ...rest];
+    for (const x of ordered) r.stance.set(x.item.seg.rowFrom[x.item.row]!, x.stance);
+    // The total counts the hidden cards once, whichever way the toggle is.
+    const hiddenNow = against ? 0 : done.head.length - ordered.length;
+    r.total += done.hidden - hiddenNow;
+    done.hidden = hiddenNow;
+    let hits: CardLibraryHit[];
+    try {
+      hits = materialize(r.accepted.slice(0, limit), r.stance);
+    } catch {
+      return { ...out('ok'), cancelled: true };
+    }
+    return out('ok', { hits, total: r.total, scored: done.head.length, hidden: hiddenNow });
   }
 
   function cancel(session: string, qid: number): void {
@@ -1793,6 +2087,23 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     return { started: true };
   }
 
+  /** A pack card re-exported: the score and signature it has in this
+   *  library (a version 1 pack's cards were scored on import). */
+  function withScore(m: PackCardMeta, id: number): PackCardMeta {
+    if (m.q !== undefined && m.sg) return m;
+    const q = table.quality(id);
+    if (q < 0) return m;
+    const c = extractedOf(m, table.idx(id));
+    let f: CardLibraryCiteFields | null = null;
+    try {
+      f = parseLibraryCite(m.c);
+    } catch {
+      f = null;
+    }
+    c.extras = { q, f, ay: table.ayKey(id), sig: table.sigOf(id), hl: (table.flags(id) & FLAG_HIGHLIGHT) !== 0 ? Math.max(1, m.m) : 0 };
+    return { ...m, ...extrasMeta(c) };
+  }
+
   /** One file's (or pack chunk's) cards for the pack, in `g.ids` order. */
   async function exportGroup(g: ExportGroup): Promise<ExportItem[]> {
     const s = srcById(g.src);
@@ -1805,7 +2116,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       return g.ids.map((id, k) => {
         const m = metas[table.idx(id)];
         const json = cardAt(bodies, table.idx(id));
-        return m && json ? { meta: m, json, teams: g.teams[k]! } : null;
+        return m && json ? { meta: withScore(m, id), json, teams: g.teams[k]! } : null;
       });
     }
     const bytes = await reader.read(g.entry);
@@ -1831,6 +2142,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       for (let slot = 0; slot < table.slotCount; slot++) {
         const id = table.slotBest.a[slot]!;
         if (id >= table.count || table.dead(id)) continue;
+        // One card per group of near copies, carrying the group's teams.
+        if (!table.isShown(id)) continue;
         const key = `${table.src(id)}/${table.entry(id)}`;
         let g = groups.get(key);
         if (!g) {
@@ -1945,13 +2258,23 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       sessions.delete(id);
     },
     card,
+    stance,
+    stanceStatus: async () =>
+      opts.stance
+        ? opts.stance.status()
+        : { installed: false, downloading: false, got: 0, total: 0, bytes: 0, error: 'The “for my argument” filter is not available here.' },
+    stanceDownload: async () => {
+      if (!opts.stance) return { started: false };
+      void opts.stance.download().then(() => emitStatusSoon());
+      return { started: true };
+    },
     exportPack,
     cancelExport,
     downloadPack,
     idle: async () => {
       await ready;
       for (;;) {
-        const work = !paused && (repair.size > 0 || nextSource() !== null);
+        const work = !paused && (repair.size > 0 || nextSource() !== null || toUpgrade.length > 0);
         if (!work && parked && downloads.size === 0 && downloadQueue.length === 0 && copying === 0 && checking === 0 && !downloadRunning) return;
         await new Promise((r) => setTimeout(r, 15));
       }

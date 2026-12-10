@@ -1669,9 +1669,14 @@ function ensureCardLibraryService(): Electron.UtilityProcess {
   const worker = path
     .join(__dirname, 'card-library-worker.cjs')
     .replace(`${path.sep}app.asar${path.sep}`, `${path.sep}app.asar.unpacked${path.sep}`);
+  // The "for my argument" NLI worker sits in dist/semantic beside the
+  // onnxruntime-web wasm Meaning search ships (asar-unpacked too).
+  const stanceDir = path
+    .join(__dirname, 'semantic')
+    .replace(`${path.sep}app.asar${path.sep}`, `${path.sep}app.asar.unpacked${path.sep}`);
   const svc = utilityProcess.fork(path.join(__dirname, 'card-library-service.cjs'), [], {
     serviceName: 'cardmirror-card-library',
-    env: { ...process.env, CM_CARD_LIBRARY_DATA_DIR: app.getPath('userData'), CM_CARD_LIBRARY_WORKER: worker },
+    env: { ...process.env, CM_CARD_LIBRARY_DATA_DIR: app.getPath('userData'), CM_CARD_LIBRARY_WORKER: worker, CM_CARD_LIBRARY_STANCE_DIR: stanceDir },
   });
   svc.on('message', (msg: { type?: string; reqId?: number; added?: number; errors?: string[]; started?: boolean; note?: string }) => {
     if (msg?.type === 'exportPackResult' && typeof msg.reqId === 'number') {

@@ -153,7 +153,9 @@ export const DEFAULT_CITE_FORMAT: Readonly<CiteFormat> = Object.freeze({
   markScope: 'last-year',
   sanitizeUrls: true,
   qualMax: 160,
-  missingQual: 'placeholder',
+  // Leave missing qualifications out by default; the placeholder is still
+  // one setting away.
+  missingQual: 'omit',
 }) as Readonly<CiteFormat>;
 
 /** A fresh, editable copy of the default format. */

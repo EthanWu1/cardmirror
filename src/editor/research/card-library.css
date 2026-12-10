@@ -19,6 +19,37 @@
 .pmd-card-library-more[hidden] {
   display: none;
 }
+/* "For my argument" filter: its download button and the against toggle. */
+.pmd-card-library-stance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.pmd-card-library-stance:not(:has(> :not([hidden]))),
+.pmd-card-library-stance [hidden] {
+  display: none;
+}
+.pmd-card-library-against-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+/* "cut by 3 teams", "Not highlighted", "Against" */
+.pmd-card-library-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+}
+.pmd-card-library-badge {
+  padding: 0 0.4rem;
+  border: 1px solid var(--pmd-c-dialog-border, currentColor);
+  border-radius: var(--pmd-radius-sm, 4px);
+}
+.pmd-card-library-cite-mark {
+  font-weight: 700;
+}
 
 .pmd-card-library-settings {
   display: flex;

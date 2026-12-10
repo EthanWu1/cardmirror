@@ -100,6 +100,11 @@ export interface CardLibraryStatus {
   cards: number;
   /** Distinct card bodies. */
   unique: number;
+  /** Distinct cards once near copies are grouped. */
+  groups?: number;
+  /** Cards still being scored after an update (read again from their
+   *  sources on disk); 0 when none. */
+  upgrading?: number;
   /** Bytes under userData/card-library. */
   diskBytes: number;
   /** Set when this build has a shared library pack link. */
@@ -122,22 +127,90 @@ export interface CardLibraryPageParams {
   limit: number;
 }
 
+/** A library cite read into fields (compact, as stored and sent): authors
+ *  with qualifications (`q` '' when the source gives none), more authors,
+ *  date, title, publication, URL. The renderer writes it in the user's cite
+ *  style (cite-format.ts) with the placeholder for missing quals off. */
+export interface CardLibraryCiteFields {
+  a: Array<{ n: string; q: string }>;
+  m?: 1;
+  y?: number;
+  mo?: number;
+  d?: number;
+  t?: string;
+  p?: string;
+  u?: string;
+}
+
+/** Strict mode (the default) hides cards scoring below this (0–100).
+ *  Tuned on OpenEv 2025 (15k cards): over show-all results for six common
+ *  queries the median is 90 and about 6% score below 55 (a cite with no
+ *  source or year, little or nothing marked, a short or broken body). */
+export const CARD_LIBRARY_MIN_QUALITY = 55;
+
 export interface CardLibraryHit {
   /** Card id (stable until the library is rebuilt). */
   id: number;
+  /** The cleaned tag (tag-clean.ts). */
   tag: string;
-  /** Full cite as written. */
+  /** The tag as written in the source file. */
+  tagRaw: string;
+  /** The cite in the Default cite style (junk stripped, no placeholder). */
   cite: string;
+  /** The Cite mark's span in `cite` ([0, 0] when none). */
+  citeMark: [number, number];
+  /** The cite read into fields (null when it could not be read). */
+  citeFields: CardLibraryCiteFields | null;
+  /** The cite as written in the source file. */
+  citeRaw: string;
   shortCite: string;
   preview: string;
   /** "hspolicy25 · Harvard · BeSm" / "OpenEv 2025 · Camp file". */
   source: string;
   season: number;
-  /** Teams (or files) that cut this same card. */
+  /** Teams (or files) that cut this card or a near copy of it. */
   teams: number;
   words: number;
-  /** Match tier (0 best); 6 = matched by cite only. */
+  /** Match tier (0 best); 6 = matched by cite only; 7 = some words only. */
   tier: number;
+  /** 0–100 (quality.ts); -1 before the card was scored. */
+  quality: number;
+  /** Some of the body is highlighted (false shows "Not highlighted"). */
+  highlighted: boolean;
+  /** Set once the "for my argument" filter ran on this hit. */
+  stance?: 'for' | 'neutral' | 'against';
+}
+
+export interface CardLibraryStanceParams {
+  qid: number;
+  /** Keep the cards that argue against the query (marked 'against'). */
+  against?: boolean;
+  limit: number;
+}
+
+export interface CardLibraryStanceResult {
+  qid: number;
+  cancelled: boolean;
+  /** 'missing': the model is not downloaded (results stay keyword-only). */
+  state: 'ok' | 'missing' | 'error';
+  error?: string;
+  /** The first page again, cards arguing for the query first. */
+  hits: CardLibraryHit[];
+  total: number;
+  /** Cards scored, and those hidden as arguing against. */
+  scored: number;
+  hidden: number;
+  tookMs: number;
+}
+
+export interface CardLibraryStanceStatus {
+  installed: boolean;
+  downloading: boolean;
+  got: number;
+  total: number;
+  /** Download size in bytes. */
+  bytes: number;
+  error?: string;
 }
 
 export interface CardLibraryQueryResult {

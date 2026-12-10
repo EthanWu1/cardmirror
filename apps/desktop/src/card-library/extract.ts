@@ -12,6 +12,8 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import { fromDocx } from '../../../../src/import/index.js';
 import { assertSafeDocxSize, extractDoc, placeableCard } from '../../../../src/editor/caselist/scout-cards.js';
+import { cardExtras, type CardExtras } from './enrich.js';
+import { cleanTag } from './tag-clean.js';
 
 export interface ExtractedCard {
   /** Place among the document's cards (0 = first). */
@@ -33,6 +35,8 @@ export interface ExtractedCard {
   marked: number;
   /** The cite is a full one with a 4-digit year. */
   fullCite: boolean;
+  /** Quality score, cite fields, near-copy key and signature (enrich.ts). */
+  extras?: CardExtras;
   /** Library packs only: the card's own season and source label (a Word
    *  file's cards take both from their source). */
   season?: number;
@@ -177,6 +181,7 @@ export function libraryCardsOf(doc: PMNode): ExtractedCard[] {
       tagWords: countWords(c.tag),
       marked,
       fullCite: isFullCite(cite, shortCite),
+      extras: cardExtras(c.node, c.tag, cite, shortCite, c.body),
     });
   });
   return out;
@@ -214,7 +219,9 @@ export async function exportCardsAt(bytes: Uint8Array, want: ExportWant[]): Prom
 export async function cardJsonAt(bytes: Uint8Array, idx: number, tag: string): Promise<unknown> {
   assertSafeDocxSize(bytes);
   const cards = extractDoc(await fromDocx(bytes)).cards;
+  // The tag as stored, or as the library shows it cleaned (tag-clean.ts).
+  const same = (t: string): boolean => t === tag || cleanTag(t) === tag;
   let card = cards[idx];
-  if (!card || (tag && card.tag !== tag)) card = cards.find((c) => c.tag === tag) ?? (tag ? undefined : card);
+  if (!card || (tag && !same(card.tag))) card = cards.find((c) => same(c.tag)) ?? (tag ? undefined : card);
   return card ? placeableCard(card.node).toJSON() : null;
 }

@@ -28,9 +28,18 @@ import * as fsp from 'node:fs/promises';
 import * as zlib from 'node:zlib';
 import { DEFAULT_ZIP_LIMITS, ZipError, ZipFile, type ZipEntry, type ZipLimits } from './zip-reader.js';
 import type { ExtractedCard } from './extract.js';
+import type { CardLibraryCiteFields } from '../../../../src/editor/card-library-protocol.js';
+import { SIG_K } from './near-dup.js';
+import { cleanTag } from './tag-clean.js';
+import { normalizeLibraryCite } from './cite-normalize.js';
 
 export const PACK_FORMAT = 'cardmirror-card-pack';
-export const PACK_VERSION = 1;
+/** 2 adds each card's quality score, cite fields, cleaned tag and cite,
+ *  highlight count and near-copy key and signature (all optional in the
+ *  meta; a version 1 pack still reads, its cards scored on import from
+ *  their stored bodies). */
+export const PACK_VERSION = 2;
+export const PACK_MIN_VERSION = 1;
 export const PACK_CHUNK_CARDS = 256;
 export const PACK_EXT = '.cmpack';
 
@@ -90,6 +99,19 @@ export interface PackCardMeta {
   y: number;
   /** where it was cut ("hspolicy25 · Harvard · BeSm") */
   o: string;
+  // ── version 2 (all optional) ──
+  /** quality 0–100 */
+  q?: number;
+  /** the cite read into fields */
+  cf?: CardLibraryCiteFields | null;
+  /** cleaned tag, and the cite in the Default style */
+  ct?: string;
+  cc?: string;
+  /** highlighted characters */
+  hl?: number;
+  /** near-copy author-year key and MinHash signature (hex, SIG_K × 4) */
+  ay?: number;
+  sg?: string;
 }
 
 export class PackError extends Error {
@@ -120,8 +142,65 @@ export function reId(json: unknown, mint: () => string, depth = 0): unknown {
   return out;
 }
 
+const sigHex = (sig: ArrayLike<number>): string => Array.from(sig, (v) => (v & 0xffff).toString(16).padStart(4, '0')).join('');
+
+function sigOfHex(hex: string): number[] | null {
+  if (hex.length !== SIG_K * 4 || !/^[0-9a-f]+$/.test(hex)) return null;
+  const out: number[] = [];
+  for (let k = 0; k < SIG_K; k++) out.push(parseInt(hex.slice(k * 4, k * 4 + 4), 16));
+  return out;
+}
+
+/** Version 2 fields of a card (empty when the card has no extras). */
+export function extrasMeta(c: ExtractedCard): Partial<PackCardMeta> {
+  const x = c.extras;
+  if (!x) return {};
+  return {
+    q: x.q,
+    cf: x.f,
+    ct: cleanTag(c.tag),
+    cc: normalizeLibraryCite(c.cite, x.f, c.shortCite).text,
+    hl: x.hl,
+    ay: x.ay >>> 0,
+    sg: sigHex(x.sig),
+  };
+}
+
+/** Cite fields from someone else's pack: shape-checked, sizes capped. */
+export function checkCiteFields(v: unknown): CardLibraryCiteFields | null {
+  if (v === null || v === undefined) return null;
+  const f = v as Partial<CardLibraryCiteFields>;
+  if (typeof f !== 'object' || !Array.isArray(f.a) || f.a.length > 20) throw new PackError('A card in the pack is damaged.');
+  const s = (x: unknown, max: number): string => {
+    if (x === undefined) return '';
+    if (typeof x !== 'string' || x.length > max) throw new PackError('A card in the pack is damaged.');
+    return x;
+  };
+  const n = (x: unknown, lo: number, hi: number): number | undefined => {
+    if (x === undefined) return undefined;
+    if (typeof x !== 'number' || !Number.isInteger(x) || x < lo || x > hi) throw new PackError('A card in the pack is damaged.');
+    return x;
+  };
+  const out: CardLibraryCiteFields = { a: f.a.map((a) => ({ n: s((a as { n?: unknown })?.n, 200), q: s((a as { q?: unknown })?.q, 2000) })) };
+  if (f.m === 1) out.m = 1;
+  const y = n(f.y, 1000, 2999);
+  const mo = n(f.mo, 1, 12);
+  const d = n(f.d, 1, 31);
+  if (y) out.y = y;
+  if (mo) out.mo = mo;
+  if (d) out.d = d;
+  const t = s(f.t, 2000);
+  const p = s(f.p, 2000);
+  const u = s(f.u, 4000);
+  if (t) out.t = t;
+  if (p) out.p = p;
+  if (u) out.u = u;
+  return out;
+}
+
 export function metaOf(c: ExtractedCard, season: number, source: string): PackCardMeta {
   return {
+    ...extrasMeta(c),
     t: c.tag,
     c: c.cite,
     s: c.shortCite,
@@ -165,10 +244,17 @@ export function parseMetaChunk(bytes: Uint8Array, expect: number): PackCardMeta[
       !uint(m.m) ||
       (m.f !== 0 && m.f !== 1) ||
       !uint(m.y, 9999) ||
-      !str(m.o, 1_000)
+      !str(m.o, 1_000) ||
+      (m.q !== undefined && !uint(m.q, 100)) ||
+      (m.hl !== undefined && !uint(m.hl)) ||
+      (m.ay !== undefined && !uint(m.ay)) ||
+      (m.sg !== undefined && (!str(m.sg, SIG_K * 4) || !sigOfHex(m.sg))) ||
+      (m.ct !== undefined && !str(m.ct, 20_000)) ||
+      (m.cc !== undefined && !str(m.cc, 20_000))
     ) {
       throw new PackError('A card in the pack is damaged.');
     }
+    if (m.cf !== undefined) m.cf = checkCiteFields(m.cf);
   }
   return list as PackCardMeta[];
 }
@@ -189,13 +275,18 @@ export function extractedOf(m: PackCardMeta, idx: number): ExtractedCard {
     fullCite: m.f === 1,
     season: m.y,
     source: m.o,
+    // A version 2 card brings its score and signature; a version 1 card
+    // is scored on import from its stored body (enrich.ts).
+    ...(m.q !== undefined && m.sg
+      ? { extras: { q: m.q, f: m.cf ?? null, ay: m.ay ?? 0, sig: sigOfHex(m.sg) ?? [], hl: m.hl ?? 0 } }
+      : {}),
   };
 }
 
 function checkManifest(x: unknown): PackManifest {
   const m = x as Partial<PackManifest> | null;
   if (!m || typeof m !== 'object' || m.format !== PACK_FORMAT) throw new PackError('This is not a CardMirror library pack.');
-  if (m.version !== PACK_VERSION) throw new PackError('This library pack was made by a newer CardMirror. Update CardMirror, then try again.');
+  if (typeof m.version !== 'number' || m.version < PACK_MIN_VERSION || m.version > PACK_VERSION) throw new PackError('This library pack was made by a newer CardMirror. Update CardMirror, then try again.');
   if (
     !uint(m.cards, PACK_MAX_CARDS) ||
     !uint(m.chunkCards, MAX_CHUNK_CARDS) ||
