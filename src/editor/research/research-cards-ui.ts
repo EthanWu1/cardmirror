@@ -44,8 +44,61 @@ import {
   type FoundCard,
 } from './research-cards.js';
 import { verbaApi, verbaOff, verbaPathSetting, type VerbaApi, type VerbaCard } from './verba-api.js';
-import { verbaCardNode } from './verba-cards.js';
+import { parseVerbaBody, verbaCardNode } from './verba-cards.js';
 import './research-cards.css';
+
+/** Words shown in a card's preview. */
+const PREVIEW_WORDS = 70;
+
+/**
+ * The start of a card body as it will look once inserted: highlight,
+ * underline and bold kept. Built from text nodes only, so card text can
+ * never become markup. Null when the body has no text.
+ */
+export function verbaPreview(markdown: string): HTMLElement | null {
+  const p = document.createElement('p');
+  p.className = 'pmd-research-card-preview pmd-research-card-preview-marked';
+  let left = PREVIEW_WORDS;
+  outer: for (const para of parseVerbaBody(markdown)) {
+    for (const run of para) {
+      if (run.pilcrow) continue;
+      const words = run.text.split(/(\s+)/);
+      let text = '';
+      for (const w of words) {
+        if (w.trim()) {
+          if (left === 0) break;
+          left--;
+        }
+        text += w;
+      }
+      if (text) {
+        let node: Node = document.createTextNode(text);
+        if (run.bold) {
+          const b = document.createElement('strong');
+          b.append(node);
+          node = b;
+        }
+        if (run.underline) {
+          const u = document.createElement('u');
+          u.append(node);
+          node = u;
+        }
+        if (run.highlight) {
+          const m = document.createElement('mark');
+          m.append(node);
+          node = m;
+        }
+        p.append(node);
+      }
+      if (left === 0) {
+        p.append(document.createTextNode('…'));
+        break outer;
+      }
+    }
+    p.append(document.createTextNode(' '));
+  }
+  return p.textContent?.trim() ? p : null;
+}
 
 export interface CardsUiDeps extends CardsDeps {
   signedIn: () => boolean;
@@ -273,7 +326,9 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
       if (!c.fullCite) why.title = 'This copy has only a short cite. Fix the cite after inserting it.';
       li.append(why);
     }
-    if (c.preview) li.append(el('p', 'pmd-research-card-preview', c.preview));
+    const formatted = verbaPreview(c.bodyMarkdown);
+    if (formatted) li.append(formatted);
+    else if (c.preview) li.append(el('p', 'pmd-research-card-preview', c.preview));
     const actions = el('div', 'pmd-research-actions');
     actions.append(
       btn('pmd-research-action pmd-research-cut', 'Insert', () => showToast(INSERT_MESSAGES[deps.insert(o.view, verbaCardNode(c))]), 'Inserts the card at the cursor'),

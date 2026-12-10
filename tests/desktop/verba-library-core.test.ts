@@ -93,7 +93,9 @@ const open = (file: string): VerbaLibrary => {
   return lib;
 };
 
-const cut = (s: string): string => `A body about ${s} with ==<u>highlighted words</u>== and <u>underlined words</u>.`;
+/** Filler so fixture bodies pass the 40-word minimum a real card has. */
+const FILLER = ' The invented study measured outcomes across many sample regions over several sample years and found a steady pattern that held under every check the invented authors ran, including the robustness tests described in the appendix.';
+const cut = (s: string): string => `A body about ${s} with ==<u>highlighted words</u>== and <u>underlined words</u>.${FILLER}`;
 
 let lib = '';
 
@@ -118,7 +120,7 @@ beforeAll(() => {
     { id: 'g2-raw', tag: 'Plinkett tariff plinkett tariff plinkett', shortCite: "Ash '21", md: 'plinkett tariff plinkett tariff, nothing marked', group: 'ash21::y' },
     { id: 'g2-cut', tag: 'Plinkett tariff', shortCite: "Ash '21", md: cut('plinkett tariff'), group: 'ash21::y', school: 'Theta' },
     // Hostile text, to show it comes back as data.
-    { id: 'hostile', tag: 'Hostile <script>alert(1)</script> blorptax', shortCite: "Evil '23", md: '<img src=x onerror=alert(1)> ==<u>blorptax</u>== <u onclick="x()">clicky</u>' },
+    { id: 'hostile', tag: 'Hostile <script>alert(1)</script> blorptax', shortCite: "Evil '23", md: `<img src=x onerror=alert(1)> ==<u>blorptax</u>== <u onclick="x()">clicky</u>${FILLER}` },
   ]);
 });
 
@@ -242,13 +244,21 @@ describe('variant choice and quality', () => {
     expect(divisionYear('')).toBe(0);
   });
 
-  it('quality: cut, body at most 1,500 words, tag at most 40 words', () => {
-    const ok = { hasHighlight: false, hasUnderline: true, bodyWords: 200, tag: 'short tag' };
+  it('quality: cut, body 40 to 1,500 words, tag at most 40 words, cite names someone', () => {
+    const ok = { hasHighlight: false, hasUnderline: true, bodyWords: 200, tag: 'short tag', cite: "Quill '23" };
     expect(passesQuality(ok)).toBe(true);
     expect(passesQuality({ ...ok, hasUnderline: false })).toBe(false);
     expect(passesQuality({ ...ok, hasUnderline: false, hasHighlight: true })).toBe(true);
     expect(passesQuality({ ...ok, bodyWords: MAX_BODY_WORDS + 1 })).toBe(false);
     expect(passesQuality({ ...ok, tag: 'w '.repeat(MAX_TAG_WORDS + 1) })).toBe(false);
+    // A heading line stored as the body ("Growth Adv. 1AC – Growth Advantage").
+    expect(passesQuality({ ...ok, bodyWords: 6 })).toBe(false);
+    // A byline misread as the author.
+    expect(passesQuality({ ...ok, cite: "By '50" })).toBe(false);
+    expect(passesQuality({ ...ok, cite: "The '22" })).toBe(false);
+    expect(passesQuality({ ...ok, cite: "" })).toBe(false);
+    expect(passesQuality({ ...ok, cite: "O'Neil '21" })).toBe(true);
+    expect(passesQuality({ ...ok, cite: "Byrne '19" })).toBe(true);
   });
 });
 

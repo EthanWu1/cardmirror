@@ -35,6 +35,18 @@
   gap: 0.75rem;
   min-height: 0;
 }
+/* The Cards pane stacks two lists (your library, then openCaselist) inside
+   the panel's one scroll area. Its parts must keep their full height: with
+   min-height 0 and shrinking allowed, flexbox squeezed each section below
+   its content and the two lists were drawn on top of each other. */
+.pmd-research-cards > *,
+.pmd-research-verba > *,
+.pmd-research-caselist > * {
+  flex-shrink: 0;
+}
+.pmd-research-cards .pmd-research-results {
+  flex: 0 0 auto;
+}
 .pmd-research-pane[hidden] {
   display: none;
 }
@@ -44,7 +56,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  min-height: 0;
+  flex-shrink: 0;
 }
 .pmd-research-verba[hidden] {
   display: none;
@@ -108,6 +120,17 @@
   font-size: var(--pmd-fs-sm, 0.85rem);
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+/* Formatted preview: the card as it will look once inserted. */
+.pmd-research-card-preview-marked {
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-research-card-preview-marked u {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-research-card-preview-marked mark {
+  background: #ffff00;
+  color: #000;
 }
 .pmd-research-card-cite {
   overflow-wrap: anywhere;

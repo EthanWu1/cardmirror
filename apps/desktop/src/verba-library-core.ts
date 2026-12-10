@@ -152,9 +152,30 @@ export interface VariantRow {
   bodyWords: number;
 }
 
-/** Strict mode keeps a row: it is cut (underline or highlight) and not oversized. */
-export function passesQuality(r: Pick<VariantRow, 'hasHighlight' | 'hasUnderline' | 'bodyWords' | 'tag'>): boolean {
-  return (r.hasHighlight || r.hasUnderline) && r.bodyWords <= MAX_BODY_WORDS && words(r.tag) <= MAX_TAG_WORDS;
+/** A real card has more body than a heading line ("Growth Adv. 1AC"). */
+export const MIN_BODY_WORDS = 40;
+
+/** Words a cite never starts with: a cite that does ("By '50", "The '22")
+ *  was a byline or heading Verba misread as an author. */
+const NOT_AN_AUTHOR = new Set(['by', 'the', 'a', 'an', 'in', 'of', 'and', 'from', 'at', 'on', 'for', 'to', 'with', 'contention', 'advantage', 'adv']);
+
+/** The cite starts with a name-like word, not a stray byline or heading word. */
+export function citeLooksReal(cite: string): boolean {
+  const first = /^\s*([\p{L}][\p{L}.'’-]*)/u.exec(cite)?.[1];
+  if (!first || first.length < 2) return false;
+  return !NOT_AN_AUTHOR.has(first.toLowerCase().replace(/[.'’]+$/, ''));
+}
+
+/** Strict mode keeps a row: it is cut (underline or highlight), has a real
+ *  body, is not oversized, and its cite names someone. */
+export function passesQuality(r: Pick<VariantRow, 'hasHighlight' | 'hasUnderline' | 'bodyWords' | 'tag' | 'cite'>): boolean {
+  return (
+    (r.hasHighlight || r.hasUnderline) &&
+    r.bodyWords >= MIN_BODY_WORDS &&
+    r.bodyWords <= MAX_BODY_WORDS &&
+    words(r.tag) <= MAX_TAG_WORDS &&
+    citeLooksReal(r.cite)
+  );
 }
 
 /** The variant to show: a full cite first, then the most highlighted
