@@ -3,17 +3,20 @@
  *
  * One search per enabled database runs only when the user runs a Research
  * search (main paces and caps it; see apps/desktop/src/library-service.ts).
- * Duplicates are merged: the same item from two databases shows once with
- * both sources, and an item that is also a paper in the main ranked list
- * folds into that paper's row ("Also in HCPL: …"). The rest are listed in
- * this section with their database as the source label.
+ * Library results arrive late, like the slow policy sources, and join the
+ * main results list the same way: below what is already ranked, so the
+ * list the user reads does not jump. Duplicates are merged: the same item
+ * from two databases shows once with both sources, and an item that is
+ * also in the main list folds into that row ("Also in HCPL: …"). The rest
+ * are appended as library rows labelled with their databases. The ranked
+ * list is redrawn on every answer and re-rank; each redraw calls
+ * setPapers, which folds and appends again.
  *
- * Why the rest are not woven into the ranked list: that list is rebuilt
- * wholesale on every partial answer and re-rank, its score (citations,
- * venue, free copy, recency) does not exist for vendor results, and its
- * row actions (publisher page, References, Cited by) would send proxied
- * links where they must not go. Folding duplicates gives the dedupe
- * without inventing a rank.
+ * Library rows are not given a rank score: citations, venue, free copy and
+ * recency do not exist for vendor results. They also keep their own
+ * actions (Open in the library window, Cut a card), never the publisher
+ * page or References / Cited by, so proxied links stay in the library
+ * window. This section keeps only the header, status and sign-in lines.
  *
  * "Open" shows the document in the library window; "Cut a card" reads that
  * page and opens Card from URL on the preview, with the cite the vendor
@@ -44,8 +47,9 @@ export interface LibrarySection {
   el: HTMLElement;
   /** Run the library half of a Research search the user typed. */
   search(query: string): void;
-  /** The main list was (re)drawn: `rows` are its <li>s for `papers`, in order. */
-  setPapers(list: HTMLElement, papers: readonly PaperKey[]): void;
+  /** The main list was (re)drawn: its first <li>s are `papers`, in order.
+   *  null: the list on screen is not a search (References / Cited by). */
+  setPapers(list: HTMLElement | null, papers: readonly PaperKey[]): void;
   /** Drop the library results (a search on another tab). */
   clear(): void;
   /** The panel closed. */
@@ -187,6 +191,7 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
 
   function renderHit(h: LibraryHit): HTMLElement {
     const li = el('li', 'pmd-research-result pmd-research-library-result');
+    li.dataset['group'] = 'library';
     const src = el('span', 'pmd-research-badge pmd-research-library-source', sourceText(h));
     const title = el('div', 'pmd-research-title', h.title);
     const by = [h.authors.slice(0, 3).join(', ') + (h.authors.length > 3 ? ' et al.' : ''), h.publication, h.date].filter((x) => x.trim()).join(' · ');
@@ -197,9 +202,14 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
     return li;
   }
 
-  /** Fold hits that match a main-list paper into its row; list the rest here. */
+  /** Take back what draw() put into the main list. */
+  function unplace(): void {
+    paperList?.querySelectorAll('.pmd-research-library-also, .pmd-research-library-result').forEach((n) => n.remove());
+  }
+
+  /** Fold hits that match a main-list row into it; append the rest below the ranked rows. */
   function draw(): void {
-    paperList?.querySelectorAll('.pmd-research-library-also').forEach((n) => n.remove());
+    unplace();
     const rows = paperList ? Array.from(paperList.children) : [];
     const index = new Map<string, number>();
     papers.forEach((p, i) => {
@@ -221,11 +231,15 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
       also.append(el('span', 'pmd-research-badge pmd-research-library-source', `Also in HCPL: ${sourceText(h)}`), actions(h));
       row.append(also);
     }
-    list.replaceChildren(...rest.map(renderHit));
+    // In the main list when one is shown; here while References / Cited by is open.
+    if (paperList) {
+      paperList.append(...rest.map(renderHit));
+      list.replaceChildren();
+    } else list.replaceChildren(...rest.map(renderHit));
     const total = hits.length;
     setStatus(
       total
-        ? `${total} library result${total === 1 ? '' : 's'} from ${answered} database${answered === 1 ? '' : 's'}${folded ? ` (${folded} shown with the papers above)` : ''}`
+        ? `${total} library result${total === 1 ? '' : 's'} from ${answered} database${answered === 1 ? '' : 's'}, listed with the results${folded ? ` (${folded} already there)` : ''}`
         : answered
           ? 'Nothing found in the library databases.'
           : '',
@@ -239,7 +253,7 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
     list.replaceChildren();
     head.replaceChildren();
     setStatus('');
-    paperList?.querySelectorAll('.pmd-research-library-also').forEach((n) => n.remove());
+    unplace();
     root.hidden = true;
   }
 
@@ -295,7 +309,8 @@ export function createLibrarySection(view: EditorView, deps: LibrarySectionDeps 
         if (my === gen) setStatus('Library search failed.');
       });
     },
-    setPapers(listEl: HTMLElement, keys: readonly PaperKey[]): void {
+    setPapers(listEl: HTMLElement | null, keys: readonly PaperKey[]): void {
+      if (listEl !== paperList) unplace();
       paperList = listEl;
       papers = keys;
       if (hits.length) draw();

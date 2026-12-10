@@ -283,11 +283,55 @@ describe('duplicates (R6)', () => {
     await flush();
     const also = row.querySelector('.pmd-research-library-also')!;
     expect(also.textContent).toContain('Also in HCPL: Gale Academic OneFile');
-    // Only the other hit stays in the library section.
-    expect(Array.from(sec.el.querySelectorAll('.pmd-research-library-result .pmd-research-title')).map((t) => t.textContent)).toEqual(['Second Invented Article']);
-    // Redrawing the main list re-folds without duplicating.
+    // The other hit is appended to the main list, below the ranked row, with its label.
+    expect(Array.from(main.children).map((c) => c.querySelector('.pmd-research-title')?.textContent ?? c.firstChild?.textContent)).toEqual(['Main result', 'Second Invented Article']);
+    expect(main.lastElementChild!.querySelector('.pmd-research-library-source')!.textContent).toBe('Gale Academic OneFile');
+    expect(sec.el.querySelectorAll('.pmd-research-library-result')).toHaveLength(0);
+    expect(sec.el.textContent).toContain('listed with the results (1 already there)');
+    // Redrawing the main list re-folds and re-appends without duplicating.
     sec.setPapers(main, [{ title: 'Carbon pricing and growth: an invented study', year: 2021, doi: '' }]);
     expect(row.querySelectorAll('.pmd-research-library-also')).toHaveLength(1);
+    expect(main.querySelectorAll('.pmd-research-library-result')).toHaveLength(1);
+  });
+
+  it('library hits arrive late: a later re-rank (the list redrawn) keeps them below the ranked rows', async () => {
+    const api = fakeApi({
+      status: 'done',
+      signedIn: 'yes',
+      results: [{ dbId: 'gale-aone', label: 'Gale Academic OneFile', vendor: 'gale', status: 'ok', html: GALE_RESULTS, finalUrl: GALE_BASE }],
+    });
+    const sec = createLibrarySection(view, { api })!;
+    const main = document.createElement('ol');
+    document.body.append(sec.el, main);
+    // Library answers before any paper is on screen.
+    sec.setPapers(main, []);
+    sec.search('carbon tax');
+    await flush();
+    expect(main.querySelectorAll('.pmd-research-library-result')).toHaveLength(2);
+    // A slow source answers: research-ui redraws the list (replaceChildren) and calls setPapers.
+    const a = document.createElement('li');
+    a.textContent = 'Policy report';
+    const b = document.createElement('li');
+    b.textContent = 'Carbon pricing and growth: an invented study';
+    main.replaceChildren(a, b);
+    sec.setPapers(main, [
+      { title: 'Policy report', year: null, doi: '' },
+      { title: 'Carbon pricing and growth: an invented study', year: 2021, doi: '' },
+    ]);
+    expect(main.children[0]).toBe(a);
+    expect(main.children[1]).toBe(b);
+    expect(b.querySelector('.pmd-research-library-also')).not.toBeNull();
+    expect(main.querySelectorAll('.pmd-research-library-result')).toHaveLength(1);
+    expect(main.lastElementChild!.classList.contains('pmd-research-library-result')).toBe(true);
+    // References / Cited by on screen: the hits wait in the section instead.
+    main.replaceChildren();
+    sec.setPapers(null, []);
+    expect(main.childElementCount).toBe(0);
+    expect(sec.el.querySelectorAll('.pmd-research-library-result')).toHaveLength(2);
+    // clear() takes them out of the main list too.
+    sec.setPapers(main, []);
+    sec.clear();
+    expect(main.childElementCount).toBe(0);
   });
 });
 

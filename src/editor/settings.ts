@@ -557,6 +557,14 @@ export interface Settings {
   /** Research: per-database on/off, keyed by database id (gale-aone…).
    *  A database not listed follows its default. */
   libraryDatabases: Record<string, boolean>;
+  /** Research panel: search the scholarly indexes (OpenAlex, Semantic
+   *  Scholar, Crossref, arXiv). Default on. */
+  researchPapers: boolean;
+  /** Research panel: search think tanks (RAND, Chatham House, Atlantic
+   *  Council, Niskanen Center). Default on. */
+  researchThinkTanks: boolean;
+  /** Research panel: search government sources (Federal Register, OSTI). Default on. */
+  researchGovernment: boolean;
   /** Scout: the user's names for topic periods ("Space col"), keyed
    *  "<caselist>:<period>". Set by renaming a period in the Scout dialog. */
   scoutTopicNames: Record<string, string>;
@@ -1998,6 +2006,9 @@ const DEFAULTS: Settings = {
   librarySearch: false,
   librarySearchChosen: false,
   libraryDatabases: {},
+  researchPapers: true,
+  researchThinkTanks: true,
+  researchGovernment: true,
   scoutTopicNames: {},
   sendDocPrefix: 'SEND_',
   readDocPrefix: 'READ_',
@@ -4126,6 +4137,33 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['hcpl', 'harris county', 'library card', 'gale', 'newsbank', 'ebsco', 'proquest', 'databases', 'library search'],
   },
   {
+    key: 'researchPapers',
+    label: 'Research: search papers',
+    description: 'Search the free scholarly indexes (OpenAlex, Semantic Scholar, Crossref and arXiv) for journal articles and preprints.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Research',
+    aliases: ['research sources', 'openalex', 'semantic scholar', 'crossref', 'arxiv', 'journals', 'papers'],
+  },
+  {
+    key: 'researchThinkTanks',
+    label: 'Research: search think tanks',
+    description: 'Search free think-tank reports and analysis: RAND, Chatham House, the Atlantic Council and the Niskanen Center. These are free to read, with no library sign-in.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Research',
+    aliases: ['research sources', 'think tank', 'policy', 'rand', 'chatham house', 'atlantic council', 'niskanen'],
+  },
+  {
+    key: 'researchGovernment',
+    label: 'Research: search government sources',
+    description: 'Search free government documents: the Federal Register (rules, proposed rules and notices) and Department of Energy technical reports (OSTI).',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Research',
+    aliases: ['research sources', 'government', 'federal register', 'osti', 'department of energy', 'agency'],
+  },
+  {
     key: 'citeDateFormat',
     label: 'Cite date format',
     description:
@@ -5376,6 +5414,10 @@ function sanitize(s: Settings): Settings {
     librarySearch: !isLiteBuild() && s.librarySearch === true,
     librarySearchChosen: s.librarySearchChosen === true,
     libraryDatabases: sanitizeLibraryDatabases(s.libraryDatabases),
+    // Default-on: only an explicit `false` turns a source group off.
+    researchPapers: s.researchPapers !== false,
+    researchThinkTanks: s.researchThinkTanks !== false,
+    researchGovernment: s.researchGovernment !== false,
     scoutTopicNames: sanitizeScoutTopicNames(s.scoutTopicNames),
     sendDocPrefix: typeof s.sendDocPrefix === 'string' ? s.sendDocPrefix : 'SEND_',
     readDocPrefix: typeof s.readDocPrefix === 'string' ? s.readDocPrefix : 'READ_',

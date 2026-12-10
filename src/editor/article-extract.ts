@@ -526,7 +526,13 @@ function readJsonLd(doc: Document): LdArticle | null {
     if (split.length > 1) addEntries(authors, split);
     else addEntries(authors, [{ name, qual: qual || split[0]?.qual || '' }]);
   }
-  const pub = deref(art['publisher']) ?? deref(art['isPartOf']);
+  // The publisher, else what the article is part of. Yoast points isPartOf
+  // at the WebPage (named "Headline - Site"): climb to its WebSite.
+  let pub = deref(art['publisher']) ?? deref(art['isPartOf']);
+  for (let i = 0; i < 3 && pub && typeof pub === 'object' && typesOf(pub as Json).some((t) => /^(?:WebPage|ItemPage|CollectionPage)$/.test(t)); i++) {
+    pub = deref((pub as Json)['isPartOf']);
+  }
+  if (pub && typeof pub === 'object' && typesOf(pub as Json).some((t) => /^(?:WebPage|ItemPage|CollectionPage)$/.test(t))) pub = undefined;
   const mainEntity = deref(art['mainEntityOfPage']);
   return {
     title: str(art['headline']) || str(art['name']),
@@ -539,12 +545,15 @@ function readJsonLd(doc: Document): LdArticle | null {
 
 // ---------------------------------------------------------------- bylines and bios
 
+const EXPERT_LINE = '[class*="expert-author"]';
 const BYLINE_SELECTORS = [
   '[rel="author"]',
   '[itemprop="author"] [itemprop="name"]',
   '[itemprop="author"]',
   '.byline__name', '.byline-name', '.author-name', '.author__name', '.c-byline__author', '.article-author',
-  '.byline', '.byline a', '[class*="byline"]', '.author', '[class*="author-name"]',
+  // Think tanks: "By A and B" in an "expert-author" line under the headline.
+  EXPERT_LINE,
+  '.byline','.byline a', '[class*="byline"]', '.author', '[class*="author-name"]',
 ];
 
 /** Byline candidates the browser extension read off the page and sent as
@@ -556,6 +565,8 @@ const EXT_BIO = 'cm:bio';
 /** A class token that names a sidebar, a most-read list, comments … (by
  *  whole token: "has-sidebar" on a page wrapper is not one). */
 const OUTSIDE_TOKEN = /^(?:sidebar|side-bar|most-?read|popular|trending|recirc|related|recommend(?:ed|ations)?|more-stories|comments?|widget)(?:$|[-_])/i;
+/** A CSS namespace of one to three letters ("c-", "ac-"), never "has-" / "is-" / "no-". */
+const NAMESPACE_PREFIX = /^(?!(?:has|is|no)-)[a-z]{1,3}-/i;
 
 /** Whether `el` sits in an aside, nav, footer, sidebar, most-read list or comments. */
 function outsideArticle(el: Element): boolean {
@@ -565,7 +576,9 @@ function outsideArticle(el: Element): boolean {
     const role = e.getAttribute('role');
     if (role === 'complementary' || role === 'navigation') return true;
     const tokens = `${e.getAttribute('class') ?? ''} ${e.getAttribute('id') ?? ''}`.split(/\s+/);
-    if (tokens.some((t) => t && OUTSIDE_TOKEN.test(t))) return true;
+    // A BEM element under a short namespace counts too ("ac-related-reading__byline");
+    // a bare namespaced token ("js-comments" on a wrapper) does not.
+    if (tokens.some((t) => t && (OUTSIDE_TOKEN.test(t) || (t.includes('__') && OUTSIDE_TOKEN.test(t.replace(NAMESPACE_PREFIX, '')))))) return true;
   }
   return false;
 }
@@ -592,6 +605,8 @@ function bylineAuthors(doc: Document): ArticleAuthor[] {
     for (const el of els) {
       const text = ws(el.textContent);
       if (!text || text.length > 200) continue;
+      // The same line style also carries the blog or series name: only "By …" counts.
+      if (sel === EXPERT_LINE && !/^by\s/i.test(text)) continue;
       addEntries(found, parseBylineText(text).entries);
     }
     if (found.length > 0) return found;
@@ -841,25 +856,50 @@ function citationAuthors(doc: Document): ArticleAuthor[] {
   return out;
 }
 
+/**
+ * A CMS login posing as the author: one token, all lowercase or with
+ * digits or underscores ("jdoe", "web_editor2"). Some WordPress sites put
+ * the account that posted the page in the author meta and JSON-LD while
+ * the real names sit in the byline.
+ */
+export function isLoginHandle(name: string): boolean {
+  const t = ws(name);
+  if (!t || /\s/.test(t)) return false;
+  return /^[\p{Ll}\d._-]+$/u.test(t) || isMachineHandle(t);
+}
+
+/** A login no person is named: one token with a digit or an underscore ("admin1", "web_editor"). */
+function isMachineHandle(name: string): boolean {
+  const t = ws(name);
+  return !!t && !/\s/.test(t) && /^[\p{L}\d._-]+$/u.test(t) && /[\d_]/.test(t);
+}
+
 function readAuthors(doc: Document, ld: LdArticle | null, outlets: readonly string[]): ArticleAuthor[] {
+  // A one-word lowercase "author" ("jdoe") is dropped only when some other
+  // source names a real person: alone, it may be a name a page lowercased.
+  let dropHandles = false;
   const people = (entries: readonly ArticleAuthor[]): ArticleAuthor[] => {
     const out: ArticleAuthor[] = [];
     const sole = entries.length === 1;
-    addEntries(out, entries.filter((e) => !isOrgName(cleanAuthorEntry(e.name).name, outlets, sole)));
+    addEntries(
+      out,
+      entries.filter((e) => !isMachineHandle(e.name) && !(dropHandles && isLoginHandle(e.name)) && !isOrgName(cleanAuthorEntry(e.name).name, outlets, sole)),
+    );
     return out;
   };
-  const structured: ArticleAuthor[][] = [
-    people(citationAuthors(doc)),
-    people(ld?.authors ?? []),
-    people(metaContent(doc, 'dc.creator', 'dcterms.creator').flatMap(splitAuthorEntries)),
-    people(
-      metaContent(doc, 'author', 'article:author', 'parsely-author', 'sailthru.author', 'byl', 'twitter:creator:name', 'twitter:data1')
-        .filter((v) => !isUrlish(v) && v.length <= MAX_AUTHOR_VALUE)
-        .flatMap(splitAuthorEntries)
-        .filter((e) => looksLikePersonName(e.name)),
-    ),
+  const sources: ArticleAuthor[][] = [
+    citationAuthors(doc),
+    ld?.authors ?? [],
+    metaContent(doc, 'dc.creator', 'dcterms.creator').flatMap(splitAuthorEntries),
+    metaContent(doc, 'author', 'article:author', 'parsely-author', 'sailthru.author', 'byl', 'twitter:creator:name', 'twitter:data1')
+      .filter((v) => !isUrlish(v) && v.length <= MAX_AUTHOR_VALUE)
+      .flatMap(splitAuthorEntries)
+      .filter((e) => looksLikePersonName(e.name)),
   ];
-  const byline = people(bylineAuthors(doc));
+  const bylineRaw = bylineAuthors(doc);
+  dropHandles = [...sources, bylineRaw].some((l) => people(l).some((a) => !isLoginHandle(a.name)));
+  const structured: ArticleAuthor[][] = sources.map(people);
+  const byline = people(bylineRaw);
   // The strongest meta / JSON-LD list leads; another of those naming the
   // same people and more replaces it. The byline (page text, which can
   // catch a sidebar's names) never replaces them: it only fills quals,

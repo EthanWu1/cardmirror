@@ -1,6 +1,8 @@
 /**
  * The Research panel: one search box over OpenAlex, Semantic Scholar,
- * Crossref and arXiv, with date / type / free-text filters. Each result
+ * Crossref and arXiv, plus free think-tank and government sources
+ * (policy-sources.ts), with date / type / free-text filters and chips that
+ * show or hide each source group. Each result
  * says why it ranks where it does, whether a free legal copy exists, and
  * offers: Cut a card (the Card from URL dialog, pre-filled), Copy cite,
  * References, Cited by, Ask the author (a mailto: draft with no address),
@@ -37,15 +39,21 @@ import {
   libraryUrl,
   newHandle,
   scoreBreakdown,
+  normalizeTitle,
+  rankWorks,
   searchAll,
+  type AuthorStats,
+  type ResearchWork,
   type DatePreset,
   type FollowKind,
   type RankedWork,
   type SearchFilters,
+  type SearchOutcome,
   type SearchHandle,
   type TypeFilter,
 } from './research-api.js';
 import { createLibrarySection } from './library-ui.js';
+import { GROUP_LABELS, SOURCE_GROUPS, type SourceGroup } from './policy-sources.js';
 import { mountCardsTab } from './research-cards-ui.js';
 import './research.css';
 
@@ -65,6 +73,17 @@ let open = false;
 let lastQuery = '';
 let lastFilters: SearchFilters = { date: 'any', type: 'any', freeOnly: false };
 let lastResults: RankedWork[] = [];
+/** Source groups the user hid with the chips (this window's session). */
+let hiddenGroups = new Set<SourceGroup>();
+
+/** The source groups Settings has on (each is on unless turned off there). */
+function enabledGroups(): Record<SourceGroup, boolean> {
+  return {
+    papers: settings.get('researchPapers') !== false,
+    thinktanks: settings.get('researchThinkTanks') !== false,
+    government: settings.get('researchGovernment') !== false,
+  };
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -132,7 +151,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const blurb = el(
     'p',
     'pmd-text-prompt-detail pmd-research-blurb',
-    'Search OpenAlex, Semantic Scholar, Crossref and arXiv at once. Each result says why it ranks where it does and where a free, legal copy is.',
+    'Search papers (OpenAlex, Semantic Scholar, Crossref, arXiv), think tanks (RAND, Chatham House, Atlantic Council, Niskanen Center) and government sources (Federal Register, OSTI) at once. Each result says why it ranks where it does and where a free, legal copy is.',
   );
 
   // ---- search row
@@ -181,6 +200,28 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   freeLabel.append(freeCb, document.createTextNode(' Free full text only'));
   filters.append(date.wrap, type.wrap, freeLabel);
 
+  // ---- source group chips: show or hide papers / think tanks / government
+  const groupsOn = enabledGroups();
+  const chips = el('div', 'pmd-research-chips');
+  chips.setAttribute('role', 'group');
+  chips.setAttribute('aria-label', 'Show sources');
+  chips.append(el('span', 'pmd-research-chips-label', 'Show:'));
+  for (const g of SOURCE_GROUPS) {
+    if (!groupsOn[g]) continue;
+    const chip = btn('pmd-research-chip', GROUP_LABELS[g], () => {
+      if (hiddenGroups.has(g)) hiddenGroups.delete(g);
+      else hiddenGroups.add(g);
+      chip.setAttribute('aria-pressed', String(!hiddenGroups.has(g)));
+      // References / Cited by are not filtered by the chips: leave them be.
+      if (!chipsApply) return;
+      renderList(shownResults);
+      if (searchSettled) setStatus(countLine(shownResults));
+    });
+    chip.dataset['group'] = g;
+    chip.setAttribute('aria-pressed', String(!hiddenGroups.has(g)));
+    chips.append(chip);
+  }
+
   const status = el('div', 'pmd-research-status');
   status.setAttribute('aria-live', 'polite');
   const notes = el('div', 'pmd-research-notes');
@@ -194,15 +235,22 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const closeBtn = btn('pmd-route-cancel', 'Close', () => close());
   buttons.append(closeBtn);
 
-  // Library databases (library-ui.ts): its own section, desktop only.
+  // Library databases (library-ui.ts), desktop only: a late source whose hits join `list`.
   const library = fetcher ? createLibrarySection(view) : null;
-  dialog.append(header, blurb, form, filters, status, notes, crumb, list, ...(library ? [library.el] : []), foot, buttons);
+  const libEl = library ? [library.el] : [];
+  dialog.append(header, blurb, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
-  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, status, notes, crumb, list, ...(library ? [library.el] : []), foot], enabled: !!fetcher && !isLiteBuild() });
+  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot], enabled: !!fetcher && !isLiteBuild() });
 
   let handle: SearchHandle | null = null;
   /** The search results, kept while a References / Cited by list is shown. */
   let searchResults: RankedWork[] = [];
+  /** What the list shows now (before the chips hide any of it). */
+  let shownResults: readonly RankedWork[] = [];
+  /** True once the search's core answer is in and the status shows a count. */
+  let searchSettled = false;
+  /** Same work across two answers of one search (the merge keys). */
+  const keyOf = (w: ResearchWork): string => (w.doi ? `doi:${w.doi}` : w.arxivId ? `arxiv:${w.arxivId}` : `t:${normalizeTitle(w.title)}`);
 
   let removeKeys = (): void => {};
   const close = (): void => {
@@ -253,7 +301,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   function renderResult(r: RankedWork): HTMLElement {
     const w = r.work;
     const li = el('li', 'pmd-research-result');
+    li.dataset['group'] = w.group;
     const title = el('div', 'pmd-research-title', w.title);
+    // Think tanks and government: what it is, before the title ("RAND report").
+    if (w.kindLabel) li.append(el('div', `pmd-research-kind pmd-research-kind-${w.group}`, w.kindLabel));
     const authors = el('div', 'pmd-research-authors', authorLine(r));
     const why = el('div', 'pmd-research-why', r.why);
     why.title = `Why it ranks here: ${scoreBreakdown(r.parts)}`;
@@ -278,9 +329,14 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     actions.append(
       btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: cardSource(w) }), 'Opens Card from URL with this paper'),
       btn('pmd-research-action', 'Copy cite', () => copyCite(r)),
-      btn('pmd-research-action', 'References', () => void showFollow(r, 'references')),
-      btn('pmd-research-action', 'Cited by', () => void showFollow(r, 'citedBy')),
     );
+    // OpenAlex follows citations by paper; a think-tank page with no DOI has none to follow.
+    if (w.group === 'papers' || w.doi) {
+      actions.append(
+        btn('pmd-research-action', 'References', () => void showFollow(r, 'references')),
+        btn('pmd-research-action', 'Cited by', () => void showFollow(r, 'citedBy')),
+      );
+    }
 
     li.append(title, authors, why, access);
     if (w.abstract) {
@@ -292,11 +348,27 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     return li;
   }
 
-  function renderList(results: readonly RankedWork[]): void {
-    list.replaceChildren(...results.slice(0, 60).map(renderResult));
-    // Library hits that are the same paper fold into these rows (library-ui.ts).
-    library?.setPapers(list, results.slice(0, 60).map((r) => ({ title: r.work.title, year: r.work.date?.year ?? null, doi: r.work.doi })));
+  /** Whether the list on screen is a search (the chips apply) rather than References / Cited by. */
+  let chipsApply = true;
+  const visibleOf = (results: readonly RankedWork[]): readonly RankedWork[] => (chipsApply ? results.filter((r) => !hiddenGroups.has(r.work.group)) : results);
+
+  /** `useChips` false for References / Cited by: those lists are papers and the chips do not filter them. */
+  function renderList(results: readonly RankedWork[], useChips = true): void {
+    shownResults = results;
+    chipsApply = useChips;
+    const rows = visibleOf(results).slice(0, 60);
+    list.replaceChildren(...rows.map(renderResult));
+    // Library hits (late): same paper folds into its row, the rest go below (library-ui.ts).
+    library?.setPapers(useChips ? list : null, rows.map((r) => ({ title: r.work.title, year: r.work.date?.year ?? null, doi: r.work.doi })));
     libraryHint();
+  }
+
+  /** "12 results", counting only what the chips leave visible. */
+  function countLine(results: readonly RankedWork[]): string {
+    const n = visibleOf(results).length;
+    const hidden = results.length - n;
+    if (results.length === 0) return 'Nothing found. Try fewer words or wider filters.';
+    return `${n} result${n === 1 ? '' : 's'}${hidden > 0 ? ` (${hidden} hidden by the source chips)` : ''}`;
   }
 
   const readFilters = (): SearchFilters => ({ date: date.sel.value as DatePreset, type: type.sel.value as TypeFilter, freeOnly: freeCb.checked });
@@ -307,6 +379,10 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     if (!q) {
       setStatus('Type what you are looking for first.', 'error');
       input.focus();
+      return;
+    }
+    if (!SOURCE_GROUPS.some((g) => groupsOn[g])) {
+      setStatus('Every Research source is turned off. Turn one on in Settings (Research).', 'error');
       return;
     }
     handle?.cancel();
@@ -322,33 +398,102 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     setStatus('Searching…');
     searchResults = [];
     // Library databases only from the Papers tab (not a Cards-tab search).
-    if (library && !library.el.parentElement?.hidden) library.search(q);
+    if (library && !list.parentElement?.hidden) library.search(q);
     else library?.clear(); // a Cards-tab search: drop the old library results
-
-    try {
-      const out = await searchAll(q, f, { fetch: fetcher, limiter }, h, (partial) => {
-        if (h.cancelled || !open) return;
-        // Back (from References / Cited by) returns to what is on screen now.
-        searchResults = partial.results;
-        renderList(partial.results);
-        setNotes(partial.notes);
-      });
-      if (h.cancelled || !open) return;
-      searchResults = out.results;
-      lastResults = out.results;
-      renderList(out.results);
-      setNotes(out.notes);
-      const answered = Object.values(out.status).some((s) => s === 'ok');
+    searchSettled = false;
+    const live = (): boolean => !h.cancelled && open && handle === h;
+    /** Results on screen; Back (from References / Cited by) returns to them. */
+    const show = (results: RankedWork[]): void => {
+      searchResults = results;
+      lastResults = results;
+      // While References / Cited by is open, the list on screen is not the search.
+      if (crumb.hidden) renderList(results);
+    };
+    // Lead authors' h-index, once the core answer is ranked (null until then).
+    let stats: Map<string, AuthorStats> | null = null;
+    let pendingLate: RankedWork[] | null = null;
+    let core = false;
+    const statusFor = (o: SearchOutcome): void => {
+      const answered = Object.values(o.status).some((s) => s === 'ok');
       if (!answered) setStatus('None of the services answered. Check your connection and try again.', 'error');
-      else setStatus(out.results.length ? `${out.results.length} result${out.results.length === 1 ? '' : 's'}` : 'Nothing found. Try fewer words or wider filters.');
-      // Lead authors' h-index, one extra request, then re-rank.
-      if (out.results.length) {
-        const ranked = await addAuthorStats(out.results, f, { fetch: fetcher, limiter }, h);
-        if (h.cancelled || !open) return;
-        searchResults = ranked;
-        lastResults = ranked;
-        renderList(ranked);
+      else if (crumb.hidden) setStatus(countLine(searchResults));
+    };
+    /** A slow source's answer after the core: ranked in place while the user is at
+     *  the top of the list, else appended below what they are reading. */
+    const addLate = (results: RankedWork[]): void => {
+      if (!stats) {
+        pendingLate = results;
+        return;
       }
+      const known = stats;
+      const withStats = results.map((r) => {
+        const id = r.work.authors[0]?.openalexId ?? '';
+        const s = id ? known.get(id) : undefined;
+        return s ? { ...r.work, firstAuthorStats: s } : r.work;
+      });
+      const scrolled = (dialog.scrollTop || 0) + (list.scrollTop || 0) > 0 || !crumb.hidden;
+      let next: RankedWork[];
+      if (!scrolled) next = rankWorks(withStats, f, new Date());
+      else {
+        // Keep what is on screen in place; only works not shown yet go below it.
+        const have = new Set(searchResults.map((r) => r.work));
+        const shownKeys = new Set(searchResults.map((r) => keyOf(r.work)));
+        const fresh = rankWorks(
+          withStats.filter((w) => !have.has(w) && !shownKeys.has(keyOf(w))),
+          f,
+          new Date(),
+        );
+        next = [...searchResults, ...fresh];
+      }
+      show(next);
+      if (searchSettled && crumb.hidden) setStatus(countLine(next));
+    };
+    try {
+      const out = await searchAll(
+        q,
+        f,
+        { fetch: fetcher, limiter, groups: groupsOn },
+        h,
+        (partial) => {
+          if (!live()) return;
+          setNotes(partial.notes);
+          if (core) addLate(partial.results);
+          else show(partial.results);
+        },
+        (coreOut) => {
+          if (!live()) return;
+          core = true;
+          show(coreOut.results);
+          setNotes(coreOut.notes);
+          searchSettled = true;
+          statusFor(coreOut);
+          // One extra request for the lead authors' h-index, then re-rank; slow
+          // sources that answered meanwhile are folded in after.
+          void (async () => {
+            let ranked = coreOut.results;
+            try {
+              if (coreOut.results.length) ranked = await addAuthorStats(coreOut.results, f, { fetch: fetcher, limiter }, h);
+            } catch {
+              /* cancelled or failed: keep the plain ranking */
+            }
+            if (!live()) return;
+            const byAuthor = new Map<string, AuthorStats>();
+            for (const r of ranked) {
+              const id = r.work.authors[0]?.openalexId;
+              if (id && r.work.firstAuthorStats) byAuthor.set(id, r.work.firstAuthorStats);
+            }
+            stats = byAuthor;
+            show(ranked);
+            if (crumb.hidden) setStatus(countLine(ranked));
+            if (pendingLate) addLate(pendingLate);
+            pendingLate = null;
+          })();
+        },
+      );
+      if (!live()) return;
+      setNotes(out.notes);
+      addLate(out.results);
+      statusFor(out);
     } catch (err) {
       if (err instanceof Cancelled || !open) return;
       setStatus(`The search failed (${err instanceof Error ? err.message : String(err)}).`, 'error');
@@ -367,7 +512,7 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
         crumb.hidden = true;
         setNotes([]);
         renderList(searchResults);
-        setStatus(searchResults.length ? `${searchResults.length} result${searchResults.length === 1 ? '' : 's'}` : '');
+        setStatus(searchResults.length ? countLine(searchResults) : '');
       }),
       el('span', 'pmd-research-crumb-text', `${what} “${r.work.title}”`),
     );
@@ -379,7 +524,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     try {
       const results = await follow(r.work, kind, { fetch: fetcher, limiter }, h);
       if (h.cancelled || !open) return;
-      renderList(results);
+      // The chips pick search sources; References / Cited by are shown whole.
+      renderList(results, false);
       setStatus(results.length ? `${results.length} paper${results.length === 1 ? '' : 's'}` : kind === 'references' ? 'OpenAlex lists no references for this paper.' : 'OpenAlex knows of no papers citing this one yet.');
     } catch (err) {
       if (err instanceof Cancelled || !open) return;
@@ -408,7 +554,8 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     // Reopened after a search this session: show it again without asking the services again.
     searchResults = lastResults;
     renderList(searchResults);
-    setStatus(`${searchResults.length} result${searchResults.length === 1 ? '' : 's'}`);
+    searchSettled = true;
+    setStatus(countLine(searchResults));
   }
 
   overlay.addEventListener('click', (e) => {
@@ -433,4 +580,5 @@ export function __resetResearchForTests(): void {
   lastQuery = '';
   lastFilters = { date: 'any', type: 'any', freeOnly: false };
   lastResults = [];
+  hiddenGroups = new Set();
 }
