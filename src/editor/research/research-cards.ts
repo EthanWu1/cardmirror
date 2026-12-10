@@ -83,11 +83,13 @@ export function __resetResearchCardsForTests(pacer?: DownloadPacer): void {
 }
 
 /** The topic as openCaselist accepts it: no | ~ ^ ; ? ! & % $ * + =
- *  (the server answers 400 to them), no control characters, single
- *  spaces, at most 200 characters. */
+ *  (the server answers 400 to them), no Solr syntax (" : ( ) [ ] { } \ /,
+ *  and a hyphen or apostrophe only inside a word), no control
+ *  characters, single spaces, at most 200 characters. */
 export function cleanCaselistQuery(q: string): string {
   return q
-    .replace(/[|~^;?!&%$*+=\u0000-\u001f\u007f]/g, ' ')
+    .replace(/[|~^;?!&%$*+=":()[\]{}\\/\u0000-\u001f\u007f]/g, ' ')
+    .replace(/(?<![\p{L}\p{N}])['’-]+|['’-]+(?![\p{L}\p{N}])/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 200)
@@ -213,9 +215,23 @@ export interface CardsLoad {
   failed: number;
   /** Why the first failure happened ('' when none). */
   reason: string;
-  /** Download paths that could not be read (worth one more try). */
-  failedPaths: string[];
+  /** Each document that could not be read, and why. */
+  failures: CardsFailure[];
 }
+
+/** Why a document was not read. 'auth', 'offline', 'rate-limit': the
+ *  download failed that way; 'not-tried': an earlier one of those stopped
+ *  the batch first; 'other': a refused or missing file, not a Word file,
+ *  unreadable, or too large to unzip safely. */
+export type CardsFailureKind = 'auth' | 'offline' | 'rate-limit' | 'not-tried' | 'other';
+
+export interface CardsFailure {
+  path: string;
+  kind: CardsFailureKind;
+}
+
+/** Only these can go better next time; the rest are never downloaded again. */
+export const isRecoverable = (kind: CardsFailureKind): boolean => kind !== 'other';
 
 const hitLabel = (h: CaselistHit): string => [h.team, h.school, h.caselist].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
 
@@ -234,8 +250,20 @@ export async function readCardsFrom(
 ): Promise<CardsLoad | null> {
   const batch = hits.slice(0, DOCS_PER_LOAD);
   const rounds = batch.map((h, i) => ({ round: fakeRound(i, h.downloadPath), team: hitLabel(h) }));
+  // The kind of each download failure (Scout's puller keeps only a reason).
+  const tried = new Set<string>();
+  const errors = new Map<string, CardsFailureKind>();
   const pull = await pullOpenSourceDocs(rounds, {
-    download: deps.download,
+    download: async (path) => {
+      tried.add(path);
+      try {
+        return await deps.download(path);
+      } catch (err) {
+        const k = err instanceof CaselistError ? err.kind : null;
+        errors.set(path, k === 'auth' || k === 'offline' || k === 'rate-limit' ? k : 'other');
+        throw err;
+      }
+    },
     parse: deps.parse,
     maxDocs: DOCS_PER_LOAD,
     ...(deps.pacer ? { pacer: deps.pacer } : {}),
@@ -250,12 +278,13 @@ export async function readCardsFrom(
   let read = 0;
   let failed = 0;
   let reason = '';
-  const failedPaths: string[] = [];
+  const failures: CardsFailure[] = [];
   for (const d of pull.docs) {
     if (d.status === 'failed') {
       failed += 1;
       reason ||= d.reason ?? '';
-      failedPaths.push(d.round.opensource);
+      const path = d.round.opensource;
+      failures.push({ path, kind: errors.get(path) ?? (tried.has(path) ? 'other' : 'not-tried') });
       continue;
     }
     if (d.status !== 'ok') continue;
@@ -270,7 +299,7 @@ export async function readCardsFrom(
     }
   }
   cards.sort((a, b) => b.score - a.score);
-  return { cards, read, failed, reason, failedPaths };
+  return { cards, read, failed, reason, failures };
 }
 
 function fakeRound(id: number, path: string): CaselistRound {

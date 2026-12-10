@@ -146,6 +146,14 @@ describe('query and search answer', () => {
     expect(cleanCaselistQuery('x'.repeat(300))).toHaveLength(200);
   });
 
+  it('strips Solr syntax but keeps hyphens and apostrophes inside words', () => {
+    expect(cleanCaselistQuery('"carbon tax" AND title:(cost-benefit) [1 TO 5] {x} a\\b c/d')).toBe(
+      'carbon tax AND title cost-benefit 1 TO 5 x a b c d',
+    );
+    expect(cleanCaselistQuery("the nation's -carbon tax- 'quoted' don’t")).toBe("the nation's carbon tax quoted don’t");
+    expect(cleanCaselistQuery('-- \' ’ :')).toBe('');
+  });
+
   it('sends the search with the session token and the cleaned topic', async () => {
     const mock = mockFetch([], {});
     const hits = await searchCaselistFiles('carbon; tax', depsFor(mock));
@@ -497,6 +505,62 @@ describe('Cards tab', () => {
     expect(downloads).toBe(2);
     expect(mock.searches).toHaveLength(1);
     expect(h.root.querySelectorAll('.pmd-research-card')).toHaveLength(1);
+  });
+
+  it('says which failures can recover: auth, then the rest not tried', async () => {
+    const mock = mockFetch([], {});
+    const deps = depsFor(mock, {
+      download: async () => {
+        throw new CaselistError('auth', 401);
+      },
+    });
+    const load = await readCardsFrom(readSearchHits([1, 2].map((n) => hitRow(n))), 'carbon tax', deps, new Set());
+    expect(load!.failures).toEqual([
+      { path: PATH(1), kind: 'auth' },
+      { path: PATH(2), kind: 'not-tried' },
+    ]);
+  });
+
+  it('never downloads again a missing file, a non-Word file, or one the reader refuses', async () => {
+    const files: Record<string, Uint8Array> = {
+      // PATH(1) is missing (404).
+      [PATH(2)]: new TextEncoder().encode('not a zip at all'),
+      [PATH(3)]: await docx(taxCard()),
+    };
+    const mock = mockFetch([1, 2, 3].map((n) => hitRow(n)), files);
+    h = mount({
+      ...depsFor(mock),
+      signedIn: () => true,
+      // Stands in for the zip-bomb check refusing the file.
+      parse: async () => {
+        throw new Error('Document too large to read safely');
+      },
+    });
+    cardsTab(h.root).click();
+    await flush();
+    expect([...mock.downloads].sort()).toEqual([PATH(1), PATH(2), PATH(3)].sort());
+    expect(named(h.root, 'Find cards')[0]!.hidden).toBe(false);
+    named(h.root, 'Find cards')[0]!.click();
+    await flush();
+    cardsTab(h.root).click();
+    await flush();
+    expect(mock.downloads).toHaveLength(3);
+    expect(Array.from(h.root.querySelectorAll('button')).some((b) => /more document/.test(b.textContent ?? '') && !b.hidden)).toBe(false);
+  });
+
+  it('closed mid-load and reopened: idle, not "0 documents read"', async () => {
+    const mock = mockFetch([hitRow(1)], {});
+    const never = new Promise<never>(() => {});
+    h = mount({ ...depsFor(mock), signedIn: () => true, download: () => never });
+    cardsTab(h.root).click();
+    await flush();
+    expect(pane(h.root).querySelector('.pmd-research-status')!.textContent).toMatch(/Reading document/);
+    h.destroy();
+    h = mount({ ...depsFor(mock), signedIn: () => true });
+    const status = pane(h.root).querySelector('.pmd-research-status')!.textContent ?? '';
+    expect(status).toBe('');
+    expect(status).not.toMatch(/0 documents/);
+    expect(h.root.querySelectorAll('.pmd-research-card')).toHaveLength(0);
   });
 
   it('is off, with a note, where the edition cannot go online', async () => {

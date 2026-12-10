@@ -24,6 +24,7 @@ import { assertSafeDocxSize, placeableCard, timeLeft } from '../caselist/scout-c
 import {
   cleanCaselistQuery,
   DOCS_PER_LOAD,
+  isRecoverable,
   MAX_CARDS,
   readCardsFrom,
   searchCaselistFiles,
@@ -305,7 +306,13 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
       for (const h of retry) state.retried.add(h.downloadPath);
       state.retry = [
         ...state.retry.slice(retry.length),
-        ...next.filter((h) => load.failedPaths.includes(h.downloadPath) && !state.retried.has(h.downloadPath)),
+        // Only failures that can go better (signed out, offline, slowed
+        // down); a missing, refused, unreadable or oversized file is not
+        // downloaded again.
+        ...next.filter(
+          (h) =>
+            load.failures.some((f) => f.path === h.downloadPath && isRecoverable(f.kind)) && !state.retried.has(h.downloadPath),
+        ),
       ];
       state.cards.push(...load.cards);
       state.cards.sort((a, b) => b.score - a.score);
@@ -355,9 +362,11 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
   if (!o.enabled) {
     findBtn.disabled = true;
     setStatus(o.offNote ?? 'Cards on this needs the desktop app.');
-  } else if (last) {
+  } else if (last?.hits && last.offset > 0) {
+    // Documents were read before: show those cards. A load closed before
+    // any document was read leaves the tab idle (the next ask resumes it).
     render(last);
-    if (last.hits) setStatus(summary(last));
+    setStatus(summary(last));
   }
   select('papers');
 
