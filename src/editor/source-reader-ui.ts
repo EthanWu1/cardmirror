@@ -140,6 +140,8 @@ interface Panel {
   /** The last request, for Try again. */
   request: ReaderRequest | null;
   browserUrl: string;
+  /** True while an article shown at once (no fetch) may take focus. */
+  claimFocus: boolean;
   cleanup: () => void;
 }
 
@@ -253,6 +255,7 @@ function createPanel(): Panel {
     marks: new Map(),
     request: null,
     browserUrl: '',
+    claimFocus: false,
     cleanup: () => {},
   };
 
@@ -366,6 +369,7 @@ async function load(p: Panel, req: ReaderRequest): Promise<void> {
   p.paragraphs = [];
   p.marks = new Map();
   part(p, 'pmd-sr-bar').hidden = true;
+  p.claimFocus = 'article' in req;
   if ('article' in req) {
     setBrowserUrl(p, req.article.meta.url);
     showArticle(p, req.article, req.origin);
@@ -436,11 +440,21 @@ function showError(p: Panel, msg: string): void {
   if (actions.childElementCount) box.append(actions);
   part(p, 'pmd-sr-body').replaceChildren(box);
   setFoot(p, '');
-  (actions.querySelector('button') as HTMLButtonElement | null)?.focus();
+  if (mayTakeFocus(p)) (actions.querySelector('button') as HTMLButtonElement | null)?.focus();
+}
+
+/** A slow load must not pull focus out of the document the user went back
+ *  to: the reader takes focus only when nothing else has it, when focus is
+ *  already in the reader, or right after the user opened it (`p.claimFocus`). */
+function mayTakeFocus(p: Panel): boolean {
+  const a = document.activeElement;
+  return p.claimFocus || !a || a === document.body || p.root.contains(a);
 }
 
 function showArticle(p: Panel, article: ResolvedArticle, origin: SourceOrigin): void {
-  const paragraphs = readerParagraphs(article.paragraphs, article.unchecked);
+  // Every paragraph is shown: the extractor's "unchecked" ones (header lines,
+  // short PDF lines) are only unticked in Card from URL, never hidden.
+  const paragraphs = readerParagraphs(article.paragraphs);
   if (paragraphs.length === 0) {
     showError(p, readerMessage('No free text was found (it may be paywalled, or a PDF that cannot be read).'));
     return;
@@ -465,7 +479,7 @@ function showArticle(p: Panel, article: ResolvedArticle, origin: SourceOrigin): 
   part(p, 'pmd-sr-body').replaceChildren(art);
   part(p, 'pmd-sr-scroll').scrollTop = 0;
   setFoot(p, [origin.label, 'Select text to cut a card.'].filter(Boolean).join(' · '));
-  part(p, 'pmd-sr-scroll').focus({ preventScroll: true });
+  if (mayTakeFocus(p)) part(p, 'pmd-sr-scroll').focus({ preventScroll: true });
 }
 
 function renderPara(p: Panel, i: number): HTMLElement {
@@ -513,16 +527,46 @@ function readerSelection(p: Panel): ReaderRange | null {
   if (!text.contains(range.commonAncestorContainer) && !range.intersectsNode(text)) return null;
   const paras = text.querySelectorAll<HTMLElement>('.pmd-sr-para');
   if (paras.length === 0) return null;
-  const first = paras[0]!;
-  const last = paras[paras.length - 1]!;
-  const start = text.contains(range.startContainer) ? pointOf(range.startContainer, range.startOffset, text) : null;
-  const end = text.contains(range.endContainer) ? pointOf(range.endContainer, range.endOffset, text) : null;
-  const r: ReaderRange = {
-    start: start ?? { para: Number(first.dataset['para']), offset: 0 },
-    end: end ?? { para: Number(last.dataset['para']), offset: p.paragraphs[Number(last.dataset['para'])]!.length },
-  };
-  // A boundary between paragraphs (not inside one) falls back to the edges.
+  const start = boundaryPoint(p, paras, range.startContainer, range.startOffset, 'start');
+  const end = boundaryPoint(p, paras, range.endContainer, range.endOffset, 'end');
+  if (!start || !end) return null;
+  const r: ReaderRange = { start, end };
   return isEmptyRange(r, p.paragraphs) ? null : orderedRange(r);
+}
+
+/**
+ * A selection boundary as a reader point. Inside a paragraph: its offset.
+ * Between paragraphs, or outside the text (a drag that ends in the margin
+ * or past the article): the nearest paragraph edge on the selection's side,
+ * so the selection never grows past what it covers.
+ */
+function boundaryPoint(p: Panel, paras: NodeListOf<HTMLElement>, node: Node, offset: number, side: 'start' | 'end'): ReaderPoint | null {
+  const inside = pointOf(node, offset, part(p, 'pmd-sr-text'));
+  if (inside) return inside;
+  const where = (para: HTMLElement): number => {
+    const r = document.createRange();
+    r.selectNodeContents(para);
+    try {
+      return r.comparePoint(node, offset);
+    } catch {
+      return 1;
+    }
+  };
+  if (side === 'start') {
+    // The first paragraph that begins at or after the boundary.
+    for (const para of Array.from(paras)) if (where(para) <= 0) return { para: Number(para.dataset['para']), offset: 0 };
+    return null;
+  }
+  // The last paragraph that ends at or before the boundary.
+  const list = Array.from(paras);
+  for (let i = list.length - 1; i >= 0; i--) {
+    const para = list[i]!;
+    if (where(para) >= 0) {
+      const n = Number(para.dataset['para']);
+      return { para: n, offset: p.paragraphs[n]!.length };
+    }
+  }
+  return null;
 }
 
 function domPoint(para: HTMLElement, offset: number): { node: Node; offset: number } {

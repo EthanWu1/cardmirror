@@ -221,9 +221,13 @@ export interface ReaderCardInput {
   highlightColor: string;
 }
 
-/** The paragraph indices the card's body takes: every one the selection touches. */
+/** The paragraph indices the card's body takes: every one the selection
+ *  covers at least one character of (a triple-click that ends at the start
+ *  of the next paragraph does not take that paragraph). */
 export function bodyIndices(paragraphs: readonly string[], range: ReaderRange): number[] {
-  return pieces(paragraphs, range).map((p) => p.para);
+  return pieces(paragraphs, range)
+    .filter((p) => p.to > p.from)
+    .map((p) => p.para);
 }
 
 /** The card for a reader selection, or null when nothing is selected. */

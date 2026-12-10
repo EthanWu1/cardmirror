@@ -485,8 +485,11 @@ export function openCardFromUrl(view: EditorView, opts: CardFromUrlOptions = {})
       readBtn.type = 'button';
       readBtn.title = 'Read this beside your document and cut cards from it there';
       readBtn.addEventListener('click', () => {
+        // The cite as edited here (authors, date, title…) goes with it.
+        const f = fields();
+        const edited = { ...article, meta: { authors: f.authors.map((a) => ({ ...a })), date: f.date, title: f.title, publication: f.publication, url: f.url } };
         close();
-        openSourceReader(view, { article, origin }, { fetcher });
+        openSourceReader(view, { article: edited, origin }, { fetcher });
       });
       originRow.appendChild(readBtn);
     }

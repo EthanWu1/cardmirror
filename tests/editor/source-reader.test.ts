@@ -164,6 +164,11 @@ describe('building a card from a selection', () => {
     expect(bodyOf(card)[0]!.textContent).toBe('<<Title>> Tidal Grids and the Coming Storm Season.');
   });
 
+  it('a triple-click that ends at the start of the next paragraph takes one paragraph', () => {
+    const card = buildReaderCard({ meta, paragraphs: paras, range: range(0, 0, 1, 0), marks: new Map(), opts: classic, highlightColor: 'yellow' })!;
+    expect(bodyOf(card).map((p) => p.textContent)).toEqual([paras[0]]);
+  });
+
   it('nothing selected builds nothing', () => {
     expect(buildReaderCard({ meta, paragraphs: paras, range: range(1, 4, 1, 4), marks: new Map(), opts: classic, highlightColor: 'yellow' })).toBeNull();
   });
@@ -335,6 +340,41 @@ describe('the reader panel', () => {
     expect(isSourceReaderOpen()).toBe(false);
     expect(q('.pmd-sr')).toBeNull();
     expect(document.body.classList.contains('pmd-sr-open')).toBe(false);
+  });
+
+  it('a selection that ends between paragraphs stops at the last one it covers', async () => {
+    const { view, doc } = fakeView();
+    openSourceReader(view, { source: 'https://lantern.example/2025/tidal-grids' }, { fetcher: fakeFetcher(ARTICLE_HTML), now });
+    await flush();
+    const text = q('.pmd-sr-text')!;
+    const r = document.createRange();
+    r.setStart(q('.pmd-sr-para[data-para="0"]')!.firstChild!, 5);
+    // The end in the text container itself, after the first paragraph.
+    r.setEnd(text, 1);
+    document.getSelection()!.removeAllRanges();
+    document.getSelection()!.addRange(r);
+    expect(insertSelection()).toBe('ok');
+    const bodies: string[] = [];
+    doc().descendants((n) => {
+      if (n.type.name === 'card_body') bodies.push(n.textContent);
+      return true;
+    });
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toMatch(/^Coastal grids/);
+  });
+
+  it('a slow load does not take focus from the document the user went back to', async () => {
+    let release: (r: FetchResult) => void = () => {};
+    const slow: Fetcher = () => new Promise((res) => (release = res));
+    openSourceReader(null, { source: 'https://lantern.example/2025/tidal-grids' }, { fetcher: slow, now });
+    const other = document.createElement('input');
+    document.body.appendChild(other);
+    other.focus();
+    release({ ok: true, kind: 'html', html: ARTICLE_HTML, finalUrl: 'https://lantern.example/2025/tidal-grids', status: 200 });
+    await flush();
+    expect(sourceReaderState()).toBe('article');
+    expect(document.activeElement).toBe(other);
+    other.remove();
   });
 
   it('a newer source replaces an older one still loading', async () => {

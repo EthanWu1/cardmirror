@@ -8,6 +8,10 @@ body.pmd-sr-open:not(.pmd-multi-doc) #app {
 body.pmd-sr-open.pmd-multi-doc #app {
   margin-right: var(--pmd-sr-width, 440px);
 }
+/* The cloud pills sit at the document's right edge, not over the reader. */
+body.pmd-sr-open .pmd-pill-tray-right {
+  right: calc(var(--pmd-sr-width, 440px) + 0.5rem);
+}
 
 .pmd-sr {
   position: fixed;
