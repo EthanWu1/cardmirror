@@ -16,6 +16,8 @@ import { openResearch, __resetResearchForTests } from '../../src/editor/research
 import { RateLimiter } from '../../src/editor/research/research-api.js';
 import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS, RIBBON_COMMAND_LABELS } from '../../src/editor/ribbon-commands.js';
 import type { FetchResult } from '../../src/editor/card-resolve.js';
+import type { CardLibraryClient } from '../../src/editor/card-library-client.js';
+import type { CardLibraryHit, CardLibrarySource } from '../../src/editor/card-library-protocol.js';
 import { ARXIV_SEARCH, CROSSREF_SEARCH, OPENALEX_AUTHORS, OPENALEX_REFERENCES, OPENALEX_SEARCH } from './research-fixtures.js';
 import { CHATHAM_PREFIX, FED_REGISTER, OSTI_RECORDS, RAND_PREFIX, WP_ATLANTIC, WP_NISKANEN } from './research-policy-fixtures.js';
 import { GDELT_ARTLIST, GRIST_POSTS } from './news-fixtures.js';
@@ -131,6 +133,64 @@ describe('Research panel', () => {
     buttonsNamed(paywalled, 'Ask the author')[0]!.click();
     expect(opened[1]!.startsWith('mailto:?subject=')).toBe(true);
     expect(f.calls.some((u) => /mailto/i.test(u))).toBe(false);
+  });
+
+  it('lists the sources teams cut first (merged with the same paper), with no counts, and Show its cards opens the Cards tab', async () => {
+    const lone: CardLibrarySource = {
+      key: 'u:think.example.org/levy-brief', title: 'The Levy Brief', publication: 'Example Institute', author: 'Pat Doe', quals: 'fellow at Example Institute',
+      moreAuthors: false, year: 2025, url: 'https://think.example.org/levy-brief', doi: '', teams: 9, cards: 14, quality: 70,
+    };
+    const merged: CardLibrarySource = {
+      key: 't:imaginary levies and the invented economy|x', title: 'Imaginary levies and the invented economy', publication: '', author: 'A. Person', quals: '',
+      moreAuthors: false, year: 2024, url: '', doi: '', teams: 5, cards: 6, quality: 0,
+    };
+    const hit: CardLibraryHit = {
+      id: 3, tag: 'Levies help.', tagRaw: 'levies help', cite: 'Doe 25', citeMark: [0, 6], citeFields: { a: [{ n: 'Pat Doe', q: '' }], y: 2025, t: 'The Levy Brief' },
+      citeRaw: 'Doe 25', shortCite: 'Doe 25', preview: 'Levies help a lot.', source: 'Invented camp', season: 2025, teams: 2, words: 4, tier: 0, quality: 60, highlighted: false,
+    };
+    const asked: string[] = [];
+    const client = {
+      status: async () => ({ ready: true, paused: false, busy: false, sources: [], cards: 2, unique: 2, diskBytes: 1 }),
+      query: async (p: { qid: number; query: string }) => (asked.push(`query:${p.query}`), { qid: p.qid, cancelled: false, total: 2, offset: 0, hits: [hit], tookMs: 1 }),
+      sources: async (p: { qid: number }) => (asked.push('sources'), { qid: p.qid, cancelled: false, sources: [lone, merged], total: 2, scanned: 2, capped: false, tookMs: 1 }),
+      sourceCards: async (p: { qid: number; key: string }) => (asked.push(`cards:${p.key}`), { qid: p.qid, cancelled: false, total: 1, offset: 0, hits: [hit], tookMs: 1 }),
+      page: async (p: { qid: number }) => ({ qid: p.qid, cancelled: false, total: 1, offset: 0, hits: [], tookMs: 1 }),
+      stance: async (p: { qid: number }) => ({ qid: p.qid, cancelled: false, state: 'missing', hits: [], total: 1, scored: 0, hidden: 0, tookMs: 0 }),
+      stanceStatus: async () => ({ installed: false, downloading: false, got: 0, total: 0, bytes: 1 }),
+      onChanged: () => () => {},
+      onStatus: () => () => {},
+    } as unknown as CardLibraryClient;
+    openResearch(view, { fetch: fakeFetch().fetch, limiter: noWait(), openExternal: () => {}, cardLibrary: async () => client });
+    const input = dialog().querySelector('.pmd-research-input') as HTMLInputElement;
+    input.value = 'imaginary levies';
+    (dialog().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+
+    const items = Array.from(dialog().querySelectorAll('#pmd-research-pane-papers .pmd-research-result'));
+    // Both library sources first; the merged one is the paper's own row (free copy and all).
+    expect(items.slice(0, 2).map((li) => (li as HTMLElement).dataset['source'])).toEqual([lone.key, merged.key]);
+    expect(items[0]!.querySelector('.pmd-research-title')!.textContent).toBe('The Levy Brief');
+    expect(items[1]!.querySelector('.pmd-research-title')!.textContent).toBe('Imaginary Levies and the Invented Economy');
+    expect(items[1]!.querySelector('.pmd-research-badge-free')).toBeTruthy();
+    // The paper is not listed twice: 5 papers, one merged, plus the lone source.
+    expect(items).toHaveLength(6);
+    expect(dialog().querySelector('.pmd-research-status')!.textContent).toBe('6 results');
+    // No team or card counts anywhere.
+    expect(dialog().textContent).not.toMatch(/cut by|\bteams?\b|\d+ cards?\b/i);
+    for (const name of ['Cut a card', 'Open', 'Show its cards', 'More from this author']) expect(buttonsNamed(items[0]!, name)).toHaveLength(1);
+    expect(buttonsNamed(items[1]!, 'Show its cards')).toHaveLength(1);
+    expect(buttonsNamed(items[1]!, 'Newer work citing this')).toHaveLength(1);
+
+    buttonsNamed(items[0]!, 'Show its cards')[0]!.click();
+    await flush();
+    expect((dialog().querySelector('#pmd-research-pane-cards') as HTMLElement).hidden).toBe(false);
+    expect((dialog().querySelector('#pmd-research-pane-papers') as HTMLElement).hidden).toBe(true);
+    expect(asked.slice(-3)).toEqual(['query:imaginary levies', 'sources', `cards:${lone.key}`]);
+    const filter = dialog().querySelector('.pmd-card-library-filter') as HTMLElement;
+    expect(filter.hidden).toBe(false);
+    expect(filter.textContent).toContain('Cards cut from “The Levy Brief”');
+    expect(dialog().querySelectorAll('.pmd-card-library-card')).toHaveLength(1);
+    expect(dialog().querySelector('.pmd-card-library-switch')).toBeNull();
   });
 
   it('offers Open through library when a sign-in link is set', async () => {
@@ -420,10 +480,10 @@ describe('Research panel: tabs and news articles', () => {
   };
   beforeEach(() => __resetNewsForTests());
 
-  it('the tabs are "Papers & articles" and "Cards", with no openCaselist sign-in line or button', () => {
+  it('the tabs are "Sources" and "Cards", with no openCaselist sign-in line or button', () => {
     openResearch(view, { fetch: newsFetch().fetch, limiter: noWait(), newsGate: gate() });
     const tabs = Array.from(dialog().querySelectorAll('[role="tab"]')).map((t) => t.textContent);
-    expect(tabs).toEqual(['Papers & articles', 'Cards']);
+    expect(tabs).toEqual(['Sources', 'Cards']);
     (dialog().querySelector('#pmd-research-tab-cards') as HTMLButtonElement).click();
     expect(dialog().textContent).not.toMatch(/openCaselist|Cards on this/);
     expect(buttonsNamed(dialog(), 'Also search openCaselist')).toHaveLength(0);

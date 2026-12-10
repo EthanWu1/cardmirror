@@ -59,6 +59,10 @@ import { createLibrarySection } from './library-ui.js';
 import { GROUP_LABELS, SOURCE_GROUPS, type SourceGroup } from './policy-sources.js';
 import { mountCardsTab } from './research-cards-ui.js';
 import { citingButton, moreFromAuthorButton, type AuthorUiDeps } from './author-ui.js';
+import { cardLibraryAvailable, getCardLibraryClient, type CardLibraryClient } from '../card-library-client.js';
+import type { CardLibrarySource } from '../card-library-protocol.js';
+import { nextLibraryQid } from './card-library-ui.js';
+import { mergeSources, sourceCutUrl, sourceOpenUrl, type LibraryRow, type SourcesRow } from './library-sources.js';
 import { mixResults, searchNews, type NewsGate, type RankedArticle } from './news-api.js';
 import './research.css';
 
@@ -70,7 +74,12 @@ export interface ResearchDeps {
   newsGate?: NewsGate;
   /** Overrides how links and mail drafts are opened (tests). */
   openExternal?: (url: string) => void;
+  /** Overrides the card library client (tests); null: no card library. */
+  cardLibrary?: (() => Promise<CardLibraryClient | null>) | null;
 }
+
+/** Library sources asked for per search (the list shows LIST_MAX rows at most). */
+const LIBRARY_SOURCES = 60;
 
 /** One limiter per window: the services' rate limits hold across searches. */
 const sharedLimiter = new RateLimiter();
@@ -81,6 +90,8 @@ let lastQuery = '';
 let lastFilters: SearchFilters = { date: 'any', type: 'any', freeOnly: false };
 let lastResults: RankedWork[] = [];
 let lastNews: RankedArticle[] = [];
+/** The last search's library sources (teams' cuts), and the query they are for. */
+let lastLibrary: { query: string; sources: CardLibrarySource[] } = { query: '', sources: [] };
 /** Source groups the user hid with the chips (this window's session). */
 let hiddenGroups = new Set<SourceGroup>();
 /** The News chip (this window's session). */
@@ -261,7 +272,21 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   dialog.append(header, form, filters, chips, status, notes, ...libEl, crumb, list, foot, buttons);
   overlay.appendChild(dialog);
   const authorDeps: AuthorUiDeps = { view, fetch: fetcher, limiter, openExternal };
-  const cardsTab = mountCardsTab({ view, form, input, papers: [filters, chips, status, notes, ...libEl, crumb, list, foot], research: authorDeps });
+  // The card library: the articles and books teams already cut, first in the list.
+  const cardLib = deps.cardLibrary !== undefined ? deps.cardLibrary : cardLibraryAvailable() ? getCardLibraryClient : null;
+  const cardsTab = mountCardsTab({
+    view,
+    form,
+    input,
+    papers: [filters, chips, status, notes, ...libEl, crumb, list, foot],
+    research: authorDeps,
+    ...(deps.cardLibrary ? { libraryClient: deps.cardLibrary } : {}),
+  });
+
+  /** The search's library sources, and the query they were found for. */
+  let librarySources: CardLibrarySource[] = [];
+  let libraryQuery = '';
+  let libraryGen = 0;
 
   let handle: SearchHandle | null = null;
   /** The search results, kept while a References / Cited by list is shown. */
@@ -399,8 +424,72 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
       btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: a.url }), 'Opens Card from URL with this article'),
       btn('pmd-research-action', 'Open article', () => openExternal(a.url), a.url),
     );
+    const more = a.author ? moreFromAuthorButton(li, { name: a.author }, authorDeps) : null;
+    if (more) actions.append(more);
     li.append(actions);
     return li;
+  }
+
+  /** An article or book teams already cut (card library): the paper's or
+   *  article's own row when the search found the same work, with Show its
+   *  cards. The library's team and card counts are not shown. */
+  function renderLibrary(row: LibraryRow): HTMLElement {
+    const s = row.source;
+    let li: HTMLElement;
+    if (row.paper) li = renderResult(row.paper);
+    else if (row.article) li = renderArticle(row.article);
+    else {
+      li = el('li', 'pmd-research-result');
+      li.append(el('div', 'pmd-research-title', s.title || s.url || '(untitled)'));
+      if (s.author) li.append(el('div', 'pmd-research-authors', `${s.author}${s.moreAuthors ? ' et al.' : ''}${s.quals ? `, ${s.quals}` : ''}`));
+      const outlet = [s.year ? String(s.year) : '', s.publication].filter(Boolean).join(' · ');
+      if (outlet) li.append(el('div', 'pmd-research-why', outlet));
+      const actions = el('div', 'pmd-research-actions');
+      const cut = sourceCutUrl(s);
+      if (cut) actions.append(btn('pmd-research-action pmd-research-cut', 'Cut a card', () => openCardFromUrl(view, { source: cut }), 'Opens Card from URL with this source'));
+      const openUrl = sourceOpenUrl(s);
+      if (openUrl) actions.append(btn('pmd-research-action', 'Open', () => openExternal(openUrl), openUrl));
+      const more = moreFromAuthorButton(li, { name: s.author, quals: s.quals }, authorDeps);
+      if (more) actions.append(more);
+      const citing = s.doi ? citingButton(li, { doi: s.doi }, authorDeps) : null;
+      if (citing) actions.append(citing);
+      li.append(actions);
+    }
+    li.classList.add('pmd-research-library-source');
+    li.dataset['source'] = s.key;
+    const query = libraryQuery;
+    li.querySelector('.pmd-research-actions')?.append(
+      btn('pmd-research-action', 'Show its cards', () => cardsTab.showSource(query, s), 'Lists the cards teams cut from this, in the Cards tab'),
+    );
+    return li;
+  }
+
+  /** Ask the card library for the sources teams cut for `q` (local, no network). */
+  async function loadLibrary(q: string): Promise<void> {
+    const gen = ++libraryGen;
+    librarySources = [];
+    libraryQuery = q;
+    if (!cardLib) return;
+    const client = await cardLib().catch(() => null);
+    if (!client || gen !== libraryGen || !open) return;
+    let sources: CardLibrarySource[] = [];
+    try {
+      const qid = nextLibraryQid();
+      const r = await client.query({ qid, query: q, limit: 1, all: settings.get('cardLibraryShowAll') });
+      if (r.cancelled || r.total === 0) return;
+      const s = await client.sources({ qid, limit: LIBRARY_SOURCES });
+      if (s.cancelled) return;
+      sources = s.sources;
+    } catch {
+      // The library is unavailable: the list goes on without it.
+      return;
+    }
+    if (gen !== libraryGen || !open) return;
+    librarySources = sources;
+    lastLibrary = { query: q, sources };
+    if (sources.length === 0 || !crumb.hidden) return;
+    renderList(searchResults);
+    if (searchSettled) setStatus(countLine(searchResults));
   }
 
   /** Whether the list on screen is a search (the chips apply) rather than References / Cited by. */
@@ -408,22 +497,26 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   const visibleOf = (results: readonly RankedWork[]): readonly RankedWork[] => (chipsApply ? results.filter((r) => !hiddenGroups.has(r.work.group)) : results);
   /** The rows on screen: papers, with the articles mixed in for a search
    *  (or, when they came after the user scrolled, below the papers). */
-  const rowsOf = (results: readonly RankedWork[], news = chipsApply && !hideNews) => {
+  const rowsOf = (results: readonly RankedWork[], news = chipsApply && !hideNews): SourcesRow[] => {
     const papers = visibleOf(results);
     const articles = news ? newsArticles : [];
-    if (!newsBelow) return mixResults(papers, articles, LIST_MAX);
-    const rows = mixResults(papers, [], LIST_MAX);
+    // A search's list starts with the sources teams already cut (merged with
+    // the same paper or article); References / Cited by are papers only.
+    const lib = chipsApply ? librarySources : [];
+    const now = new Date();
+    if (!newsBelow) return mergeSources(lib, papers, articles, lastFilters, now, LIST_MAX);
+    const rows = mergeSources(lib, papers, [], lastFilters, now, LIST_MAX);
     return [...rows, ...mixResults([], articles, Math.max(Math.floor(LIST_MAX / 3), LIST_MAX - rows.length))];
   };
-  const articlesIn = (rows: ReturnType<typeof rowsOf>): number => rows.filter((row) => row.kind === 'article').length;
+  const articlesIn = (rows: readonly SourcesRow[]): number => rows.filter((row) => row.kind === 'article').length;
 
   /** `useChips` false for References / Cited by: those lists are papers and the chips do not filter them. */
   function renderList(results: readonly RankedWork[], useChips = true): void {
     shownResults = results;
     chipsApply = useChips;
     const rows = rowsOf(results);
-    list.replaceChildren(...rows.map((row) => (row.kind === 'paper' ? renderResult(row.item) : renderArticle(row.item))));
-    const papers = rows.flatMap((row) => (row.kind === 'paper' ? [row.item] : []));
+    list.replaceChildren(...rows.map((row) => (row.kind === 'library' ? renderLibrary(row) : row.kind === 'paper' ? renderResult(row.item) : renderArticle(row.item))));
+    const papers = rows.flatMap((row) => (row.kind === 'paper' ? [row.item] : row.kind === 'library' && row.paper ? [row.paper] : []));
     // Library hits (late): same paper folds into its row, the rest go below (library-ui.ts).
     library?.setPapers(useChips ? list : null, papers.map((r) => ({ title: r.work.title, year: r.work.date?.year ?? null, doi: r.work.doi })));
     libraryHint();
@@ -432,10 +525,13 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
   /** "12 results", counting only what the chips leave visible (articles as listed). */
   function countLine(results: readonly RankedWork[]): string {
     const papers = visibleOf(results).length;
-    const articles = articlesIn(rowsOf(results));
+    const rows = rowsOf(results);
+    const articles = articlesIn(rows);
+    // Library sources not merged into a paper are rows of their own.
+    const sources = rows.filter((row) => row.kind === 'library' && !row.paper).length;
     // Hidden articles: as many as the News chip would list.
     const hidden = results.length - papers + (chipsApply && hideNews ? articlesIn(rowsOf(results, true)) : 0);
-    const n = papers + articles;
+    const n = papers + articles + sources;
     if (n === 0 && hidden === 0) return 'Nothing found. Try fewer words or wider filters.';
     return `${n} result${n === 1 ? '' : 's'}${hidden > 0 ? ` (${hidden} hidden by the source chips)` : ''}`;
   }
@@ -476,6 +572,14 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
     // Library databases only from the Papers tab (not a Cards-tab search).
     if (library && !list.parentElement?.hidden) library.search(q);
     else library?.clear(); // a Cards-tab search: drop the old library results
+    // The sources teams already cut, from the card library (local), only from
+    // the Sources tab too: a Cards-tab search runs its own library query.
+    lastLibrary = { query: '', sources: [] };
+    if (!list.parentElement?.hidden) void loadLibrary(q);
+    else {
+      libraryGen++;
+      librarySources = [];
+    }
     searchSettled = false;
     const live = (): boolean => !h.cancelled && open && handle === h;
     /** Results on screen; Back (from References / Cited by) returns to them. */
@@ -647,10 +751,12 @@ export function openResearch(view: EditorView, deps: ResearchDeps = {}): void {
         ? 'Research needs the internet, and this edition does not go online. It is available in the full desktop app.'
         : 'Research is available in the desktop app. The web edition cannot reach the paper indexes (the browser blocks it).',
     );
-  } else if (lastResults.length > 0 || lastNews.length > 0) {
+  } else if (lastResults.length > 0 || lastNews.length > 0 || lastLibrary.sources.length > 0) {
     // Reopened after a search this session: show it again without asking the services again.
     searchResults = lastResults;
     newsArticles = lastNews;
+    librarySources = lastLibrary.sources;
+    libraryQuery = lastLibrary.query;
     renderList(searchResults);
     searchSettled = true;
     setStatus(countLine(searchResults));
@@ -679,6 +785,7 @@ export function __resetResearchForTests(): void {
   lastFilters = { date: 'any', type: 'any', freeOnly: false };
   lastResults = [];
   lastNews = [];
+  lastLibrary = { query: '', sources: [] };
   hiddenGroups = new Set();
   hideNews = false;
 }

@@ -18,12 +18,11 @@ import { settings } from '../settings.js';
 import { CLIPBOARD_BUSY_MESSAGE } from '../clipboard-write.js';
 import type { InsertResult } from '../browser-ext/insert-cards.js';
 import { cardLibraryAvailable, getCardLibraryClient, type CardLibraryClient } from '../card-library-client.js';
-import type { CardLibraryHit, CardLibraryQueryResult, CardLibrarySource, CardLibrarySourcesResult, CardLibraryStanceResult } from '../card-library-protocol.js';
+import type { CardLibraryHit, CardLibraryQueryResult, CardLibrarySource, CardLibraryStanceResult } from '../card-library-protocol.js';
 import { insertCite, libraryHitCite, withLibraryHead, type LibraryCite } from '../card-library-cite.js';
 import type { CiteFormat } from '../cite-format.js';
 import { cardPreview } from './card-preview.js';
-import { citingButton, moreFromAuthorButton, openExternalDefault, type AuthorUiDeps } from './author-ui.js';
-import { openCardFromUrl } from '../card-from-url-ui.js';
+import { moreFromAuthorButton, openExternalDefault, type AuthorUiDeps } from './author-ui.js';
 import './card-library.css';
 
 export interface CardLibraryResultsOptions {
@@ -50,6 +49,8 @@ export interface CardLibraryResults {
   active: boolean;
   /** Search now for what is in the box (tab opened, Search pressed). */
   search(): void;
+  /** List only the cards cut from one source (the Sources tab's Show its cards). */
+  showSource(query: string, source: Pick<CardLibrarySource, 'key' | 'title' | 'url'>): void;
   destroy(): void;
 }
 
@@ -57,6 +58,12 @@ export const LIBRARY_PAGE = 30;
 
 /** Last query id sent from this window (every mount shares it). */
 let windowQid = 0;
+
+/** A new query id for this window's card library session: ids must rise
+ *  across every caller (the Cards tab and the Sources tab share the session). */
+export function nextLibraryQid(): number {
+  return ++windowQid;
+}
 
 const INSERT_MESSAGES: Record<InsertResult, string> = {
   ok: 'Card inserted.',
@@ -106,33 +113,6 @@ export function teamsText(n: number): string {
   return n > 1 ? `cut by ${n} teams` : '';
 }
 
-/** "cut by 4 teams in 9 cards" */
-export function sourceCutText(teams: number, cards: number): string {
-  return `cut by ${teams} team${teams === 1 ? '' : 's'} in ${cards} card${cards === 1 ? '' : 's'}`;
-}
-
-/** The address Cut a card starts from: the DOI's page, else the URL ('' none). */
-export function sourceCutUrl(s: Pick<CardLibrarySource, 'url' | 'doi'>): string {
-  if (s.doi) return `https://doi.org/${s.doi}`;
-  return /^https?:\/\//i.test(s.url) ? s.url : /^www\./i.test(s.url) ? `https://${s.url}` : '';
-}
-
-/** The Sources view's status line. `cards`: the query's visible matches. */
-export function sourcesSummary(r: Pick<CardLibrarySourcesResult, 'total' | 'scanned' | 'capped'>, cards: number): string {
-  if (cards === 0 || r.scanned === 0) return 'No cards in the library match this.';
-  if (r.total === 0) return 'The matching cards name no article or book (no URL or title in their cites).';
-  const n = r.total.toLocaleString();
-  const what = r.total === 1 ? '1 source' : `${n} sources`;
-  const from = r.capped ? `the first ${r.scanned.toLocaleString()} matching cards` : `${r.scanned.toLocaleString()} matching card${r.scanned === 1 ? '' : 's'}`;
-  return `${what} from ${from}, most-cut first.`;
-}
-
-/** Labels of the Cards | Sources switch. */
-export const VIEW_CARDS = 'Cards';
-export const VIEW_SOURCES = 'Sources';
-/** Sources listed at most. */
-export const SOURCES_SHOWN = 60;
-
 /** The cite line, its short cite bold like the Cite mark. */
 function citeLine(cite: LibraryCite): HTMLElement {
   const div = el('div', 'pmd-research-authors pmd-research-card-cite');
@@ -162,7 +142,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   const getClient = o.client ?? getCardLibraryClient;
   const showAll = o.showAll ?? (() => settings.get('cardLibraryShowAll'));
   const debounceMs = o.debounceMs ?? 120;
-  if (!o.client && !cardLibraryAvailable()) return { active: false, search: () => {}, destroy: () => {} };
+  if (!o.client && !cardLibraryAvailable()) return { active: false, search: () => {}, showSource: () => {}, destroy: () => {} };
 
   const section = el('section', 'pmd-card-library');
   section.setAttribute('aria-label', 'Card library');
@@ -189,21 +169,11 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   againstLabel.append(againstBox, ' Show cards against this too');
   againstLabel.hidden = true;
   stanceBar.append(download, againstLabel);
-  // Cards | Sources: the cards, or the articles and books they were cut from.
-  const top = el('div', 'pmd-card-library-top');
-  const switcher = el('div', 'pmd-card-library-switch');
-  switcher.setAttribute('role', 'group');
-  switcher.setAttribute('aria-label', 'Show cards or the sources they were cut from');
-  const cardsBtn = btn('pmd-card-library-view', VIEW_CARDS, () => setView('cards'));
-  const sourcesBtn = btn('pmd-card-library-view', VIEW_SOURCES, () => setView('sources'), 'The articles and books teams cut most for this search');
-  switcher.append(cardsBtn, sourcesBtn);
-  top.append(head, switcher);
+  // "Cards cut from …" while the list shows one source's cards (the Sources
+  // tab's Show its cards).
   const filterBar = el('div', 'pmd-card-library-filter');
   filterBar.hidden = true;
-  const sourcesList = el('ol', 'pmd-research-results pmd-card-library-sources');
-  sourcesList.setAttribute('aria-label', 'Sources teams cut from');
-  sourcesList.hidden = true;
-  section.append(top, stanceBar, status, filterBar, list, sourcesList, more);
+  section.append(head, stanceBar, status, filterBar, list, more);
   o.pane.prepend(section);
   const authorDeps: AuthorUiDeps = {
     view: o.view,
@@ -212,7 +182,6 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     ...(o.research?.limiter ? { limiter: o.research.limiter } : {}),
     ...(o.research?.cutCard ? { cutCard: o.research.cutCard } : {}),
   };
-  const cutCard = (url: string): void => (authorDeps.cutCard ? authorDeps.cutCard(url) : openCardFromUrl(o.view, { source: url }));
 
   let alive = true;
   let qid = 0;
@@ -222,43 +191,13 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   let timer: ReturnType<typeof setTimeout> | null = null;
   let downloading = false;
   let baseStatus = '';
-  let view: 'cards' | 'sources' = 'cards';
-  /** The query id whose result the service holds (0: none yet). */
-  let doneQid = 0;
-  /** The query id the sources list was asked for (0: not asked). */
-  let sourcesQid = 0;
-  /** Set while the Cards list shows one source's cards. */
+  /** Set while the list shows one source's cards. */
   let filterKey: string | null = null;
-  const statusOf = { cards: { msg: '', error: false }, sources: { msg: '', error: false } };
 
-  const paint = (): void => {
-    const s = statusOf[view];
-    status.textContent = s.msg;
-    status.classList.toggle('pmd-research-status-error', s.error);
-  };
-  /** The Cards view's status line. */
   const setStatus = (msg: string, tone: 'info' | 'error' = 'info'): void => {
-    statusOf.cards = { msg, error: tone === 'error' };
-    if (view === 'cards') paint();
+    status.textContent = msg;
+    status.classList.toggle('pmd-research-status-error', tone === 'error');
   };
-  const setSourcesStatus = (msg: string, tone: 'info' | 'error' = 'info'): void => {
-    statusOf.sources = { msg, error: tone === 'error' };
-    if (view === 'sources') paint();
-  };
-
-  function setView(v: 'cards' | 'sources'): void {
-    view = v;
-    const src = v === 'sources';
-    cardsBtn.setAttribute('aria-pressed', String(!src));
-    sourcesBtn.setAttribute('aria-pressed', String(src));
-    list.hidden = src;
-    sourcesList.hidden = !src;
-    stanceBar.hidden = src;
-    filterBar.hidden = src || filterKey === null;
-    more.hidden = src || filterKey !== null || shown >= total;
-    paint();
-    if (src && doneQid === qid && doneQid !== 0 && sourcesQid !== qid) void loadSources();
-  }
 
   function clearFilter(): void {
     filterKey = null;
@@ -266,84 +205,37 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     filterBar.replaceChildren();
   }
 
-  function renderSource(s: CardLibrarySource): HTMLElement {
-    const li = el('li', 'pmd-research-result pmd-card-library-source');
-    li.dataset['key'] = s.key;
-    li.append(el('div', 'pmd-research-title', s.title || s.url || '(untitled)'));
-    const outlet = [s.publication, s.year ? String(s.year) : ''].filter(Boolean).join(' · ');
-    if (outlet) li.append(el('div', 'pmd-research-authors pmd-card-library-source-outlet', outlet));
-    if (s.author) {
-      const who = `${s.author}${s.moreAuthors ? ' et al.' : ''}${s.quals ? `, ${s.quals}` : ''}`;
-      li.append(el('div', 'pmd-research-authors pmd-card-library-source-author', who));
-    }
-    const badges = el('div', 'pmd-research-why pmd-card-library-badges');
-    badges.append(el('span', 'pmd-card-library-teams', sourceCutText(s.teams, s.cards)));
-    li.append(badges);
-    const actions = el('div', 'pmd-research-actions');
-    const openUrl = /^https?:\/\//i.test(s.url) ? s.url : s.doi ? `https://doi.org/${s.doi}` : '';
-    if (openUrl) actions.append(btn('pmd-research-action', 'Open', () => authorDeps.openExternal(openUrl), openUrl));
-    const cutUrl = sourceCutUrl(s);
-    if (cutUrl) actions.append(btn('pmd-research-action pmd-research-cut', 'Cut a card', () => cutCard(cutUrl), 'Opens Card from URL with this source'));
-    actions.append(btn('pmd-research-action', 'Show its cards', () => void showSourceCards(s)));
-    const author = moreFromAuthorButton(li, { name: s.author, quals: s.quals }, authorDeps);
-    if (author) actions.append(author);
-    const citing = s.doi ? citingButton(li, { doi: s.doi }, authorDeps) : null;
-    if (citing) actions.append(citing);
-    li.append(actions);
-    return li;
-  }
-
-  async function loadSources(): Promise<void> {
+  /**
+   * The cards of one source (by its key) for `query`: a fresh query and
+   * sources answer of its own, so whatever was searched in between does not
+   * matter. The key is the same for the same query and library.
+   */
+  async function showSource(query: string, s: Pick<CardLibrarySource, 'key' | 'title' | 'url'>): Promise<void> {
+    const q = query.trim();
+    if (!q) return;
+    lastQuery = q;
+    qid = nextLibraryQid();
     const my = qid;
-    if (doneQid !== my || sourcesQid === my) return;
-    // Taken before the first await: a second click or a search finishing
-    // meanwhile does not ask again.
-    sourcesQid = my;
+    if (timer) clearTimeout(timer);
+    clearFilter();
+    list.replaceChildren();
+    more.hidden = true;
+    shown = 0;
+    setStatus('Loading the cards cut from this source…');
     const client = await getClient();
-    if (!client || !alive || my !== qid) {
-      if (sourcesQid === my) sourcesQid = 0;
-      return;
-    }
-    sourcesList.replaceChildren();
-    setSourcesStatus('Finding the sources teams cut…');
-    let r: CardLibrarySourcesResult;
-    try {
-      r = await client.sources({ qid: my, limit: SOURCES_SHOWN });
-    } catch (err) {
-      if (!alive || my !== qid) return;
-      sourcesQid = 0;
-      setSourcesStatus(err instanceof Error ? err.message : String(err), 'error');
-      return;
-    }
-    if (!alive || my !== qid) return;
-    if (r.cancelled) {
-      // The library changed under the result: search again.
-      sourcesQid = 0;
-      setSourcesStatus('');
-      lastQuery = '';
-      void run();
-      return;
-    }
-    sourcesList.replaceChildren(...r.sources.map(renderSource));
-    setSourcesStatus(sourcesSummary(r, total));
-  }
-
-  async function showSourceCards(s: CardLibrarySource): Promise<void> {
-    const client = await getClient();
-    if (!client || !alive) return;
-    const my = qid;
+    if (!client || !alive || my !== qid) return;
     let r: CardLibraryQueryResult;
     try {
+      const first = await client.query({ qid: my, query: q, limit: 1, all: showAll() });
+      if (first.cancelled || my !== qid) return;
+      const src = await client.sources({ qid: my, limit: 1 });
+      if (src.cancelled || my !== qid) return;
       r = await client.sourceCards({ qid: my, key: s.key, limit: 200 });
     } catch (err) {
-      if (alive && my === qid) setSourcesStatus(err instanceof Error ? err.message : String(err), 'error');
+      if (alive && my === qid) setStatus(err instanceof Error ? err.message : String(err), 'error');
       return;
     }
-    if (!alive || my !== qid) return;
-    if (r.cancelled) {
-      setSourcesStatus('This list is out of date. Search again to see its cards.');
-      return;
-    }
+    if (!alive || my !== qid || r.cancelled) return;
     filterKey = s.key;
     filterBar.replaceChildren(
       el('span', 'pmd-research-crumb-text', `Cards cut from “${s.title || s.url}”`),
@@ -353,9 +245,11 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
         void run();
       }),
     );
+    filterBar.hidden = false;
+    total = r.total;
+    shown = r.hits.length;
     list.replaceChildren(...r.hits.map(renderHit));
-    setStatus(r.total === 1 ? '1 card from this source.' : `${r.total.toLocaleString()} cards from this source.`);
-    setView('cards');
+    setStatus(r.total === 0 ? 'The library no longer has cards from this source.' : r.total === 1 ? '1 card from this source.' : `${r.total.toLocaleString()} cards from this source.`);
   }
 
   /** Reorder the current result with the filter (or offer its download). */
@@ -384,7 +278,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     total = r.total;
     shown = r.hits.length;
     list.replaceChildren(...r.hits.map(renderHit));
-    more.hidden = view !== 'cards' || shown >= total;
+    more.hidden = filterKey !== null || shown >= total;
     const hid = r.hidden > 0 ? ` ${r.hidden} against this hidden.` : '';
     setStatus(`${baseStatus}${hid} Cards for your argument first.`);
   }
@@ -503,13 +397,9 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     lastQuery = q;
     // Query ids rise across the whole window: the service keeps one session
     // per window and ignores an id lower than one it has seen.
-    qid = ++windowQid;
+    qid = nextLibraryQid();
     const my = qid;
     clearFilter();
-    doneQid = 0;
-    sourcesQid = 0;
-    sourcesList.replaceChildren();
-    setSourcesStatus(q ? 'Searching…' : '');
     if (!q) {
       list.replaceChildren();
       more.hidden = true;
@@ -534,21 +424,18 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     total = r.total;
     shown = r.hits.length;
     list.replaceChildren(...r.hits.map(renderHit));
-    more.hidden = view !== 'cards' || shown >= total;
-    doneQid = my;
+    more.hidden = filterKey !== null || shown >= total;
     if (r.total === 0) {
       const st = await client.status().catch(() => null);
       if (!alive || my !== qid) return;
       if (st && st.unique === 0) {
         const empty = 'The card library is empty. Add sources in Settings > openCaselist > Card library.';
         setStatus(empty);
-        setSourcesStatus(empty);
         return;
       }
     }
     baseStatus = summary(r);
     setStatus(baseStatus);
-    if (view === 'sources') void loadSources();
     if (r.total > 0) void applyStance(client, my);
   }
 
@@ -569,7 +456,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
       }
       shown += r.hits.length;
       list.append(...r.hits.map(renderHit));
-      more.hidden = view !== 'cards' || r.hits.length === 0 || shown >= total;
+      more.hidden = filterKey !== null || r.hits.length === 0 || shown >= total;
     } catch (err) {
       setStatus(err instanceof Error ? err.message : String(err), 'error');
     } finally {
@@ -577,7 +464,6 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
     }
   }
 
-  setView('cards');
 
   const visible = (): boolean => !o.pane.hidden && alive;
   const schedule = (): void => {
@@ -603,6 +489,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
       lastQuery = '';
       void run();
     },
+    showSource: (query, source) => void showSource(query, source),
     destroy: () => {
       alive = false;
       if (timer) clearTimeout(timer);
