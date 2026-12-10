@@ -86,37 +86,7 @@
   color: var(--pmd-c-dialog-muted);
 }
 
-/* Cards | Sources switch, and the "cards from one source" banner. */
-.pmd-card-library-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.pmd-card-library-switch {
-  display: inline-flex;
-  border: 1px solid var(--pmd-c-dialog-border);
-  border-radius: var(--pmd-radius-sm, 4px);
-  overflow: hidden;
-}
-.pmd-card-library-switch button {
-  border: none;
-  background: none;
-  padding: 0.15rem 0.7rem;
-  font: inherit;
-  font-size: var(--pmd-fs-sm, 0.85rem);
-  color: var(--pmd-c-dialog-muted);
-  cursor: pointer;
-}
-.pmd-card-library-switch button[aria-pressed='true'] {
-  background: var(--pmd-c-dialog-hover);
-  color: var(--pmd-c-dialog-text);
-  font-weight: 600;
-}
-.pmd-card-library-switch button:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--pmd-c-focus, var(--pmd-c-accent));
-}
+/* "Cards cut from …": the list shows one source's cards. */
 .pmd-card-library-filter {
   display: flex;
   flex-wrap: wrap;
@@ -124,9 +94,6 @@
   gap: 0.25rem 0.6rem;
   font-size: var(--pmd-fs-sm, 0.85rem);
 }
-.pmd-card-library-filter[hidden],
-.pmd-card-library-stance[hidden],
-.pmd-card-library-results[hidden],
-.pmd-card-library-sources[hidden] {
+.pmd-card-library-filter[hidden] {
   display: none;
 }

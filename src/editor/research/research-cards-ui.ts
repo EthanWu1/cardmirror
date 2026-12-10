@@ -1,5 +1,5 @@
 /**
- * The Research panel's tabs (Papers & articles | Cards) and the Cards tab:
+ * The Research panel's tabs (Sources | Cards) and the Cards tab:
  * cards already cut on the topic.
  *
  * Sources: the card library (card-library-ui.ts, mounted first), then the
@@ -26,6 +26,8 @@ import { verbaCardNode } from './verba-cards.js';
 import { cardPreview } from './card-preview.js';
 import { mountCardLibraryResults } from './card-library-ui.js';
 import type { AuthorUiDeps } from './author-ui.js';
+import type { CardLibrarySource } from '../card-library-protocol.js';
+import type { CardLibraryClient } from '../card-library-client.js';
 import './research-cards.css';
 
 export interface CardsUiDeps {
@@ -40,19 +42,21 @@ export interface CardsTabOptions {
   view: EditorView;
   form: HTMLFormElement;
   input: HTMLInputElement;
-  /** The papers view's elements, in order; they move into the Papers & articles tab. */
+  /** The papers view's elements, in order; they move into the Sources tab. */
   papers: HTMLElement[];
   deps?: Partial<CardsUiDeps>;
   /** The Research panel's network and link opener, for the card library's
    *  Open, "More from this author" and "Newer work citing this". */
   research?: Partial<AuthorUiDeps>;
+  /** The card library client (tests; the desktop's by default). */
+  libraryClient?: () => Promise<CardLibraryClient | null>;
 }
 
 /** Typing pause before a search-as-you-type query. */
 export const TYPE_DEBOUNCE_MS = 200;
 
 /** The tab labels. */
-export const PAPERS_TAB_LABEL = 'Papers & articles';
+export const PAPERS_TAB_LABEL = 'Sources';
 export const CARDS_TAB_LABEL = 'Cards';
 
 function defaultDeps(): CardsUiDeps {
@@ -100,12 +104,18 @@ const INSERT_MESSAGES: Record<InsertResult, string> = {
 
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 
-/** Add the Papers & articles / Cards tabs to the Research panel. */
-export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
+export interface CardsTab {
+  /** Open the Cards tab listing only the library cards cut from one source. */
+  showSource(query: string, source: Pick<CardLibrarySource, 'key' | 'title' | 'url'>): void;
+  destroy(): void;
+}
+
+/** Add the Sources / Cards tabs to the Research panel. */
+export function mountCardsTab(o: CardsTabOptions): CardsTab {
   const deps: CardsUiDeps = { ...defaultDeps(), ...(o.deps ?? {}) };
   const first = o.papers[0];
   const parent = first?.parentElement;
-  if (!first || !parent) return { destroy: () => {} };
+  if (!first || !parent) return { showSource: () => {}, destroy: () => {} };
 
   // ---- tabs
   const tabs = el('div', 'pmd-research-tabs');
@@ -160,6 +170,7 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
     insert: deps.insert,
     copy: deps.copy,
     ...(o.research ? { research: o.research } : {}),
+    ...(o.libraryClient ? { client: o.libraryClient } : {}),
   });
   const verbaShown = (): boolean => !!deps.verba && (!library.active || !!verbaPathSetting());
   verbaBox.hidden = !verbaShown();
@@ -311,6 +322,12 @@ export function mountCardsTab(o: CardsTabOptions): { destroy: () => void } {
   select('papers');
 
   return {
+    showSource: (query, source) => {
+      // The Cards tab, without its own search (that would drop the filter).
+      select('cards');
+      library.showSource(query, source);
+      cardsTab.focus();
+    },
     destroy: () => {
       alive = false;
       library.destroy();
