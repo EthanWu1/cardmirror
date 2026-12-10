@@ -424,6 +424,28 @@ describe('extension v2: raw metadata, edited cite and tag, heading, preview', ()
     for (const i of [...researchInbox().list()]) researchInbox().remove(i.id);
   });
 
+  it('the extension’s raw metadata gives every author with their qual (institutions by position)', () => {
+    const p = page({
+      meta: [
+        ['citation_author', 'Quill, Mara'],
+        ['citation_author_institution', 'Lantern Institute for Grid Studies'],
+        ['citation_author', 'Vance, Teo'],
+        ['citation_author_institution', 'Harbor College'],
+        ['cm:byline', 'By Mara Quill and Teo Vance'],
+        ['cm:bio', 'Mara Quill is a senior fellow at the Lantern Institute for Grid Studies.'],
+      ],
+    });
+    const authors = metaFromPage(p, now).meta.authors;
+    expect(authors.map((a) => a.name)).toEqual(['Mara Quill', 'Teo Vance']);
+    expect(authors.every((a) => a.qual.length > 0)).toBe(true);
+    expect(authors[1]!.qual).toContain('Harbor College');
+  });
+
+  it('with only bylines and bios (no citation tags), cm:byline names the authors', () => {
+    const p = page({ meta: [['cm:byline', 'By Mara Quill and Teo Vance'], ['cm:bio', 'Mara Quill is a senior fellow at the Lantern Institute.']] });
+    expect(metaFromPage(p, now).meta.authors.map((a) => a.name)).toEqual(['Mara Quill', 'Teo Vance']);
+  });
+
   it('bylines and author bios reach the reader as cm:byline / cm:bio meta', () => {
     const p = page({ meta: [['cm:byline', 'By Mara Quill and Teo Vance'], ['cm:bio', 'Mara Quill is a senior fellow at the Lantern Institute.']] });
     const doc = new DOMParser().parseFromString(headHtml(p), 'text/html');
