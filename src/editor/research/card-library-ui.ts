@@ -37,6 +37,8 @@ export interface CardLibraryResultsOptions {
 }
 
 export interface CardLibraryResults {
+  /** This shell has a card library (the section is on the page). */
+  active: boolean;
   /** Search now for what is in the box (tab opened, Search pressed). */
   search(): void;
   destroy(): void;
@@ -74,7 +76,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   const getClient = o.client ?? getCardLibraryClient;
   const showAll = o.showAll ?? (() => settings.get('cardLibraryShowAll'));
   const debounceMs = o.debounceMs ?? 120;
-  if (!o.client && !cardLibraryAvailable()) return { search: () => {}, destroy: () => {} };
+  if (!o.client && !cardLibraryAvailable()) return { active: false, search: () => {}, destroy: () => {} };
 
   const section = el('section', 'pmd-card-library');
   section.setAttribute('aria-label', 'Card library');
@@ -245,6 +247,7 @@ export function mountCardLibraryResults(o: CardLibraryResultsOptions): CardLibra
   o.form.addEventListener('submit', onSubmit);
 
   return {
+    active: true,
     search: () => {
       lastQuery = '';
       void run();

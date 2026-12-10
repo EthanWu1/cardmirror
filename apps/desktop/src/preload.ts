@@ -143,6 +143,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('library:changed', listener);
     return () => ipcRenderer.removeListener('library:changed', listener);
   },
+  /** The Verba card library (verba-library-ipc.ts): read-only search of the
+   *  user's local SQLite library. `path` null = Verba's usual place. */
+  verbaCheck: (path: string | null) => ipcRenderer.invoke('verba:check', path),
+  verbaSearch: (path: string | null, query: string, strict: boolean, prefix: boolean) => ipcRenderer.invoke('verba:search', path, query, strict, prefix),
   /** Browser extension bridge (ext-bridge.ts): on/off, pairing code, revoke,
    *  the cards waiting to be taken, duplicate-check answers, and the
    *  extension folder. Status changes arrive on `ext-bridge:status`. */

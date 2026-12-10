@@ -109,7 +109,11 @@ describe('Research panel', () => {
     expect(first.querySelector('.pmd-research-why')!.textContent).toContain('41 citations · free PDF · author at University of Nowhere');
     expect(first.querySelector('.pmd-research-why')!.textContent).toContain('lead author h-index 21');
     expect(first.querySelector('.pmd-research-badge-free')).toBeTruthy();
-    expect(dialog().querySelector('.pmd-research-notes')!.textContent).toBe('Semantic Scholar is busy, showing other sources.');
+    // Semantic Scholar was busy: no note about it, the other sources just show.
+    expect(dialog().querySelector('.pmd-research-notes')!.textContent).toBe('');
+    expect(dialog().textContent).not.toMatch(/is busy|did not answer|showing other sources/);
+    // No intro paragraph above the search box.
+    expect(dialog().querySelector('.pmd-research-blurb')).toBeNull();
     expect(dialog().querySelector('.pmd-research-status')!.textContent).toBe('5 results');
 
     buttonsNamed(first, 'Open PDF (Nowhere Repository)')[0]!.click();

@@ -30,8 +30,11 @@ import { toDocx } from '../../src/export/index.js';
 import { fromDocx } from '../../src/import/index.js';
 import { CaselistClient, CaselistError } from '../../src/editor/caselist/caselist-api.js';
 import { DownloadPacer } from '../../src/editor/caselist/scout-cards.js';
+import { readCaselists } from '../../src/editor/caselist/caselist-model.js';
+import { settings } from '../../src/editor/settings.js';
 import {
   __resetResearchCardsForTests,
+  caselistChoices,
   cleanCaselistQuery,
   DOCS_PER_LOAD,
   queryTerms,
@@ -95,16 +98,24 @@ function hitRow(n: number, year = 2025): Record<string, unknown> {
   };
 }
 
-/** A fetch serving /search and /download from tables; records requests. */
-function mockFetch(search: unknown, files: Record<string, Uint8Array>): { fetch: typeof fetch; searches: string[]; downloads: string[]; auth: string[] } {
+/** A fetch serving /search and /download from tables; records requests.
+ *  Like the live API, /search answers 400 without a `shard`. */
+function mockFetch(
+  search: unknown,
+  files: Record<string, Uint8Array>,
+): { fetch: typeof fetch; searches: string[]; shards: string[]; downloads: string[]; auth: string[] } {
   const searches: string[] = [];
+  const shards: string[] = [];
   const downloads: string[] = [];
   const auth: string[] = [];
   const fn = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const url = new URL(String(input));
     auth.push(String((init?.headers as Record<string, string> | undefined)?.['Authorization'] ?? ''));
     if (url.pathname === '/v1/search') {
+      const shard = url.searchParams.get('shard');
+      if (!shard) return new Response('{"message":"shard is required"}', { status: 400 });
       searches.push(url.searchParams.get('q') ?? '');
+      shards.push(shard);
       return new Response(JSON.stringify(search), { status: 200 });
     }
     if (url.pathname === '/v1/download') {
@@ -116,16 +127,33 @@ function mockFetch(search: unknown, files: Record<string, Uint8Array>): { fetch:
     }
     return new Response('no route', { status: 404 });
   };
-  return { fetch: fn as typeof fetch, searches, downloads, auth };
+  return { fetch: fn as typeof fetch, searches, shards, downloads, auth };
 }
+
+/** GET /caselists rows (invented): one current, one archived, another event. */
+const CASELISTS = [
+  { name: 'samplepolicy25', display_name: 'Sample Policy 2025-26', year: 2025, event: 'cx', level: 'hs', archived: false },
+  { name: 'samplepolicy24', display_name: 'Sample Policy 2024-25', year: 2024, event: 'cx', level: 'hs', archived: true },
+  { name: 'sampleld25', display_name: 'Sample LD 2025-26', year: 2025, event: 'ld', level: 'hs', archived: false },
+];
 
 const noWait = (): DownloadPacer => new DownloadPacer(100, 60_000, 0);
 const parse = (b: Uint8Array): Promise<PMNode> => fromDocx(b);
 
 function depsFor(mock: ReturnType<typeof mockFetch>, extra: Partial<CardsDeps> = {}): CardsDeps {
   const client = new CaselistClient({ fetch: mock.fetch, token: () => 'test-token' });
-  return { search: (q) => client.search(q), download: (p) => client.download(p), parse, pacer: noWait(), searchPacer: noWait(), ...extra };
+  return {
+    search: (q, shard) => client.search(q, shard),
+    caselists: async () => CASELISTS,
+    download: (p) => client.download(p),
+    parse,
+    pacer: noWait(),
+    searchPacer: noWait(),
+    ...extra,
+  };
 }
+
+const SHARD = 'samplepolicy25';
 
 const flush = async (): Promise<void> => {
   for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 0));
@@ -134,6 +162,7 @@ const flush = async (): Promise<void> => {
 beforeEach(() => {
   __resetResearchCardsForTests();
   __resetCardsTabForTests();
+  settings.set('caselistDefault', '');
   clip.html.length = 0;
 });
 
@@ -154,12 +183,40 @@ describe('query and search answer', () => {
     expect(cleanCaselistQuery('-- \' ’ :')).toBe('');
   });
 
-  it('sends the search with the session token and the cleaned topic', async () => {
+  it('sends the search with the session token, the cleaned topic and the caselist (shard)', async () => {
     const mock = mockFetch([], {});
-    const hits = await searchCaselistFiles('carbon; tax', depsFor(mock));
+    const hits = await searchCaselistFiles('carbon; tax', SHARD, depsFor(mock));
     expect(hits).toEqual([]);
     expect(mock.searches).toEqual(['carbon tax']);
+    expect(mock.shards).toEqual([SHARD]);
     expect(mock.auth).toEqual(['Bearer test-token']);
+  });
+
+  it('a 400 from /search says to pick a caselist, never the generic message', async () => {
+    const fetch400 = (async () => new Response('{"message":"bad request"}', { status: 400 })) as unknown as typeof fetch;
+    const client = new CaselistClient({ fetch: fetch400, token: () => 't' });
+    const err = await client.search('carbon tax', SHARD).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(CaselistError);
+    expect((err as CaselistError).kind).toBe('needs-caselist');
+    expect((err as CaselistError).message).toBe('openCaselist needs a caselist to search: pick one.');
+    expect((err as CaselistError).message).not.toMatch(/had a problem answering/);
+    // No shard: refused before any request.
+    await expect(client.search('carbon tax', '')).rejects.toMatchObject({ kind: 'needs-caselist' });
+  });
+
+  it('reads the live answer shape {id, shard, content, path}', () => {
+    const hits = readSearchHits([{ id: 7, shard: SHARD, content: 'a carbon tax', path: PATH(1) }]);
+    expect(hits).toEqual([
+      { downloadPath: PATH(1), title: `samplepolicy25-ExampleHigh-ExampleAB-Aff-Round1`, caselist: SHARD, school: 'ExampleHigh', team: 'ExampleAB', year: 2025 },
+    ]);
+  });
+
+  it('picks the caselist: Scout’s saved one, else the newest current one for its event', () => {
+    const lists = readCaselists(CASELISTS);
+    expect(caselistChoices(lists, 'sampleld25').pick?.slug).toBe('sampleld25');
+    // Saved one archived: the current caselist for the same event.
+    expect(caselistChoices(lists, 'samplepolicy24').pick?.slug).toBe('samplepolicy25');
+    expect(caselistChoices(lists, '').options.map((c) => c.slug)).not.toContain('samplepolicy24');
   });
 
   it('keeps only Word files, each once, newest year first', () => {
@@ -235,7 +292,7 @@ describe('pacing', () => {
     });
     const stamps: number[] = [];
     for (const q of ['alpha topic', 'beta topic', 'gamma topic', 'delta topic', 'alpha topic']) {
-      await searchCaselistFiles(q, deps, () => false, (ms) => waits.push(ms));
+      await searchCaselistFiles(q, SHARD, deps, () => false, (ms) => waits.push(ms));
       stamps.push(clock);
     }
     expect(mock.searches).toEqual(['alpha topic', 'beta topic', 'gamma topic', 'delta topic']);
@@ -249,7 +306,7 @@ describe('pacing', () => {
     const mock = mockFetch([hitRow(1)], {});
     const searchPacer = new DownloadPacer(1, 60_000, 0, () => 0);
     searchPacer.mark();
-    const out = await searchCaselistFiles('topic', depsFor(mock, { searchPacer, sleep: async () => {} }), () => true);
+    const out = await searchCaselistFiles('topic', SHARD, depsFor(mock, { searchPacer, sleep: async () => {} }), () => true);
     expect(out).toBeNull();
     expect(mock.searches).toEqual([]);
   });
@@ -303,6 +360,14 @@ const pane = (root: HTMLElement): HTMLElement => root.querySelector('.pmd-resear
 const named = (root: ParentNode, text: string): HTMLButtonElement[] =>
   Array.from(root.querySelectorAll('button')).filter((b) => b.textContent === text) as HTMLButtonElement[];
 
+/** Open the Cards tab, then ask openCaselist (it is never asked on its own). */
+async function askCaselist(root: HTMLElement): Promise<void> {
+  cardsTab(root).click();
+  await flush();
+  named(root, 'Also search openCaselist')[0]!.click();
+  await flush();
+}
+
 let h: Harness | null = null;
 afterEach(() => {
   h?.destroy();
@@ -319,7 +384,7 @@ describe('Cards tab', () => {
     });
     h = mount({ ...depsFor(mock), signedIn: () => signedIn, signIn });
     expect(pane(h.root).hidden).toBe(true);
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     expect(pane(h.root).hidden).toBe(false);
     const line = h.root.querySelector('.pmd-research-cards-signin') as HTMLElement;
@@ -342,11 +407,11 @@ describe('Cards tab', () => {
   it('empty results: says so and downloads nothing', async () => {
     const mock = mockFetch([], {});
     h = mount({ ...depsFor(mock), signedIn: () => true });
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     expect(mock.searches).toEqual(['carbon tax']);
     expect(mock.downloads).toEqual([]);
-    expect(pane(h.root).querySelector('.pmd-research-status')!.textContent).toContain('No open-source documents');
+    expect(pane(h.root).querySelector('.pmd-research-caselist .pmd-research-status')!.textContent).toContain('No open-source documents');
     expect(h.root.querySelectorAll('.pmd-research-card')).toHaveLength(0);
   });
 
@@ -360,7 +425,7 @@ describe('Cards tab', () => {
     h.form.dispatchEvent(new Event('submit', { cancelable: true }));
     await flush();
     expect(mock.searches).toEqual([]);
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     expect(mock.searches).toEqual(['carbon tax']);
   });
@@ -372,7 +437,7 @@ describe('Cards tab', () => {
     const row = { ...hitRow(1), team_display_name: '<a href="javascript:alert(1)">Example AB</a>' };
     const mock = mockFetch([row], { [PATH(1)]: await docx(hostile) });
     h = mount({ ...depsFor(mock), signedIn: () => true });
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     const li = h.root.querySelector('.pmd-research-card') as HTMLElement;
     expect(li).not.toBeNull();
@@ -385,7 +450,7 @@ describe('Cards tab', () => {
   it('Insert puts a real card at the cursor with underline, highlight, emphasis and cite kept; Copy keeps them too', async () => {
     const mock = mockFetch([hitRow(1)], { [PATH(1)]: await docx(taxCard(), card('Unrelated point', 'Other 20', ' (2020)', [t('nothing to see')])) });
     h = mount({ ...depsFor(mock), signedIn: () => true });
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     const items = h.root.querySelectorAll('.pmd-research-card');
     expect(items).toHaveLength(1);
@@ -440,7 +505,7 @@ describe('Cards tab', () => {
     }
     const mock = mockFetch(rows, files);
     h = mount({ ...depsFor(mock), signedIn: () => true });
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     expect(mock.downloads).toHaveLength(DOCS_PER_LOAD);
     const more = named(h.root, 'Read 2 more documents')[0]!;
@@ -456,6 +521,7 @@ describe('Cards tab', () => {
     let signedIn = true;
     const deps: Partial<CardsUiDeps> = {
       signedIn: () => signedIn,
+      caselists: async () => CASELISTS,
       search: async () => {
         signedIn = false;
         throw new CaselistError('auth', 401);
@@ -468,7 +534,7 @@ describe('Cards tab', () => {
       pacer: noWait(),
     };
     h = mount(deps);
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     expect((h.root.querySelector('.pmd-research-cards-signin') as HTMLElement).hidden).toBe(false);
   });
@@ -494,7 +560,7 @@ describe('Cards tab', () => {
         return client.download(p);
       },
     });
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     const line = h.root.querySelector('.pmd-research-cards-signin') as HTMLElement;
     expect(line.hidden).toBe(false);
@@ -536,13 +602,13 @@ describe('Cards tab', () => {
         throw new Error('Document too large to read safely');
       },
     });
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     expect([...mock.downloads].sort()).toEqual([PATH(1), PATH(2), PATH(3)].sort());
-    expect(named(h.root, 'Find cards')[0]!.hidden).toBe(false);
-    named(h.root, 'Find cards')[0]!.click();
+    expect(named(h.root, 'Also search openCaselist')[0]!.hidden).toBe(false);
+    named(h.root, 'Also search openCaselist')[0]!.click();
     await flush();
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
     expect(mock.downloads).toHaveLength(3);
     expect(Array.from(h.root.querySelectorAll('button')).some((b) => /more document/.test(b.textContent ?? '') && !b.hidden)).toBe(false);
@@ -552,12 +618,12 @@ describe('Cards tab', () => {
     const mock = mockFetch([hitRow(1)], {});
     const never = new Promise<never>(() => {});
     h = mount({ ...depsFor(mock), signedIn: () => true, download: () => never });
-    cardsTab(h.root).click();
+    await askCaselist(h.root);
     await flush();
-    expect(pane(h.root).querySelector('.pmd-research-status')!.textContent).toMatch(/Reading document/);
+    expect(pane(h.root).querySelector('.pmd-research-caselist .pmd-research-status')!.textContent).toMatch(/Reading document/);
     h.destroy();
     h = mount({ ...depsFor(mock), signedIn: () => true });
-    const status = pane(h.root).querySelector('.pmd-research-status')!.textContent ?? '';
+    const status = pane(h.root).querySelector('.pmd-research-caselist .pmd-research-status')!.textContent ?? '';
     expect(status).toBe('');
     expect(status).not.toMatch(/0 documents/);
     expect(h.root.querySelectorAll('.pmd-research-card')).toHaveLength(0);
@@ -566,9 +632,44 @@ describe('Cards tab', () => {
   it('is off, with a note, where the edition cannot go online', async () => {
     const mock = mockFetch([], {});
     h = mount({ ...depsFor(mock), signedIn: () => true }, 'carbon tax', false);
+    await askCaselist(h.root);
+    await flush();
+    expect(mock.searches).toEqual([]);
+    expect(named(h.root, 'Also search openCaselist')[0]!.disabled).toBe(true);
+  });
+
+  it('opening the tab never asks openCaselist; the button searches one caselist, Scout’s saved one', async () => {
+    settings.set('caselistDefault', 'sampleld25');
+    const mock = mockFetch([], {});
+    h = mount({ ...depsFor(mock), signedIn: () => true });
     cardsTab(h.root).click();
     await flush();
     expect(mock.searches).toEqual([]);
-    expect(named(h.root, 'Find cards')[0]!.disabled).toBe(true);
+    named(h.root, 'Also search openCaselist')[0]!.click();
+    await flush();
+    expect(mock.shards).toEqual(['sampleld25']);
+    const pick = h.root.querySelector('.pmd-research-caselist-pick select') as HTMLSelectElement;
+    expect((pick.parentElement as HTMLElement).hidden).toBe(false);
+    expect(pick.value).toBe('sampleld25');
+    // The picker changes the caselist and searches it (archived ones are not offered).
+    expect(Array.from(pick.options).map((x) => x.value).sort()).toEqual(['sampleld25', 'samplepolicy25']);
+    pick.value = 'samplepolicy25';
+    pick.dispatchEvent(new Event('change'));
+    await flush();
+    expect(mock.shards).toEqual(['sampleld25', 'samplepolicy25']);
+    expect(settings.get('caselistDefault')).toBe('samplepolicy25');
+  });
+
+  it('a 400 from openCaselist shows the pick-a-caselist line', async () => {
+    h = mount({
+      ...depsFor(mockFetch([], {})),
+      signedIn: () => true,
+      search: async () => {
+        throw new CaselistError('needs-caselist', 400);
+      },
+    });
+    await askCaselist(h.root);
+    const st = pane(h.root).querySelector('.pmd-research-caselist .pmd-research-status')!.textContent;
+    expect(st).toBe('openCaselist needs a caselist to search: pick one.');
   });
 });
