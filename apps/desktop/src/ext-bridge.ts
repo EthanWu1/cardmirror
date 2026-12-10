@@ -283,8 +283,9 @@ function validatePage(p: unknown): Check<PagePayload> {
     meta.push([n, c]);
   }
   // Byline and bio text: their own, tighter caps.
-  const bylines = meta.filter(([n]) => n === 'cm:byline');
-  const bios = meta.filter(([n]) => n === 'cm:bio');
+  // Any case: the reader may match names case-insensitively.
+  const bylines = meta.filter(([n]) => n.trim().toLowerCase() === 'cm:byline');
+  const bios = meta.filter(([n]) => n.trim().toLowerCase() === 'cm:bio');
   if (bylines.length > RAW_META_CAPS.bylines) return err('page.meta: too many cm:byline');
   if (bylines.some(([, c]) => c.length > RAW_META_CAPS.bylineLen)) return err('page.meta: cm:byline too long');
   if (bios.length > RAW_META_CAPS.authorBio) return err('page.meta: too many cm:bio');

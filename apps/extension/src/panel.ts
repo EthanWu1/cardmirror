@@ -349,7 +349,13 @@ batchMode.addEventListener('change', () => {
   void chrome.storage.local.set({ batchMode: batchMode.checked }).then(renderBatch);
 });
 
-function finishDraft(text: string): void {
+/** The card `cutId` went out: close it, unless a newer cut replaced it
+ *  while it was being sent. */
+function finishDraft(text: string, cutId: string): void {
+  if (draft && draft.cutId !== cutId) {
+    say(msg, text, true);
+    return;
+  }
   draft = null;
   reviewing = false;
   void saveDraft();
@@ -366,18 +372,21 @@ sendBtn.addEventListener('click', async () => {
     say(msg, out.error, false);
     return;
   }
+  const cutId = draft.cutId;
   sendBtn.disabled = true;
   try {
     if (batchMode.checked) {
-      const r = addMessage(await queue.add({ id: draft.cutId, page: out.page, card: out.card, label: out.page.title || out.page.url }));
-      if (r.ok) finishDraft(r.message);
+      const r = addMessage(await queue.add({ id: cutId, page: out.page, card: out.card, label: out.page.title || out.page.url }));
+      if (r.ok) finishDraft(r.message, cutId);
       else say(msg, r.message, false);
       await renderBatch();
       return;
     }
     const r = await sendCards([{ page: out.page, cards: [out.card] }], { target: target.value === 'document' ? 'document' : 'inbox', heading: headingIn.value });
-    if (r.ok) finishDraft(r.message);
+    if (r.ok) finishDraft(r.message, cutId);
     else say(msg, r.message, false);
+  } catch {
+    say(msg, 'Could not send. Is CardMirror still open?', false);
   } finally {
     sendBtn.disabled = false;
   }
@@ -394,9 +403,14 @@ discardBtn.addEventListener('click', () => {
 $<HTMLButtonElement>('batchSend').addEventListener('click', async (e) => {
   const btn = e.currentTarget as HTMLButtonElement;
   btn.disabled = true;
-  const r = await queue.send((groups) => sendCards(groups, { target: target.value === 'document' ? 'document' : 'inbox', heading: headingIn.value }));
-  say(msg, r.message, r.ok);
-  await renderBatch();
+  try {
+    const r = await queue.send((groups) => sendCards(groups, { target: target.value === 'document' ? 'document' : 'inbox', heading: headingIn.value }));
+    say(msg, r.message, r.ok);
+  } catch {
+    say(msg, 'Could not send the batch. Is CardMirror still open?', false);
+  } finally {
+    await renderBatch();
+  }
 });
 $<HTMLButtonElement>('batchClear').addEventListener('click', () => void queue.clear().then(renderBatch));
 

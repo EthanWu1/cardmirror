@@ -255,7 +255,14 @@ export async function sendCards(groups: readonly OutGroup[], opts: { target: 'in
     for (let i = 0; i < g.cards.length; i += CARDS_PER_REQUEST) {
       const piece = g.cards.slice(i, i + CARDS_PER_REQUEST);
       const body = { target: opts.target, page, cards: piece, ...(heading ? { heading } : {}) };
-      const r = await call(st.port, '/cards', { method: 'POST', key: stored.proofKey, body });
+      let r: { status: number; body: any };
+      try {
+        r = await call(st.port, '/cards', { method: 'POST', key: stored.proofKey, body });
+      } catch {
+        // Timed out or the app went away: say how many went, so a batch
+        // keeps only the rest.
+        return { ok: false, message: sent > 0 ? `Sent ${sent} of ${total} cards; then CardMirror stopped answering.` : OFFLINE, sent };
+      }
       if (r.status !== 200) {
         const why = refusal(r);
         return { ok: false, message: sent > 0 ? `Sent ${sent} of ${total} cards; the rest were refused. ${why}` : why, sent };

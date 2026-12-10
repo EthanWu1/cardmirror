@@ -436,6 +436,9 @@ describe('v2 payload: raw metadata, tag, edited cite, heading', () => {
     const longByline = full();
     longByline.page.meta.push(['cm:byline', 'x'.repeat(RAW_META_CAPS.bylineLen + 1)]);
     expect(validateCardsPayload(longByline).ok).toBe(false);
+    const upper = full();
+    upper.page.meta.push([' CM:Byline', 'x'.repeat(RAW_META_CAPS.bylineLen + 1)]);
+    expect(validateCardsPayload(upper).ok).toBe(false);
     const long = full();
     long.page.meta.push(['cm:bio', 'x'.repeat(RAW_META_CAPS.authorBioLen + 1)]);
     expect(validateCardsPayload(long).ok).toBe(false);

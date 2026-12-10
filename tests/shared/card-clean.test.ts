@@ -106,6 +106,11 @@ describe('headings', () => {
     expect(body(c)).toBe('Intro.\nThis sentence is bold for emphasis.\nAfter.');
     expect(body(cleanHtml('<h3>Only a heading</h3>'))).toBe('Only a heading');
   });
+
+  it('false positive: bold interview questions and bold quotes stay', () => {
+    const c = cleanHtml('<p><b>Why did storage win?</b></p><p>Prices fell.</p><p><b>What now!</b></p><p>More of it.</p><p><strong>“We are ready”</strong></p><p>She said.</p>');
+    expect(body(c)).toBe(originalText(c));
+  });
 });
 
 describe('footnotes', () => {
@@ -126,6 +131,20 @@ describe('footnotes', () => {
       <p>1. Charge the battery.</p>
       <p>2. Turn the key.</p>`);
     expect(body(c)).toBe(originalText(c));
+  });
+
+  it('false positive: superscripts that are math stay; a linked one is a marker', () => {
+    const c = cleanHtml(`<p>The site covers 50 km<sup>2</sup> and 3 m<sup>3</sup> of water, about 10<sup>6</sup> litres; growth is x<sup>n</sup>.</p>`);
+    expect(body(c)).toBe('The site covers 50 km2 and 3 m3 of water, about 106 litres; growth is xn.');
+    const linked = cleanHtml(`<p>Output rose 10<sup><a href="#fn4">4</a></sup> percent. Demand fell.<sup>5</sup></p>`);
+    expect(body(linked)).toBe('Output rose 10 percent. Demand fell.');
+  });
+
+  it('false positive: a last paragraph that is a numbered point with a year is not a note', () => {
+    const c = cleanText('The reasons are plain.\nFirst, prices rose.\n1. In 2020 the policy failed');
+    expect(body(c)).toBe('The reasons are plain.\nFirst, prices rose.\n1. In 2020 the policy failed');
+    const notes = cleanText('Demand rose sharply in the evening hours.\nOperators added storage to meet it.\n1. Quill, Grid Report, 2020.');
+    expect(body(notes)).toBe('Demand rose sharply in the evening hours.\nOperators added storage to meet it.');
   });
 });
 
@@ -178,6 +197,11 @@ describe('PDF-like text', () => {
     expect(body(cleanText('A long-term plan matters.'))).toBe('A long-term plan matters.');
     const c = cleanText('The cross-\nborder line was drawn by the cross-border board in the long run.');
     expect(body(c)).toBe('The cross-border line was drawn by the cross-border board in the long run.');
+  });
+
+  it('false positive: compounds and common prefixes keep their hyphen across a break', () => {
+    expect(body(cleanText('The plant uses state-of-\nthe-art cells in its new design today.'))).toBe('The plant uses state-of-the-art cells in its new design today.');
+    expect(body(cleanText('The bank took an anti-\ninflation stance for the whole year.'))).toBe('The bank took an anti-inflation stance for the whole year.');
   });
 
   it('every repair can be restored one by one', () => {

@@ -284,7 +284,7 @@ const TERMINAL = /[.!?:;"”’)\]…]$/;
 const startsLower = (s: string): boolean => /^[\p{Ll}]/u.test(s.trimStart());
 
 /** Words whose hyphen is real when a line breaks after it ("self-\ndriving"). */
-const KEEP_PREFIX = /^(?:self|well|ex|all|half|quasi|cross|so|ill|full|long|short|high|low|far|first|second|third|one|two|three|four|five|six|seven|eight|nine|ten)$/i;
+const KEEP_PREFIX = /^(?:self|well|ex|all|half|quasi|cross|so|ill|full|long|short|high|low|far|first|second|third|one|two|three|four|five|six|seven|eight|nine|ten|anti|non|counter|semi|pseudo|neo|mid|post)$/i;
 
 /** "eco-\nnomic": the hyphen goes unless it is a real one. */
 function keepHyphen(before: string, after: string, all: string): boolean {
@@ -297,6 +297,8 @@ function keepHyphen(before: string, after: string, all: string): boolean {
   // The text itself says which: the word written whole, or with its hyphen.
   if (new RegExp(`(?<!\\p{L})${escapeRe(joined)}(?!\\p{L})`, 'u').test(lower)) return false;
   if (lower.includes(hyphened)) return true;
+  // Already a compound ("state-of-\nthe-art"): its hyphens are real.
+  if (/\p{L}-\p{L}+-$/u.test(before) || /^\p{L}+-\p{L}/u.test(after.trimStart())) return true;
   return KEEP_PREFIX.test(left);
 }
 
@@ -336,7 +338,11 @@ function inlineEdits(t: string, ids: Ids, pre: boolean): CleanSeg[] {
 const PAGE_NUMBER = /^(?:[-–—]\s*)?(?:page\s+|p\.\s*)?\d{1,4}(?:\s*(?:of|\/)\s*\d{1,4})?(?:\s*[-–—])?$/i;
 /** A footnote or endnote line: a marker, then a citation-looking note. */
 const NOTE_LINE = /^(?:\[\d{1,3}\]|\d{1,3}[.)]|[¹²³⁴⁵⁶⁷⁸⁹⁰]+|\^)\s*\S/;
-const NOTE_HINT = /\b(?:ibid|op\.? cit|et al|pp?\.\s*\d|vol\.|https?:|doi|accessed|retrieved|(?:19|20)\d{2})\b/i;
+const NOTE_HINT_STRONG = /\b(?:ibid|op\.? cit|et al|pp?\.\s*\d|vol\.|https?:|doi|accessed|retrieved)\b/i;
+/** A citation-looking note: a strong hint, or a year in a comma-separated
+ *  reference ("Smith, Energy Policy, 2020."). A bare year in a sentence
+ *  ("1. In 2020 the policy failed") is not enough. */
+const NOTE_HINT = { test: (t: string): boolean => NOTE_HINT_STRONG.test(t) || (/\b(?:19|20)\d{2}\b/.test(t) && (t.match(/,/g) ?? []).length >= 2) };
 
 /** Mark notes at the end, page numbers and repeated page headers. */
 function markLines(lines: Line[], ids: Ids): void {
@@ -597,8 +603,11 @@ function classify(el: Element, selectionLength: number): Unit | null {
   if (/^doc-(?:endnotes|footnote|bibliography)$/.test(role)) return { kind: 'notes', block: true };
   if (tag === 'LI' && /^(?:fn|cite_note|footnote|endnote)/i.test(el.getAttribute('id') ?? '')) return { kind: 'notes', block: true };
 
-  // Footnote markers.
-  if (tag === 'SUP' && MARKER_TEXT.test(text)) return { kind: 'footnote', block: false };
+  // Footnote markers. A superscript that is part of a number or a unit
+  // ("km²", "10⁶", "xⁿ") is content, unless it links to a note.
+  if (tag === 'SUP' && MARKER_TEXT.test(text) && (el.querySelector('a[href]') || el.closest('a[href]') || !mathSup(el, text))) {
+    return { kind: 'footnote', block: false };
+  }
   if (tag === 'A' && FN_HREF.test(el.getAttribute('href') ?? '') && text.length <= 8 && MARKER_TEXT.test(text.replace(/^\[|\]$/g, ''))) {
     return { kind: 'footnote', block: false };
   }
@@ -627,10 +636,40 @@ function classify(el: Element, selectionLength: number): Unit | null {
     const linkText = links.reduce((n, a) => n + ws(a.textContent).length, 0);
     if (linkText / text.length >= 0.6 && (tag !== 'P' || links.length >= 2) && tag !== 'LI' && tag !== 'TD' && tag !== 'TH') return { kind: 'box', block: true };
   }
-  if ((tag === 'P' || tag === 'DIV') && !hasBlockChild(el) && text.length >= 3 && text.length <= 120 && !/[.,;:]$/.test(text) && !startsLower(text) && boldOnly(el)) {
+  if ((tag === 'P' || tag === 'DIV') && !hasBlockChild(el) && text.length >= 3 && text.length <= 120 && !/[.,;:?!"”’)]$/.test(text) && !startsLower(text) && boldOnly(el)) {
+    // (A bold question or quote is content: an interviewer's question.)
     return { kind: 'heading', block: true, sub: true };
   }
   return null;
+}
+
+/** Units a ² or ³ belongs to: "50 km²", "3 m³", "ft²". */
+const SUP_UNIT = /(?:^|[^\p{L}])(?:[kcmµn]?m|mi|ft|in|yd|sq|cu|ha|[kcm]?g|s|sec|m\/s|km\/h)$/iu;
+
+/** Text just before an element, inside its paragraph. */
+function textBefore(el: Element): string {
+  let out = '';
+  let n: Node | null = el;
+  while (n && out.length < 24) {
+    if (n.previousSibling) {
+      n = n.previousSibling;
+      out = (n.textContent ?? '') + out;
+    } else {
+      n = n.parentNode;
+      if (!n || (n.nodeType === 1 && BLOCK.has((n as Element).tagName))) break;
+    }
+  }
+  return out;
+}
+
+/** A superscript that is part of the math: after a digit ("10⁶"), a unit
+ *  ("km²") or a one-letter variable ("xⁿ"). */
+function mathSup(el: Element, text: string): boolean {
+  const before = textBefore(el);
+  if (/\d$/.test(before)) return true;
+  if (/^[23]$/.test(text.trim()) && SUP_UNIT.test(before)) return true;
+  if (/^[a-z]$/i.test(text.trim()) && /(?:^|[^\p{L}])\p{L}$/u.test(before)) return true;
+  return false;
 }
 
 function kindByName(el: Element): CleanKind | null {
