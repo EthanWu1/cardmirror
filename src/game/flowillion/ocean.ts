@@ -122,13 +122,6 @@ const n = (i: number): number => {
 };
 const step = (v: number): number => Math.round(v / 2) * 2;
 type Ctx = CanvasRenderingContext2D;
-function poly(c: Ctx, points: number[][], color: string): void {
-  c.fillStyle = color;
-  c.beginPath();
-  points.forEach(([x, y], i) => (i ? c.lineTo(step(x!), step(y!)) : c.moveTo(step(x!), step(y!))));
-  c.closePath();
-  c.fill();
-}
 function grain(c: Ctx, width: number, height: number, s: number, amount = 1): void {
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const p = n(x * 13 + y * 57 + s);
@@ -145,7 +138,6 @@ function paintTop(c: Ctx): void {
   const g = c.createLinearGradient(0, 0, 0, 688);
   g.addColorStop(0, '#2c2848'); g.addColorStop(0.3, '#24223f'); g.addColorStop(0.7, '#1a1a33'); g.addColorStop(1, '#121226');
   c.fillStyle = g; c.fillRect(0, 0, 384, 688);
-  for (const [x, dx] of [[145, -125], [170, -88], [250, 95]] as const) poly(c, [[x, 40], [x + 8, 40], [x + dx + 24, 430], [x + dx, 430]], '#8dcade17');
   grain(c, 384, 688, 1, 1);
   // The stacks: bookcases down both walls, a nearer row darker.
   bookcase(c, 0, 120, 96, 568, 1, 0.7);
@@ -212,7 +204,8 @@ class Seascape {
     for (const [index, start, end, alpha] of [[0, 20, 470, 0.8], [1, 480, 2620, 0.75], [2, 2950, 7060, 0.75]] as const) {
       const topY = worldY(start), bottom = worldY(end);
       if (topY > h || bottom < 0) continue;
-      const scale = w / 384, tileH = 688 * scale;
+      // At most 2.5x, so shelves stay shelf-sized; wide windows repeat the tile.
+      const scale = Math.min(w / 384, 2.5), tileW = 384 * scale, tileH = 688 * scale, offset = ((w - tileW) / 2) % tileW;
       ctx.save();
       for (let y = Math.max(0, topY); y < Math.min(h, bottom);) {
         const sourceY = (((y - topY) % tileH) + tileH) % tileH;
@@ -220,7 +213,7 @@ class Seascape {
         const fade = Math.max(0, Math.min(1, (y + strip / 2 - topY) / 150, (bottom - y - strip / 2) / 150));
         const mirrored = index === 2 && Math.floor((y - topY) / tileH) % 2 === 1;
         ctx.globalAlpha = alpha * fade;
-        ctx.drawImage(mirrored ? this.mirror : this.layers[index]!, 0, sourceY / scale, 384, strip / scale, 0, y, w, strip + 0.5);
+        for (let x = offset > 0 ? offset - tileW : offset; x < w; x += tileW) ctx.drawImage(mirrored ? this.mirror : this.layers[index]!, 0, sourceY / scale, 384, strip / scale, x, y, tileW + 0.5, strip + 0.5);
         y += strip;
       }
       ctx.restore();
