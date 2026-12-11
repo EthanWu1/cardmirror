@@ -175,6 +175,20 @@ describe('Flowillion dialog', () => {
     expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0 });
   });
 
+  it('shakes the card on a miss after the next-prompt flip, and the flip does not linger', () => {
+    const store = new FlowStore(memory());
+    store.markHowToSeen();
+    openFlowillion({ bank, store, now: NOW });
+    buttonNamed('Play today')!.click();
+    answer('alpha answer');
+    buttonNamed('Next prompt')!.click();
+    const card = q('.pmd-flow-stock')!;
+    expect(card.classList.contains('pmd-flow-flip')).toBe(true);
+    answer('wrong');
+    expect(card.classList.contains('pmd-flow-flip')).toBe(false);
+    expect(card.classList.contains('pmd-flow-shake')).toBe(true);
+  });
+
   it('keeps the timer bar in whole blocks', () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW());

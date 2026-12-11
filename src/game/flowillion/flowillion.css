@@ -127,6 +127,7 @@
 .pmd-flow-dialog {
   position: absolute;
   inset: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   outline: none;
   scrollbar-color: var(--fx-shade-b) transparent;

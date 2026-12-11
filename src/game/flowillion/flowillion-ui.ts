@@ -477,6 +477,9 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     /** The reveal: the same card, now showing what the answer came to. */
     const feedback = (index: number, r: PromptResult): void => {
       clearBeats();
+      // The flip that brought this prompt in would otherwise outrank the
+      // shake and the thud (same specificity, later in the CSS).
+      card.classList.remove('pmd-flow-flip', 'pmd-flow-shake', 'pmd-flow-thud');
       drawStrip(prompts.length, results, null, index);
       const prompt = prompts[index]!;
       const sheet = el('div', `pmd-flow-verdict${r.rarity ? ` pmd-flow-got-${r.rarity}` : ' pmd-flow-got-miss'}`);

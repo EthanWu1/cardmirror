@@ -48,7 +48,7 @@ if (state === 'verdict' || state === 'play') playAhead(['uncommon', 'rare']);
 openFlowillion({
   store,
   now,
-  timeLimitMs: params.get('timer') === '0' ? 60 * 60 * 1000 : params.get('timer') ? Number(params.get('timer')) * 1000 : undefined,
+  timeLimitMs: params.get('timer') === '0' ? 60 * 60 * 1000 : Number(params.get('timer')) > 0 ? Number(params.get('timer')) * 1000 : undefined,
   copy: async (t) => {
     console.log(t);
     return true;
