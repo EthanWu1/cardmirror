@@ -11,7 +11,7 @@ import { PF_PROMPTS } from '../../src/game/flowillion/bank-pf.js';
 import { POLICY_PROMPTS } from '../../src/game/flowillion/bank-policy.js';
 import { balancedDays, PROMPTS_PER_DAY, THEME_GAP_DAYS, scheduleFor } from '../../src/game/flowillion/daily.js';
 import { answerKeys, matchAnswer, normalizeAnswer } from '../../src/game/flowillion/match.js';
-import { EVENTS, type DebateEvent, type Prompt } from '../../src/game/flowillion/types.js';
+import { EVENTS, RARITIES, type DebateEvent, type Prompt } from '../../src/game/flowillion/types.js';
 
 const FILES: [DebateEvent, string, Prompt[]][] = [
   ['policy', 'pol-', POLICY_PROMPTS],
@@ -65,6 +65,11 @@ describe('Flowillion bank', () => {
     const xl = BANK.filter((p) => p.id.startsWith('xl-'));
     expect(xl.length).toBeGreaterThan(350);
     console.log(`BANK ${BANK.length} prompts (${xl.length} from the big bank), ${BANK.reduce((n, p) => n + p.answers.length, 0)} answers`);
+  });
+
+  it('uses every rarity tier in every prompt', () => {
+    const missing = BANK.filter((p) => RARITIES.some((r) => !p.answers.some((a) => a.rarity === r))).map((p) => p.id);
+    expect(missing).toEqual([]);
   });
 
   it('keeps the four hand-written event files the same size', () => {

@@ -11,9 +11,33 @@ import { LD_PROMPTS } from './bank-ld.js';
 import { PF_PROMPTS } from './bank-pf.js';
 import { POLICY_PROMPTS } from './bank-policy.js';
 import { loadXlPrompts } from './bank-xl.js';
-import type { Prompt } from './types.js';
+import { RARITIES, type Answer, type Prompt, type Rarity } from './types.js';
 
 const CORE: readonly Prompt[] = [...POLICY_PROMPTS, ...LD_PROMPTS, ...PF_PROMPTS, ...CONGRESS_PROMPTS];
 
+const ORDER: Record<Rarity, number> = { common: 0, uncommon: 1, rare: 2, deep: 3, vault: 4 };
+
+/**
+ * Every prompt should use every tier. Where a prompt skips one (often
+ * Rare or Deep Cut), its answers other than the Vault Find are re-tiered
+ * in their current order, most-said first: about the top 15% Stock, the
+ * next 20% Backfile, the next 30% Rare and the rest Deep Cut, with at
+ * least one answer in each.
+ */
+export function withAllTiers(p: Prompt): Prompt {
+  const have = new Set(p.answers.map((a) => a.rarity));
+  if (RARITIES.every((r) => have.has(r))) return p;
+  const rest = p.answers.filter((a) => a.rarity !== 'vault');
+  if (rest.length < 4) return p;
+  const ranked = rest.map((a, i) => ({ a, i })).sort((x, y) => ORDER[x.a.rarity] - ORDER[y.a.rarity] || x.i - y.i);
+  const n = ranked.length;
+  const c = Math.max(1, Math.round(n * 0.15));
+  const u = Math.max(c + 1, Math.round(n * 0.35));
+  const r = Math.min(n - 1, Math.max(u + 1, Math.round(n * 0.65)));
+  const tierOf = new Map<Answer, Rarity>();
+  ranked.forEach(({ a }, k) => tierOf.set(a, k < c ? 'common' : k < u ? 'uncommon' : k < r ? 'rare' : 'deep'));
+  return { ...p, answers: p.answers.map((a) => (a.rarity === 'vault' ? a : { ...a, rarity: tierOf.get(a)! })) };
+}
+
 /** The four event files, then the big bank (bank-xl.ts) after them. */
-export const BANK: readonly Prompt[] = [...CORE, ...loadXlPrompts(CORE)];
+export const BANK: readonly Prompt[] = [...CORE, ...loadXlPrompts(CORE)].map(withAllTiers);
