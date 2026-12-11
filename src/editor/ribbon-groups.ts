@@ -340,7 +340,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
   },
   {
     title: 'Learn',
-    commands: ['createFlashcard', 'manageFlashcards'],
+    commands: ['createFlashcard', 'manageFlashcards', 'flowillion'],
   },
   {
     title: 'Select',

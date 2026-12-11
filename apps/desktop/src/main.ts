@@ -3634,6 +3634,11 @@ function buildMenu(): Menu {
         click: () => dispatchMenuCommand('openShortcutsReference'),
       },
       {
+        label: 'Flowillion (Daily Debate Trivia)…',
+        accelerator: menuAccelerator('flowillion'),
+        click: () => dispatchMenuCommand('flowillion'),
+      },
+      {
         label: 'User Manual',
         click: () => {
           void shell.openExternal(MANUAL_URL);

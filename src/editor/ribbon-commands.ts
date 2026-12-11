@@ -97,6 +97,15 @@ import {
 } from './research/research-commands.js';
 import { openResearch } from './research/research-ui.js';
 import {
+  FLOWILLION_ALIASES,
+  FLOWILLION_COMMAND_IDS,
+  FLOWILLION_DEFAULT_KEYS,
+  FLOWILLION_LABELS,
+  isFlowillionCommandId,
+  type FlowillionCommandId,
+} from '../game/flowillion/flowillion-commands.js';
+import { openFlowillionLazy } from '../game/flowillion/open.js';
+import {
   isPluginCommandId,
   pluginCommandIds,
   pluginCommandLabel,
@@ -4749,6 +4758,7 @@ export type RibbonCommandId =
   | CiteHelpCommandId
   | CardFromUrlCommandId
   | ResearchCommandId
+  | FlowillionCommandId
   | 'toggleCommentsVisible'
   | 'addCommentToSelection'
   | 'addNoteToSelection'
@@ -5068,6 +5078,7 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   ...CITE_HELP_COMMAND_IDS,
   ...CARD_FROM_URL_COMMAND_IDS,
   ...RESEARCH_COMMAND_IDS,
+  ...FLOWILLION_COMMAND_IDS,
   'toggleCommentsVisible',
   'addCommentToSelection',
   'addNoteToSelection',
@@ -5326,6 +5337,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   ...CITE_HELP_LABELS,
   ...CARD_FROM_URL_LABELS,
   ...RESEARCH_LABELS,
+  ...FLOWILLION_LABELS,
   toggleCommentsVisible: 'Show / Hide Comments',
   addCommentToSelection: 'Add Comment to Selection',
   addNoteToSelection: 'Add Note to Selection',
@@ -5592,6 +5604,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   ...CITE_HELP_ALIASES,
   ...CARD_FROM_URL_ALIASES,
   ...RESEARCH_ALIASES,
+  ...FLOWILLION_ALIASES,
   toggleAutosave: ['enable autosave', 'disable autosave', 'turn on autosave', 'turn off autosave'],
   newWindow: ['new view', 'second view', 'split view', 'open another view of this document', 'duplicate window'],
   markActiveAsSpeech: ['toggle speech doc', 'set speech document'],
@@ -5805,6 +5818,7 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   ...CITE_HELP_DEFAULT_KEYS,
   ...CARD_FROM_URL_DEFAULT_KEYS,
   ...RESEARCH_DEFAULT_KEYS,
+  ...FLOWILLION_DEFAULT_KEYS,
   toggleCommentsVisible: '',
   addCommentToSelection: '',
   addNoteToSelection: 'Mod-Shift-n',
@@ -6573,6 +6587,13 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
       if (!dispatch) return true;
       if (!view) return false;
       openResearch(view);
+      return true;
+    };
+  }
+  // Flowillion: the daily trivia dialog. Needs no document.
+  if (isFlowillionCommandId(id)) {
+    return (_state, dispatch) => {
+      if (dispatch) openFlowillionLazy();
       return true;
     };
   }

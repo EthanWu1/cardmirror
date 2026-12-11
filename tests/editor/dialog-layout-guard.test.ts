@@ -131,6 +131,7 @@ const DIALOGS: Record<string, Entry> = {
   'pmd-scout-dialog': { extends: 'pmd-route-dialog' },
   'pmd-cfu-dialog': { extends: 'pmd-route-dialog' },
   'pmd-research-dialog': { extends: 'pmd-route-dialog' },
+  'pmd-flow-dialog': { extends: 'pmd-route-dialog' },
   'pmd-rin-dialog': { extends: 'pmd-route-dialog' },
   'pmd-learn-create-dialog': { extends: 'pmd-route-dialog' },
   'pmd-morph-dialog': { extends: 'pmd-route-dialog' },
