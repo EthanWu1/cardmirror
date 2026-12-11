@@ -70,6 +70,11 @@ describe('Debatillion screen', () => {
     expect(phase()).toBe('answering');
     expect(q('.dbt-prompt')!.textContent).toMatch(/^Fake /);
     answer('omega answr');
+    // A typo is shown corrected first; submitting again confirms.
+    expect(phase()).toBe('answering');
+    expect(q('.dbt-correction')!.textContent).toContain('corrects to “Omega answer”');
+    expect(q<HTMLInputElement>('.dbt-input')!.value).toBe('Omega answer');
+    q<HTMLFormElement>('.dbt-form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     expect(phase()).toBe('landed');
     expect(q('.dbt-landing')!.textContent).toContain('Omega answer');
     expect(q('.dbt-land-tier')!.textContent).toBe('ONE IN A DEBATILLION');
@@ -172,11 +177,13 @@ describe('Debatillion screen', () => {
     expect(phase()).toBe('intro');
   });
 
-  it('closes on Escape mid-prompt and counts that prompt as a miss', () => {
+  it('ignores Escape, and closing with × mid-prompt counts that prompt as a miss', () => {
     const kv = memory();
     open({ bank, store: new FlowStore(kv) });
     buttonNamed('▼ BEGIN DESCENT ▼')!.click();
     q<HTMLInputElement>('.dbt-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(phase()).toBe('answering');
+    buttonNamed('×')!.click();
     expect(q('.dbt-screen')).toBeNull();
     expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0 });
   });

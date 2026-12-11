@@ -25,6 +25,7 @@ import { BANK } from './bank.js';
 import { dailySet, practiceSet } from './daily.js';
 import { answersByRarity, bankRarity, maxPoints, scoreAnswer, shareText, totalPoints, type RarityProvider } from './scoring.js';
 import { FlowStore } from './store.js';
+import { normalizeAnswer } from './match.js';
 import { EVENT_LABELS, RARITIES, RARITY_INFO, type Prompt, type PromptResult, type Rarity } from './types.js';
 import { easeInOut, easeOut, Ocean, type Phase } from './ocean.js';
 import { Sound } from './sound.js';
@@ -167,9 +168,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const flash = fxLayers[3]!;
 
   const closeBtn = btn('dbt-square dbt-close', '×', () => close());
-  closeBtn.title = 'Close (Esc)';
+  closeBtn.title = 'Close';
   closeBtn.setAttribute('aria-label', 'Close');
-  closeBtn.setAttribute('aria-keyshortcuts', 'Escape');
   const muteBtn = el('button', 'dbt-square');
   muteBtn.type = 'button';
   const utility = el('div', 'dbt-utility');
@@ -491,6 +491,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       updateHud(res, index);
       promptNumber.textContent = `PROMPT ${index + 1} OF ${prompts.length} · ${EVENT_LABELS[prompt.event].toUpperCase()}`;
       promptText.textContent = prompt.text;
+      answerStatus.className = 'dbt-answer-status';
       answerStatus.textContent = '';
       input.value = '';
       input.disabled = true;
@@ -552,11 +553,21 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         const r = scoreAnswer(prompt, raw, { provider, timedOut });
         if (!r.rarity && !timedOut) {
           // Not on the list: OpenKrillion rejects it and the clock keeps running.
+          answerStatus.className = 'dbt-answer-status';
           answerStatus.textContent = `“${raw}” isn’t on the list. try another.`;
           sound.event('reject');
           replay(input, 'dbt-shake');
           input.value = '';
           submitBtn.disabled = true;
+          return;
+        }
+        // A typo or alias: show what it corrects to first, as OpenKrillion
+        // does; submitting the corrected text again scores it.
+        if (r.answer && !timedOut && normalizeAnswer(raw) !== normalizeAnswer(r.answer)) {
+          answerStatus.className = 'dbt-answer-status dbt-correction';
+          answerStatus.replaceChildren(`“${raw}” → corrects to “${r.answer}”`, el('small', undefined, 'submit again to confirm · or edit'));
+          input.value = r.answer;
+          submitBtn.disabled = false;
           return;
         }
         done = true;
@@ -576,6 +587,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       input.oninput = () => {
         const r = input.getBoundingClientRect();
         ocean.typeAt(r.left + 14 + Math.min(11 * input.value.length, r.width - 28), r.top + 5);
+        answerStatus.className = 'dbt-answer-status';
         answerStatus.textContent = '';
         submitBtn.disabled = phase !== 'answering' || !input.value.trim();
       };
@@ -861,11 +873,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   };
 
   removeKeys = installModalKeys(screen, overlayToken, (e) => {
-    if (e.key === 'Escape') {
-      close();
-      return true;
-    }
-    return false;
+    // Escape does nothing: a stray press must not end a dive. Close with ×.
+    return e.key === 'Escape';
   });
   document.body.appendChild(screen);
   ocean.resize();
