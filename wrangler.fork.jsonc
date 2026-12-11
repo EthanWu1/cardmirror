@@ -1,0 +1,18 @@
+// Cloudflare Workers config for this fork's own web copy.
+// Same as wrangler.jsonc (the upstream cardmirror.app), but under a
+// different Worker name and on its workers.dev address, so it deploys to
+// your own Cloudflare account without touching cardmirror.app.
+//   npx wrangler login
+//   npm run build
+//   npx wrangler deploy --config wrangler.fork.jsonc
+// Rename "name" to change the address (https://<name>.<account>.workers.dev).
+{
+  "name": "cardmirror-fork",
+  "compatibility_date": "2026-07-13",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
