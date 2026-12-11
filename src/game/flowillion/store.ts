@@ -161,6 +161,11 @@ export class FlowStore {
     return saved;
   }
 
+  /** Every finished day, oldest first. */
+  finishedDays(): SavedDay[] {
+    return Object.values(this.state.days).filter((d) => d.done).sort((x, y) => x.day - y.day);
+  }
+
   /** Consecutive finished days ending today, or ending yesterday while
    *  today is still unplayed. */
   streak(today: number): number {

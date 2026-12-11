@@ -81,6 +81,22 @@ const bandFor = (score: number): (typeof BANDS)[number] => [...BANDS].reverse().
 /** How far down each tier sits on the results dive log, in %. */
 const LOG_DEPTH: Record<Rarity, number> = { common: 8, uncommon: 30, rare: 55, deep: 80, vault: 97 };
 
+/** OpenKrillion's smoothed score curve on a 0-700 axis, with YOU marked
+ *  (presentation.mjs). `bins` holds counts per 10 points. */
+function distributionChart(bins: readonly number[], score: number, population: number): string {
+  const data = bins.length ? bins : Array<number>(71).fill(0);
+  const width = 560, top = 18, baseline = 140;
+  const smoothed = data.map((_, i) => data.reduce((s, n, j) => s + n * Math.exp(-0.5 * ((i - j) / 2.2) ** 2), 0));
+  const peak = Math.max(1, ...smoothed);
+  const points = smoothed.map((n, i): [number, number] => [(i * width) / (data.length - 1), baseline - (n / peak) * (baseline - top)]);
+  const path = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const x = (Math.min(700, score) / 700) * width;
+  const y = points[Math.min(points.length - 1, Math.max(0, Math.round((score / 700) * (points.length - 1))))]![1];
+  const ticks = Array.from({ length: 8 }, (_, i) => `<path d="M${i * 80} 140v6" stroke="#7d93b855"/><text x="${i * 80}" y="161" text-anchor="middle" fill="#7d93b8" font-size="12">${i * 100}</text>`).join('');
+  const label = population ? `Your score against ${population} earlier dives` : 'Your score on a zero to 700 axis';
+  return `<svg viewBox="0 0 560 174" role="img" aria-label="${label}"><path d="${path} L560,140 L0,140 Z" fill="#4de3ff25"/><path d="${path}" fill="none" stroke="#4de3ff" stroke-width="2.4"/><path d="M0 140H560" stroke="#7d93b855"/>${ticks}<path d="M${x} 140V${y}" stroke="#ff5d8f" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4" fill="#ff5d8f"/><text x="${Math.max(12, Math.min(548, x))}" y="173" text-anchor="middle" fill="#ff5d8f" font-size="12" letter-spacing="2">YOU</text></svg>`;
+}
+
 export interface FlowillionDeps {
   bank?: readonly Prompt[];
   store?: FlowStore;
@@ -839,8 +855,18 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     const head = el('header', 'dbt-result-header');
     head.append(el('span', 'dbt-result-brand', 'DEBATILLION'), el('span', undefined, mode.kind === 'daily' ? `Dive #${mode.day} complete` : 'Practice dive · not saved'));
     const score = el('div', 'dbt-result-score');
-    score.append(el('strong', 'dbt-score-num', String(total)), el('span', 'dbt-score-of', `of ${max} · -${(total * 10).toLocaleString('en-US')}m`));
-    if (mode.kind === 'daily' && streak > 1) score.append(el('span', 'dbt-score-sub', `${streak}-day streak`));
+    score.append(el('strong', 'dbt-score-num', String(total)), el('span', 'dbt-score-of', `-${(total * 10).toLocaleString('en-US')}m`));
+
+    // OpenKrillion compares you with every diver; offline, the comparison is
+    // with your own earlier dives in this event.
+    const finished = store.finishedDays();
+    const past = finished.filter((d) => mode.kind !== 'daily' || d.day !== mode.day).map((d) => totalPoints(d.results));
+    const dist = el('div', 'dbt-distribution');
+    const bins = Array.from({ length: 71 }, () => 0);
+    for (const s of past) bins[Math.min(70, Math.round(s / 10))]!++;
+    dist.innerHTML = distributionChart(past.length ? bins : [], total, past.length);
+    const beat = past.length ? Math.round((past.filter((s) => s < total).length / past.length) * 100) : null;
+    dist.append(el('p', undefined, mode.kind === 'practice' ? 'PRACTICE DIVE · YOUR DAILY SCORE STAYS UNCHANGED' : beat === null ? 'YOUR SCORE · MORE DAILY DIVES NEEDED FOR COMPARISON' : `BETTER THAN ${beat}% OF YOUR ${past.length} EARLIER DIVES`));
 
     const chart = el('div', 'dbt-dive-chart');
     chart.setAttribute('role', 'img');
@@ -889,7 +915,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       });
       focus = copyBtn;
       share.append(copyBtn);
-      actions.append(btn('dbt-quiet', 'KEEP DIVING ∞', startPractice));
+      actions.append(btn('dbt-quiet', 'KEEP DIVING ∞', startPractice), btn('dbt-quiet', 'READING ROOM ⌂', () => showTitle(false)));
     } else {
       const todayDone = !!store.day(todayNum)?.done;
       focus = btn('dbt-quiet', 'KEEP DIVING ∞', startPractice);
@@ -907,7 +933,6 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       toggle.setAttribute('aria-expanded', 'false');
       toggle.style.setProperty('--dot-color', r?.rarity ? TIER_COLOR[r.rarity] : '#43556b');
       const dot = el('i', 'dbt-review-dot');
-      dot.append(tierIcon(r?.rarity ?? null));
       const q = el('span', 'dbt-review-question', prompt.text);
       const small = el('small', undefined, r?.answer ?? (r?.guess ? `✕ ${r.guess}` : r?.timedOut ? 'time ran out' : '—'));
       q.append(small);
@@ -926,6 +951,17 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
           list.append(row);
         }
       }
+      const count = list.children.length;
+      if (count > 30) {
+        const search = el('input', 'dbt-search-answers');
+        search.placeholder = `search ${count} answers…`;
+        search.setAttribute('aria-label', 'Search accepted answers');
+        search.addEventListener('input', () => {
+          const text = search.value.toLowerCase();
+          for (const li of Array.from(list.children) as HTMLElement[]) li.hidden = !li.textContent!.toLowerCase().includes(text);
+        });
+        box.append(search);
+      }
       box.append(list);
       toggle.addEventListener('click', () => {
         const isOpen = toggle.getAttribute('aria-expanded') === 'true';
@@ -937,13 +973,37 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       review.append(li);
     });
 
+    // The logbook line, the countdown to tomorrow's dive and the footer.
+    const scores = finished.map((d) => totalPoints(d.results));
+    const logbook = el('p', 'dbt-logbook-line', `streak ${streak} · played ${scores.length} · avg ${scores.length ? Math.round(scores.reduce((s, n) => s + n, 0) / scores.length) : 0} · best ${scores.length ? Math.max(...scores) : 0}`);
+    const countdown = el('p', 'dbt-reset-countdown');
+    const tickCountdown = (): void => {
+      const next = new Date(now());
+      next.setHours(24, 0, 0, 0);
+      const d = Math.max(0, (next.getTime() - now().getTime()) / 1000);
+      countdown.textContent = `next dive in ${Math.floor(d / 3600)}:${String(Math.floor((d % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(d % 60)).padStart(2, '0')}`;
+    };
+    tickCountdown();
+    // Cleared with the other beats when the screen changes.
+    beats.push(setInterval(tickCountdown, 1000));
+    const footer = el('footer', 'dbt-footer');
+    const credit = el('a', undefined, 'OpenKrillion ↗');
+    credit.href = 'https://github.com/VulcanEon/openkrillion.com-service';
+    credit.target = '_blank';
+    credit.rel = 'noopener noreferrer';
+    const by = el('p', 'dbt-independent', 'Look and sound adapted from ');
+    by.append(credit, ' (MIT).');
+    footer.append(el('p', undefined, 'one in a debatillion. Open stacks. Open archive.'), by);
+
     const rule = (text: string): HTMLElement => el('p', 'dbt-rule', text);
     results.replaceChildren(
-      head, score,
+      head, score, dist,
       rule('DIVE LOG · DEEPER = RARER'), chart,
       rule('THE BEARING'), bands,
       share, actions,
       rule('THE CATCH · TAP A PROMPT FOR EVERY ANSWER'), review,
+      rule('LOGBOOK'), logbook, countdown,
+      footer,
     );
     results.scrollTop = 0;
     setTimeout(() => focus.focus(), 0);

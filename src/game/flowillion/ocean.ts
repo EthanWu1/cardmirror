@@ -511,7 +511,7 @@ export class Ocean {
   private placeOverlays(w: number, h: number, l: ReturnType<Ocean['layout']>, sea: number, worldY: (d: number) => number): void {
     const { hero, promptCard, landing, ladder, mascot } = this.o;
     hero.style.top = `${sea - 336}px`;
-    hero.style.opacity = this.phase === 'intro' || this.phase === 'done' ? '1' : this.phase === 'preview' ? String(clamp((sea - 175) / 360, 0, 1)) : '0';
+    hero.style.opacity = this.phase === 'intro' ? '1' : this.phase === 'done' ? '0' : this.phase === 'preview' ? String(clamp((sea - 175) / 360, 0, 1)) : '0';
     if (this.phase === 'preview' || this.phase === 'answering' || this.phase === 'plunge') promptCard.style.top = `${worldY(this.roundBase)}px`;
     if (this.phase === 'plunge') {
       for (const line of Array.from(ladder.children) as HTMLElement[]) line.style.top = `${worldY((this.fx?.startDepth ?? 0) + Number(line.dataset.score) * 10)}px`;

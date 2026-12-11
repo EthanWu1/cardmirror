@@ -316,7 +316,34 @@
 
 
 .dbt-home { position: absolute; top: 82px; left: calc(var(--stage-rail) + 52px); z-index: 35; }
-.dbt-screen[data-phase="intro"] .dbt-home { display: none; }
+.dbt-screen:is([data-phase="intro"], [data-phase="done"]) .dbt-home { display: none; }
 .dbt-skip { height: 54px; flex: none; padding: 11px 12px 9px; font-size: 16px; letter-spacing: .12em; background: #0b1526; border: 1px solid #2a4160; color: var(--muted); }
 .dbt-skip:hover { border-color: var(--pink); color: var(--pink); }
 @media (max-width: 699px) { .dbt-home { top: 69px; left: 54px; } .dbt-skip { height: 52px; padding: 0 8px; font-size: 14px; } }
+
+/* Results, as in OpenKrillion's style.css. */
+.dbt-result-score { gap: 16px; }
+.dbt-score-of { font-size: 14px; color: var(--cyan); }
+.dbt-distribution { margin: 12px 0 36px; min-height: 158px; }
+.dbt-distribution svg { display: block; width: 100%; height: auto; font-family: 'Debatillion VT', monospace; overflow: visible; }
+.dbt-distribution p { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); line-height: 1.5; margin: 4px 0 0; }
+.dbt-quiet { background: #0c192a; border: 1px solid #2a4564; color: var(--cyan); padding: 10px 15px; font-size: 18px; letter-spacing: .05em; }
+.dbt-quiet:hover { border-color: var(--cyan); color: var(--cyan); }
+.dbt-actions { gap: 8px; margin: 25px 0; }
+.dbt-actions > * { flex: 1; white-space: nowrap; font-size: 16px; }
+.dbt-review-toggle { display: flex; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid #26374e; color: var(--foam); }
+.dbt-review-number { flex: none; width: 14px; font-size: 16px; }
+.dbt-review-dot { display: block; height: 10px; width: 10px; background: var(--dot-color); flex: none; }
+.dbt-review-question { flex: 1; font-size: 18px; }
+.dbt-review-question small { color: var(--muted); font-size: 16px; margin-top: 5px; letter-spacing: 0; }
+.dbt-review-points { font-size: 23px; min-width: 30px; text-align: right; }
+.dbt-review-expanded { padding: 0; }
+.dbt-review-list { padding: 8px 10px 8px 35px; max-height: 420px; background: #0b17254d; }
+.dbt-review-list li { align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid #7d93b817; font-size: 18px; }
+.dbt-you { font-size: 12px; color: var(--gold); background: none; margin-left: 8px; padding: 0; }
+.dbt-search-answers { width: 100%; background: #0b192a; border: 1px solid #354c68; padding: 8px 10px; color: var(--foam); margin: 8px 0; font-size: 18px; outline: none; }
+.dbt-logbook-line { color: var(--muted); font-size: 17px; line-height: 1.5; margin: 0; }
+.dbt-reset-countdown { color: var(--muted); font-size: 16px; }
+.dbt-footer { border-top: 1px solid #2a3e57; margin-top: 30px; padding-top: 18px; font-size: 15px; color: var(--muted); }
+.dbt-footer p { line-height: 1.5; font-size: 14px; margin: 0 0 6px; }
+.dbt-footer a { color: inherit; text-underline-offset: 4px; }
