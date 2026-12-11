@@ -29,20 +29,30 @@ import { normalizeAnswer } from './match.js';
 import { EVENT_LABELS, RARITIES, RARITY_INFO, type Prompt, type PromptResult, type Rarity } from './types.js';
 import { easeInOut, easeOut, Ocean, type Phase } from './ocean.js';
 import { Sound } from './sound.js';
+import { BUDDY, BUDDY_GOLD, TIER_ICONS } from './pixel-art.js';
 import './flowillion.css';
 
 export const TIME_LIMIT_MS = 25_000;
 export const PREVIEW_MS = 3_000;
 const MUTE_KEY = 'cardmirror.debatillion.muted';
 
-const ICONS: Record<Rarity, string> = {
-  common: new URL('./assets/plankton.svg', import.meta.url).href,
-  uncommon: new URL('./assets/schooler.svg', import.meta.url).href,
-  rare: new URL('./assets/rare.svg', import.meta.url).href,
-  deep: new URL('./assets/deepcut.svg', import.meta.url).href,
-  vault: new URL('./assets/krill.svg', import.meta.url).href,
+const ICONS = TIER_ICONS;
+const KRILL_GOLD = BUDDY_GOLD;
+
+/** What the judge says, per tier (one picked per answer). */
+const JUDGE: Record<Rarity | 'wrong' | 'timeout', readonly string[]> = {
+  common: ['“Heard it six times today.”', '“Stock. Extend it next time.”', '“On everyone’s flow.”'],
+  uncommon: ['“Pulled from last season’s tubs.”', '“Solid prep. Backfile material.”', '“I’ll write that down.”'],
+  rare: ['“Most of the room missed that.”', '“Okay, that’s a real card.”', '“Didn’t see that coming.”'],
+  deep: ['“Nobody else had that in their tub.”', '“Where did you even cut that?”', '“That’s a deep cut.”'],
+  vault: ['“One in a debatillion. 30 speaks.”', '“The best answer on the flow.”', '“Vault floor. Absurd.”'],
+  wrong: ['“Never made it onto the flow.”'],
+  timeout: ['“Time’s up. Dropped.”'],
 };
-const KRILL_GOLD = new URL('./assets/krill-gold.svg', import.meta.url).href;
+const judge = (key: keyof typeof JUDGE): string => {
+  const lines = JUDGE[key];
+  return lines[Math.floor(Math.random() * lines.length)]!;
+};
 
 /** Each tier's colour, in OpenKrillion's ramp. */
 export const TIER_COLOR: Record<Rarity, string> = {
@@ -185,8 +195,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     s.style.setProperty('--letter', String(i));
     word.append(s);
   });
-  h1.append(el('span', 'dbt-open-label', 'DEBATE · DAILY TRIVIA'), word);
-  hero.append(h1, el('p', 'dbt-tagline', 'THE DAILY DIVE'), el('p', 'dbt-subline', `7 prompts · ${Math.round(limit / 1000)} seconds each · rarer answers sink deeper`));
+  h1.append(el('span', 'dbt-open-label', 'INTO THE EVIDENCE ARCHIVE'), word);
+  hero.append(h1, el('p', 'dbt-tagline', 'THE DAILY ARCHIVE DIVE'), el('p', 'dbt-subline', `7 prompts · ${Math.round(limit / 1000)} seconds each · rarer answers sink deeper`));
 
   // HUD
   const hud = el('section', 'dbt-hud');
@@ -208,11 +218,11 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   // Buddy
   const mascot = el('button', 'dbt-mascot');
   mascot.type = 'button';
-  mascot.setAttribute('aria-label', 'Poke your dive buddy');
+  mascot.setAttribute('aria-label', 'Poke your highlighter');
   const mascotImg = el('img');
-  mascotImg.src = ICONS.vault;
+  mascotImg.src = BUDDY;
   mascotImg.alt = '';
-  mascot.append(mascotImg, el('span', undefined, 'blub!'));
+  mascot.append(mascotImg, el('span', undefined, 'squeak!'));
 
   // Prompt card
   const promptCard = el('section', 'dbt-prompt-card dbt-pixel');
@@ -243,8 +253,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     '7 debate prompts a day. same for everyone.',
     `${Math.round(limit / 1000)} seconds to name one answer. small typos are fine.`,
     'not on the list? try again until the clock runs out.',
-    'rare answers score big. stock ones float.',
-    'every point sinks you 10 metres. 700 is the vault floor.',
+    'rare answers score big. stock ones stay upstairs.',
+    'every point takes you 10 metres deeper into the archive. 700 is the vault floor.',
     'one daily dive. practice whenever you like.',
   ]) howList.append(el('li', undefined, line));
   const legend = el('ul', 'dbt-legend');
@@ -255,7 +265,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     legend.append(li);
   }
   howTo.append(howSum, howList, legend);
-  const startBtn = btn('dbt-begin-btn', '▼ BEGIN DESCENT ▼', () => startDaily());
+  const startBtn = btn('dbt-begin-btn', '▼ ENTER THE STACKS ▼', () => startDaily());
   const meta = el('div', 'dbt-intro-meta');
   const dayLabel = el('span', 'dbt-day');
   const status = el('span', 'dbt-status');
@@ -272,7 +282,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const form = el('form', 'dbt-form');
   form.autocomplete = 'off';
   const timer = el('div', 'dbt-timer');
-  timer.setAttribute('aria-label', 'Seconds remaining');
+  timer.setAttribute('aria-label', 'Cross-ex clock: seconds remaining');
   const timerNum = el('span', 'dbt-secs', String(Math.round(limit / 1000)));
   timerNum.setAttribute('role', 'timer');
   timer.innerHTML = '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25"/><circle class="dbt-timer-ring" cx="30" cy="30" r="25"/></svg>';
@@ -287,7 +297,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   input.setAttribute('aria-labelledby', 'dbt-prompt-text');
   input.setAttribute('enterkeyhint', 'send');
   inputWrap.append(input, el('div', 'dbt-time-bar'));
-  const submitBtn = el('button', 'dbt-submit', 'DIVE');
+  const submitBtn = el('button', 'dbt-submit', 'READ');
   submitBtn.type = 'submit';
   form.append(timer, inputWrap, submitBtn);
   dock.append(answerStatus, form);
@@ -309,7 +319,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   stage.append(canvas, ...fxLayers, closeBtn, utility, hero, hud, mascot, promptCard, landing, falling, ladder, intro, dock, previewLabel, nextWrap, results);
   screen.append(stage);
 
-  const ocean = new Ocean(canvas, { hero, intro, promptCard, landing, ladder, mascot }, { krill: ICONS.vault, schooler: ICONS.uncommon });
+  const ocean = new Ocean(canvas, { hero, intro, promptCard, landing, ladder, mascot }, { gold: ICONS.vault, tub: ICONS.uncommon });
   const sound = new Sound();
   let muted = readMuted();
   const applyMute = (): void => {
@@ -452,7 +462,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     const left = today.prompts.length - today.results.length;
     status.textContent = today.results.length ? `${left} of ${today.prompts.length} prompts left today` : '';
     status.hidden = !today.results.length;
-    startBtn.textContent = today.results.length ? '▼ RESUME DESCENT ▼' : '▼ BEGIN DESCENT ▼';
+    startBtn.textContent = today.results.length ? '▼ BACK TO THE STACKS ▼' : '▼ ENTER THE STACKS ▼';
     if (!store.seenHowTo) howTo.open = true;
     setTimeout(() => startBtn.focus(), 0);
   };
@@ -516,7 +526,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         const t = Date.now();
         if (t < clockStart) {
           const count = Math.max(1, Math.ceil((clockStart - t) / 1000));
-          previewLabel.textContent = `descending · the clock starts in ${count}`;
+          previewLabel.textContent = `heading down · the CX clock starts in ${count}`;
           timerNum.textContent = String(count);
           screen.style.setProperty('--time', '1');
           return;
@@ -676,7 +686,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       const ans = el('h2', 'dbt-land-answer', r.answer ? `“${r.answer}”` : r.guess ? `“${r.guess}”` : '—');
       const pts = el('p', 'dbt-land-points');
       pts.append(el('b', 'dbt-gain', `+${r.points} PTS`), r.points ? ` · sink ${(r.points * 10).toLocaleString('en-US')}m` : '');
-      const quip = tier ? RARITY_INFO[tier].blurb : r.guess ? 'never made it onto the flow.' : 'the clock beat you to it.';
+      const quip = judge(tier ?? (r.guess ? 'wrong' : 'timeout'));
       landing.append(icon, tierName, ans, pts, el('p', 'dbt-land-quip', quip));
       if (r.answer && r.guess && r.guess.trim().toLowerCase() !== r.answer.trim().toLowerCase()) {
         landing.append(el('p', 'dbt-typed', `you typed “${r.guess}”`));
@@ -817,7 +827,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       const todayDone = !!store.day(todayNum)?.done;
       focus = btn('dbt-quiet', 'KEEP DIVING ∞', startPractice);
       share.append(focus);
-      actions.append(btn('dbt-quiet', todayDone ? 'TODAY’S DIVE ⟲' : 'BACK TO SURFACE ▲', () => showTitle(false)));
+      actions.append(btn('dbt-quiet', todayDone ? 'TODAY’S DIVE ⟲' : 'BACK TO THE READING ROOM ▲', () => showTitle(false)));
     }
 
     // The catch: one row per prompt, opening to every accepted answer.

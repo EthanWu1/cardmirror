@@ -24,7 +24,7 @@ const seed = (n: number): number => {
 
 type RGB = [number, number, number];
 const STOPS: [number, RGB][] = [
-  [0, [29, 85, 128]], [150, [18, 58, 94]], [350, [11, 21, 38]], [800, [8, 16, 32]],
+  [0, [44, 40, 72]], [150, [30, 30, 58]], [350, [18, 20, 40]], [800, [11, 13, 28]],
   [1400, [5, 10, 20]], [2600, [3, 7, 15]], [5200, [2, 5, 11]],
 ];
 function colorAt(depth: number): RGB {
@@ -36,20 +36,84 @@ function colorAt(depth: number): RGB {
   return c.map((n, j) => Math.round(mix(n, k[j]!, (depth - a) / (b - a)))) as RGB;
 }
 
-/** Debate-flavoured depth markers, at the same depths as the original's. */
+/** Markers down the archive: where you are, and the cross-ex pressure. */
 const LANDMARKS: [number, string, 'L' | 'R'][] = [
   [60, 'the stock answers fade', 'L'], [200, 'most of the room stops here', 'R'],
-  [332, 'past the first-year files', 'R'], [385, 'the coaches prep below here', 'L'],
-  [535, 'backfiles from three seasons ago', 'R'], [660, 'cross-ex pressure: 67x', 'L'],
-  [800, 'the backfile drift zone', 'R'], [1040, 'THE CASELIST ZONE', 'L'],
-  [1240, 'kritik territory', 'R'], [1550, 'theory debaters duel here', 'L'],
+  [332, 'past the novice tubs', 'R'], [385, 'CX pressure: 2x', 'L'],
+  [535, 'backfiles from three seasons ago', 'R'], [660, 'CX pressure: 5x', 'L'],
+  [800, 'THE BACKFILES', 'R'], [1040, 'cards still in their sleeves', 'L'],
+  [1240, 'kritik territory', 'R'], [1550, 'CX pressure: 12x', 'L'],
   [1850, 'deep cut territory', 'R'], [2150, 'cards nobody has highlighted', 'L'],
-  [2500, 'the tubs are cold and utterly dark', 'R'], [3000, 'THE ARCHIVE ZONE', 'L'],
-  [3800, 'a lost 1AC rests here', 'R'], [4400, 'old judges patrol the plain', 'L'],
-  [4900, 'the evidence plain stretches out', 'R'], [5500, 'deeper than most prep survives', 'L'],
-  [6000, 'THE VAULT', 'R'], [6500, 'named for the final round. fitting.', 'L'],
-  [7000, 'the vault floor: a perfect round ends here', 'R'],
+  [2500, 'the tubs are cold and utterly dark', 'R'], [3000, 'THE DEEP FILES', 'L'],
+  [3800, 'a lost 1AC rests here', 'R'], [4400, 'CX pressure: 40x', 'L'],
+  [4900, 'the oldest caselist wiki', 'R'], [5500, 'deeper than most prep survives', 'L'],
+  [6000, 'THE VAULT', 'R'], [6500, 'only one card is filed here', 'L'],
+  [7000, 'the vault floor: one in a debatillion', 'R'],
 ];
+
+const SPINES = ['#3b2f4a', '#2c3e57', '#4a2e36', '#24414a', '#3d3a2a', '#33284a'];
+
+/** A tall bookcase: frame, shelves, and book spines of varied size. */
+function bookcase(c: Ctx, x: number, top: number, width: number, height: number, s: number, alpha: number): void {
+  c.globalAlpha = alpha;
+  c.fillStyle = '#120d1c';
+  c.fillRect(x, top, width, height);
+  for (let shelf = 0; top + 8 + shelf * 56 < top + height - 20; shelf++) {
+    const base = top + 8 + shelf * 56 + 48;
+    c.fillStyle = '#2a1f2f';
+    c.fillRect(x + 2, base, width - 4, 4);
+    for (let bx = x + 4; bx < x + width - 8;) {
+      const k = s + shelf * 31 + bx;
+      const bw = 4 + Math.floor(n(k) * 6), bh = 30 + Math.floor(n(k + 7) * 16);
+      if (n(k + 3) < 0.12) {
+        bx += bw + 2;
+        continue;
+      }
+      c.fillStyle = SPINES[Math.floor(n(k + 5) * SPINES.length)]!;
+      c.fillRect(step(bx), base - bh, bw, bh);
+      if (n(k + 9) > 0.6) {
+        c.fillStyle = '#8a7a5a55';
+        c.fillRect(step(bx), base - bh + 6, bw, 2);
+      }
+      bx += bw + 1;
+    }
+  }
+  c.globalAlpha = 1;
+}
+
+/** A filing cabinet with drawers and pulls. */
+function cabinet(c: Ctx, x: number, y: number, w: number, drawers: number, light: string): void {
+  const h = drawers * 34 + 6;
+  c.fillStyle = '#0a1420';
+  c.fillRect(x, y, w, h);
+  for (let d = 0; d < drawers; d++) {
+    const dy = y + 4 + d * 34;
+    c.fillStyle = '#142536';
+    c.fillRect(x + 4, dy, w - 8, 30);
+    c.fillStyle = light;
+    c.fillRect(x + w / 2 - 6, dy + 8, 12, 3);
+    c.fillStyle = '#e8dcc033';
+    c.fillRect(x + w / 2 - 8, dy + 15, 16, 6);
+  }
+}
+
+/** A stack of evidence tubs. */
+function tubs(c: Ctx, x: number, y: number, count: number, s: number): void {
+  for (let i = 0; i < count; i++) {
+    const w = 52 + Math.floor(n(s + i) * 18), h = 30;
+    const tx = x + Math.floor((n(s + i * 3) - 0.5) * 10), ty = y - (i + 1) * h;
+    c.fillStyle = '#01060d';
+    c.fillRect(step(tx), step(ty), w, h);
+    c.fillStyle = '#0b1927';
+    c.fillRect(step(tx) + 2, step(ty) + 2, w - 4, 6);
+    c.fillStyle = '#172b3c';
+    c.fillRect(step(tx) + 2, step(ty) + 10, w - 4, h - 12);
+    if (n(s + i * 7) > 0.55) {
+      c.fillStyle = n(s + i) > 0.5 ? '#47ced9aa' : '#ed4a8ba0';
+      c.fillRect(step(tx + w / 2 - 6), step(ty + 16), 12, 4);
+    }
+  }
+}
 
 // ---- cached scenery (seascape.mjs)
 const n = (i: number): number => {
@@ -65,28 +129,6 @@ function poly(c: Ctx, points: number[][], color: string): void {
   c.closePath();
   c.fill();
 }
-function plant(c: Ctx, x: number, base: number, height: number, phase: number, color: string): void {
-  const count = Math.floor(height / 12);
-  c.fillStyle = color;
-  for (let i = 0; i < count; i++) {
-    const y = base - i * 12;
-    const xx = x + Math.round(Math.sin(i * 0.36 + phase) * 3) * 2;
-    c.fillRect(xx - 2, y - 12, 4, 16);
-    if (i < 2) continue;
-    const leaf = (1 - i / count) * 11 + 9;
-    for (const dir of [-1, 1]) {
-      poly(c, [[xx, y], [xx + dir * leaf * 0.3, y - 5], [xx + dir * leaf * 0.7, y - 6], [xx + dir * (leaf + 2), y - 17], [xx + dir * leaf, y - 20], [xx + dir * leaf * 0.45, y - 12], [xx, y - 5]], color);
-    }
-  }
-}
-function tendril(c: Ctx, x: number, y: number, height: number, phase: number, color: string): void {
-  c.fillStyle = color;
-  for (let j = 0; j < height; j += 4) {
-    const xx = x + Math.sin(j * 0.038 + phase) * 8 + Math.sin(j * 0.1) * 2;
-    c.fillRect(step(xx), y - j, 3, 6);
-    if (j % 28 === 0) c.fillRect(step(xx) + 2, y - j - 4, 3, 7);
-  }
-}
 function grain(c: Ctx, width: number, height: number, s: number, amount = 1): void {
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const p = n(x * 13 + y * 57 + s);
@@ -101,21 +143,20 @@ function grain(c: Ctx, width: number, height: number, s: number, amount = 1): vo
 }
 function paintTop(c: Ctx): void {
   const g = c.createLinearGradient(0, 0, 0, 688);
-  g.addColorStop(0, '#081728'); g.addColorStop(0.12, '#2379a9'); g.addColorStop(0.54, '#194f70'); g.addColorStop(1, '#071322');
+  g.addColorStop(0, '#2c2848'); g.addColorStop(0.3, '#24223f'); g.addColorStop(0.7, '#1a1a33'); g.addColorStop(1, '#121226');
   c.fillStyle = g; c.fillRect(0, 0, 384, 688);
   for (const [x, dx] of [[145, -125], [170, -88], [250, 95]] as const) poly(c, [[x, 40], [x + 8, 40], [x + dx + 24, 430], [x + dx, 430]], '#8dcade17');
   grain(c, 384, 688, 1, 1);
-  for (const [x, y, h, p] of [[45, 608, 400, 1], [365, 610, 430, 2], [70, 595, 260, 4], [327, 625, 250, 8]] as const) plant(c, x, y, h, p, '#0b2c43');
-  poly(c, [[0, 365], [38, 397], [52, 474], [92, 482], [80, 541], [109, 548], [90, 601], [116, 610], [121, 688], [0, 688]], '#081a2c');
-  poly(c, [[384, 340], [363, 330], [348, 370], [322, 375], [328, 403], [304, 412], [316, 435], [353, 446], [338, 490], [370, 521], [334, 560], [327, 688], [384, 688]], '#081a2c');
-  for (const [x, y, h, p] of [[21, 605, 452, 1], [8, 625, 280, 5], [58, 624, 242, 7], [287, 620, 260, 9], [355, 602, 190, 3]] as const) plant(c, x, y, h, p, '#041323');
-  for (let j = 0; j < 6; j++) tendril(c, 70 + j * 7, 612, 38 + n(j) * 80, j, '#041323');
-  poly(c, [[0, 620], [51, 616], [85, 630], [143, 637], [174, 642], [231, 641], [273, 635], [317, 623], [384, 616], [384, 688], [0, 688]], '#050f1c');
-  for (let i = 0; i < 45; i++) {
-    const x = 22 + n(i + 11) * 340;
-    const y = 220 + n(i + 28) * 380;
-    c.fillStyle = '#74bad638'; c.fillRect(step(x), step(y), 2, 2);
-    if (i % 5 === 0) { c.strokeStyle = '#81bed74d'; c.lineWidth = 1; c.strokeRect(step(x), step(y), 4, 4); }
+  // The stacks: bookcases down both walls, a nearer row darker.
+  bookcase(c, 0, 120, 96, 568, 1, 0.7);
+  bookcase(c, 288, 100, 96, 588, 2, 0.7);
+  bookcase(c, -30, 300, 70, 388, 3, 1);
+  bookcase(c, 344, 280, 70, 408, 4, 1);
+  // Loose cards drifting in the lamp light.
+  for (let i = 0; i < 30; i++) {
+    const x = 100 + n(i + 11) * 184, y = 220 + n(i + 28) * 380;
+    c.fillStyle = '#e8dcc026';
+    c.fillRect(step(x), step(y), 6, 4);
   }
 }
 function paintMid(c: Ctx): void {
@@ -126,33 +167,18 @@ function paintMid(c: Ctx): void {
     const a = Math.max(0, 1 - Math.abs(y - 245) / 80) + Math.max(0, 1 - Math.abs(y - 510) / 65);
     if (n(x * 19 + y) > 0.42) { c.fillStyle = `rgba(1,8,17,${a * 0.4})`; c.fillRect(x, y, 1, 2); }
   }
-  const shapes: [number[][], string][] = [
-    [[[0, 410], [25, 447], [28, 497], [47, 552], [56, 640], [77, 688], [0, 688]], '#020a13'],
-    [[[36, 610], [48, 418], [61, 331], [71, 342], [79, 422], [89, 480], [101, 688]], '#061322'],
-    [[[276, 688], [278, 431], [290, 358], [308, 352], [317, 452], [326, 502], [329, 688]], '#061322'],
-    [[[384, 359], [367, 382], [359, 430], [350, 474], [348, 529], [339, 577], [334, 688], [384, 688]], '#020a13'],
-  ];
-  for (const [pts, col] of shapes) poly(c, pts, col);
-  for (const [x, y, h, ph] of [[12, 455, 242, 1], [32, 553, 200, 3], [346, 428, 255, 4], [362, 491, 210, 8], [100, 684, 88, 9], [284, 688, 122, 10]] as const) tendril(c, x, y, h, ph, '#03101b');
+  // The files: rows of filing cabinets on both walls.
+  for (const [x, y, d, light] of [[4, 330, 10, '#47ced966'], [50, 420, 8, '#ed4a8b55'], [292, 360, 9, '#47ced966'], [334, 300, 11, '#ffd16644']] as const) cabinet(c, x, y, 46, d, light);
+  for (const [x, y, d] of [[-14, 230, 4], [354, 190, 4]] as const) cabinet(c, x, y, 40, d, '#e8dcc033');
 }
 function paintTrench(c: Ctx): void {
   const g = c.createLinearGradient(0, 0, 0, 688);
   g.addColorStop(0, '#102334'); g.addColorStop(0.36, '#081522'); g.addColorStop(1, '#02060e');
   c.fillStyle = g; c.fillRect(0, 0, 384, 688); grain(c, 384, 688, 8, 1.7);
-  for (let side = 0; side < 2; side++) for (let row = -1; row < 13; row++) for (let col = 0; col < 3; col++) {
-    const k = row * 7 + col + side * 97;
-    const x = col * 27 - 22 + n(k + 8) * 12, y = row * 58 + n(k + 91) * 18, w = 29 + n(k + 14) * 25, h = 39 + n(k + 65) * 35;
-    const pts = [[x, y + 8], [x + w * 0.45, y], [x + w, y + 8], [x + w + 4, y + h * 0.64], [x + w * 0.68, y + h], [x + 4, y + h - 2], [x - 5, y + h * 0.52]];
-    const tf = (arr: number[][]): number[][] => arr.map(([a, b]) => [side ? 384 - a! : a!, b!]);
-    poly(c, tf(pts), '#01060d');
-    poly(c, tf(pts.map(([a, b]) => [a! + 2, b! + 2])), '#0b1927');
-    poly(c, tf([[x + 4, y + 11], [x + w * 0.45, y + 3], [x + w - 3, y + 11], [x + w * 0.63, y + 17], [x + w * 0.55, y + h * 0.5], [x + 7, y + h - 8], [x + 8, y + h * 0.53], [x - 1, y + h * 0.42]]), '#172b3c');
-    poly(c, tf([[x + 8, y + h * 0.54], [x + w * 0.44, y + h * 0.44], [x + w * 0.55, y + h * 0.64], [x + w - 3, y + h * 0.76], [x + w * 0.65, y + h - 2], [x + 9, y + h - 4]]), '#0b1c2b');
-    if (n(k + 12) > 0.65) for (let j = 0; j < 3; j++) {
-      c.fillStyle = n(k + 14) > 0.5 ? '#47ced9aa' : '#ed4a8ba0';
-      const xx = x + w * 0.42 + n(j + k) * 8;
-      c.fillRect(step(side ? 384 - xx : xx), step(y + h * 0.3 + j * 4), 2, 2);
-    }
+  // The vault: evidence tubs stacked up both walls, labels glowing.
+  for (let col = 0; col < 2; col++) for (let row = 0; row < 3; row++) {
+    tubs(c, col * 50 - 10, 240 + row * 224, 6, row * 13 + col);
+    tubs(c, 330 - col * 50, 230 + row * 224, 6, row * 17 + col + 50);
   }
   for (let y = 50; y < 635; y += 4) for (let x = 80; x < 300; x += 4) {
     if (n(x + y * 21) > 0.7 && Math.sin(y * 0.035) > 0.45) { c.fillStyle = '#1d3d521d'; c.fillRect(x, y, 1, 1); }
@@ -183,7 +209,7 @@ class Seascape {
   }
   draw(ctx: Ctx, w: number, h: number, worldY: (d: number) => number): void {
     if (this.layers.length < 3 || !this.mirror) return;
-    for (const [index, start, end, alpha] of [[0, 40, 470, 0.45], [1, 480, 2620, 0.5], [2, 2950, 7060, 0.55]] as const) {
+    for (const [index, start, end, alpha] of [[0, 20, 470, 0.8], [1, 480, 2620, 0.75], [2, 2950, 7060, 0.75]] as const) {
       const topY = worldY(start), bottom = worldY(end);
       if (topY > h || bottom < 0) continue;
       const scale = w / 384, tileH = 688 * scale;
@@ -390,63 +416,95 @@ export class Ocean {
     this.frame = requestAnimationFrame((x) => this.tick(x));
   }
 
-  private cloud(x: number, y: number, s: number): void {
+  /** Above the floor: a night reading room with tall windows, a wall of
+   *  books, hanging lamps and a desk with a lamp where the boat was. */
+  private readingRoom(w: number, sea: number, mobile: boolean): void {
     const c = this.ctx!;
-    c.fillStyle = '#eaf6fa';
-    for (const [a, b, w, h] of [[0, 4, 5, 2], [2, 3, 7, 3], [4, 1, 5, 5], [6, 0, 4, 5], [9, 2, 4, 4], [12, 3, 5, 2], [15, 4, 5, 1], [1, 5, 6, 1], [8, 5, 5, 1]] as const) c.fillRect(Math.round(x + a * s), Math.round(y + b * s), w * s, h * s);
-    c.fillStyle = '#c8e0e8';
-    for (const [a, b, w, h] of [[1, 5, 4, 1], [5, 4, 2, 1], [8, 5, 4, 1], [13, 4, 3, 1]] as const) c.fillRect(x + a * s, y + b * s, w * s, h * s);
+    const wall = c.createLinearGradient(0, sea - 620, 0, sea);
+    wall.addColorStop(0, '#1d1630'); wall.addColorStop(0.6, '#2e2340'); wall.addColorStop(1, '#43324f');
+    c.fillStyle = wall;
+    c.fillRect(0, 0, w, sea + 8);
+    const s = mobile ? 0.5 : 1;
+    // Windows with a moon.
+    for (const fx of [0.12, 0.38, 0.62, 0.86]) {
+      const ww = 96 * s, wh = 220 * s, wx = w * fx - ww / 2, wy = sea - 560 * s;
+      c.fillStyle = '#120d1c';
+      c.fillRect(wx - 6 * s, wy - 6 * s, ww + 12 * s, wh + 12 * s);
+      c.fillStyle = '#1b3a5c';
+      c.fillRect(wx, wy, ww, wh);
+      c.fillStyle = '#244c74';
+      c.fillRect(wx, wy + wh * 0.55, ww, wh * 0.45);
+      c.fillStyle = '#120d1c';
+      c.fillRect(wx + ww / 2 - 2 * s, wy, 4 * s, wh);
+      c.fillRect(wx, wy + wh / 3, ww, 4 * s);
+    }
+    c.fillStyle = '#ffeaa7';
+    c.fillRect(w * 0.86 + 8 * s, sea - 540 * s, 30 * s, 30 * s);
+    // A long low bookshelf under the windows.
+    bookcase(c, 0, sea - 250 * s, w, 250 * s, 7, 0.9);
+    // Hanging lamps.
+    for (const fx of [0.25, 0.5, 0.75]) {
+      const lx = w * fx;
+      c.fillStyle = '#120d1c';
+      c.fillRect(lx - 1, 0, 2, sea - 470 * s);
+      c.fillStyle = '#ff5d8f';
+      c.fillRect(lx - 18 * s, sea - 470 * s, 36 * s, 14 * s);
+      const glow = c.createRadialGradient(lx, sea - 450 * s, 4, lx, sea - 450 * s, 160 * s);
+      glow.addColorStop(0, '#ffd16640'); glow.addColorStop(1, '#ffd16600');
+      c.fillStyle = glow;
+      c.fillRect(lx - 160 * s, sea - 610 * s, 320 * s, 320 * s);
+    }
+    this.desk(w * 0.25, sea - 1, w / 288);
   }
 
-  /** The boat, with a debate-podium flag instead of a sail. */
-  private boat(x: number, y: number, s: number): void {
+  /** The desk with a pink lamp and a stack of cards. */
+  private desk(x: number, y: number, s: number): void {
     const c = this.ctx!;
     c.save();
     c.translate(Math.round(x), Math.round(y));
     c.scale(s, s);
-    c.fillStyle = '#061e2c';
-    for (const [a, b, w, h] of [[0, -5, 2, 3], [1, -6, 3, 5], [3, -4, 23, 3], [4, -1, 20, 1], [5, 0, 18, 1], [23, -5, 4, 2], [26, -7, 4, 1], [25, -6, 3, 2], [10, -10, 10, 1], [11, -9, 2, 5], [17, -9, 2, 5], [14, -20, 1, 11]] as const) c.fillRect(a, b, w, h);
+    c.fillStyle = '#6b4a35';
+    for (const [a, b, w, h] of [[0, -9, 30, 2], [1, -7, 2, 7], [27, -7, 2, 7], [3, -7, 24, 1], [20, -6, 6, 5]] as const) c.fillRect(a, b, w, h);
+    c.fillStyle = '#f4ecd8';
+    c.fillRect(4, -11, 9, 2);
+    c.fillRect(5, -12, 8, 1);
+    c.fillStyle = '#1a1020';
+    c.fillRect(22, -18, 1, 9);
+    c.fillRect(20, -10, 5, 1);
     c.fillStyle = '#ff5682';
-    for (const [a, b, w, h] of [[9, -17, 5, 3], [10, -19, 4, 2], [8, -16, 6, 2], [7, -15, 3, 1]] as const) c.fillRect(a, b, w, h);
-    c.fillStyle = '#e6386a';
-    c.fillRect(8, -15, 6, 1);
-    c.fillStyle = '#9cc9d8';
-    c.fillRect(13, -9, 1, 3);
-    c.fillRect(16, -9, 1, 3);
+    c.fillRect(19, -21, 7, 3);
+    c.fillRect(20, -22, 5, 1);
+    c.fillStyle = '#ffe14d';
+    c.fillRect(15, -11, 4, 2);
     c.restore();
   }
 
+  /** A loose index card, fluttering; `glow` ones have a highlighted line. */
   private fish(x: number, y: number, s: number, dir = 1, glow = false): void {
     const c = this.ctx!;
     c.save();
     c.translate(x, y);
-    c.scale(dir * s, s);
-    c.fillStyle = glow ? '#0b515e' : '#031522';
-    c.beginPath();
-    c.ellipse(0, 0, 8, 3.5, 0, 0, Math.PI * 2);
-    c.fill();
-    c.beginPath();
-    c.moveTo(-7, 0);
-    c.lineTo(-14, -4);
-    c.lineTo(-14, 4);
-    c.closePath();
-    c.fill();
-    if (glow) {
-      c.fillStyle = '#52cdd6';
-      c.fillRect(4, -1, 1, 1);
-    }
+    c.rotate(Math.sin(this.time * 2 + x * 0.05) * 0.25 * dir);
+    c.scale(s, s);
+    c.fillStyle = '#0c1626';
+    c.fillRect(-8, -5, 16, 10);
+    c.fillStyle = glow ? '#3a4a5c' : '#1c2a3c';
+    c.fillRect(-7, -4, 14, 8);
+    c.fillStyle = glow ? '#ffe14d' : '#2a3a4e';
+    c.fillRect(-5, -2, 10, 1);
+    c.fillStyle = '#2a3a4e';
+    c.fillRect(-5, 1, 7, 1);
     c.restore();
   }
-
   private bubble(x: number, y: number, r: number, alpha = 0.5): void {
     const c = this.ctx!;
-    c.strokeStyle = `rgba(173,218,238,${alpha})`;
+    c.strokeStyle = `rgba(232,220,192,${alpha})`;
     c.lineWidth = 1;
     c.beginPath();
     c.arc(x, y, r, 0, Math.PI * 2);
     c.stroke();
     if (r > 4) {
-      c.strokeStyle = `rgba(224,247,255,${alpha * 0.7})`;
+      c.strokeStyle = `rgba(255,244,214,${alpha * 0.7})`;
       c.beginPath();
       c.arc(x - 1, y - 1, r - 2, Math.PI, Math.PI * 1.5);
       c.stroke();
@@ -466,22 +524,7 @@ export class Ocean {
     c.fillStyle = '#050a14';
     c.fillRect(0, 0, w, h);
     if (sea > 0) {
-      const sky = c.createLinearGradient(0, sea - 620, 0, sea);
-      sky.addColorStop(0, '#81cbe8'); sky.addColorStop(0.6, '#a8dcef'); sky.addColorStop(1, '#f1f9ff');
-      c.fillStyle = sky;
-      c.fillRect(0, 0, w, sea + 8);
-      if (l.mobile) {
-        const sunX = w * 0.79, sunY = sea - 151;
-        c.fillStyle = '#ffdf85'; c.fillRect(sunX, sunY, 38, 38);
-        c.fillStyle = '#ffeaa7'; c.fillRect(sunX - 4, sunY + 8, 46, 22);
-        this.cloud(40, sea - 147, 6.5); this.cloud(210, sea - 140, 3.5); this.cloud(142, sea - 105, 4); this.cloud(-25, sea - 100, 3); this.cloud(335, sea - 110, 5);
-      } else {
-        const sy = sea - 600, sunX = w * 0.84, sunY = sy + 80;
-        c.fillStyle = '#ffdf85'; c.fillRect(sunX, sunY, 128, 128);
-        c.fillStyle = '#ffeaa7'; c.fillRect(sunX - 8, sunY + 12, 144, 104);
-        this.cloud(w * 0.1, sy + 20, 24); this.cloud(w * 0.54, sy + 40, 13); this.cloud(w * 0.36, sy + 205, 17); this.cloud(-120, sy + 215, 12); this.cloud(w * 0.85, sy + 230, 16);
-      }
-      this.boat(w * 0.25, sea + 3, w / 288);
+      this.readingRoom(w, sea, l.mobile);
     }
     for (let y = Math.max(0, Math.floor(sea) - 3); y < h; y += 6) {
       const d = Math.max(0, this.cameraDepth + (y - l.height / 2) / 2);
@@ -489,13 +532,17 @@ export class Ocean {
       c.fillRect(0, y, w, 7);
     }
     if (sea > -10 && sea < h + 10) {
-      c.fillStyle = '#1d5580';
-      c.beginPath();
-      c.moveTo(0, sea + 8);
-      for (let x = 0; x <= w + 12; x += 12) c.lineTo(x, sea + Math.sin(x * 0.011 + t * 0.7) * 3 + Math.sin(x * 0.024 - t * 0.3) * 2);
-      c.lineTo(w, sea + 14);
-      c.lineTo(0, sea + 14);
-      c.fill();
+      // The reading-room floor, with the stairwell down through the middle.
+      c.fillStyle = '#4a3326';
+      c.fillRect(0, sea - 2, w, 14);
+      c.fillStyle = '#2e1f18';
+      for (let x = 0; x < w; x += 48) c.fillRect(x, sea - 2, 2, 14);
+      c.fillStyle = '#6b4a35';
+      c.fillRect(0, sea - 2, w, 2);
+      c.fillStyle = '#050a14';
+      c.fillRect(w * 0.5 - 70, sea - 2, 140, 14);
+      c.fillStyle = '#ffd16655';
+      c.fillRect(w * 0.5 - 70, sea - 2, 140, 2);
     }
     this.scenery?.draw(c, w, h, worldY);
     for (let i = 0; i < (this.lowPower ? 65 : 220); i++) {
@@ -645,15 +692,12 @@ export class Ocean {
       c.save();
       c.translate(w * 0.5, wreckY);
       c.rotate(0.06);
+      // A lost tub on its side, its cards spilled out.
       c.fillStyle = '#040912df';
-      c.fillRect(-108, -8, 137, 22);
-      c.beginPath();
-      c.moveTo(-108, -8);
-      c.lineTo(-132, 14);
-      c.lineTo(-108, 14);
-      c.fill();
-      for (let i = 0; i < 3; i++) c.fillRect(-92 + i * 34, -22, 8, 14);
-      c.fillRect(58, -4, 60, 18);
+      c.fillRect(-70, -30, 90, 50);
+      c.fillRect(-76, -34, 102, 8);
+      c.fillStyle = '#0b1927df';
+      for (let i = 0; i < 7; i++) c.fillRect(28 + i * 14, 8 + (i % 3) * 4, 12, 8);
       c.restore();
     }
     const sparkY = worldY(4400);
@@ -686,7 +730,7 @@ export class Ocean {
       c.fillStyle = glow;
       c.fillRect(x - 80, y - 112, 160, 160);
     }
-    const school = this.sprites.schooler;
+    const school = this.sprites.tub;
     if (tier === 'uncommon' && school?.complete) {
       for (const [dx, dy] of [[-64, -26], [-88, 10], [64, -18], [88, 18], [-40, 34], [44, 38]] as const) {
         c.save();
@@ -696,7 +740,7 @@ export class Ocean {
         c.restore();
       }
     }
-    const krill = this.sprites.krill;
+    const krill = this.sprites.gold;
     if (tier === 'vault' && krill?.complete) {
       for (let i = 0; i < 18; i++) {
         const angle = t * (i % 2 ? 1 : -1) + i * 2.4;

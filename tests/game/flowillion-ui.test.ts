@@ -65,7 +65,7 @@ describe('Debatillion screen', () => {
     expect(phase()).toBe('intro');
     expect(q('.dbt-hero-word')!.textContent).toBe('DEBATILLION');
     expect(q('.dbt-legend')!.textContent).toContain('ONE IN A DEBATILLION');
-    buttonNamed('▼ BEGIN DESCENT ▼')!.click();
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
 
     expect(phase()).toBe('answering');
     expect(q('.dbt-prompt')!.textContent).toMatch(/^Fake /);
@@ -105,7 +105,7 @@ describe('Debatillion screen', () => {
   it('rejects an answer that is not on the list and lets the player try again', () => {
     const store = new FlowStore(memory());
     open({ bank, store });
-    buttonNamed('▼ BEGIN DESCENT ▼')!.click();
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
     answer('wrong');
     expect(phase()).toBe('answering');
     expect(q('.dbt-answer-status')!.textContent).toContain('isn’t on the list');
@@ -120,9 +120,9 @@ describe('Debatillion screen', () => {
     vi.setSystemTime(NOW());
     const kv = memory();
     open({ bank, store: new FlowStore(kv), previewMs: 3000, timeLimitMs: 2000 });
-    buttonNamed('▼ BEGIN DESCENT ▼')!.click();
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
     expect(phase()).toBe('preview');
-    expect(q('.dbt-preview-label')!.textContent).toContain('the clock starts in 3');
+    expect(q('.dbt-preview-label')!.textContent).toContain('CX clock starts in 3');
     vi.advanceTimersByTime(3100);
     expect(phase()).toBe('answering');
     vi.advanceTimersByTime(2100);
@@ -135,7 +135,7 @@ describe('Debatillion screen', () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW());
     open({ bank, store: new FlowStore(memory()), timeLimitMs: 2000 });
-    buttonNamed('▼ BEGIN DESCENT ▼')!.click();
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
     q<HTMLInputElement>('.dbt-input')!.value = 'alpha answer';
     vi.advanceTimersByTime(2100);
     expect(q('.dbt-land-tier')!.textContent).toBe('STOCK');
@@ -144,13 +144,13 @@ describe('Debatillion screen', () => {
   it('counts a prompt left on screen by a reload as a miss on reopen', () => {
     const kv = memory();
     open({ bank, store: new FlowStore(kv) });
-    buttonNamed('▼ BEGIN DESCENT ▼')!.click();
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
     const first = q('.dbt-prompt')!.textContent;
     document.body.replaceChildren();
     _resetFlowillionForTests();
     open({ bank, store: new FlowStore(kv) });
     expect(q('.dbt-status')!.textContent).toContain('6 of 7 prompts left');
-    buttonNamed('▼ RESUME DESCENT ▼')!.click();
+    buttonNamed('▼ BACK TO THE STACKS ▼')!.click();
     expect(q('.dbt-prompt')!.textContent).not.toBe(first);
     expect(q('.dbt-count')!.textContent).toMatch(/^PROMPT 2 OF 7/);
     expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0, timedOut: true });
@@ -173,14 +173,14 @@ describe('Debatillion screen', () => {
     expect(new FlowStore(kv).day(10)).toBeNull();
     // markHowToSeen is the only write.
     expect(JSON.parse(kv.getItem('cardmirror.flowillion.v1')!).days).toEqual(JSON.parse(before ?? '{"days":{}}').days);
-    buttonNamed('BACK TO SURFACE ▲')!.click();
+    buttonNamed('BACK TO THE READING ROOM ▲')!.click();
     expect(phase()).toBe('intro');
   });
 
   it('ignores Escape, and closing with × mid-prompt counts that prompt as a miss', () => {
     const kv = memory();
     open({ bank, store: new FlowStore(kv) });
-    buttonNamed('▼ BEGIN DESCENT ▼')!.click();
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
     q<HTMLInputElement>('.dbt-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(phase()).toBe('answering');
     buttonNamed('×')!.click();
@@ -191,7 +191,7 @@ describe('Debatillion screen', () => {
   it('opens every accepted answer under a results row', () => {
     const store = new FlowStore(memory());
     open({ bank, store });
-    buttonNamed('▼ BEGIN DESCENT ▼')!.click();
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
     for (let i = 0; i < 7; i++) {
       if (i) buttonNamed('DESCEND ▼')!.click();
       answer('alpha answer');
