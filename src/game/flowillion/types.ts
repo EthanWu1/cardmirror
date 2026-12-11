@@ -50,7 +50,7 @@ export const RARITY_INFO: Record<Rarity, RarityInfo> = {
   uncommon: { name: 'Backfile', blurb: 'In last season’s tubs.', points: 25, square: '\u{1F7E9}' },
   rare: { name: 'Rare', blurb: 'Most of the room misses it.', points: 50, square: '\u{1F7E6}' },
   deep: { name: 'Deep Cut', blurb: 'Nobody else had it in their tub.', points: 75, square: '\u{1F7EA}' },
-  vault: { name: 'Vault Find', blurb: 'The one best answer to the prompt.', points: 100, square: '\u{1F7E8}' },
+  vault: { name: 'One in a Debatillion', blurb: 'The one best answer to the prompt.', points: 100, square: '\u{1F7E8}' },
 };
 
 /** The share-grid square for a wrong, blank or timed-out answer. */

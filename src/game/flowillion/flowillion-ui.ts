@@ -1,19 +1,20 @@
 /**
- * The Flowillion game screen. One pixel panel over an evidence archive:
- * a dark header bar with the score, then the game. The archive behind
- * is four rooms (archive-scene.ts), and the camera snaps a floor deeper
- * as the score rises, from the reading room down to the vault.
+ * The Debatillion game screen: OpenKrillion's daily dive with debate
+ * prompts. Its look, layout, motion and sounds follow OpenKrillion
+ * (github.com/VulcanEon/openkrillion.com-service, MIT; licence in
+ * assets/OPENKRILLION-LICENSE.txt): a pixel ocean you sink into as you
+ * score, a prompt card at your depth, an answer dock with a sonar timer,
+ * the answer plunging past the tier lines, a landing card, and a dive
+ * log on the results screen.
  *
- * Each answer gets one orchestrated reveal: the answer on a pixel card
- * with its tier's colour, the tier name popping in under it, "+N" counting
- * up under that while a copy flies to the header score. Rare and rarer
- * add a ring flash and square sparks; a Vault Find also shakes the panel.
- * Under reduced motion all of it is an instant change of state, and the
- * end state is the same either way.
+ * The game rules are CardMirror's own and run locally: the bank and
+ * daily set (bank.ts, daily.ts), matching and scoring (match.ts,
+ * scoring.ts), and the one-play-a-day store (store.ts). Every point
+ * sinks you 10 m; 700 points is the vault floor at 7,000 m.
  *
- * Today's game is saved after every answer (store.ts), so it can be
- * played once. Practice rounds draw from days already aired and are
- * never saved.
+ * As in OpenKrillion, an answer that is not on the list is rejected and
+ * you may try again until the clock runs out; at zero whatever is typed
+ * is scored. Closing mid-prompt counts that prompt as a miss.
  */
 
 import { pushOverlay, popOverlay } from '../../editor/overlay-stack.js';
@@ -25,22 +26,48 @@ import { dailySet, practiceSet } from './daily.js';
 import { answersByRarity, bankRarity, maxPoints, scoreAnswer, shareText, totalPoints, type RarityProvider } from './scoring.js';
 import { FlowStore } from './store.js';
 import { EVENT_LABELS, RARITIES, RARITY_INFO, type Prompt, type PromptResult, type Rarity } from './types.js';
-import { buildRoom, CROSS, FLOOR_NAMES, FLOOR_TAGS, FLOORS, glyph, ROOM_H, ROOM_W } from './archive-scene.js';
+import { easeInOut, easeOut, Ocean, type Phase } from './ocean.js';
+import { Sound } from './sound.js';
 import './flowillion.css';
 
 export const TIME_LIMIT_MS = 25_000;
+export const PREVIEW_MS = 3_000;
+const MUTE_KEY = 'cardmirror.debatillion.muted';
 
-/** Segments in the timer bar; it drops one at a time. */
-const TIMER_BLOCKS = 20;
-/** Square sparks off the answer card, for Rare and rarer. */
-const SPARKS = 8;
-const SPARK_TIERS: readonly Rarity[] = ['rare', 'deep', 'vault'];
+const ICONS: Record<Rarity, string> = {
+  common: new URL('./assets/plankton.svg', import.meta.url).href,
+  uncommon: new URL('./assets/schooler.svg', import.meta.url).href,
+  rare: new URL('./assets/rare.svg', import.meta.url).href,
+  deep: new URL('./assets/deepcut.svg', import.meta.url).href,
+  vault: new URL('./assets/krill.svg', import.meta.url).href,
+};
+const KRILL_GOLD = new URL('./assets/krill-gold.svg', import.meta.url).href;
 
-/** The reveal's beats, in ms from the moment an answer is scored. */
-const BEAT_POP = 300;
-const BEAT_FLY = 700;
-const FLY_MS = 360;
-const BEAT_LAND = BEAT_FLY + FLY_MS;
+/** Each tier's colour, in OpenKrillion's ramp. */
+export const TIER_COLOR: Record<Rarity, string> = {
+  common: '#8fa3c4',
+  uncommon: '#4de3ff',
+  rare: '#ff5252',
+  deep: '#9d7bff',
+  vault: '#ffd166',
+};
+const MISS_COLOR = '#7d93b8';
+
+/** How long the answer takes to sink, per tier. */
+const DROP_MS: Record<Rarity | 'miss', number> = { common: 3400, uncommon: 3000, rare: 3400, deep: 4300, vault: 4600, miss: 900 };
+
+/** Where a total score lands you. */
+const BANDS: { min: number; max: number; tier: Rarity; name: string; text: string }[] = [
+  { min: 0, max: 150, tier: 'common', name: 'Stock', text: 'Plenty of tubs left down there.' },
+  { min: 151, max: 250, tier: 'uncommon', name: 'Backfile', text: 'Prepping with the pack.' },
+  { min: 251, max: 350, tier: 'rare', name: 'Rare', text: 'Below the stock arguments. Nice.' },
+  { min: 351, max: 449, tier: 'deep', name: 'Deep cut', text: 'Seriously deep prep.' },
+  { min: 450, max: 700, tier: 'vault', name: 'One in a debatillion', text: 'Vault dweller. Absurd.' },
+];
+const bandFor = (score: number): (typeof BANDS)[number] => [...BANDS].reverse().find((b) => score >= b.min) ?? BANDS[0]!;
+
+/** How far down each tier sits on the results dive log, in %. */
+const LOG_DEPTH: Record<Rarity, number> = { common: 8, uncommon: 30, rare: 55, deep: 80, vault: 97 };
 
 export interface FlowillionDeps {
   bank?: readonly Prompt[];
@@ -48,6 +75,10 @@ export interface FlowillionDeps {
   now?: () => Date;
   provider?: RarityProvider;
   timeLimitMs?: number;
+  /** The countdown before the clock starts (tests pass 0). */
+  previewMs?: number;
+  /** Skip the plunge animation (tests). */
+  instant?: boolean;
   /** Practice picks (tests pass a seeded one). */
   random?: () => number;
   copy?: (text: string) => Promise<boolean>;
@@ -64,45 +95,44 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return node;
 }
 
-/** A pixel button: `main` is the one yellow action on a screen. */
-function button(label: string, onClick: () => void, kind: 'main' | 'second' = 'second'): HTMLButtonElement {
-  const b = el('button', `pmd-flow-btn pmd-flow-btn-${kind}`, label);
+function btn(cls: string, label: string, onClick: () => void): HTMLButtonElement {
+  const b = el('button', cls, label);
   b.type = 'button';
   b.addEventListener('click', onClick);
   return b;
+}
+
+function tierIcon(rarity: Rarity | null, cls = ''): HTMLElement {
+  if (!rarity) return el('span', 'dbt-miss-icon');
+  const img = el('img', cls);
+  img.src = ICONS[rarity];
+  img.alt = '';
+  img.width = 24;
+  img.height = 24;
+  return img;
 }
 
 function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** A wrong guess, struck through in red pen. */
-function struck(text: string): HTMLElement {
-  return el('s', 'pmd-flow-struck', text);
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function writeMuted(value: boolean): void {
+  try {
+    localStorage.setItem(MUTE_KEY, value ? '1' : '0');
+  } catch {
+    // Not remembered; the game still plays.
+  }
 }
 
-/** The answer as a pixel card: a dark border, a strip of the tier's
- *  colour on top, a hard drop shadow. A Vault Find's card is inverted,
- *  gold on navy. A miss's card is grey with the guess struck through. */
-function answerCard(text: string, rarity: Rarity | null): HTMLElement {
-  const card = el('div', `pmd-flow-card pmd-flow-card-${rarity ?? 'miss'}`);
-  card.append(el('span', 'pmd-flow-card-text', text));
-  return card;
-}
-
-/** A tier's name on a chip of its colour. */
-function chip(rarity: Rarity | null, label?: string): HTMLElement {
-  return el('span', `pmd-flow-chip pmd-flow-chip-${rarity ?? 'miss'}`, label ?? (rarity ? RARITY_INFO[rarity].name : 'Miss'));
-}
-
-/** What a missed prompt came to, in words. */
-function missLabel(r: PromptResult | undefined): string {
-  if (r?.guess) return 'Not on the list';
-  return r?.timedOut ? 'Time ran out' : 'Passed';
-}
-
-/** How deep a floor is, as a rank. */
-const RANKS = ['Stayed in the reading room', 'Reached the stacks', 'Reached the files', 'Reached the vault'];
+const SPEAKER_ON = '<path d="M2 6h3l4-4v12l-4-4H2z"/><path d="M11 6h2v4h-2zm4-3h2v10h-2z"/>';
+const SPEAKER_OFF = '<path d="M2 6h3l4-4v12l-4-4H2z"/><path d="m12 5 5 6m0-6-5 6" stroke="currentColor" stroke-width="2"/>';
 
 export function isFlowillionOpen(): boolean {
   return open;
@@ -116,187 +146,287 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const now = deps.now ?? (() => new Date());
   const provider = deps.provider ?? bankRarity;
   const limit = deps.timeLimitMs ?? TIME_LIMIT_MS;
+  const previewMs = deps.previewMs ?? PREVIEW_MS;
   const copy = deps.copy ?? writeClipboardText;
+  const still = reducedMotion();
+  const instant = deps.instant === true || still || typeof requestAnimationFrame !== 'function';
 
   const restoreFocus = captureFocusForDialog();
   const overlayToken = pushOverlay();
-  const screen = el('div', 'pmd-flow-screen');
+  const screen = el('div', 'dbt-screen');
+  screen.dataset.phase = 'intro';
 
-  // ---- the archive: four rooms in a column, and a depth meter
-  const scene = el('div', 'pmd-flow-scene');
-  scene.setAttribute('aria-hidden', 'true');
-  const camera = el('div', 'pmd-flow-camera');
-  const rooms = Array.from({ length: FLOORS }, (_, f) => {
-    const room = el('div', `pmd-flow-room pmd-flow-room-${f}`);
-    const art = buildRoom(f);
-    room.append(art);
-    camera.append(room);
-    return { room, art };
+  // ---- the stage (OpenKrillion's #game)
+  const canvas = el('canvas', 'dbt-ocean');
+  canvas.setAttribute('aria-hidden', 'true');
+  const fxLayers = ['dbt-vignette', 'dbt-danger', 'dbt-crt', 'dbt-flash'].map((c) => {
+    const d = el('div', c);
+    d.setAttribute('aria-hidden', 'true');
+    return d;
   });
-  // The depth meter: four cells, no words (the header names the floor).
-  const meter = el('div', 'pmd-flow-meter');
-  const meterCells = FLOOR_NAMES.map(() => el('span', 'pmd-flow-meter-cell'));
-  const meterCol = el('div', 'pmd-flow-meter-col');
-  meterCol.append(...meterCells);
-  meter.append(meterCol);
-  scene.append(camera, meter);
+  const flash = fxLayers[3]!;
 
-  // ---- the panel: header bar, timer, body
-  const dialog = el('div', 'pmd-flow-dialog');
-  const column = el('div', 'pmd-flow-column');
-  const panel = el('div', 'pmd-flow-panel');
-  const bar = el('div', 'pmd-flow-bar');
-  const brand = el('div', 'pmd-flow-brand');
-  const dayLabel = el('span', 'pmd-flow-day');
-  brand.append(el('span', 'pmd-flow-title', 'Flowillion'), dayLabel);
-  const floorLabel = el('span', 'pmd-flow-floor');
-  const scoreLabel = el('span', 'pmd-flow-hud-score');
-  const closeX = el('button', 'pmd-flow-x');
-  closeX.type = 'button';
-  closeX.title = 'Close (Esc)';
-  closeX.setAttribute('aria-keyshortcuts', 'Escape');
-  closeX.append(el('span', 'pmd-flow-sr', 'Close'), glyph(CROSS, 'pmd-flow-x-glyph'));
-  const hudRight = el('div', 'pmd-flow-hud');
-  hudRight.append(floorLabel, scoreLabel, closeX);
-  bar.append(brand, hudRight);
-  // The timer drains from the right; the seconds left show inside it
-  // near the end.
-  const timer = el('div', 'pmd-flow-timer');
-  const blockRow = el('div', 'pmd-flow-tblocks');
-  blockRow.setAttribute('aria-hidden', 'true');
-  const blocks = Array.from({ length: TIMER_BLOCKS }, () => el('span', 'pmd-flow-tblock'));
-  blockRow.append(...blocks);
-  const secs = el('span', 'pmd-flow-secs');
-  secs.setAttribute('role', 'timer');
-  timer.append(blockRow, secs);
-  const body = el('div', 'pmd-flow-body');
-  panel.append(bar, timer, body);
-  column.append(panel);
-  dialog.append(column);
-  screen.append(scene, dialog);
-  const strip = el('ol', 'pmd-flow-strip');
-  strip.setAttribute('aria-label', 'Your seven answers');
+  const closeBtn = btn('dbt-square dbt-close', '×', () => close());
+  closeBtn.title = 'Close (Esc)';
+  closeBtn.setAttribute('aria-label', 'Close');
+  closeBtn.setAttribute('aria-keyshortcuts', 'Escape');
+  const muteBtn = el('button', 'dbt-square');
+  muteBtn.type = 'button';
+  const utility = el('div', 'dbt-utility');
+  utility.append(muteBtn);
 
-  // ---- pending beats of a reveal, cleared whenever the screen changes
-  let beats: ReturnType<typeof setTimeout>[] = [];
-  let flyer: HTMLElement | null = null;
-  const later = (ms: number, fn: () => void): void => {
-    beats.push(setTimeout(fn, ms));
+  // Title
+  const hero = el('header', 'dbt-hero');
+  const h1 = el('h1');
+  h1.setAttribute('aria-label', 'Debatillion');
+  const word = el('span', 'dbt-hero-word');
+  [...'DEBATILLION'].forEach((ch, i) => {
+    const s = el('span', undefined, ch);
+    s.style.setProperty('--letter', String(i));
+    word.append(s);
+  });
+  h1.append(el('span', 'dbt-open-label', 'DEBATE · DAILY TRIVIA'), word);
+  hero.append(h1, el('p', 'dbt-tagline', 'THE DAILY DIVE'), el('p', 'dbt-subline', `7 prompts · ${Math.round(limit / 1000)} seconds each · rarer answers sink deeper`));
+
+  // HUD
+  const hud = el('section', 'dbt-hud');
+  hud.setAttribute('aria-label', 'Dive progress');
+  const depthPod = el('div', 'dbt-hud-pod dbt-pixel');
+  const depthNum = el('strong', 'dbt-depth', '0m');
+  depthPod.append(el('span', undefined, 'DEPTH'), depthNum);
+  const scorePod = el('div', 'dbt-hud-pod dbt-pixel');
+  const scoreNum = el('strong', 'dbt-hud-score', '0');
+  scorePod.append(el('span', undefined, 'SCORE'), scoreNum);
+  const progress = el('div', 'dbt-round-progress');
+  const dots = el('div', 'dbt-round-dots');
+  const dotEls = Array.from({ length: 7 }, () => el('i'));
+  dots.append(...dotEls);
+  const roundLabel = el('span', 'dbt-round-label', 'SURFACE');
+  progress.append(dots, roundLabel);
+  hud.append(depthPod, progress, scorePod);
+
+  // Buddy
+  const mascot = el('button', 'dbt-mascot');
+  mascot.type = 'button';
+  mascot.setAttribute('aria-label', 'Poke your dive buddy');
+  const mascotImg = el('img');
+  mascotImg.src = ICONS.vault;
+  mascotImg.alt = '';
+  mascot.append(mascotImg, el('span', undefined, 'blub!'));
+
+  // Prompt card
+  const promptCard = el('section', 'dbt-prompt-card dbt-pixel');
+  promptCard.setAttribute('aria-live', 'polite');
+  const promptNumber = el('p', 'dbt-eyebrow dbt-count');
+  const promptText = el('h2', 'dbt-prompt');
+  promptText.id = 'dbt-prompt-text';
+  promptCard.append(promptNumber, promptText, el('p', 'dbt-hint', '▼ rarer answers sink deeper ▼'));
+  promptCard.hidden = true;
+
+  // Landing
+  const landing = el('section', 'dbt-landing dbt-pixel');
+  landing.setAttribute('role', 'status');
+  landing.hidden = true;
+
+  const falling = el('div', 'dbt-falling');
+  falling.hidden = true;
+  const ladder = el('div', 'dbt-ladder');
+  ladder.setAttribute('aria-hidden', 'true');
+  ladder.hidden = true;
+
+  // Intro
+  const intro = el('div', 'dbt-intro');
+  const howTo = el('details', 'dbt-how-to');
+  const howSum = el('summary', undefined, 'HOW TO PLAY');
+  const howList = el('ul');
+  for (const line of [
+    '7 debate prompts a day. same for everyone.',
+    `${Math.round(limit / 1000)} seconds to name one answer. small typos are fine.`,
+    'not on the list? try again until the clock runs out.',
+    'rare answers score big. stock ones float.',
+    'every point sinks you 10 metres. 700 is the vault floor.',
+    'one daily dive. practice whenever you like.',
+  ]) howList.append(el('li', undefined, line));
+  const legend = el('ul', 'dbt-legend');
+  for (const r of [...RARITIES].reverse()) {
+    const li = el('li');
+    li.style.setProperty('--line-color', TIER_COLOR[r]);
+    li.append(tierIcon(r), el('b', undefined, `${RARITY_INFO[r].name.toUpperCase()} · ${RARITY_INFO[r].points}`), el('span', undefined, RARITY_INFO[r].blurb));
+    legend.append(li);
+  }
+  howTo.append(howSum, howList, legend);
+  const startBtn = btn('dbt-begin-btn', '▼ BEGIN DESCENT ▼', () => startDaily());
+  const meta = el('div', 'dbt-intro-meta');
+  const dayLabel = el('span', 'dbt-day');
+  const status = el('span', 'dbt-status');
+  const metaNav = el('nav');
+  metaNav.append(btn('dbt-meta-btn', 'PRACTICE ∞', () => startPractice()));
+  meta.append(dayLabel, metaNav);
+  intro.append(howTo, startBtn, meta, status);
+
+  // Answer dock
+  const dock = el('div', 'dbt-dock');
+  dock.hidden = true;
+  const answerStatus = el('div', 'dbt-answer-status');
+  answerStatus.setAttribute('role', 'status');
+  const form = el('form', 'dbt-form');
+  form.autocomplete = 'off';
+  const timer = el('div', 'dbt-timer');
+  timer.setAttribute('aria-label', 'Seconds remaining');
+  const timerNum = el('span', 'dbt-secs', String(Math.round(limit / 1000)));
+  timerNum.setAttribute('role', 'timer');
+  timer.innerHTML = '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25"/><circle class="dbt-timer-ring" cx="30" cy="30" r="25"/></svg>';
+  timer.prepend(timerNum);
+  const inputWrap = el('div', 'dbt-input-wrap');
+  const input = el('input', 'dbt-input');
+  input.type = 'text';
+  input.maxLength = 256;
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.placeholder = 'type one answer…';
+  input.setAttribute('aria-labelledby', 'dbt-prompt-text');
+  input.setAttribute('enterkeyhint', 'send');
+  inputWrap.append(input, el('div', 'dbt-time-bar'));
+  const submitBtn = el('button', 'dbt-submit', 'DIVE');
+  submitBtn.type = 'submit';
+  form.append(timer, inputWrap, submitBtn);
+  dock.append(answerStatus, form);
+  const previewLabel = el('p', 'dbt-preview-label dbt-pixel');
+  previewLabel.hidden = true;
+
+  const nextWrap = el('div', 'dbt-next-wrap');
+  const nextBtn = el('button', 'dbt-next-btn');
+  nextBtn.type = 'button';
+  nextWrap.append(nextBtn);
+  nextWrap.hidden = true;
+
+  const results = el('section', 'dbt-results');
+  results.setAttribute('aria-label', 'Dive results');
+  results.tabIndex = -1;
+  results.hidden = true;
+
+  const stage = el('div', 'dbt-game');
+  stage.append(canvas, ...fxLayers, closeBtn, utility, hero, hud, mascot, promptCard, landing, falling, ladder, intro, dock, previewLabel, nextWrap, results);
+  screen.append(stage);
+
+  const ocean = new Ocean(canvas, { hero, intro, promptCard, landing, ladder, mascot }, { krill: ICONS.vault, schooler: ICONS.uncommon });
+  const sound = new Sound();
+  let muted = readMuted();
+  const applyMute = (): void => {
+    sound.mute(muted);
+    muteBtn.setAttribute('aria-pressed', String(muted));
+    muteBtn.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+    muteBtn.innerHTML = `<svg viewBox="0 0 20 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${muted ? SPEAKER_OFF : SPEAKER_ON}</svg>`;
   };
-  const clearBeats = (): void => {
-    beats.forEach(clearTimeout);
-    beats = [];
-    flyer?.remove();
-    flyer = null;
-  };
-  /** Restart a one-shot CSS animation class on a node. */
+  applyMute();
+  muteBtn.addEventListener('click', () => {
+    void sound.init().then(() => {
+      muted = !muted;
+      writeMuted(muted);
+      applyMute();
+    });
+  });
   const replay = (node: Element, cls: string): void => {
     node.classList.remove(cls);
     void (node as HTMLElement).offsetWidth;
     node.classList.add(cls);
   };
+  mascot.addEventListener('click', () => {
+    void sound.init().then(() => sound.event('blub'));
+    replay(mascot, 'dbt-poked');
+  });
 
-  // ---- the camera: snaps a whole room at a time
-  let floor = 0;
-  let roomH = 0;
-  const place = (): void => {
-    camera.style.transform = `translate3d(0, ${-floor * roomH}px, 0)`;
-    meterCells.forEach((c, i) => {
-      c.classList.toggle('pmd-flow-meter-here', i === floor);
-      c.classList.toggle('pmd-flow-meter-past', i < floor);
-    });
-    floorLabel.textContent = FLOOR_TAGS[floor]!;
-  };
-  const layout = (): void => {
-    const vw = screen.clientWidth || window.innerWidth || ROOM_W * 2;
-    const vh = screen.clientHeight || window.innerHeight || ROOM_H * 2;
-    roomH = vh;
-    // Whole-number pixels, big enough that one room covers the window.
-    const scale = Math.max(2, Math.ceil(vw / ROOM_W), Math.ceil(vh / ROOM_H));
-    for (const { room, art } of rooms) {
-      room.style.height = `${vh}px`;
-      art.style.width = `${ROOM_W * scale}px`;
-      art.style.height = `${ROOM_H * scale}px`;
-      art.style.left = `${Math.floor((vw - ROOM_W * scale) / 2)}px`;
-      art.style.top = `${Math.floor((vh - ROOM_H * scale) / 2)}px`;
-    }
-    camera.classList.add('pmd-flow-camera-still');
-    place();
-    void camera.offsetWidth;
-    camera.classList.remove('pmd-flow-camera-still');
-  };
-  const floorOf = (points: number, of: number): number =>
-    of > 0 ? Math.min(FLOORS - 1, Math.max(0, Math.floor((points / of) * FLOORS))) : 0;
-  const setScore = (points: number): void => {
-    scoreLabel.textContent = String(points);
-  };
-  /** Show this score and the floor it reaches, at once. */
-  const sinkTo = (points: number, of: number): void => {
-    floor = floorOf(points, of);
-    setScore(points);
-    place();
-  };
-  window.addEventListener('resize', layout);
-
+  // ---- shared state
+  let phase: Phase = 'intro';
+  let beats: ReturnType<typeof setTimeout>[] = [];
+  const later = (ms: number, fn: () => void): void => void beats.push(setTimeout(fn, ms));
+  let frame = 0;
+  let scoreAnim = 0;
   let stopTimer = (): void => {};
-  /** Set while a prompt of today's game is on screen: closing then
-   *  counts it as passed, so reopening cannot buy a fresh timer. */
+  /** Set while a prompt of today's game is on screen. */
   let abandon = (): void => {};
+  const clearBeats = (): void => {
+    beats.forEach(clearTimeout);
+    beats = [];
+    if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+    if (scoreAnim && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(scoreAnim);
+    frame = 0;
+    scoreAnim = 0;
+  };
+
+  const setPhase = (value: Phase): void => {
+    const exiting = value === 'plunge' && !promptCard.hidden && !instant;
+    promptCard.classList.toggle('dbt-leaving', exiting);
+    if (exiting) later(650, () => { if (phase === 'plunge') promptCard.hidden = true; });
+    phase = value;
+    if (value !== 'answering') screen.classList.remove('dbt-timer-hot');
+    screen.dataset.phase = value;
+    ocean.setPhase(value);
+    intro.hidden = value !== 'intro';
+    promptCard.hidden = !exiting && value !== 'preview' && value !== 'answering';
+    dock.hidden = value !== 'answering';
+    previewLabel.hidden = value !== 'preview';
+    landing.hidden = value !== 'landed';
+    nextWrap.hidden = value !== 'landed';
+    results.hidden = value !== 'done';
+    falling.hidden = value !== 'plunge';
+    ladder.hidden = value !== 'plunge';
+  };
+
+  const updateHud = (res: readonly PromptResult[], round: number | null, label?: string): void => {
+    roundLabel.textContent = label ?? (round === null ? 'SURFACE' : `PROMPT ${Math.min(7, round + 1)} OF 7`);
+    dotEls.forEach((dot, i) => {
+      const r = res[i];
+      dot.className = r ? 'dbt-done' : i === round ? 'dbt-active' : '';
+      dot.style.setProperty('--dot-color', r?.rarity ? TIER_COLOR[r.rarity] : r ? '#43556b' : '#26364b');
+    });
+  };
+  const showScore = (points: number): void => {
+    scoreNum.textContent = String(Math.round(points));
+    depthNum.textContent = `${Math.round(points * 10).toLocaleString('en-US')}m`;
+  };
+  const animateScore = (from: number, to: number, gold = false): void => {
+    if (instant || from === to) {
+      showScore(to);
+      ocean.depth = to * 10;
+      return;
+    }
+    const started = performance.now(), duration = gold ? 1100 : 700;
+    const tick = (t: number): void => {
+      const p = Math.min(1, (t - started) / duration), e = 1 - (1 - p) ** 4, v = from + (to - from) * e;
+      ocean.depth = v * 10;
+      showScore(v);
+      if (p < 1) scoreAnim = requestAnimationFrame(tick);
+      else {
+        scoreAnim = 0;
+        if (gold) replay(scoreNum, 'dbt-slam');
+      }
+    };
+    scoreAnim = requestAnimationFrame(tick);
+  };
+
   let removeKeys = (): void => {};
+  const onResize = (): void => ocean.resize();
+  window.addEventListener('resize', onResize);
   const close = (): void => {
     if (!open) return;
     abandon();
     open = false;
     stopTimer();
-    removeKeys();
     clearBeats();
-    window.removeEventListener('resize', layout);
+    removeKeys();
+    ocean.destroy();
+    sound.dispose();
+    window.removeEventListener('resize', onResize);
     popOverlay(overlayToken);
     screen.remove();
     restoreFocus();
   };
-  closeX.addEventListener('click', close);
 
-  const onScreen = (name: 'title' | 'howto' | 'play' | 'results', practice = false): void => {
-    clearBeats();
-    for (const n of ['title', 'howto', 'play', 'results']) dialog.classList.toggle(`pmd-flow-on-${n}`, n === name);
-    dialog.classList.toggle('pmd-flow-practice', practice);
-    panel.classList.remove('pmd-flow-thud', 'pmd-flow-flip', 'pmd-flow-shake');
-    secs.textContent = '';
-    body.scrollTop = 0;
-    dialog.scrollTop = 0;
-  };
-
-  /** The seven pips: answered ones fill with their tier's colour. */
-  const drawStrip = (count: number, results: readonly PromptResult[], current: number | null, fresh: number | null = null, big = false): void => {
-    strip.classList.remove('pmd-flow-strip-reveal');
-    strip.classList.toggle('pmd-flow-strip-big', big);
-    strip.replaceChildren();
-    for (let i = 0; i < count; i++) {
-      const r = results[i];
-      const cell = el('li', 'pmd-flow-cell');
-      cell.style.setProperty('--i', String(i));
-      if (r && !r.rarity) cell.append(glyph(CROSS, 'pmd-flow-cell-x'), el('span', 'pmd-flow-sr', String(i + 1)));
-      else cell.textContent = String(i + 1);
-      if (r) {
-        cell.classList.add(r.rarity ? `pmd-flow-cell-${r.rarity}` : 'pmd-flow-cell-miss');
-        cell.title = r.rarity ? RARITY_INFO[r.rarity].name : 'Miss';
-      }
-      if (i === fresh) cell.classList.add('pmd-flow-cell-new');
-      if (i === current) {
-        cell.classList.add('pmd-flow-cell-now');
-        cell.setAttribute('aria-current', 'step');
-      }
-      strip.append(cell);
-    }
-  };
-
-  /** Today's prompts and what is saved for them. With `settle`, a prompt left on screen
-   *  by a reload or a quit (or shown in another window) is settled as a miss. */
+  /** Today's prompts and what is saved for them. With `settle`, a prompt left on
+   *  screen by a reload or a quit (or shown in another window) is settled as a miss. */
   const loadDaily = (settle = true): { day: number; prompts: Prompt[]; results: PromptResult[]; done: boolean } => {
     const { day, prompts: todays } = dailySet(bank, now());
-    // Keep the prompts already answered even if a bank update has since
-    // changed the day's set; fill the rest from today's set.
     const byId = new Map(bank.map((x) => [x.id, x]));
     const answered = (store.day(day)?.results ?? []).map((r) => byId.get(r.promptId)).filter((x): x is Prompt => !!x);
     const prompts = [...answered, ...todays.filter((x) => !answered.includes(x))].slice(0, todays.length);
@@ -304,282 +434,288 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     return { day, prompts, results: saved?.results ?? [], done: !!saved?.done };
   };
 
-  // ---- title screen
+  // ---- title
   const showTitle = (settle = true): void => {
     stopTimer();
-    onScreen('title');
+    clearBeats();
     const today = loadDaily(settle);
     if (today.done) {
       showResults(today.prompts, today.results, { kind: 'daily', day: today.day });
       return;
     }
-    dayLabel.textContent = `Day ${today.day}`;
-    sinkTo(totalPoints(today.results), maxPoints(today.prompts.length));
-    const wrap = el('div', 'pmd-flow-titlecard');
-    wrap.append(
-      el('h1', 'pmd-flow-wordmark-text', 'Flowillion'),
-      el('p', 'pmd-flow-tagline', 'Seven prompts. Rarer answers dig deeper.'),
-    );
-    // Only a game already under way needs a word about where it stands.
-    if (today.results.length) {
-      const left = today.prompts.length - today.results.length;
-      wrap.append(el('p', 'pmd-flow-status', `Day ${today.day}: ${left} of ${today.prompts.length} prompts left`));
-    }
-    const playBtn = button('Play today', () => {
-      if (store.seenHowTo) startDaily();
-      else showHowTo(startDaily, 'Start');
-    }, 'main');
-    const menu = el('div', 'pmd-flow-menu');
-    menu.append(
-      playBtn,
-      button('Practice', () => startPractice()),
-      button('How to play', () => showHowTo(() => showTitle(false), 'Back')),
-    );
-    wrap.append(menu);
-    body.replaceChildren(wrap);
-    setTimeout(() => playBtn.focus(), 0);
+    setPhase('intro');
+    ocean.roundIndex = 0;
+    ocean.setDepth(0);
+    showScore(0);
+    updateHud([], null);
+    dayLabel.textContent = `DIVE #${today.day}`;
+    const left = today.prompts.length - today.results.length;
+    status.textContent = today.results.length ? `${left} of ${today.prompts.length} prompts left today` : '';
+    status.hidden = !today.results.length;
+    startBtn.textContent = today.results.length ? '▼ RESUME DESCENT ▼' : '▼ BEGIN DESCENT ▼';
+    if (!store.seenHowTo) howTo.open = true;
+    setTimeout(() => startBtn.focus(), 0);
   };
 
-  // ---- how to play
-  const showHowTo = (then: () => void, label: string): void => {
-    stopTimer();
-    onScreen('howto');
-    const intro = el('div', 'pmd-flow-howto');
-    intro.append(
-      el('h2', 'pmd-flow-heading', 'How to play'),
-      el('p', 'pmd-flow-text', `Seven debate prompts a day, the same for everyone. Type one answer to each; you have ${Math.round(limit / 1000)} seconds, and small typos are fine. Any right answer scores, and the rarer it is, the more it is worth and the deeper into the archive you dig.`),
-    );
-    const legend = el('ul', 'pmd-flow-legend');
-    for (const r of [...RARITIES].reverse()) {
-      const row = el('li', 'pmd-flow-legend-row');
-      row.append(chip(r), el('span', 'pmd-flow-legend-pts', `+${RARITY_INFO[r].points}`), el('span', 'pmd-flow-legend-blurb', RARITY_INFO[r].blurb));
-      legend.append(row);
-    }
-    intro.append(legend, el('p', 'pmd-flow-text pmd-flow-muted', 'One game a day. Esc closes it; closing mid-prompt counts that prompt as a pass. Practice replays earlier prompts and does not count toward your streak.'));
-    const go = button(label, () => {
-      store.markHowToSeen();
-      then();
-    }, 'main');
-    const actions = el('div', 'pmd-flow-actions');
-    actions.append(go);
-    intro.append(actions);
-    body.replaceChildren(intro);
-    setTimeout(() => go.focus(), 0);
-  };
-
-  // ---- one game (today's or practice)
+  // ---- one game
   const play = (prompts: readonly Prompt[], mode: Mode, prior: readonly PromptResult[]): void => {
-    const results: PromptResult[] = [...prior];
+    void sound.init();
+    store.markHowToSeen();
+    const res: PromptResult[] = [...prior];
     const max = maxPoints(prompts.length);
-    dayLabel.textContent = mode.kind === 'daily' ? `Day ${mode.day}` : 'Practice round';
-    sinkTo(totalPoints(results), max);
+    dayLabel.textContent = mode.kind === 'daily' ? `DIVE #${mode.day}` : 'PRACTICE';
+    screen.classList.toggle('dbt-practice', mode.kind === 'practice');
+    sound.event('begin');
 
-    /** Save an answer of today's game and return the answer that stands
-     *  for that slot: another window may have saved it first. */
     const save = (index: number, r: PromptResult): PromptResult => {
       if (mode.kind !== 'daily') {
-        results.push(r);
+        res.push(r);
         return r;
       }
       const saved = store.record(mode.day, index, r, prompts.length);
-      results.splice(0, results.length, ...saved.results);
+      res.splice(0, res.length, ...saved.results);
       return saved.results[index] ?? r;
     };
 
-    const ask = (index: number, flip = false): void => {
+    const ask = (index: number): void => {
+      clearBeats();
       if (index >= prompts.length) {
-        showResults(prompts, results, mode);
+        showResults(prompts, res, mode);
         return;
       }
-      onScreen('play', mode.kind === 'practice');
-      sinkTo(totalPoints(results), max);
+      const total = totalPoints(res);
       const prompt = prompts[index]!;
-      drawStrip(prompts.length, results, index);
-      const sheet = el('div', 'pmd-flow-ask');
-      const meta = el('div', 'pmd-flow-meta');
-      meta.append(el('span', 'pmd-flow-event', EVENT_LABELS[prompt.event]), el('span', 'pmd-flow-count', `Prompt ${index + 1} of ${prompts.length}`));
-      const question = el('h2', 'pmd-flow-prompt', prompt.text);
-      question.id = 'pmd-flow-prompt-text';
-      const form = el('form', 'pmd-flow-form');
-      const input = el('input', 'pmd-flow-input');
-      input.type = 'text';
-      input.autocomplete = 'off';
-      input.spellcheck = false;
-      input.setAttribute('aria-labelledby', 'pmd-flow-prompt-text');
-      input.placeholder = 'Your answer';
-      const submit = el('button', 'pmd-flow-btn pmd-flow-btn-main', 'Answer');
-      submit.type = 'submit';
-      const actions = el('div', 'pmd-flow-actions');
-      actions.append(button('Pass', () => finish(true, false)), submit);
-      form.append(input, actions);
-      sheet.append(strip, meta, question, form);
-      body.replaceChildren(sheet);
-      if (flip && !reducedMotion()) replay(panel, 'pmd-flow-flip');
+      setPhase('preview');
+      screen.dataset.tier = '';
+      showScore(total);
+      updateHud(res, index);
+      promptNumber.textContent = `PROMPT ${index + 1} OF ${prompts.length} · ${EVENT_LABELS[prompt.event].toUpperCase()}`;
+      promptText.textContent = prompt.text;
+      answerStatus.textContent = '';
+      input.value = '';
+      input.disabled = true;
+      submitBtn.disabled = true;
+      ocean.roundIndex = index;
+      ocean.round(total * 10);
+      if (instant) ocean.settle();
 
       let done = false;
-      const deadline = Date.now() + limit;
-      const still = reducedMotion();
-      const tick = (): void => {
-        const left = Math.max(0, deadline - Date.now());
-        const s = Math.ceil(left / 1000);
-        // Whole segments go out from the right; the last lit one empties
-        // in quarters, so the bar moves from the first second.
-        const share = (left / limit) * TIMER_BLOCKS;
-        const lit = Math.ceil(share);
-        const part = Math.ceil((share - (lit - 1)) * 4) / 4;
-        blocks.forEach((b, i) => {
-          b.classList.toggle('pmd-flow-tblock-off', i >= lit);
-          if (i === lit - 1 && part < 1) b.style.setProperty('--part', String(part));
-          else b.style.removeProperty('--part');
-        });
-        // The number shows only in the last few seconds (or always when
-        // motion is reduced, since the bar then does not blink).
-        secs.textContent = still || s <= 5 ? `${s}s` : '';
-        timer.classList.toggle('pmd-flow-low', s <= 5);
-        if (left <= 0) finish(false, true);
-      };
-      const interval = setInterval(tick, 250);
-      stopTimer = () => {
-        clearInterval(interval);
-        timer.classList.remove('pmd-flow-low');
-        secs.textContent = '';
-      };
-      tick();
-
+      let lastTick = -1;
+      const clockStart = Date.now() + previewMs;
+      const deadline = clockStart + limit;
       if (mode.kind === 'daily') {
         store.markShown(mode.day, index);
         abandon = () => {
           if (done) return;
           done = true;
-          save(index, scoreAnswer(prompt, '', { provider }));
+          save(index, scoreAnswer(prompt, '', { provider, timedOut: true }));
         };
       }
+      const tick = (): void => {
+        const t = Date.now();
+        if (t < clockStart) {
+          const count = Math.max(1, Math.ceil((clockStart - t) / 1000));
+          previewLabel.textContent = `descending · the clock starts in ${count}`;
+          timerNum.textContent = String(count);
+          screen.style.setProperty('--time', '1');
+          return;
+        }
+        if (phase === 'preview') {
+          setPhase('answering');
+          input.disabled = false;
+          input.focus({ preventScroll: true });
+        }
+        const remaining = deadline - t;
+        const seconds = Math.max(0, Math.ceil(remaining / 1000));
+        submitBtn.disabled = !input.value.trim();
+        screen.classList.toggle('dbt-timer-hot', remaining <= 3050);
+        timerNum.textContent = String(seconds);
+        screen.style.setProperty('--time', String(Math.max(0, remaining / limit)));
+        screen.style.setProperty('--urgency', seconds <= 3 && !still ? String((1 - seconds / 4) * (0.35 + Math.sin(t * 0.012) * 0.2)) : '0');
+        if (seconds > 0 && seconds <= 3 && seconds !== lastTick) {
+          sound.event('tick');
+          lastTick = seconds;
+        }
+        if (remaining <= 0) finish(true);
+      };
+      const interval = setInterval(tick, 80);
+      stopTimer = () => {
+        clearInterval(interval);
+        screen.style.setProperty('--urgency', '0');
+      };
+      tick();
 
-      // A timeout submits whatever is typed by then.
-      function finish(passed: boolean, timedOut: boolean): void {
+      function finish(timedOut: boolean): void {
         if (done) return;
-        const r = scoreAnswer(prompt, passed ? '' : input.value, { provider, timedOut });
+        const raw = input.value.trim();
+        if (!raw && !timedOut) return;
+        const r = scoreAnswer(prompt, raw, { provider, timedOut });
+        if (!r.rarity && !timedOut) {
+          // Not on the list: OpenKrillion rejects it and the clock keeps running.
+          answerStatus.textContent = `“${raw}” isn’t on the list. try another.`;
+          sound.event('reject');
+          replay(input, 'dbt-shake');
+          input.value = '';
+          submitBtn.disabled = true;
+          return;
+        }
         done = true;
         abandon = () => {};
         stopTimer();
+        const before = total;
         const standing = save(index, r);
-        feedback(index, standing);
+        sound.event('submit');
+        const rect = input.getBoundingClientRect();
+        for (let i = 0; i < 12; i++) ocean.typeAt(rect.left + Math.random() * rect.width, rect.top + Math.random() * rect.height, 1);
+        plunge(index, standing, before);
       }
-      form.addEventListener('submit', (e) => {
+      form.onsubmit = (e) => {
         e.preventDefault();
-        finish(false, false);
-      });
-      setTimeout(() => input.focus(), 0);
+        finish(false);
+      };
+      input.oninput = () => {
+        const r = input.getBoundingClientRect();
+        ocean.typeAt(r.left + 14 + Math.min(11 * input.value.length, r.width - 28), r.top + 5);
+        answerStatus.textContent = '';
+        submitBtn.disabled = phase !== 'answering' || !input.value.trim();
+      };
     };
 
-    /** The reveal: the same panel, now showing what the answer came to. */
-    const feedback = (index: number, r: PromptResult): void => {
-      clearBeats();
-      // The flip that brought this prompt in would otherwise outrank the
-      // shake and the thud (same specificity, later in the CSS).
-      panel.classList.remove('pmd-flow-flip', 'pmd-flow-shake', 'pmd-flow-thud');
-      const still = reducedMotion();
-      const before = totalPoints(results) - r.points;
-      const beforeFloor = floorOf(before, max);
-      drawStrip(prompts.length, results, null, index);
-      const prompt = prompts[index]!;
-      const sheet = el('div', `pmd-flow-verdict${r.rarity ? ` pmd-flow-got-${r.rarity}` : ' pmd-flow-got-miss'}`);
-      sheet.setAttribute('role', 'status');
-      sheet.append(strip, el('p', 'pmd-flow-asked', prompt.text));
-      // A fixed-height stage: the card, the tier name under it, the points
-      // under that. The Next button below never moves as they appear.
-      const reveal = el('div', 'pmd-flow-reveal');
-      const stamp = el('div', `pmd-flow-stamp pmd-flow-stamp-${r.rarity ?? 'miss'}`, r.rarity ? RARITY_INFO[r.rarity].name : missLabel(r));
-      let gain: HTMLElement | null = null;
-      let card: HTMLElement | null = null;
-      if (r.answer && r.rarity) {
-        card = answerCard(r.answer, r.rarity);
-        gain = el('div', 'pmd-flow-gain', `+${still ? r.points : 0}`);
-        reveal.append(card, stamp, gain);
-        if (SPARK_TIERS.includes(r.rarity) && !still) {
-          const burst = el('div', 'pmd-flow-burst');
-          // Placed at the card's corners and edge midpoints (see the CSS).
-          for (let i = 0; i < SPARKS; i++) burst.append(el('span', 'pmd-flow-spark'));
-          card.append(burst);
+    /** The answer sinks past the tier lines to its depth. */
+    const plunge = (index: number, r: PromptResult, before: number): void => {
+      const tier = r.rarity;
+      setPhase('plunge');
+      screen.dataset.tier = tier ?? 'miss';
+      showScore(before);
+      updateHud(res, index);
+      const color = tier ? TIER_COLOR[tier] : MISS_COLOR;
+      falling.textContent = r.answer ? `“${r.answer.toUpperCase()}”` : r.guess ? `“${r.guess.toUpperCase()}”` : '';
+      falling.style.color = color;
+      falling.style.setProperty('--chip-color', color);
+      ladder.replaceChildren();
+      if (tier) {
+        for (const id of RARITIES) {
+          const line = el('div', 'dbt-tier-line');
+          line.dataset.tier = id;
+          line.dataset.score = String(RARITY_INFO[id].points);
+          line.style.setProperty('--line-color', TIER_COLOR[id]);
+          const label = el('span');
+          label.append(tierIcon(id), `${RARITY_INFO[id].name.toUpperCase()} · ${RARITY_INFO[id].points}`);
+          line.append(label);
+          ladder.append(line);
         }
-      } else {
-        if (r.guess) reveal.append(answerCard(r.guess, null));
-        reveal.append(stamp);
       }
-      if (r.answer && r.guess.trim().toLowerCase() !== r.answer.trim().toLowerCase()) {
-        reveal.append(el('p', 'pmd-flow-typed', `You typed “${r.guess}”`));
+      if (tier) sound.event('sink');
+      else {
+        sound.event('miss');
+        replay(stage, 'dbt-shake');
       }
-      sheet.append(reveal);
-      const last = results.length >= prompts.length;
-      const next = button(last ? 'See results' : 'Next prompt', () => ask(results.length, true), 'main');
-      const actions = el('div', 'pmd-flow-actions');
-      actions.append(next);
-      sheet.append(actions);
-      body.replaceChildren(sheet);
-      setTimeout(() => next.focus(), 0);
-
-      const total = totalPoints(results);
-      if (still || !gain || !card) {
-        // A miss shakes the panel as the red pen strikes through it.
-        if (!still && !r.rarity) replay(panel, 'pmd-flow-shake');
-        sinkTo(total, max);
+      const old = before * 10;
+      if (instant) {
+        ocean.drop(old, tier, r.points, 1);
+        ocean.settle();
+        land(index, r, before);
         return;
       }
-      // Score and floor stay where they were until the points land.
-      setScore(before);
-      const points = r.points;
-      const g = gain;
-      const c = card;
-      const steps = 6;
-      for (let k = 1; k <= steps; k++) later(BEAT_POP + k * 50, () => void (g.textContent = `+${Math.round((points * k) / steps)}`));
-      // Rare and rarer: a ring flashes round the card for a few frames;
-      // a Vault Find also shakes the panel.
-      if (SPARK_TIERS.includes(r.rarity!)) {
-        later(BEAT_POP, () => {
-          replay(c, 'pmd-flow-ring');
-          if (r.rarity === 'vault') replay(panel, 'pmd-flow-shake');
+      const duration = DROP_MS[tier ?? 'miss'];
+      const began = performance.now();
+      let lastPassed = -1;
+      const step = (t: number): void => {
+        const p = Math.min(1, (t - began) / duration), e = easeInOut(p);
+        ocean.drop(old, tier, r.points, p);
+        const sway =
+          tier === 'common' ? 36 * Math.sin(p * 7) * (1 - 0.25 * p)
+          : Math.sin(p * (tier === 'vault' ? 24 : 16)) * (1 - p) * (tier === 'vault' ? 26 : 14);
+        falling.style.left = `calc(50% - 24px + ${sway}px)`;
+        falling.style.rotate = `${sway * (tier === 'common' ? 0.55 : 0.4)}deg`;
+        falling.style.top = `${ocean.layout().height / 2 - 60}px`;
+        const travelled = 90 + (r.points * 10 - 90) * e;
+        Array.from(ladder.children).forEach((line, i) => {
+          const node = line as HTMLElement;
+          if (travelled >= Number(node.dataset.score) * 10 - 4 && !node.classList.contains('dbt-active')) {
+            node.classList.add('dbt-active');
+            if (i > lastPassed) {
+              sound.event('tier');
+              lastPassed = i;
+            }
+          }
         });
-      }
-      // A copy of the points flies to the header score. It leaves from
-      // under the tier name, runs right past the card's edge, then up, so
-      // it never crosses the answer. The "+N" itself stays put.
-      later(BEAT_FLY, () => {
-        const from = g.getBoundingClientRect();
-        const to = scoreLabel.getBoundingClientRect();
-        const past = c.getBoundingClientRect();
-        const fly = el('span', `pmd-flow-fly${r.rarity === 'common' ? ' pmd-flow-fly-small' : ''}`, g.textContent ?? '');
-        fly.setAttribute('aria-hidden', 'true');
-        fly.style.left = `${from.left}px`;
-        fly.style.top = `${from.top}px`;
-        screen.append(fly);
-        flyer = fly;
-        if (typeof fly.animate !== 'function') return;
-        const side = Math.max(to.left, past.right + 8) - from.left;
-        const rise = to.top - from.top;
-        fly.animate(
-          [
-            { transform: 'translate(0, 0)' },
-            { transform: `translate(${side}px, 0)`, offset: 0.34 },
-            { transform: `translate(${side}px, ${rise}px)`, offset: 0.84 },
-            { transform: `translate(${to.left - from.left}px, ${rise}px)` },
-          ],
-          { duration: FLY_MS, easing: 'steps(9, end)', fill: 'forwards' },
-        );
-      });
-      later(BEAT_LAND, () => {
-        flyer?.remove();
-        flyer = null;
-        floor = floorOf(total, max);
-        setScore(total);
-        replay(scoreLabel, 'pmd-flow-bump');
-        if (floor !== beforeFloor) {
-          place();
-          later(600, () => replay(panel, 'pmd-flow-thud'));
+        if (p < 1) frame = requestAnimationFrame(step);
+        else {
+          frame = 0;
+          ocean.settle();
+          land(index, r, before);
         }
-      });
+      };
+      frame = requestAnimationFrame(step);
     };
 
-    ask(results.length);
+    /** The landing card: icon, tier, answer, points, quip. */
+    const land = (index: number, r: PromptResult, before: number): void => {
+      setPhase('landed');
+      const tier = r.rarity;
+      const color = tier ? TIER_COLOR[tier] : MISS_COLOR;
+      screen.dataset.tier = tier ?? 'miss';
+      screen.style.setProperty('--tier', color);
+      landing.replaceChildren();
+      const icon = tierIcon(tier, 'dbt-land-icon');
+      if (tier === 'vault') icon.style.visibility = 'hidden';
+      const tierName = el('p', `dbt-eyebrow dbt-land-tier dbt-stamp-${tier ?? 'miss'}`, tier ? RARITY_INFO[tier].name.toUpperCase() : 'NOTHING LANDED');
+      const ans = el('h2', 'dbt-land-answer', r.answer ? `“${r.answer}”` : r.guess ? `“${r.guess}”` : '—');
+      const pts = el('p', 'dbt-land-points');
+      pts.append(el('b', 'dbt-gain', `+${r.points} PTS`), r.points ? ` · sink ${(r.points * 10).toLocaleString('en-US')}m` : '');
+      const quip = tier ? RARITY_INFO[tier].blurb : r.guess ? 'never made it onto the flow.' : 'the clock beat you to it.';
+      landing.append(icon, tierName, ans, pts, el('p', 'dbt-land-quip', quip));
+      if (r.answer && r.guess && r.guess.trim().toLowerCase() !== r.answer.trim().toLowerCase()) {
+        landing.append(el('p', 'dbt-typed', `you typed “${r.guess}”`));
+      }
+      const last = res.length >= prompts.length;
+      nextBtn.textContent = last ? 'SURFACE ▲' : 'DESCEND ▼';
+      nextBtn.onclick = () => {
+        if (last) {
+          sound.event('surface');
+          if (!instant) ocean.moveCamera(-45, Math.min(9000, Math.max(2500, (totalPoints(res) * 10 + 30) * 3)), easeOut);
+          showResults(prompts, res, mode);
+        } else {
+          sound.event('begin');
+          ask(res.length);
+        }
+      };
+      if (tier) sound.event(tier);
+      const total = totalPoints(res);
+      ocean.target = total * 10;
+      ocean.roundIndex = index + 1;
+      if (!ocean.fx) ocean.fx = { tier, progress: 1 };
+      ocean.moveCamera(total * 10 + 30, instant ? 1 : 500);
+      updateHud(res, null, last ? 'DIVE COMPLETE' : `PROMPT ${index + 1} OF 7`);
+      const gold = tier === 'vault';
+      if (gold && !instant) {
+        replay(mascot, 'dbt-celebrate');
+        ocean.goldLandAt = performance.now();
+        showScore(before);
+        later(1000, () => {
+          mascot.classList.add('dbt-gold');
+          mascotImg.src = KRILL_GOLD;
+          ocean.burst('#ffd166', 42);
+          animateScore(before, total, true);
+        });
+      } else {
+        if (gold) {
+          mascot.classList.add('dbt-gold');
+          mascotImg.src = KRILL_GOLD;
+        }
+        animateScore(before, total);
+      }
+      if (tier === 'rare' || tier === 'deep') replay(stage, 'dbt-shake');
+      if (r.points >= 50 && tier) {
+        ocean.burst(color, r.points === 100 ? 36 : 22);
+        flash.style.background = color;
+        replay(flash, 'dbt-on');
+      }
+      setTimeout(() => nextBtn.focus(), 0);
+    };
+
+    ask(res.length);
   };
 
   const startDaily = (): void => {
@@ -590,86 +726,141 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const startPractice = (): void => play(practiceSet(bank, now(), deps.random), { kind: 'practice' }, []);
 
   // ---- results
-  const showResults = (prompts: readonly Prompt[], results: readonly PromptResult[], mode: Mode): void => {
+  const showResults = (prompts: readonly Prompt[], res: readonly PromptResult[], mode: Mode): void => {
     stopTimer();
-    onScreen('results', mode.kind === 'practice');
-    if (mode.kind === 'daily') dayLabel.textContent = `Day ${mode.day}`;
-    drawStrip(prompts.length, results, null, null, true);
-    replay(strip, 'pmd-flow-strip-reveal');
-    const today = dailySet(bank, now()).day;
-    const streak = store.streak(today);
-    const total = totalPoints(results);
+    clearBeats();
+    setPhase('done');
+    screen.classList.toggle('dbt-practice', mode.kind === 'practice');
+    const total = totalPoints(res);
     const max = maxPoints(prompts.length);
-    sinkTo(total, max);
-    const wrap = el('div', 'pmd-flow-results');
-    const top = el('div', 'pmd-flow-summary');
-    const score = el('div', 'pmd-flow-score');
-    score.append(el('span', 'pmd-flow-score-num', String(total)), el('span', 'pmd-flow-score-of', `of ${max}`));
-    const subText = mode.kind === 'daily' ? (streak > 1 ? `${streak}-day streak` : '') : 'Practice: not saved';
-    if (subText) score.append(el('span', 'pmd-flow-score-sub', subText));
-    top.append(score, el('p', 'pmd-flow-depth', RANKS[floor]!), strip);
+    showScore(total);
+    updateHud(res, null, 'DIVE COMPLETE');
+    ocean.roundIndex = 0;
+    ocean.setDepth(0);
+    if (instant) ocean.moveCamera(-45, 1);
+    const band = bandFor(total);
+    screen.style.setProperty('--tier', TIER_COLOR[band.tier]);
+    const todayNum = dailySet(bank, now()).day;
+    const streak = store.streak(todayNum);
+    if (res.some((r) => r.rarity === 'vault')) {
+      mascot.classList.add('dbt-gold');
+      mascotImg.src = KRILL_GOLD;
+    }
 
-    const actions = el('div', 'pmd-flow-actions');
+    const head = el('header', 'dbt-result-header');
+    head.append(el('span', 'dbt-result-brand', 'DEBATILLION'), el('span', undefined, mode.kind === 'daily' ? `Dive #${mode.day} complete` : 'Practice dive · not saved'));
+    const score = el('div', 'dbt-result-score');
+    score.append(el('strong', 'dbt-score-num', String(total)), el('span', 'dbt-score-of', `of ${max} · -${(total * 10).toLocaleString('en-US')}m`));
+    if (mode.kind === 'daily' && streak > 1) score.append(el('span', 'dbt-score-sub', `${streak}-day streak`));
+
+    const chart = el('div', 'dbt-dive-chart');
+    chart.setAttribute('role', 'img');
+    chart.setAttribute('aria-label', 'Seven answer scores, the surface at the top and the vault floor at the bottom');
+    for (const g of [0, 25, 50, 75, 100]) {
+      const line = el('div', 'dbt-chart-grid');
+      line.style.top = `${g}%`;
+      line.append(el('span', undefined, g === 0 ? '0m' : `−${g}`));
+      chart.append(line);
+    }
+    const cols = el('div', 'dbt-dive-columns');
+    res.forEach((r, i) => {
+      const col = el('div', `dbt-dive-column dbt-cell-${r.rarity ?? 'miss'}`);
+      col.title = `Prompt ${i + 1}: ${r.answer ?? 'miss'}, ${r.points} points`;
+      col.style.setProperty('--drop', `${r.rarity ? LOG_DEPTH[r.rarity] : 3}%`);
+      col.style.setProperty('--delay', `${i * 90}ms`);
+      col.style.setProperty('--dot-color', r.rarity ? TIER_COLOR[r.rarity] : '#43556b');
+      const dot = el('div', 'dbt-dive-dot');
+      dot.append(tierIcon(r.rarity));
+      col.append(el('div', 'dbt-dive-stem'), dot, el('span', undefined, String(i + 1)));
+      cols.append(col);
+    });
+    chart.append(cols);
+
+    const bands = el('ul', 'dbt-band-list');
+    for (const b of BANDS) {
+      const li = el('li', b === band ? 'dbt-current' : undefined);
+      const range = el('span', 'dbt-band-range', `${b.min}${b.min === 450 ? '+' : `–${b.max}`}`);
+      range.style.color = TIER_COLOR[b.tier];
+      li.append(tierIcon(b.tier), range, el('span', undefined, `${b.name}. ${b.text}`));
+      bands.append(li);
+    }
+
+    const share = el('div', 'dbt-share-actions');
+    const actions = el('div', 'dbt-actions');
     let focus: HTMLButtonElement;
     if (mode.kind === 'daily') {
-      focus = button('Copy result', () => {
-        void copy(shareText(mode.day, results, streak)).then((ok) => {
+      const copyBtn = btn('dbt-quiet', 'Copy result', () => {
+        void copy(shareText(mode.day, res, streak)).then((ok) => {
+          if (ok) {
+            copyBtn.textContent = 'Copied ✓';
+            setTimeout(() => (copyBtn.textContent = 'Copy result'), 2200);
+          }
           showToast(ok ? 'Result copied. It has no answers in it, so it is safe to post.' : CLIPBOARD_BUSY_MESSAGE);
         });
-      }, 'main');
-      actions.append(focus, button('Practice round', startPractice));
+      });
+      focus = copyBtn;
+      share.append(copyBtn);
+      actions.append(btn('dbt-quiet', 'KEEP DIVING ∞', startPractice));
     } else {
-      // Back to the title (or today's results once today is played).
-      // Read without settling: a prompt on screen in another window stays live.
-      const todayDone = !!store.day(today)?.done;
-      focus = button('Another practice round', startPractice, 'main');
-      actions.append(focus, button(todayDone ? 'Today’s results' : 'Back to title', () => showTitle(false)));
+      const todayDone = !!store.day(todayNum)?.done;
+      focus = btn('dbt-quiet', 'KEEP DIVING ∞', startPractice);
+      share.append(focus);
+      actions.append(btn('dbt-quiet', todayDone ? 'TODAY’S DIVE ⟲' : 'BACK TO SURFACE ▲', () => showTitle(false)));
     }
-    top.append(actions);
-    wrap.append(top);
 
-    // One compact row per prompt; the prompt and every answer open on tap.
-    const list = el('ol', 'pmd-flow-list');
+    // The catch: one row per prompt, opening to every accepted answer.
+    const review = el('ul', 'dbt-answer-review');
     prompts.forEach((prompt, i) => {
-      const r = results[i];
-      const item = el('li', 'pmd-flow-item');
-      const row = el('details', 'pmd-flow-row');
-      const sum = el('summary', 'pmd-flow-row-sum');
-      const answer = el('span', 'pmd-flow-row-answer');
-      if (r?.answer) answer.textContent = r.answer;
-      else if (r?.guess) answer.append(struck(r.guess));
-      else answer.append(el('span', 'pmd-flow-muted', missLabel(r)));
-      // The tier shows as a stripe of its colour; its name is for screen readers.
-      const tierName = r?.rarity ? RARITY_INFO[r.rarity].name : 'Miss';
-      const stripe = el('span', `pmd-flow-stripe pmd-flow-stripe-${r?.rarity ?? 'miss'}`);
-      stripe.title = tierName;
-      stripe.setAttribute('aria-hidden', 'true');
-      sum.append(stripe, el('span', 'pmd-flow-sr', `${tierName}: `), answer, el('span', 'pmd-flow-row-pts', `+${r?.points ?? 0}`));
-      // Capped in height with its own scroll, so reachable by keyboard.
-      const more = el('div', 'pmd-flow-row-more');
-      more.tabIndex = 0;
-      more.setAttribute('role', 'group');
-      more.setAttribute('aria-label', `All answers to prompt ${i + 1}`);
-      more.append(el('p', 'pmd-flow-item-prompt', prompt.text));
+      const r = res[i];
+      const li = el('li', 'dbt-item');
+      const toggle = el('button', 'dbt-review-toggle');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.style.setProperty('--dot-color', r?.rarity ? TIER_COLOR[r.rarity] : '#43556b');
+      const dot = el('i', 'dbt-review-dot');
+      dot.append(tierIcon(r?.rarity ?? null));
+      const q = el('span', 'dbt-review-question', prompt.text);
+      const small = el('small', undefined, r?.answer ?? (r?.guess ? `✕ ${r.guess}` : r?.timedOut ? 'time ran out' : '—'));
+      q.append(small);
+      const sign = el('span', 'dbt-review-sign', '+');
+      toggle.append(el('span', 'dbt-review-number', String(i + 1)), dot, q, el('span', 'dbt-review-points', String(r?.points ?? 0)), sign);
+      const box = el('div', 'dbt-review-expanded');
+      box.hidden = true;
+      const list = el('ul', 'dbt-review-list');
       for (const group of answersByRarity(prompt)) {
-        const g = el('p', 'pmd-flow-all-group');
-        g.append(chip(group.rarity), ' ');
-        group.answers.forEach((a, k) => {
-          if (k) g.append(', ');
-          g.append(r?.answer === a.text ? el('strong', 'pmd-flow-yours', a.text) : a.text);
-        });
-        more.append(g);
+        for (const a of group.answers) {
+          const row = el('li');
+          row.style.color = TIER_COLOR[group.rarity];
+          const name = el('span', undefined, a.text);
+          if (r?.answer === a.text) name.append(el('b', 'dbt-you', 'YOU'));
+          row.append(name, el('span', undefined, `+${RARITY_INFO[group.rarity].points}`));
+          list.append(row);
+        }
       }
-      row.append(sum, more);
-      item.append(row);
-      list.append(item);
+      box.append(list);
+      toggle.addEventListener('click', () => {
+        const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!isOpen));
+        sign.textContent = isOpen ? '+' : '−';
+        box.hidden = isOpen;
+      });
+      li.append(toggle, box);
+      review.append(li);
     });
-    wrap.append(list);
-    body.replaceChildren(wrap);
+
+    const rule = (text: string): HTMLElement => el('p', 'dbt-rule', text);
+    results.replaceChildren(
+      head, score,
+      rule('DIVE LOG · DEEPER = RARER'), chart,
+      rule('THE BEARING'), bands,
+      share, actions,
+      rule('THE CATCH · TAP A PROMPT FOR EVERY ANSWER'), review,
+    );
+    results.scrollTop = 0;
     setTimeout(() => focus.focus(), 0);
   };
 
-  removeKeys = installModalKeys(dialog, overlayToken, (e) => {
+  removeKeys = installModalKeys(screen, overlayToken, (e) => {
     if (e.key === 'Escape') {
       close();
       return true;
@@ -677,8 +868,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     return false;
   });
   document.body.appendChild(screen);
-  layout();
-  armDialogFocus(dialog, 'dialog', 'Flowillion');
+  ocean.resize();
+  armDialogFocus(screen, 'dialog', 'Debatillion');
   showTitle();
 }
 
