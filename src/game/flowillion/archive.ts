@@ -288,7 +288,10 @@ export class Archive {
       ctx.save();
       for (let y = Math.max(0, top); y < Math.min(h, bottom);) {
         const sy = (((y - top) % TILE_H) + TILE_H) % TILE_H;
-        const strip = Math.min(16, h - y, bottom - y, TILE_H - sy);
+        // Thin strips only in the 120 px fades at a zone's ends; one big
+        // copy per tile in between (far fewer draw calls per frame).
+        const inFade = y - top < 120 || bottom - y < 120;
+        const strip = Math.min(inFade ? 16 : Math.max(16, bottom - 120 - y), h - y, bottom - y, TILE_H - sy);
         const fade = Math.max(0, Math.min(1, (y + strip / 2 - top) / 120, (bottom - y - strip / 2) / 120));
         ctx.globalAlpha = fade;
         ctx.drawImage(tile, 0, sy / 2, tile.width, strip / 2, 0, y, w, strip);

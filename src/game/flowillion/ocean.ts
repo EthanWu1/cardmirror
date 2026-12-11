@@ -156,6 +156,8 @@ export class Ocean {
         this.sprites[name] = img;
       }
     }
+    // The cached room has text in the pixel font: repaint it once that loads.
+    void document.fonts?.load('20px "Debatillion VT"').then(() => (this.roomCache = null), () => {});
     this.resize();
     if (typeof ResizeObserver === 'function') {
       this.observer = new ResizeObserver(() => this.resize());
@@ -258,7 +260,10 @@ export class Ocean {
   private tick(t: number): void {
     if (this.stopped) return;
     const dt = Math.min(0.05, (t - this.last) / 1000 || 0.016);
-    if (!document.hidden && (!this.lowPower || t - this.last >= 50)) {
+    // About 33 fps at rest (the scene drifts slowly); full rate while an
+    // answer plunges; 20 fps in low-power mode.
+    const gap = this.lowPower ? 50 : this.phase === 'plunge' || this.cameraJob ? 0 : 30;
+    if (!document.hidden && t - this.last >= gap) {
       this.dt = dt;
       this.last = t;
       this.time += this.reduced ? 0 : dt;
@@ -282,9 +287,42 @@ export class Ocean {
   /** Above the floor: a night reading room. Arched windows with moonlight
    *  falling in, panelled walls, a wall of books, hanging lamps, a clock
    *  that keeps real time, a SILENCE sign, a rug and the reading desk. */
+  private roomCache: { w: number; mobile: boolean; canvas: HTMLCanvasElement } | null = null;
+
+  /** The reading room. Its still parts are painted once per width into a
+   *  cached canvas (they cost hundreds of draw calls); only the clock and
+   *  the swinging lamps are drawn every frame. */
   private readingRoom(w: number, sea: number, mobile: boolean): void {
+    const c = this.ctx!;
+    const H = 720, base = 700;
+    if (!this.roomCache || this.roomCache.w !== w || this.roomCache.mobile !== mobile) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(w / 2);
+      canvas.height = H / 2;
+      const cc = canvas.getContext('2d');
+      if (cc) {
+        cc.imageSmoothingEnabled = false;
+        cc.scale(0.5, 0.5);
+        const real = this.ctx;
+        this.ctx = cc;
+        this.roomPart(w, base, mobile, false);
+        this.ctx = real;
+      }
+      this.roomCache = { w, mobile, canvas };
+    }
+    if (sea - base > 0) {
+      c.fillStyle = '#171127';
+      c.fillRect(0, 0, w, sea - base + 1);
+    }
+    c.drawImage(this.roomCache.canvas, 0, sea - base, w, H);
+    this.roomPart(w, sea, mobile, true);
+  }
+
+  private roomPart(w: number, sea: number, mobile: boolean, live: boolean): void {
     const c = this.ctx!, t = this.time;
     const s = mobile ? 0.5 : 1;
+    const wins = Math.max(3, Math.round(w / 480));
+    if (!live) {
     const wall = c.createLinearGradient(0, sea - 640, 0, sea);
     wall.addColorStop(0, '#171127'); wall.addColorStop(0.55, '#2a1f3c'); wall.addColorStop(1, '#3b2c4a');
     c.fillStyle = wall;
@@ -300,7 +338,6 @@ export class Ocean {
     c.fillRect(0, sea - 262 * s, w, 2 * s);
 
     // Arched windows with a moon, stars and light falling in.
-    const wins = Math.max(3, Math.round(w / 480));
     for (let i = 0; i < wins; i++) {
       const fx = (i + 0.5) / wins;
       const ww = 110 * s, wh = 230 * s, wx = w * fx - ww / 2, wy = sea - 580 * s;
@@ -349,6 +386,8 @@ export class Ocean {
       c.fillRect(wx - 12 * s, wy + wh + 4 * s, ww + 24 * s, 6 * s);
     }
 
+    }
+    if (live) {
     // The clock, between the first two windows, with real hands.
     if (wins >= 2) {
       const cx = w * (1 / wins), cy = sea - 470 * s, r = 30 * s;
@@ -375,6 +414,8 @@ export class Ocean {
       hand((d.getMinutes() + d.getSeconds() / 60) * (Math.PI / 30), r * 0.75, 2 * s, '#1a1020');
       hand(d.getSeconds() * (Math.PI / 30), r * 0.8, 1, '#c43a6a');
     }
+    }
+    if (!live) {
     // SILENCE sign between the next two windows.
     if (wins >= 3) {
       const sx = w * (2 / wins), sy = sea - 480 * s;
@@ -391,6 +432,8 @@ export class Ocean {
 
     // The long bookshelf along the wall.
     bookcase(c, 0, sea - 250 * s, w, 250 * s, 7, 0.95);
+    }
+    if (live) {
     // Hanging lamps, swinging a little.
     for (const fx of [0.25, 0.5, 0.75]) {
       const lx = w * fx + Math.sin(t * 0.8 + fx * 9) * 4;
@@ -419,12 +462,15 @@ export class Ocean {
       c.fillStyle = `rgba(255,233,168,${flicker})`;
       c.fillRect(lx - 6 * s, ly + 14 * s, 12 * s, 4 * s);
     }
+    }
+    if (!live) {
     // A rug before the stairwell.
     c.fillStyle = '#5a1f2e';
     c.fillRect(w * 0.5 - 150, sea - 8, 300, 8);
     c.fillStyle = '#c9a85a';
     for (let x = w * 0.5 - 146; x < w * 0.5 + 146; x += 12) c.fillRect(x, sea - 6, 6, 2);
     this.desk(w * 0.22, sea - 1, w / 288);
+    }
   }
 
   /** The reading desk: lamp, a stack of cards, a highlighter, an open tub. */

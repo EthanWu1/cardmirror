@@ -973,6 +973,10 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       toggle.append(el('span', 'dbt-review-number', String(i + 1)), dot, q, el('span', 'dbt-review-points', String(r?.points ?? 0)), sign);
       const box = el('div', 'dbt-review-expanded');
       box.hidden = true;
+      // Built on first open: a prompt can have hundreds of answers.
+      let built = false;
+      const build = (): void => {
+        built = true;
       const list = el('ul', 'dbt-review-list');
       for (const group of answersByRarity(prompt)) {
         for (const a of group.answers) {
@@ -996,7 +1000,9 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         box.append(search);
       }
       box.append(list);
+      };
       toggle.addEventListener('click', () => {
+        if (!built) build();
         const isOpen = toggle.getAttribute('aria-expanded') === 'true';
         toggle.setAttribute('aria-expanded', String(!isOpen));
         sign.textContent = isOpen ? '+' : '−';
