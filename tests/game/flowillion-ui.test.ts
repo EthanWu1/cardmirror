@@ -15,7 +15,7 @@ import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS } from '../../src/editor/ribbon
 
 const bank: Prompt[] = EVENTS.flatMap((e) =>
   Array.from({ length: 7 }, (_, i) =>
-    p(`${e}-${i}`, e, `${e}-t${i}`, `Fake ${e} prompt ${i}`, [a('Alpha answer', 'c'), a('Omega answer', 'd')]),
+    p(`${e}-${i}`, e, `${e}-t${i}`, `Fake ${e} prompt ${i}`, [a('Alpha answer', 'c'), a('Omega answer', 'v')]),
   ),
 );
 
@@ -56,13 +56,13 @@ describe('Flowillion dialog', () => {
     };
     openFlowillion({ bank, store: new FlowStore(kv), now: NOW, copy });
     expect(q('.pmd-flow-howto')).not.toBeNull();
-    expect(q('.pmd-flow-legend')!.textContent).toContain('Deep Cut');
+    expect(q('.pmd-flow-legend')!.textContent).toContain('Vault Find');
     buttonNamed('Start')!.click();
 
     expect(q('.pmd-flow-prompt')).not.toBeNull();
     answer('omega answr');
     expect(q('.pmd-flow-verdict')!.textContent).toContain('Omega answer');
-    expect(q('.pmd-flow-verdict')!.textContent).toContain('Deep Cut');
+    expect(q('.pmd-flow-verdict')!.textContent).toContain('Vault Find');
     for (let i = 1; i < 7; i++) {
       buttonNamed('Next prompt')!.click();
       answer(i % 2 ? 'alpha answer' : 'wrong');
@@ -70,7 +70,7 @@ describe('Flowillion dialog', () => {
     buttonNamed('See results')!.click();
     expect(q('.pmd-flow-score-num')!.textContent).toBe(String(100 + 3 * 10));
     expect(document.querySelectorAll('.pmd-flow-item')).toHaveLength(7);
-    expect(document.querySelectorAll('.pmd-flow-cell-deep')).toHaveLength(1);
+    expect(document.querySelectorAll('.pmd-flow-cell-vault')).toHaveLength(1);
 
     buttonNamed('Copy result')!.click();
     await Promise.resolve();
