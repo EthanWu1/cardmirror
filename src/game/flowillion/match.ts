@@ -236,7 +236,6 @@ export function matchAnswer(prompt: Prompt, guess: string): MatchResult | null {
   const tokenHits = prompt.answers.filter((a) => tokensOf(a).some((t) => t === g || (t.length >= 6 && g.length >= 6 && editDistance(g, t, 1) <= 1)));
   const byToken = unique(tokenHits);
   if (byToken) return { answer: byToken, distance: 1 };
-  if (tokenHits.length > 1) return null;
 
   if (g.length >= 5) {
     const prefixHits = keys.filter((k) => k.key.startsWith(g) && g.length * 2 >= k.key.length).map((k) => k.answer);
@@ -247,5 +246,67 @@ export function matchAnswer(prompt: Prompt, guess: string): MatchResult | null {
       return { answer: inside[0]!.answer, distance: 1 };
     }
   }
-  return null;
+  return generous(prompt, g);
+}
+
+/** Can `g` be spelled by taking the start of each word in order
+ *  ("setcol" from settler colonialism, "natsec" from national security)?
+ *  Words after the last one used may be left out. */
+function wordPrefixes(g: string, words: readonly string[]): boolean {
+  const memo = new Map<string, boolean>();
+  const go = (i: number, j: number): boolean => {
+    if (i === g.length) return j > 0;
+    if (j >= words.length) return false;
+    const id = `${i},${j}`;
+    const hit = memo.get(id);
+    if (hit !== undefined) return hit;
+    const w = words[j]!;
+    let ok = false;
+    for (let n = Math.min(w.length, g.length - i); n >= 1 && !ok; n--) {
+      if (g.startsWith(w.slice(0, n), i)) ok = go(i + n, j + 1);
+    }
+    if (!ok && j > 0 && STOPWORDS.has(w)) ok = go(i, j + 1);
+    memo.set(id, ok);
+    return ok;
+  };
+  return go(0, 0);
+}
+
+/** `g`'s letters appear in order in `key`, starting with its first letter. */
+function subsequence(g: string, key: string): boolean {
+  if (g[0] !== key[0]) return false;
+  let i = 0;
+  for (const ch of key) if (ch === g[i]) i++;
+  return i === g.length;
+}
+
+/**
+ * The last, generous pass, so short forms and sloppy typing still land:
+ * shorthand built from word starts, the start of any form, the letters of
+ * a form in order, or a looser typo budget (about a third of the length).
+ * The cheapest reading wins; ties go to the earlier answer.
+ */
+function generous(prompt: Prompt, g: string): MatchResult | null {
+  if (g.length < 3) return null;
+  let best: { answer: Answer; cost: number } | null = null;
+  const offer = (answer: Answer, cost: number): void => {
+    if (!best || cost < best.cost) best = { answer, cost };
+  };
+  for (const answer of prompt.answers) {
+    for (const form of [answer.text, ...answer.aliases]) {
+      const key = normalizeAnswer(form);
+      if (!key) continue;
+      const words = form.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map((w) => normalizeAnswer(w) || w);
+      if (words.length >= 2 && wordPrefixes(g, words)) offer(answer, 2);
+      if (key.startsWith(g)) offer(answer, 3 + (key.length - g.length) / 100);
+      if (g.length >= 4 && g.length * 10 >= key.length * 3 && subsequence(g, key)) offer(answer, 5 + (key.length - g.length) / 100);
+      const allow = Math.max(1, Math.round(Math.max(g.length, key.length) * 0.25));
+      if (g.length >= 5 && g[0] === key[0] && Math.abs(key.length - g.length) <= allow) {
+        const d = editDistance(g, key, allow);
+        if (d <= allow) offer(answer, 6 + d);
+      }
+    }
+  }
+  const pick = best as { answer: Answer; cost: number } | null;
+  return pick ? { answer: pick.answer, distance: Math.ceil(pick.cost) } : null;
 }

@@ -74,6 +74,24 @@ describe('matchAnswer', () => {
     expect(matchAnswer(cabinet, 'sartre')!.distance).toBeGreaterThan(0);
   });
 
+  it('generously reads shorthand and sloppy typing', () => {
+    const k = p('t-k', 'policy', 'k', 'Name a kritik', [
+      a('Capitalism', 'c'),
+      a('Settler colonialism', 'u'),
+      a('National security', 'r'),
+      a('Baudrillard', 'd'),
+      a('Afropessimism', 'v'),
+      a('Psychoanalysis', 'u'),
+    ]);
+    expect(matchAnswer(k, 'setcol')?.answer.text).toBe('Settler colonialism');
+    expect(matchAnswer(k, 'natsec')?.answer.text).toBe('National security');
+    expect(matchAnswer(k, 'bodrillart')?.answer.text).toBe('Baudrillard');
+    expect(matchAnswer(k, 'afropess')?.answer.text).toBe('Afropessimism');
+    expect(matchAnswer(k, 'psycho')?.answer.text).toBe('Psychoanalysis');
+    expect(matchAnswer(k, 'capitlsm')?.answer.text).toBe('Capitalism');
+    expect(matchAnswer(k, 'feminism')).toBeNull();
+  });
+
   it('forgives small typos in longer answers', () => {
     expect(matchAnswer(kritik, 'Capitolism')?.answer.text).toBe('Capitalism');
     expect(matchAnswer(kritik, 'Baudrilard')?.answer.text).toBe('Baudrillard');
@@ -84,7 +102,6 @@ describe('matchAnswer', () => {
   it('rejects answers too far from any accepted form', () => {
     expect(matchAnswer(kritik, 'Feminism')).toBeNull();
     expect(matchAnswer(kritik, 'Capping')).toBeNull();
-    expect(matchAnswer(kritik, 'Bodrillart')).toBeNull();
   });
 
   it('never fuzzes short answers', () => {

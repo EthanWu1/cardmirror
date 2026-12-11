@@ -172,10 +172,11 @@
 .dbt-submit:disabled { opacity: .55; }
 .dbt-answer-status { position: absolute; bottom: 84px; left: 0; right: 0; font-size: 16px; letter-spacing: .08em; line-height: 1.3; text-align: center; color: #ff9f43; }
 .dbt-answer-status:empty { display: none; }
-.dbt-answer-status.dbt-correction { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 100%; padding: 12px 22px 9px; background: #0b1526f2; color: var(--foam); border: 2px solid #4de3ff55; box-shadow: 0 0 0 2px #060d1a, 0 0 18px #4de3ff22; text-align: center; }
-.dbt-dym { display: block; font-size: 22px; letter-spacing: .06em; color: var(--foam); }
-.dbt-dym-answer { font-weight: 400; color: var(--cyan); text-shadow: 0 0 10px #4de3ff66; }
-.dbt-correction small { font-size: 13px; letter-spacing: .14em; color: var(--muted); margin-top: 6px !important; }
+/* OpenKrillion's correction note: a dark box in a two-ring frame. */
+.dbt-answer-status.dbt-correction { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 100%; padding: 10px 18px 8px; background: #0b1526eb; color: var(--foam); border: 0; box-shadow: 0 0 0 2px #060d1a, 0 0 0 4px #1b3050; text-align: center; letter-spacing: .08em; }
+.dbt-dym { display: block; font-size: 20px; color: var(--foam); }
+.dbt-dym-answer { font-weight: 400; color: var(--cyan); }
+.dbt-correction small { display: block; font-size: 14px; color: var(--muted); margin-top: 5px !important; letter-spacing: .08em; }
 .dbt-answer-status small { display: block; font-size: 14px; color: var(--muted); margin-top: 5px; }
 .dbt-screen.dbt-timer-hot .dbt-timer { color: #ff5d8f; }
 .dbt-screen.dbt-timer-hot .dbt-timer::after { animation-duration: .7s; }
@@ -347,12 +348,3 @@
 .dbt-footer { border-top: 1px solid #2a3e57; margin-top: 30px; padding-top: 18px; font-size: 15px; color: var(--muted); }
 .dbt-footer p { line-height: 1.5; font-size: 14px; margin: 0 0 6px; }
 .dbt-footer a { color: inherit; text-underline-offset: 4px; }
-
-/* The answer falls as an index card; the tier lines are drawer labels. */
-.dbt-falling { background: linear-gradient(#b0414c 0 4px, #f4ecd8 4px); color: #1e1a2b !important; text-shadow: none; border-left: 8px solid var(--chip-color); box-shadow: 0 0 0 2px #0d0b18, 4px 4px 0 2px #0d0b1888, 0 0 30px var(--chip-color); padding: 10px 18px 6px; }
-.dbt-falling::after { color: var(--chip-color); opacity: 1; }
-.dbt-tier-line { border-top: 2px solid #c9a85a33; }
-.dbt-tier-line > span { top: -30px; padding: 3px 10px 1px; background: #d8cfb4; color: #3a3326; box-shadow: 0 0 0 2px #0d0b18, inset 0 -2px #a89f86; letter-spacing: .12em; }
-.dbt-tier-line img { opacity: 1; }
-.dbt-tier-line.dbt-active { border-top-color: var(--line-color); }
-.dbt-tier-line.dbt-active > span { background: var(--line-color); color: #0d0b18; text-shadow: none; box-shadow: 0 0 0 2px #0d0b18, 0 0 18px var(--line-color); }

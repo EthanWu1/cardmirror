@@ -517,11 +517,13 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   };
 
   // ---- title
-  const showTitle = (settle = true): void => {
+  /** The title screen. Only when the game first opens does a finished day
+   *  jump straight to its results; home and the event picker stay here. */
+  const showTitle = (settle = true, jumpToResults = false): void => {
     stopTimer();
     clearBeats();
     const today = loadDaily(settle);
-    if (today.done) {
+    if (today.done && jumpToResults) {
       showResults(today.prompts, today.results, { kind: 'daily', day: today.day });
       return;
     }
@@ -535,7 +537,9 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     const left = today.prompts.length - today.results.length;
     status.textContent = today.results.length ? `${left} of ${today.prompts.length} prompts left today` : '';
     status.hidden = !today.results.length;
-    startBtn.textContent = today.results.length ? '▼ BACK TO THE STACKS ▼' : '▼ ENTER THE STACKS ▼';
+    startBtn.textContent = today.done ? 'TODAY’S DIVE ⟲ SEE RESULTS' : today.results.length ? '▼ BACK TO THE STACKS ▼' : '▼ ENTER THE STACKS ▼';
+    if (today.done) status.textContent = 'today’s dive is done · practice is open';
+    status.hidden = !today.results.length;
     if (!store.seenHowTo) howTo.open = true;
     setTimeout(() => startBtn.focus(), 0);
   };
@@ -1016,7 +1020,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   document.body.appendChild(screen);
   ocean.resize();
   armDialogFocus(screen, 'dialog', 'Debatillion');
-  showTitle();
+  showTitle(true, true);
 }
 
 /** Test hook: forget a game left open by a failed test. */
