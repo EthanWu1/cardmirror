@@ -1,17 +1,20 @@
 /* Flowillion (flowillion-ui.ts): one pixel panel over an evidence archive.
 
    The panel is the only light thing on screen: warm cream in a 4px dark
-   outline with a bevel and a hard drop shadow, a dark header bar on top.
-   Behind it, four archive rooms (archive-scene.ts), three dark values
-   each and one small lamp; the camera snaps a room deeper as you score.
+   outline with a bevel and a hard drop shadow, a navy header bar on top.
+   Behind it, four archive rooms (archive-scene.ts), three values each and
+   two warm lights; the camera snaps a room deeper as you score.
 
-   Colour: yellow (#F5D547) is the only accent for chrome (the primary
-   button, the score, the timer). Tiers have their own ramp, used for
-   pips, answer highlights, chips and the reveal. Red pen is for misses.
+   Colour: yellow (#F5D547) is the accent for chrome (the primary button,
+   the score, the timer), and it only sits on navy or inside a dark
+   border; bare gold on cream is the darker #C99A00. Tiers follow the
+   gaming ramp, grey, green, blue, purple, gold, and a Vault Find is
+   drawn inverted: gold on navy. A miss is a dark grey tile with an X.
 
    Type: Silkscreen (bundled, fonts/, SIL Open Font Licence, fonts/OFL.txt)
-   for everything the game says; the app's UI sans for prompts and
-   answers. Motion is stepped, and all of it is off under reduced motion. */
+   only at 16, 24, 32, 48 and 64px, whole multiples of its 8px grid, with
+   smoothing off. Prompts and answers use the app's UI sans. Motion is
+   stepped, and all of it is off under reduced motion. */
 
 @font-face {
   font-family: 'Flowillion Pixel';
@@ -39,46 +42,81 @@
   --fx-drop: #0a0910;
   --fx-bar: #241f33;
   --fx-bar-hi: #3a3350;
-  /* Muted text on the bar, 6.6:1; on the night, 5.6:1. */
+  /* Muted text on the bar, 6.6:1; on the night, 6.5:1. */
   --fx-bar-muted: #a9a2c4;
-  --fx-night-muted: #8f8aa8;
   --fx-gold: #f5d547;
+  /* Gold that sits on cream (stripes, sparks). */
+  --fx-gold-deep: #c99a00;
   --fx-pen: #c8453a;
   --fx-pen-text: #a93a30;
+  --fx-warn: #ff8a7a;
   --fx-future: #2a2638;
   --fx-future-digit: #9b95b5;
-  --fx-miss: #6b2a2e;
+  /* A miss: dark, low in colour; cream on it is 7.6:1. */
+  --fx-miss: #4a4656;
+  --fx-miss-ink: #e6e1ef;
   /* The tier ramp. Dark text on each is 5.3:1 or more. */
   --fx-t-common: #8a8fa3;
-  --fx-t-uncommon: #5fa8d3;
-  --fx-t-rare: #5bc17f;
+  --fx-t-uncommon: #5bc17f;
+  --fx-t-rare: #5fa8d3;
   --fx-t-deep: #b07ce8;
   --fx-t-vault: #f5d547;
+  /* Space above the panel: the room shows round it. */
+  --fx-top: clamp(16px, 14vh, 120px);
 
   --fx-pixel: 'Flowillion Pixel', ui-monospace, monospace;
   --fx-ui: var(--pmd-ui-font, system-ui), system-ui, sans-serif;
-  /* A 2px pixel outline for coloured type on the panel. */
-  --fx-outline: 2px 0 0 var(--fx-line), -2px 0 0 var(--fx-line), 0 2px 0 var(--fx-line), 0 -2px 0 var(--fx-line),
-    2px 2px 0 var(--fx-line), -2px 2px 0 var(--fx-line), 2px -2px 0 var(--fx-line), -2px -2px 0 var(--fx-line),
-    4px 4px 0 var(--fx-line);
 
   position: fixed;
   inset: 0;
   z-index: 1400;
   overflow: hidden;
-  background: #15131f;
+  background: #241f35;
   color: var(--fx-text);
   font-family: var(--fx-ui);
   font-size: 15px;
   line-height: 1.4;
 }
 
+/* Everything set in Silkscreen: hard pixels, no smoothing. */
+.pmd-flow-title,
+.pmd-flow-day,
+.pmd-flow-floor,
+.pmd-flow-hud-score,
+.pmd-flow-secs,
+.pmd-flow-btn,
+.pmd-flow-cell,
+.pmd-flow-chip,
+.pmd-flow-wordmark-text,
+.pmd-flow-tagline,
+.pmd-flow-status,
+.pmd-flow-heading,
+.pmd-flow-legend-pts,
+.pmd-flow-meta,
+.pmd-flow-stamp,
+.pmd-flow-gain,
+.pmd-flow-fly,
+.pmd-flow-score-num,
+.pmd-flow-score-of,
+.pmd-flow-score-sub,
+.pmd-flow-depth,
+.pmd-flow-row-pts {
+  font-family: var(--fx-pixel);
+  font-size: 16px;
+  line-height: 16px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-transform: uppercase;
+}
+
 /* Tier colour, one variable per tier class. */
-.pmd-flow-cell-common, .pmd-flow-hl-common, .pmd-flow-chip-common, .pmd-flow-stamp-common { --tier: var(--fx-t-common); }
-.pmd-flow-cell-uncommon, .pmd-flow-hl-uncommon, .pmd-flow-chip-uncommon, .pmd-flow-stamp-uncommon { --tier: var(--fx-t-uncommon); }
-.pmd-flow-cell-rare, .pmd-flow-hl-rare, .pmd-flow-chip-rare, .pmd-flow-stamp-rare { --tier: var(--fx-t-rare); }
-.pmd-flow-cell-deep, .pmd-flow-hl-deep, .pmd-flow-chip-deep, .pmd-flow-stamp-deep { --tier: var(--fx-t-deep); }
-.pmd-flow-cell-vault, .pmd-flow-hl-vault, .pmd-flow-chip-vault, .pmd-flow-stamp-vault { --tier: var(--fx-t-vault); }
+.pmd-flow-cell-common, .pmd-flow-card-common, .pmd-flow-chip-common, .pmd-flow-stamp-common, .pmd-flow-stripe-common { --tier: var(--fx-t-common); }
+.pmd-flow-cell-uncommon, .pmd-flow-card-uncommon, .pmd-flow-chip-uncommon, .pmd-flow-stamp-uncommon, .pmd-flow-stripe-uncommon { --tier: var(--fx-t-uncommon); }
+.pmd-flow-cell-rare, .pmd-flow-card-rare, .pmd-flow-chip-rare, .pmd-flow-stamp-rare, .pmd-flow-stripe-rare { --tier: var(--fx-t-rare); }
+.pmd-flow-cell-deep, .pmd-flow-card-deep, .pmd-flow-chip-deep, .pmd-flow-stamp-deep, .pmd-flow-stripe-deep { --tier: var(--fx-t-deep); }
+.pmd-flow-cell-vault, .pmd-flow-card-vault, .pmd-flow-chip-vault, .pmd-flow-stamp-vault { --tier: var(--fx-t-vault); }
+.pmd-flow-stripe-vault { --tier: var(--fx-gold-deep); }
+.pmd-flow-card-miss, .pmd-flow-chip-miss, .pmd-flow-stamp-miss, .pmd-flow-stripe-miss { --tier: var(--fx-miss); }
 
 .pmd-flow-sr,
 .pmd-flow-count {
@@ -117,15 +155,19 @@
   position: absolute;
   display: block;
 }
-.pmd-flow-room-0 { --c1: #15131f; --c2: #221e30; --c3: #2f2a42; }
-.pmd-flow-room-1 { --c1: #13121f; --c2: #1f1c31; --c3: #2b2843; }
-.pmd-flow-room-2 { --c1: #11111f; --c2: #1c1b32; --c3: #272844; }
-.pmd-flow-room-3 { --c1: #0f101f; --c2: #191a33; --c3: #232646; }
+/* Each floor a little darker and bluer than the one above. */
+.pmd-flow-room-0 { --c1: #241f35; --c2: #342d4b; --c3: #463d62; }
+.pmd-flow-room-1 { --c1: #211e37; --c2: #2f2b4d; --c3: #403b66; }
+.pmd-flow-room-2 { --c1: #1e1d38; --c2: #2b2a4f; --c3: #393a69; }
+.pmd-flow-room-3 { --c1: #1b1c39; --c2: #272951; --c3: #34386c; }
 .k2 { fill: var(--c2); }
 .k3 { fill: var(--c3); }
 .lamp { fill: var(--fx-gold); }
+/* Two stacked halos, hard edged: the light steps out from the lamp. */
+.glow { fill: var(--fx-gold); opacity: 0.12; }
 
-/* The depth meter: which floor you have reached. */
+/* The depth meter: which floor you have reached. Wide windows only; the
+   header's floor counter says the same thing everywhere. */
 .pmd-flow-meter {
   position: absolute;
   right: 16px;
@@ -135,13 +177,6 @@
   align-items: center;
   gap: 8px;
 }
-.pmd-flow-meter-label {
-  color: var(--fx-night-muted);
-  font-family: var(--fx-pixel);
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
 .pmd-flow-meter-col {
   display: flex;
   flex-direction: column;
@@ -150,10 +185,10 @@
 .pmd-flow-meter-cell {
   width: 12px;
   height: 12px;
-  background: #2f2a42;
+  background: #463d62;
 }
 .pmd-flow-meter-past {
-  background: #4a4466;
+  background: #6a6190;
 }
 .pmd-flow-meter-here {
   background: var(--fx-gold);
@@ -166,7 +201,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   outline: none;
-  scrollbar-color: #2f2a42 transparent;
+  scrollbar-color: #463d62 transparent;
 }
 .pmd-flow-column {
   box-sizing: border-box;
@@ -178,10 +213,16 @@
   max-width: 696px;
   min-height: 100%;
   margin: 0 auto;
-  padding: clamp(16px, 6vh, 72px) 28px 32px;
+  padding: var(--fx-top) 28px 32px;
 }
+/* The panel never runs off the screen: its bottom edge always shows,
+   and a long screen scrolls inside the body. */
 .pmd-flow-panel {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--fx-top) - 44px);
+  min-height: 0;
   border: 4px solid var(--fx-line);
   background: var(--fx-panel);
   box-shadow:
@@ -192,6 +233,7 @@
 
 /* The header bar, part of the frame. */
 .pmd-flow-bar {
+  flex: none;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -205,40 +247,38 @@
 }
 .pmd-flow-brand {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
 }
 .pmd-flow-title {
   color: var(--fx-panel);
-  font-family: var(--fx-pixel);
   font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
 }
-.pmd-flow-day {
+.pmd-flow-day,
+.pmd-flow-floor {
   color: var(--fx-bar-muted);
-  font-family: var(--fx-pixel);
-  font-size: 12px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  white-space: nowrap;
 }
 .pmd-flow-hud {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 .pmd-flow-hud-score {
+  min-width: 2ch;
   color: var(--fx-gold);
-  font-family: var(--fx-pixel);
   font-weight: 700;
-  font-size: 28px;
+  font-size: 32px;
   line-height: 32px;
-  text-shadow: 2px 2px 0 var(--fx-line);
+  text-align: right;
+  text-shadow: 4px 4px 0 var(--fx-line);
 }
 .pmd-flow-on-title .pmd-flow-title,
 .pmd-flow-on-title .pmd-flow-hud-score,
-.pmd-flow-on-howto .pmd-flow-hud-score {
+.pmd-flow-on-title .pmd-flow-floor,
+.pmd-flow-on-howto .pmd-flow-hud-score,
+.pmd-flow-on-howto .pmd-flow-floor {
   display: none;
 }
 .pmd-flow-bump {
@@ -254,7 +294,7 @@
   height: 32px;
   padding: 0;
   border: 2px solid var(--fx-line);
-  background: #2f2a42;
+  background: #3a3350;
   color: var(--fx-panel);
   box-shadow: 0 2px 0 var(--fx-line);
   cursor: pointer;
@@ -275,68 +315,75 @@
   outline-offset: 2px;
 }
 
-/* The timer: a segmented bar across the panel, under the header. */
+/* The timer: segments across the panel under the header. They go out
+   from the right, the last lit one emptying in quarters; the seconds
+   left show inside the bar at the end. */
 .pmd-flow-timer {
+  position: relative;
   display: none;
-  gap: 2px;
-  height: 12px;
-  padding: 2px;
+  flex: none;
+  padding: 4px;
   background: var(--fx-line);
 }
 .pmd-flow-on-play .pmd-flow-timer {
+  display: block;
+}
+.pmd-flow-tblocks {
   display: flex;
+  gap: 2px;
+  height: 16px;
 }
 .pmd-flow-tblock {
+  --c: var(--fx-gold);
   flex: 1;
-  background: var(--fx-gold);
+  background: linear-gradient(to right, var(--c) calc(var(--part, 1) * 100%), var(--fx-future) 0);
 }
 .pmd-flow-tblock-off {
   background: var(--fx-future);
 }
+.pmd-flow-low .pmd-flow-tblock {
+  --c: var(--fx-pen);
+}
 .pmd-flow-low .pmd-flow-tblock:not(.pmd-flow-tblock-off) {
-  background: var(--fx-pen);
   animation: pmd-flow-blink 500ms steps(1, end) infinite;
 }
 @keyframes pmd-flow-blink {
   50% { opacity: 0.35; }
 }
-
-.pmd-flow-body {
-  padding: 24px 28px 28px;
-}
-
-/* A flash over the whole panel (a Vault Find). */
-.pmd-flow-flash {
+.pmd-flow-secs {
   position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
+  top: 4px;
+  right: 4px;
+  padding: 0 4px;
+  background: var(--fx-line);
+  color: var(--fx-warn);
+  font-weight: 700;
 }
-.pmd-flow-flashing {
-  animation: pmd-flow-flash 240ms steps(1, end);
+.pmd-flow-secs:empty {
+  display: none;
 }
-@keyframes pmd-flow-flash {
-  0% { opacity: 0.9; background: #ffffff; }
-  33% { opacity: 0.85; background: #ffffff; }
-  50% { opacity: 0.7; background: var(--fx-gold); }
-  83% { opacity: 0.5; background: var(--fx-gold); }
-  100% { opacity: 0; }
+
+/* Positioned, so screen-reader-only text inside it scrolls with it
+   rather than stretching the window's own scroll. */
+.pmd-flow-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 28px 28px;
+  scrollbar-color: var(--fx-text-muted) var(--fx-panel-lo);
 }
 
 /* ---- buttons: pixel blocks on a dark base that press down */
 .pmd-flow-btn {
   box-sizing: border-box;
-  height: 44px;
+  height: 48px;
   margin-bottom: 4px;
-  padding: 0 18px;
+  padding: 0 16px;
   border: 2px solid var(--fx-line);
   box-shadow: 0 4px 0 var(--fx-line);
   color: var(--fx-text);
-  font-family: var(--fx-pixel);
   font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
   cursor: pointer;
 }
 .pmd-flow-btn-main {
@@ -380,6 +427,7 @@
   padding: 0;
 }
 .pmd-flow-cell {
+  position: relative;
   box-sizing: border-box;
   display: grid;
   place-items: center;
@@ -387,33 +435,45 @@
   height: 40px;
   background: var(--fx-future);
   color: var(--fx-future-digit);
-  font-family: var(--fx-pixel);
-  font-weight: 700;
-  font-size: 12px;
+  /* Regular: the bold 4 fills its own counter at this size. */
+  font-weight: 400;
 }
-.pmd-flow-cell[class*='pmd-flow-cell-'] {
-  background: var(--tier, var(--fx-future));
-  color: var(--fx-text);
-}
+/* An answered pip: its tier's colour in a dark pixel border. */
+.pmd-flow-cell-common,
+.pmd-flow-cell-uncommon,
+.pmd-flow-cell-rare,
+.pmd-flow-cell-deep,
 .pmd-flow-cell-vault {
-  box-shadow: inset 0 0 0 1px #ffffff;
+  background: var(--tier);
+  color: var(--fx-text);
+  box-shadow: inset 0 0 0 2px var(--fx-line);
 }
 .pmd-flow-cell.pmd-flow-cell-miss {
   background: var(--fx-miss);
-  color: var(--fx-panel);
+  color: var(--fx-miss-ink);
+  box-shadow: inset 0 0 0 2px var(--fx-line);
 }
 .pmd-flow-cell-x {
   width: 14px;
   height: 14px;
 }
+/* The prompt on screen: a dark pip with a blinking caret. */
 .pmd-flow-cell.pmd-flow-cell-now {
-  background: transparent;
-  color: var(--fx-text);
-  box-shadow: inset 0 0 0 2px var(--fx-gold), inset 0 0 0 4px var(--fx-line);
-  animation: pmd-flow-now 1s steps(1, end) infinite;
+  background: var(--fx-line);
+  color: var(--fx-gold);
 }
-@keyframes pmd-flow-now {
-  50% { box-shadow: inset 0 0 0 2px var(--fx-line), inset 0 0 0 4px var(--fx-gold); }
+.pmd-flow-cell-now::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 4px;
+  background: var(--fx-gold);
+  animation: pmd-flow-caret 1s steps(1, end) infinite;
+}
+@keyframes pmd-flow-caret {
+  50% { opacity: 0; }
 }
 .pmd-flow-cell-new {
   animation: pmd-flow-pop 120ms steps(1, end) 300ms backwards;
@@ -428,31 +488,27 @@
 .pmd-flow-strip-big .pmd-flow-cell {
   width: 48px;
   height: 48px;
-  font-size: 14px;
 }
 
-/* ---- chips: a tier's name on its colour */
+/* ---- chips: a tier's name on its colour; a Vault Find is gold on navy */
 .pmd-flow-chip {
   display: inline-block;
   box-sizing: border-box;
-  min-width: 104px;
-  padding: 4px 6px;
-  background: var(--tier, var(--fx-miss));
+  padding: 4px 8px;
+  border: 2px solid var(--fx-line);
+  background: var(--tier);
   color: var(--fx-text);
-  font-family: var(--fx-pixel);
   font-weight: 700;
-  font-size: 10px;
-  line-height: 12px;
-  letter-spacing: 1px;
   text-align: center;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .pmd-flow-chip-vault {
-  box-shadow: inset 0 0 0 1px #ffffff;
+  background: var(--fx-bar);
+  color: var(--fx-gold);
+  box-shadow: inset 0 0 0 1px var(--fx-panel-hi);
 }
 .pmd-flow-chip-miss {
-  color: var(--fx-panel);
+  color: var(--fx-miss-ink);
 }
 
 /* ---- title */
@@ -462,26 +518,17 @@
 .pmd-flow-wordmark-text {
   margin: 0;
   color: var(--fx-text);
-  font-family: var(--fx-pixel);
   font-weight: 700;
-  font-size: 60px;
+  font-size: 64px;
   line-height: 64px;
-  text-transform: uppercase;
   text-shadow: 4px 4px 0 var(--fx-panel-lo);
 }
 .pmd-flow-tagline {
-  margin: 16px 0 0;
-  font-family: var(--fx-pixel);
-  font-size: 14px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  margin: 24px 0 0;
 }
 .pmd-flow-status {
   margin: 8px 0 0;
   color: var(--fx-text-muted);
-  font-family: var(--fx-pixel);
-  font-size: 12px;
-  letter-spacing: 1px;
 }
 .pmd-flow-menu {
   display: flex;
@@ -492,12 +539,10 @@
 
 /* ---- how to play */
 .pmd-flow-heading {
-  margin: 0 0 12px;
-  font-family: var(--fx-pixel);
+  margin: 0 0 16px;
   font-weight: 700;
-  font-size: 20px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-size: 24px;
+  line-height: 24px;
 }
 .pmd-flow-text {
   margin: 0 0 12px;
@@ -510,7 +555,7 @@
   list-style: none;
   display: grid;
   grid-template-columns: max-content max-content 1fr;
-  gap: 10px 16px;
+  gap: 8px 16px;
   align-items: center;
   margin: 20px 0;
   padding: 0;
@@ -518,10 +563,11 @@
 .pmd-flow-legend-row {
   display: contents;
 }
+.pmd-flow-legend .pmd-flow-chip {
+  min-width: 168px;
+}
 .pmd-flow-legend-pts {
-  font-family: var(--fx-pixel);
   font-weight: 700;
-  font-size: 14px;
   text-align: right;
 }
 .pmd-flow-legend-blurb {
@@ -531,12 +577,8 @@
 
 /* ---- play */
 .pmd-flow-meta {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   color: var(--fx-text-muted);
-  font-family: var(--fx-pixel);
-  font-size: 12px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
 }
 .pmd-flow-prompt {
   margin: 0 0 20px;
@@ -565,15 +607,8 @@
   outline-offset: 2px;
   background: #ffffff;
 }
-.pmd-flow-secs {
-  margin-right: auto;
-  color: var(--fx-pen-text);
-  font-family: var(--fx-pixel);
-  font-weight: 700;
-  font-size: 14px;
-}
 
-/* ---- the reveal */
+/* ---- the reveal: card, tier name, points, on a stage of fixed height */
 .pmd-flow-asked {
   margin: 0;
   color: var(--fx-text-muted);
@@ -584,164 +619,168 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  margin: 20px 0 0;
+  justify-content: flex-start;
+  gap: 16px;
+  min-height: 264px;
+  margin: 24px 0 0;
   text-align: center;
 }
 .pmd-flow-typed {
-  margin: 12px 0 0;
+  margin: 0;
   color: var(--fx-text-muted);
   font-size: 14px;
-  text-align: center;
 }
 
-/* The highlighter, tinted per tier. */
-.pmd-flow-hl {
+/* The answer card: dark border, tier strip on top, hard drop shadow. */
+.pmd-flow-card {
   position: relative;
-  isolation: isolate;
-  display: inline-block;
-  padding: 0 0.25em;
-  background: none;
+  box-sizing: border-box;
+  min-width: 208px;
+  max-width: calc(100% - 128px);
+  padding: 20px 24px 14px;
+  border: 2px solid var(--fx-line);
+  background: var(--fx-panel-hi);
+  box-shadow: 4px 4px 0 var(--fx-line);
   color: var(--fx-text);
-  font-family: var(--fx-ui);
 }
-.pmd-flow-hl::before {
+.pmd-flow-card::before {
   content: '';
   position: absolute;
-  z-index: -1;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-bottom: 2px solid var(--fx-line);
   background: var(--tier);
 }
-.pmd-flow-hl-vault::before {
-  box-shadow: inset 0 0 0 1px #ffffff;
-}
-.pmd-flow-hl-miss::before {
-  display: none;
-}
-.pmd-flow-hl-miss::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  right: -2px;
-  top: 52%;
-  height: 4px;
-  background: var(--fx-pen);
-}
-.pmd-flow-reveal .pmd-flow-hl {
+.pmd-flow-card-text {
+  display: block;
   font-size: 28px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 36px;
+  overflow-wrap: anywhere;
 }
-.pmd-flow-verdict .pmd-flow-hl::before,
-.pmd-flow-verdict .pmd-flow-hl-miss::after {
-  animation: pmd-flow-wipe 300ms steps(6, end) both;
+/* The jackpot: inverted, gold on navy, a light line inside the border. */
+.pmd-flow-card-vault {
+  background: var(--fx-bar);
+  color: var(--fx-gold);
+  box-shadow: inset 0 0 0 1px var(--fx-panel-hi), 4px 4px 0 var(--fx-line);
 }
-@keyframes pmd-flow-wipe {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+.pmd-flow-card-vault::before {
+  top: 1px;
+  left: 1px;
+  right: 1px;
+}
+.pmd-flow-card-miss {
+  background: var(--fx-panel);
+}
+.pmd-flow-card-miss .pmd-flow-card-text,
+.pmd-flow-struck {
+  color: var(--fx-text-muted);
+  text-decoration: line-through 3px var(--fx-pen);
+}
+/* A ring flashes round the card for three steps (Rare and rarer). */
+.pmd-flow-ring {
+  animation: pmd-flow-ring 150ms steps(1, end);
+}
+@keyframes pmd-flow-ring {
+  0% { outline: 4px solid #ffffff; outline-offset: 4px; }
+  33% { outline: 4px solid var(--tier); outline-offset: 8px; }
+  66% { outline: 2px solid var(--fx-line); outline-offset: 12px; }
 }
 
-/* The tier name: big pixel type in the tier's colour. */
+/* The tier name: a pixel tag of the tier's colour. */
 .pmd-flow-stamp {
-  color: var(--tier, var(--fx-pen));
-  font-family: var(--fx-pixel);
+  padding: 8px 12px;
+  border: 2px solid var(--fx-line);
+  background: var(--tier);
+  color: var(--fx-text);
   font-weight: 700;
-  font-size: 36px;
-  line-height: 44px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  text-shadow: var(--fx-outline);
+  font-size: 32px;
+  line-height: 32px;
   animation: pmd-flow-pop 120ms steps(1, end) 300ms backwards;
 }
-/* Stock is small and plain: no colour, no outline. */
 .pmd-flow-stamp-common {
-  color: var(--fx-text-muted);
+  padding: 4px 8px;
   font-size: 16px;
-  line-height: 24px;
-  text-shadow: none;
+  line-height: 16px;
 }
+.pmd-flow-stamp-uncommon,
 .pmd-flow-stamp-miss {
   font-size: 24px;
-  line-height: 32px;
+  line-height: 24px;
+}
+.pmd-flow-stamp-vault {
+  background: var(--fx-bar);
+  color: var(--fx-gold);
+  box-shadow: inset 0 0 0 1px var(--fx-panel-hi);
+}
+.pmd-flow-stamp-miss {
+  color: var(--fx-miss-ink);
+}
+
+/* The points: gold on a navy badge, under the tier name, and they stay. */
+.pmd-flow-gain,
+.pmd-flow-fly {
+  padding: 4px 8px;
+  border: 2px solid var(--fx-line);
+  background: var(--fx-bar);
+  color: var(--fx-gold);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 24px;
 }
 .pmd-flow-gain {
-  color: var(--fx-gold);
-  font-family: var(--fx-pixel);
-  font-weight: 700;
-  font-size: 48px;
-  line-height: 52px;
-  text-shadow: var(--fx-outline);
   animation: pmd-flow-show 1ms steps(1, end) 300ms backwards;
 }
-.pmd-flow-got-common .pmd-flow-gain {
-  color: var(--fx-text);
-  font-size: 20px;
-  line-height: 24px;
-  text-shadow: none;
-}
-/* Once the points have flown, their place stays but they are gone. */
-.pmd-flow-gain-spent {
-  visibility: hidden;
+.pmd-flow-got-common .pmd-flow-gain,
+.pmd-flow-fly-small {
+  font-size: 16px;
+  line-height: 16px;
 }
 @keyframes pmd-flow-show {
   from { visibility: hidden; }
 }
-/* The points on their way up to the header score. */
+/* A copy of the points on its way to the header score. */
 .pmd-flow-fly {
   position: fixed;
   z-index: 2;
-  color: var(--fx-gold);
-  font-family: var(--fx-pixel);
-  font-weight: 700;
-  font-size: 48px;
-  line-height: 52px;
-  text-shadow: var(--fx-outline);
-  transform-origin: top left;
-  transition: transform 300ms steps(6, end);
   pointer-events: none;
 }
-.pmd-flow-fly-small {
-  font-size: 20px;
-  line-height: 24px;
-  text-shadow: 2px 2px 0 var(--fx-line);
-}
-/* A Vault Find's sparks burst out from the middle of the reveal. */
+
+/* Square sparks off the card's corners and edges (Rare and rarer). */
 .pmd-flow-burst {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
+  inset: 0;
   pointer-events: none;
 }
 .pmd-flow-spark {
-  --a: calc(var(--k) * 22.5deg);
-  --d: 120px;
   position: absolute;
-  left: -4px;
-  top: -4px;
+  left: var(--x);
+  top: var(--y);
   width: 8px;
   height: 8px;
-  background: var(--fx-gold);
+  margin: -4px 0 0 -4px;
+  background: var(--tier);
   box-shadow: 2px 2px 0 var(--fx-line);
   opacity: 0;
-  animation: pmd-flow-spark 480ms steps(4, end) 300ms;
+  animation: pmd-flow-spark 400ms steps(4, end) 300ms;
 }
-.pmd-flow-spark:nth-child(3n + 2) {
-  --d: 160px;
+.pmd-flow-card-vault .pmd-flow-spark {
+  background: var(--fx-gold-deep);
 }
-.pmd-flow-spark:nth-child(3n) {
-  --d: 200px;
-}
-.pmd-flow-spark:nth-child(even) {
-  width: 6px;
-  height: 6px;
-  background: #ffffff;
-}
+.pmd-flow-spark:nth-child(1) { --x: 0%; --y: 0%; --dx: -1; --dy: -1; }
+.pmd-flow-spark:nth-child(2) { --x: 50%; --y: 0%; --dx: 0; --dy: -1; }
+.pmd-flow-spark:nth-child(3) { --x: 100%; --y: 0%; --dx: 1; --dy: -1; }
+.pmd-flow-spark:nth-child(4) { --x: 100%; --y: 50%; --dx: 1; --dy: 0; }
+.pmd-flow-spark:nth-child(5) { --x: 100%; --y: 100%; --dx: 1; --dy: 1; }
+.pmd-flow-spark:nth-child(6) { --x: 50%; --y: 100%; --dx: 0; --dy: 1; }
+.pmd-flow-spark:nth-child(7) { --x: 0%; --y: 100%; --dx: -1; --dy: 1; }
+.pmd-flow-spark:nth-child(8) { --x: 0%; --y: 50%; --dx: -1; --dy: 0; }
 @keyframes pmd-flow-spark {
-  0% { opacity: 1; transform: translate(calc(cos(var(--a)) * 40px), calc(sin(var(--a)) * 24px)); }
+  0% { opacity: 1; transform: translate(calc(var(--dx) * 8px), calc(var(--dy) * 8px)); }
   99% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(cos(var(--a)) * var(--d)), calc(sin(var(--a)) * var(--d) * 0.6)); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 40px), calc(var(--dy) * 32px)); }
 }
 
 /* Panel motion: a shake, a landing thud, a flip to the next prompt. */
@@ -773,33 +812,23 @@
 .pmd-flow-score {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 16px;
 }
 .pmd-flow-score-num {
-  font-family: var(--fx-pixel);
   font-weight: 700;
   font-size: 64px;
   line-height: 64px;
 }
-.pmd-flow-score-of {
+.pmd-flow-score-of,
+.pmd-flow-score-sub {
   color: var(--fx-text-muted);
-  font-family: var(--fx-pixel);
-  font-size: 14px;
 }
 .pmd-flow-score-sub {
   margin-left: auto;
-  color: var(--fx-text-muted);
-  font-family: var(--fx-pixel);
-  font-size: 12px;
-  letter-spacing: 1px;
 }
 .pmd-flow-depth {
-  margin: 8px 0 16px;
-  font-family: var(--fx-pixel);
+  margin: 16px 0;
   font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
 }
 .pmd-flow-summary .pmd-flow-strip {
   margin-bottom: 16px;
@@ -817,12 +846,13 @@
 .pmd-flow-row {
   border-bottom: 2px solid var(--fx-panel-lo);
 }
+/* A row: a thin stripe of the tier's colour, the answer, the points. */
 .pmd-flow-row-sum {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr) auto;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  min-height: 42px;
+  min-height: 44px;
   cursor: pointer;
   list-style: none;
 }
@@ -832,6 +862,12 @@
 .pmd-flow-row-sum:hover {
   background: var(--fx-panel-hi);
 }
+.pmd-flow-stripe {
+  align-self: stretch;
+  margin: 6px 0;
+  background: var(--tier);
+  box-shadow: inset 0 0 0 2px var(--fx-line);
+}
 .pmd-flow-row-answer {
   overflow: hidden;
   font-size: 16px;
@@ -839,15 +875,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pmd-flow-row-answer .pmd-flow-hl {
-  padding: 0 2px;
+.pmd-flow-row-answer .pmd-flow-struck {
   font-weight: 400;
 }
 .pmd-flow-row-pts {
   padding-right: 4px;
-  font-family: var(--fx-pixel);
   font-weight: 700;
-  font-size: 14px;
+}
+/* An open row holds at most about 160px and scrolls inside. */
+.pmd-flow-row-more {
+  max-height: 160px;
+  overflow-y: auto;
+  margin: 0 0 12px 26px;
+  padding-right: 8px;
+  scrollbar-color: var(--fx-text-muted) var(--fx-panel-lo);
 }
 .pmd-flow-item-prompt {
   margin: 2px 0 8px;
@@ -857,40 +898,40 @@
 .pmd-flow-all-group {
   margin: 0 0 8px;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 28px;
 }
 .pmd-flow-all-group .pmd-flow-chip {
-  min-width: 0;
   margin-right: 6px;
-}
-.pmd-flow-row[open] .pmd-flow-all-group:last-child {
-  margin-bottom: 12px;
+  padding: 2px 6px;
 }
 
-/* ---- narrow windows: the same column, 16px from the edges */
+/* ---- narrow windows */
 @media (max-width: 720px) {
-  .pmd-flow-meter-label {
+  .pmd-flow-meter {
     display: none;
   }
 }
 @media (max-width: 640px) {
+  .pmd-flow-screen {
+    --fx-top: clamp(16px, 6vh, 48px);
+  }
   .pmd-flow-column {
-    padding: 16px 16px 24px;
+    padding: var(--fx-top) 16px 24px;
   }
-  /* The left margin has no drop shadow in it. */
-  .pmd-flow-meter {
-    right: auto;
-    left: 4px;
-  }
-  .pmd-flow-meter-cell {
-    width: 8px;
-    height: 8px;
+  .pmd-flow-panel {
+    max-height: calc(100vh - var(--fx-top) - 36px);
   }
   .pmd-flow-body {
     padding: 20px 16px 20px;
   }
+  .pmd-flow-bar {
+    padding-left: 12px;
+  }
   .pmd-flow-title {
     display: none;
+  }
+  .pmd-flow-hud {
+    gap: 12px;
   }
   .pmd-flow-strip {
     gap: 6px;
@@ -904,21 +945,16 @@
     height: 44px;
   }
   .pmd-flow-wordmark-text {
-    font-size: 44px;
+    font-size: 48px;
     line-height: 48px;
   }
   .pmd-flow-score-num {
-    font-size: 56px;
-    line-height: 56px;
+    font-size: 48px;
+    line-height: 48px;
   }
-  .pmd-flow-row-sum {
-    grid-template-columns: 96px minmax(0, 1fr) auto;
-    gap: 10px;
-  }
-  .pmd-flow-chip {
-    min-width: 96px;
-    padding: 4px 2px;
-    letter-spacing: 0;
+  .pmd-flow-card {
+    max-width: calc(100% - 80px);
+    min-width: 160px;
   }
   .pmd-flow-legend {
     grid-template-columns: max-content max-content;

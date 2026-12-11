@@ -7,7 +7,8 @@
  *
  * Each room has three values (`k1` the wall, `k2` the far shapes, `k3`
  * the near ones; colours in flowillion.css, darker and bluer per floor)
- * and one small warm accent, a lamp (`lamp`).
+ * and two small warm lights (`lamp`), each with a two-step halo (`glow`),
+ * set to the sides, clear of the game panel in the middle.
  *
  * Every room is an SVG of rects on a ROOM_W x ROOM_H grid. All furniture
  * sits between y 36 and y 156, so a crop that fills a wide or tall window
@@ -21,8 +22,10 @@ export const ROOM_H = 180;
 /** The rooms, top to bottom. */
 export const FLOOR_NAMES = ['Reading room', 'Stacks', 'Files', 'Vault'] as const;
 export const FLOORS = FLOOR_NAMES.length;
+/** Each room's level and short name, for the floor counter in the header. */
+export const FLOOR_TAGS = ['B1 · Reading', 'B2 · Stacks', 'B3 · Files', 'B4 · Vault'] as const;
 
-type Tone = 'k2' | 'k3' | 'lamp';
+type Tone = 'k2' | 'k3' | 'lamp' | 'glow';
 type Rect = [cls: Tone, x: number, y: number, w: number, h: number];
 type Draw = (cls: Tone, x: number, y: number, w: number, h: number) => void;
 
@@ -45,29 +48,36 @@ export function roomRects(floor: number): Rect[] {
     r('k3', mid - 64, 132, 4, 24);
     r('k3', mid + 60, 132, 4, 24);
     chair(r, mid - 92);
-    // A side table at the right with the room's one lamp, clear of the
-    // game panel, which covers the middle of the room.
+    // A side table at the right with a desk lamp; a sconce on the left wall.
     r('k3', 234, 132, 18, 3);
     r('k3', 236, 135, 2, 21);
     r('k3', 248, 135, 2, 21);
     r('k3', 242, 118, 2, 14);
     r('k3', 236, 112, 14, 4);
-    r('lamp', 238, 116, 10, 2);
+    light(r, 238, 116, 10, 2);
+    r('k3', 80, 74, 2, 8);
+    r('k3', 76, 70, 10, 2);
+    light(r, 77, 66, 8, 4);
   } else if (floor === 1) {
-    // The stacks: four tall cases, a lamp standing on the last one.
+    // The stacks: four tall cases, a lamp on the last, one hanging between.
     for (const bx of [12, 76, 186, 250]) bookcase(r, bx, 40, 58, GROUND, 4, bx);
     r('k3', 270, 30, 2, 10);
     r('k3', 264, 26, 14, 4);
-    r('lamp', 266, 30, 10, 2);
+    light(r, 266, 30, 10, 2);
+    r('k3', 73, 0, 1, 22);
+    r('k3', 69, 22, 9, 3);
+    light(r, 70, 25, 7, 2);
   } else if (floor === 2) {
     // The files: a pipe along the ceiling, two rows of cabinets, one bulb.
     r('k2', 0, 40, ROOM_W, 4);
     for (let x = 20; x < ROOM_W; x += 44) r('k3', x, 38, 4, 8);
     for (let i = 0; i < 5; i++) cabinet(r, 14 + i * 24, 76, i === 2);
     for (let i = 0; i < 5; i++) cabinet(r, 190 + i * 24, 76, false);
-    r('k3', 252, 44, 1, 18);
-    r('k3', 249, 62, 7, 3);
-    r('lamp', 250, 65, 5, 3);
+    for (const bx of [64, 252]) {
+      r('k3', bx, 44, 1, 18);
+      r('k3', bx - 3, 62, 7, 3);
+      light(r, bx - 2, 65, 5, 3);
+    }
   } else {
     // The vault: the round door at the left, deposit boxes at the right.
     for (let row = 0; row < 8; row++) {
@@ -85,9 +95,19 @@ export function roomRects(floor: number): Rect[] {
       r('k3', Math.round(cx + Math.cos(ang) * 39) - 1, Math.round(cy + Math.sin(ang) * 39) - 1, 3, 3);
     }
     disc(r, 'k3', cx, cy, 7);
-    r('lamp', cx - 2, cy - 2, 4, 4);
+    light(r, cx - 2, cy - 2, 4, 4);
+    // A caged wall lamp above the boxes.
+    r('k3', 246, 26, 12, 2);
+    light(r, 247, 28, 10, 3);
   }
   return out;
+}
+
+/** A warm light: the lit rect inside a two-step halo, hard edged. */
+function light(r: Draw, x: number, y: number, w: number, h: number): void {
+  r('glow', x - 6, y - 4, w + 12, h + 8);
+  r('glow', x - 3, y - 2, w + 6, h + 4);
+  r('lamp', x, y, w, h);
 }
 
 /** A tall window with a stepped arch, and its sill. */
