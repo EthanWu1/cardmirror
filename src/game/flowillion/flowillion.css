@@ -347,3 +347,12 @@
 .dbt-footer { border-top: 1px solid #2a3e57; margin-top: 30px; padding-top: 18px; font-size: 15px; color: var(--muted); }
 .dbt-footer p { line-height: 1.5; font-size: 14px; margin: 0 0 6px; }
 .dbt-footer a { color: inherit; text-underline-offset: 4px; }
+
+/* The answer falls as an index card; the tier lines are drawer labels. */
+.dbt-falling { background: linear-gradient(#b0414c 0 4px, #f4ecd8 4px); color: #1e1a2b !important; text-shadow: none; border-left: 8px solid var(--chip-color); box-shadow: 0 0 0 2px #0d0b18, 4px 4px 0 2px #0d0b1888, 0 0 30px var(--chip-color); padding: 10px 18px 6px; }
+.dbt-falling::after { color: var(--chip-color); opacity: 1; }
+.dbt-tier-line { border-top: 2px solid #c9a85a33; }
+.dbt-tier-line > span { top: -30px; padding: 3px 10px 1px; background: #d8cfb4; color: #3a3326; box-shadow: 0 0 0 2px #0d0b18, inset 0 -2px #a89f86; letter-spacing: .12em; }
+.dbt-tier-line img { opacity: 1; }
+.dbt-tier-line.dbt-active { border-top-color: var(--line-color); }
+.dbt-tier-line.dbt-active > span { background: var(--line-color); color: #0d0b18; text-shadow: none; box-shadow: 0 0 0 2px #0d0b18, 0 0 18px var(--line-color); }

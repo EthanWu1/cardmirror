@@ -279,86 +279,218 @@ export class Ocean {
     this.frame = requestAnimationFrame((x) => this.tick(x));
   }
 
-  /** Above the floor: a night reading room with tall windows, a wall of
-   *  books, hanging lamps and a desk with a lamp where the boat was. */
+  /** Above the floor: a night reading room. Arched windows with moonlight
+   *  falling in, panelled walls, a wall of books, hanging lamps, a clock
+   *  that keeps real time, a SILENCE sign, a rug and the reading desk. */
   private readingRoom(w: number, sea: number, mobile: boolean): void {
-    const c = this.ctx!;
-    const wall = c.createLinearGradient(0, sea - 620, 0, sea);
-    wall.addColorStop(0, '#1d1630'); wall.addColorStop(0.6, '#2e2340'); wall.addColorStop(1, '#43324f');
+    const c = this.ctx!, t = this.time;
+    const s = mobile ? 0.5 : 1;
+    const wall = c.createLinearGradient(0, sea - 640, 0, sea);
+    wall.addColorStop(0, '#171127'); wall.addColorStop(0.55, '#2a1f3c'); wall.addColorStop(1, '#3b2c4a');
     c.fillStyle = wall;
     c.fillRect(0, 0, w, sea + 8);
-    const s = mobile ? 0.5 : 1;
-    // Windows with a moon.
-    for (const fx of [0.12, 0.38, 0.62, 0.86]) {
-      const ww = 96 * s, wh = 220 * s, wx = w * fx - ww / 2, wy = sea - 560 * s;
+    // Wallpaper stripes and a moulding.
+    for (let x = 0; x < w; x += 36) {
+      c.fillStyle = '#ffffff06';
+      c.fillRect(x, 0, 14, sea - 250 * s);
+    }
+    c.fillStyle = '#4a3326';
+    c.fillRect(0, sea - 262 * s, w, 6 * s);
+    c.fillStyle = '#6b4a35';
+    c.fillRect(0, sea - 262 * s, w, 2 * s);
+
+    // Arched windows with a moon, stars and light falling in.
+    const wins = Math.max(3, Math.round(w / 480));
+    for (let i = 0; i < wins; i++) {
+      const fx = (i + 0.5) / wins;
+      const ww = 110 * s, wh = 230 * s, wx = w * fx - ww / 2, wy = sea - 580 * s;
+      const beam = c.createLinearGradient(0, wy, 0, sea);
+      beam.addColorStop(0, '#9ec8ff1a'); beam.addColorStop(1, '#9ec8ff00');
+      c.fillStyle = beam;
+      c.beginPath();
+      c.moveTo(wx, wy + wh);
+      c.lineTo(wx + ww, wy + wh);
+      c.lineTo(wx + ww + 160 * s, sea);
+      c.lineTo(wx + 60 * s, sea);
+      c.closePath();
+      c.fill();
       c.fillStyle = '#120d1c';
-      c.fillRect(wx - 6 * s, wy - 6 * s, ww + 12 * s, wh + 12 * s);
-      c.fillStyle = '#1b3a5c';
+      c.beginPath();
+      c.arc(wx + ww / 2, wy, ww / 2 + 8 * s, Math.PI, 0);
+      c.fill();
+      c.fillRect(wx - 8 * s, wy, ww + 16 * s, wh + 8 * s);
+      const sky = c.createLinearGradient(0, wy - ww / 2, 0, wy + wh);
+      sky.addColorStop(0, '#0f1f3d'); sky.addColorStop(1, '#2a4d7a');
+      c.fillStyle = sky;
+      c.beginPath();
+      c.arc(wx + ww / 2, wy, ww / 2, Math.PI, 0);
+      c.fill();
       c.fillRect(wx, wy, ww, wh);
-      c.fillStyle = '#244c74';
-      c.fillRect(wx, wy + wh * 0.55, ww, wh * 0.45);
+      for (let k = 0; k < 8; k++) {
+        const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + k * 1.3 + i));
+        c.fillStyle = `rgba(255,255,255,${0.7 * twinkle})`;
+        c.fillRect(wx + seed(k + i * 9) * ww, wy - ww / 3 + seed(k + 50 + i) * wh * 0.6, 2, 2);
+      }
+      if (i === wins - 1) {
+        c.fillStyle = '#ffeaa7';
+        c.beginPath();
+        c.arc(wx + ww * 0.65, wy - 10 * s, 18 * s, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#0f1f3d';
+        c.beginPath();
+        c.arc(wx + ww * 0.65 + 8 * s, wy - 14 * s, 15 * s, 0, Math.PI * 2);
+        c.fill();
+      }
       c.fillStyle = '#120d1c';
-      c.fillRect(wx + ww / 2 - 2 * s, wy, 4 * s, wh);
+      c.fillRect(wx + ww / 2 - 2 * s, wy - ww / 2, 4 * s, wh + ww / 2);
       c.fillRect(wx, wy + wh / 3, ww, 4 * s);
+      c.fillRect(wx, wy + (wh * 2) / 3, ww, 4 * s);
+      c.fillStyle = '#5a3d28';
+      c.fillRect(wx - 12 * s, wy + wh + 4 * s, ww + 24 * s, 6 * s);
     }
-    c.fillStyle = '#ffeaa7';
-    c.fillRect(w * 0.86 + 8 * s, sea - 540 * s, 30 * s, 30 * s);
-    // A long low bookshelf under the windows.
-    bookcase(c, 0, sea - 250 * s, w, 250 * s, 7, 0.9);
-    // Hanging lamps.
+
+    // The clock, between the first two windows, with real hands.
+    if (wins >= 2) {
+      const cx = w * (1 / wins), cy = sea - 470 * s, r = 30 * s;
+      c.fillStyle = '#3a2618';
+      c.beginPath();
+      c.arc(cx, cy, r + 6 * s, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#efe4c6';
+      c.beginPath();
+      c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#3a2618';
+      for (let k = 0; k < 12; k++) c.fillRect(cx + Math.sin((k / 6) * Math.PI) * (r - 5 * s) - 1, cy - Math.cos((k / 6) * Math.PI) * (r - 5 * s) - 1, 3, 3);
+      const d = new Date();
+      const hand = (a: number, len: number, width: number, col: string): void => {
+        c.strokeStyle = col;
+        c.lineWidth = width;
+        c.beginPath();
+        c.moveTo(cx, cy);
+        c.lineTo(cx + Math.sin(a) * len, cy - Math.cos(a) * len);
+        c.stroke();
+      };
+      hand(((d.getHours() % 12) + d.getMinutes() / 60) * (Math.PI / 6), r * 0.5, 3 * s, '#1a1020');
+      hand((d.getMinutes() + d.getSeconds() / 60) * (Math.PI / 30), r * 0.75, 2 * s, '#1a1020');
+      hand(d.getSeconds() * (Math.PI / 30), r * 0.8, 1, '#c43a6a');
+    }
+    // SILENCE sign between the next two windows.
+    if (wins >= 3) {
+      const sx = w * (2 / wins), sy = sea - 480 * s;
+      c.fillStyle = '#1a1020';
+      c.fillRect(sx - 56 * s, sy - 16 * s, 112 * s, 32 * s);
+      c.fillStyle = '#c9a85a';
+      c.fillRect(sx - 52 * s, sy - 12 * s, 104 * s, 24 * s);
+      c.fillStyle = '#1a1020';
+      c.font = `${Math.round(20 * s)}px "Debatillion VT"`;
+      c.textAlign = 'center';
+      c.fillText('SILENCE', sx, sy + 6 * s);
+      c.textAlign = 'left';
+    }
+
+    // The long bookshelf along the wall.
+    bookcase(c, 0, sea - 250 * s, w, 250 * s, 7, 0.95);
+    // Hanging lamps, swinging a little.
     for (const fx of [0.25, 0.5, 0.75]) {
-      const lx = w * fx;
-      c.fillStyle = '#120d1c';
-      c.fillRect(lx - 1, 0, 2, sea - 470 * s);
-      c.fillStyle = '#ff5d8f';
-      c.fillRect(lx - 18 * s, sea - 470 * s, 36 * s, 14 * s);
-      const glow = c.createRadialGradient(lx, sea - 450 * s, 4, lx, sea - 450 * s, 160 * s);
-      glow.addColorStop(0, '#ffd16640'); glow.addColorStop(1, '#ffd16600');
+      const lx = w * fx + Math.sin(t * 0.8 + fx * 9) * 4;
+      const ly = sea - 470 * s;
+      c.strokeStyle = '#120d1c';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(w * fx, 0);
+      c.lineTo(lx, ly);
+      c.stroke();
+      const flicker = 0.85 + 0.15 * Math.sin(t * 11 + fx * 20) * Math.sin(t * 2.3);
+      const glow = c.createRadialGradient(lx, ly + 20, 4, lx, ly + 20, 180 * s);
+      glow.addColorStop(0, `rgba(255,209,102,${0.28 * flicker})`); glow.addColorStop(1, 'rgba(255,209,102,0)');
       c.fillStyle = glow;
-      c.fillRect(lx - 160 * s, sea - 610 * s, 320 * s, 320 * s);
+      c.fillRect(lx - 180 * s, ly - 160 * s, 360 * s, 360 * s);
+      c.fillStyle = '#c43a6a';
+      c.beginPath();
+      c.moveTo(lx - 22 * s, ly + 14 * s);
+      c.lineTo(lx - 10 * s, ly);
+      c.lineTo(lx + 10 * s, ly);
+      c.lineTo(lx + 22 * s, ly + 14 * s);
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#ff5d8f';
+      c.fillRect(lx - 10 * s, ly, 20 * s, 4 * s);
+      c.fillStyle = `rgba(255,233,168,${flicker})`;
+      c.fillRect(lx - 6 * s, ly + 14 * s, 12 * s, 4 * s);
     }
-    this.desk(w * 0.25, sea - 1, w / 288);
+    // A rug before the stairwell.
+    c.fillStyle = '#5a1f2e';
+    c.fillRect(w * 0.5 - 150, sea - 8, 300, 8);
+    c.fillStyle = '#c9a85a';
+    for (let x = w * 0.5 - 146; x < w * 0.5 + 146; x += 12) c.fillRect(x, sea - 6, 6, 2);
+    this.desk(w * 0.22, sea - 1, w / 288);
   }
 
-  /** The desk with a pink lamp and a stack of cards. */
+  /** The reading desk: lamp, a stack of cards, a highlighter, an open tub. */
   private desk(x: number, y: number, s: number): void {
-    const c = this.ctx!;
+    const c = this.ctx!, t = this.time;
     c.save();
     c.translate(Math.round(x), Math.round(y));
     c.scale(s, s);
+    const glow = c.createRadialGradient(22, -14, 1, 22, -14, 26);
+    glow.addColorStop(0, `rgba(255,209,102,${0.35 + 0.05 * Math.sin(t * 9)})`); glow.addColorStop(1, 'rgba(255,209,102,0)');
+    c.fillStyle = glow;
+    c.fillRect(-6, -40, 56, 50);
     c.fillStyle = '#6b4a35';
-    for (const [a, b, w, h] of [[0, -9, 30, 2], [1, -7, 2, 7], [27, -7, 2, 7], [3, -7, 24, 1], [20, -6, 6, 5]] as const) c.fillRect(a, b, w, h);
+    for (const [a, b, w, h] of [[0, -9, 34, 2], [1, -7, 2, 7], [31, -7, 2, 7], [3, -7, 28, 1], [22, -6, 8, 5]] as const) c.fillRect(a, b, w, h);
+    c.fillStyle = '#8a6440';
+    c.fillRect(0, -9, 34, 1);
+    c.fillStyle = '#c9a85a';
+    c.fillRect(25, -4, 2, 1);
     c.fillStyle = '#f4ecd8';
     c.fillRect(4, -11, 9, 2);
     c.fillRect(5, -12, 8, 1);
+    c.fillStyle = '#a89f86';
+    c.fillRect(5, -11, 7, 1);
+    c.fillStyle = '#2b5f73';
+    c.fillRect(-10, -6, 9, 6);
+    c.fillStyle = '#e8dcc0';
+    c.fillRect(-9, -8, 2, 3);
+    c.fillRect(-6, -9, 2, 4);
     c.fillStyle = '#1a1020';
-    c.fillRect(22, -18, 1, 9);
-    c.fillRect(20, -10, 5, 1);
+    c.fillRect(24, -18, 1, 9);
+    c.fillRect(22, -10, 5, 1);
     c.fillStyle = '#ff5682';
-    c.fillRect(19, -21, 7, 3);
-    c.fillRect(20, -22, 5, 1);
+    c.fillRect(21, -21, 7, 3);
+    c.fillRect(22, -22, 5, 1);
     c.fillStyle = '#ffe14d';
     c.fillRect(15, -11, 4, 2);
+    c.fillStyle = '#ff5d8f';
+    c.fillRect(15, -11, 1, 2);
     c.restore();
   }
 
-  /** A loose index card, fluttering; `glow` ones have a highlighted line. */
+  /** A loose index card: it flips as it drifts, lines on one side,
+   *  and the `glow` ones have a highlighted line. */
   private fish(x: number, y: number, s: number, dir = 1, glow = false): void {
     const c = this.ctx!;
+    const flip = Math.cos(this.time * 2.2 + x * 0.03);
     c.save();
-    c.translate(x, y);
-    c.rotate(Math.sin(this.time * 2 + x * 0.05) * 0.25 * dir);
-    c.scale(s, s);
-    c.fillStyle = '#0c1626';
+    c.translate(x, y + Math.sin(this.time * 1.6 + x * 0.02) * 4);
+    c.rotate(Math.sin(this.time * 1.3 + x * 0.05) * 0.3 * dir);
+    c.scale(s * 1.4, s * 1.4 * Math.max(0.15, Math.abs(flip)));
+    const front = flip > 0;
+    c.fillStyle = front ? '#3a4152' : '#2a303e';
     c.fillRect(-8, -5, 16, 10);
-    c.fillStyle = glow ? '#3a4a5c' : '#1c2a3c';
+    c.fillStyle = front ? '#8a8676' : '#5a5a5e';
     c.fillRect(-7, -4, 14, 8);
-    c.fillStyle = glow ? '#ffe14d' : '#2a3a4e';
-    c.fillRect(-5, -2, 10, 1);
-    c.fillStyle = '#2a3a4e';
-    c.fillRect(-5, 1, 7, 1);
+    if (front) {
+      c.fillStyle = '#b0414c';
+      c.fillRect(-7, -4, 14, 1);
+      c.fillStyle = glow ? '#ffe14d' : '#5e5a50';
+      c.fillRect(-5, -1, 10, 1);
+      c.fillStyle = '#5e5a50';
+      c.fillRect(-5, 1, 7, 1);
+    }
     c.restore();
   }
+
   private bubble(x: number, y: number, r: number, alpha = 0.5): void {
     const c = this.ctx!;
     c.strokeStyle = `rgba(232,220,192,${alpha})`;
@@ -426,16 +558,7 @@ export class Ocean {
     }
     this.seaLife(worldY);
     if (!this.lowPower) this.ambient(worldY);
-    if (this.cameraDepth > 3200) {
-      const floorY = worldY(7000);
-      c.fillStyle = '#09192b';
-      c.beginPath();
-      c.moveTo(0, floorY);
-      for (let x = 0; x <= w + 20; x += 12) c.lineTo(x, floorY + Math.sin(x * 0.014) * 30 + Math.sin(x * 0.045) * 9);
-      c.lineTo(w, h);
-      c.lineTo(0, h);
-      c.fill();
-    }
+    if (this.cameraDepth > 3200) this.vaultFloor(worldY(7000));
     // The depth ruler.
     const rulerX = w - l.rail - 14;
     c.lineWidth = 1.5;
@@ -533,6 +656,79 @@ export class Ocean {
     mascot.style.height = `${size}px`;
     mascot.style.left = `${this.mx * w - size / 2}px`;
     mascot.style.top = `${this.my * h - size / 2}px`;
+  }
+
+  /** The vault floor at 7,000 m: stone tiles and a round vault door that
+   *  swings open (gold light behind it) on a One in a Debatillion. */
+  private vaultFloor(floorY: number): void {
+    const c = this.ctx!, w = this.w, h = this.h;
+    if (floorY > h + 200) return;
+    c.fillStyle = '#0a1220';
+    c.fillRect(0, floorY, w, h - floorY + 400);
+    for (let x = 0; x < w; x += 64) {
+      for (let row = 0; row < 6; row++) {
+        c.fillStyle = (x / 64 + row) % 2 ? '#0e1a2c' : '#0b1626';
+        c.fillRect(x + (row % 2) * 32, floorY + row * 24, 62, 22);
+      }
+    }
+    c.fillStyle = '#c9a85a55';
+    c.fillRect(0, floorY, w, 2);
+    // The door, set into the back wall just above the floor.
+    this.vaultDoor(w / 2, floorY - 150, 0);
+  }
+
+  /** A round vault door; open from 0 (shut) to 1 (swung aside, gold light behind). */
+  private vaultDoor(cx: number, cy: number, open: number): void {
+    const c = this.ctx!, r = 130;
+    c.fillStyle = '#05080f';
+    c.beginPath();
+    c.arc(cx, cy, r + 24, 0, Math.PI * 2);
+    c.fill();
+    if (open > 0) {
+      const g = c.createRadialGradient(cx, cy, 10, cx, cy, r + 200 * open);
+      g.addColorStop(0, `rgba(255,232,150,${0.95 * open})`);
+      g.addColorStop(0.4, `rgba(255,209,102,${0.5 * open})`);
+      g.addColorStop(1, 'rgba(255,209,102,0)');
+      c.fillStyle = g;
+      c.fillRect(cx - r - 260, cy - r - 260, (r + 260) * 2, (r + 260) * 2);
+    }
+    c.save();
+    c.translate(cx - r * open * 0.9, cy);
+    c.scale(1 - open * 0.75, 1);
+    c.fillStyle = '#3a4656';
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#4f5d70';
+    c.beginPath();
+    c.arc(0, 0, r - 14, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#2a3442';
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      c.fillRect(Math.cos(a) * (r - 7) - 3, Math.sin(a) * (r - 7) - 3, 6, 6);
+    }
+    // The wheel turns as the door unlocks.
+    const spin = this.time * 0.2 + open * Math.PI * 2;
+    c.strokeStyle = '#c9a85a';
+    c.lineWidth = 6;
+    for (let k = 0; k < 3; k++) {
+      const a = spin + (k / 3) * Math.PI;
+      c.beginPath();
+      c.moveTo(Math.cos(a) * -48, Math.sin(a) * -48);
+      c.lineTo(Math.cos(a) * 48, Math.sin(a) * 48);
+      c.stroke();
+    }
+    c.fillStyle = '#c9a85a';
+    c.beginPath();
+    c.arc(0, 0, 14, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#1a1020';
+    c.font = '15px "Debatillion VT"';
+    c.textAlign = 'center';
+    c.fillText('THE VAULT', 0, r - 26);
+    c.textAlign = 'left';
+    c.restore();
   }
 
   /** Moving light and life on top of the cached archive. */
@@ -713,6 +909,13 @@ export class Ocean {
         c.drawImage(school, -16, -16, 32, 32);
         c.restore();
       }
+    }
+    // One in a Debatillion: the vault door swings open behind the answer.
+    if (tier === 'vault' && landed) {
+      c.save();
+      c.globalAlpha = 0.85;
+      this.vaultDoor(x + 24, y + 20, clamp((now() - (this.goldLandAt || now())) / 1600, 0, 1));
+      c.restore();
     }
     const krill = this.sprites.gold;
     if (tier === 'vault' && krill?.complete) {
