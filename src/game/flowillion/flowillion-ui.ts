@@ -40,7 +40,8 @@ const ICONS = TIER_ICONS;
 const KRILL_GOLD = BUDDY_GOLD;
 
 /** What the judge says, per tier (one picked per answer). */
-const JUDGE: Record<Rarity | 'wrong' | 'timeout', readonly string[]> = {
+const JUDGE: Record<Rarity | 'wrong' | 'timeout' | 'skip', readonly string[]> = {
+  skip: ['“Conceded. Moving on.”', '“Skipped. Extend nothing.”'],
   common: ['“Heard it six times today.”', '“Stock. Extend it next time.”', '“On everyone’s flow.”'],
   uncommon: ['“Pulled from last season’s tubs.”', '“Solid prep. Backfile material.”', '“I’ll write that down.”'],
   rare: ['“Most of the room missed that.”', '“Okay, that’s a real card.”', '“Didn’t see that coming.”'],
@@ -257,7 +258,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   promptCard.hidden = true;
 
   // Landing
-  const landing = el('section', 'dbt-landing dbt-pixel');
+  const landing = el('section', 'dbt-landing');
   landing.setAttribute('role', 'status');
   landing.hidden = true;
 
@@ -337,7 +338,10 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   inputWrap.append(input, el('div', 'dbt-time-bar'));
   const submitBtn = el('button', 'dbt-submit', 'READ');
   submitBtn.type = 'submit';
-  form.append(timer, inputWrap, submitBtn);
+  const skipBtn = el('button', 'dbt-skip', 'SKIP');
+  skipBtn.type = 'button';
+  skipBtn.title = 'Skip this prompt (scores 0)';
+  form.append(timer, inputWrap, submitBtn, skipBtn);
   dock.append(answerStatus, form);
   const previewLabel = el('p', 'dbt-preview-label dbt-pixel');
   previewLabel.hidden = true;
@@ -354,7 +358,10 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   results.hidden = true;
 
   const stage = el('div', 'dbt-game');
-  stage.append(canvas, ...fxLayers, closeBtn, utility, hero, hud, mascot, promptCard, landing, falling, ladder, intro, dock, previewLabel, nextWrap, results);
+  const homeBtn = btn('dbt-square dbt-home', '⌂', () => goHome());
+  homeBtn.title = 'Back to the title (the prompt on screen counts as a miss)';
+  homeBtn.setAttribute('aria-label', 'Back to the title');
+  stage.append(canvas, ...fxLayers, closeBtn, homeBtn, utility, hero, hud, mascot, promptCard, landing, falling, ladder, intro, dock, previewLabel, nextWrap, results);
   screen.append(stage);
 
   const ocean = new Ocean(canvas, { hero, intro, promptCard, landing, ladder, mascot }, { gold: ICONS.vault, tub: ICONS.uncommon });
@@ -471,6 +478,15 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     popOverlay(overlayToken);
     screen.remove();
     restoreFocus();
+  };
+
+  /** Back to the title; a daily prompt on screen counts as a miss, as on close. */
+  const goHome = (): void => {
+    abandon();
+    abandon = () => {};
+    stopTimer();
+    clearBeats();
+    showTitle();
   };
 
   /** Today's prompts and what is saved for them. With `settle`, a prompt left on
@@ -616,7 +632,11 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         // does; submitting the corrected text again scores it.
         if (r.answer && !timedOut && normalizeAnswer(raw) !== normalizeAnswer(r.answer)) {
           answerStatus.className = 'dbt-answer-status dbt-correction';
-          answerStatus.replaceChildren(`“${raw}” → corrects to “${r.answer}”`, el('small', undefined, 'submit again to confirm · or edit'));
+          answerStatus.replaceChildren(
+            el('span', 'dbt-dym', 'DID YOU MEAN'),
+            el('strong', 'dbt-dym-answer', r.answer),
+            el('small', undefined, `you typed “${raw}” · enter to accept · keep typing to change`),
+          );
           input.value = r.answer;
           submitBtn.disabled = false;
           return;
@@ -631,6 +651,14 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         for (let i = 0; i < 12; i++) ocean.typeAt(rect.left + Math.random() * rect.width, rect.top + Math.random() * rect.height, 1);
         plunge(index, standing, before);
       }
+      skipBtn.onclick = () => {
+        if (done || phase !== 'answering') return;
+        done = true;
+        abandon = () => {};
+        stopTimer();
+        const standing = save(index, scoreAnswer(prompt, '', { provider }));
+        plunge(index, standing, total);
+      };
       form.onsubmit = (e) => {
         e.preventDefault();
         finish(false);
@@ -727,7 +755,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       const ans = el('h2', 'dbt-land-answer', r.answer ? `“${r.answer}”` : r.guess ? `“${r.guess}”` : '—');
       const pts = el('p', 'dbt-land-points');
       pts.append(el('b', 'dbt-gain', `+${r.points} PTS`), r.points ? ` · sink ${(r.points * 10).toLocaleString('en-US')}m` : '');
-      const quip = judge(tier ?? (r.guess ? 'wrong' : 'timeout'));
+      const quip = judge(tier ?? (r.guess ? 'wrong' : r.timedOut ? 'timeout' : 'skip'));
       landing.append(icon, tierName, ans, pts, el('p', 'dbt-land-quip', quip));
       if (r.answer && r.guess && r.guess.trim().toLowerCase() !== r.answer.trim().toLowerCase()) {
         landing.append(el('p', 'dbt-typed', `you typed “${r.guess}”`));

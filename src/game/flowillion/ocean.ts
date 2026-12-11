@@ -425,6 +425,7 @@ export class Ocean {
       this.fish(x, yy, 0.6 + seed(i + 9) * 0.8, direction, this.cameraDepth > 600 && i % 7 === 0);
     }
     this.seaLife(worldY);
+    if (!this.lowPower) this.ambient(worldY);
     if (this.cameraDepth > 3200) {
       const floorY = worldY(7000);
       c.fillStyle = '#09192b';
@@ -532,6 +533,116 @@ export class Ocean {
     mascot.style.height = `${size}px`;
     mascot.style.left = `${this.mx * w - size / 2}px`;
     mascot.style.top = `${this.my * h - size / 2}px`;
+  }
+
+  /** Moving light and life on top of the cached archive. */
+  private ambient(worldY: (d: number) => number): void {
+    const c = this.ctx!, t = this.time, w = this.w, h = this.h;
+    const mid = Math.min(w, Math.max(560, Math.min(760, w * 0.42)));
+    const left = (w - mid) / 2, right = w - left;
+    const visible = (d0: number, d1: number): boolean => worldY(d1) > 0 && worldY(d0) < h;
+
+    // The stacks: hanging lamps swing, their light cones sweep the shelves.
+    if (visible(0, 820) && left > 100) {
+      for (let i = 0; i < 4; i++) {
+        const side = i % 2 ? right + (w - right) / 2 : left / 2;
+        const top = worldY(120 + Math.floor(i / 2) * 330);
+        if (top < -400 || top > h + 50) continue;
+        const swing = Math.sin(t * 0.9 + i * 1.7) * 0.12;
+        const lx = side + Math.sin(swing) * 60, ly = top + Math.cos(swing) * 60;
+        c.strokeStyle = '#0d0910';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(side, top - 200);
+        c.lineTo(lx, ly);
+        c.stroke();
+        const flicker = 0.8 + 0.2 * Math.sin(t * 13 + i * 5) * Math.sin(t * 3.1 + i);
+        c.save();
+        c.translate(lx, ly);
+        c.rotate(swing);
+        const g = c.createLinearGradient(0, 0, 0, 360);
+        g.addColorStop(0, `rgba(255,209,102,${0.22 * flicker})`);
+        g.addColorStop(1, 'rgba(255,209,102,0)');
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(-14, 6);
+        c.lineTo(14, 6);
+        c.lineTo(110, 360);
+        c.lineTo(-110, 360);
+        c.closePath();
+        c.fill();
+        c.fillStyle = '#ff5d8f';
+        c.fillRect(-16, -2, 32, 8);
+        c.fillStyle = `rgba(255,233,168,${flicker})`;
+        c.fillRect(-6, 6, 12, 4);
+        c.restore();
+        // Dust turning in the beam.
+        for (let k = 0; k < 14; k++) {
+          const p = (t * 0.05 + seed(k + i * 31)) % 1;
+          const dx = (seed(k + 7 + i) - 0.5) * 160 * p, dy = 20 + p * 320;
+          c.fillStyle = `rgba(255,236,190,${0.5 * (1 - p) * flicker})`;
+          c.fillRect(lx + dx + Math.sin(t + k) * 6, ly + dy, 2, 2);
+        }
+      }
+    }
+
+    // The files: a librarian's torch sweeps along the cabinets.
+    if (visible(800, 2620)) {
+      for (const [i, band0, band1] of [[0, 0, left], [1, right, w]] as const) {
+        if (band1 - band0 < 100) continue;
+        const x = band0 + (band1 - band0) * (0.5 + 0.45 * Math.sin(t * 0.25 + i * 2));
+        const y = h * (0.35 + 0.2 * Math.sin(t * 0.17 + i));
+        const g = c.createRadialGradient(x, y, 4, x, y, 140);
+        g.addColorStop(0, 'rgba(160,230,255,0.18)');
+        g.addColorStop(1, 'rgba(160,230,255,0)');
+        c.fillStyle = g;
+        c.fillRect(x - 140, y - 140, 280, 280);
+      }
+    }
+
+    // The vault: tub labels breathe in and out.
+    if (visible(2600, 7100)) {
+      for (let i = 0; i < 18; i++) {
+        const side = i % 2 ? right + seed(i + 3) * (w - right) : seed(i + 3) * left;
+        const y = ((seed(i + 9) * h + t * 4) % h);
+        const a = Math.max(0, Math.sin(t * (0.6 + seed(i) * 0.8) + i * 2));
+        if (a < 0.05) continue;
+        const col = i % 3 === 0 ? '255,209,102' : i % 3 === 1 ? '71,206,217' : '237,74,139';
+        const g = c.createRadialGradient(side, y, 0, side, y, 46);
+        g.addColorStop(0, `rgba(${col},${0.35 * a})`);
+        g.addColorStop(1, `rgba(${col},0)`);
+        c.fillStyle = g;
+        c.fillRect(side - 46, y - 46, 92, 92);
+      }
+    }
+
+    // Now and then a paper plane made from a flow sheet glides across.
+    const cycle = 14, p = (t % cycle) / 5;
+    if (p < 1 && !this.reduced) {
+      const dir = Math.floor(t / cycle) % 2 ? 1 : -1;
+      const x = dir > 0 ? -40 + p * (w + 80) : w + 40 - p * (w + 80);
+      const y = h * 0.22 + Math.sin(p * Math.PI * 2) * 30 + p * 60;
+      c.save();
+      c.translate(x, y);
+      c.scale(dir, 1);
+      c.rotate(Math.cos(p * Math.PI * 2) * 0.15);
+      c.fillStyle = '#e8dcc0';
+      c.beginPath();
+      c.moveTo(16, 0);
+      c.lineTo(-12, -8);
+      c.lineTo(-6, 0);
+      c.lineTo(-12, 6);
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#a89f86';
+      c.beginPath();
+      c.moveTo(16, 0);
+      c.lineTo(-6, 0);
+      c.lineTo(-12, 6);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
   }
 
   private seaLife(worldY: (d: number) => number): void {

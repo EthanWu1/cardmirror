@@ -72,7 +72,7 @@ describe('Debatillion screen', () => {
     answer('omega answr');
     // A typo is shown corrected first; submitting again confirms.
     expect(phase()).toBe('answering');
-    expect(q('.dbt-correction')!.textContent).toContain('corrects to “Omega answer”');
+    expect(q('.dbt-dym-answer')!.textContent).toBe('Omega answer');
     expect(q<HTMLInputElement>('.dbt-input')!.value).toBe('Omega answer');
     q<HTMLFormElement>('.dbt-form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     expect(phase()).toBe('landed');
