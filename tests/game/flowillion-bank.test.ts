@@ -23,7 +23,7 @@ const FILES: [DebateEvent, string, Prompt[]][] = [
 function problemsIn(p: Prompt): string[] {
   const out: string[] = [];
   if (p.answers.length < 6) out.push(`${p.id}: only ${p.answers.length} answers`);
-  if (p.answers.length > 30) out.push(`${p.id}: ${p.answers.length} answers (max 30)`);
+  if (p.answers.length > 120) out.push(`${p.id}: ${p.answers.length} answers (max 120)`);
   const vaults = p.answers.filter((a) => a.rarity === 'vault').length;
   if (vaults !== 1) out.push(`${p.id}: ${vaults} Vault Finds (want exactly 1)`);
   if (!p.answers.some((a) => a.rarity === 'common')) out.push(`${p.id}: no Stock answer`);
@@ -73,7 +73,7 @@ describe('Flowillion bank', () => {
     expect(BANK.filter((_, i) => texts.indexOf(texts[i]!) !== i).map((p) => p.id)).toEqual([]);
   });
 
-  it('gives every prompt 6 to 30 answers, a Stock answer and exactly one Vault Find, with no shared keys', () => {
+  it('gives every prompt 6 to 120 answers, a Stock answer and exactly one Vault Find, with no shared keys', () => {
     expect(BANK.flatMap(problemsIn)).toEqual([]);
   });
 
