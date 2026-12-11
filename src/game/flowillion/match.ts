@@ -222,7 +222,11 @@ export function matchAnswer(prompt: Prompt, guess: string): MatchResult | null {
   if (g.length < 4) return null;
   let best: MatchResult | null = null;
   for (const k of keys) {
-    const budget = Math.min(typoBudget(k.key.length), typoBudget(g.length), Math.abs(k.key.length - g.length) >= 2 ? 1 : 3);
+    // A guess that is a clipped piece of the form ("ontology" in
+    // "deontology") gets one edit at most; real typos get the full budget.
+    const [short, long] = g.length <= k.key.length ? [g, k.key] : [k.key, g];
+    const clipped = long.length - short.length >= 2 && long.includes(short);
+    const budget = Math.min(typoBudget(k.key.length), typoBudget(g.length), clipped ? 1 : 3);
     if (budget === 0) continue;
     const d = editDistance(g, k.key, budget);
     if (d <= budget && (!best || d < best.distance)) best = { answer: k.answer, distance: d };

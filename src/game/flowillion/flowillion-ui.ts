@@ -632,11 +632,9 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         // does; submitting the corrected text again scores it.
         if (r.answer && !timedOut && normalizeAnswer(raw) !== normalizeAnswer(r.answer)) {
           answerStatus.className = 'dbt-answer-status dbt-correction';
-          answerStatus.replaceChildren(
-            el('span', 'dbt-dym', 'DID YOU MEAN'),
-            el('strong', 'dbt-dym-answer', r.answer),
-            el('small', undefined, `you typed “${raw}” · enter to accept · keep typing to change`),
-          );
+          const line = el('span', 'dbt-dym');
+          line.append(`“${raw}” → `, el('strong', 'dbt-dym-answer', `“${r.answer}”`));
+          answerStatus.replaceChildren(line, el('small', undefined, 'submit again to confirm · or edit'));
           input.value = r.answer;
           submitBtn.disabled = false;
           return;
