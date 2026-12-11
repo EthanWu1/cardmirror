@@ -105,7 +105,8 @@ export function normalizeAnswer(raw: string): string {
 export function typoBudget(keyLength: number): number {
   if (keyLength <= 4) return 0;
   if (keyLength <= 7) return 1;
-  return 2;
+  if (keyLength <= 12) return 2;
+  return 3;
 }
 
 /** Optimal string alignment distance (Levenshtein plus adjacent swaps),
@@ -155,25 +156,92 @@ export interface MatchResult {
   distance: number;
 }
 
-/** The accepted answer a guess names, or null. An exact match always
- *  wins; otherwise the closest key within its typo budget, earlier
- *  answers winning ties. Two edits are allowed only when the lengths
- *  differ by at most one. */
+/** Words that never identify an answer on their own. */
+const STOPWORDS = new Set(['the', 'of', 'and', 'a', 'an', 'in', 'on', 'for', 'to', 'de', 'du', 'von', 'van', 'der', 'la', 'le', 'act', 'theory', 'united', 'states', 'department', 'national', 'secretary', 'office']);
+
+/** The words of an answer (text and aliases), each normalized, that are
+ *  long and specific enough to name it alone ("sartre" for "Jean-Paul Sartre"). */
+function tokensOf(answer: Answer): string[] {
+  const out = new Set<string>();
+  for (const form of [answer.text, ...answer.aliases]) {
+    for (const word of form.split(/[^A-Za-z0-9À-ž]+/)) {
+      if (!word || STOPWORDS.has(word.toLowerCase())) continue;
+      const t = normalizeAnswer(word);
+      if (t.length >= 4) out.add(t);
+    }
+  }
+  return [...out];
+}
+
+/** The initials of each multi-word form ("epa" for "Environmental Protection Agency"). */
+function initialsOf(answer: Answer): string[] {
+  const out = new Set<string>();
+  for (const form of [answer.text, ...answer.aliases]) {
+    const words = form.split(/[^A-Za-z0-9]+/).filter(Boolean);
+    if (words.length < 2) continue;
+    out.add(words.map((w) => w[0]!.toLowerCase()).join(''));
+    const content = words.filter((w) => !STOPWORDS.has(w.toLowerCase()) || /^[A-Z]/.test(w));
+    if (content.length >= 2) out.add(content.map((w) => w[0]!.toLowerCase()).join(''));
+  }
+  return [...out];
+}
+
+/** The single answer among `hits`, or null when they name two answers. */
+function unique(hits: Answer[]): Answer | null {
+  const set = new Set(hits);
+  return set.size === 1 ? hits[0]! : null;
+}
+
+/** The accepted answer a guess names, or null. In order:
+ *  1. an exact match of any form;
+ *  2. the closest form within its typo budget (earlier answers win ties;
+ *     big length gaps get one edit, so "ontology" is not "deontology");
+ *  3. initials ("epa", "omb"), if they name one answer;
+ *  4. one distinctive word of an answer ("sartre", "korsgaard"), exactly
+ *     or with one typo, if it names one answer;
+ *  5. the start of a form ("deontolog", "categorical imp"), at least five
+ *     letters and half the form, if it names one answer;
+ *  6. a guess that contains a whole form ("kants categorical imperative"),
+ *     if it names one answer.
+ *  Anything past step 1 has distance > 0, so the game shows it as a correction first. */
 export function matchAnswer(prompt: Prompt, guess: string): MatchResult | null {
   const g = normalizeAnswer(guess);
   if (!g) return null;
   const keys = keysOf(prompt);
   for (const k of keys) if (k.key === g) return { answer: k.answer, distance: 0 };
-  // Short guesses must be exact: "cap" must not become "cat".
+
+  const raw = guess.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (raw.length >= 2 && raw.length <= 6) {
+    // Whole initials, or (from three letters) their start: "epa" for
+    // "Environmental Protection Agency Administrator".
+    const hit = unique(prompt.answers.filter((a) => initialsOf(a).some((i) => i === raw || (raw.length >= 3 && i.startsWith(raw)))));
+    if (hit) return { answer: hit, distance: 1 };
+  }
+
+  // Short guesses must otherwise be exact: "cap" must not become "cat".
   if (g.length < 4) return null;
   let best: MatchResult | null = null;
   for (const k of keys) {
-    // Two edits only between near-equal lengths, so a dropped prefix or
-    // suffix ("ontology" for "deontology") is not taken as a typo.
-    const budget = Math.min(typoBudget(k.key.length), typoBudget(g.length), Math.abs(k.key.length - g.length) >= 2 ? 1 : 2);
+    const budget = Math.min(typoBudget(k.key.length), typoBudget(g.length), Math.abs(k.key.length - g.length) >= 2 ? 1 : 3);
     if (budget === 0) continue;
     const d = editDistance(g, k.key, budget);
     if (d <= budget && (!best || d < best.distance)) best = { answer: k.answer, distance: d };
   }
-  return best;
+  if (best) return best;
+
+  const tokenHits = prompt.answers.filter((a) => tokensOf(a).some((t) => t === g || (t.length >= 6 && g.length >= 6 && editDistance(g, t, 1) <= 1)));
+  const byToken = unique(tokenHits);
+  if (byToken) return { answer: byToken, distance: 1 };
+  if (tokenHits.length > 1) return null;
+
+  if (g.length >= 5) {
+    const prefixHits = keys.filter((k) => k.key.startsWith(g) && g.length * 2 >= k.key.length).map((k) => k.answer);
+    const byPrefix = unique(prefixHits);
+    if (byPrefix) return { answer: byPrefix, distance: 1 };
+    const inside = keys.filter((k) => k.key.length >= 5 && g.includes(k.key)).sort((x, y) => y.key.length - x.key.length);
+    if (inside.length && unique(inside.filter((k) => k.key.length === inside[0]!.key.length).map((k) => k.answer))) {
+      return { answer: inside[0]!.answer, distance: 1 };
+    }
+  }
+  return null;
 }

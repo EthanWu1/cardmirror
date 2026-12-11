@@ -117,6 +117,62 @@ export function dailySet(bank: readonly Prompt[], at: Date): DailySet {
   return { day, prompts: schedule[scheduleIndex(day, schedule.length)] ?? [] };
 }
 
+/** What a player chose to play: every event mixed, or one event. */
+export type EventMode = 'all' | DebateEvent;
+export const EVENT_MODES: readonly EventMode[] = ['all', ...EVENTS];
+
+/**
+ * One event's own daily schedule: its prompts in a fixed shuffled order,
+ * seven a day, a theme kept out of the same day where the pool allows.
+ */
+export function buildEventSchedule(bank: readonly Prompt[], event: DebateEvent): Prompt[][] {
+  const rand = seededRandom(SCHEDULE_SEED ^ event.length ^ event.charCodeAt(0));
+  const pool = shuffled(bank.filter((p) => p.event === event), rand);
+  const days = Math.floor(pool.length / PROMPTS_PER_DAY);
+  const schedule: Prompt[][] = [];
+  for (let d = 0; d < days; d++) {
+    const today: Prompt[] = [];
+    while (today.length < PROMPTS_PER_DAY && pool.length) {
+      let at = pool.findIndex((p) => !today.some((t) => t.theme === p.theme));
+      if (at < 0) at = 0;
+      today.push(pool.splice(at, 1)[0]!);
+    }
+    schedule.push(today);
+  }
+  return schedule;
+}
+
+const eventCache = new WeakMap<readonly Prompt[], Map<DebateEvent, Prompt[][]>>();
+
+function eventScheduleFor(bank: readonly Prompt[], event: DebateEvent): Prompt[][] {
+  let byEvent = eventCache.get(bank);
+  if (!byEvent) {
+    byEvent = new Map();
+    eventCache.set(bank, byEvent);
+  }
+  let s = byEvent.get(event);
+  if (!s) {
+    s = buildEventSchedule(bank, event);
+    byEvent.set(event, s);
+  }
+  return s;
+}
+
+/** Today's seven for a mode. */
+export function dailySetFor(bank: readonly Prompt[], at: Date, mode: EventMode): DailySet {
+  if (mode === 'all') return dailySet(bank, at);
+  const day = dayNumber(at);
+  const schedule = eventScheduleFor(bank, mode);
+  return { day, prompts: schedule[scheduleIndex(day, schedule.length)] ?? [] };
+}
+
+/** Seven practice prompts for a mode, never today's. */
+export function practiceSetFor(bank: readonly Prompt[], at: Date, mode: EventMode, rand: () => number = Math.random): Prompt[] {
+  if (mode === 'all') return practiceSet(bank, at, rand);
+  const today = new Set(dailySetFor(bank, at, mode).prompts.map((p) => p.id));
+  return shuffled(bank.filter((p) => p.event === mode && !today.has(p.id)), rand).slice(0, PROMPTS_PER_DAY);
+}
+
 /**
  * Seven practice prompts: random picks from days already played out
  * (never today's, never a later day's in this pass through the

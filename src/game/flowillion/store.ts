@@ -61,14 +61,18 @@ export class FlowStore {
   private state: SavedState;
   private writeFailed = false;
 
-  constructor(private readonly kv: KeyValue | null = defaultKeyValue()) {
+  constructor(
+    private readonly kv: KeyValue | null = defaultKeyValue(),
+    /** One entry per mode: `STORE_KEY` for the mixed game, `${STORE_KEY}.ld` and so on. */
+    private readonly key: string = STORE_KEY,
+  ) {
     this.state = this.read() ?? emptyState();
   }
 
   private read(): SavedState | null {
     if (!this.kv) return null;
     try {
-      return parse(this.kv.getItem(STORE_KEY));
+      return parse(this.kv.getItem(this.key));
     } catch {
       return null;
     }
@@ -87,7 +91,7 @@ export class FlowStore {
     const days = Object.values(this.state.days).sort((x, y) => y.day - x.day);
     if (days.length > KEEP_DAYS) this.state.days = Object.fromEntries(days.slice(0, KEEP_DAYS).map((d) => [String(d.day), d]));
     try {
-      this.kv?.setItem(STORE_KEY, JSON.stringify(this.state));
+      this.kv?.setItem(this.key, JSON.stringify(this.state));
       this.writeFailed = false;
     } catch {
       // Storage full or blocked: the game still plays, it just won't remember.

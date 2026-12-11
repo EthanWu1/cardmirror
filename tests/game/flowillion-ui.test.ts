@@ -31,7 +31,7 @@ const buttonNamed = (label: string): HTMLButtonElement | undefined =>
 const phase = (): string | undefined => q<HTMLElement>('.dbt-screen')?.dataset.phase;
 
 function open(deps: FlowillionDeps): void {
-  openFlowillion({ now: NOW, previewMs: 0, instant: true, ...deps });
+  openFlowillion({ now: NOW, previewMs: 0, instant: true, eventMode: 'all', ...deps });
 }
 
 function answer(text: string): void {
@@ -186,6 +186,19 @@ describe('Debatillion screen', () => {
     buttonNamed('×')!.click();
     expect(q('.dbt-screen')).toBeNull();
     expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0 });
+  });
+
+  it('plays one event on its own daily game, saved apart from the mixed one', () => {
+    const kv = memory();
+    const storeFor = (m: string): FlowStore => new FlowStore(kv, m === 'all' ? 'cardmirror.flowillion.v1' : `cardmirror.flowillion.v1.${m}`);
+    open({ bank, storeFor });
+    [...document.querySelectorAll<HTMLButtonElement>('.dbt-event-btn')].find((b) => b.textContent === 'LD')!.click();
+    expect(q('.dbt-day')!.textContent).toBe('LD DIVE #10');
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    expect(q('.dbt-count')!.textContent).toContain('· LD');
+    answer('alpha answer');
+    expect(new FlowStore(kv, 'cardmirror.flowillion.v1.ld').day(10)!.results).toHaveLength(1);
+    expect(new FlowStore(kv).day(10)).toBeNull();
   });
 
   it('opens every accepted answer under a results row', () => {

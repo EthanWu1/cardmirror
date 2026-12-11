@@ -22,9 +22,9 @@ import { armDialogFocus, captureFocusForDialog, installModalKeys } from '../../e
 import { writeClipboardText, CLIPBOARD_BUSY_MESSAGE } from '../../editor/clipboard-write.js';
 import { showToast } from '../../editor/toast.js';
 import { BANK } from './bank.js';
-import { dailySet, practiceSet } from './daily.js';
+import { dailySetFor, EVENT_MODES, practiceSetFor, type EventMode } from './daily.js';
 import { answersByRarity, bankRarity, maxPoints, scoreAnswer, shareText, totalPoints, type RarityProvider } from './scoring.js';
-import { FlowStore } from './store.js';
+import { defaultKeyValue, FlowStore, STORE_KEY } from './store.js';
 import { normalizeAnswer } from './match.js';
 import { EVENT_LABELS, RARITIES, RARITY_INFO, type Prompt, type PromptResult, type Rarity } from './types.js';
 import { easeInOut, easeOut, Ocean, type Phase } from './ocean.js';
@@ -93,6 +93,27 @@ export interface FlowillionDeps {
   /** Practice picks (tests pass a seeded one). */
   random?: () => number;
   copy?: (text: string) => Promise<boolean>;
+  /** The event to open on (default: the last one chosen). */
+  eventMode?: EventMode;
+  /** The store for each event's daily game (tests pass in-memory ones). */
+  storeFor?: (mode: EventMode) => FlowStore;
+}
+
+const EVENT_KEY = 'cardmirror.debatillion.event';
+function readEventMode(): EventMode {
+  try {
+    const v = localStorage.getItem(EVENT_KEY);
+    return (EVENT_MODES as readonly string[]).includes(v ?? '') ? (v as EventMode) : 'all';
+  } catch {
+    return 'all';
+  }
+}
+function writeEventMode(mode: EventMode): void {
+  try {
+    localStorage.setItem(EVENT_KEY, mode);
+  } catch {
+    // Not remembered; the game still plays.
+  }
 }
 
 type Mode = { kind: 'daily'; day: number } | { kind: 'practice' };
@@ -153,7 +174,9 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   if (open || typeof document === 'undefined') return;
   open = true;
   const bank = deps.bank ?? BANK;
-  const store = deps.store ?? new FlowStore();
+  const storeFor = deps.storeFor ?? ((m: EventMode): FlowStore => (m === 'all' && deps.store ? deps.store : new FlowStore(defaultKeyValue(), m === 'all' ? STORE_KEY : `${STORE_KEY}.${m}`)));
+  let eventMode: EventMode = deps.eventMode ?? readEventMode();
+  let store = storeFor(eventMode);
   const now = deps.now ?? (() => new Date());
   const provider = deps.provider ?? bankRarity;
   const limit = deps.timeLimitMs ?? TIME_LIMIT_MS;
@@ -272,7 +295,22 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const metaNav = el('nav');
   metaNav.append(btn('dbt-meta-btn', 'PRACTICE ∞', () => startPractice()));
   meta.append(dayLabel, metaNav);
-  intro.append(howTo, startBtn, meta, status);
+  const picker = el('div', 'dbt-events');
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', 'Event');
+  const pickButtons = EVENT_MODES.map((m) => {
+    const b = btn('dbt-event-btn', m === 'all' ? 'ALL EVENTS' : EVENT_LABELS[m].toUpperCase(), () => {
+      if (eventMode === m) return;
+      eventMode = m;
+      writeEventMode(m);
+      store = storeFor(m);
+      showTitle();
+    });
+    b.dataset.mode = m;
+    return b;
+  });
+  picker.append(...pickButtons);
+  intro.append(howTo, picker, startBtn, meta, status);
 
   // Answer dock
   const dock = el('div', 'dbt-dock');
@@ -436,7 +474,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   /** Today's prompts and what is saved for them. With `settle`, a prompt left on
    *  screen by a reload or a quit (or shown in another window) is settled as a miss. */
   const loadDaily = (settle = true): { day: number; prompts: Prompt[]; results: PromptResult[]; done: boolean } => {
-    const { day, prompts: todays } = dailySet(bank, now());
+    const { day, prompts: todays } = dailySetFor(bank, now(), eventMode);
     const byId = new Map(bank.map((x) => [x.id, x]));
     const answered = (store.day(day)?.results ?? []).map((r) => byId.get(r.promptId)).filter((x): x is Prompt => !!x);
     const prompts = [...answered, ...todays.filter((x) => !answered.includes(x))].slice(0, todays.length);
@@ -458,7 +496,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     ocean.setDepth(0);
     showScore(0);
     updateHud([], null);
-    dayLabel.textContent = `DIVE #${today.day}`;
+    for (const b of pickButtons) b.setAttribute('aria-pressed', String(b.dataset.mode === eventMode));
+    dayLabel.textContent = `${eventMode === 'all' ? '' : `${EVENT_LABELS[eventMode].toUpperCase()} `}DIVE #${today.day}`;
     const left = today.prompts.length - today.results.length;
     status.textContent = today.results.length ? `${left} of ${today.prompts.length} prompts left today` : '';
     status.hidden = !today.results.length;
@@ -745,7 +784,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     if (today.done) showResults(today.prompts, today.results, { kind: 'daily', day: today.day });
     else play(today.prompts, { kind: 'daily', day: today.day }, today.results);
   };
-  const startPractice = (): void => play(practiceSet(bank, now(), deps.random), { kind: 'practice' }, []);
+  const startPractice = (): void => play(practiceSetFor(bank, now(), eventMode, deps.random), { kind: 'practice' }, []);
 
   // ---- results
   const showResults = (prompts: readonly Prompt[], res: readonly PromptResult[], mode: Mode): void => {
@@ -762,7 +801,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     if (instant) ocean.moveCamera(-45, 1);
     const band = bandFor(total);
     screen.style.setProperty('--tier', TIER_COLOR[band.tier]);
-    const todayNum = dailySet(bank, now()).day;
+    const todayNum = dailySetFor(bank, now(), eventMode).day;
     const streak = store.streak(todayNum);
     if (res.some((r) => r.rarity === 'vault')) {
       mascot.classList.add('dbt-gold');
@@ -812,7 +851,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     let focus: HTMLButtonElement;
     if (mode.kind === 'daily') {
       const copyBtn = btn('dbt-quiet', 'Copy result', () => {
-        void copy(shareText(mode.day, res, streak)).then((ok) => {
+        void copy(shareText(mode.day, res, streak, eventMode === 'all' ? undefined : EVENT_LABELS[eventMode])).then((ok) => {
           if (ok) {
             copyBtn.textContent = 'Copied ✓';
             setTimeout(() => (copyBtn.textContent = 'Copy result'), 2200);

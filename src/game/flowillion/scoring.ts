@@ -67,9 +67,10 @@ export const GAME_NAME = 'Debatillion';
  * one square per prompt (its rarity, or a miss) and the streak. No
  * prompt or answer text, so it is safe to post before others play.
  */
-export function shareText(day: number, results: readonly PromptResult[], streak: number): string {
+export function shareText(day: number, results: readonly PromptResult[], streak: number, eventLabel?: string): string {
   const grid = results.map((r) => (r.rarity ? RARITY_INFO[r.rarity].square : MISS_SQUARE)).join('');
-  const lines = [`${GAME_NAME} #${day}  ${totalPoints(results)}/${maxPoints(results.length)}`, grid];
+  const name = eventLabel ? `${GAME_NAME} ${eventLabel}` : GAME_NAME;
+  const lines = [`${name} #${day}  ${totalPoints(results)}/${maxPoints(results.length)}`, grid];
   if (streak > 1) lines.push(`Streak: ${streak} days`);
   return lines.join('\n');
 }

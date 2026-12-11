@@ -55,6 +55,25 @@ describe('matchAnswer', () => {
     expect(matchAnswer(amendments, '1st Amendment')?.answer.text).toBe('First Amendment');
   });
 
+  it('finds an answer by initials, one distinctive word, a start, or inside a longer guess', () => {
+    const cabinet = p('t-cab', 'congress', 'cab', 'Name a cabinet-level post', [
+      a('Environmental Protection Agency Administrator', 'c'),
+      a('Office of Management and Budget Director', 'u'),
+      a('Jean-Paul Sartre', 'r'),
+      a('Deontology', 'v'),
+      a('Categorical imperative', 'd'),
+      a('Kant', 'c'),
+    ]);
+    expect(matchAnswer(cabinet, 'EPA')).toMatchObject({ answer: { text: 'Environmental Protection Agency Administrator' } });
+    expect(matchAnswer(cabinet, 'omb')?.answer.text).toBe('Office of Management and Budget Director');
+    expect(matchAnswer(cabinet, 'sartre')?.answer.text).toBe('Jean-Paul Sartre');
+    expect(matchAnswer(cabinet, 'satre')).toBeNull();
+    expect(matchAnswer(cabinet, 'categorical imp')?.answer.text).toBe('Categorical imperative');
+    expect(matchAnswer(cabinet, 'the kantian categorical imperative thing')?.answer.text).toBe('Categorical imperative');
+    expect(matchAnswer(cabinet, 'zzz')).toBeNull();
+    expect(matchAnswer(cabinet, 'sartre')!.distance).toBeGreaterThan(0);
+  });
+
   it('forgives small typos in longer answers', () => {
     expect(matchAnswer(kritik, 'Capitolism')?.answer.text).toBe('Capitalism');
     expect(matchAnswer(kritik, 'Baudrilard')?.answer.text).toBe('Baudrillard');

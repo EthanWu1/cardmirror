@@ -98,6 +98,10 @@
 .dbt-intro-meta nav { display: flex; gap: 8px; }
 .dbt-meta-btn { background: #0b14244d; border: 1px solid #203755; padding: 5px 12px 3px; color: var(--muted); font-size: 14px; letter-spacing: .14em; }
 .dbt-meta-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.dbt-events { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.dbt-event-btn { flex: 1; min-width: 70px; background: #0b14244d; border: 1px solid #203755; padding: 6px 10px 4px; color: var(--muted); font-size: 15px; letter-spacing: .12em; }
+.dbt-event-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.dbt-event-btn[aria-pressed="true"] { background: #16465b; border-color: var(--cyan); color: var(--foam); box-shadow: 0 0 12px #4de3ff44; }
 .dbt-status { color: var(--gold); font-size: 14px; letter-spacing: .1em; text-align: center; }
 
 /* HUD */
