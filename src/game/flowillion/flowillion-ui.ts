@@ -358,7 +358,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const form = el('form', 'dbt-form');
   form.autocomplete = 'off';
   const timer = el('div', 'dbt-timer');
-  timer.setAttribute('aria-label', 'Cross-ex clock: seconds remaining');
+  timer.setAttribute('aria-label', 'Clock: seconds remaining');
   const timerNum = el('span', 'dbt-secs', String(Math.round(limit / 1000)));
   timerNum.setAttribute('role', 'timer');
   timer.innerHTML = '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25"/><circle class="dbt-timer-ring" cx="30" cy="30" r="25"/></svg>';
@@ -624,7 +624,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         const t = Date.now();
         if (t < clockStart) {
           const count = Math.max(1, Math.ceil((clockStart - t) / 1000));
-          previewLabel.textContent = `heading down · the CX clock starts in ${count}`;
+          previewLabel.textContent = `heading down · the clock starts in ${count}`;
           timerNum.textContent = String(count);
           screen.style.setProperty('--time', '1');
           return;

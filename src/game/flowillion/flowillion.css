@@ -353,3 +353,7 @@
 .dbt-flag:hover { color: var(--cyan); }
 .dbt-flag-done { margin-left: 8px; color: var(--cyan); font-size: 14px; }
 .dbt-reports { margin-top: 10px; font-size: 14px; }
+
+/* The answer box shows focus with its own border; no second outline. */
+.dbt-screen .dbt-input:focus-visible { outline: none; }
+

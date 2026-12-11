@@ -134,7 +134,7 @@ describe('Debatillion screen', () => {
     open({ bank, store: new FlowStore(kv), previewMs: 3000, timeLimitMs: 2000 });
     buttonNamed('▼ ENTER THE STACKS ▼')!.click();
     expect(phase()).toBe('preview');
-    expect(q('.dbt-preview-label')!.textContent).toContain('CX clock starts in 3');
+    expect(q('.dbt-preview-label')!.textContent).toContain('the clock starts in 3');
     vi.advanceTimersByTime(3100);
     expect(phase()).toBe('answering');
     vi.advanceTimersByTime(2100);
