@@ -10,6 +10,8 @@
  * positions of the overlays are still kept.
  */
 
+import { Archive } from './archive.js';
+
 export type Phase = 'intro' | 'preview' | 'answering' | 'plunge' | 'landed' | 'done';
 
 export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -81,40 +83,6 @@ function bookcase(c: Ctx, x: number, top: number, width: number, height: number,
   c.globalAlpha = 1;
 }
 
-/** A filing cabinet with drawers and pulls. */
-function cabinet(c: Ctx, x: number, y: number, w: number, drawers: number, light: string): void {
-  const h = drawers * 34 + 6;
-  c.fillStyle = '#0a1420';
-  c.fillRect(x, y, w, h);
-  for (let d = 0; d < drawers; d++) {
-    const dy = y + 4 + d * 34;
-    c.fillStyle = '#142536';
-    c.fillRect(x + 4, dy, w - 8, 30);
-    c.fillStyle = light;
-    c.fillRect(x + w / 2 - 6, dy + 8, 12, 3);
-    c.fillStyle = '#e8dcc033';
-    c.fillRect(x + w / 2 - 8, dy + 15, 16, 6);
-  }
-}
-
-/** A stack of evidence tubs. */
-function tubs(c: Ctx, x: number, y: number, count: number, s: number): void {
-  for (let i = 0; i < count; i++) {
-    const w = 52 + Math.floor(n(s + i) * 18), h = 30;
-    const tx = x + Math.floor((n(s + i * 3) - 0.5) * 10), ty = y - (i + 1) * h;
-    c.fillStyle = '#01060d';
-    c.fillRect(step(tx), step(ty), w, h);
-    c.fillStyle = '#0b1927';
-    c.fillRect(step(tx) + 2, step(ty) + 2, w - 4, 6);
-    c.fillStyle = '#172b3c';
-    c.fillRect(step(tx) + 2, step(ty) + 10, w - 4, h - 12);
-    if (n(s + i * 7) > 0.55) {
-      c.fillStyle = n(s + i) > 0.5 ? '#47ced9aa' : '#ed4a8ba0';
-      c.fillRect(step(tx + w / 2 - 6), step(ty + 16), 12, 4);
-    }
-  }
-}
-
 // ---- cached scenery (seascape.mjs)
 const n = (i: number): number => {
   const v = Math.sin(i * 91.37 + 18.9) * 43758.54;
@@ -122,104 +90,6 @@ const n = (i: number): number => {
 };
 const step = (v: number): number => Math.round(v / 2) * 2;
 type Ctx = CanvasRenderingContext2D;
-function grain(c: Ctx, width: number, height: number, s: number, amount = 1): void {
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    const p = n(x * 13 + y * 57 + s);
-    if (p < 0.06) {
-      c.fillStyle = `rgba(88,133,164,${(0.012 + p * 0.08) * amount})`;
-      c.fillRect(x, y, 1, 1);
-    } else if (p > 0.96) {
-      c.fillStyle = `rgba(0,5,13,${0.025 * amount})`;
-      c.fillRect(x, y, 1, 1);
-    }
-  }
-}
-function paintTop(c: Ctx): void {
-  const g = c.createLinearGradient(0, 0, 0, 688);
-  g.addColorStop(0, '#2c2848'); g.addColorStop(0.3, '#24223f'); g.addColorStop(0.7, '#1a1a33'); g.addColorStop(1, '#121226');
-  c.fillStyle = g; c.fillRect(0, 0, 384, 688);
-  grain(c, 384, 688, 1, 1);
-  // The stacks: bookcases down both walls, a nearer row darker.
-  bookcase(c, 0, 120, 96, 568, 1, 0.7);
-  bookcase(c, 288, 100, 96, 588, 2, 0.7);
-  bookcase(c, -30, 300, 70, 388, 3, 1);
-  bookcase(c, 344, 280, 70, 408, 4, 1);
-  // Loose cards drifting in the lamp light.
-  for (let i = 0; i < 30; i++) {
-    const x = 100 + n(i + 11) * 184, y = 220 + n(i + 28) * 380;
-    c.fillStyle = '#e8dcc026';
-    c.fillRect(step(x), step(y), 6, 4);
-  }
-}
-function paintMid(c: Ctx): void {
-  const g = c.createLinearGradient(0, 0, 0, 688);
-  g.addColorStop(0, '#020b12'); g.addColorStop(0.35, '#071523'); g.addColorStop(0.55, '#0d2139'); g.addColorStop(0.83, '#081726'); g.addColorStop(1, '#030b14');
-  c.fillStyle = g; c.fillRect(0, 0, 384, 688); grain(c, 384, 688, 3, 1.4);
-  for (let y = 213; y < 584; y += 3) for (let x = 0; x < 384; x += 3) {
-    const a = Math.max(0, 1 - Math.abs(y - 245) / 80) + Math.max(0, 1 - Math.abs(y - 510) / 65);
-    if (n(x * 19 + y) > 0.42) { c.fillStyle = `rgba(1,8,17,${a * 0.4})`; c.fillRect(x, y, 1, 2); }
-  }
-  // The files: rows of filing cabinets on both walls.
-  for (const [x, y, d, light] of [[4, 330, 10, '#47ced966'], [50, 420, 8, '#ed4a8b55'], [292, 360, 9, '#47ced966'], [334, 300, 11, '#ffd16644']] as const) cabinet(c, x, y, 46, d, light);
-  for (const [x, y, d] of [[-14, 230, 4], [354, 190, 4]] as const) cabinet(c, x, y, 40, d, '#e8dcc033');
-}
-function paintTrench(c: Ctx): void {
-  const g = c.createLinearGradient(0, 0, 0, 688);
-  g.addColorStop(0, '#102334'); g.addColorStop(0.36, '#081522'); g.addColorStop(1, '#02060e');
-  c.fillStyle = g; c.fillRect(0, 0, 384, 688); grain(c, 384, 688, 8, 1.7);
-  // The vault: evidence tubs stacked up both walls, labels glowing.
-  for (let col = 0; col < 2; col++) for (let row = 0; row < 3; row++) {
-    tubs(c, col * 50 - 10, 240 + row * 224, 6, row * 13 + col);
-    tubs(c, 330 - col * 50, 230 + row * 224, 6, row * 17 + col + 50);
-  }
-  for (let y = 50; y < 635; y += 4) for (let x = 80; x < 300; x += 4) {
-    if (n(x + y * 21) > 0.7 && Math.sin(y * 0.035) > 0.45) { c.fillStyle = '#1d3d521d'; c.fillRect(x, y, 1, 1); }
-  }
-}
-
-class Seascape {
-  private layers: HTMLCanvasElement[] = [];
-  private mirror: HTMLCanvasElement | null = null;
-  constructor() {
-    for (const paint of [paintTop, paintMid, paintTrench]) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 384;
-      canvas.height = 688;
-      const c = canvas.getContext('2d');
-      if (!c) return;
-      paint(c);
-      this.layers.push(canvas);
-    }
-    this.mirror = document.createElement('canvas');
-    this.mirror.width = 384;
-    this.mirror.height = 688;
-    const c = this.mirror.getContext('2d');
-    if (!c) return;
-    c.translate(0, 688);
-    c.scale(1, -1);
-    c.drawImage(this.layers[2]!, 0, 0);
-  }
-  draw(ctx: Ctx, w: number, h: number, worldY: (d: number) => number): void {
-    if (this.layers.length < 3 || !this.mirror) return;
-    for (const [index, start, end, alpha] of [[0, 20, 470, 0.8], [1, 480, 2620, 0.75], [2, 2950, 7060, 0.75]] as const) {
-      const topY = worldY(start), bottom = worldY(end);
-      if (topY > h || bottom < 0) continue;
-      // At most 2.5x, so shelves stay shelf-sized; wide windows repeat the tile.
-      const scale = Math.min(w / 384, 2.5), tileW = 384 * scale, tileH = 688 * scale, offset = ((w - tileW) / 2) % tileW;
-      ctx.save();
-      for (let y = Math.max(0, topY); y < Math.min(h, bottom);) {
-        const sourceY = (((y - topY) % tileH) + tileH) % tileH;
-        const strip = Math.min(8, h - y, bottom - y, tileH - sourceY);
-        const fade = Math.max(0, Math.min(1, (y + strip / 2 - topY) / 150, (bottom - y - strip / 2) / 150));
-        const mirrored = index === 2 && Math.floor((y - topY) / tileH) % 2 === 1;
-        ctx.globalAlpha = alpha * fade;
-        for (let x = offset > 0 ? offset - tileW : offset; x < w; x += tileW) ctx.drawImage(mirrored ? this.mirror : this.layers[index]!, 0, sourceY / scale, 384, strip / scale, x, y, tileW + 0.5, strip + 0.5);
-        y += strip;
-      }
-      ctx.restore();
-    }
-  }
-}
 
 export interface OceanOverlays {
   hero: HTMLElement;
@@ -255,7 +125,7 @@ export class Ocean {
   lowPower = false;
   readonly reduced: boolean;
   private ctx: Ctx | null;
-  private scenery: Seascape | null = null;
+  private scenery: Archive | null = null;
   private particles: Particle[] = [];
   private cameraJob: CameraJob | null = null;
   private last = 0;
@@ -279,7 +149,7 @@ export class Ocean {
     this.ctx = ctx;
     this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (ctx) {
-      this.scenery = new Seascape();
+      this.scenery = new Archive();
       for (const [name, src] of Object.entries(sprites)) {
         const img = new Image();
         img.src = src;

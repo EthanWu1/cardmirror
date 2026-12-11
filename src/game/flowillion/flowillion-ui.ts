@@ -358,6 +358,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   screen.append(stage);
 
   const ocean = new Ocean(canvas, { hero, intro, promptCard, landing, ladder, mascot }, { gold: ICONS.vault, tub: ICONS.uncommon });
+  // Reachable from dev tools, to look at any depth of the scenery.
+  Object.defineProperty(screen, 'debatillionOcean', { value: ocean });
   const sound = new Sound();
   let muted = readMuted();
   const applyMute = (): void => {

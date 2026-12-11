@@ -315,3 +315,13 @@ describe('shareText', () => {
     expect(shareText(1, results, 1)).not.toContain('Streak');
   });
 });
+
+describe('pixel art', () => {
+  it('keeps every row of each sprite the same width', async () => {
+    const art = await import('../../src/game/flowillion/pixel-art.js');
+    for (const [name, grid] of Object.entries({ HIGHLIGHTER: art.HIGHLIGHTER, CARD: art.CARD, TUB: art.TUB, FOLDER: art.FOLDER, TROPHY: art.TROPHY })) {
+      const widths = new Set(grid.map((r) => r.length));
+      expect(widths.size, name).toBe(1);
+    }
+  });
+});

@@ -300,3 +300,14 @@
   .dbt-screen *, .dbt-screen *::before, .dbt-screen *::after { animation: none !important; transition: none !important; }
   .dbt-crt { opacity: .2; }
 }
+
+/* Wide screens: a larger card and dock in the middle; the archive fills the sides. */
+@media (min-width: 1400px) {
+  .dbt-prompt-card, .dbt-landing { left: calc(50% - 300px); width: 600px; }
+  .dbt-dock, .dbt-intro { max-width: 680px; }
+}
+@media (min-aspect-ratio: 21/9) and (max-height: 760px) {
+  .dbt-prompt { font-size: 32px; }
+  .dbt-hero { top: 150px; }
+}
+
