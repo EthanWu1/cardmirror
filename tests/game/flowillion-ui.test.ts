@@ -115,6 +115,18 @@ describe('Debatillion screen', () => {
     expect(q('.dbt-land-tier')!.textContent).toBe('STOCK');
   });
 
+  it('lets a player report a rejected answer that should count', () => {
+    localStorage.removeItem('cardmirror.debatillion.reports');
+    open({ bank, store: new FlowStore(memory()) });
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    answer('zzzz');
+    q<HTMLButtonElement>('.dbt-flag')!.click();
+    expect(q('.dbt-flag-done')).not.toBeNull();
+    const saved = JSON.parse(localStorage.getItem('cardmirror.debatillion.reports')!);
+    expect(saved).toHaveLength(1);
+    expect(saved[0].guess).toBe('zzzz');
+  });
+
   it('counts down before the clock starts, then times out to a miss', () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW());

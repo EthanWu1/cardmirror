@@ -348,3 +348,8 @@
 .dbt-footer { border-top: 1px solid #2a3e57; margin-top: 30px; padding-top: 18px; font-size: 15px; color: var(--muted); }
 .dbt-footer p { line-height: 1.5; font-size: 14px; margin: 0 0 6px; }
 .dbt-footer a { color: inherit; text-underline-offset: 4px; }
+
+.dbt-flag { margin-left: 8px; background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; letter-spacing: .08em; }
+.dbt-flag:hover { color: var(--cyan); }
+.dbt-flag-done { margin-left: 8px; color: var(--cyan); font-size: 14px; }
+.dbt-reports { margin-top: 10px; font-size: 14px; }

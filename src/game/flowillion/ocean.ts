@@ -43,13 +43,13 @@ const LANDMARKS: [number, string, 'L' | 'R'][] = [
   [60, 'the stock answers fade', 'L'], [200, 'most of the room stops here', 'R'],
   [332, 'past the novice tubs', 'R'], [385, 'CX pressure: 2x', 'L'],
   [535, 'backfiles from three seasons ago', 'R'], [660, 'CX pressure: 5x', 'L'],
-  [800, 'THE BACKFILES', 'R'], [1040, 'cards still in their sleeves', 'L'],
+  [520, 'THE FILES', 'R'], [1040, 'cards still in their sleeves', 'L'],
   [1240, 'kritik territory', 'R'], [1550, 'CX pressure: 12x', 'L'],
   [1850, 'deep cut territory', 'R'], [2150, 'cards nobody has highlighted', 'L'],
-  [2500, 'the tubs are cold and utterly dark', 'R'], [3000, 'THE DEEP FILES', 'L'],
+  [2500, 'the tubs are cold and utterly dark', 'R'], [1420, 'THE VAULT', 'L'],
   [3800, 'a lost 1AC rests here', 'R'], [4400, 'CX pressure: 40x', 'L'],
   [4900, 'the oldest caselist wiki', 'R'], [5500, 'deeper than most prep survives', 'L'],
-  [6000, 'THE VAULT', 'R'], [6500, 'only one card is filed here', 'L'],
+  [6000, 'THE INNER VAULT', 'R'], [6500, 'only one card is filed here', 'L'],
   [7000, 'the vault floor: one in a debatillion', 'R'],
 ];
 
@@ -739,7 +739,7 @@ export class Ocean {
     const visible = (d0: number, d1: number): boolean => worldY(d1) > 0 && worldY(d0) < h;
 
     // The stacks: hanging lamps swing, their light cones sweep the shelves.
-    if (visible(0, 820) && left > 100) {
+    if (visible(0, 520) && left > 100) {
       for (let i = 0; i < 4; i++) {
         const side = i % 2 ? right + (w - right) / 2 : left / 2;
         const top = worldY(120 + Math.floor(i / 2) * 330);
@@ -783,7 +783,7 @@ export class Ocean {
     }
 
     // The files: a librarian's torch sweeps along the cabinets.
-    if (visible(800, 2620)) {
+    if (visible(500, 1420)) {
       for (const [i, band0, band1] of [[0, 0, left], [1, right, w]] as const) {
         if (band1 - band0 < 100) continue;
         const x = band0 + (band1 - band0) * (0.5 + 0.45 * Math.sin(t * 0.25 + i * 2));
@@ -797,7 +797,7 @@ export class Ocean {
     }
 
     // The vault: tub labels breathe in and out.
-    if (visible(2600, 7100)) {
+    if (visible(1400, 7100)) {
       for (let i = 0; i < 18; i++) {
         const side = i % 2 ? right + seed(i + 3) * (w - right) : seed(i + 3) * left;
         const y = ((seed(i + 9) * h + t * 4) % h);

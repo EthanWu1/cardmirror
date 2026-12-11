@@ -116,6 +116,27 @@ export interface FlowillionDeps {
   storeFor?: (mode: EventMode) => FlowStore;
 }
 
+/** Answers a player says should have counted, kept so they can be sent in
+ *  and added to the bank. */
+const REPORT_KEY = 'cardmirror.debatillion.reports';
+interface Report { promptId: string; prompt: string; guess: string }
+function readReports(): Report[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(REPORT_KEY) ?? '[]') as unknown;
+    return Array.isArray(v) ? (v as Report[]) : [];
+  } catch {
+    return [];
+  }
+}
+function addReport(r: Report): void {
+  try {
+    const all = readReports().filter((x) => !(x.promptId === r.promptId && x.guess.toLowerCase() === r.guess.toLowerCase()));
+    localStorage.setItem(REPORT_KEY, JSON.stringify([...all, r].slice(-500)));
+  } catch {
+    // Not saved; nothing else depends on it.
+  }
+}
+
 const EVENT_KEY = 'cardmirror.debatillion.event';
 function readEventMode(): EventMode {
   try {
@@ -641,7 +662,15 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         if (!r.rarity && !timedOut) {
           // Not on the list: OpenKrillion rejects it and the clock keeps running.
           answerStatus.className = 'dbt-answer-status';
-          answerStatus.textContent = `“${raw}” isn’t on the list. try another.`;
+          answerStatus.textContent = `“${raw}” isn’t on the list. try another. `;
+          const flag = el('button', 'dbt-flag', 'it should count');
+          flag.type = 'button';
+          flag.addEventListener('click', () => {
+            addReport({ promptId: prompt.id, prompt: prompt.text, guess: raw });
+            flag.replaceWith(el('span', 'dbt-flag-done', 'noted ✓'));
+            input.focus();
+          });
+          answerStatus.append(flag);
           sound.event('reject');
           replay(input, 'dbt-shake');
           input.value = '';
@@ -998,6 +1027,14 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     const by = el('p', 'dbt-independent', 'Look and sound adapted from ');
     by.append(credit, ' (MIT).');
     footer.append(el('p', undefined, 'one in a debatillion. Open stacks. Open archive.'), by);
+    const reports = readReports();
+    if (reports.length) {
+      const copyReports = btn('dbt-quiet dbt-reports', `Copy ${reports.length} missing-answer report${reports.length === 1 ? '' : 's'}`, () => {
+        const text = reports.map((r) => `${r.promptId}\t${r.prompt}\t${r.guess}`).join('\n');
+        void copy(text).then((ok) => showToast(ok ? 'Reports copied. Send them in and they can be added to the answer list.' : CLIPBOARD_BUSY_MESSAGE));
+      });
+      footer.append(copyReports);
+    }
 
     const rule = (text: string): HTMLElement => el('p', 'dbt-rule', text);
     results.replaceChildren(

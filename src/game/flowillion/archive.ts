@@ -4,9 +4,12 @@
  * a stretched or repeated strip). Three zones, each cached as one tile
  * that repeats only downward:
  *
- *   the stacks (0-800 m)   tall wooden bookcases, rolling ladders, lamps
- *   the files (800-2600 m) steel filing cabinets, open drawers, folders
- *   the vault (2600 m-)    stacked evidence tubs and boxes, glowing labels
+ *   the stacks (0-500 m)    tall wooden bookcases, rolling ladders, lamps
+ *   the files (500-1400 m)  steel filing cabinets, open drawers, folders
+ *   the vault (1400 m-)     stacked evidence tubs and boxes, glowing labels
+ *
+ * The zones are shallow on purpose: an ordinary score of 50-150 points
+ * should already see all three.
  *
  * Furniture stands in the side bands, leaving the middle clear for the
  * game; a dim far row behind the middle gives depth. Everything is drawn
@@ -278,7 +281,7 @@ export class Archive {
   draw(ctx: Ctx, w: number, h: number, worldY: (d: number) => number): void {
     if (w !== this.width) this.build(w);
     if (this.tiles.length < 3) return;
-    for (const [index, start, end] of [[0, 0, 820], [1, 800, 2620], [2, 2600, 7100]] as const) {
+    for (const [index, start, end] of [[0, 0, 520], [1, 500, 1420], [2, 1400, 7100]] as const) {
       const top = worldY(start), bottom = worldY(end);
       if (top > h || bottom < 0) continue;
       const tile = this.tiles[index]!;

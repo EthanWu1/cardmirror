@@ -237,6 +237,18 @@ export function matchAnswer(prompt: Prompt, guess: string): MatchResult | null {
   const byToken = unique(tokenHits);
   if (byToken) return { answer: byToken, distance: 1 };
 
+  // One distinctive word of a longer guess names an answer
+  // ("the elections link" for Elections, "kant stuff" for Kant).
+  const guessWords = guess.split(/[^A-Za-z0-9À-ž]+/).filter((w) => w.length >= 4 && !STOPWORDS.has(w.toLowerCase())).map(normalizeAnswer);
+  if (guessWords.length > 1) {
+    const wordHits = prompt.answers.filter((a) => {
+      const own = new Set([...tokensOf(a), ...answerKeys(a)]);
+      return guessWords.some((w) => own.has(w));
+    });
+    const byWord = unique(wordHits);
+    if (byWord) return { answer: byWord, distance: 1 };
+  }
+
   if (g.length >= 5) {
     const prefixHits = keys.filter((k) => k.key.startsWith(g) && g.length * 2 >= k.key.length).map((k) => k.answer);
     const byPrefix = unique(prefixHits);
@@ -340,5 +352,5 @@ function lucky(prompt: Prompt, g: string): MatchResult | null {
     }
   }
   const pick = best as { answer: Answer; score: number } | null;
-  return pick && pick.score >= 0.6 ? { answer: pick.answer, distance: 9 } : null;
+  return pick && pick.score >= 0.55 ? { answer: pick.answer, distance: 9 } : null;
 }
