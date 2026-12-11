@@ -86,7 +86,32 @@ export function buildSchedule(bank: readonly Prompt[]): Prompt[][] {
     }
     schedule.push(today);
   }
+  // The events are not the same size: the prompts left over once the
+  // smallest event runs out make further days, mixing whatever events
+  // remain (biggest pool first), themes still kept apart where possible.
+  const left = (): Prompt[][] => EVENTS.map((e) => pools.get(e)!).filter((p) => p.length > 0);
+  while (left().reduce((n, p) => n + p.length, 0) >= PROMPTS_PER_DAY) {
+    const d = schedule.length;
+    const recent = new Set<string>();
+    for (const past of schedule.slice(Math.max(0, d - THEME_GAP_DAYS))) for (const p of past) recent.add(p.theme);
+    const today: Prompt[] = [];
+    for (let i = 0; i < PROMPTS_PER_DAY; i++) {
+      const open = left().sort((x, y) => y.length - x.length);
+      // Rotate through the events that still have prompts.
+      const pool = open.find((p) => !today.some((t) => t.event === p[0]!.event)) ?? open[0]!;
+      let at = pool.findIndex((p) => !recent.has(p.theme) && !today.some((t) => t.theme === p.theme));
+      if (at < 0) at = pool.findIndex((p) => !today.some((t) => t.theme === p.theme));
+      if (at < 0) at = 0;
+      today.push(pool.splice(at, 1)[0]!);
+    }
+    schedule.push(today);
+  }
   return schedule;
+}
+
+/** How many days at the start of the schedule have all four events. */
+export function balancedDays(bank: readonly Prompt[]): number {
+  return Math.floor(Math.min(...EVENTS.map((e) => bank.filter((p) => p.event === e).length)) / PROMPTS_PER_DAY) * 4;
 }
 
 const scheduleCache = new WeakMap<readonly Prompt[], Prompt[][]>();

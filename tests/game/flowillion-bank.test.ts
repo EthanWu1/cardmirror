@@ -9,7 +9,7 @@ import { CONGRESS_PROMPTS } from '../../src/game/flowillion/bank-congress.js';
 import { LD_PROMPTS } from '../../src/game/flowillion/bank-ld.js';
 import { PF_PROMPTS } from '../../src/game/flowillion/bank-pf.js';
 import { POLICY_PROMPTS } from '../../src/game/flowillion/bank-policy.js';
-import { PROMPTS_PER_DAY, THEME_GAP_DAYS, scheduleFor } from '../../src/game/flowillion/daily.js';
+import { balancedDays, PROMPTS_PER_DAY, THEME_GAP_DAYS, scheduleFor } from '../../src/game/flowillion/daily.js';
 import { answerKeys, matchAnswer, normalizeAnswer } from '../../src/game/flowillion/match.js';
 import { EVENTS, type DebateEvent, type Prompt } from '../../src/game/flowillion/types.js';
 
@@ -61,8 +61,14 @@ describe('Flowillion bank', () => {
     expect(bad).toEqual([]);
   });
 
-  it('balances the events', () => {
-    const counts = EVENTS.map((e) => BANK.filter((p) => p.event === e).length);
+  it('includes the big bank from data/flowillion-bank-xl', () => {
+    const xl = BANK.filter((p) => p.id.startsWith('xl-'));
+    expect(xl.length).toBeGreaterThan(350);
+    console.log(`BANK ${BANK.length} prompts (${xl.length} from the big bank), ${BANK.reduce((n, p) => n + p.answers.length, 0)} answers`);
+  });
+
+  it('keeps the four hand-written event files the same size', () => {
+    const counts = FILES.map(([, , prompts]) => prompts.length);
     expect(Math.max(...counts) - Math.min(...counts), counts.join(' / ')).toBe(0);
   });
 
@@ -81,8 +87,11 @@ describe('Flowillion bank', () => {
     const schedule = scheduleFor(BANK);
     expect(schedule.length).toBeGreaterThanOrEqual(60);
     const problems: string[] = [];
+    const mixed = balancedDays(BANK);
     schedule.forEach((day, d) => {
       if (day.length !== PROMPTS_PER_DAY) problems.push(`day ${d + 1}: ${day.length} prompts`);
+      // Past the balanced days, the bigger events' leftovers mix as they can.
+      if (d >= mixed) return;
       if (new Set(day.map((p) => p.event)).size < 4) problems.push(`day ${d + 1}: not all four events`);
       const window = schedule.slice(Math.max(0, d - THEME_GAP_DAYS), d).flat();
       for (const [i, p] of day.entries()) {
