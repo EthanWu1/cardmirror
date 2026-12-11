@@ -150,6 +150,29 @@ describe('Flowillion dialog', () => {
     answer('alpha answer');
     expect(q('.pmd-flow-verdict')!.textContent).toContain('Stock');
     expect(new FlowStore(kv).day(10)).toBeNull();
+    for (let i = 1; i < 7; i++) {
+      buttonNamed('Next prompt')!.click();
+      answer('alpha answer');
+    }
+    buttonNamed('See results')!.click();
+    expect(q('.pmd-flow-score-sub')!.textContent).toBe('Practice: not saved');
+    buttonNamed('Back to title')!.click();
+    expect(q('.pmd-flow-titlecard')).not.toBeNull();
+    // The results reveal does not linger into the next game.
+    buttonNamed('Play today')!.click();
+    expect(q('.pmd-flow-strip-reveal')).toBeNull();
+    expect(new FlowStore(kv).day(10)!.results).toEqual([]);
+  });
+
+  it('closes on Escape mid-prompt and counts that prompt as a pass', () => {
+    const kv = memory();
+    const store = new FlowStore(kv);
+    store.markHowToSeen();
+    openFlowillion({ bank, store, now: NOW });
+    buttonNamed('Play today')!.click();
+    q<HTMLInputElement>('.pmd-flow-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(q('.pmd-flow-screen')).toBeNull();
+    expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0 });
   });
 
   it('keeps the timer bar in whole blocks', () => {

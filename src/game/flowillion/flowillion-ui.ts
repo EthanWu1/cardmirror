@@ -198,6 +198,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
 
   /** The strip of seven blocks: answered ones show their tier. */
   const drawStrip = (count: number, results: readonly PromptResult[], current: number | null, fresh: number | null = null): void => {
+    strip.classList.remove('pmd-flow-strip-reveal');
     strip.replaceChildren();
     for (let i = 0; i < count; i++) {
       const r = results[i];
@@ -219,24 +220,24 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     }
   };
 
-  /** Today's prompts and what is saved for them. A prompt left on screen
-   *  by a reload or a quit is settled as a miss here. */
-  const loadDaily = (): { day: number; prompts: Prompt[]; results: PromptResult[]; done: boolean } => {
+  /** Today's prompts and what is saved for them. With `settle`, a prompt left on screen
+   *  by a reload or a quit (or shown in another window) is settled as a miss. */
+  const loadDaily = (settle = true): { day: number; prompts: Prompt[]; results: PromptResult[]; done: boolean } => {
     const { day, prompts: todays } = dailySet(bank, now());
     // Keep the prompts already answered even if a bank update has since
     // changed the day's set; fill the rest from today's set.
     const byId = new Map(bank.map((x) => [x.id, x]));
     const answered = (store.day(day)?.results ?? []).map((r) => byId.get(r.promptId)).filter((x): x is Prompt => !!x);
     const prompts = [...answered, ...todays.filter((x) => !answered.includes(x))].slice(0, todays.length);
-    const saved = store.settleShown(day, (i) => scoreAnswer(prompts[i]!, '', { provider, timedOut: true }), prompts.length);
+    const saved = settle ? store.settleShown(day, (i) => scoreAnswer(prompts[i]!, '', { provider, timedOut: true }), prompts.length) : store.day(day);
     return { day, prompts, results: saved?.results ?? [], done: !!saved?.done };
   };
 
   // ---- title screen
-  const showTitle = (): void => {
+  const showTitle = (settle = true): void => {
     stopTimer();
     onScreen('title');
-    const today = loadDaily();
+    const today = loadDaily(settle);
     if (today.done) {
       showResults(today.prompts, today.results, { kind: 'daily', day: today.day });
       return;
@@ -263,7 +264,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     menu.append(
       playBtn,
       button('Practice', () => startPractice()),
-      button('How to play', () => showHowTo(showTitle, 'Back')),
+      button('How to play', () => showHowTo(() => showTitle(false), 'Back')),
     );
     wrap.append(menu);
     body.replaceChildren(wrap);
@@ -494,8 +495,10 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         });
       }, true);
     } else {
-      // Back to today's game (or its results), then another round.
-      buttons.push(button('Back to title', showTitle));
+      // Back to the title (or today's results once today is played).
+      // Read without settling: a prompt on screen in another window stays live.
+      const todayDone = !!store.day(today)?.done;
+      buttons.push(button(todayDone ? 'Today’s results' : 'Back to title', () => showTitle(false)));
       focus = button('Another practice round', startPractice, true);
     }
     buttons.push(focus);
