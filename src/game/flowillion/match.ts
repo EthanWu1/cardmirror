@@ -308,5 +308,37 @@ function generous(prompt: Prompt, g: string): MatchResult | null {
     }
   }
   const pick = best as { answer: Answer; cost: number } | null;
-  return pick ? { answer: pick.answer, distance: Math.ceil(pick.cost) } : null;
+  if (pick) return { answer: pick.answer, distance: Math.ceil(pick.cost) };
+  return lucky(prompt, g);
+}
+
+/**
+ * The lucky pass: a guess that is at least half like some form, or shares
+ * a long word or word start with it, lands on that answer. It is meant to
+ * be loose (a near guess sometimes sneaks onto the list; that is part of
+ * the fun), but it has to be close to a real word or abbreviation.
+ */
+function lucky(prompt: Prompt, g: string): MatchResult | null {
+  if (g.length < 5) return null;
+  let best: { answer: Answer; score: number } | null = null;
+  for (const answer of prompt.answers) {
+    for (const form of [answer.text, ...answer.aliases]) {
+      const key = normalizeAnswer(form);
+      if (key.length < 5) continue;
+      const longer = Math.max(key.length, g.length);
+      let score = 1 - editDistance(g, key, longer) / longer;
+      // A shared run of five or more letters counts for a lot.
+      for (let n = Math.min(g.length, key.length); n >= 5; n--) {
+        let found = false;
+        for (let i = 0; i + n <= g.length && !found; i++) found = key.includes(g.slice(i, i + n));
+        if (found) {
+          if (n * 10 >= g.length * 6) score = Math.max(score, 0.45 + n / (longer * 2));
+          break;
+        }
+      }
+      if (!best || score > best.score) best = { answer, score };
+    }
+  }
+  const pick = best as { answer: Answer; score: number } | null;
+  return pick && pick.score >= 0.6 ? { answer: pick.answer, distance: 9 } : null;
 }

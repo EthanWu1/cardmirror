@@ -90,6 +90,10 @@ describe('matchAnswer', () => {
     expect(matchAnswer(k, 'psycho')?.answer.text).toBe('Psychoanalysis');
     expect(matchAnswer(k, 'capitlsm')?.answer.text).toBe('Capitalism');
     expect(matchAnswer(k, 'feminism')).toBeNull();
+    // A near guess sneaks on; one with nothing in common does not.
+    expect(matchAnswer(k, 'colonialism')?.answer.text).toBe('Settler colonialism');
+    expect(matchAnswer(k, 'pessimism')?.answer.text).toBe('Afropessimism');
+    expect(matchAnswer(k, 'globalization')).toBeNull();
   });
 
   it('forgives small typos in longer answers', () => {
@@ -121,7 +125,9 @@ describe('matchAnswer', () => {
 
   it('does not take a dropped prefix or suffix for a typo', () => {
     const fw = p('ld-test-fw', 'ld', 'fw', 'Name a test framework', [a('Deontology', 'c'), a('Utilitarianism', 'c'), a('Kantianism', 'd'), a('Virtue', 'u'), a('Care', 'u'), a('Rights', 'u')]);
-    expect(matchAnswer(fw, 'ontology')).toBeNull();
+    // Close enough to a real answer to land, as a correction.
+    expect(matchAnswer(fw, 'ontology')?.answer.text).toBe('Deontology');
+    expect(matchAnswer(fw, 'ontology')!.distance).toBeGreaterThan(0);
     expect(matchAnswer(fw, 'Deontolgy')?.answer.text).toBe('Deontology');
     expect(matchAnswer(fw, 'utilitarinism')?.answer.text).toBe('Utilitarianism');
     expect(matchAnswer(fw, 'utilatarinism')?.answer.text).toBe('Utilitarianism');
