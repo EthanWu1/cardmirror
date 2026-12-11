@@ -1535,7 +1535,7 @@ export const CONGRESS_PROMPTS: Prompt[] = [
     a('Bribery', 'r'),
     a('Impeachment inquiry', 'r', 'inquiry'),
     a('Disqualification from future office', 'd', 'disqualification'),
-    a('Censure', 'd'),
+    a('Senators sworn in as a court of impeachment', 'd', 'oath or affirmation', 'senators take an oath', 'oath'),
   ]),
   p('con-oversight', 'congress', 'oversight', 'Name a tool Congress uses to oversee the executive branch', [
     a('Hearings', 'c', 'hearing', 'oversight hearings'),
