@@ -9,7 +9,7 @@
  */
 
 import { matchAnswer } from './match.js';
-import { MISS_SQUARE, RARITIES, RARITY_INFO, type Answer, type Prompt, type PromptResult, type Rarity } from './types.js';
+import { MISS_SQUARE, RARITIES, RARITY_INFO, TOP_RARITY, type Answer, type Prompt, type PromptResult, type Rarity } from './types.js';
 
 export interface RarityProvider {
   rarityOf(prompt: Prompt, answer: Answer): Rarity;
@@ -49,7 +49,7 @@ export function totalPoints(results: readonly PromptResult[]): number {
 }
 
 export function maxPoints(promptCount: number): number {
-  return promptCount * RARITY_INFO.deep.points;
+  return promptCount * RARITY_INFO[TOP_RARITY].points;
 }
 
 /** A prompt's answers grouped rarest first, for the results screen. */

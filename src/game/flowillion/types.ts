@@ -20,9 +20,12 @@ export const EVENT_LABELS: Record<DebateEvent, string> = {
  * How few debaters would think of an answer, from most to fewest.
  * Shown under flow names (see RARITY_INFO), not these ids.
  */
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'deep';
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'deep' | 'vault';
 
-export const RARITIES: readonly Rarity[] = ['common', 'uncommon', 'rare', 'deep'];
+export const RARITIES: readonly Rarity[] = ['common', 'uncommon', 'rare', 'deep', 'vault'];
+
+/** The best tier: one answer per prompt, worth the most. */
+export const TOP_RARITY: Rarity = 'vault';
 
 export interface RarityInfo {
   /** The name a player sees. */
@@ -35,16 +38,18 @@ export interface RarityInfo {
 }
 
 /**
- * The rarity levels as a player sees them. Named after how an answer
- * lands on a flow: everyone has the Stock answer; a Turn takes some
- * thought; a Blip is the quick line most of the room misses; a Deep Cut
- * is the card nobody else had in their tub.
+ * The rarity levels as a player sees them, named after how far into the
+ * evidence archive you would dig to find the answer: the Stock answer is
+ * on everyone's flow; a Backfile is in last year's tubs; a Rare one most
+ * of the room misses; a Deep Cut is the card nobody else had; and each
+ * prompt has one Vault Find, the best answer of all.
  */
 export const RARITY_INFO: Record<Rarity, RarityInfo> = {
   common: { name: 'Stock', blurb: 'On everyone’s flow.', points: 10, square: '\u{1F7E6}' },
-  uncommon: { name: 'Turn', blurb: 'Takes a second thought.', points: 25, square: '\u{1F7E9}' },
-  rare: { name: 'Blip', blurb: 'Most of the room misses it.', points: 50, square: '\u{1F7E8}' },
-  deep: { name: 'Deep Cut', blurb: 'Nobody else had it in their tub.', points: 100, square: '\u{1F7EA}' },
+  uncommon: { name: 'Backfile', blurb: 'In last season’s tubs.', points: 25, square: '\u{1F7E9}' },
+  rare: { name: 'Rare', blurb: 'Most of the room misses it.', points: 50, square: '\u{1F7E8}' },
+  deep: { name: 'Deep Cut', blurb: 'Nobody else had it in their tub.', points: 75, square: '\u{1F7EA}' },
+  vault: { name: 'Vault Find', blurb: 'The one best answer to the prompt.', points: 100, square: '\u{1F7E7}' },
 };
 
 /** The share-grid square for a wrong, blank or timed-out answer. */

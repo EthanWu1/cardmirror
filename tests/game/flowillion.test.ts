@@ -16,6 +16,7 @@ const kritik = p('pol-test-k', 'policy', 'kritik', 'Name a test kritik', [
   a('Settler colonialism', 'u', 'setcol'),
   a('Afropessimism', 'r', 'afro pess'),
   a('Baudrillard', 'd'),
+  a('Virilio', 'v', 'dromology'),
   a('Psychoanalysis', 'u', 'psycho'),
 ]);
 
@@ -170,7 +171,8 @@ describe('scoring', () => {
     expect(scoreAnswer(kritik, 'cap').points).toBe(10);
     expect(scoreAnswer(kritik, 'setcol').points).toBe(25);
     expect(scoreAnswer(kritik, 'afropessimism').points).toBe(50);
-    expect(scoreAnswer(kritik, 'Baudrillard')).toMatchObject({ points: 100, rarity: 'deep', answer: 'Baudrillard' });
+    expect(scoreAnswer(kritik, 'Baudrillard')).toMatchObject({ points: 75, rarity: 'deep', answer: 'Baudrillard' });
+    expect(scoreAnswer(kritik, 'dromology')).toMatchObject({ points: 100, rarity: 'vault', answer: 'Virilio' });
     expect(scoreAnswer(kritik, 'nope')).toMatchObject({ points: 0, rarity: null, answer: null });
     expect(scoreAnswer(kritik, '   ')).toMatchObject({ points: 0, guess: '' });
     expect(scoreAnswer(kritik, '', { timedOut: true })).toMatchObject({ points: 0, timedOut: true });
@@ -282,14 +284,14 @@ describe('shareText', () => {
     const results: PromptResult[] = [
       { promptId: 'a', guess: 'cap', answer: 'Capitalism', rarity: 'common', points: 10 },
       { promptId: 'b', guess: 'nope', answer: null, rarity: null, points: 0 },
-      { promptId: 'c', guess: 'baud', answer: 'Baudrillard', rarity: 'deep', points: 100 },
+      { promptId: 'c', guess: 'baud', answer: 'Baudrillard', rarity: 'deep', points: 75 },
       { promptId: 'd', guess: 'x', answer: 'X', rarity: 'uncommon', points: 25 },
       { promptId: 'e', guess: 'y', answer: 'Y', rarity: 'rare', points: 50 },
       { promptId: 'f', guess: '', answer: null, rarity: null, points: 0, timedOut: true },
-      { promptId: 'g', guess: 'z', answer: 'Z', rarity: 'common', points: 10 },
+      { promptId: 'g', guess: 'z', answer: 'Z', rarity: 'vault', points: 100 },
     ];
     const text = shareText(10, results, 4);
-    expect(text).toBe('Flowillion #10  195/700\n\u{1F7E6}⬛\u{1F7EA}\u{1F7E9}\u{1F7E8}⬛\u{1F7E6}\nStreak: 4 days');
+    expect(text).toBe('Flowillion #10  260/700\n\u{1F7E6}⬛\u{1F7EA}\u{1F7E9}\u{1F7E8}⬛\u{1F7E7}\nStreak: 4 days');
     expect(text).not.toMatch(/Capitalism|Baudrillard|cap/i);
     expect(shareText(1, results, 1)).not.toContain('Streak');
   });

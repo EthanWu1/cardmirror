@@ -15,7 +15,7 @@ import { DEFAULT_RIBBON_KEYS, RIBBON_COMMAND_IDS } from '../../src/editor/ribbon
 
 const bank: Prompt[] = EVENTS.flatMap((e) =>
   Array.from({ length: 7 }, (_, i) =>
-    p(`${e}-${i}`, e, `${e}-t${i}`, `Fake ${e} prompt ${i}`, [a('Alpha answer', 'c'), a('Omega answer', 'd')]),
+    p(`${e}-${i}`, e, `${e}-t${i}`, `Fake ${e} prompt ${i}`, [a('Alpha answer', 'c'), a('Omega answer', 'v')]),
   ),
 );
 
@@ -47,7 +47,7 @@ describe('Flowillion dialog', () => {
     expect(DEFAULT_RIBBON_KEYS.flowillion).toBe('Mod-Alt-g');
   });
 
-  it('shows the how-to first, then plays seven prompts to a results screen, then locks the day', async () => {
+  it('opens on the title screen, shows the how-to before the first game, then plays seven prompts to a results screen, then locks the day', async () => {
     const kv = memory();
     const copied: string[] = [];
     const copy = async (t: string): Promise<boolean> => {
@@ -55,14 +55,17 @@ describe('Flowillion dialog', () => {
       return true;
     };
     openFlowillion({ bank, store: new FlowStore(kv), now: NOW, copy });
+    expect(q('.pmd-flow-titlecard')).not.toBeNull();
+    expect(q('.pmd-flow-wordmark-text')!.textContent).toBe('Flowillion');
+    buttonNamed('Play today')!.click();
     expect(q('.pmd-flow-howto')).not.toBeNull();
-    expect(q('.pmd-flow-legend')!.textContent).toContain('Deep Cut');
+    expect(q('.pmd-flow-legend')!.textContent).toContain('Vault Find');
     buttonNamed('Start')!.click();
 
     expect(q('.pmd-flow-prompt')).not.toBeNull();
     answer('omega answr');
     expect(q('.pmd-flow-verdict')!.textContent).toContain('Omega answer');
-    expect(q('.pmd-flow-verdict')!.textContent).toContain('Deep Cut');
+    expect(q('.pmd-flow-verdict')!.textContent).toContain('Vault Find');
     for (let i = 1; i < 7; i++) {
       buttonNamed('Next prompt')!.click();
       answer(i % 2 ? 'alpha answer' : 'wrong');
@@ -70,7 +73,7 @@ describe('Flowillion dialog', () => {
     buttonNamed('See results')!.click();
     expect(q('.pmd-flow-score-num')!.textContent).toBe(String(100 + 3 * 10));
     expect(document.querySelectorAll('.pmd-flow-item')).toHaveLength(7);
-    expect(document.querySelectorAll('.pmd-flow-cell-deep')).toHaveLength(1);
+    expect(document.querySelectorAll('.pmd-flow-cell-vault')).toHaveLength(1);
 
     buttonNamed('Copy result')!.click();
     await Promise.resolve();
@@ -91,6 +94,7 @@ describe('Flowillion dialog', () => {
     const store = new FlowStore(kv);
     store.markHowToSeen();
     openFlowillion({ bank, store, now: NOW, timeLimitMs: 2000 });
+    buttonNamed('Play today')!.click();
     vi.advanceTimersByTime(2100);
     expect(q('.pmd-flow-verdict')!.textContent).toContain('Time ran out');
     buttonNamed('Next prompt')!.click();
@@ -106,11 +110,14 @@ describe('Flowillion dialog', () => {
     const store = new FlowStore(kv);
     store.markHowToSeen();
     openFlowillion({ bank, store, now: NOW });
+    buttonNamed('Play today')!.click();
     const first = q('.pmd-flow-prompt')!.textContent;
     // A reload: the dialog vanishes without close() running.
     document.body.replaceChildren();
     _resetFlowillionForTests();
     openFlowillion({ bank, store: new FlowStore(kv), now: NOW });
+    expect(q('.pmd-flow-status')!.textContent).toContain('6 of 7 prompts left');
+    buttonNamed('Play today')!.click();
     expect(q('.pmd-flow-prompt')!.textContent).not.toBe(first);
     expect(q('.pmd-flow-count')!.textContent).toBe('Prompt 2 of 7');
     expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0, timedOut: true });
@@ -127,5 +134,57 @@ describe('Flowillion dialog', () => {
     expect(q('.pmd-flow-day')!.textContent).toBe('Practice round');
     answer('alpha answer');
     expect(kv.getItem('cardmirror.flowillion.v1')).toBe(before);
+  });
+
+  it('starts practice and the how-to from the title screen without touching today', () => {
+    const kv = memory();
+    const store = new FlowStore(kv);
+    store.markHowToSeen();
+    openFlowillion({ bank, store, now: NOW, random: () => 0.5 });
+    buttonNamed('How to play')!.click();
+    expect(q('.pmd-flow-howto')).not.toBeNull();
+    buttonNamed('Back')!.click();
+    expect(q('.pmd-flow-titlecard')).not.toBeNull();
+    buttonNamed('Practice')!.click();
+    expect(q('.pmd-flow-day')!.textContent).toBe('Practice round');
+    answer('alpha answer');
+    expect(q('.pmd-flow-verdict')!.textContent).toContain('Stock');
+    expect(new FlowStore(kv).day(10)).toBeNull();
+    for (let i = 1; i < 7; i++) {
+      buttonNamed('Next prompt')!.click();
+      answer('alpha answer');
+    }
+    buttonNamed('See results')!.click();
+    expect(q('.pmd-flow-score-sub')!.textContent).toBe('Practice: not saved');
+    buttonNamed('Back to title')!.click();
+    expect(q('.pmd-flow-titlecard')).not.toBeNull();
+    // The results reveal does not linger into the next game.
+    buttonNamed('Play today')!.click();
+    expect(q('.pmd-flow-strip-reveal')).toBeNull();
+    expect(new FlowStore(kv).day(10)!.results).toEqual([]);
+  });
+
+  it('closes on Escape mid-prompt and counts that prompt as a pass', () => {
+    const kv = memory();
+    const store = new FlowStore(kv);
+    store.markHowToSeen();
+    openFlowillion({ bank, store, now: NOW });
+    buttonNamed('Play today')!.click();
+    q<HTMLInputElement>('.pmd-flow-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(q('.pmd-flow-screen')).toBeNull();
+    expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0 });
+  });
+
+  it('keeps the timer bar in whole blocks', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW());
+    const store = new FlowStore(memory());
+    store.markHowToSeen();
+    openFlowillion({ bank, store, now: NOW, timeLimitMs: 20_000 });
+    buttonNamed('Play today')!.click();
+    const lit = (): number => document.querySelectorAll('.pmd-flow-tblock:not(.pmd-flow-tblock-off)').length;
+    expect(lit()).toBe(20);
+    vi.advanceTimersByTime(5_100);
+    expect(lit()).toBe(15);
   });
 });
