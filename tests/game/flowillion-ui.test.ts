@@ -101,6 +101,21 @@ describe('Flowillion dialog', () => {
     expect(saved.results[0]!.timedOut).toBe(true);
   });
 
+  it('counts a prompt left on screen by a reload as a miss on reopen', () => {
+    const kv = memory();
+    const store = new FlowStore(kv);
+    store.markHowToSeen();
+    openFlowillion({ bank, store, now: NOW });
+    const first = q('.pmd-flow-prompt')!.textContent;
+    // A reload: the dialog vanishes without close() running.
+    document.body.replaceChildren();
+    _resetFlowillionForTests();
+    openFlowillion({ bank, store: new FlowStore(kv), now: NOW });
+    expect(q('.pmd-flow-prompt')!.textContent).not.toBe(first);
+    expect(q('.pmd-flow-count')!.textContent).toBe('Prompt 2 of 7');
+    expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0, timedOut: true });
+  });
+
   it('plays practice rounds without saving them', () => {
     const kv = memory();
     const store = new FlowStore(kv);

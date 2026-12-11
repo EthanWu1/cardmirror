@@ -178,8 +178,16 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     dayLabel.textContent = mode.kind === 'daily' ? `Day ${mode.day}` : 'Practice round';
     dialog.classList.toggle('pmd-flow-practice', mode.kind === 'practice');
 
-    const save = (index: number, r: PromptResult): void => {
-      if (mode.kind === 'daily') store.record(mode.day, index, r, prompts.length);
+    /** Save an answer of today's game and return the answer that stands
+     *  for that slot: another window may have saved it first. */
+    const save = (index: number, r: PromptResult): PromptResult => {
+      if (mode.kind !== 'daily') {
+        results.push(r);
+        return r;
+      }
+      const saved = store.record(mode.day, index, r, prompts.length);
+      results.splice(0, results.length, ...saved.results);
+      return saved.results[index] ?? r;
     };
 
     const ask = (index: number): void => {
@@ -245,24 +253,23 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       tick();
 
       if (mode.kind === 'daily') {
+        store.markShown(mode.day, index);
         abandon = () => {
           if (done) return;
           done = true;
-          const r = scoreAnswer(prompt, '', { provider });
-          results.push(r);
-          save(index, r);
+          save(index, scoreAnswer(prompt, '', { provider }));
         };
       }
 
+      // A timeout submits whatever is typed by then.
       function finish(passed: boolean, timedOut: boolean): void {
         if (done) return;
+        const r = scoreAnswer(prompt, passed ? '' : input.value, { provider, timedOut });
         done = true;
         abandon = () => {};
         stopTimer();
-        const r = scoreAnswer(prompt, passed ? '' : input.value, { provider, timedOut });
-        results.push(r);
-        save(index, r);
-        feedback(index, r);
+        const standing = save(index, r);
+        feedback(index, standing);
       }
       form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -282,8 +289,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         card.append(el('div', 'pmd-flow-muted pmd-flow-small', `You typed “${r.guess}”`));
       }
       body.replaceChildren(card);
-      const last = index + 1 >= prompts.length;
-      const next = button('pmd-text-prompt-ok', last ? 'See results' : 'Next prompt', () => ask(index + 1));
+      const last = results.length >= prompts.length;
+      const next = button('pmd-text-prompt-ok', last ? 'See results' : 'Next prompt', () => ask(results.length));
       foot.replaceChildren(closeBtn(), next);
       setTimeout(() => next.focus(), 0);
     };
@@ -358,8 +365,14 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
 
   // ---- start
   const startDaily = (): void => {
-    const { day, prompts } = dailySet(bank, now());
-    const saved = store.day(day);
+    const { day, prompts: todays } = dailySet(bank, now());
+    // Keep the prompts already answered even if a bank update has since
+    // changed the day's set; fill the rest from today's set.
+    const byId = new Map(bank.map((x) => [x.id, x]));
+    const answered = (store.day(day)?.results ?? []).map((r) => byId.get(r.promptId)).filter((x): x is Prompt => !!x);
+    const prompts = [...answered, ...todays.filter((x) => !answered.includes(x))].slice(0, todays.length);
+    // A prompt left on screen by a reload or a quit counts as a miss.
+    const saved = store.settleShown(day, (i) => scoreAnswer(prompts[i]!, '', { provider, timedOut: true }), prompts.length);
     if (saved?.done) {
       dayLabel.textContent = `Day ${day}`;
       showResults(prompts, saved.results, { kind: 'daily', day });

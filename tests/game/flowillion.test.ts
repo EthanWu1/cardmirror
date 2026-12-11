@@ -76,6 +76,20 @@ describe('matchAnswer', () => {
     expect(matchAnswer(kritik, '!!!')).toBeNull();
   });
 
+  it('treats words that name built-in object keys as plain words', () => {
+    expect(normalizeAnswer('constructor')).toBe('constructor');
+    expect(normalizeAnswer('toString hasOwnProperty __proto__')).toBe('tostringhasownpropertyproto');
+    expect(matchAnswer(kritik, 'constructor')).toBeNull();
+  });
+
+  it('does not take a dropped prefix or suffix for a typo', () => {
+    const fw = p('ld-test-fw', 'ld', 'fw', 'Name a test framework', [a('Deontology', 'c'), a('Utilitarianism', 'c'), a('Kantianism', 'd'), a('Virtue', 'u'), a('Care', 'u'), a('Rights', 'u')]);
+    expect(matchAnswer(fw, 'ontology')).toBeNull();
+    expect(matchAnswer(fw, 'Deontolgy')?.answer.text).toBe('Deontology');
+    expect(matchAnswer(fw, 'utilitarinism')?.answer.text).toBe('Utilitarianism');
+    expect(matchAnswer(fw, 'utilatarinism')?.answer.text).toBe('Utilitarianism');
+  });
+
   it('prefers an exact match over a near one', () => {
     expect(matchAnswer(amendments, 'Austria')?.answer.text).toBe('Austria');
     expect(matchAnswer(amendments, 'Australia')?.answer.text).toBe('Australia');
@@ -205,6 +219,30 @@ describe('FlowStore', () => {
     store.record(9, 2, hit('skipped'), 7);
     expect(store.day(9)!.results.map((r) => r.promptId)).toEqual(['a']);
     expect(store.isComplete(9)).toBe(false);
+  });
+
+  it('turns a prompt left on screen (reload, quit) into a timed-out miss', () => {
+    const kv = new MemoryKV();
+    const store = new FlowStore(kv);
+    store.record(4, 0, hit('a'), 7);
+    store.markShown(4, 1);
+    const after = new FlowStore(kv);
+    const miss = (i: number): PromptResult => ({ promptId: `p${i}`, guess: '', answer: null, rarity: null, points: 0, timedOut: true });
+    const settled = after.settleShown(4, miss, 7)!;
+    expect(settled.results.map((r) => r.promptId)).toEqual(['a', 'p1']);
+    expect(settled.shown).toBeUndefined();
+    // Settling again changes nothing.
+    expect(after.settleShown(4, miss, 7)!.results).toHaveLength(2);
+  });
+
+  it('does not let two windows overwrite each other', () => {
+    const kv = new MemoryKV();
+    const a1 = new FlowStore(kv);
+    const b1 = new FlowStore(kv);
+    b1.record(8, 0, { ...hit('first'), points: 0 }, 7);
+    const standing = a1.record(8, 0, hit('second', 100), 7);
+    expect(standing.results.map((r) => r.promptId)).toEqual(['first']);
+    expect(new FlowStore(kv).day(8)!.results).toHaveLength(1);
   });
 
   it('remembers the how-to and shrugs off bad storage', () => {

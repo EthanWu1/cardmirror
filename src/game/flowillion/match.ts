@@ -93,7 +93,8 @@ export function normalizeAnswer(raw: string): string {
   if (toks.length > 1 && ARTICLES.has(toks[0]!)) toks = toks.slice(1);
   const out: string[] = [];
   for (const t of toks) {
-    const full = ABBREVIATIONS[t] ?? t;
+    // Own keys only: "constructor" must not find Object.prototype's.
+    const full = Object.prototype.hasOwnProperty.call(ABBREVIATIONS, t) ? ABBREVIATIONS[t]! : t;
     for (const piece of full.split(' ')) out.push(singular(piece));
   }
   return out.join('');
@@ -156,7 +157,8 @@ export interface MatchResult {
 
 /** The accepted answer a guess names, or null. An exact match always
  *  wins; otherwise the closest key within its typo budget, earlier
- *  answers winning ties. */
+ *  answers winning ties. Two edits are allowed only when the lengths
+ *  differ by at most one. */
 export function matchAnswer(prompt: Prompt, guess: string): MatchResult | null {
   const g = normalizeAnswer(guess);
   if (!g) return null;
@@ -166,7 +168,9 @@ export function matchAnswer(prompt: Prompt, guess: string): MatchResult | null {
   if (g.length < 4) return null;
   let best: MatchResult | null = null;
   for (const k of keys) {
-    const budget = Math.min(typoBudget(k.key.length), typoBudget(g.length));
+    // Two edits only between near-equal lengths, so a dropped prefix or
+    // suffix ("ontology" for "deontology") is not taken as a typo.
+    const budget = Math.min(typoBudget(k.key.length), typoBudget(g.length), Math.abs(k.key.length - g.length) >= 2 ? 1 : 2);
     if (budget === 0) continue;
     const d = editDistance(g, k.key, budget);
     if (d <= budget && (!best || d < best.distance)) best = { answer: k.answer, distance: d };
