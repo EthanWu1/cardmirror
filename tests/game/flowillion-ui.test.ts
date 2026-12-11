@@ -182,7 +182,7 @@ describe('Flowillion dialog', () => {
     buttonNamed('Play today')!.click();
     answer('alpha answer');
     buttonNamed('Next prompt')!.click();
-    const card = q('.pmd-flow-stock')!;
+    const card = q('.pmd-flow-panel')!;
     expect(card.classList.contains('pmd-flow-flip')).toBe(true);
     answer('wrong');
     expect(card.classList.contains('pmd-flow-flip')).toBe(false);

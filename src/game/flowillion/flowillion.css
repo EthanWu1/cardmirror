@@ -1,19 +1,17 @@
-/* Flowillion (flowillion-ui.ts): one lamp in the archive.
+/* Flowillion (flowillion-ui.ts): one pixel panel over an evidence archive.
 
-   The game is a single index card on a dark desk. The archive around it
-   is two-tone silhouette on night ink (archive-scene.ts), lit only by a
-   stepped pool of light from the card. One accent, the highlighter, marks
-   answers, the main button and the score; nothing else is yellow. Red pen
-   is for misses and the last seconds of the timer only.
+   The panel is the only light thing on screen: warm cream in a 4px dark
+   outline with a bevel and a hard drop shadow, a dark header bar on top.
+   Behind it, four archive rooms (archive-scene.ts), three dark values
+   each and one small lamp; the camera snaps a room deeper as you score.
 
-   The game keeps its own night palette in both app themes: it is a lit
-   card in a dark room either way.
+   Colour: yellow (#F5D547) is the only accent for chrome (the primary
+   button, the score, the timer). Tiers have their own ramp, used for
+   pips, answer highlights, chips and the reveal. Red pen is for misses.
 
    Type: Silkscreen (bundled, fonts/, SIL Open Font Licence, fonts/OFL.txt)
-   only for the wordmark, the score, tier stamps and the pip numbers. The
-   prompt and answers use the app's reading font, the one cards use.
-
-   Motion is stepped (steps()), and all of it is off under reduced motion. */
+   for everything the game says; the app's UI sans for prompts and
+   answers. Motion is stepped, and all of it is off under reduced motion. */
 
 @font-face {
   font-family: 'Flowillion Pixel';
@@ -31,36 +29,68 @@
 }
 
 .pmd-flow-screen {
-  /* Tokens (see .claude/flowillion-design.md) */
-  --fx-night: #121020;
-  --fx-shade-a: #1e1b30;
-  --fx-shade-b: #262238;
-  --fx-stock: #eee8d8;
-  --fx-ink: #1b1a22;
-  --fx-hl: #f5da3b;
+  --fx-panel: #f3e9cf;
+  --fx-panel-hi: #fffaea;
+  --fx-panel-lo: #d6c59c;
+  --fx-text: #1e1a2b;
+  /* Muted text: 5.2:1 on the panel. */
+  --fx-text-muted: #6a5f4a;
+  --fx-line: #14121c;
+  --fx-drop: #0a0910;
+  --fx-bar: #241f33;
+  --fx-bar-hi: #3a3350;
+  /* Muted text on the bar, 6.6:1; on the night, 5.6:1. */
+  --fx-bar-muted: #a9a2c4;
+  --fx-night-muted: #8f8aa8;
+  --fx-gold: #f5d547;
   --fx-pen: #c8453a;
-  /* Muted text: 5.7:1 on the card, 5.7:1 on night ink. */
-  --fx-ink-muted: #5e5949;
-  --fx-muted: #8f8aa8;
-  --fx-field: #f8f4ea;
-  --fx-rule: rgba(27, 26, 34, 0.14);
+  --fx-pen-text: #a93a30;
+  --fx-future: #2a2638;
+  --fx-future-digit: #9b95b5;
+  --fx-miss: #6b2a2e;
+  /* The tier ramp. Dark text on each is 5.3:1 or more. */
+  --fx-t-common: #8a8fa3;
+  --fx-t-uncommon: #5fa8d3;
+  --fx-t-rare: #5bc17f;
+  --fx-t-deep: #b07ce8;
+  --fx-t-vault: #f5d547;
 
   --fx-pixel: 'Flowillion Pixel', ui-monospace, monospace;
-  --fx-read: var(--pmd-body-font, 'Times New Roman'), Georgia, serif;
   --fx-ui: var(--pmd-ui-font, system-ui), system-ui, sans-serif;
+  /* A 2px pixel outline for coloured type on the panel. */
+  --fx-outline: 2px 0 0 var(--fx-line), -2px 0 0 var(--fx-line), 0 2px 0 var(--fx-line), 0 -2px 0 var(--fx-line),
+    2px 2px 0 var(--fx-line), -2px 2px 0 var(--fx-line), 2px -2px 0 var(--fx-line), -2px -2px 0 var(--fx-line),
+    4px 4px 0 var(--fx-line);
 
   position: fixed;
   inset: 0;
   z-index: 1400;
   overflow: hidden;
-  background: var(--fx-night);
-  color: var(--fx-stock);
+  background: #15131f;
+  color: var(--fx-text);
   font-family: var(--fx-ui);
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
-/* ---- the archive */
+/* Tier colour, one variable per tier class. */
+.pmd-flow-cell-common, .pmd-flow-hl-common, .pmd-flow-chip-common, .pmd-flow-stamp-common { --tier: var(--fx-t-common); }
+.pmd-flow-cell-uncommon, .pmd-flow-hl-uncommon, .pmd-flow-chip-uncommon, .pmd-flow-stamp-uncommon { --tier: var(--fx-t-uncommon); }
+.pmd-flow-cell-rare, .pmd-flow-hl-rare, .pmd-flow-chip-rare, .pmd-flow-stamp-rare { --tier: var(--fx-t-rare); }
+.pmd-flow-cell-deep, .pmd-flow-hl-deep, .pmd-flow-chip-deep, .pmd-flow-stamp-deep { --tier: var(--fx-t-deep); }
+.pmd-flow-cell-vault, .pmd-flow-hl-vault, .pmd-flow-chip-vault, .pmd-flow-stamp-vault { --tier: var(--fx-t-vault); }
+
+.pmd-flow-sr,
+.pmd-flow-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- the archive: one room per floor, the camera snaps between them */
 .pmd-flow-scene {
   position: absolute;
   inset: 0;
@@ -71,430 +101,520 @@
   position: absolute;
   top: 0;
   left: 0;
-  transition: transform 600ms steps(8, end);
+  right: 0;
+  transition: transform 600ms steps(6, end);
   will-change: transform;
 }
 .pmd-flow-camera-still {
   transition: none;
 }
-.pmd-flow-archive {
-  display: block;
-  width: 100%;
-  height: 100%;
+.pmd-flow-room {
+  position: relative;
+  overflow: hidden;
+  background: var(--c1);
 }
-.s-a { fill: var(--fx-shade-a); }
-.s-b { fill: var(--fx-shade-b); }
-
-/* The light the card throws: three stepped bands, centred behind it. */
-.pmd-flow-light {
+.pmd-flow-room-art {
   position: absolute;
-  left: 50%;
+  display: block;
+}
+.pmd-flow-room-0 { --c1: #15131f; --c2: #221e30; --c3: #2f2a42; }
+.pmd-flow-room-1 { --c1: #13121f; --c2: #1f1c31; --c3: #2b2843; }
+.pmd-flow-room-2 { --c1: #11111f; --c2: #1c1b32; --c3: #272844; }
+.pmd-flow-room-3 { --c1: #0f101f; --c2: #191a33; --c3: #232646; }
+.k2 { fill: var(--c2); }
+.k3 { fill: var(--c3); }
+.lamp { fill: var(--fx-gold); }
+
+/* The depth meter: which floor you have reached. */
+.pmd-flow-meter {
+  position: absolute;
+  right: 16px;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.pmd-flow-pool {
-  display: block;
-  width: 100%;
-  height: 100%;
+.pmd-flow-meter-label {
+  color: var(--fx-night-muted);
+  font-family: var(--fx-pixel);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
-.p-1 { fill: rgba(238, 232, 216, 0.03); }
-.p-2 { fill: rgba(238, 232, 216, 0.035); }
-.p-3 { fill: rgba(238, 232, 216, 0.045); }
-/* A Vault Find flares the light warm for two frames. */
-.pmd-flow-flare .p-1 { fill: rgba(245, 218, 59, 0.06); }
-.pmd-flow-flare .p-2 { fill: rgba(245, 218, 59, 0.08); }
-.pmd-flow-flare .p-3 { fill: rgba(245, 218, 59, 0.1); }
-
-/* Dust: a few specks drifting up through the light. The only idle motion. */
-.pmd-flow-mote {
-  position: absolute;
-  width: var(--px, 4px);
-  height: var(--px, 4px);
-  background: rgba(238, 232, 216, 0.45);
-  opacity: 0;
-  left: calc(14% + var(--i) * 22%);
-  top: calc(30% + var(--i) * 13%);
-  animation: pmd-flow-drift calc(11s + var(--i) * 2.3s) steps(22, end) calc(var(--i) * -3.1s) infinite;
+.pmd-flow-meter-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
-@keyframes pmd-flow-drift {
-  0% { transform: translate(0, 0); opacity: 0; }
-  20% { opacity: 1; }
-  80% { opacity: 0.6; }
-  100% { transform: translate(calc(var(--px, 4px) * 6), calc(var(--px, 4px) * -16)); opacity: 0; }
+.pmd-flow-meter-cell {
+  width: 12px;
+  height: 12px;
+  background: #2f2a42;
+}
+.pmd-flow-meter-past {
+  background: #4a4466;
+}
+.pmd-flow-meter-here {
+  background: var(--fx-gold);
 }
 
-/* ---- the column: header and pips on the dark, then the card */
+/* ---- the column and the panel */
 .pmd-flow-dialog {
   position: absolute;
   inset: 0;
   overflow-x: hidden;
   overflow-y: auto;
   outline: none;
-  scrollbar-color: var(--fx-shade-b) transparent;
+  scrollbar-color: #2f2a42 transparent;
 }
 .pmd-flow-column {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 16px;
+  /* Top-anchored, so the header bar stays put from screen to screen. */
+  justify-content: flex-start;
   width: 100%;
-  max-width: 672px;
+  max-width: 696px;
   min-height: 100%;
   margin: 0 auto;
-  padding: 40px 16px 24px;
+  padding: clamp(16px, 6vh, 72px) 28px 32px;
+}
+.pmd-flow-panel {
+  position: relative;
+  border: 4px solid var(--fx-line);
+  background: var(--fx-panel);
+  box-shadow:
+    inset 2px 2px 0 var(--fx-panel-hi),
+    inset -2px -2px 0 var(--fx-panel-lo),
+    8px 8px 0 var(--fx-drop);
 }
 
-.pmd-flow-head {
+/* The header bar, part of the frame. */
+.pmd-flow-bar {
+  box-sizing: border-box;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
+  height: 48px;
+  padding: 0 8px 0 16px;
+  border-bottom: 4px solid var(--fx-line);
+  background: var(--fx-bar);
+  box-shadow: inset 0 2px 0 var(--fx-bar-hi), inset 0 -2px 0 var(--fx-line);
+}
+.pmd-flow-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
 }
 .pmd-flow-title {
+  color: var(--fx-panel);
   font-family: var(--fx-pixel);
+  font-weight: 700;
   font-size: 16px;
-  line-height: 24px;
-  color: var(--fx-stock);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.pmd-flow-day {
+  color: var(--fx-bar-muted);
+  font-family: var(--fx-pixel);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 .pmd-flow-hud {
   display: flex;
-  align-items: baseline;
-  gap: 16px;
-}
-.pmd-flow-day {
-  color: var(--fx-muted);
-  font-size: 14px;
+  align-items: center;
+  gap: 12px;
 }
 .pmd-flow-hud-score {
+  color: var(--fx-gold);
   font-family: var(--fx-pixel);
   font-weight: 700;
-  font-size: 24px;
-  line-height: 24px;
-  color: var(--fx-hl);
-  min-width: 3ch;
-  text-align: right;
+  font-size: 28px;
+  line-height: 32px;
+  text-shadow: 2px 2px 0 var(--fx-line);
+}
+.pmd-flow-on-title .pmd-flow-title,
+.pmd-flow-on-title .pmd-flow-hud-score,
+.pmd-flow-on-howto .pmd-flow-hud-score {
+  display: none;
 }
 .pmd-flow-bump {
   animation: pmd-flow-bump 160ms steps(1, end);
 }
 @keyframes pmd-flow-bump {
-  0% { transform: translateY(-3px); }
+  0% { transform: translateY(-4px); }
 }
-/* The results card has the big score; the header's copy would repeat it. */
-.pmd-flow-on-results .pmd-flow-hud-score {
-  display: none;
+.pmd-flow-x {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--fx-line);
+  background: #2f2a42;
+  color: var(--fx-panel);
+  box-shadow: 0 2px 0 var(--fx-line);
+  cursor: pointer;
 }
-.pmd-flow-on-title .pmd-flow-head,
-.pmd-flow-on-title .pmd-flow-strip,
-.pmd-flow-on-howto .pmd-flow-head,
-.pmd-flow-on-howto .pmd-flow-strip {
-  display: none;
+.pmd-flow-x-glyph {
+  width: 14px;
+  height: 14px;
+}
+.pmd-flow-x:hover {
+  color: var(--fx-gold);
+}
+.pmd-flow-x:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.pmd-flow-x:focus-visible {
+  outline: 2px solid var(--fx-gold);
+  outline-offset: 2px;
 }
 
-/* ---- the pips: one per prompt, filled with the tier's highlighter */
+/* The timer: a segmented bar across the panel, under the header. */
+.pmd-flow-timer {
+  display: none;
+  gap: 2px;
+  height: 12px;
+  padding: 2px;
+  background: var(--fx-line);
+}
+.pmd-flow-on-play .pmd-flow-timer {
+  display: flex;
+}
+.pmd-flow-tblock {
+  flex: 1;
+  background: var(--fx-gold);
+}
+.pmd-flow-tblock-off {
+  background: var(--fx-future);
+}
+.pmd-flow-low .pmd-flow-tblock:not(.pmd-flow-tblock-off) {
+  background: var(--fx-pen);
+  animation: pmd-flow-blink 500ms steps(1, end) infinite;
+}
+@keyframes pmd-flow-blink {
+  50% { opacity: 0.35; }
+}
+
+.pmd-flow-body {
+  padding: 24px 28px 28px;
+}
+
+/* A flash over the whole panel (a Vault Find). */
+.pmd-flow-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.pmd-flow-flashing {
+  animation: pmd-flow-flash 240ms steps(1, end);
+}
+@keyframes pmd-flow-flash {
+  0% { opacity: 0.9; background: #ffffff; }
+  33% { opacity: 0.85; background: #ffffff; }
+  50% { opacity: 0.7; background: var(--fx-gold); }
+  83% { opacity: 0.5; background: var(--fx-gold); }
+  100% { opacity: 0; }
+}
+
+/* ---- buttons: pixel blocks on a dark base that press down */
+.pmd-flow-btn {
+  box-sizing: border-box;
+  height: 44px;
+  margin-bottom: 4px;
+  padding: 0 18px;
+  border: 2px solid var(--fx-line);
+  box-shadow: 0 4px 0 var(--fx-line);
+  color: var(--fx-text);
+  font-family: var(--fx-pixel);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pmd-flow-btn-main {
+  background: var(--fx-gold);
+}
+.pmd-flow-btn-main:hover {
+  background: #ffe46c;
+}
+.pmd-flow-btn-second {
+  background: var(--fx-panel-hi);
+}
+.pmd-flow-btn-second:hover {
+  background: #ffffff;
+}
+.pmd-flow-btn:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+.pmd-flow-body :focus-visible {
+  outline: 2px solid var(--fx-line);
+  outline-offset: 4px;
+}
+.pmd-flow-body :focus:not(:focus-visible) {
+  outline: none;
+}
+.pmd-flow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* ---- pips */
 .pmd-flow-strip {
   list-style: none;
   display: flex;
   gap: 8px;
-  margin: 0 0 8px;
+  margin: 0 0 20px;
   padding: 0;
 }
 .pmd-flow-cell {
-  position: relative;
-  isolation: isolate;
   box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  border: 2px solid rgba(238, 232, 216, 0.2);
-  color: var(--fx-muted);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--fx-future);
+  color: var(--fx-future-digit);
   font-family: var(--fx-pixel);
-  font-size: 16px;
-  line-height: 28px;
-  text-align: center;
+  font-weight: 700;
+  font-size: 12px;
 }
-.pmd-flow-cell::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0;
-  background: var(--fx-hl);
-}
-.pmd-flow-cell-now {
-  border-color: var(--fx-stock);
-  color: var(--fx-stock);
-}
-.pmd-flow-cell-common::before { height: 4px; }
-.pmd-flow-cell-uncommon::before { height: 8px; }
-.pmd-flow-cell-rare,
-.pmd-flow-cell-deep,
-.pmd-flow-cell-vault {
-  border-color: var(--fx-hl);
-  color: var(--fx-ink);
-}
-.pmd-flow-cell-rare::before,
-.pmd-flow-cell-deep::before,
-.pmd-flow-cell-vault::before { height: 100%; }
-.pmd-flow-cell-deep::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  border: 2px solid var(--fx-ink);
+.pmd-flow-cell[class*='pmd-flow-cell-'] {
+  background: var(--tier, var(--fx-future));
+  color: var(--fx-text);
 }
 .pmd-flow-cell-vault {
-  box-shadow: 0 0 0 3px rgba(245, 218, 59, 0.35), 0 0 0 6px rgba(245, 218, 59, 0.12);
+  box-shadow: inset 0 0 0 1px #ffffff;
 }
-.pmd-flow-cell-miss::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  right: -2px;
-  top: 50%;
-  height: 3px;
-  margin-top: -1px;
-  background: var(--fx-pen);
-  transform: rotate(-45deg);
+.pmd-flow-cell.pmd-flow-cell-miss {
+  background: var(--fx-miss);
+  color: var(--fx-panel);
+}
+.pmd-flow-cell-x {
+  width: 14px;
+  height: 14px;
+}
+.pmd-flow-cell.pmd-flow-cell-now {
+  background: transparent;
+  color: var(--fx-text);
+  box-shadow: inset 0 0 0 2px var(--fx-gold), inset 0 0 0 4px var(--fx-line);
+  animation: pmd-flow-now 1s steps(1, end) infinite;
+}
+@keyframes pmd-flow-now {
+  50% { box-shadow: inset 0 0 0 2px var(--fx-line), inset 0 0 0 4px var(--fx-gold); }
 }
 .pmd-flow-cell-new {
-  animation: pmd-flow-pop 160ms steps(1, end) 300ms backwards;
+  animation: pmd-flow-pop 120ms steps(1, end) 300ms backwards;
 }
 .pmd-flow-strip-reveal .pmd-flow-cell {
-  animation: pmd-flow-pop 160ms steps(1, end) calc(var(--i) * 90ms) backwards;
+  animation: pmd-flow-pop 120ms steps(1, end) calc(var(--i) * 90ms) backwards;
 }
 @keyframes pmd-flow-pop {
-  0% { transform: scale(0.6); }
-  50% { transform: scale(1.2); }
+  0% { transform: scale(1.4); }
+  50% { transform: scale(1); }
 }
-
-/* ---- the card: the one light thing on screen */
-.pmd-flow-stock {
-  position: relative;
-  box-sizing: border-box;
-  padding: 36px 40px 32px;
-  background: var(--fx-stock);
-  color: var(--fx-ink);
-  /* Notched pixel corners, one step deep. */
-  clip-path: polygon(
-    0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
-    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
-    4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
-  );
-}
-.pmd-flow-x {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fx-ink-muted);
-  font-size: 0;
-  cursor: pointer;
-}
-.pmd-flow-x::before {
-  content: '×';
-  font-family: var(--fx-ui);
-  font-size: 26px;
-  line-height: 32px;
-}
-.pmd-flow-x:hover {
-  color: var(--fx-ink);
-}
-
-/* Focus: a hard ink ring on the card. */
-.pmd-flow-stock :focus-visible {
-  outline: 2px solid var(--fx-ink);
-  outline-offset: 3px;
-}
-.pmd-flow-stock :focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* ---- buttons */
-.pmd-flow-btn {
-  font: inherit;
-  font-family: var(--fx-ui);
-  cursor: pointer;
-}
-.pmd-flow-btn-main {
-  padding: 10px 22px;
-  border: 2px solid var(--fx-ink);
-  background: var(--fx-hl);
-  color: var(--fx-ink);
-  font-size: 15px;
-  font-weight: 700;
-  box-shadow: 0 4px 0 var(--fx-ink);
-}
-.pmd-flow-btn-main:hover {
-  background: #f8e25e;
-}
-.pmd-flow-btn-main:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--fx-ink);
-}
-.pmd-flow-btn-link,
-.pmd-flow-btn-plain {
-  padding: 8px 4px;
-  border: 0;
-  background: none;
-  color: var(--fx-ink);
-  font-size: 15px;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-.pmd-flow-btn-link:hover {
-  text-decoration-thickness: 2px;
-}
-.pmd-flow-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 24px;
-  margin-top: 24px;
-}
-
-/* ---- shared type on the card */
-.pmd-flow-meta {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 8px;
-  color: var(--fx-ink-muted);
+.pmd-flow-strip-big .pmd-flow-cell {
+  width: 48px;
+  height: 48px;
   font-size: 14px;
 }
-.pmd-flow-count,
-.pmd-flow-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+
+/* ---- chips: a tier's name on its colour */
+.pmd-flow-chip {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 104px;
+  padding: 4px 6px;
+  background: var(--tier, var(--fx-miss));
+  color: var(--fx-text);
+  font-family: var(--fx-pixel);
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 12px;
+  letter-spacing: 1px;
+  text-align: center;
+  text-transform: uppercase;
   white-space: nowrap;
 }
-.pmd-flow-muted {
-  color: var(--fx-ink-muted);
+.pmd-flow-chip-vault {
+  box-shadow: inset 0 0 0 1px #ffffff;
+}
+.pmd-flow-chip-miss {
+  color: var(--fx-panel);
 }
 
 /* ---- title */
 .pmd-flow-titlecard {
-  padding: 24px 0 8px;
+  padding: 16px 0 4px;
 }
 .pmd-flow-wordmark-text {
   margin: 0;
+  color: var(--fx-text);
   font-family: var(--fx-pixel);
   font-weight: 700;
-  font-size: 48px;
-  line-height: 56px;
-  color: var(--fx-ink);
+  font-size: 60px;
+  line-height: 64px;
+  text-transform: uppercase;
+  text-shadow: 4px 4px 0 var(--fx-panel-lo);
 }
 .pmd-flow-tagline {
   margin: 16px 0 0;
-  max-width: 30em;
-  font-family: var(--fx-read);
-  font-size: 20px;
-  line-height: 1.4;
+  font-family: var(--fx-pixel);
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 .pmd-flow-status {
   margin: 8px 0 0;
-  color: var(--fx-ink-muted);
+  color: var(--fx-text-muted);
+  font-family: var(--fx-pixel);
+  font-size: 12px;
+  letter-spacing: 1px;
 }
 .pmd-flow-menu {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 28px;
+  gap: 12px;
   margin-top: 32px;
-}
-.pmd-flow-links {
-  display: flex;
-  gap: 20px;
 }
 
 /* ---- how to play */
 .pmd-flow-heading {
   margin: 0 0 12px;
-  font-family: var(--fx-read);
-  font-size: 26px;
+  font-family: var(--fx-pixel);
   font-weight: 700;
-  line-height: 1.25;
+  font-size: 20px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
-.pmd-flow-lede,
 .pmd-flow-text {
   margin: 0 0 12px;
-  max-width: 34em;
+  max-width: 36em;
 }
-.pmd-flow-lede {
-  font-family: var(--fx-read);
-  font-size: 19px;
-  line-height: 1.4;
+.pmd-flow-muted {
+  color: var(--fx-text-muted);
 }
 .pmd-flow-legend {
   list-style: none;
   display: grid;
   grid-template-columns: max-content max-content 1fr;
-  gap: 12px 20px;
-  align-items: baseline;
+  gap: 10px 16px;
+  align-items: center;
   margin: 20px 0;
   padding: 0;
 }
 .pmd-flow-legend-row {
   display: contents;
 }
-.pmd-flow-legend .pmd-flow-hl {
-  justify-self: start;
-  font-size: 19px;
-}
 .pmd-flow-legend-pts {
   font-family: var(--fx-pixel);
-  font-size: 16px;
+  font-weight: 700;
+  font-size: 14px;
   text-align: right;
 }
 .pmd-flow-legend-blurb {
-  color: var(--fx-ink-muted);
+  color: var(--fx-text-muted);
   font-size: 14px;
 }
 
-/* ---- the highlighter: how much an answer gets says how rare it is */
+/* ---- play */
+.pmd-flow-meta {
+  margin-bottom: 6px;
+  color: var(--fx-text-muted);
+  font-family: var(--fx-pixel);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.pmd-flow-prompt {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.pmd-flow-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  padding: 0 14px;
+  border: 4px solid var(--fx-line);
+  border-radius: 0;
+  background: #fffbf0;
+  box-shadow: inset 2px 2px 0 var(--fx-panel-lo);
+  color: var(--fx-text);
+  font-family: var(--fx-ui);
+  font-size: 22px;
+}
+.pmd-flow-input::placeholder {
+  color: var(--fx-text-muted);
+}
+.pmd-flow-body .pmd-flow-input:focus-visible {
+  outline: 2px solid var(--fx-line);
+  outline-offset: 2px;
+  background: #ffffff;
+}
+.pmd-flow-secs {
+  margin-right: auto;
+  color: var(--fx-pen-text);
+  font-family: var(--fx-pixel);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ---- the reveal */
+.pmd-flow-asked {
+  margin: 0;
+  color: var(--fx-text-muted);
+  font-size: 16px;
+}
+.pmd-flow-reveal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 0;
+  text-align: center;
+}
+.pmd-flow-typed {
+  margin: 12px 0 0;
+  color: var(--fx-text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* The highlighter, tinted per tier. */
 .pmd-flow-hl {
   position: relative;
   isolation: isolate;
   display: inline-block;
-  padding: 0 0.18em;
+  padding: 0 0.25em;
   background: none;
-  color: var(--fx-ink);
-  font-family: var(--fx-read);
+  color: var(--fx-text);
+  font-family: var(--fx-ui);
 }
 .pmd-flow-hl::before {
   content: '';
   position: absolute;
   z-index: -1;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 100%;
-  background: var(--fx-hl);
+  inset: 0;
+  background: var(--tier);
 }
-/* Stock: a thin underline. */
-.pmd-flow-hl-common::before { height: 4px; }
-/* Backfile: half a highlight. */
-.pmd-flow-hl-uncommon::before { height: 50%; }
-/* Deep Cut: a full highlight with a box. */
-.pmd-flow-hl-deep::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border: 2px solid var(--fx-ink);
-}
-/* Vault Find: a full highlight that glows. */
 .pmd-flow-hl-vault::before {
-  box-shadow: 0 0 0 4px rgba(245, 218, 59, 0.45), 0 0 0 8px rgba(245, 218, 59, 0.18);
+  box-shadow: inset 0 0 0 1px #ffffff;
 }
-/* A miss: no highlighter, a red-pen line through it. */
 .pmd-flow-hl-miss::before {
   display: none;
 }
@@ -504,183 +624,156 @@
   left: -2px;
   right: -2px;
   top: 52%;
-  height: 3px;
+  height: 4px;
   background: var(--fx-pen);
-}
-
-.pmd-flow-tier {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  font-family: var(--fx-pixel);
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--fx-ink);
-}
-.pmd-flow-tier-pts {
-  color: var(--fx-ink-muted);
-}
-
-/* ---- play */
-.pmd-flow-timer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  height: 6px;
-}
-.pmd-flow-tblock {
-  flex: 1;
-  background: var(--fx-ink);
-}
-.pmd-flow-tblock-off {
-  background: transparent;
-}
-.pmd-flow-low .pmd-flow-tblock {
-  background: var(--fx-pen);
-}
-.pmd-flow-low .pmd-flow-tblock-off {
-  background: transparent;
-}
-.pmd-flow-prompt {
-  margin: 0 40px 24px 0;
-  font-family: var(--fx-read);
-  font-size: 26px;
-  font-weight: 400;
-  line-height: 1.3;
-}
-.pmd-flow-input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px 14px;
-  border: 2px solid var(--fx-ink);
-  border-radius: 0;
-  background: var(--fx-field);
-  color: var(--fx-ink);
-  font-family: var(--fx-read);
-  font-size: 22px;
-  line-height: 1.3;
-}
-.pmd-flow-input::placeholder {
-  color: var(--fx-ink-muted);
-}
-.pmd-flow-ask .pmd-flow-actions {
-  margin-top: 20px;
-}
-.pmd-flow-secs {
-  margin-right: auto;
-  font-family: var(--fx-pixel);
-  font-size: 16px;
-}
-
-/* ---- the reveal */
-.pmd-flow-asked {
-  margin: 0 40px 0 0;
-  color: var(--fx-ink-muted);
-  font-family: var(--fx-read);
-  font-size: 18px;
-  line-height: 1.35;
-}
-.pmd-flow-reveal {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  margin: 28px 0 0;
 }
 .pmd-flow-reveal .pmd-flow-hl {
-  font-size: 32px;
-  line-height: 1.2;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
 }
-.pmd-flow-typed {
-  margin: 12px 0 0;
-  color: var(--fx-ink-muted);
-  font-size: 14px;
-}
-/* 1. The stroke wipes across, left to right. */
 .pmd-flow-verdict .pmd-flow-hl::before,
 .pmd-flow-verdict .pmd-flow-hl-miss::after {
   animation: pmd-flow-wipe 300ms steps(6, end) both;
 }
 @keyframes pmd-flow-wipe {
-  /* Negative insets keep the Vault glow and the box outside the clip. */
-  from { clip-path: inset(-12px 100% -12px -12px); }
-  to { clip-path: inset(-12px -12px -12px -12px); }
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
-/* 2. The tier name stamps in under it. */
-.pmd-flow-verdict .pmd-flow-tier,
-.pmd-flow-verdict .pmd-flow-hl-deep::after {
-  animation: pmd-flow-stamp 140ms steps(1, end) 300ms backwards;
+
+/* The tier name: big pixel type in the tier's colour. */
+.pmd-flow-stamp {
+  color: var(--tier, var(--fx-pen));
+  font-family: var(--fx-pixel);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 44px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: var(--fx-outline);
+  animation: pmd-flow-pop 120ms steps(1, end) 300ms backwards;
 }
-@keyframes pmd-flow-stamp {
-  0% { opacity: 1; transform: scale(1.35); }
-  50% { transform: scale(1.12); }
+/* Stock is small and plain: no colour, no outline. */
+.pmd-flow-stamp-common {
+  color: var(--fx-text-muted);
+  font-size: 16px;
+  line-height: 24px;
+  text-shadow: none;
 }
-.pmd-flow-tier {
-  transform-origin: left center;
+.pmd-flow-stamp-miss {
+  font-size: 24px;
+  line-height: 32px;
 }
-/* Vault Find: a pixel star burst off the end of the stroke. */
+.pmd-flow-gain {
+  color: var(--fx-gold);
+  font-family: var(--fx-pixel);
+  font-weight: 700;
+  font-size: 48px;
+  line-height: 52px;
+  text-shadow: var(--fx-outline);
+  animation: pmd-flow-show 1ms steps(1, end) 300ms backwards;
+}
+.pmd-flow-got-common .pmd-flow-gain {
+  color: var(--fx-text);
+  font-size: 20px;
+  line-height: 24px;
+  text-shadow: none;
+}
+/* Once the points have flown, their place stays but they are gone. */
+.pmd-flow-gain-spent {
+  visibility: hidden;
+}
+@keyframes pmd-flow-show {
+  from { visibility: hidden; }
+}
+/* The points on their way up to the header score. */
+.pmd-flow-fly {
+  position: fixed;
+  z-index: 2;
+  color: var(--fx-gold);
+  font-family: var(--fx-pixel);
+  font-weight: 700;
+  font-size: 48px;
+  line-height: 52px;
+  text-shadow: var(--fx-outline);
+  transform-origin: top left;
+  transition: transform 300ms steps(6, end);
+  pointer-events: none;
+}
+.pmd-flow-fly-small {
+  font-size: 20px;
+  line-height: 24px;
+  text-shadow: 2px 2px 0 var(--fx-line);
+}
+/* A Vault Find's sparks burst out from the middle of the reveal. */
 .pmd-flow-burst {
   position: absolute;
-  right: -20px;
+  left: 50%;
   top: 50%;
   width: 0;
   height: 0;
+  pointer-events: none;
 }
 .pmd-flow-spark {
-  --a: calc(var(--k) * 60deg - 30deg);
+  --a: calc(var(--k) * 22.5deg);
+  --d: 120px;
   position: absolute;
   left: -4px;
   top: -4px;
   width: 8px;
   height: 8px;
-  background: var(--fx-hl);
-  box-shadow: 0 0 0 2px var(--fx-ink);
+  background: var(--fx-gold);
+  box-shadow: 2px 2px 0 var(--fx-line);
   opacity: 0;
-  animation: pmd-flow-spark 360ms steps(3, end) 300ms both;
+  animation: pmd-flow-spark 480ms steps(4, end) 300ms;
+}
+.pmd-flow-spark:nth-child(3n + 2) {
+  --d: 160px;
+}
+.pmd-flow-spark:nth-child(3n) {
+  --d: 200px;
+}
+.pmd-flow-spark:nth-child(even) {
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
 }
 @keyframes pmd-flow-spark {
-  0% { opacity: 1; transform: translate(calc(cos(var(--a)) * 14px), calc(sin(var(--a)) * 14px)); }
+  0% { opacity: 1; transform: translate(calc(cos(var(--a)) * 40px), calc(sin(var(--a)) * 24px)); }
   99% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(cos(var(--a)) * 44px), calc(sin(var(--a)) * 44px)); }
+  100% { opacity: 0; transform: translate(calc(cos(var(--a)) * var(--d)), calc(sin(var(--a)) * var(--d) * 0.6)); }
 }
-/* 3. The card lands with a thud after the archive drops. */
-.pmd-flow-thud {
-  animation: pmd-flow-thud 120ms steps(1, end);
-}
-@keyframes pmd-flow-thud {
-  0% { transform: translateY(2px); }
-}
-/* A miss shakes the card. */
+
+/* Panel motion: a shake, a landing thud, a flip to the next prompt. */
 .pmd-flow-shake {
   animation: pmd-flow-shake 240ms steps(4, end);
 }
 @keyframes pmd-flow-shake {
   0% { transform: translateX(-4px); }
   25% { transform: translateX(4px); }
-  50% { transform: translateX(-2px); }
-  75% { transform: translateX(2px); }
+  50% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
   100% { transform: none; }
 }
-/* 5. The next prompt: the card flips over, a two-frame squash. */
+.pmd-flow-thud {
+  animation: pmd-flow-thud 120ms steps(1, end);
+}
+@keyframes pmd-flow-thud {
+  0% { transform: translateY(4px); }
+}
 .pmd-flow-flip {
   animation: pmd-flow-flip 120ms steps(1, end);
 }
 @keyframes pmd-flow-flip {
-  0% { transform: scaleY(0.82); }
+  0% { transform: scaleY(0.8); }
   50% { transform: scaleY(0.94); }
 }
 
 /* ---- results */
-.pmd-flow-summary {
-  padding: 8px 0 28px;
-  border-bottom: 2px solid var(--fx-rule);
-}
 .pmd-flow-score {
   display: flex;
   align-items: baseline;
-  gap: 14px;
+  gap: 12px;
 }
 .pmd-flow-score-num {
   font-family: var(--fx-pixel);
@@ -689,124 +782,149 @@
   line-height: 64px;
 }
 .pmd-flow-score-of {
-  color: var(--fx-ink-muted);
-  font-size: 15px;
-}
-.pmd-flow-depth {
-  margin: 12px 0 0;
-  font-family: var(--fx-read);
-  font-size: 22px;
+  color: var(--fx-text-muted);
+  font-family: var(--fx-pixel);
+  font-size: 14px;
 }
 .pmd-flow-score-sub {
-  margin: 4px 0 0;
-  color: var(--fx-ink-muted);
+  margin-left: auto;
+  color: var(--fx-text-muted);
+  font-family: var(--fx-pixel);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.pmd-flow-depth {
+  margin: 8px 0 16px;
+  font-family: var(--fx-pixel);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.pmd-flow-summary .pmd-flow-strip {
+  margin-bottom: 16px;
 }
 .pmd-flow-summary .pmd-flow-actions {
   justify-content: flex-start;
+  margin-top: 0;
 }
 .pmd-flow-list {
   list-style: none;
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
+  border-top: 2px solid var(--fx-panel-lo);
 }
-.pmd-flow-item {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--fx-rule);
+.pmd-flow-row {
+  border-bottom: 2px solid var(--fx-panel-lo);
 }
-.pmd-flow-item:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-.pmd-flow-item-prompt {
-  margin: 0 0 6px;
-  color: var(--fx-ink-muted);
-  font-family: var(--fx-read);
-  font-size: 16px;
-  line-height: 1.35;
-}
-.pmd-flow-answer-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 16px;
-}
-.pmd-flow-answer-line .pmd-flow-hl {
-  font-size: 20px;
-  line-height: 1.3;
-}
-.pmd-flow-all {
-  margin-top: 6px;
-}
-.pmd-flow-all-summary {
-  display: inline-block;
-  padding: 4px 0;
-  color: var(--fx-ink-muted);
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.pmd-flow-row-sum {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 42px;
   cursor: pointer;
   list-style: none;
 }
-.pmd-flow-all-summary::-webkit-details-marker {
+.pmd-flow-row-sum::-webkit-details-marker {
   display: none;
 }
-.pmd-flow-all[open] .pmd-flow-all-summary {
-  color: var(--fx-ink);
+.pmd-flow-row-sum:hover {
+  background: var(--fx-panel-hi);
+}
+.pmd-flow-row-answer {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmd-flow-row-answer .pmd-flow-hl {
+  padding: 0 2px;
+  font-weight: 400;
+}
+.pmd-flow-row-pts {
+  padding-right: 4px;
+  font-family: var(--fx-pixel);
+  font-weight: 700;
+  font-size: 14px;
+}
+.pmd-flow-item-prompt {
+  margin: 2px 0 8px;
+  color: var(--fx-text-muted);
+  font-size: 14px;
 }
 .pmd-flow-all-group {
-  margin: 6px 0 0;
-  font-family: var(--fx-read);
-  font-size: 16px;
+  margin: 0 0 8px;
+  font-size: 14px;
   line-height: 1.5;
 }
-.pmd-flow-all-group .pmd-flow-hl {
-  padding: 0 0.12em;
+.pmd-flow-all-group .pmd-flow-chip {
+  min-width: 0;
+  margin-right: 6px;
 }
-.pmd-flow-all-tier {
-  margin-right: 10px;
-  font-family: var(--fx-ui);
-  font-size: 13px;
-  font-weight: 700;
+.pmd-flow-row[open] .pmd-flow-all-group:last-child {
+  margin-bottom: 12px;
 }
 
-/* ---- narrow windows: the same column, tighter */
+/* ---- narrow windows: the same column, 16px from the edges */
+@media (max-width: 720px) {
+  .pmd-flow-meter-label {
+    display: none;
+  }
+}
 @media (max-width: 640px) {
   .pmd-flow-column {
-    padding: 24px 10px 16px;
+    padding: 16px 16px 24px;
   }
-  .pmd-flow-stock {
-    padding: 32px 20px 24px;
+  /* The left margin has no drop shadow in it. */
+  .pmd-flow-meter {
+    right: auto;
+    left: 4px;
+  }
+  .pmd-flow-meter-cell {
+    width: 8px;
+    height: 8px;
+  }
+  .pmd-flow-body {
+    padding: 20px 16px 20px;
+  }
+  .pmd-flow-title {
+    display: none;
   }
   .pmd-flow-strip {
     gap: 6px;
   }
-  .pmd-flow-cell {
-    width: 28px;
-    height: 28px;
-    line-height: 24px;
+  .pmd-flow-strip .pmd-flow-cell {
+    width: 36px;
+    height: 36px;
+  }
+  .pmd-flow-strip-big .pmd-flow-cell {
+    width: 44px;
+    height: 44px;
   }
   .pmd-flow-wordmark-text {
-    font-size: 40px;
+    font-size: 44px;
     line-height: 48px;
-  }
-  .pmd-flow-prompt {
-    font-size: 22px;
-  }
-  .pmd-flow-reveal .pmd-flow-hl {
-    font-size: 26px;
   }
   .pmd-flow-score-num {
-    font-size: 48px;
-    line-height: 48px;
+    font-size: 56px;
+    line-height: 56px;
+  }
+  .pmd-flow-row-sum {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .pmd-flow-chip {
+    min-width: 96px;
+    padding: 4px 2px;
+    letter-spacing: 0;
   }
   .pmd-flow-legend {
-    grid-template-columns: max-content 1fr;
+    grid-template-columns: max-content max-content;
   }
   .pmd-flow-legend-blurb {
     display: none;
-  }
-  .pmd-flow-actions {
-    gap: 16px;
   }
 }
 
@@ -815,8 +933,8 @@
   .pmd-flow-camera {
     transition: none;
   }
-  .pmd-flow-mote,
-  .pmd-flow-burst {
+  .pmd-flow-burst,
+  .pmd-flow-fly {
     display: none;
   }
   .pmd-flow-screen *,
