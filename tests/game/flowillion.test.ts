@@ -291,7 +291,7 @@ describe('shareText', () => {
       { promptId: 'g', guess: 'z', answer: 'Z', rarity: 'vault', points: 100 },
     ];
     const text = shareText(10, results, 4);
-    expect(text).toBe('Flowillion #10  260/700\n\u{1F7E6}⬛\u{1F7EA}\u{1F7E9}\u{1F7E8}⬛\u{1F7E7}\nStreak: 4 days');
+    expect(text).toBe('Flowillion #10  260/700\n⬜⬛\u{1F7EA}\u{1F7E9}\u{1F7E6}⬛\u{1F7E8}\nStreak: 4 days');
     expect(text).not.toMatch(/Capitalism|Baudrillard|cap/i);
     expect(shareText(1, results, 1)).not.toContain('Streak');
   });

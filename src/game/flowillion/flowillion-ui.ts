@@ -1,9 +1,15 @@
 /**
- * The Flowillion game screen: a pixel-art game that fills the window. A
- * title screen, a short how-to on first play, then seven timed prompts,
- * then the results. Behind the panels is a tall pixel cut through an
- * evidence archive (archive-scene.ts); the camera sinks through it as
- * the score rises, from the reading room down to the vault.
+ * The Flowillion game screen. One pixel panel over an evidence archive:
+ * a dark header bar with the score, then the game. The archive behind
+ * is four rooms (archive-scene.ts), and the camera snaps a floor deeper
+ * as the score rises, from the reading room down to the vault.
+ *
+ * Each answer gets one orchestrated reveal: the answer on a pixel card
+ * with its tier's colour, the tier name popping in under it, "+N" counting
+ * up under that while a copy flies to the header score. Rare and rarer
+ * add a ring flash and square sparks; a Vault Find also shakes the panel.
+ * Under reduced motion all of it is an instant change of state, and the
+ * end state is the same either way.
  *
  * Today's game is saved after every answer (store.ts), so it can be
  * played once. Practice rounds draw from days already aired and are
@@ -19,16 +25,22 @@ import { dailySet, practiceSet } from './daily.js';
 import { answersByRarity, bankRarity, maxPoints, scoreAnswer, shareText, totalPoints, type RarityProvider } from './scoring.js';
 import { FlowStore } from './store.js';
 import { EVENT_LABELS, RARITIES, RARITY_INFO, type Prompt, type PromptResult, type Rarity } from './types.js';
-import { buildArchiveScene, SCENE_H, SCENE_W } from './archive-scene.js';
-import { LOGO, pixelSvg, rarityIcon } from './pixel-art.js';
+import { buildRoom, CROSS, FLOOR_NAMES, FLOOR_TAGS, FLOORS, glyph, ROOM_H, ROOM_W } from './archive-scene.js';
 import './flowillion.css';
 
 export const TIME_LIMIT_MS = 25_000;
 
-/** Blocks in the timer bar; it drops one block at a time. */
+/** Segments in the timer bar; it drops one at a time. */
 const TIMER_BLOCKS = 20;
-/** Dust motes drifting over the scene. */
-const MOTES = 7;
+/** Square sparks off the answer card, for Rare and rarer. */
+const SPARKS = 8;
+const SPARK_TIERS: readonly Rarity[] = ['rare', 'deep', 'vault'];
+
+/** The reveal's beats, in ms from the moment an answer is scored. */
+const BEAT_POP = 300;
+const BEAT_FLY = 700;
+const FLY_MS = 360;
+const BEAT_LAND = BEAT_FLY + FLY_MS;
 
 export interface FlowillionDeps {
   bank?: readonly Prompt[];
@@ -52,8 +64,9 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return node;
 }
 
-function button(label: string, onClick: () => void, primary = false): HTMLButtonElement {
-  const b = el('button', primary ? 'pmd-flow-btn pmd-flow-btn-primary' : 'pmd-flow-btn', label);
+/** A pixel button: `main` is the one yellow action on a screen. */
+function button(label: string, onClick: () => void, kind: 'main' | 'second' = 'second'): HTMLButtonElement {
+  const b = el('button', `pmd-flow-btn pmd-flow-btn-${kind}`, label);
   b.type = 'button';
   b.addEventListener('click', onClick);
   return b;
@@ -63,30 +76,33 @@ function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** An answer drawn as a block in its rarity's colour. */
-function highlight(text: string, rarity: Rarity | null): HTMLElement {
-  return el('mark', `pmd-flow-hl ${rarity ? `pmd-flow-hl-${rarity}` : 'pmd-flow-hl-miss'}`, text);
+/** A wrong guess, struck through in red pen. */
+function struck(text: string): HTMLElement {
+  return el('s', 'pmd-flow-struck', text);
 }
 
-function tierTag(name: string, points: number): HTMLElement {
-  const tag = el('span', 'pmd-flow-tier');
-  tag.append(el('span', 'pmd-flow-tier-name', name), el('span', 'pmd-flow-tier-pts', `+${points}`));
-  return tag;
+/** The answer as a pixel card: a dark border, a strip of the tier's
+ *  colour on top, a hard drop shadow. A Vault Find's card is inverted,
+ *  gold on navy. A miss's card is grey with the guess struck through. */
+function answerCard(text: string, rarity: Rarity | null): HTMLElement {
+  const card = el('div', `pmd-flow-card pmd-flow-card-${rarity ?? 'miss'}`);
+  card.append(el('span', 'pmd-flow-card-text', text));
+  return card;
 }
 
-/** One result as a line: the matched answer with its tier icon, a wrong
- *  guess struck through, or a quiet note for a pass or a timeout. */
-function resultLine(r: PromptResult | undefined): HTMLElement {
-  const line = el('div', 'pmd-flow-answer-line');
-  if (r?.answer && r.rarity) {
-    line.append(rarityIcon(r.rarity), highlight(r.answer, r.rarity), tierTag(RARITY_INFO[r.rarity].name, r.points));
-  } else if (r?.guess) {
-    line.append(highlight(r.guess, null), tierTag('Not on the list', 0));
-  } else {
-    line.append(el('span', 'pmd-flow-empty', r?.timedOut ? 'Time ran out' : 'No answer'), tierTag('Missed', 0));
-  }
-  return line;
+/** A tier's name on a chip of its colour. */
+function chip(rarity: Rarity | null, label?: string): HTMLElement {
+  return el('span', `pmd-flow-chip pmd-flow-chip-${rarity ?? 'miss'}`, label ?? (rarity ? RARITY_INFO[rarity].name : 'Miss'));
 }
+
+/** What a missed prompt came to, in words. */
+function missLabel(r: PromptResult | undefined): string {
+  if (r?.guess) return 'Not on the list';
+  return r?.timedOut ? 'Time ran out' : 'Passed';
+}
+
+/** How deep a floor is, as a rank. */
+const RANKS = ['Stayed in the reading room', 'Reached the stacks', 'Reached the files', 'Reached the vault'];
 
 export function isFlowillionOpen(): boolean {
   return open;
@@ -106,66 +122,118 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const overlayToken = pushOverlay();
   const screen = el('div', 'pmd-flow-screen');
 
-  // ---- the archive behind the panels
+  // ---- the archive: four rooms in a column, and a depth meter
   const scene = el('div', 'pmd-flow-scene');
   scene.setAttribute('aria-hidden', 'true');
   const camera = el('div', 'pmd-flow-camera');
-  camera.append(buildArchiveScene());
-  const dust = el('div', 'pmd-flow-dust');
-  for (let i = 0; i < MOTES; i++) {
-    const mote = el('span', 'pmd-flow-mote');
-    mote.style.setProperty('--i', String(i));
-    dust.append(mote);
-  }
-  scene.append(camera, dust);
+  const rooms = Array.from({ length: FLOORS }, (_, f) => {
+    const room = el('div', `pmd-flow-room pmd-flow-room-${f}`);
+    const art = buildRoom(f);
+    room.append(art);
+    camera.append(room);
+    return { room, art };
+  });
+  // The depth meter: four cells, no words (the header names the floor).
+  const meter = el('div', 'pmd-flow-meter');
+  const meterCells = FLOOR_NAMES.map(() => el('span', 'pmd-flow-meter-cell'));
+  const meterCol = el('div', 'pmd-flow-meter-col');
+  meterCol.append(...meterCells);
+  meter.append(meterCol);
+  scene.append(camera, meter);
 
-  // ---- the panels
+  // ---- the panel: header bar, timer, body
   const dialog = el('div', 'pmd-flow-dialog');
-  const head = el('div', 'pmd-flow-head pmd-flow-panel');
+  const column = el('div', 'pmd-flow-column');
+  const panel = el('div', 'pmd-flow-panel');
+  const bar = el('div', 'pmd-flow-bar');
   const brand = el('div', 'pmd-flow-brand');
-  brand.append(pixelSvg(LOGO, 'pmd-flow-logo'), el('div', 'pmd-flow-title', 'Flowillion'));
-  const dayLabel = el('div', 'pmd-flow-day');
-  const scoreLabel = el('div', 'pmd-flow-hud-score');
-  const hud = el('div', 'pmd-flow-hud');
-  hud.append(dayLabel, scoreLabel);
-  head.append(brand, hud);
+  const dayLabel = el('span', 'pmd-flow-day');
+  brand.append(el('span', 'pmd-flow-title', 'Flowillion'), dayLabel);
+  const floorLabel = el('span', 'pmd-flow-floor');
+  const scoreLabel = el('span', 'pmd-flow-hud-score');
+  const closeX = el('button', 'pmd-flow-x');
+  closeX.type = 'button';
+  closeX.title = 'Close (Esc)';
+  closeX.setAttribute('aria-keyshortcuts', 'Escape');
+  closeX.append(el('span', 'pmd-flow-sr', 'Close'), glyph(CROSS, 'pmd-flow-x-glyph'));
+  const hudRight = el('div', 'pmd-flow-hud');
+  hudRight.append(floorLabel, scoreLabel, closeX);
+  bar.append(brand, hudRight);
+  // The timer drains from the right; the seconds left show inside it
+  // near the end.
+  const timer = el('div', 'pmd-flow-timer');
+  const blockRow = el('div', 'pmd-flow-tblocks');
+  blockRow.setAttribute('aria-hidden', 'true');
+  const blocks = Array.from({ length: TIMER_BLOCKS }, () => el('span', 'pmd-flow-tblock'));
+  blockRow.append(...blocks);
+  const secs = el('span', 'pmd-flow-secs');
+  secs.setAttribute('role', 'timer');
+  timer.append(blockRow, secs);
+  const body = el('div', 'pmd-flow-body');
+  panel.append(bar, timer, body);
+  column.append(panel);
+  dialog.append(column);
+  screen.append(scene, dialog);
   const strip = el('ol', 'pmd-flow-strip');
   strip.setAttribute('aria-label', 'Your seven answers');
-  const body = el('div', 'pmd-flow-body pmd-flow-panel');
-  const foot = el('div', 'pmd-flow-foot');
-  dialog.append(head, strip, body, foot);
-  screen.append(scene, dialog);
 
-  // ---- the camera: one transform, moved only when the score changes
-  let depth = 0;
-  let scale = 2;
+  // ---- pending beats of a reveal, cleared whenever the screen changes
+  let beats: ReturnType<typeof setTimeout>[] = [];
+  let flyer: HTMLElement | null = null;
+  const later = (ms: number, fn: () => void): void => {
+    beats.push(setTimeout(fn, ms));
+  };
+  const clearBeats = (): void => {
+    beats.forEach(clearTimeout);
+    beats = [];
+    flyer?.remove();
+    flyer = null;
+  };
+  /** Restart a one-shot CSS animation class on a node. */
+  const replay = (node: Element, cls: string): void => {
+    node.classList.remove(cls);
+    void (node as HTMLElement).offsetWidth;
+    node.classList.add(cls);
+  };
+
+  // ---- the camera: snaps a whole room at a time
+  let floor = 0;
+  let roomH = 0;
   const place = (): void => {
-    const vh = screen.clientHeight || window.innerHeight || 0;
-    const travel = Math.max(0, SCENE_H - Math.ceil(vh / scale));
-    // Whole scene pixels, so the art never lands between device pixels.
-    const y = Math.round(depth * travel) * scale;
-    camera.style.transform = `translate3d(0, ${-y}px, 0)`;
+    camera.style.transform = `translate3d(0, ${-floor * roomH}px, 0)`;
+    meterCells.forEach((c, i) => {
+      c.classList.toggle('pmd-flow-meter-here', i === floor);
+      c.classList.toggle('pmd-flow-meter-past', i < floor);
+    });
+    floorLabel.textContent = FLOOR_TAGS[floor]!;
   };
   const layout = (): void => {
-    const vw = screen.clientWidth || window.innerWidth || SCENE_W * 2;
-    const vh = screen.clientHeight || window.innerHeight || 0;
-    // Whole-number pixels, wide enough to cover the window and big
-    // enough that about one floor of the archive fills its height.
-    scale = Math.max(2, Math.ceil(vw / SCENE_W), Math.floor(vh / 190));
-    camera.style.width = `${SCENE_W * scale}px`;
-    camera.style.height = `${SCENE_H * scale}px`;
-    camera.style.left = `${Math.floor((vw - SCENE_W * scale) / 2)}px`;
-    scene.style.setProperty('--px', `${scale}px`);
+    const vw = screen.clientWidth || window.innerWidth || ROOM_W * 2;
+    const vh = screen.clientHeight || window.innerHeight || ROOM_H * 2;
+    roomH = vh;
+    // Whole-number pixels, big enough that one room covers the window.
+    const scale = Math.max(2, Math.ceil(vw / ROOM_W), Math.ceil(vh / ROOM_H));
+    for (const { room, art } of rooms) {
+      room.style.height = `${vh}px`;
+      art.style.width = `${ROOM_W * scale}px`;
+      art.style.height = `${ROOM_H * scale}px`;
+      art.style.left = `${Math.floor((vw - ROOM_W * scale) / 2)}px`;
+      art.style.top = `${Math.floor((vh - ROOM_H * scale) / 2)}px`;
+    }
     camera.classList.add('pmd-flow-camera-still');
     place();
-    // Let the next score change ease again (resizes jump).
     void camera.offsetWidth;
     camera.classList.remove('pmd-flow-camera-still');
   };
-  /** Sink to the depth this score reaches, out of the most possible. */
+  const floorOf = (points: number, of: number): number =>
+    of > 0 ? Math.min(FLOORS - 1, Math.max(0, Math.floor((points / of) * FLOORS))) : 0;
+  const setScore = (points: number): void => {
+    scoreLabel.textContent = String(points);
+  };
+  /** Show this score and the floor it reaches, at once. */
   const sinkTo = (points: number, of: number): void => {
-    depth = of > 0 ? Math.min(1, Math.max(0, points / of)) : 0;
-    scoreLabel.textContent = `${points} pts`;
+    floor = floorOf(points, of);
+    setScore(points);
     place();
   };
   window.addEventListener('resize', layout);
@@ -175,38 +243,41 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
    *  counts it as passed, so reopening cannot buy a fresh timer. */
   let abandon = (): void => {};
   let removeKeys = (): void => {};
-  let flashTimer: ReturnType<typeof setTimeout> | undefined;
   const close = (): void => {
     if (!open) return;
     abandon();
     open = false;
     stopTimer();
     removeKeys();
-    clearTimeout(flashTimer);
+    clearBeats();
     window.removeEventListener('resize', layout);
     popOverlay(overlayToken);
     screen.remove();
     restoreFocus();
   };
-  const closeBtn = (): HTMLButtonElement => button('Close', close);
+  closeX.addEventListener('click', close);
 
-  /** Which screen is up: the title hides the header and the strip. */
   const onScreen = (name: 'title' | 'howto' | 'play' | 'results', practice = false): void => {
+    clearBeats();
     for (const n of ['title', 'howto', 'play', 'results']) dialog.classList.toggle(`pmd-flow-on-${n}`, n === name);
     dialog.classList.toggle('pmd-flow-practice', practice);
+    panel.classList.remove('pmd-flow-thud', 'pmd-flow-flip', 'pmd-flow-shake');
+    secs.textContent = '';
+    body.scrollTop = 0;
+    dialog.scrollTop = 0;
   };
 
-  /** The strip of seven blocks: answered ones show their tier. */
-  const drawStrip = (count: number, results: readonly PromptResult[], current: number | null, fresh: number | null = null): void => {
+  /** The seven pips: answered ones fill with their tier's colour. */
+  const drawStrip = (count: number, results: readonly PromptResult[], current: number | null, fresh: number | null = null, big = false): void => {
     strip.classList.remove('pmd-flow-strip-reveal');
+    strip.classList.toggle('pmd-flow-strip-big', big);
     strip.replaceChildren();
     for (let i = 0; i < count; i++) {
       const r = results[i];
       const cell = el('li', 'pmd-flow-cell');
       cell.style.setProperty('--i', String(i));
-      const fill = el('span', 'pmd-flow-cell-fill');
-      if (r?.rarity) fill.append(rarityIcon(r.rarity));
-      cell.append(fill, el('span', 'pmd-flow-cell-num', String(i + 1)));
+      if (r && !r.rarity) cell.append(glyph(CROSS, 'pmd-flow-cell-x'), el('span', 'pmd-flow-sr', String(i + 1)));
+      else cell.textContent = String(i + 1);
       if (r) {
         cell.classList.add(r.rarity ? `pmd-flow-cell-${r.rarity}` : 'pmd-flow-cell-miss');
         cell.title = r.rarity ? RARITY_INFO[r.rarity].name : 'Miss';
@@ -245,22 +316,20 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     dayLabel.textContent = `Day ${today.day}`;
     sinkTo(totalPoints(today.results), maxPoints(today.prompts.length));
     const wrap = el('div', 'pmd-flow-titlecard');
-    const mark = el('div', 'pmd-flow-wordmark');
-    mark.append(pixelSvg(LOGO, 'pmd-flow-logo pmd-flow-logo-big'), el('h1', 'pmd-flow-wordmark-text', 'Flowillion'));
-    const left = today.prompts.length - today.results.length;
-    const status = today.results.length
-      ? `Day ${today.day}: ${left} of ${today.prompts.length} prompts left`
-      : `Day ${today.day}: seven new prompts`;
     wrap.append(
-      mark,
-      el('p', 'pmd-flow-tagline', 'Daily debate trivia. The rarer your answer, the deeper into the archive you dig.'),
-      el('p', 'pmd-flow-status', status),
+      el('h1', 'pmd-flow-wordmark-text', 'Flowillion'),
+      el('p', 'pmd-flow-tagline', 'Seven prompts. Rarer answers dig deeper.'),
     );
-    const menu = el('div', 'pmd-flow-menu');
+    // Only a game already under way needs a word about where it stands.
+    if (today.results.length) {
+      const left = today.prompts.length - today.results.length;
+      wrap.append(el('p', 'pmd-flow-status', `Day ${today.day}: ${left} of ${today.prompts.length} prompts left`));
+    }
     const playBtn = button('Play today', () => {
       if (store.seenHowTo) startDaily();
       else showHowTo(startDaily, 'Start');
-    }, true);
+    }, 'main');
+    const menu = el('div', 'pmd-flow-menu');
     menu.append(
       playBtn,
       button('Practice', () => startPractice()),
@@ -268,7 +337,6 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     );
     wrap.append(menu);
     body.replaceChildren(wrap);
-    foot.replaceChildren(closeBtn());
     setTimeout(() => playBtn.focus(), 0);
   };
 
@@ -276,26 +344,26 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const showHowTo = (then: () => void, label: string): void => {
     stopTimer();
     onScreen('howto');
-    dayLabel.textContent = 'How to play';
     const intro = el('div', 'pmd-flow-howto');
     intro.append(
       el('h2', 'pmd-flow-heading', 'How to play'),
-      el('p', 'pmd-flow-lede', 'Seven debate prompts a day, the same seven for everyone. Type one answer to each.'),
-      el('p', 'pmd-flow-text', `Any correct answer scores, but the rarer it is, the more it is worth, and the deeper you sink into the archive. You have ${Math.round(limit / 1000)} seconds a prompt; small typos are fine.`),
+      el('p', 'pmd-flow-text', `Seven debate prompts a day, the same for everyone. Type one answer to each; you have ${Math.round(limit / 1000)} seconds, and small typos are fine. Any right answer scores, and the rarer it is, the more it is worth and the deeper into the archive you dig.`),
     );
     const legend = el('ul', 'pmd-flow-legend');
     for (const r of [...RARITIES].reverse()) {
       const row = el('li', 'pmd-flow-legend-row');
-      row.append(rarityIcon(r), highlight(RARITY_INFO[r].name, r), el('span', 'pmd-flow-legend-pts', `${RARITY_INFO[r].points}`), el('span', 'pmd-flow-legend-blurb', RARITY_INFO[r].blurb));
+      row.append(chip(r), el('span', 'pmd-flow-legend-pts', `+${RARITY_INFO[r].points}`), el('span', 'pmd-flow-legend-blurb', RARITY_INFO[r].blurb));
       legend.append(row);
     }
-    intro.append(legend, el('p', 'pmd-flow-text pmd-flow-muted', 'One game a day; closing it mid-prompt counts that prompt as a pass. Practice rounds replay earlier prompts and do not count toward your streak.'));
-    body.replaceChildren(intro);
+    intro.append(legend, el('p', 'pmd-flow-text pmd-flow-muted', 'One game a day. Esc closes it; closing mid-prompt counts that prompt as a pass. Practice replays earlier prompts and does not count toward your streak.'));
     const go = button(label, () => {
       store.markHowToSeen();
       then();
-    }, true);
-    foot.replaceChildren(closeBtn(), go);
+    }, 'main');
+    const actions = el('div', 'pmd-flow-actions');
+    actions.append(go);
+    intro.append(actions);
+    body.replaceChildren(intro);
     setTimeout(() => go.focus(), 0);
   };
 
@@ -318,15 +386,16 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       return saved.results[index] ?? r;
     };
 
-    const ask = (index: number): void => {
+    const ask = (index: number, flip = false): void => {
       if (index >= prompts.length) {
         showResults(prompts, results, mode);
         return;
       }
       onScreen('play', mode.kind === 'practice');
+      sinkTo(totalPoints(results), max);
       const prompt = prompts[index]!;
       drawStrip(prompts.length, results, index);
-      const card = el('div', 'pmd-flow-card');
+      const sheet = el('div', 'pmd-flow-ask');
       const meta = el('div', 'pmd-flow-meta');
       meta.append(el('span', 'pmd-flow-event', EVENT_LABELS[prompt.event]), el('span', 'pmd-flow-count', `Prompt ${index + 1} of ${prompts.length}`));
       const question = el('h2', 'pmd-flow-prompt', prompt.text);
@@ -338,23 +407,14 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       input.spellcheck = false;
       input.setAttribute('aria-labelledby', 'pmd-flow-prompt-text');
       input.placeholder = 'Your answer';
-      const submit = el('button', 'pmd-flow-btn pmd-flow-btn-primary', 'Submit');
+      const submit = el('button', 'pmd-flow-btn pmd-flow-btn-main', 'Answer');
       submit.type = 'submit';
-      const timer = el('div', 'pmd-flow-timer');
-      timer.setAttribute('aria-hidden', 'true');
-      const blocks = Array.from({ length: TIMER_BLOCKS }, () => el('span', 'pmd-flow-tblock'));
-      timer.append(...blocks);
-      const secs = el('div', 'pmd-flow-secs');
-      secs.setAttribute('role', 'timer');
-      const row = el('div', 'pmd-flow-row');
-      row.append(input, submit);
-      const clock = el('div', 'pmd-flow-clock');
-      clock.append(timer, secs);
-      form.append(row, clock);
-      card.append(meta, question, form);
-      body.replaceChildren(card);
-      const pass = button('Pass', () => finish(true, false));
-      foot.replaceChildren(closeBtn(), pass);
+      const actions = el('div', 'pmd-flow-actions');
+      actions.append(button('Pass', () => finish(true, false)), submit);
+      form.append(input, actions);
+      sheet.append(strip, meta, question, form);
+      body.replaceChildren(sheet);
+      if (flip && !reducedMotion()) replay(panel, 'pmd-flow-flip');
 
       let done = false;
       const deadline = Date.now() + limit;
@@ -362,17 +422,28 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       const tick = (): void => {
         const left = Math.max(0, deadline - Date.now());
         const s = Math.ceil(left / 1000);
-        // The bar drops a whole block at a time.
-        const lit = Math.ceil((left / limit) * TIMER_BLOCKS);
-        blocks.forEach((b, i) => b.classList.toggle('pmd-flow-tblock-off', i >= lit));
+        // Whole segments go out from the right; the last lit one empties
+        // in quarters, so the bar moves from the first second.
+        const share = (left / limit) * TIMER_BLOCKS;
+        const lit = Math.ceil(share);
+        const part = Math.ceil((share - (lit - 1)) * 4) / 4;
+        blocks.forEach((b, i) => {
+          b.classList.toggle('pmd-flow-tblock-off', i >= lit);
+          if (i === lit - 1 && part < 1) b.style.setProperty('--part', String(part));
+          else b.style.removeProperty('--part');
+        });
         // The number shows only in the last few seconds (or always when
-        // motion is reduced).
+        // motion is reduced, since the bar then does not blink).
         secs.textContent = still || s <= 5 ? `${s}s` : '';
-        clock.classList.toggle('pmd-flow-low', s <= 5);
+        timer.classList.toggle('pmd-flow-low', s <= 5);
         if (left <= 0) finish(false, true);
       };
       const interval = setInterval(tick, 250);
-      stopTimer = () => clearInterval(interval);
+      stopTimer = () => {
+        clearInterval(interval);
+        timer.classList.remove('pmd-flow-low');
+        secs.textContent = '';
+      };
       tick();
 
       if (mode.kind === 'daily') {
@@ -401,36 +472,115 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       setTimeout(() => input.focus(), 0);
     };
 
+    /** The reveal: the same panel, now showing what the answer came to. */
     const feedback = (index: number, r: PromptResult): void => {
+      clearBeats();
+      // The flip that brought this prompt in would otherwise outrank the
+      // shake and the thud (same specificity, later in the CSS).
+      panel.classList.remove('pmd-flow-flip', 'pmd-flow-shake', 'pmd-flow-thud');
+      const still = reducedMotion();
+      const before = totalPoints(results) - r.points;
+      const beforeFloor = floorOf(before, max);
       drawStrip(prompts.length, results, null, index);
-      sinkTo(totalPoints(results), max);
       const prompt = prompts[index]!;
-      const card = el('div', `pmd-flow-card pmd-flow-verdict${r.rarity ? ` pmd-flow-got-${r.rarity}` : ' pmd-flow-got-miss'}`);
-      card.setAttribute('role', 'status');
-      card.append(el('div', 'pmd-flow-meta-plain', prompt.text));
-      card.append(resultLine(r));
-      if (r.answer && normalizeShown(r.guess) !== normalizeShown(r.answer)) {
-        card.append(el('div', 'pmd-flow-muted pmd-flow-small', `You typed “${r.guess}”`));
+      const sheet = el('div', `pmd-flow-verdict${r.rarity ? ` pmd-flow-got-${r.rarity}` : ' pmd-flow-got-miss'}`);
+      sheet.setAttribute('role', 'status');
+      sheet.append(strip, el('p', 'pmd-flow-asked', prompt.text));
+      // A fixed-height stage: the card, the tier name under it, the points
+      // under that. The Next button below never moves as they appear.
+      const reveal = el('div', 'pmd-flow-reveal');
+      const stamp = el('div', `pmd-flow-stamp pmd-flow-stamp-${r.rarity ?? 'miss'}`, r.rarity ? RARITY_INFO[r.rarity].name : missLabel(r));
+      let gain: HTMLElement | null = null;
+      let card: HTMLElement | null = null;
+      if (r.answer && r.rarity) {
+        card = answerCard(r.answer, r.rarity);
+        gain = el('div', 'pmd-flow-gain', `+${still ? r.points : 0}`);
+        reveal.append(card, stamp, gain);
+        if (SPARK_TIERS.includes(r.rarity) && !still) {
+          const burst = el('div', 'pmd-flow-burst');
+          // Placed at the card's corners and edge midpoints (see the CSS).
+          for (let i = 0; i < SPARKS; i++) burst.append(el('span', 'pmd-flow-spark'));
+          card.append(burst);
+        }
+      } else {
+        if (r.guess) reveal.append(answerCard(r.guess, null));
+        reveal.append(stamp);
       }
-      body.replaceChildren(card);
-      // The rarest two tiers flash the panel in their colour.
-      if (r.rarity === 'deep' || r.rarity === 'vault') {
-        body.classList.remove('pmd-flow-flash-deep', 'pmd-flow-flash-vault');
-        void body.offsetWidth;
-        body.classList.add(`pmd-flow-flash-${r.rarity}`);
-        clearTimeout(flashTimer);
-        flashTimer = setTimeout(() => body.classList.remove('pmd-flow-flash-deep', 'pmd-flow-flash-vault'), 900);
+      if (r.answer && r.guess.trim().toLowerCase() !== r.answer.trim().toLowerCase()) {
+        reveal.append(el('p', 'pmd-flow-typed', `You typed “${r.guess}”`));
       }
+      sheet.append(reveal);
       const last = results.length >= prompts.length;
-      const next = button(last ? 'See results' : 'Next prompt', () => ask(results.length), true);
-      foot.replaceChildren(closeBtn(), next);
+      const next = button(last ? 'See results' : 'Next prompt', () => ask(results.length, true), 'main');
+      const actions = el('div', 'pmd-flow-actions');
+      actions.append(next);
+      sheet.append(actions);
+      body.replaceChildren(sheet);
       setTimeout(() => next.focus(), 0);
+
+      const total = totalPoints(results);
+      if (still || !gain || !card) {
+        // A miss shakes the panel as the red pen strikes through it.
+        if (!still && !r.rarity) replay(panel, 'pmd-flow-shake');
+        sinkTo(total, max);
+        return;
+      }
+      // Score and floor stay where they were until the points land.
+      setScore(before);
+      const points = r.points;
+      const g = gain;
+      const c = card;
+      const steps = 6;
+      for (let k = 1; k <= steps; k++) later(BEAT_POP + k * 50, () => void (g.textContent = `+${Math.round((points * k) / steps)}`));
+      // Rare and rarer: a ring flashes round the card for a few frames;
+      // a Vault Find also shakes the panel.
+      if (SPARK_TIERS.includes(r.rarity!)) {
+        later(BEAT_POP, () => {
+          replay(c, 'pmd-flow-ring');
+          if (r.rarity === 'vault') replay(panel, 'pmd-flow-shake');
+        });
+      }
+      // A copy of the points flies to the header score. It leaves from
+      // under the tier name, runs right past the card's edge, then up, so
+      // it never crosses the answer. The "+N" itself stays put.
+      later(BEAT_FLY, () => {
+        const from = g.getBoundingClientRect();
+        const to = scoreLabel.getBoundingClientRect();
+        const past = c.getBoundingClientRect();
+        const fly = el('span', `pmd-flow-fly${r.rarity === 'common' ? ' pmd-flow-fly-small' : ''}`, g.textContent ?? '');
+        fly.setAttribute('aria-hidden', 'true');
+        fly.style.left = `${from.left}px`;
+        fly.style.top = `${from.top}px`;
+        screen.append(fly);
+        flyer = fly;
+        if (typeof fly.animate !== 'function') return;
+        const side = Math.max(to.left, past.right + 8) - from.left;
+        const rise = to.top - from.top;
+        fly.animate(
+          [
+            { transform: 'translate(0, 0)' },
+            { transform: `translate(${side}px, 0)`, offset: 0.34 },
+            { transform: `translate(${side}px, ${rise}px)`, offset: 0.84 },
+            { transform: `translate(${to.left - from.left}px, ${rise}px)` },
+          ],
+          { duration: FLY_MS, easing: 'steps(9, end)', fill: 'forwards' },
+        );
+      });
+      later(BEAT_LAND, () => {
+        flyer?.remove();
+        flyer = null;
+        floor = floorOf(total, max);
+        setScore(total);
+        replay(scoreLabel, 'pmd-flow-bump');
+        if (floor !== beforeFloor) {
+          place();
+          later(600, () => replay(panel, 'pmd-flow-thud'));
+        }
+      });
     };
 
     ask(results.length);
   };
-
-  const normalizeShown = (s: string): string => s.trim().toLowerCase();
 
   const startDaily = (): void => {
     const today = loadDaily();
@@ -444,65 +594,78 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     stopTimer();
     onScreen('results', mode.kind === 'practice');
     if (mode.kind === 'daily') dayLabel.textContent = `Day ${mode.day}`;
-    drawStrip(prompts.length, results, null);
-    strip.classList.remove('pmd-flow-strip-reveal');
-    void strip.offsetWidth;
-    strip.classList.add('pmd-flow-strip-reveal');
+    drawStrip(prompts.length, results, null, null, true);
+    replay(strip, 'pmd-flow-strip-reveal');
     const today = dailySet(bank, now()).day;
     const streak = store.streak(today);
     const total = totalPoints(results);
     const max = maxPoints(prompts.length);
     sinkTo(total, max);
     const wrap = el('div', 'pmd-flow-results');
+    const top = el('div', 'pmd-flow-summary');
     const score = el('div', 'pmd-flow-score');
-    score.append(el('span', 'pmd-flow-score-num', String(total)), el('span', 'pmd-flow-score-of', ` of ${max}`));
-    const sub = el('div', 'pmd-flow-score-sub', mode.kind === 'daily' ? (streak > 1 ? `${streak}-day streak` : streak === 1 ? 'Streak started' : '') : 'Practice: not saved');
-    wrap.append(score, sub);
+    score.append(el('span', 'pmd-flow-score-num', String(total)), el('span', 'pmd-flow-score-of', `of ${max}`));
+    const subText = mode.kind === 'daily' ? (streak > 1 ? `${streak}-day streak` : '') : 'Practice: not saved';
+    if (subText) score.append(el('span', 'pmd-flow-score-sub', subText));
+    top.append(score, el('p', 'pmd-flow-depth', RANKS[floor]!), strip);
 
-    const list = el('ol', 'pmd-flow-list');
-    prompts.forEach((prompt, i) => {
-      const r = results[i];
-      const item = el('li', 'pmd-flow-item');
-      item.append(el('div', 'pmd-flow-item-prompt', prompt.text));
-      item.append(resultLine(r));
-      const all = el('details', 'pmd-flow-all');
-      all.append(el('summary', 'pmd-flow-all-summary', `All ${prompt.answers.length} answers`));
-      for (const group of answersByRarity(prompt)) {
-        const g = el('div', 'pmd-flow-all-group');
-        g.append(el('div', 'pmd-flow-all-tier', RARITY_INFO[group.rarity].name));
-        const words = el('div', 'pmd-flow-all-words');
-        for (const a of group.answers) {
-          const w = highlight(a.text, group.rarity);
-          if (r?.answer === a.text) w.classList.add('pmd-flow-hl-yours');
-          words.append(w);
-        }
-        g.append(words);
-        all.append(g);
-      }
-      item.append(all);
-      list.append(item);
-    });
-    wrap.append(list);
-    body.replaceChildren(wrap);
-
-    const buttons: HTMLButtonElement[] = [closeBtn()];
+    const actions = el('div', 'pmd-flow-actions');
     let focus: HTMLButtonElement;
     if (mode.kind === 'daily') {
-      buttons.push(button('Practice round', startPractice));
       focus = button('Copy result', () => {
         void copy(shareText(mode.day, results, streak)).then((ok) => {
           showToast(ok ? 'Result copied. It has no answers in it, so it is safe to post.' : CLIPBOARD_BUSY_MESSAGE);
         });
-      }, true);
+      }, 'main');
+      actions.append(focus, button('Practice round', startPractice));
     } else {
       // Back to the title (or today's results once today is played).
       // Read without settling: a prompt on screen in another window stays live.
       const todayDone = !!store.day(today)?.done;
-      buttons.push(button(todayDone ? 'Today’s results' : 'Back to title', () => showTitle(false)));
-      focus = button('Another practice round', startPractice, true);
+      focus = button('Another practice round', startPractice, 'main');
+      actions.append(focus, button(todayDone ? 'Today’s results' : 'Back to title', () => showTitle(false)));
     }
-    buttons.push(focus);
-    foot.replaceChildren(...buttons);
+    top.append(actions);
+    wrap.append(top);
+
+    // One compact row per prompt; the prompt and every answer open on tap.
+    const list = el('ol', 'pmd-flow-list');
+    prompts.forEach((prompt, i) => {
+      const r = results[i];
+      const item = el('li', 'pmd-flow-item');
+      const row = el('details', 'pmd-flow-row');
+      const sum = el('summary', 'pmd-flow-row-sum');
+      const answer = el('span', 'pmd-flow-row-answer');
+      if (r?.answer) answer.textContent = r.answer;
+      else if (r?.guess) answer.append(struck(r.guess));
+      else answer.append(el('span', 'pmd-flow-muted', missLabel(r)));
+      // The tier shows as a stripe of its colour; its name is for screen readers.
+      const tierName = r?.rarity ? RARITY_INFO[r.rarity].name : 'Miss';
+      const stripe = el('span', `pmd-flow-stripe pmd-flow-stripe-${r?.rarity ?? 'miss'}`);
+      stripe.title = tierName;
+      stripe.setAttribute('aria-hidden', 'true');
+      sum.append(stripe, el('span', 'pmd-flow-sr', `${tierName}: `), answer, el('span', 'pmd-flow-row-pts', `+${r?.points ?? 0}`));
+      // Capped in height with its own scroll, so reachable by keyboard.
+      const more = el('div', 'pmd-flow-row-more');
+      more.tabIndex = 0;
+      more.setAttribute('role', 'group');
+      more.setAttribute('aria-label', `All answers to prompt ${i + 1}`);
+      more.append(el('p', 'pmd-flow-item-prompt', prompt.text));
+      for (const group of answersByRarity(prompt)) {
+        const g = el('p', 'pmd-flow-all-group');
+        g.append(chip(group.rarity), ' ');
+        group.answers.forEach((a, k) => {
+          if (k) g.append(', ');
+          g.append(r?.answer === a.text ? el('strong', 'pmd-flow-yours', a.text) : a.text);
+        });
+        more.append(g);
+      }
+      row.append(sum, more);
+      item.append(row);
+      list.append(item);
+    });
+    wrap.append(list);
+    body.replaceChildren(wrap);
     setTimeout(() => focus.focus(), 0);
   };
 

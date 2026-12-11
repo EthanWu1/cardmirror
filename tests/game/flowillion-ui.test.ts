@@ -87,6 +87,29 @@ describe('Flowillion dialog', () => {
     expect(q('.pmd-flow-score-num')!.textContent).toBe('130');
   });
 
+  it('ends a Vault Find reveal with the inverted card, the tier name and "+100" still showing, and the score landed', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW());
+    const store = new FlowStore(memory());
+    store.markHowToSeen();
+    openFlowillion({ bank, store, now: NOW, timeLimitMs: 60_000 });
+    buttonNamed('Play today')!.click();
+    answer('omega answer');
+    expect(q('.pmd-flow-card-vault')!.textContent).toBe('Omega answer');
+    expect(document.querySelectorAll('.pmd-flow-spark')).toHaveLength(8);
+    vi.advanceTimersByTime(2000);
+    expect(q('.pmd-flow-stamp-vault')!.textContent).toBe('Vault Find');
+    expect(q('.pmd-flow-gain')!.textContent).toBe('+100');
+    expect(q('.pmd-flow-hud-score')!.textContent).toBe('100');
+    expect(q('.pmd-flow-fly')).toBeNull();
+    expect(q('.pmd-flow-secs')!.textContent).toBe('');
+    // A Stock answer gets no sparks.
+    buttonNamed('Next prompt')!.click();
+    answer('alpha answer');
+    expect(q('.pmd-flow-card-common')).not.toBeNull();
+    expect(q('.pmd-flow-spark')).toBeNull();
+  });
+
   it('times out a prompt as a miss and counts closing mid-prompt as a pass', () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW());
@@ -173,6 +196,20 @@ describe('Flowillion dialog', () => {
     q<HTMLInputElement>('.pmd-flow-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(q('.pmd-flow-screen')).toBeNull();
     expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0 });
+  });
+
+  it('shakes the card on a miss after the next-prompt flip, and the flip does not linger', () => {
+    const store = new FlowStore(memory());
+    store.markHowToSeen();
+    openFlowillion({ bank, store, now: NOW });
+    buttonNamed('Play today')!.click();
+    answer('alpha answer');
+    buttonNamed('Next prompt')!.click();
+    const card = q('.pmd-flow-panel')!;
+    expect(card.classList.contains('pmd-flow-flip')).toBe(true);
+    answer('wrong');
+    expect(card.classList.contains('pmd-flow-flip')).toBe(false);
+    expect(card.classList.contains('pmd-flow-shake')).toBe(true);
   });
 
   it('keeps the timer bar in whole blocks', () => {
