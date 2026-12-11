@@ -1,0 +1,3010 @@
+{
+  "slice": "ld-philosophy",
+  "prompts": [
+    {
+      "id": "xl-ld-philosophy-kant-concepts",
+      "event": "ld",
+      "theme": "kant",
+      "text": "Name a concept or term from Kant's philosophy",
+      "answers": [
+        {
+          "text": "Categorical imperative",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Hypothetical imperative",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Good will",
+          "aliases": [
+            "the good will"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Duty",
+          "aliases": [
+            "moral duty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Autonomy",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Universal law",
+          "aliases": [
+            "formula of universal law",
+            "formula of the universal law of nature"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Formula of humanity",
+          "aliases": [
+            "humanity formula",
+            "treat humanity as an end",
+            "ends in themselves",
+            "mere means"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kingdom of ends",
+          "aliases": [
+            "formula of the kingdom of ends",
+            "realm of ends"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Maxim",
+          "aliases": [
+            "maxims"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dignity",
+          "aliases": [
+            "human dignity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Noumena",
+          "aliases": [
+            "noumenon",
+            "noumenal world"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Phenomena",
+          "aliases": [
+            "phenomenon",
+            "phenomenal world"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thing-in-itself",
+          "aliases": [
+            "thing in itself",
+            "ding an sich"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transcendental idealism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Synthetic a priori",
+          "aliases": [
+            "synthetic a priori judgments"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Heteronomy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perfect duty",
+          "aliases": [
+            "perfect duties"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Imperfect duty",
+          "aliases": [
+            "imperfect duties",
+            "wide duty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antinomies",
+          "aliases": [
+            "antinomies of pure reason",
+            "antinomy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transcendental aesthetic",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transcendental deduction",
+          "aliases": [
+            "transcendental deduction of the categories"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Categories",
+          "aliases": [
+            "categories of the understanding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Schematism",
+          "aliases": [
+            "schemata"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transcendental unity of apperception",
+          "aliases": [
+            "apperception",
+            "unity of apperception"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral law",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Respect for the moral law",
+          "aliases": [
+            "respect",
+            "achtung"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Practical reason",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Postulates of practical reason",
+          "aliases": [
+            "postulates",
+            "god freedom and immortality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Highest good",
+          "aliases": [
+            "summum bonum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Radical evil",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sapere aude",
+          "aliases": [
+            "dare to know",
+            "dare to be wise"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The sublime",
+          "aliases": [
+            "sublime"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cosmopolitan right",
+          "aliases": [
+            "cosmopolitan law",
+            "universal hospitality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contradiction in conception",
+          "aliases": [
+            "contradiction in the law of nature"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Contradiction in the will",
+          "aliases": [
+            "contradiction in willing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Duties to oneself",
+          "aliases": [
+            "duties to self"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Innate right to freedom",
+          "aliases": [
+            "innate right"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Universal principle of right",
+          "aliases": [
+            "principle of right"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Purposiveness",
+          "aliases": [
+            "purposiveness without purpose"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public use of reason",
+          "aliases": [
+            "public and private use of reason"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transcendental illusion",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Regulative ideas",
+          "aliases": [
+            "regulative principle",
+            "regulative ideas of reason"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Copernican revolution",
+          "aliases": [
+            "copernican turn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anticipations of perception",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Analogies of experience",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral feeling",
+          "aliases": [
+            "moral sentiment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Unsocial sociability",
+          "aliases": [
+            "asocial sociability"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fact of reason",
+          "aliases": [
+            "factum of reason"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-rawls-concepts",
+      "event": "ld",
+      "theme": "rawls",
+      "text": "Name a concept or term from Rawls's political philosophy",
+      "answers": [
+        {
+          "text": "Original position",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Veil of ignorance",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Justice as fairness",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Difference principle",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Primary goods",
+          "aliases": [
+            "social primary goods"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reflective equilibrium",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Overlapping consensus",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Public reason",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Basic structure",
+          "aliases": [
+            "basic structure of society"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Maximin",
+          "aliases": [
+            "maximin rule",
+            "maximin principle"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Equal basic liberties",
+          "aliases": [
+            "first principle",
+            "liberty principle",
+            "principle of equal liberty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fair equality of opportunity",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Well-ordered society",
+          "aliases": [
+            "well ordered society"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Political liberalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Burdens of judgment",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reasonable pluralism",
+          "aliases": [
+            "fact of reasonable pluralism",
+            "fact of pluralism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comprehensive doctrines",
+          "aliases": [
+            "reasonable comprehensive doctrines",
+            "comprehensive doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Law of Peoples",
+          "aliases": [
+            "the law of peoples"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decent hierarchical society",
+          "aliases": [
+            "decent peoples",
+            "decent hierarchical peoples"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Outlaw states",
+          "aliases": [
+            "outlaw regimes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burdened societies",
+          "aliases": [
+            "burdened peoples"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lexical priority",
+          "aliases": [
+            "lexical order",
+            "lexical ordering",
+            "serial order"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural duties",
+          "aliases": [
+            "natural duty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social minimum",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Property-owning democracy",
+          "aliases": [
+            "property owning democracy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Considered judgments",
+          "aliases": [
+            "considered convictions",
+            "considered moral judgments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thin theory of the good",
+          "aliases": [
+            "thin theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Duty of assistance",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Just savings principle",
+          "aliases": [
+            "just savings",
+            "principle of just savings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral powers",
+          "aliases": [
+            "two moral powers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sense of justice",
+          "aliases": [
+            "capacity for a sense of justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conception of the good",
+          "aliases": [
+            "capacity for a conception of the good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil disobedience",
+          "aliases": [
+            "justification of civil disobedience"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ideal theory",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-ideal theory",
+          "aliases": [
+            "nonideal theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pure procedural justice",
+          "aliases": [
+            "procedural justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Publicity condition",
+          "aliases": [
+            "publicity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair terms of cooperation",
+          "aliases": [
+            "fair system of cooperation",
+            "society as a fair system of social cooperation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rational and reasonable",
+          "aliases": [
+            "the reasonable and the rational"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stability for the right reasons",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Constructivism",
+          "aliases": [
+            "political constructivism",
+            "kantian constructivism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Freestanding view",
+          "aliases": [
+            "freestanding conception",
+            "free-standing view"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Liberal principle of legitimacy",
+          "aliases": [
+            "principle of legitimacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Welfare-state capitalism",
+          "aliases": [
+            "welfare state capitalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fact of oppression",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wide reflective equilibrium",
+          "aliases": [
+            "narrow reflective equilibrium"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Domain of the political",
+          "aliases": [
+            "the political conception"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strains of commitment",
+          "aliases": [
+            "strains of commitment argument"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-utilitarian-concepts",
+      "event": "ld",
+      "theme": "utilitarianism",
+      "text": "Name a concept, objection or term associated with utilitarianism",
+      "answers": [
+        {
+          "text": "Principle of utility",
+          "aliases": [
+            "greatest happiness principle",
+            "greatest good for the greatest number"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hedonic calculus",
+          "aliases": [
+            "felicific calculus",
+            "hedonistic calculus",
+            "utility calculus"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Act utilitarianism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Rule utilitarianism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Higher and lower pleasures",
+          "aliases": [
+            "higher pleasures",
+            "quality of pleasures",
+            "qualitative hedonism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Harm principle",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Utility monster",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Experience machine",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tyranny of the majority",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Preference utilitarianism",
+          "aliases": [
+            "preference satisfaction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aggregation",
+          "aliases": [
+            "aggregative",
+            "aggregation of welfare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intensity",
+          "aliases": [
+            "pleasure intensity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Duration",
+          "aliases": [
+            "pleasure duration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Certainty",
+          "aliases": [
+            "certainty or uncertainty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Propinquity",
+          "aliases": [
+            "propinquity or remoteness",
+            "nearness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fecundity",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Purity",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Extent",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Separateness of persons",
+          "aliases": [
+            "separateness of persons objection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Demandingness objection",
+          "aliases": [
+            "demandingness",
+            "over-demandingness",
+            "overdemandingness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Integrity objection",
+          "aliases": [
+            "integrity",
+            "williams's integrity objection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Justice objection",
+          "aliases": [
+            "problem of justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Interpersonal comparison of utility",
+          "aliases": [
+            "interpersonal utility comparison",
+            "interpersonal comparisons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marginal utility",
+          "aliases": [
+            "diminishing marginal utility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Expected utility",
+          "aliases": [
+            "expected value",
+            "expected utility theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Two-level utilitarianism",
+          "aliases": [
+            "two level utilitarianism",
+            "intuitive and critical thinking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secondary principles",
+          "aliases": [
+            "secondary moral rules",
+            "moral rules as rules of thumb",
+            "rules of thumb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impartiality",
+          "aliases": [
+            "impartial benevolence",
+            "impartial spectator"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speciesism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sentientism",
+          "aliases": [
+            "sentience"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Effective altruism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Total utilitarianism",
+          "aliases": [
+            "totalism",
+            "total view"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Average utilitarianism",
+          "aliases": [
+            "average view"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Repugnant conclusion",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Negative utilitarianism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proof of utility",
+          "aliases": [
+            "mill's proof",
+            "proof of the principle of utility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Competent judges",
+          "aliases": [
+            "competent judge test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sanctions",
+          "aliases": [
+            "four sanctions",
+            "physical political moral religious sanctions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pig philosophy",
+          "aliases": [
+            "swine philosophy",
+            "doctrine worthy only of swine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Better to be Socrates dissatisfied",
+          "aliases": [
+            "better to be socrates dissatisfied than a fool satisfied",
+            "socrates dissatisfied"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sacrifice problem",
+          "aliases": [
+            "scapegoat objection",
+            "scapegoating"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral saints",
+          "aliases": [
+            "moral saint objection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Government House utilitarianism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Esoteric morality",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cluelessness",
+          "aliases": [
+            "epistemic objection",
+            "problem of cluelessness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Longtermism",
+          "aliases": [
+            "long-termism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Existential risk",
+          "aliases": [
+            "x-risk",
+            "xrisk"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Veil of ignorance argument (Harsanyi)",
+          "aliases": [
+            "harsanyi's aggregation theorem",
+            "harsanyi veil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hedons and dolors",
+          "aliases": [
+            "hedons",
+            "dolors"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paradox of hedonism",
+          "aliases": [
+            "hedonistic paradox",
+            "sidgwick's paradox of hedonism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dualism of practical reason",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-marx-concepts",
+      "event": "ld",
+      "theme": "marxism",
+      "text": "Name a concept or term from Marxist theory",
+      "answers": [
+        {
+          "text": "Class struggle",
+          "aliases": [
+            "class conflict",
+            "class war"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Surplus value",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Alienation",
+          "aliases": [
+            "estranged labor",
+            "estrangement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bourgeoisie",
+          "aliases": [
+            "capitalist class"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Proletariat",
+          "aliases": [
+            "working class"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Historical materialism",
+          "aliases": [
+            "materialist conception of history"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Means of production",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Base and superstructure",
+          "aliases": [
+            "base superstructure",
+            "basis and superstructure"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Exploitation",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Commodity fetishism",
+          "aliases": [
+            "fetishism of commodities",
+            "commodity fetish"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ideology",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "False consciousness",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Class consciousness",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dialectical materialism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dictatorship of the proletariat",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Labor theory of value",
+          "aliases": [
+            "labour theory of value",
+            "ltv"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mode of production",
+          "aliases": [
+            "modes of production"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Relations of production",
+          "aliases": [
+            "social relations of production"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Forces of production",
+          "aliases": [
+            "productive forces"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Use value",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Exchange value",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Primitive accumulation",
+          "aliases": [
+            "original accumulation",
+            "so-called primitive accumulation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lumpenproletariat",
+          "aliases": [
+            "lumpen proletariat",
+            "underclass"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Petite bourgeoisie",
+          "aliases": [
+            "petty bourgeoisie",
+            "petit bourgeois"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Species-being",
+          "aliases": [
+            "species being",
+            "gattungswesen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reserve army of labor",
+          "aliases": [
+            "reserve army of labour",
+            "industrial reserve army",
+            "relative surplus population"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tendency of the rate of profit to fall",
+          "aliases": [
+            "falling rate of profit",
+            "law of the tendency of the rate of profit to fall"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overproduction crisis",
+          "aliases": [
+            "crises of overproduction",
+            "crisis of overproduction",
+            "capitalist crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commodification",
+          "aliases": [
+            "commodity form"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reification",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Praxis",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Withering away of the state",
+          "aliases": [
+            "withering of the state"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proletarian internationalism",
+          "aliases": [
+            "internationalism",
+            "workers of the world unite"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wage labor",
+          "aliases": [
+            "wage labour",
+            "wage slavery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abolition of private property",
+          "aliases": [
+            "abolition of bourgeois property"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capital accumulation",
+          "aliases": [
+            "accumulation of capital"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surplus labor",
+          "aliases": [
+            "surplus labour",
+            "unpaid labor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Constant and variable capital",
+          "aliases": [
+            "constant capital",
+            "variable capital",
+            "organic composition of capital"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Socialization of the means of production",
+          "aliases": [
+            "collective ownership"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cultural hegemony",
+          "aliases": [
+            "hegemony"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ideological state apparatus",
+          "aliases": [
+            "isa",
+            "ideological state apparatuses"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Interpellation",
+          "aliases": [
+            "hailing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overdetermination",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Organic intellectual",
+          "aliases": [
+            "organic intellectuals"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "War of position",
+          "aliases": [
+            "war of maneuver",
+            "war of manoeuvre"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Permanent revolution",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vanguard party",
+          "aliases": [
+            "vanguardism",
+            "vanguard"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Democratic centralism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Uneven and combined development",
+          "aliases": [
+            "combined and uneven development"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Imperialism as the highest stage of capitalism",
+          "aliases": [
+            "highest stage of capitalism",
+            "imperialism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Metabolic rift",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Real subsumption",
+          "aliases": [
+            "formal subsumption",
+            "subsumption of labor under capital"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Circuit of capital",
+          "aliases": [
+            "m-c-m'",
+            "general formula of capital"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transformation problem",
+          "aliases": [
+            "the transformation problem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Socially necessary labor time",
+          "aliases": [
+            "socially necessary labour time",
+            "snlt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Feudalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capitalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lower phase of communism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Higher phase of communism",
+          "aliases": [
+            "full communism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Asiatic mode of production",
+          "aliases": [
+            "amp"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-foucault-concepts",
+      "event": "ld",
+      "theme": "foucault",
+      "text": "Name a concept or term from Foucault's work",
+      "answers": [
+        {
+          "text": "Biopower",
+          "aliases": [
+            "bio-power",
+            "biopolitics"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Panopticon",
+          "aliases": [
+            "panopticism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Power/knowledge",
+          "aliases": [
+            "power knowledge",
+            "power-knowledge"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Discipline",
+          "aliases": [
+            "disciplinary power",
+            "disciplinary society"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Governmentality",
+          "aliases": [
+            "governmentality theory",
+            "government rationality"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Discourse",
+          "aliases": [
+            "discursive formation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Genealogy",
+          "aliases": [
+            "genealogical method"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Archaeology",
+          "aliases": [
+            "archaeology of knowledge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Surveillance",
+          "aliases": [
+            "hierarchical observation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Docile bodies",
+          "aliases": [
+            "docile body"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Normalization",
+          "aliases": [
+            "normalizing judgment",
+            "the norm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Episteme",
+          "aliases": [
+            "epistemes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Subjectification",
+          "aliases": [
+            "subjectivation",
+            "subjection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Heterotopia",
+          "aliases": [
+            "heterotopias",
+            "other spaces"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dispositif",
+          "aliases": [
+            "apparatus",
+            "dispositive"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Technologies of the self",
+          "aliases": [
+            "technologies of self"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Care of the self",
+          "aliases": [
+            "epimeleia heautou",
+            "souci de soi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parrhesia",
+          "aliases": [
+            "fearless speech",
+            "frank speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sovereign power",
+          "aliases": [
+            "sovereignty",
+            "right of death"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pastoral power",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anatomo-politics",
+          "aliases": [
+            "anatomo-politics of the human body",
+            "anatomopolitics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clinical gaze",
+          "aliases": [
+            "medical gaze",
+            "the gaze"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Repressive hypothesis",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regime of truth",
+          "aliases": [
+            "regimes of truth",
+            "politics of truth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counter-conduct",
+          "aliases": [
+            "counter conduct"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resistance",
+          "aliases": [
+            "power and resistance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carceral archipelago",
+          "aliases": [
+            "carceral society",
+            "carceral continuum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Societies of security",
+          "aliases": [
+            "security apparatus",
+            "apparatus of security"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neoliberal governmentality",
+          "aliases": [
+            "neoliberal rationality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Author function",
+          "aliases": [
+            "the author-function"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Will to knowledge",
+          "aliases": [
+            "will to truth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scientia sexualis",
+          "aliases": [
+            "ars erotica"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Confession",
+          "aliases": [
+            "confessional practices",
+            "confessional"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Great confinement",
+          "aliases": [
+            "the great confinement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ship of fools",
+          "aliases": [
+            "stultifera navis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Historical a priori",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Statement",
+          "aliases": [
+            "enonce",
+            "énoncé"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethics of existence",
+          "aliases": [
+            "aesthetics of existence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Subjugated knowledges",
+          "aliases": [
+            "subjugated knowledge",
+            "insurrection of subjugated knowledges"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Race war",
+          "aliases": [
+            "society must be defended",
+            "discourse of race war"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thanatopolitics",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eventalization",
+          "aliases": [
+            "eventualization"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Problematization",
+          "aliases": [
+            "problematisation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dividing practices",
+          "aliases": [
+            "dividing practice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sexuality as a dispositif",
+          "aliases": [
+            "deployment of sexuality",
+            "dispositif of sexuality"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hypomnemata",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biohistory",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-aristotle-concepts",
+      "event": "ld",
+      "theme": "aristotle",
+      "text": "Name a concept or term from Aristotle's philosophy",
+      "answers": [
+        {
+          "text": "Eudaimonia",
+          "aliases": [
+            "flourishing",
+            "happiness",
+            "human flourishing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Virtue",
+          "aliases": [
+            "arete",
+            "moral virtue"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Golden mean",
+          "aliases": [
+            "doctrine of the mean",
+            "the mean",
+            "mean between extremes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Telos",
+          "aliases": [
+            "final end",
+            "purpose"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Phronesis",
+          "aliases": [
+            "practical wisdom",
+            "prudence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Four causes",
+          "aliases": [
+            "aitia",
+            "causes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Material cause",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Formal cause",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Efficient cause",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Final cause",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Function argument",
+          "aliases": [
+            "ergon",
+            "function of man",
+            "ergon argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Habituation",
+          "aliases": [
+            "habit",
+            "ethismos"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Syllogism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Man is a political animal",
+          "aliases": [
+            "political animal",
+            "zoon politikon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polis",
+          "aliases": [
+            "city-state"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unmoved mover",
+          "aliases": [
+            "prime mover",
+            "first mover"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hylomorphism",
+          "aliases": [
+            "matter and form"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Substance",
+          "aliases": [
+            "ousia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Potentiality and actuality",
+          "aliases": [
+            "potentiality",
+            "actuality",
+            "dunamis and energeia",
+            "potency and act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Categories",
+          "aliases": [
+            "ten categories"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Akrasia",
+          "aliases": [
+            "weakness of will",
+            "incontinence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intellectual virtue",
+          "aliases": [
+            "intellectual virtues"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philia",
+          "aliases": [
+            "friendship",
+            "three kinds of friendship"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Distributive justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Corrective justice",
+          "aliases": [
+            "rectificatory justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Magnanimity",
+          "aliases": [
+            "megalopsychia",
+            "greatness of soul"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Courage",
+          "aliases": [
+            "andreia",
+            "bravery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Temperance",
+          "aliases": [
+            "sophrosyne",
+            "moderation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberality",
+          "aliases": [
+            "generosity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Voluntary action",
+          "aliases": [
+            "voluntariness",
+            "voluntary and involuntary action"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Catharsis",
+          "aliases": [
+            "katharsis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mimesis",
+          "aliases": [
+            "imitation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hamartia",
+          "aliases": [
+            "tragic flaw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peripeteia",
+          "aliases": [
+            "reversal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anagnorisis",
+          "aliases": [
+            "recognition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theoria",
+          "aliases": [
+            "contemplation",
+            "contemplative life"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethos, pathos, logos",
+          "aliases": [
+            "ethos",
+            "pathos",
+            "logos",
+            "rhetorical appeals",
+            "modes of persuasion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enthymeme",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polity",
+          "aliases": [
+            "politeia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Good and bad constitutions",
+          "aliases": [
+            "six constitutions",
+            "six forms of government",
+            "types of constitutions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Natural slavery",
+          "aliases": [
+            "slave by nature",
+            "natural slave"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Middle class",
+          "aliases": [
+            "the middle class",
+            "mesoi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Practical syllogism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prohairesis",
+          "aliases": [
+            "deliberate choice",
+            "rational choice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deliberation",
+          "aliases": [
+            "bouleusis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nous",
+          "aliases": [
+            "intellect",
+            "intuitive reason"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sophia",
+          "aliases": [
+            "theoretical wisdom"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Episteme",
+          "aliases": [
+            "scientific knowledge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Techne",
+          "aliases": [
+            "craft knowledge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Entelechy",
+          "aliases": [
+            "entelecheia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rule of law",
+          "aliases": [
+            "rule of law over rule of men"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wisdom of the many",
+          "aliases": [
+            "wisdom of crowds",
+            "doctrine of the wisdom of the multitude"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hexis",
+          "aliases": [
+            "state of character",
+            "settled disposition"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-existentialist-concepts",
+      "event": "ld",
+      "theme": "existentialism",
+      "text": "Name a concept or term from existentialism or phenomenology",
+      "answers": [
+        {
+          "text": "Existence precedes essence",
+          "aliases": [
+            "existence before essence",
+            "existence over essence"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bad faith",
+          "aliases": [
+            "mauvaise foi"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Authenticity",
+          "aliases": [
+            "authentic existence",
+            "eigentlichkeit"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The absurd",
+          "aliases": [
+            "absurd",
+            "absurdity"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Angst",
+          "aliases": [
+            "anxiety",
+            "dread"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Radical freedom",
+          "aliases": [
+            "freedom",
+            "condemned to be free"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nothingness",
+          "aliases": [
+            "the nothing",
+            "nothing",
+            "le neant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dasein",
+          "aliases": [
+            "being-there"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Being-toward-death",
+          "aliases": [
+            "being towards death",
+            "being-towards-death",
+            "being toward death"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Being-in-the-world",
+          "aliases": [
+            "being in the world"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thrownness",
+          "aliases": [
+            "geworfenheit",
+            "throwness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Facticity",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transcendence",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Being-for-itself",
+          "aliases": [
+            "for-itself",
+            "pour-soi",
+            "for itself"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Being-in-itself",
+          "aliases": [
+            "in-itself",
+            "en-soi",
+            "in itself"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Being-for-others",
+          "aliases": [
+            "for-others",
+            "pour-autrui"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The look",
+          "aliases": [
+            "the gaze",
+            "le regard",
+            "sartrean look"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Leap of faith",
+          "aliases": [
+            "the leap",
+            "leap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Will to power",
+          "aliases": [
+            "wille zur macht"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eternal recurrence",
+          "aliases": [
+            "eternal return",
+            "eternal recurrence of the same"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ubermensch",
+          "aliases": [
+            "overman",
+            "superman",
+            "übermensch",
+            "overhuman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Master and slave morality",
+          "aliases": [
+            "master morality",
+            "slave morality"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Death of God",
+          "aliases": [
+            "god is dead"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ressentiment",
+          "aliases": [
+            "resentment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nihilism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amor fati",
+          "aliases": [
+            "love of fate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perspectivism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Apollonian and Dionysian",
+          "aliases": [
+            "apollonian",
+            "dionysian",
+            "apollo and dionysus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Revaluation of all values",
+          "aliases": [
+            "transvaluation of values",
+            "revaluation of values"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Myth of Sisyphus",
+          "aliases": [
+            "sisyphus",
+            "sisyphean"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Revolt",
+          "aliases": [
+            "metaphysical revolt",
+            "absurd revolt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philosophical suicide",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ambiguity",
+          "aliases": [
+            "ethics of ambiguity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epoche",
+          "aliases": [
+            "bracketing",
+            "phenomenological reduction",
+            "epoché"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intentionality",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lifeworld",
+          "aliases": [
+            "lebenswelt",
+            "life-world"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mitsein",
+          "aliases": [
+            "being-with",
+            "being with"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Das Man",
+          "aliases": [
+            "the they",
+            "they-self",
+            "the one"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Care",
+          "aliases": [
+            "sorge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ready-to-hand",
+          "aliases": [
+            "zuhandenheit",
+            "readiness-to-hand",
+            "ready to hand"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Present-at-hand",
+          "aliases": [
+            "vorhandenheit",
+            "presence-at-hand",
+            "present at hand"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Face of the Other",
+          "aliases": [
+            "the face",
+            "the other",
+            "face of the other"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alterity",
+          "aliases": [
+            "otherness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Embodiment",
+          "aliases": [
+            "lived body",
+            "body-subject",
+            "the lived body"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Knight of faith",
+          "aliases": [
+            "knight of infinite resignation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Teleological suspension of the ethical",
+          "aliases": [
+            "suspension of the ethical",
+            "teleological suspension"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Three stages of existence",
+          "aliases": [
+            "aesthetic ethical religious",
+            "stages on life's way",
+            "aesthetic stage",
+            "ethical stage",
+            "religious stage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Despair",
+          "aliases": [
+            "sickness unto death"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Situation",
+          "aliases": [
+            "situatedness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Abandonment",
+          "aliases": [
+            "forlornness",
+            "delaissement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anguish",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Project",
+          "aliases": [
+            "fundamental project",
+            "original project"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spirit of seriousness",
+          "aliases": [
+            "serious man"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Boundary situations",
+          "aliases": [
+            "grenzsituationen",
+            "limit situations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Encompassing",
+          "aliases": [
+            "das umgreifende",
+            "encompassing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "I-Thou",
+          "aliases": [
+            "i and thou",
+            "i-thou relation",
+            "ich-du"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "I-It",
+          "aliases": [
+            "i-it relation",
+            "ich-es"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Primary and secondary reflection",
+          "aliases": [
+            "secondary reflection",
+            "primary reflection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Horizon",
+          "aliases": [
+            "fusion of horizons"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eidetic reduction",
+          "aliases": [
+            "eidetic variation",
+            "ideation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Noema and noesis",
+          "aliases": [
+            "noema",
+            "noesis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transcendental ego",
+          "aliases": [
+            "transcendental subjectivity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Natural attitude",
+          "aliases": [
+            "natural standpoint"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anti-Climacus",
+          "aliases": [
+            "johannes climacus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gelassenheit",
+          "aliases": [
+            "releasement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Clearing",
+          "aliases": [
+            "lichtung"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ek-sistence",
+          "aliases": [
+            "ek-stasis",
+            "ekstasis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Existential vacuum",
+          "aliases": [
+            "noogenic neurosis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Will to meaning",
+          "aliases": [
+            "meaning in life",
+            "logotherapy"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-critical-theory-concepts",
+      "event": "ld",
+      "theme": "critical-theory",
+      "text": "Name a concept or term from the Frankfurt School or critical theory",
+      "answers": [
+        {
+          "text": "Culture industry",
+          "aliases": [
+            "the culture industry"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Instrumental reason",
+          "aliases": [
+            "instrumental rationality"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "One-dimensional man",
+          "aliases": [
+            "one-dimensional society",
+            "one dimensional man"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Repressive tolerance",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reification",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Public sphere",
+          "aliases": [
+            "bourgeois public sphere"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Communicative action",
+          "aliases": [
+            "communicative rationality"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ideology critique",
+          "aliases": [
+            "critique of ideology",
+            "ideologiekritik"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dialectic of enlightenment",
+          "aliases": [
+            "enlightenment as mass deception"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Negative dialectics",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-identity",
+          "aliases": [
+            "nonidentity",
+            "non-identical"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Repressive desublimation",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Great Refusal",
+          "aliases": [
+            "the great refusal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surplus repression",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Performance principle",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Authoritarian personality",
+          "aliases": [
+            "f-scale"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Traditional and critical theory",
+          "aliases": [
+            "critical theory vs traditional theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immanent critique",
+          "aliases": [
+            "internal critique"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lifeworld",
+          "aliases": [
+            "lebenswelt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Colonization of the lifeworld",
+          "aliases": [
+            "colonisation of the lifeworld",
+            "lifeworld colonization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "System and lifeworld",
+          "aliases": [
+            "system",
+            "steering media"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ideal speech situation",
+          "aliases": [
+            "ideal speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Discourse ethics",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Constitutional patriotism",
+          "aliases": [
+            "verfassungspatriotismus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recognition",
+          "aliases": [
+            "struggle for recognition",
+            "mutual recognition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aura",
+          "aliases": [
+            "loss of aura",
+            "decay of the aura"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mechanical reproduction",
+          "aliases": [
+            "technological reproducibility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dialectical image",
+          "aliases": [
+            "dialectical images"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Messianic time",
+          "aliases": [
+            "jetztzeit",
+            "now-time"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Total administered society",
+          "aliases": [
+            "administered world",
+            "verwaltete welt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pseudo-individuality",
+          "aliases": [
+            "pseudo individuality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mass deception",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Flaneur",
+          "aliases": [
+            "flâneur"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mimesis (Adorno)",
+          "aliases": [
+            "mimetic comportment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Constellation",
+          "aliases": [
+            "constellations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cognitive interests",
+          "aliases": [
+            "knowledge and human interests",
+            "knowledge-constitutive interests"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legitimation crisis",
+          "aliases": [
+            "legitimation crises"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Critical social theory",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social freedom",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral grammar of social conflicts",
+          "aliases": [
+            "moral grammar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pseudo-activity",
+          "aliases": [
+            "pseudo activity",
+            "pseudoactivity"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

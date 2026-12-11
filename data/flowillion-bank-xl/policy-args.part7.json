@@ -1,0 +1,4025 @@
+{
+  "slice": "policy-args",
+  "prompts": [
+    {
+      "id": "xl-policy-args-federal-agency",
+      "event": "policy",
+      "theme": "agency",
+      "text": "Name a US federal agency named in plan texts or counterplans",
+      "answers": [
+        {
+          "text": "Environmental Protection Agency",
+          "aliases": [
+            "EPA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Department of Defense",
+          "aliases": [
+            "DOD",
+            "DoD",
+            "Pentagon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Department of Energy",
+          "aliases": [
+            "DOE",
+            "DoE"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Department of State",
+          "aliases": [
+            "State Department",
+            "DOS"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Department of Justice",
+          "aliases": [
+            "DOJ",
+            "DoJ"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Food and Drug Administration",
+          "aliases": [
+            "FDA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Department of Homeland Security",
+          "aliases": [
+            "DHS"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Reserve",
+          "aliases": [
+            "the Fed",
+            "Fed",
+            "Federal Reserve Board"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Communications Commission",
+          "aliases": [
+            "FCC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Energy Regulatory Commission",
+          "aliases": [
+            "FERC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear Regulatory Commission",
+          "aliases": [
+            "NRC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Health and Human Services",
+          "aliases": [
+            "HHS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of the Treasury",
+          "aliases": [
+            "Treasury",
+            "Treasury Department"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Transportation",
+          "aliases": [
+            "DOT",
+            "DoT"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Commerce",
+          "aliases": [
+            "DOC",
+            "Commerce Department"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Agriculture",
+          "aliases": [
+            "USDA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of the Interior",
+          "aliases": [
+            "DOI",
+            "Interior Department"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Labor",
+          "aliases": [
+            "DOL",
+            "Labor Department"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Education",
+          "aliases": [
+            "Education Department"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Veterans Affairs",
+          "aliases": [
+            "VA",
+            "Veterans Affairs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Housing and Urban Development",
+          "aliases": [
+            "HUD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Trade Commission",
+          "aliases": [
+            "FTC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Securities and Exchange Commission",
+          "aliases": [
+            "SEC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Central Intelligence Agency",
+          "aliases": [
+            "CIA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Security Agency",
+          "aliases": [
+            "NSA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Bureau of Investigation",
+          "aliases": [
+            "FBI"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Aeronautics and Space Administration",
+          "aliases": [
+            "NASA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Aviation Administration",
+          "aliases": [
+            "FAA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Emergency Management Agency",
+          "aliases": [
+            "FEMA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Internal Revenue Service",
+          "aliases": [
+            "IRS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Army Corps of Engineers",
+          "aliases": [
+            "Corps of Engineers",
+            "USACE",
+            "Army Corps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Office of Management and Budget",
+          "aliases": [
+            "OMB"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Security Council",
+          "aliases": [
+            "NSC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States Agency for International Development",
+          "aliases": [
+            "USAID"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Government Accountability Office",
+          "aliases": [
+            "GAO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congressional Budget Office",
+          "aliases": [
+            "CBO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congressional Research Service",
+          "aliases": [
+            "CRS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Science and Technology Policy",
+          "aliases": [
+            "OSTP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Council on Environmental Quality",
+          "aliases": [
+            "CEQ"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Council of Economic Advisers",
+          "aliases": [
+            "CEA",
+            "Council of Economic Advisors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of the United States Trade Representative",
+          "aliases": [
+            "USTR",
+            "Trade Representative"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Occupational Safety and Health Administration",
+          "aliases": [
+            "OSHA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Centers for Disease Control and Prevention",
+          "aliases": [
+            "CDC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Institutes of Health",
+          "aliases": [
+            "NIH"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Science Foundation",
+          "aliases": [
+            "NSF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Oceanic and Atmospheric Administration",
+          "aliases": [
+            "NOAA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense Advanced Research Projects Agency",
+          "aliases": [
+            "DARPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense Intelligence Agency",
+          "aliases": [
+            "DIA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transportation Security Administration",
+          "aliases": [
+            "TSA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Customs and Border Protection",
+          "aliases": [
+            "CBP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immigration and Customs Enforcement",
+          "aliases": [
+            "ICE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Drug Enforcement Administration",
+          "aliases": [
+            "DEA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Alcohol, Tobacco, Firearms and Explosives",
+          "aliases": [
+            "ATF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Land Management",
+          "aliases": [
+            "BLM"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Park Service",
+          "aliases": [
+            "NPS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Fish and Wildlife Service",
+          "aliases": [
+            "FWS",
+            "Fish and Wildlife Service"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Highway Administration",
+          "aliases": [
+            "FHWA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Deposit Insurance Corporation",
+          "aliases": [
+            "FDIC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consumer Financial Protection Bureau",
+          "aliases": [
+            "CFPB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commodity Futures Trading Commission",
+          "aliases": [
+            "CFTC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Election Commission",
+          "aliases": [
+            "FEC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equal Employment Opportunity Commission",
+          "aliases": [
+            "EEOC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Labor Relations Board",
+          "aliases": [
+            "NLRB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social Security Administration",
+          "aliases": [
+            "SSA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Centers for Medicare and Medicaid Services",
+          "aliases": [
+            "CMS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Small Business Administration",
+          "aliases": [
+            "SBA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Export-Import Bank",
+          "aliases": [
+            "Ex-Im Bank",
+            "EXIM"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Millennium Challenge Corporation",
+          "aliases": [
+            "MCC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peace Corps",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Patent and Trademark Office",
+          "aliases": [
+            "USPTO",
+            "Patent Office"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Maritime Commission",
+          "aliases": [
+            "FMC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Surface Transportation Board",
+          "aliases": [
+            "STB"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pipeline and Hazardous Materials Safety Administration",
+          "aliases": [
+            "PHMSA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Ocean Energy Management",
+          "aliases": [
+            "BOEM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Geological Survey",
+          "aliases": [
+            "USGS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Reclamation",
+          "aliases": [
+            "USBR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tennessee Valley Authority",
+          "aliases": [
+            "TVA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bonneville Power Administration",
+          "aliases": [
+            "BPA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Nuclear Security Administration",
+          "aliases": [
+            "NNSA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Defense Threat Reduction Agency",
+          "aliases": [
+            "DTRA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Cyber Command",
+          "aliases": [
+            "CYBERCOM",
+            "Cyber Command"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Strategic Command",
+          "aliases": [
+            "STRATCOM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Africa Command",
+          "aliases": [
+            "AFRICOM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Missile Defense Agency",
+          "aliases": [
+            "MDA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of the Director of National Intelligence",
+          "aliases": [
+            "ODNI",
+            "DNI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cybersecurity and Infrastructure Security Agency",
+          "aliases": [
+            "CISA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coast Guard",
+          "aliases": [
+            "USCG",
+            "US Coast Guard"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Marshals Service",
+          "aliases": [
+            "Marshals Service"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Postal Service",
+          "aliases": [
+            "USPS",
+            "Postal Service"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amtrak",
+          "aliases": [
+            "National Railroad Passenger Corporation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Housing Finance Agency",
+          "aliases": [
+            "FHFA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Personnel Management",
+          "aliases": [
+            "OPM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "General Services Administration",
+          "aliases": [
+            "GSA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Foreign Assets Control",
+          "aliases": [
+            "OFAC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Industry and Security",
+          "aliases": [
+            "BIS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Financial Crimes Enforcement Network",
+          "aliases": [
+            "FinCEN"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Mine Safety and Health Review Commission",
+          "aliases": [
+            "FMSHRC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US International Trade Commission",
+          "aliases": [
+            "USITC",
+            "ITC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of the Comptroller of the Currency",
+          "aliases": [
+            "OCC"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-debate-org",
+      "event": "policy",
+      "theme": "debate-world",
+      "text": "Name a debate organization, league or circuit",
+      "answers": [
+        {
+          "text": "National Speech and Debate Association",
+          "aliases": [
+            "NSDA",
+            "National Forensic League",
+            "NFL"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "National Debate Tournament",
+          "aliases": [
+            "NDT"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cross Examination Debate Association",
+          "aliases": [
+            "CEDA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tournament of Champions",
+          "aliases": [
+            "TOC",
+            "Kentucky TOC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Urban Debate League",
+          "aliases": [
+            "UDL",
+            "Urban Debate Leagues"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Debate Association",
+          "aliases": [
+            "ADA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Educational Debate Association",
+          "aliases": [
+            "NEDA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Parliamentary Debate Association",
+          "aliases": [
+            "NPDA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Parliamentary Debate Association",
+          "aliases": [
+            "APDA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Forensic Association",
+          "aliases": [
+            "NFA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Catholic Forensic League",
+          "aliases": [
+            "NCFL"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Association for Urban Debate Leagues",
+          "aliases": [
+            "NAUDL"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Texas Forensic Association",
+          "aliases": [
+            "TFA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "University Interscholastic League",
+          "aliases": [
+            "UIL"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "California High School Speech Association",
+          "aliases": [
+            "CHSSA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intercollegiate Debate Association",
+          "aliases": [
+            "IDA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Southern Forensic Debate Association",
+          "aliases": [
+            "SFDA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mid-America Forensics League",
+          "aliases": [
+            "MFL"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wake Forest Debate",
+          "aliases": [
+            "Wake Forest",
+            "Wake"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Georgetown Debate Seminar",
+          "aliases": [
+            "GDS",
+            "Georgetown Debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michigan Debate Institute",
+          "aliases": [
+            "MSDI",
+            "Michigan Classic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dartmouth Debate Institute",
+          "aliases": [
+            "DDI",
+            "Dartmouth Debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Northwestern Debate",
+          "aliases": [
+            "Northwestern University Debate",
+            "NU Debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harvard Debate Council",
+          "aliases": [
+            "Harvard Debate",
+            "Harvard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baylor Debate",
+          "aliases": [
+            "Baylor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emory Debate",
+          "aliases": [
+            "Emory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "University of Kentucky Debate",
+          "aliases": [
+            "Kentucky",
+            "Kentucky Debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gonzaga Debate Institute",
+          "aliases": [
+            "Gonzaga",
+            "GDI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Texas Debate Collective",
+          "aliases": [
+            "TDC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Berkeley Debate",
+          "aliases": [
+            "Cal Debate",
+            "UC Berkeley Debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capitol Debate",
+          "aliases": [
+            "Capitol Debate Institute"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spartan Debate Institute",
+          "aliases": [
+            "SDI",
+            "Michigan State Debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wake Forest Debate Workshop",
+          "aliases": [
+            "WFDW",
+            "Wake Workshop"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Iowa Debate Institute",
+          "aliases": [
+            "Iowa Debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rutgers Debate",
+          "aliases": [
+            "Rutgers Newark Debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Open Evidence Project",
+          "aliases": [
+            "openev",
+            "OpenEv",
+            "Open Ev"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "New York City Urban Debate League",
+          "aliases": [
+            "NYC UDL",
+            "NYCUDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chicago Debate League",
+          "aliases": [
+            "CDL",
+            "Chicago Debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Atlanta Urban Debate League",
+          "aliases": [
+            "AUDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Baltimore Urban Debate League",
+          "aliases": [
+            "BUDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Houston Urban Debate League",
+          "aliases": [
+            "HUDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kansas City Urban Debate League",
+          "aliases": [
+            "KCUDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Boston Debate League",
+          "aliases": [
+            "BDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Detroit Urban Debate League",
+          "aliases": [
+            "DUDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oakland Urban Debate League",
+          "aliases": [
+            "OUDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Los Angeles Urban Debate League",
+          "aliases": [
+            "LAUDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philadelphia Urban Debate League",
+          "aliases": [
+            "PUDL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pittsburgh Urban Debate League",
+          "aliases": [
+            "PUDL Pittsburgh"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cross-X",
+          "aliases": [
+            "cross-x.com",
+            "Cross-X forum",
+            "Cross-X.com"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Planet Debate",
+          "aliases": [
+            "PlanetDebate",
+            "Planet Debate site"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tabroom.com",
+          "aliases": [
+            "Tabroom",
+            "tabroom"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "OpenCaselist",
+          "aliases": [
+            "Open Caselist",
+            "caselist wiki",
+            "debate wiki"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Victory Briefs",
+          "aliases": [
+            "Victory Briefs Institute",
+            "VBI"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "American Forensic Association",
+          "aliases": [
+            "AFA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pi Kappa Delta",
+          "aliases": [
+            "PKD"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phi Rho Pi",
+          "aliases": [
+            "PRP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Delta Sigma Rho-Tau Kappa Alpha",
+          "aliases": [
+            "DSR-TKA",
+            "Delta Sigma Rho"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "World Universities Debating Championship",
+          "aliases": [
+            "WUDC",
+            "Worlds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Debate Coaches Association",
+          "aliases": [
+            "NDCA"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-critical-field",
+      "event": "policy",
+      "theme": "kritik",
+      "text": "Name a school of critical scholarship used to generate kritiks and K affs",
+      "answers": [
+        {
+          "text": "Critical race theory",
+          "aliases": [
+            "CRT",
+            "critical race studies"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Postcolonial theory",
+          "aliases": [
+            "postcolonialism",
+            "postcolonial studies",
+            "post-colonial theory"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Queer theory",
+          "aliases": [
+            "queer studies",
+            "queerness"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Feminist theory",
+          "aliases": [
+            "feminism",
+            "feminist studies",
+            "feminist theory and gender studies"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Marxism",
+          "aliases": [
+            "Marxist theory",
+            "Marxist criticism",
+            "Marxist studies"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Afro-pessimism",
+          "aliases": [
+            "afropessimism",
+            "Afro-pessimist theory"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Black feminism",
+          "aliases": [
+            "Black feminist thought",
+            "Black feminist theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Settler colonial studies",
+          "aliases": [
+            "settler colonialism studies",
+            "settler colonial theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Decolonial theory",
+          "aliases": [
+            "decolonial thought",
+            "decoloniality",
+            "decolonial studies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indigenous studies",
+          "aliases": [
+            "Native studies",
+            "Native American studies",
+            "indigenous theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disability studies",
+          "aliases": [
+            "crip theory",
+            "critical disability studies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poststructuralism",
+          "aliases": [
+            "post-structuralism",
+            "poststructuralist theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Psychoanalytic theory",
+          "aliases": [
+            "psychoanalysis",
+            "Lacanian theory",
+            "Freudian theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Critical theory",
+          "aliases": [
+            "Frankfurt School",
+            "Frankfurt School critical theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anarchist theory",
+          "aliases": [
+            "anarchism",
+            "anarchist studies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Environmental humanities",
+          "aliases": [
+            "ecocriticism",
+            "ecocritical theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Posthumanism",
+          "aliases": [
+            "posthuman studies",
+            "posthumanist theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Whiteness studies",
+          "aliases": [
+            "critical whiteness studies",
+            "critical whiteness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intersectionality",
+          "aliases": [
+            "intersectional theory",
+            "intersectional feminism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transgender studies",
+          "aliases": [
+            "trans studies",
+            "trans theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black studies",
+          "aliases": [
+            "Black radical tradition",
+            "African American studies",
+            "Africana studies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Latinx critical theory",
+          "aliases": [
+            "LatCrit",
+            "Latinx studies",
+            "Chicana feminism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asian American critical theory",
+          "aliases": [
+            "AsianCrit",
+            "Asian American studies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ecofeminism",
+          "aliases": [
+            "eco-feminism",
+            "ecofeminist theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Animal studies",
+          "aliases": [
+            "critical animal studies",
+            "animal rights theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deconstruction",
+          "aliases": [
+            "Derridean deconstruction",
+            "deconstructionism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Phenomenology",
+          "aliases": [
+            "existential phenomenology",
+            "phenomenological theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Existentialism",
+          "aliases": [
+            "existentialist philosophy",
+            "existential philosophy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cultural studies",
+          "aliases": [
+            "Birmingham School",
+            "British cultural studies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Media studies",
+          "aliases": [
+            "media theory",
+            "communication theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Science and technology studies",
+          "aliases": [
+            "STS",
+            "science studies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Actor-network theory",
+          "aliases": [
+            "ANT",
+            "actor network theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speculative realism",
+          "aliases": [
+            "object-oriented ontology",
+            "OOO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New materialism",
+          "aliases": [
+            "new materialisms",
+            "vital materialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Subaltern studies",
+          "aliases": [
+            "subaltern studies collective",
+            "Subaltern Studies Group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critical legal studies",
+          "aliases": [
+            "CLS",
+            "critical legal theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critical geography",
+          "aliases": [
+            "radical geography",
+            "human geography critical"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critical security studies",
+          "aliases": [
+            "CSS",
+            "critical terrorism studies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critical pedagogy",
+          "aliases": [
+            "Freirean pedagogy",
+            "pedagogy of the oppressed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World-systems analysis",
+          "aliases": [
+            "world systems analysis",
+            "world-systems theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dependency theory",
+          "aliases": [
+            "dependencia",
+            "dependency school"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black Marxism",
+          "aliases": [
+            "racial capitalism theory",
+            "Black Marxist tradition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black optimism",
+          "aliases": [
+            "Afro-optimism",
+            "Black optimist theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black nationalism",
+          "aliases": [
+            "Black nationalist theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pan-Africanism",
+          "aliases": [
+            "Pan African thought",
+            "Pan-African theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chicano studies",
+          "aliases": [
+            "Chicana/o studies",
+            "Chicanx studies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arab and Middle Eastern studies",
+          "aliases": [
+            "Middle East critical studies",
+            "MENA studies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fat studies",
+          "aliases": [
+            "fat theory",
+            "critical fat studies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mad studies",
+          "aliases": [
+            "madness studies",
+            "critical psychiatry"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Critical race feminism",
+          "aliases": [
+            "critical race feminist theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Political ecology",
+          "aliases": [
+            "critical political ecology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Degrowth theory",
+          "aliases": [
+            "degrowth studies",
+            "ecological economics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Semiotics",
+          "aliases": [
+            "semiology",
+            "semiotic theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rhetorical criticism",
+          "aliases": [
+            "rhetorical theory",
+            "rhetoric studies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Performance studies",
+          "aliases": [
+            "performance theory",
+            "performativity theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Affect theory",
+          "aliases": [
+            "affect studies",
+            "affective turn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hermeneutics",
+          "aliases": [
+            "hermeneutic philosophy",
+            "hermeneutical theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anarchafeminism",
+          "aliases": [
+            "anarcha-feminism",
+            "anarchist feminism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Autonomist Marxism",
+          "aliases": [
+            "autonomia",
+            "operaismo",
+            "autonomism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Situationism",
+          "aliases": [
+            "Situationist International",
+            "situationist theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black geographies",
+          "aliases": [
+            "black geography",
+            "Black spatial theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Queer of color critique",
+          "aliases": [
+            "queer of colour critique",
+            "QOCC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Neo-Marxism",
+          "aliases": [
+            "neomarxism",
+            "neo-Marxist theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eco-Marxism",
+          "aliases": [
+            "ecosocialism",
+            "ecological Marxism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Native feminism",
+          "aliases": [
+            "Indigenous feminism",
+            "indigenous feminist theory"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-fp-doctrine",
+      "event": "policy",
+      "theme": "foreign-policy",
+      "text": "Name a US foreign policy doctrine or grand strategy",
+      "answers": [
+        {
+          "text": "Monroe Doctrine",
+          "aliases": [
+            "Monroe",
+            "Monroe doctrine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Truman Doctrine",
+          "aliases": [
+            "Truman",
+            "containment doctrine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Containment",
+          "aliases": [
+            "containment strategy",
+            "policy of containment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bush Doctrine",
+          "aliases": [
+            "Bush doctrine",
+            "preemption doctrine",
+            "preventive war doctrine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Isolationism",
+          "aliases": [
+            "isolationist",
+            "American isolationism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Primacy",
+          "aliases": [
+            "US primacy",
+            "liberal hegemony",
+            "hegemony"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Deep engagement",
+          "aliases": [
+            "deep engagement strategy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Offshore balancing",
+          "aliases": [
+            "offshore balance strategy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Restraint",
+          "aliases": [
+            "strategic restraint",
+            "foreign policy restraint"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Selective engagement",
+          "aliases": [
+            "selective engagement strategy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cooperative security",
+          "aliases": [
+            "collective security",
+            "cooperative security strategy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Détente",
+          "aliases": [
+            "detente"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reagan Doctrine",
+          "aliases": [
+            "Reagan doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nixon Doctrine",
+          "aliases": [
+            "Guam Doctrine",
+            "Vietnamization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carter Doctrine",
+          "aliases": [
+            "Carter doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eisenhower Doctrine",
+          "aliases": [
+            "Eisenhower doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roosevelt Corollary",
+          "aliases": [
+            "Theodore Roosevelt Corollary",
+            "Big Stick",
+            "big stick diplomacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Open Door policy",
+          "aliases": [
+            "Open Door",
+            "Open Door Notes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Manifest destiny",
+          "aliases": [
+            "Manifest Destiny"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Domino theory",
+          "aliases": [
+            "domino effect"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Responsibility to protect",
+          "aliases": [
+            "R2P",
+            "R2P doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pivot to Asia",
+          "aliases": [
+            "Asia pivot",
+            "rebalance to Asia",
+            "the pivot",
+            "rebalance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Liberal internationalism",
+          "aliases": [
+            "liberal international order",
+            "internationalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wilsonianism",
+          "aliases": [
+            "Wilsonian idealism",
+            "Wilsonian internationalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Massive retaliation",
+          "aliases": [
+            "massive retaliation doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flexible response",
+          "aliases": [
+            "flexible response doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Powell Doctrine",
+          "aliases": [
+            "Powell doctrine",
+            "overwhelming force doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Weinberger Doctrine",
+          "aliases": [
+            "Weinberger doctrine",
+            "Weinberger-Powell doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wolfowitz Doctrine",
+          "aliases": [
+            "Wolfowitz doctrine",
+            "Defense Planning Guidance 1992"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clinton Doctrine",
+          "aliases": [
+            "Clinton doctrine",
+            "democratic enlargement",
+            "enlargement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Obama Doctrine",
+          "aliases": [
+            "Obama doctrine",
+            "don't do stupid stuff",
+            "leading from behind"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "America First",
+          "aliases": [
+            "America First doctrine",
+            "America First policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dual containment",
+          "aliases": [
+            "dual containment policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neoconservatism",
+          "aliases": [
+            "neoconservative foreign policy",
+            "neocon doctrine",
+            "neocons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Realpolitik",
+          "aliases": [
+            "real politik"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dollar diplomacy",
+          "aliases": [
+            "dollar diplomacy policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Good Neighbor policy",
+          "aliases": [
+            "Good Neighbor Policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marshall Plan",
+          "aliases": [
+            "European Recovery Program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lend-Lease",
+          "aliases": [
+            "Lend Lease"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stimson Doctrine",
+          "aliases": [
+            "Stimson doctrine",
+            "non-recognition doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Johnson Doctrine",
+          "aliases": [
+            "Johnson doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kennan containment",
+          "aliases": [
+            "Long Telegram",
+            "X Article",
+            "Kennan doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NSC-68",
+          "aliases": [
+            "NSC 68"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hegemonic stability",
+          "aliases": [
+            "hegemonic stability strategy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategic patience",
+          "aliases": [
+            "strategic patience policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategic ambiguity",
+          "aliases": [
+            "Taiwan strategic ambiguity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "One China policy",
+          "aliases": [
+            "One-China policy",
+            "One China"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Engagement",
+          "aliases": [
+            "constructive engagement",
+            "engagement policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategic competition",
+          "aliases": [
+            "great power competition",
+            "GPC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Integrated deterrence",
+          "aliases": [
+            "integrated deterrence strategy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rollback",
+          "aliases": [
+            "rollback strategy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brinkmanship",
+          "aliases": [
+            "brinksmanship",
+            "New Look"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peace through strength",
+          "aliases": [
+            "peace through strength doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grand Area planning",
+          "aliases": [
+            "Grand Area",
+            "War and Peace Studies"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-intl-org",
+      "event": "policy",
+      "theme": "international",
+      "text": "Name an international organization or alliance cited in policy debate",
+      "answers": [
+        {
+          "text": "United Nations",
+          "aliases": [
+            "UN"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NATO",
+          "aliases": [
+            "North Atlantic Treaty Organization"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "European Union",
+          "aliases": [
+            "EU"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Trade Organization",
+          "aliases": [
+            "WTO"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Monetary Fund",
+          "aliases": [
+            "IMF"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Bank",
+          "aliases": [
+            "IBRD"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United Nations Security Council",
+          "aliases": [
+            "UNSC",
+            "Security Council",
+            "UN Security Council"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Health Organization",
+          "aliases": [
+            "WHO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Criminal Court",
+          "aliases": [
+            "ICC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Court of Justice",
+          "aliases": [
+            "ICJ",
+            "World Court"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Association of Southeast Asian Nations",
+          "aliases": [
+            "ASEAN"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "African Union",
+          "aliases": [
+            "AU"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Organization of American States",
+          "aliases": [
+            "OAS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arab League",
+          "aliases": [
+            "League of Arab States"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Organization of the Petroleum Exporting Countries",
+          "aliases": [
+            "OPEC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Group of Seven",
+          "aliases": [
+            "G7",
+            "G-7"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Group of Twenty",
+          "aliases": [
+            "G20",
+            "G-20"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "BRICS",
+          "aliases": [
+            "BRICS bloc",
+            "BRICS group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Atomic Energy Agency",
+          "aliases": [
+            "IAEA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "North American Free Trade Agreement",
+          "aliases": [
+            "NAFTA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States-Mexico-Canada Agreement",
+          "aliases": [
+            "USMCA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trans-Pacific Partnership",
+          "aliases": [
+            "TPP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Organization for Security and Cooperation in Europe",
+          "aliases": [
+            "OSCE"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shanghai Cooperation Organization",
+          "aliases": [
+            "SCO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asia-Pacific Economic Cooperation",
+          "aliases": [
+            "APEC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Organisation for Economic Co-operation and Development",
+          "aliases": [
+            "OECD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Labour Organization",
+          "aliases": [
+            "ILO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Nations Educational, Scientific and Cultural Organization",
+          "aliases": [
+            "UNESCO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Nations Children's Fund",
+          "aliases": [
+            "UNICEF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Nations High Commissioner for Refugees",
+          "aliases": [
+            "UNHCR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Nations Development Programme",
+          "aliases": [
+            "UNDP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Nations Environment Programme",
+          "aliases": [
+            "UNEP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Food Programme",
+          "aliases": [
+            "WFP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food and Agriculture Organization",
+          "aliases": [
+            "FAO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Maritime Organization",
+          "aliases": [
+            "IMO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Civil Aviation Organization",
+          "aliases": [
+            "ICAO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Telecommunication Union",
+          "aliases": [
+            "ITU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intergovernmental Panel on Climate Change",
+          "aliases": [
+            "IPCC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Organisation for the Prohibition of Chemical Weapons",
+          "aliases": [
+            "OPCW"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comprehensive Nuclear-Test-Ban Treaty Organization",
+          "aliases": [
+            "CTBTO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear Suppliers Group",
+          "aliases": [
+            "NSG"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gulf Cooperation Council",
+          "aliases": [
+            "GCC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic Community of West African States",
+          "aliases": [
+            "ECOWAS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Southern African Development Community",
+          "aliases": [
+            "SADC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mercosur",
+          "aliases": [
+            "Southern Common Market",
+            "Mercosul"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Council of Europe",
+          "aliases": [
+            "CoE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commonwealth of Nations",
+          "aliases": [
+            "Commonwealth",
+            "British Commonwealth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commonwealth of Independent States",
+          "aliases": [
+            "CIS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Collective Security Treaty Organization",
+          "aliases": [
+            "CSTO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eurasian Economic Union",
+          "aliases": [
+            "EAEU",
+            "EEU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quadrilateral Security Dialogue",
+          "aliases": [
+            "Quad",
+            "the Quad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "AUKUS",
+          "aliases": [
+            "Australia-UK-US pact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Five Eyes",
+          "aliases": [
+            "FVEY",
+            "Five Eyes alliance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warsaw Pact",
+          "aliases": [
+            "Warsaw Treaty Organization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Southeast Asia Treaty Organization",
+          "aliases": [
+            "SEATO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Central Treaty Organization",
+          "aliases": [
+            "CENTO",
+            "Baghdad Pact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ANZUS",
+          "aliases": [
+            "ANZUS Treaty",
+            "ANZUS pact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rio Treaty",
+          "aliases": [
+            "Inter-American Treaty of Reciprocal Assistance",
+            "Rio Pact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "League of Nations",
+          "aliases": [
+            "the League"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bretton Woods institutions",
+          "aliases": [
+            "Bretton Woods",
+            "Bretton Woods system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "General Agreement on Tariffs and Trade",
+          "aliases": [
+            "GATT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paris Agreement",
+          "aliases": [
+            "Paris Climate Agreement",
+            "Paris accord"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kyoto Protocol",
+          "aliases": [
+            "Kyoto"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asian Infrastructure Investment Bank",
+          "aliases": [
+            "AIIB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Development Bank",
+          "aliases": [
+            "NDB",
+            "BRICS bank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asian Development Bank",
+          "aliases": [
+            "ADB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "African Development Bank",
+          "aliases": [
+            "AfDB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inter-American Development Bank",
+          "aliases": [
+            "IDB",
+            "IADB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "European Central Bank",
+          "aliases": [
+            "ECB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bank for International Settlements",
+          "aliases": [
+            "BIS international"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Energy Agency",
+          "aliases": [
+            "IEA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Renewable Energy Agency",
+          "aliases": [
+            "IRENA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Intellectual Property Organization",
+          "aliases": [
+            "WIPO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Seabed Authority",
+          "aliases": [
+            "ISA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Whaling Commission",
+          "aliases": [
+            "IWC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arctic Council",
+          "aliases": [
+            "the Arctic Council"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antarctic Treaty System",
+          "aliases": [
+            "Antarctic Treaty",
+            "ATS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pacific Islands Forum",
+          "aliases": [
+            "PIF"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Caribbean Community",
+          "aliases": [
+            "CARICOM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Andean Community",
+          "aliases": [
+            "CAN",
+            "Comunidad Andina"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pacific Alliance",
+          "aliases": [
+            "Alianza del Pacifico"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Union of South American Nations",
+          "aliases": [
+            "UNASUR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Community of Latin American and Caribbean States",
+          "aliases": [
+            "CELAC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non-Aligned Movement",
+          "aliases": [
+            "NAM",
+            "nonaligned movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Group of 77",
+          "aliases": [
+            "G77",
+            "G-77"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Organization of Islamic Cooperation",
+          "aliases": [
+            "OIC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "South Asian Association for Regional Cooperation",
+          "aliases": [
+            "SAARC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Visegrad Group",
+          "aliases": [
+            "V4",
+            "Visegrad Four"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nordic Council",
+          "aliases": [
+            "Nordic Council of Ministers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "European Free Trade Association",
+          "aliases": [
+            "EFTA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Western European Union",
+          "aliases": [
+            "WEU"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "G8",
+          "aliases": [
+            "Group of Eight",
+            "G-8"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Missile Technology Control Regime",
+          "aliases": [
+            "MTCR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wassenaar Arrangement",
+          "aliases": [
+            "Wassenaar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Australia Group",
+          "aliases": [
+            "Australia Group export controls"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Proliferation Security Initiative",
+          "aliases": [
+            "PSI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global Partnership Against the Spread of Weapons of Mass Destruction",
+          "aliases": [
+            "Global Partnership"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inter-Parliamentary Union",
+          "aliases": [
+            "IPU"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Universal Postal Union",
+          "aliases": [
+            "UPU"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Permanent Court of Arbitration",
+          "aliases": [
+            "PCA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Tribunal for the Law of the Sea",
+          "aliases": [
+            "ITLOS"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-arms-treaty",
+      "event": "policy",
+      "theme": "nuclear-war",
+      "text": "Name a nuclear arms control or nonproliferation treaty or agreement",
+      "answers": [
+        {
+          "text": "Treaty on the Non-Proliferation of Nuclear Weapons",
+          "aliases": [
+            "NPT",
+            "Non-Proliferation Treaty",
+            "nuclear nonproliferation treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "New START",
+          "aliases": [
+            "New START Treaty",
+            "START III"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "START I",
+          "aliases": [
+            "Strategic Arms Reduction Treaty",
+            "START"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "INF Treaty",
+          "aliases": [
+            "Intermediate-Range Nuclear Forces Treaty",
+            "INF",
+            "INF Treaty of 1987"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Joint Comprehensive Plan of Action",
+          "aliases": [
+            "JCPOA",
+            "Iran nuclear deal",
+            "Iran deal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anti-Ballistic Missile Treaty",
+          "aliases": [
+            "ABM Treaty",
+            "ABM"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SALT I",
+          "aliases": [
+            "Strategic Arms Limitation Talks",
+            "SALT",
+            "SALT 1",
+            "SALT I treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SALT II",
+          "aliases": [
+            "SALT 2",
+            "SALT II treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Comprehensive Nuclear-Test-Ban Treaty",
+          "aliases": [
+            "CTBT",
+            "comprehensive test ban treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Partial Test Ban Treaty",
+          "aliases": [
+            "PTBT",
+            "Limited Test Ban Treaty",
+            "LTBT"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty on the Prohibition of Nuclear Weapons",
+          "aliases": [
+            "TPNW",
+            "nuclear ban treaty",
+            "Nuclear Weapons Ban Treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "START II",
+          "aliases": [
+            "START 2"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strategic Offensive Reductions Treaty",
+          "aliases": [
+            "SORT",
+            "Moscow Treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Open Skies Treaty",
+          "aliases": [
+            "Open Skies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agreed Framework",
+          "aliases": [
+            "1994 Agreed Framework",
+            "US-DPRK Agreed Framework"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Tlatelolco",
+          "aliases": [
+            "Tlatelolco"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Rarotonga",
+          "aliases": [
+            "Rarotonga",
+            "South Pacific Nuclear Free Zone Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Pelindaba",
+          "aliases": [
+            "Pelindaba",
+            "African Nuclear-Weapon-Free Zone Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Bangkok",
+          "aliases": [
+            "Bangkok Treaty",
+            "SEANWFZ"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Semipalatinsk",
+          "aliases": [
+            "Semipalatinsk Treaty",
+            "Central Asian Nuclear-Weapon-Free Zone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antarctic Treaty",
+          "aliases": [
+            "Antarctic Treaty of 1959"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Outer Space Treaty",
+          "aliases": [
+            "OST",
+            "Outer Space Treaty of 1967"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seabed Arms Control Treaty",
+          "aliases": [
+            "Seabed Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Threshold Test Ban Treaty",
+          "aliases": [
+            "TTBT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peaceful Nuclear Explosions Treaty",
+          "aliases": [
+            "PNET"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presidential Nuclear Initiatives",
+          "aliases": [
+            "PNIs",
+            "1991 Presidential Nuclear Initiatives"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Budapest Memorandum",
+          "aliases": [
+            "Budapest Memorandum on Security Assurances",
+            "1994 Budapest Memorandum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lisbon Protocol",
+          "aliases": [
+            "Lisbon Protocol to START"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nunn-Lugar Cooperative Threat Reduction",
+          "aliases": [
+            "Nunn-Lugar",
+            "CTR",
+            "Cooperative Threat Reduction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hotline Agreement",
+          "aliases": [
+            "Moscow-Washington hotline",
+            "hotline"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prevention of Nuclear War Agreement",
+          "aliases": [
+            "Agreement on the Prevention of Nuclear War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Incidents at Sea Agreement",
+          "aliases": [
+            "INCSEA",
+            "Incidents at Sea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US-India Civil Nuclear Agreement",
+          "aliases": [
+            "123 Agreement",
+            "India nuclear deal",
+            "US-India nuclear deal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atomic Energy Act section 123",
+          "aliases": [
+            "Section 123",
+            "123 agreements"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baruch Plan",
+          "aliases": [
+            "Acheson-Lilienthal Report"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trilateral Statement",
+          "aliases": [
+            "Trilateral Statement 1994"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joint Declaration on the Denuclearization of the Korean Peninsula",
+          "aliases": [
+            "Korean Denuclearization Declaration",
+            "1991 Joint Declaration"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Singapore Summit statement",
+          "aliases": [
+            "Singapore Joint Statement",
+            "Trump-Kim Singapore statement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Panmunjom Declaration",
+          "aliases": [
+            "Panmunjom Declaration of 2018"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Additional Protocol",
+          "aliases": [
+            "IAEA Additional Protocol",
+            "Model Additional Protocol"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reykjavik Summit",
+          "aliases": [
+            "Reykjavik",
+            "Reykjavik Summit 1986"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vladivostok Accord",
+          "aliases": [
+            "Vladivostok Agreement",
+            "Vladivostok"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Basic Principles Agreement",
+          "aliases": [
+            "Basic Principles of Relations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lahore Declaration",
+          "aliases": [
+            "Lahore Declaration of 1999",
+            "Lahore Memorandum of Understanding"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agreement on Reducing the Risk of Nuclear War",
+          "aliases": [
+            "1971 Nuclear Accidents Agreement",
+            "Nuclear Accidents Agreement"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-econ-term",
+      "event": "policy",
+      "theme": "economy",
+      "text": "Name an economic term, event or crisis used in economy arguments",
+      "answers": [
+        {
+          "text": "Recession",
+          "aliases": [
+            "economic recession",
+            "double-dip recession"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inflation",
+          "aliases": [
+            "rising prices",
+            "price inflation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Great Depression",
+          "aliases": [
+            "Depression",
+            "1930s depression"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "2008 financial crisis",
+          "aliases": [
+            "Great Recession",
+            "financial crisis of 2008",
+            "2008 crisis",
+            "subprime crisis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gross domestic product",
+          "aliases": [
+            "GDP",
+            "GDP growth"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Unemployment",
+          "aliases": [
+            "unemployment rate",
+            "jobless rate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Trade war",
+          "aliases": [
+            "tariff war",
+            "trade wars"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Debt ceiling",
+          "aliases": [
+            "debt limit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deficit",
+          "aliases": [
+            "budget deficit",
+            "federal deficit",
+            "fiscal deficit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National debt",
+          "aliases": [
+            "public debt",
+            "federal debt",
+            "debt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stagflation",
+          "aliases": [
+            "1970s stagflation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deflation",
+          "aliases": [
+            "deflationary spiral",
+            "debt deflation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Quantitative easing",
+          "aliases": [
+            "QE",
+            "quantitative easing program"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Interest rates",
+          "aliases": [
+            "rate hikes",
+            "interest rate hike",
+            "federal funds rate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stock market crash",
+          "aliases": [
+            "market crash",
+            "stock crash",
+            "equity crash"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asian financial crisis",
+          "aliases": [
+            "1997 Asian financial crisis",
+            "Asian crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eurozone crisis",
+          "aliases": [
+            "European debt crisis",
+            "euro crisis",
+            "sovereign debt crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tariffs",
+          "aliases": [
+            "tariff",
+            "import tariffs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Austerity",
+          "aliases": [
+            "austerity measures",
+            "fiscal austerity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fiscal stimulus",
+          "aliases": [
+            "stimulus",
+            "economic stimulus",
+            "stimulus package"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Credit crunch",
+          "aliases": [
+            "credit crisis",
+            "liquidity crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bank run",
+          "aliases": [
+            "bank runs",
+            "run on the bank"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Housing bubble",
+          "aliases": [
+            "real estate bubble",
+            "housing crash"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dot-com bubble",
+          "aliases": [
+            "dotcom bubble",
+            "dot-com crash",
+            "tech bubble"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fiscal cliff",
+          "aliases": [
+            "fiscal cliff crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sequestration",
+          "aliases": [
+            "sequester",
+            "budget sequestration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trade deficit",
+          "aliases": [
+            "trade imbalance",
+            "current account deficit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Currency devaluation",
+          "aliases": [
+            "devaluation",
+            "currency war",
+            "currency wars"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dollar hegemony",
+          "aliases": [
+            "dollar dominance",
+            "reserve currency status",
+            "dollar reserve status"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reserve currency",
+          "aliases": [
+            "global reserve currency"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Capital flight",
+          "aliases": [
+            "capital outflows"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black Monday",
+          "aliases": [
+            "Black Monday 1987",
+            "1987 crash"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black Tuesday",
+          "aliases": [
+            "1929 crash",
+            "Wall Street Crash of 1929",
+            "stock market crash of 1929"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1907",
+          "aliases": [
+            "1907 panic",
+            "Knickerbocker crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1873",
+          "aliases": [
+            "Long Depression",
+            "1873 panic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Savings and loan crisis",
+          "aliases": [
+            "S&L crisis",
+            "savings and loan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oil shock",
+          "aliases": [
+            "1973 oil crisis",
+            "OPEC oil embargo",
+            "oil embargo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Latin American debt crisis",
+          "aliases": [
+            "1980s debt crisis",
+            "Latin debt crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mexican peso crisis",
+          "aliases": [
+            "Tequila crisis",
+            "1994 peso crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Russian financial crisis",
+          "aliases": [
+            "1998 Russian default",
+            "ruble crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argentine debt crisis",
+          "aliases": [
+            "Argentina default",
+            "2001 Argentine crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Greek debt crisis",
+          "aliases": [
+            "Greek crisis",
+            "Grexit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brexit",
+          "aliases": [
+            "UK exit from EU",
+            "British withdrawal from the EU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Smoot-Hawley Tariff",
+          "aliases": [
+            "Smoot-Hawley",
+            "Smoot Hawley",
+            "Smoot-Hawley Tariff Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bretton Woods collapse",
+          "aliases": [
+            "Nixon shock 1971",
+            "end of Bretton Woods"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plaza Accord",
+          "aliases": [
+            "Plaza Agreement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lost decade",
+          "aliases": [
+            "Japan's lost decade",
+            "Japanese lost decade"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liquidity trap",
+          "aliases": [
+            "zero lower bound",
+            "zero bound"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Systemic risk",
+          "aliases": [
+            "financial contagion",
+            "contagion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Too big to fail",
+          "aliases": [
+            "TBTF",
+            "bailouts",
+            "bailout"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral hazard",
+          "aliases": [
+            "moral hazard problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Credit rating downgrade",
+          "aliases": [
+            "credit downgrade",
+            "US credit downgrade",
+            "sovereign downgrade"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bond market selloff",
+          "aliases": [
+            "bond selloff",
+            "Treasury selloff",
+            "bond vigilantes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yield curve inversion",
+          "aliases": [
+            "inverted yield curve",
+            "yield curve"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Credit default swaps",
+          "aliases": [
+            "CDS",
+            "credit default swap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Subprime mortgage",
+          "aliases": [
+            "subprime mortgages",
+            "subprime lending"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lehman Brothers collapse",
+          "aliases": [
+            "Lehman collapse",
+            "Lehman bankruptcy",
+            "Lehman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Troubled Asset Relief Program",
+          "aliases": [
+            "TARP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dodd-Frank",
+          "aliases": [
+            "Dodd-Frank Act",
+            "Dodd Frank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Glass-Steagall",
+          "aliases": [
+            "Glass-Steagall Act",
+            "Glass Steagall"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Keynesianism",
+          "aliases": [
+            "Keynesian economics",
+            "Keynesian stimulus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Monetarism",
+          "aliases": [
+            "monetarist theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Supply-side economics",
+          "aliases": [
+            "supply side economics",
+            "trickle-down economics",
+            "Reaganomics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Laffer curve",
+          "aliases": [
+            "Laffer Curve"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Phillips curve",
+          "aliases": [
+            "Phillips Curve"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Okun's law",
+          "aliases": [
+            "Okuns law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multiplier effect",
+          "aliases": [
+            "fiscal multiplier",
+            "multiplier"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crowding out",
+          "aliases": [
+            "crowd out effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comparative advantage",
+          "aliases": [
+            "Ricardian comparative advantage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terms of trade",
+          "aliases": [
+            "terms-of-trade shock"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Balance of payments",
+          "aliases": [
+            "BOP",
+            "balance of payments crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hyperinflation",
+          "aliases": [
+            "Weimar hyperinflation",
+            "Zimbabwe hyperinflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zero interest rate policy",
+          "aliases": [
+            "ZIRP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Negative interest rates",
+          "aliases": [
+            "NIRP",
+            "negative rates"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carry trade",
+          "aliases": [
+            "yen carry trade",
+            "carry trade unwind"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Repo market",
+          "aliases": [
+            "repo market crisis",
+            "repurchase agreements"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shadow banking",
+          "aliases": [
+            "shadow banks",
+            "shadow banking system"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Austrian business cycle theory",
+          "aliases": [
+            "Austrian economics",
+            "ABCT"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Minsky moment",
+          "aliases": [
+            "Minsky",
+            "financial instability hypothesis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kondratieff wave",
+          "aliases": [
+            "Kondratiev wave",
+            "long wave",
+            "K-wave"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Creative destruction",
+          "aliases": [
+            "Schumpeterian creative destruction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dutch disease",
+          "aliases": [
+            "resource curse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Triffin dilemma",
+          "aliases": [
+            "Triffin paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Impossible trinity",
+          "aliases": [
+            "trilemma",
+            "monetary policy trilemma",
+            "Mundell-Fleming trilemma"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Middle income trap",
+          "aliases": [
+            "middle-income trap"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paradox of thrift",
+          "aliases": [
+            "paradox of saving"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ricardian equivalence",
+          "aliases": [
+            "Ricardian equivalence theorem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tulip mania",
+          "aliases": [
+            "tulipmania",
+            "Dutch tulip bubble"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "South Sea Bubble",
+          "aliases": [
+            "South Sea bubble 1720"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mississippi Bubble",
+          "aliases": [
+            "Mississippi Company bubble"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Long-Term Capital Management",
+          "aliases": [
+            "LTCM",
+            "LTCM collapse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Flash crash",
+          "aliases": [
+            "2010 flash crash",
+            "flash crash 2010"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taper tantrum",
+          "aliases": [
+            "2013 taper tantrum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Volcker shock",
+          "aliases": [
+            "Volcker disinflation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Great Moderation",
+          "aliases": [
+            "the Great Moderation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Secular stagnation",
+          "aliases": [
+            "secular stagnation hypothesis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peak oil",
+          "aliases": [
+            "Hubbert peak",
+            "peak oil theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reinhart-Rogoff 90 percent threshold",
+          "aliases": [
+            "Reinhart and Rogoff",
+            "90 percent debt threshold",
+            "Rogoff-Reinhart"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

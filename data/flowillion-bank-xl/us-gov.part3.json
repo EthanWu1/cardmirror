@@ -1,0 +1,1753 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-scotus-privacy",
+      "event": "ld",
+      "theme": "scotus-privacy",
+      "text": "Name a Supreme Court case about privacy, liberty or substantive due process",
+      "answers": [
+        {
+          "text": "Roe v. Wade",
+          "aliases": [
+            "roe"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Griswold v. Connecticut",
+          "aliases": [
+            "griswold"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Obergefell v. Hodges",
+          "aliases": [
+            "obergefell"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dobbs v. Jackson Women's Health Organization",
+          "aliases": [
+            "dobbs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Planned Parenthood v. Casey",
+          "aliases": [
+            "casey"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lawrence v. Texas",
+          "aliases": [
+            "lawrence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Loving v. Virginia",
+          "aliases": [
+            "loving"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Katz v. United States",
+          "aliases": [
+            "katz"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carpenter v. United States",
+          "aliases": [
+            "carpenter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Riley v. California",
+          "aliases": [
+            "riley"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eisenstadt v. Baird",
+          "aliases": [
+            "eisenstadt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Meyer v. Nebraska",
+          "aliases": [
+            "meyer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pierce v. Society of Sisters",
+          "aliases": [
+            "pierce"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cruzan v. Director, Missouri Department of Health",
+          "aliases": [
+            "cruzan",
+            "cruzan v missouri"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Washington v. Glucksberg",
+          "aliases": [
+            "glucksberg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bowers v. Hardwick",
+          "aliases": [
+            "bowers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Skinner v. Oklahoma",
+          "aliases": [
+            "skinner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Buck v. Bell",
+          "aliases": [
+            "buck"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Palko v. Connecticut",
+          "aliases": [
+            "palko"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lochner v. New York",
+          "aliases": [
+            "lochner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Romer v. Evans",
+          "aliases": [
+            "romer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Windsor",
+          "aliases": [
+            "windsor",
+            "us v windsor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whole Woman's Health v. Hellerstedt",
+          "aliases": [
+            "hellerstedt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gonzales v. Carhart",
+          "aliases": [
+            "carhart"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stenberg v. Carhart",
+          "aliases": [
+            "stenberg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Webster v. Reproductive Health Services",
+          "aliases": [
+            "webster"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harris v. McRae",
+          "aliases": [
+            "harris v mcrae"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maher v. Roe",
+          "aliases": [
+            "maher"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Planned Parenthood v. Danforth",
+          "aliases": [
+            "danforth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Troxel v. Granville",
+          "aliases": [
+            "troxel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moore v. City of East Cleveland",
+          "aliases": [
+            "moore v east cleveland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zablocki v. Redhail",
+          "aliases": [
+            "zablocki"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turner v. Safley",
+          "aliases": [
+            "turner v safley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vacco v. Quill",
+          "aliases": [
+            "vacco"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Olmstead v. United States",
+          "aliases": [
+            "olmstead"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kyllo v. United States",
+          "aliases": [
+            "kyllo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Jones",
+          "aliases": [
+            "us v jones"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whalen v. Roe",
+          "aliases": [
+            "whalen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rochin v. California",
+          "aliases": [
+            "rochin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Union Pacific Railway v. Botsford",
+          "aliases": [
+            "botsford"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carey v. Population Services International",
+          "aliases": [
+            "carey v population services"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Poe v. Ullman",
+          "aliases": [
+            "ullman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reno v. Flores",
+          "aliases": [
+            "reno v flores"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Collins v. City of Harker Heights",
+          "aliases": [
+            "harker heights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "DeShaney v. Winnebago County",
+          "aliases": [
+            "deshaney"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Youngberg v. Romeo",
+          "aliases": [
+            "youngberg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sell v. United States",
+          "aliases": [
+            "sell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Washington v. Harper",
+          "aliases": [
+            "harper"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Winston v. Lee",
+          "aliases": [
+            "winston v lee"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Schmerber v. California",
+          "aliases": [
+            "schmerber"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maryland v. King",
+          "aliases": [
+            "maryland v king"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Smith v. Maryland",
+          "aliases": [
+            "smith v maryland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Miller",
+          "aliases": [
+            "us v miller 1976"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Florida v. Jardines",
+          "aliases": [
+            "jardines"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stanley v. Georgia",
+          "aliases": [
+            "stanley"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-scotus-equal-protection",
+      "event": "ld",
+      "theme": "scotus-equal-protection",
+      "text": "Name a Supreme Court case about equal protection, civil rights or voting rights",
+      "answers": [
+        {
+          "text": "Brown v. Board of Education",
+          "aliases": [
+            "brown",
+            "brown v board"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Plessy v. Ferguson",
+          "aliases": [
+            "plessy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Loving v. Virginia",
+          "aliases": [
+            "loving"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Obergefell v. Hodges",
+          "aliases": [
+            "obergefell"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Korematsu v. United States",
+          "aliases": [
+            "korematsu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Regents of the University of California v. Bakke",
+          "aliases": [
+            "bakke"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Shelby County v. Holder",
+          "aliases": [
+            "shelby county"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Students for Fair Admissions v. Harvard",
+          "aliases": [
+            "sffa",
+            "sffa v harvard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Grutter v. Bollinger",
+          "aliases": [
+            "grutter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bush v. Gore",
+          "aliases": [
+            "bush v gore"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Baker v. Carr",
+          "aliases": [
+            "baker v carr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reynolds v. Sims",
+          "aliases": [
+            "reynolds v sims"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States v. Virginia",
+          "aliases": [
+            "vmi case",
+            "us v virginia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reed v. Reed",
+          "aliases": [
+            "reed v reed"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Craig v. Boren",
+          "aliases": [
+            "craig v boren"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Heart of Atlanta Motel v. United States",
+          "aliases": [
+            "heart of atlanta"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cooper v. Aaron",
+          "aliases": [
+            "cooper v aaron"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Plyler v. Doe",
+          "aliases": [
+            "plyler"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dred Scott v. Sandford",
+          "aliases": [
+            "dred scott"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bostock v. Clayton County",
+          "aliases": [
+            "bostock"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rucho v. Common Cause",
+          "aliases": [
+            "rucho"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Allen v. Milligan",
+          "aliases": [
+            "milligan v allen",
+            "allen v milligan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bolling v. Sharpe",
+          "aliases": [
+            "bolling"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brown v. Board of Education II",
+          "aliases": [
+            "brown ii",
+            "all deliberate speed case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yick Wo v. Hopkins",
+          "aliases": [
+            "yick wo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strauder v. West Virginia",
+          "aliases": [
+            "strauder"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Rights Cases",
+          "aliases": [
+            "civil rights cases of 1883"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shelley v. Kraemer",
+          "aliases": [
+            "shelley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sweatt v. Painter",
+          "aliases": [
+            "sweatt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "McLaurin v. Oklahoma State Regents",
+          "aliases": [
+            "mclaurin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Missouri ex rel. Gaines v. Canada",
+          "aliases": [
+            "gaines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hernandez v. Texas",
+          "aliases": [
+            "hernandez v texas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hirabayashi v. United States",
+          "aliases": [
+            "hirabayashi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Katzenbach v. McClung",
+          "aliases": [
+            "mcclung",
+            "ollie's barbecue case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "South Carolina v. Katzenbach",
+          "aliases": [
+            "katzenbach"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Green v. County School Board of New Kent County",
+          "aliases": [
+            "green v new kent county",
+            "new kent county"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Swann v. Charlotte-Mecklenburg Board of Education",
+          "aliases": [
+            "swann"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Milliken v. Bradley",
+          "aliases": [
+            "milliken"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Keyes v. School District No. 1",
+          "aliases": [
+            "keyes v denver",
+            "keyes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gratz v. Bollinger",
+          "aliases": [
+            "gratz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fisher v. University of Texas",
+          "aliases": [
+            "fisher v ut",
+            "fisher"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adarand Constructors v. Peña",
+          "aliases": [
+            "adarand",
+            "adarand v pena"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "City of Richmond v. J.A. Croson Co.",
+          "aliases": [
+            "croson",
+            "richmond v croson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fullilove v. Klutznick",
+          "aliases": [
+            "fullilove"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parents Involved in Community Schools v. Seattle School District No. 1",
+          "aliases": [
+            "parents involved",
+            "parents involved v seattle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frontiero v. Richardson",
+          "aliases": [
+            "frontiero"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mississippi University for Women v. Hogan",
+          "aliases": [
+            "mississippi university for women",
+            "hogan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Romer v. Evans",
+          "aliases": [
+            "romer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "City of Cleburne v. Cleburne Living Center",
+          "aliases": [
+            "cleburne"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "San Antonio Independent School District v. Rodriguez",
+          "aliases": [
+            "san antonio v rodriguez",
+            "rodriguez"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Washington v. Davis",
+          "aliases": [
+            "washington v davis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "McCleskey v. Kemp",
+          "aliases": [
+            "mccleskey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Batson v. Kentucky",
+          "aliases": [
+            "batson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shaw v. Reno",
+          "aliases": [
+            "shaw v reno"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thornburg v. Gingles",
+          "aliases": [
+            "gingles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gomillion v. Lightfoot",
+          "aliases": [
+            "gomillion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harper v. Virginia State Board of Elections",
+          "aliases": [
+            "harper v virginia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wesberry v. Sanders",
+          "aliases": [
+            "wesberry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Smith v. Allwright",
+          "aliases": [
+            "smith v allwright"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Griggs v. Duke Power Co.",
+          "aliases": [
+            "griggs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ricci v. DeStefano",
+          "aliases": [
+            "ricci"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Texas Department of Housing v. Inclusive Communities Project",
+          "aliases": [
+            "inclusive communities"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jones v. Alfred H. Mayer Co.",
+          "aliases": [
+            "jones v mayer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Buchanan v. Warley",
+          "aliases": [
+            "buchanan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Slaughter-House Cases",
+          "aliases": [
+            "slaughterhouse cases"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pace v. Alabama",
+          "aliases": [
+            "pace"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Powell v. Alabama",
+          "aliases": [
+            "powell v alabama"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Norris v. Alabama",
+          "aliases": [
+            "norris"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gong Lum v. Rice",
+          "aliases": [
+            "gong lum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Takao Ozawa v. United States",
+          "aliases": [
+            "ozawa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Bhagat Singh Thind",
+          "aliases": [
+            "thind"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bradwell v. Illinois",
+          "aliases": [
+            "bradwell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Muller v. Oregon",
+          "aliases": [
+            "muller"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Minor v. Happersett",
+          "aliases": [
+            "minor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Orr v. Orr",
+          "aliases": [
+            "orr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Personnel Administrator v. Feeney",
+          "aliases": [
+            "feeney"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arlington Heights v. Metropolitan Housing Development Corp.",
+          "aliases": [
+            "arlington heights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trump v. Hawaii",
+          "aliases": [
+            "travel ban case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brnovich v. Democratic National Committee",
+          "aliases": [
+            "brnovich"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Crawford v. Marion County Election Board",
+          "aliases": [
+            "crawford v marion county"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hunter v. Underwood",
+          "aliases": [
+            "hunter v underwood"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-scotus-criminal-procedure",
+      "event": "ld",
+      "theme": "scotus-criminal",
+      "text": "Name a Supreme Court case about criminal procedure or punishment",
+      "answers": [
+        {
+          "text": "Miranda v. Arizona",
+          "aliases": [
+            "miranda"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gideon v. Wainwright",
+          "aliases": [
+            "gideon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mapp v. Ohio",
+          "aliases": [
+            "mapp"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Terry v. Ohio",
+          "aliases": [
+            "terry"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Furman v. Georgia",
+          "aliases": [
+            "furman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gregg v. Georgia",
+          "aliases": [
+            "gregg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roper v. Simmons",
+          "aliases": [
+            "roper"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Atkins v. Virginia",
+          "aliases": [
+            "atkins"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Katz v. United States",
+          "aliases": [
+            "katz"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brady v. Maryland",
+          "aliases": [
+            "brady"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Batson v. Kentucky",
+          "aliases": [
+            "batson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strickland v. Washington",
+          "aliases": [
+            "strickland"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Graham v. Florida",
+          "aliases": [
+            "graham v florida"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Miller v. Alabama",
+          "aliases": [
+            "miller v alabama"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Weeks v. United States",
+          "aliases": [
+            "weeks"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Escobedo v. Illinois",
+          "aliases": [
+            "escobedo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "In re Gault",
+          "aliases": [
+            "gault"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carpenter v. United States",
+          "aliases": [
+            "carpenter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Riley v. California",
+          "aliases": [
+            "riley"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ramos v. Louisiana",
+          "aliases": [
+            "ramos"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crawford v. Washington",
+          "aliases": [
+            "crawford"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Apprendi v. New Jersey",
+          "aliases": [
+            "apprendi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wong Sun v. United States",
+          "aliases": [
+            "wong sun"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Massiah v. United States",
+          "aliases": [
+            "massiah"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Powell v. Alabama",
+          "aliases": [
+            "powell v alabama"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argersinger v. Hamlin",
+          "aliases": [
+            "argersinger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Faretta v. California",
+          "aliases": [
+            "faretta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "In re Winship",
+          "aliases": [
+            "winship"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Duncan v. Louisiana",
+          "aliases": [
+            "duncan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barker v. Wingo",
+          "aliases": [
+            "barker"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chimel v. California",
+          "aliases": [
+            "chimel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arizona v. Gant",
+          "aliases": [
+            "gant"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illinois v. Gates",
+          "aliases": [
+            "gates"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Leon",
+          "aliases": [
+            "leon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nix v. Williams",
+          "aliases": [
+            "nix v williams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whren v. United States",
+          "aliases": [
+            "whren"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tennessee v. Garner",
+          "aliases": [
+            "garner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Graham v. Connor",
+          "aliases": [
+            "graham v connor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kyllo v. United States",
+          "aliases": [
+            "kyllo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Jones",
+          "aliases": [
+            "us v jones"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Florida v. Jardines",
+          "aliases": [
+            "jardines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illinois v. Caballes",
+          "aliases": [
+            "caballes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rodriguez v. United States",
+          "aliases": [
+            "rodriguez v us"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Payton v. New York",
+          "aliases": [
+            "payton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Schneckloth v. Bustamonte",
+          "aliases": [
+            "schneckloth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dickerson v. United States",
+          "aliases": [
+            "dickerson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Missouri v. Seibert",
+          "aliases": [
+            "seibert"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Berghuis v. Thompkins",
+          "aliases": [
+            "thompkins"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Salinas v. Texas",
+          "aliases": [
+            "salinas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edwards v. Arizona",
+          "aliases": [
+            "edwards v arizona"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rhode Island v. Innis",
+          "aliases": [
+            "innis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New York v. Quarles",
+          "aliases": [
+            "quarles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Woodson v. North Carolina",
+          "aliases": [
+            "woodson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coker v. Georgia",
+          "aliases": [
+            "coker"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kennedy v. Louisiana",
+          "aliases": [
+            "kennedy v louisiana"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ring v. Arizona",
+          "aliases": [
+            "ring"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Blakely v. Washington",
+          "aliases": [
+            "blakely"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Booker",
+          "aliases": [
+            "booker"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lockett v. Ohio",
+          "aliases": [
+            "lockett"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baze v. Rees",
+          "aliases": [
+            "baze"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Glossip v. Gross",
+          "aliases": [
+            "glossip"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bucklew v. Precythe",
+          "aliases": [
+            "bucklew"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timbs v. Indiana",
+          "aliases": [
+            "timbs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robinson v. California",
+          "aliases": [
+            "robinson v california"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ewing v. California",
+          "aliases": [
+            "ewing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harmelin v. Michigan",
+          "aliases": [
+            "harmelin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solem v. Helm",
+          "aliases": [
+            "solem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Padilla v. Kentucky",
+          "aliases": [
+            "padilla"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lafler v. Cooper",
+          "aliases": [
+            "lafler"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Missouri v. Frye",
+          "aliases": [
+            "frye"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brown v. Plata",
+          "aliases": [
+            "plata"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Estelle v. Gamble",
+          "aliases": [
+            "estelle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Farmer v. Brennan",
+          "aliases": [
+            "farmer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bell v. Wolfish",
+          "aliases": [
+            "wolfish"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wolff v. McDonnell",
+          "aliases": [
+            "wolff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bearden v. Georgia",
+          "aliases": [
+            "bearden"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Griffin v. Illinois",
+          "aliases": [
+            "griffin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Douglas v. California",
+          "aliases": [
+            "douglas v california"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baldwin v. New York",
+          "aliases": [
+            "baldwin v new york"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bruton v. United States",
+          "aliases": [
+            "bruton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carroll v. United States",
+          "aliases": [
+            "carroll"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "California v. Acevedo",
+          "aliases": [
+            "acevedo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aguilar v. Texas",
+          "aliases": [
+            "aguilar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spinelli v. United States",
+          "aliases": [
+            "spinelli"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Delaware v. Prouse",
+          "aliases": [
+            "prouse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Atwater v. City of Lago Vista",
+          "aliases": [
+            "atwater"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maryland v. King",
+          "aliases": [
+            "maryland v king"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heien v. North Carolina",
+          "aliases": [
+            "heien"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Utah v. Strieff",
+          "aliases": [
+            "strieff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hudson v. Michigan",
+          "aliases": [
+            "hudson v michigan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Herring v. United States",
+          "aliases": [
+            "herring"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Davis v. United States",
+          "aliases": [
+            "davis v us"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Minnesota v. Dickerson",
+          "aliases": [
+            "minnesota v dickerson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harris v. New York",
+          "aliases": [
+            "harris v new york"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Michigan v. Long",
+          "aliases": [
+            "michigan v long"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Montejo v. Louisiana",
+          "aliases": [
+            "montejo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wiggins v. Smith",
+          "aliases": [
+            "wiggins"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Martinez v. Ryan",
+          "aliases": [
+            "martinez v ryan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lockyer v. Andrade",
+          "aliases": [
+            "andrade"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rummel v. Estelle",
+          "aliases": [
+            "rummel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pulley v. Harris",
+          "aliases": [
+            "pulley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hudson v. Palmer",
+          "aliases": [
+            "hudson v palmer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Powell v. Texas",
+          "aliases": [
+            "powell v texas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Palko v. Connecticut",
+          "aliases": [
+            "palko"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wolf v. Colorado",
+          "aliases": [
+            "wolf v colorado"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Olmstead v. United States",
+          "aliases": [
+            "olmstead"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brady v. United States",
+          "aliases": [
+            "brady v us"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Johnson v. Zerbst",
+          "aliases": [
+            "zerbst"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

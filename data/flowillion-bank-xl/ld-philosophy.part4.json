@@ -1,0 +1,1776 @@
+{
+  "slice": "ld-philosophy",
+  "prompts": [
+    {
+      "id": "xl-ld-philosophy-thought-experiment",
+      "event": "ld",
+      "theme": "thought-experiments",
+      "text": "Name a famous philosophical thought experiment",
+      "answers": [
+        {
+          "text": "The trolley problem",
+          "aliases": [
+            "trolley problem",
+            "trolley",
+            "runaway trolley"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The experience machine",
+          "aliases": [
+            "experience machine",
+            "nozick's experience machine",
+            "pleasure machine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The veil of ignorance",
+          "aliases": [
+            "veil of ignorance",
+            "original position",
+            "rawls's original position"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The ship of Theseus",
+          "aliases": [
+            "ship of theseus",
+            "theseus's ship"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Brain in a vat",
+          "aliases": [
+            "brains in vats",
+            "the brain in a vat"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Allegory of the cave",
+          "aliases": [
+            "plato's cave",
+            "the cave",
+            "cave allegory",
+            "the allegory of the cave"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The ring of Gyges",
+          "aliases": [
+            "ring of gyges",
+            "gyges",
+            "gyges's ring"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The footbridge case",
+          "aliases": [
+            "footbridge",
+            "fat man",
+            "fat man trolley",
+            "the fat man"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Evil demon",
+          "aliases": [
+            "evil genius",
+            "cartesian demon",
+            "malicious demon",
+            "descartes's demon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Chinese room",
+          "aliases": [
+            "chinese room",
+            "searle's chinese room"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mary's room",
+          "aliases": [
+            "marys room",
+            "knowledge argument",
+            "mary the color scientist",
+            "mary the colour scientist"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The drowning child",
+          "aliases": [
+            "drowning child",
+            "shallow pond",
+            "the pond",
+            "singer's pond"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The violinist",
+          "aliases": [
+            "famous violinist",
+            "thomson's violinist",
+            "violinist argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The utility monster",
+          "aliases": [
+            "utility monster"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The ticking time bomb",
+          "aliases": [
+            "ticking time bomb",
+            "ticking bomb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Philosophical zombie",
+          "aliases": [
+            "p-zombie",
+            "zombie argument",
+            "philosophical zombies",
+            "zombies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The repugnant conclusion",
+          "aliases": [
+            "repugnant conclusion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The transplant surgeon",
+          "aliases": [
+            "transplant case",
+            "surgeon case",
+            "organ harvesting",
+            "the surgeon",
+            "five patients"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The inquiring murderer",
+          "aliases": [
+            "murderer at the door",
+            "kant's murderer at the door",
+            "murderer at the door"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Euthyphro dilemma",
+          "aliases": [
+            "the euthyphro dilemma",
+            "euthyphro problem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pascal's wager",
+          "aliases": [
+            "pascals wager",
+            "the wager"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gettier cases",
+          "aliases": [
+            "gettier problem",
+            "gettier counterexamples",
+            "gettier case",
+            "gettier"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Wilt Chamberlain example",
+          "aliases": [
+            "wilt chamberlain",
+            "wilt chamberlain argument",
+            "nozick's wilt chamberlain"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Twin Earth",
+          "aliases": [
+            "twin earth case",
+            "putnam's twin earth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "What is it like to be a bat",
+          "aliases": [
+            "bat argument",
+            "nagel's bat",
+            "being a bat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The teletransporter",
+          "aliases": [
+            "teletransporter",
+            "teleporter",
+            "parfit's teletransporter",
+            "star trek transporter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Swampman",
+          "aliases": [
+            "davidson's swampman",
+            "swamp man"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lifeboat ethics",
+          "aliases": [
+            "lifeboat",
+            "hardin's lifeboat",
+            "the lifeboat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Newcomb's problem",
+          "aliases": [
+            "newcomb's paradox",
+            "newcombs problem",
+            "newcomb problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pascal's mugging",
+          "aliases": [
+            "pascals mugging"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Buridan's ass",
+          "aliases": [
+            "buridans ass",
+            "buridan's donkey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The sorites paradox",
+          "aliases": [
+            "sorites",
+            "paradox of the heap",
+            "heap paradox",
+            "sorites paradox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The liar paradox",
+          "aliases": [
+            "liar paradox",
+            "liar's paradox",
+            "this sentence is false"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Laplace's demon",
+          "aliases": [
+            "laplaces demon",
+            "laplace's daemon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frankfurt cases",
+          "aliases": [
+            "frankfurt examples",
+            "frankfurt-style cases",
+            "frankfurt case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jim and the Indians",
+          "aliases": [
+            "jim and the jungle",
+            "williams's jim"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George the chemist",
+          "aliases": [
+            "george and the chemical weapons",
+            "williams's george"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Heinz dilemma",
+          "aliases": [
+            "heinz dilemma",
+            "heinz steals the drug"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The loop case",
+          "aliases": [
+            "loop trolley",
+            "loop track",
+            "looping trolley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The trapdoor case",
+          "aliases": [
+            "trapdoor",
+            "trapdoor trolley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The survival lottery",
+          "aliases": [
+            "survival lottery",
+            "harris's survival lottery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The mere addition paradox",
+          "aliases": [
+            "mere addition paradox",
+            "mere addition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The doomsday argument",
+          "aliases": [
+            "doomsday argument",
+            "doomsday paradox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The simulation argument",
+          "aliases": [
+            "simulation argument",
+            "simulation hypothesis",
+            "bostrom's simulation argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sleeping Beauty problem",
+          "aliases": [
+            "sleeping beauty",
+            "sleeping beauty paradox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fake barn country",
+          "aliases": [
+            "fake barns",
+            "barn facade case",
+            "fake barn case",
+            "barn county"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The inverted spectrum",
+          "aliases": [
+            "inverted spectrum",
+            "inverted qualia",
+            "spectrum inversion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Molyneux's problem",
+          "aliases": [
+            "molyneux problem",
+            "molyneuxs problem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The missing shade of blue",
+          "aliases": [
+            "missing shade of blue",
+            "hume's missing shade"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Blockhead",
+          "aliases": [
+            "block's blockhead"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The China brain",
+          "aliases": [
+            "china brain",
+            "chinese nation",
+            "the chinese nation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The lottery paradox",
+          "aliases": [
+            "lottery paradox",
+            "kyburg's lottery paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The preface paradox",
+          "aliases": [
+            "preface paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The raven paradox",
+          "aliases": [
+            "raven paradox",
+            "hempel's ravens",
+            "paradox of the ravens"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The new riddle of induction",
+          "aliases": [
+            "grue",
+            "grue paradox",
+            "grue and bleen",
+            "new riddle of induction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hilbert's Hotel",
+          "aliases": [
+            "hilberts hotel",
+            "hilbert's grand hotel",
+            "grand hotel paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zeno's paradoxes",
+          "aliases": [
+            "achilles and the tortoise",
+            "zeno's paradox",
+            "zenos paradoxes",
+            "achilles paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The grandfather paradox",
+          "aliases": [
+            "grandfather paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kavka's toxin puzzle",
+          "aliases": [
+            "kavka's toxin",
+            "toxin puzzle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Prince and the Cobbler",
+          "aliases": [
+            "prince and the cobbler",
+            "locke's prince and cobbler"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The transmitter room",
+          "aliases": [
+            "transmitter room",
+            "scanlon's rescue case",
+            "rescue case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The state of nature",
+          "aliases": [
+            "state of nature",
+            "hobbes's state of nature"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The plank of Carneades",
+          "aliases": [
+            "plank of carneades",
+            "carneades's plank",
+            "carneades plank"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-fallacy",
+      "event": "ld",
+      "theme": "fallacies",
+      "text": "Name a logical fallacy",
+      "answers": [
+        {
+          "text": "Ad hominem",
+          "aliases": [
+            "personal attack",
+            "attacking the person",
+            "abusive ad hominem"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Straw man",
+          "aliases": [
+            "strawman",
+            "straw man fallacy",
+            "strawman argument"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Slippery slope",
+          "aliases": [
+            "slippery slope fallacy",
+            "domino fallacy",
+            "domino effect"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "False dilemma",
+          "aliases": [
+            "false dichotomy",
+            "either-or fallacy",
+            "black-and-white fallacy",
+            "bifurcation",
+            "false binary",
+            "black and white thinking"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Appeal to authority",
+          "aliases": [
+            "argument from authority",
+            "ad verecundiam",
+            "appeal to false authority"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Circular reasoning",
+          "aliases": [
+            "begging the question",
+            "petitio principii",
+            "circular argument",
+            "circular logic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Red herring",
+          "aliases": [
+            "ignoratio elenchi",
+            "irrelevant conclusion"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hasty generalization",
+          "aliases": [
+            "sweeping generalization",
+            "overgeneralization",
+            "faulty generalization",
+            "jumping to conclusions"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Post hoc ergo propter hoc",
+          "aliases": [
+            "post hoc",
+            "post hoc fallacy",
+            "false causality"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Appeal to emotion",
+          "aliases": [
+            "argument from emotion",
+            "ad passiones",
+            "emotional appeal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bandwagon",
+          "aliases": [
+            "ad populum",
+            "appeal to popularity",
+            "argumentum ad populum",
+            "appeal to the masses",
+            "appeal to the people",
+            "bandwagon fallacy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Appeal to nature",
+          "aliases": [
+            "naturalistic appeal",
+            "argument from nature"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tu quoque",
+          "aliases": [
+            "you too",
+            "appeal to hypocrisy",
+            "you also"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Equivocation",
+          "aliases": [
+            "fallacy of equivocation",
+            "ambiguity fallacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "No true Scotsman",
+          "aliases": [
+            "no true scotsman fallacy",
+            "appeal to purity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appeal to tradition",
+          "aliases": [
+            "argumentum ad antiquitatem",
+            "appeal to antiquity",
+            "appeal to custom"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appeal to ignorance",
+          "aliases": [
+            "argument from ignorance",
+            "ad ignorantiam",
+            "argumentum ad ignorantiam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appeal to force",
+          "aliases": [
+            "ad baculum",
+            "argumentum ad baculum",
+            "appeal to the stick"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appeal to pity",
+          "aliases": [
+            "ad misericordiam",
+            "argumentum ad misericordiam",
+            "appeal to sympathy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Genetic fallacy",
+          "aliases": [
+            "fallacy of origins",
+            "fallacy of virtue"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Guilt by association",
+          "aliases": [
+            "association fallacy",
+            "honor by association"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poisoning the well",
+          "aliases": [
+            "poisoning the well fallacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Moving the goalposts",
+          "aliases": [
+            "shifting the goalposts",
+            "gravity game"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Loaded question",
+          "aliases": [
+            "complex question",
+            "plurium interrogationum",
+            "many questions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cherry picking",
+          "aliases": [
+            "cherry-picking",
+            "suppressed evidence",
+            "selective evidence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gambler's fallacy",
+          "aliases": [
+            "gamblers fallacy",
+            "monte carlo fallacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Affirming the consequent",
+          "aliases": [
+            "converse error",
+            "fallacy of the converse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Denying the antecedent",
+          "aliases": [
+            "inverse error",
+            "fallacy of the inverse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non sequitur",
+          "aliases": [
+            "it does not follow"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Special pleading",
+          "aliases": [
+            "moving the exception"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fallacy of composition",
+          "aliases": [
+            "composition fallacy",
+            "composition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fallacy of division",
+          "aliases": [
+            "division fallacy",
+            "division"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anecdotal evidence",
+          "aliases": [
+            "anecdotal fallacy",
+            "appeal to anecdote",
+            "argument from anecdote"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Naturalistic fallacy",
+          "aliases": [
+            "moore's naturalistic fallacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Is-ought fallacy",
+          "aliases": [
+            "is ought fallacy",
+            "humes guillotine",
+            "hume's guillotine",
+            "is-ought problem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "False equivalence",
+          "aliases": [
+            "false equivalency",
+            "both sides fallacy",
+            "apples and oranges"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Middle ground fallacy",
+          "aliases": [
+            "argument to moderation",
+            "golden mean fallacy",
+            "argumentum ad temperantiam",
+            "appeal to moderation",
+            "false compromise"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fallacy fallacy",
+          "aliases": [
+            "argument from fallacy",
+            "argumentum ad logicam",
+            "bad reasons fallacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moralistic fallacy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to novelty",
+          "aliases": [
+            "argumentum ad novitatem",
+            "appeal to modernity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to wealth",
+          "aliases": [
+            "argumentum ad crumenam",
+            "ad crumenam",
+            "appeal to money"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to poverty",
+          "aliases": [
+            "argumentum ad lazarum",
+            "ad lazarum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to consequences",
+          "aliases": [
+            "argumentum ad consequentiam",
+            "appeal to consequence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to fear",
+          "aliases": [
+            "argumentum ad metum",
+            "ad metum",
+            "scare tactic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to flattery",
+          "aliases": [
+            "flattery fallacy",
+            "ad adulationem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to spite",
+          "aliases": [
+            "appeal to ridicule",
+            "appeal to mockery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from incredulity",
+          "aliases": [
+            "personal incredulity",
+            "appeal to common sense",
+            "i can't believe it"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from silence",
+          "aliases": [
+            "argumentum ex silentio",
+            "ex silentio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ecological fallacy",
+          "aliases": [
+            "ecological inference fallacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reification",
+          "aliases": [
+            "hypostatization",
+            "fallacy of misplaced concreteness",
+            "concretism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Continuum fallacy",
+          "aliases": [
+            "fallacy of the beard",
+            "beard fallacy",
+            "sorites fallacy",
+            "line-drawing fallacy",
+            "bald man fallacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slothful induction",
+          "aliases": [
+            "appeal to coincidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bare assertion",
+          "aliases": [
+            "ipse dixit",
+            "argument by assertion",
+            "proof by assertion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from repetition",
+          "aliases": [
+            "ad nauseam",
+            "argumentum ad nauseam",
+            "proof by repeated assertion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "False cause",
+          "aliases": [
+            "cum hoc ergo propter hoc",
+            "cum hoc",
+            "correlation implies causation",
+            "correlation is not causation",
+            "questionable cause",
+            "non causa pro causa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Accident",
+          "aliases": [
+            "dicto simpliciter",
+            "sweeping generalization fallacy",
+            "fallacy of the general rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Converse accident",
+          "aliases": [
+            "secundum quid",
+            "a dicto secundum quid ad dictum simpliciter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Single cause fallacy",
+          "aliases": [
+            "causal oversimplification",
+            "fallacy of the single cause",
+            "causal reductionism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "False analogy",
+          "aliases": [
+            "faulty analogy",
+            "weak analogy",
+            "bad analogy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amphiboly",
+          "aliases": [
+            "amphibology",
+            "syntactic ambiguity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fallacy of accent",
+          "aliases": [
+            "accent",
+            "misleading accent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nirvana fallacy",
+          "aliases": [
+            "perfect solution fallacy",
+            "perfectionist fallacy",
+            "nirvana"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gish gallop",
+          "aliases": [
+            "gish galloping",
+            "spamming"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whataboutism",
+          "aliases": [
+            "what about",
+            "whataboutery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thought-terminating cliche",
+          "aliases": [
+            "thought terminating cliche",
+            "thought-terminating cliché",
+            "semantic stop-sign"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Loaded language",
+          "aliases": [
+            "appeal to loaded language",
+            "emotive language",
+            "euphemism fallacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to the stone",
+          "aliases": [
+            "argumentum ad lapidem",
+            "ad lapidem",
+            "appeal to the rock"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burden of proof fallacy",
+          "aliases": [
+            "shifting the burden of proof",
+            "reversing the burden of proof",
+            "onus probandi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Survivorship bias",
+          "aliases": [
+            "survivor bias",
+            "survival bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regression fallacy",
+          "aliases": [
+            "regression to the mean fallacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conjunction fallacy",
+          "aliases": [
+            "linda problem",
+            "linda the bank teller"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sunk cost fallacy",
+          "aliases": [
+            "sunk cost",
+            "concorde fallacy",
+            "escalation of commitment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Base rate fallacy",
+          "aliases": [
+            "base rate neglect",
+            "base-rate fallacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prosecutor's fallacy",
+          "aliases": [
+            "prosecutors fallacy",
+            "transposed conditional"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Undistributed middle",
+          "aliases": [
+            "fallacy of the undistributed middle",
+            "illicit middle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to probability",
+          "aliases": [
+            "appeal to possibility",
+            "it could happen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Package-deal fallacy",
+          "aliases": [
+            "package deal fallacy",
+            "package deal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Affirming a disjunct",
+          "aliases": [
+            "affirming the disjunct",
+            "improper disjunctive syllogism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Existential fallacy",
+          "aliases": [
+            "existential import fallacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Masked man fallacy",
+          "aliases": [
+            "intensional fallacy",
+            "masked-man fallacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Illicit major",
+          "aliases": [
+            "illicit major term",
+            "illicit process of the major"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Illicit minor",
+          "aliases": [
+            "illicit minor term",
+            "illicit process of the minor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Exclusive premises",
+          "aliases": [
+            "fallacy of exclusive premises",
+            "two negative premises"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Affirmative conclusion from a negative premise",
+          "aliases": [
+            "affirmative conclusion from negative premise"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chronological snobbery",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bulverism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motte-and-bailey",
+          "aliases": [
+            "motte and bailey",
+            "motte-and-bailey fallacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tone policing",
+          "aliases": [
+            "tone argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wishful thinking",
+          "aliases": [
+            "appeal to wishful thinking",
+            "argument from wishful thinking"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Weak man",
+          "aliases": [
+            "weak man fallacy",
+            "weakmanning",
+            "weak-man"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Appeal to accomplishment",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Appeal to common practice",
+          "aliases": [
+            "common practice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "God of the gaps",
+          "aliases": [
+            "god-of-the-gaps",
+            "gaps argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fallacy of four terms",
+          "aliases": [
+            "quaternio terminorum",
+            "four terms fallacy",
+            "four-term fallacy"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-essay",
+      "event": "ld",
+      "theme": "essays",
+      "text": "Name a famous philosophy essay or article",
+      "answers": [
+        {
+          "text": "Famine, Affluence, and Morality",
+          "aliases": [
+            "famine affluence and morality",
+            "singer's famine",
+            "famine affluence morality"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "A Defense of Abortion",
+          "aliases": [
+            "defense of abortion",
+            "a defence of abortion",
+            "defence of abortion"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Letter from Birmingham Jail",
+          "aliases": [
+            "letter from a birmingham jail",
+            "birmingham jail letter"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Modern Moral Philosophy",
+          "aliases": [
+            "anscombe's modern moral philosophy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Is Justified True Belief Knowledge?",
+          "aliases": [
+            "is justified true belief knowledge",
+            "gettier's paper",
+            "gettier's article"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "What Is It Like to Be a Bat?",
+          "aliases": [
+            "what is it like to be a bat",
+            "nagel's bat paper"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Two Concepts of Liberty",
+          "aliases": [
+            "two concepts of freedom"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Two Dogmas of Empiricism",
+          "aliases": [
+            "two dogmas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Computing Machinery and Intelligence",
+          "aliases": [
+            "the imitation game paper",
+            "turing's computing machinery"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Minds, Brains, and Programs",
+          "aliases": [
+            "minds brains and programs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "On Denoting",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Ethics of Belief",
+          "aliases": [
+            "ethics of belief",
+            "clifford's ethics of belief"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Will to Believe",
+          "aliases": [
+            "will to believe essay"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Tragedy of the Commons",
+          "aliases": [
+            "tragedy of the commons"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lifeboat Ethics: The Case Against Helping the Poor",
+          "aliases": [
+            "lifeboat ethics",
+            "the case against helping the poor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Freedom and Resentment",
+          "aliases": [
+            "strawson's freedom and resentment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral Luck (essay)",
+          "aliases": [
+            "moral luck essay",
+            "nagel's moral luck"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equality of What?",
+          "aliases": [
+            "equality of what",
+            "sen's equality of what"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "What Is Equality?",
+          "aliases": [
+            "what is equality",
+            "equality of welfare",
+            "equality of resources"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Facing Up to the Problem of Consciousness",
+          "aliases": [
+            "problem of consciousness",
+            "the hard problem paper"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epiphenomenal Qualia",
+          "aliases": [
+            "jackson's epiphenomenal qualia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Problem of Abortion and the Doctrine of the Double Effect",
+          "aliases": [
+            "problem of abortion and the doctrine of double effect",
+            "foot's double effect paper"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Active and Passive Euthanasia",
+          "aliases": [
+            "rachels's active and passive euthanasia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Trolley Problem",
+          "aliases": [
+            "thomson's trolley problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Killing, Letting Die, and the Trolley Problem",
+          "aliases": [
+            "killing letting die and the trolley problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Two Concepts of Rules",
+          "aliases": [
+            "rawls's two concepts of rules"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Justice as Fairness (1958)",
+          "aliases": [
+            "justice as fairness 1958",
+            "justice as fairness essay"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Justice as Fairness: Political Not Metaphysical",
+          "aliases": [
+            "political not metaphysical",
+            "justice as fairness political not metaphysical"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epistemology Naturalized",
+          "aliases": [
+            "quine's epistemology naturalized",
+            "naturalized epistemology essay"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "How to Make Our Ideas Clear",
+          "aliases": [
+            "peirce's how to make our ideas clear"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Fixation of Belief",
+          "aliases": [
+            "fixation of belief"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "What Is an Author?",
+          "aliases": [
+            "what is an author",
+            "qu'est-ce qu'un auteur"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truth and Lies in a Nonmoral Sense",
+          "aliases": [
+            "on truth and lies in a nonmoral sense",
+            "on truth and lies in an extra-moral sense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Work of Art in the Age of Mechanical Reproduction",
+          "aliases": [
+            "work of art in the age of mechanical reproduction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theses on the Philosophy of History",
+          "aliases": [
+            "on the concept of history"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Question Concerning Technology",
+          "aliases": [
+            "question concerning technology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Politics as a Vocation",
+          "aliases": [
+            "politik als beruf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Of the Standard of Taste",
+          "aliases": [
+            "standard of taste"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Of Miracles",
+          "aliases": [
+            "hume's of miracles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Of the Original Contract",
+          "aliases": [
+            "hume's original contract essay"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Demarginalizing the Intersection of Race and Sex",
+          "aliases": [
+            "demarginalizing the intersection",
+            "crenshaw's demarginalizing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mapping the Margins",
+          "aliases": [
+            "mapping the margins essay"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whiteness as Property",
+          "aliases": [
+            "harris's whiteness as property"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Serving Two Masters",
+          "aliases": [
+            "bell's serving two masters"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Racial Realism",
+          "aliases": [
+            "bell's racial realism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Laugh of the Medusa",
+          "aliases": [
+            "laugh of the medusa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Master's Tools Will Never Dismantle the Master's House",
+          "aliases": [
+            "the masters tools will never dismantle the masters house",
+            "the master's tools"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Compulsory Heterosexuality and Lesbian Existence",
+          "aliases": [
+            "compulsory heterosexuality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Positivism and the Separation of Law and Morals",
+          "aliases": [
+            "hart's positivism and the separation of law and morals"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Why Abortion Is Immoral",
+          "aliases": [
+            "marquis's why abortion is immoral"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Truth and Meaning",
+          "aliases": [
+            "davidson's truth and meaning"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Traditional and Critical Theory",
+          "aliases": [
+            "horkheimer's traditional and critical theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "A Plea for Excuses",
+          "aliases": [
+            "plea for excuses"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "On Referring",
+          "aliases": [
+            "strawson's on referring"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sense and Reference",
+          "aliases": [
+            "uber sinn und bedeutung",
+            "on sense and reference"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "On a Supposed Right to Lie from Philanthropy",
+          "aliases": [
+            "on a supposed right to lie because of philanthropic concerns",
+            "right to lie"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

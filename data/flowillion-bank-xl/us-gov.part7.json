@@ -1,0 +1,1743 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-bill-types",
+      "event": "congress",
+      "theme": "legislation",
+      "text": "Name a type of bill or resolution in Congress",
+      "answers": [
+        {
+          "text": "House bill",
+          "aliases": [
+            "hr bill",
+            "h.r. bill",
+            "house of representatives bill",
+            "hr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Senate bill",
+          "aliases": [
+            "s. bill",
+            "s bill",
+            "senate legislation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Joint resolution",
+          "aliases": [
+            "house joint resolution",
+            "senate joint resolution",
+            "hj res",
+            "sj res",
+            "h.j.res.",
+            "s.j.res."
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Concurrent resolution",
+          "aliases": [
+            "house concurrent resolution",
+            "senate concurrent resolution",
+            "h.con.res.",
+            "s.con.res.",
+            "hcr",
+            "scr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Simple resolution",
+          "aliases": [
+            "house resolution",
+            "senate resolution",
+            "h.res.",
+            "s.res.",
+            "hres",
+            "sres",
+            "resolution"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Appropriations bill",
+          "aliases": [
+            "spending bill",
+            "appropriations act",
+            "appropriation bill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Continuing resolution",
+          "aliases": [
+            "cr",
+            "stopgap funding bill",
+            "stopgap spending bill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Omnibus bill",
+          "aliases": [
+            "omnibus",
+            "omnibus spending bill",
+            "omnibus appropriations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reconciliation bill",
+          "aliases": [
+            "budget reconciliation",
+            "reconciliation",
+            "reconciliation act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Authorization bill",
+          "aliases": [
+            "authorization act",
+            "authorizing legislation",
+            "authorization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Budget resolution",
+          "aliases": [
+            "concurrent budget resolution",
+            "budget blueprint"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Private bill",
+          "aliases": [
+            "private law",
+            "private relief bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Public bill",
+          "aliases": [
+            "public law",
+            "public legislation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Supplemental appropriations bill",
+          "aliases": [
+            "supplemental",
+            "emergency supplemental",
+            "supplemental appropriations",
+            "supplemental spending bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Constitutional amendment resolution",
+          "aliases": [
+            "joint resolution proposing an amendment",
+            "amendment resolution",
+            "proposed constitutional amendment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Minibus",
+          "aliases": [
+            "minibus bill",
+            "minibus package",
+            "minibus appropriations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rescissions bill",
+          "aliases": [
+            "rescission bill",
+            "rescissions package",
+            "rescissions act",
+            "rescission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution of disapproval",
+          "aliases": [
+            "cra resolution",
+            "congressional review act resolution",
+            "disapproval resolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commemorative resolution",
+          "aliases": [
+            "commemorative bill",
+            "honorary resolution",
+            "commemorative legislation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sense of Congress resolution",
+          "aliases": [
+            "sense of the senate",
+            "sense of the house",
+            "sense of congress",
+            "non-binding resolution",
+            "nonbinding resolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tax bill",
+          "aliases": [
+            "revenue bill",
+            "tax legislation",
+            "tax act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Companion bill",
+          "aliases": [
+            "companion legislation",
+            "identical bill",
+            "companion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clean bill",
+          "aliases": [
+            "clean legislation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "War powers resolution",
+          "aliases": [
+            "war powers joint resolution",
+            "war powers concurrent resolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Authorization for use of military force",
+          "aliases": [
+            "aumf",
+            "use of force authorization",
+            "military force authorization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Declaration of war",
+          "aliases": [
+            "war declaration",
+            "formal declaration of war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Technical corrections bill",
+          "aliases": [
+            "technical corrections act",
+            "technical correction bill"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Disapproval joint resolution on arms sales",
+          "aliases": [
+            "arms sale disapproval resolution",
+            "arms export disapproval"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Private relief bill for immigration",
+          "aliases": [
+            "private immigration bill",
+            "private bill for relief of an individual"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bill to name a post office",
+          "aliases": [
+            "post office naming bill",
+            "post office naming act",
+            "naming bill"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Enrolled bill",
+          "aliases": [
+            "enrolled act",
+            "enrolled legislation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Engrossed bill",
+          "aliases": [
+            "engrossed act",
+            "engrossed legislation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amendment in the nature of a substitute",
+          "aliases": [
+            "ans",
+            "substitute bill",
+            "substitute amendment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rules resolution",
+          "aliases": [
+            "organizing resolution",
+            "house rules package",
+            "special rule",
+            "rule resolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Private legislation to waive a statute",
+          "aliases": [
+            "private waiver bill",
+            "private bill to waive"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Impeachment resolution",
+          "aliases": [
+            "articles of impeachment",
+            "impeachment articles",
+            "impeachment inquiry resolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Censure resolution",
+          "aliases": [
+            "resolution of censure",
+            "censure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution of inquiry",
+          "aliases": [
+            "inquiry resolution",
+            "roi"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Resolution of disapproval of a national emergency",
+          "aliases": [
+            "national emergency termination resolution",
+            "emergency termination joint resolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bill to rename a federal building",
+          "aliases": [
+            "building naming bill"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-legislative-process",
+      "event": "congress",
+      "theme": "legislation",
+      "text": "Name a step in how a bill becomes a law",
+      "answers": [
+        {
+          "text": "Introduction of the bill",
+          "aliases": [
+            "bill is introduced",
+            "introduce a bill",
+            "introduction",
+            "bill introduction",
+            "introduced"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Committee referral",
+          "aliases": [
+            "referral to committee",
+            "referred to committee",
+            "bill goes to committee",
+            "referral",
+            "assigned to committee"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Committee hearings",
+          "aliases": [
+            "hearings",
+            "subcommittee hearings",
+            "hearing",
+            "committee hearing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Committee markup",
+          "aliases": [
+            "markup",
+            "mark-up",
+            "mark up",
+            "markup session"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Floor debate",
+          "aliases": [
+            "debate on the floor",
+            "debate",
+            "floor consideration",
+            "debate on the house floor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Floor vote",
+          "aliases": [
+            "vote on the floor",
+            "passage vote",
+            "vote",
+            "final passage",
+            "vote in the house"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Presidential signature",
+          "aliases": [
+            "president signs",
+            "signed into law",
+            "president signs the bill",
+            "signature"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Presidential veto",
+          "aliases": [
+            "veto",
+            "president vetoes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Veto override",
+          "aliases": [
+            "override a veto",
+            "override the veto",
+            "congress overrides veto"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conference committee",
+          "aliases": [
+            "reconcile house and senate versions",
+            "conference",
+            "bicameral conference"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Passage by the other chamber",
+          "aliases": [
+            "senate passes the bill",
+            "second chamber vote",
+            "other chamber vote",
+            "the other house passes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sponsorship",
+          "aliases": [
+            "sponsor",
+            "find a sponsor",
+            "bill sponsor",
+            "sponsor a bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cosponsors",
+          "aliases": [
+            "cosponsor",
+            "gather cosponsors",
+            "cosponsorship",
+            "co-sponsors"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Subcommittee review",
+          "aliases": [
+            "subcommittee",
+            "subcommittee markup",
+            "subcommittee consideration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Committee report",
+          "aliases": [
+            "report",
+            "reported out of committee",
+            "reported to the floor",
+            "ordered reported",
+            "committee reports bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pocket veto",
+          "aliases": [
+            "pocket vetoed"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Becoming law without signature",
+          "aliases": [
+            "law without the president's signature",
+            "ten days without signature",
+            "bill becomes law without signature"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cloture vote",
+          "aliases": [
+            "cloture",
+            "end filibuster",
+            "invoke cloture"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rules Committee action",
+          "aliases": [
+            "rules committee",
+            "special rule",
+            "rule from the rules committee",
+            "house rules committee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Placement on the calendar",
+          "aliases": [
+            "placed on the calendar",
+            "calendar",
+            "scheduled on the calendar",
+            "legislative calendar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amendment votes",
+          "aliases": [
+            "floor amendments",
+            "amendments",
+            "amend the bill",
+            "amendment process"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conference report adoption",
+          "aliases": [
+            "conference report",
+            "adopt the conference report",
+            "agree to conference report"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enrollment",
+          "aliases": [
+            "enrolled bill",
+            "bill is enrolled",
+            "enrolling the bill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presentment to the president",
+          "aliases": [
+            "presentment",
+            "bill sent to the president",
+            "sent to the president",
+            "presented to the president"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Engrossment",
+          "aliases": [
+            "engrossed bill",
+            "engrossing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Discharge petition",
+          "aliases": [
+            "discharge the committee",
+            "discharge petition process"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to proceed",
+          "aliases": [
+            "motion to proceed to consideration",
+            "proceed to the bill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Assignment of a bill number",
+          "aliases": [
+            "bill number",
+            "bill numbered",
+            "assigned a bill number",
+            "numbering"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public law number assignment",
+          "aliases": [
+            "public law number",
+            "assigned public law number",
+            "public law",
+            "published as public law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Publication in the Statutes at Large",
+          "aliases": [
+            "statutes at large",
+            "us code codification",
+            "codification",
+            "codified in the us code",
+            "publication of the law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Message to the other chamber",
+          "aliases": [
+            "message to the senate",
+            "message to the house",
+            "sent to the other chamber",
+            "bill is sent to the other chamber",
+            "transmit to the senate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amendment between the houses",
+          "aliases": [
+            "ping pong",
+            "ping-pong",
+            "amendments between the houses",
+            "concurring in amendments",
+            "house concurs in senate amendment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Unanimous consent agreement",
+          "aliases": [
+            "unanimous consent",
+            "time agreement",
+            "uc agreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to recommit",
+          "aliases": [
+            "recommit",
+            "motion to recommit with instructions",
+            "recommittal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Committee of the whole consideration",
+          "aliases": [
+            "committee of the whole",
+            "consideration in the committee of the whole"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Third reading",
+          "aliases": [
+            "reading of the bill",
+            "bill is read a third time",
+            "first reading",
+            "second reading"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Budget scoring by the CBO",
+          "aliases": [
+            "cbo score",
+            "cbo scoring",
+            "congressional budget office score",
+            "cost estimate",
+            "cbo cost estimate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to reconsider",
+          "aliases": [
+            "motion to reconsider the vote",
+            "reconsider the vote"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legislative drafting by Legislative Counsel",
+          "aliases": [
+            "office of legislative counsel",
+            "draft the bill",
+            "bill drafting",
+            "legislative counsel drafts"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-congress-procedure",
+      "event": "congress",
+      "theme": "legislation",
+      "text": "Name a House or Senate procedure, rule or term",
+      "answers": [
+        {
+          "text": "Filibuster",
+          "aliases": [
+            "talking filibuster",
+            "senate filibuster"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cloture",
+          "aliases": [
+            "cloture vote",
+            "invoke cloture",
+            "rule xxii"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Reconciliation",
+          "aliases": [
+            "budget reconciliation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Unanimous consent",
+          "aliases": [
+            "unanimous consent agreement",
+            "unanimous consent request"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear option",
+          "aliases": [
+            "going nuclear",
+            "nuclear option change"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hold",
+          "aliases": [
+            "senate hold",
+            "hold on a nominee",
+            "anonymous hold",
+            "secret hold"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Discharge petition",
+          "aliases": [
+            "discharge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rules Committee",
+          "aliases": [
+            "house rules committee",
+            "traffic cop of the house"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Quorum call",
+          "aliases": [
+            "suggest the absence of a quorum",
+            "quorum",
+            "call for a quorum"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pro forma session",
+          "aliases": [
+            "pro forma",
+            "pro forma sessions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vote-a-rama",
+          "aliases": [
+            "vote a rama",
+            "vote-o-rama",
+            "vote a rama on amendments"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Byrd Rule",
+          "aliases": [
+            "byrd bath",
+            "extraneous matter rule",
+            "byrd rule challenge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Blue slip",
+          "aliases": [
+            "blue slips",
+            "blue slip tradition",
+            "blue slip for judges"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Motion to proceed",
+          "aliases": [
+            "motion to proceed to consideration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Closed rule",
+          "aliases": [
+            "closed rules"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Open rule",
+          "aliases": [
+            "open rules"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Structured rule",
+          "aliases": [
+            "structured rules"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Modified closed rule",
+          "aliases": [
+            "modified open rule",
+            "modified rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Suspension of the rules",
+          "aliases": [
+            "suspension calendar",
+            "suspend the rules",
+            "suspension"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to recommit",
+          "aliases": [
+            "recommit",
+            "motion to recommit with instructions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Committee of the Whole",
+          "aliases": [
+            "committee of the whole house"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Previous question",
+          "aliases": [
+            "move the previous question",
+            "house previous question"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yeas and nays",
+          "aliases": [
+            "yeas and nays vote",
+            "roll call vote",
+            "recorded vote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Markup",
+          "aliases": [
+            "mark-up",
+            "committee markup"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Filling the amendment tree",
+          "aliases": [
+            "fill the tree",
+            "filling the tree",
+            "amendment tree"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cloture by simple majority on nominations",
+          "aliases": [
+            "majority cloture for nominations",
+            "nominations nuclear option",
+            "majority cloture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hastert Rule",
+          "aliases": [
+            "majority of the majority",
+            "majority of the majority rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thurmond Rule",
+          "aliases": [
+            "thurmond rule on judicial nominations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pay-as-you-go",
+          "aliases": [
+            "paygo",
+            "statutory paygo",
+            "cut-go"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pairing",
+          "aliases": [
+            "live pair",
+            "pairs",
+            "paired vote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Morning hour",
+          "aliases": [
+            "morning business"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Special order speeches",
+          "aliases": [
+            "special orders",
+            "special order",
+            "one-minute speeches",
+            "one minutes",
+            "magic minute"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conference committee",
+          "aliases": [
+            "conference",
+            "bicameral conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to instruct conferees",
+          "aliases": [
+            "instruct conferees",
+            "instruct the conferees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Executive session",
+          "aliases": [
+            "closed session",
+            "executive session of the senate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Executive calendar",
+          "aliases": [
+            "senate executive calendar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Union Calendar",
+          "aliases": [
+            "house calendar",
+            "private calendar",
+            "consent calendar",
+            "calendar wednesday"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Legislative day",
+          "aliases": [
+            "calendar day"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senate Rule XIX",
+          "aliases": [
+            "rule 19",
+            "rule xix",
+            "impugning a senator",
+            "senate rule 19"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rule 14 procedure",
+          "aliases": [
+            "rule 14",
+            "placing a bill directly on the calendar",
+            "senate rule 14"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gephardt Rule",
+          "aliases": [
+            "gephardt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Holman Rule",
+          "aliases": [
+            "holman"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Senate Rule XXVIII",
+          "aliases": [
+            "rule xxviii",
+            "senate rule 28",
+            "conference report scope rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to table",
+          "aliases": [
+            "table",
+            "lay on the table"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pocket rescission",
+          "aliases": [
+            "pocket rescissions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Privileged resolution",
+          "aliases": [
+            "privileged resolutions",
+            "question of the privileges of the house"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to vacate the chair",
+          "aliases": [
+            "vacate the chair",
+            "motion to vacate",
+            "vacate the speakership"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Corrections Calendar",
+          "aliases": [
+            "corrections day"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congressional Review Act expedited procedures",
+          "aliases": [
+            "cra",
+            "cra expedited procedure",
+            "congressional review act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fast-track trade authority",
+          "aliases": [
+            "trade promotion authority",
+            "tpa",
+            "fast track",
+            "fast-track authority"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Expedited procedures",
+          "aliases": [
+            "fast track procedure",
+            "expedited consideration",
+            "fast track legislation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senate parliamentarian ruling",
+          "aliases": [
+            "parliamentarian ruling",
+            "parliamentarian's ruling",
+            "senate parliamentarian"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to adjourn sine die",
+          "aliases": [
+            "sine die adjournment",
+            "adjourn sine die"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Three-fifths cloture threshold",
+          "aliases": [
+            "60 vote threshold",
+            "sixty votes",
+            "60-vote threshold",
+            "three-fifths cloture"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Unanimous consent to dispense with a quorum call",
+          "aliases": [
+            "dispense with the quorum call",
+            "waive quorum call"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Return of nominations to the president",
+          "aliases": [
+            "nominations returned to the president",
+            "returned nominations",
+            "rule xxxi"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-congressional-leadership",
+      "event": "congress",
+      "theme": "congress-people",
+      "text": "Name a leadership or officer position in the US House or Senate",
+      "answers": [
+        {
+          "text": "Speaker of the House",
+          "aliases": [
+            "speaker",
+            "house speaker"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Senate Majority Leader",
+          "aliases": [
+            "majority leader",
+            "senate majority"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Senate Minority Leader",
+          "aliases": [
+            "minority leader",
+            "senate minority"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "House Majority Leader",
+          "aliases": [
+            "house majority"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "House Minority Leader",
+          "aliases": [
+            "house minority"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Majority Whip",
+          "aliases": [
+            "house majority whip",
+            "senate majority whip",
+            "senate whip"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Minority Whip",
+          "aliases": [
+            "house minority whip",
+            "senate minority whip"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "President pro tempore of the Senate",
+          "aliases": [
+            "president pro tem",
+            "pro tem",
+            "pro tempore"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vice President as President of the Senate",
+          "aliases": [
+            "president of the senate",
+            "vice president",
+            "vp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Committee chair",
+          "aliases": [
+            "chairman",
+            "chairperson",
+            "committee chairman",
+            "chair of a committee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ranking member",
+          "aliases": [
+            "ranking minority member",
+            "ranking member of a committee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Parliamentarian",
+          "aliases": [
+            "house parliamentarian",
+            "senate parliamentarian"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sergeant at Arms",
+          "aliases": [
+            "house sergeant at arms",
+            "senate sergeant at arms",
+            "sergeant-at-arms"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clerk of the House",
+          "aliases": [
+            "house clerk",
+            "clerk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of the Senate",
+          "aliases": [
+            "senate secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chaplain",
+          "aliases": [
+            "house chaplain",
+            "senate chaplain"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speaker pro tempore",
+          "aliases": [
+            "speaker pro tem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Republican Conference Chair",
+          "aliases": [
+            "conference chair",
+            "gop conference chair",
+            "house republican conference chair"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Democratic Caucus Chair",
+          "aliases": [
+            "caucus chair",
+            "house democratic caucus chair"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Assistant Democratic Leader",
+          "aliases": [
+            "assistant leader"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chief Deputy Whip",
+          "aliases": [
+            "deputy whip",
+            "deputy majority whip",
+            "chief deputy majority whip"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dean of the House",
+          "aliases": [
+            "dean of the house of representatives",
+            "longest serving house member"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Republican Policy Committee Chair",
+          "aliases": [
+            "policy committee chair",
+            "senate republican policy committee chair"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Steering and Policy Committee Chair",
+          "aliases": [
+            "democratic steering and policy committee chair",
+            "steering committee chair"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chief Administrative Officer of the House",
+          "aliases": [
+            "cao",
+            "house chief administrative officer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Architect of the Capitol",
+          "aliases": [
+            "capitol architect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dean of the Senate",
+          "aliases": [
+            "senior senator",
+            "longest serving senator"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senate Republican Conference Chair",
+          "aliases": [
+            "senate conference chair"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Delegate to the House",
+          "aliases": [
+            "resident commissioner",
+            "delegate",
+            "non-voting delegate",
+            "resident commissioner of puerto rico"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Presiding officer of the Senate",
+          "aliases": [
+            "presiding officer",
+            "chair of the senate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chairman of the Committee of the Whole",
+          "aliases": [
+            "chair of the committee of the whole"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inspector General of the House",
+          "aliases": [
+            "house inspector general",
+            "house ig"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legislative Counsel",
+          "aliases": [
+            "house legislative counsel",
+            "senate legislative counsel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Doorkeeper",
+          "aliases": [
+            "house doorkeeper"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senate Historian",
+          "aliases": [
+            "historian of the senate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "House Historian",
+          "aliases": [
+            "historian of the house"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-legislative-branch-agencies",
+      "event": "policy",
+      "theme": "congress-institutions",
+      "text": "Name a legislative branch agency, joint committee or congressional support office",
+      "answers": [
+        {
+          "text": "Congressional Budget Office",
+          "aliases": [
+            "cbo"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Government Accountability Office",
+          "aliases": [
+            "gao",
+            "general accounting office"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Library of Congress",
+          "aliases": [
+            "loc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Congressional Research Service",
+          "aliases": [
+            "crs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Government Publishing Office",
+          "aliases": [
+            "gpo",
+            "government printing office"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Architect of the Capitol",
+          "aliases": [
+            "aoc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Capitol Police",
+          "aliases": [
+            "capitol police",
+            "uscp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Joint Committee on Taxation",
+          "aliases": [
+            "jct",
+            "joint tax committee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Joint Economic Committee",
+          "aliases": [
+            "jec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Copyright Office",
+          "aliases": [
+            "copyright office"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Technology Assessment",
+          "aliases": [
+            "ota"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joint Committee on the Library",
+          "aliases": [
+            "jcl"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joint Committee on Printing",
+          "aliases": [
+            "jcp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joint Committee on the Organization of Congress",
+          "aliases": [
+            "joint committee on organization of congress"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of the Law Revision Counsel",
+          "aliases": [
+            "law revision counsel",
+            "olrc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Legislative Counsel",
+          "aliases": [
+            "legislative counsel office"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Congressional Workplace Rights",
+          "aliases": [
+            "ocwr",
+            "office of compliance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congressional-Executive Commission on China",
+          "aliases": [
+            "cecc",
+            "congressional executive commission on china"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commission on Security and Cooperation in Europe",
+          "aliases": [
+            "csce",
+            "helsinki commission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US-China Economic and Security Review Commission",
+          "aliases": [
+            "uscc",
+            "us china economic and security review commission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Botanic Garden",
+          "aliases": [
+            "united states botanic garden",
+            "botanic garden"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Congressional Ethics",
+          "aliases": [
+            "oce"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of the Clerk of the House",
+          "aliases": [
+            "office of the clerk"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of the Parliamentarian",
+          "aliases": [
+            "parliamentarian's office"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congressional Oversight Panel",
+          "aliases": [
+            "tarp oversight panel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Open World Leadership Center",
+          "aliases": [
+            "open world"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capitol Visitor Center",
+          "aliases": [
+            "cvc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joint Select Committee on Budget and Appropriations Process Reform",
+          "aliases": [
+            "joint select committee on budget process reform"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joint Committee on Inaugural Ceremonies",
+          "aliases": [
+            "jccic",
+            "inaugural committee",
+            "joint congressional committee on inaugural ceremonies"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

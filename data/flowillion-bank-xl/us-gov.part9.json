@@ -1,0 +1,1187 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-statutes-national-security",
+      "event": "policy",
+      "theme": "statutes-security",
+      "text": "Name a US federal national security, war powers or foreign policy statute",
+      "answers": [
+        {
+          "text": "War Powers Resolution",
+          "aliases": [
+            "war powers act",
+            "wpr",
+            "war powers resolution of 1973"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "USA PATRIOT Act",
+          "aliases": [
+            "patriot act",
+            "usa patriot act of 2001"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Foreign Intelligence Surveillance Act",
+          "aliases": [
+            "fisa"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Authorization for Use of Military Force of 2001",
+          "aliases": [
+            "2001 aumf",
+            "aumf 2001",
+            "9/11 aumf",
+            "2001 authorization for use of military force"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Espionage Act",
+          "aliases": [
+            "espionage act of 1917"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alien and Sedition Acts",
+          "aliases": [
+            "alien and sedition act",
+            "sedition act of 1798"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Posse Comitatus Act",
+          "aliases": [
+            "posse comitatus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Insurrection Act",
+          "aliases": [
+            "insurrection act of 1807"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Security Act of 1947",
+          "aliases": [
+            "national security act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "USA FREEDOM Act",
+          "aliases": [
+            "usa freedom act of 2015",
+            "freedom act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Emergency Economic Powers Act",
+          "aliases": [
+            "ieepa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Emergencies Act",
+          "aliases": [
+            "nea emergencies",
+            "national emergencies act of 1976"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Authorization for Use of Military Force Against Iraq Resolution of 2002",
+          "aliases": [
+            "2002 aumf",
+            "iraq aumf",
+            "iraq war resolution",
+            "aumf 2002"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gulf of Tonkin Resolution",
+          "aliases": [
+            "tonkin gulf resolution",
+            "southeast asia resolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Homeland Security Act",
+          "aliases": [
+            "homeland security act of 2002"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alien Enemies Act",
+          "aliases": [
+            "alien enemies act of 1798"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Smith Act",
+          "aliases": [
+            "alien registration act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Logan Act",
+          "aliases": [
+            "logan act of 1799"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sedition Act of 1918",
+          "aliases": [
+            "sedition act 1918"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trading with the Enemy Act",
+          "aliases": [
+            "twea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arms Export Control Act",
+          "aliases": [
+            "aeca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign Assistance Act",
+          "aliases": [
+            "foreign assistance act of 1961",
+            "faa foreign"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Goldwater-Nichols Act",
+          "aliases": [
+            "goldwater nichols act",
+            "goldwater-nichols department of defense reorganization act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intelligence Reform and Terrorism Prevention Act",
+          "aliases": [
+            "irtpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign Agents Registration Act",
+          "aliases": [
+            "fara"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Countering America's Adversaries Through Sanctions Act",
+          "aliases": [
+            "caatsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global Magnitsky Human Rights Accountability Act",
+          "aliases": [
+            "global magnitsky act",
+            "magnitsky act",
+            "sergei magnitsky rule of law accountability act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Taiwan Relations Act",
+          "aliases": [
+            "tra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lend-Lease Act",
+          "aliases": [
+            "lend lease act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neutrality Acts",
+          "aliases": [
+            "neutrality act",
+            "neutrality acts of the 1930s"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Defense Authorization Act",
+          "aliases": [
+            "ndaa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Detainee Treatment Act",
+          "aliases": [
+            "dta",
+            "detainee treatment act of 2005"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Military Commissions Act",
+          "aliases": [
+            "mca",
+            "military commissions act of 2006"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Uniform Code of Military Justice",
+          "aliases": [
+            "ucmj"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense Production Act",
+          "aliases": [
+            "dpa",
+            "defense production act of 1950"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iran Nuclear Agreement Review Act",
+          "aliases": [
+            "inara"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iran Sanctions Act",
+          "aliases": [
+            "isa",
+            "iran-libya sanctions act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helms-Burton Act",
+          "aliases": [
+            "libertad act",
+            "helms burton act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jackson-Vanik Amendment",
+          "aliases": [
+            "jackson vanik amendment",
+            "jackson-vanik"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boland Amendment",
+          "aliases": [
+            "boland amendments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hughes-Ryan Amendment",
+          "aliases": [
+            "hughes ryan amendment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Case-Zablocki Act",
+          "aliases": [
+            "case zablocki act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Formosa Resolution",
+          "aliases": [
+            "formosa resolution of 1955"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Middle East Resolution",
+          "aliases": [
+            "eisenhower doctrine resolution",
+            "middle east doctrine resolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multinational Force in Lebanon Resolution",
+          "aliases": [
+            "beirut resolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Persian Gulf War Resolution",
+          "aliases": [
+            "gulf war aumf",
+            "1991 aumf",
+            "authorization for use of military force against iraq 1991"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Intelligence Oversight Act of 1980",
+          "aliases": [
+            "intelligence oversight act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Intelligence Authorization Act",
+          "aliases": [
+            "iaa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "FISA Amendments Act of 2008",
+          "aliases": [
+            "faa 2008",
+            "section 702 act",
+            "fisa amendments act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Foreign Investment Risk Review Modernization Act",
+          "aliases": [
+            "firrma"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Protecting Americans from Foreign Adversary Controlled Applications Act",
+          "aliases": [
+            "pafacaa",
+            "tiktok ban law",
+            "tiktok divestiture law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chemical Weapons Convention Implementation Act",
+          "aliases": [
+            "cwcia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nunn-Lugar Cooperative Threat Reduction Act",
+          "aliases": [
+            "nunn-lugar act",
+            "cooperative threat reduction act",
+            "nunn lugar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Export Control Reform Act",
+          "aliases": [
+            "ecra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Truman Doctrine aid act",
+          "aliases": [
+            "greek-turkish aid act",
+            "greek turkish aid act",
+            "aid to greece and turkey act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marshall Plan authorization",
+          "aliases": [
+            "economic cooperation act",
+            "marshall plan act",
+            "economic cooperation act of 1948"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutual Security Act",
+          "aliases": [
+            "mutual security act of 1951"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Selective Service Act",
+          "aliases": [
+            "selective training and service act",
+            "military selective service act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Classified Information Procedures Act",
+          "aliases": [
+            "cipa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arms Control and Disarmament Act",
+          "aliases": [
+            "acda act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Torture Victim Protection Act",
+          "aliases": [
+            "tvpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alien Tort Statute",
+          "aliases": [
+            "alien tort claims act",
+            "ats",
+            "atca"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-statutes-economy",
+      "event": "policy",
+      "theme": "statutes-economy",
+      "text": "Name a US federal economic, financial, trade or antitrust statute",
+      "answers": [
+        {
+          "text": "Sherman Antitrust Act",
+          "aliases": [
+            "sherman act",
+            "sherman antitrust act of 1890"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dodd-Frank Act",
+          "aliases": [
+            "dodd frank",
+            "dodd-frank wall street reform and consumer protection act",
+            "dodd frank act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Glass-Steagall Act",
+          "aliases": [
+            "glass steagall",
+            "banking act of 1933",
+            "glass-steagall banking act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Clayton Antitrust Act",
+          "aliases": [
+            "clayton act",
+            "clayton act of 1914"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Trade Commission Act",
+          "aliases": [
+            "ftc act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sarbanes-Oxley Act",
+          "aliases": [
+            "sox",
+            "sarbanes oxley",
+            "sarbox"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Smoot-Hawley Tariff Act",
+          "aliases": [
+            "smoot hawley tariff",
+            "tariff act of 1930",
+            "smoot-hawley"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Reserve Act",
+          "aliases": [
+            "federal reserve act of 1913"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Securities Act of 1933",
+          "aliases": [
+            "securities act",
+            "truth in securities act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Securities Exchange Act of 1934",
+          "aliases": [
+            "exchange act",
+            "securities exchange act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tax Cuts and Jobs Act",
+          "aliases": [
+            "tcja",
+            "2017 tax cuts and jobs act",
+            "2017 tax law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CARES Act",
+          "aliases": [
+            "coronavirus aid relief and economic security act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Rescue Plan Act",
+          "aliases": [
+            "arp",
+            "american rescue plan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Infrastructure Investment and Jobs Act",
+          "aliases": [
+            "iija",
+            "bipartisan infrastructure law",
+            "bipartisan infrastructure act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CHIPS and Science Act",
+          "aliases": [
+            "chips act",
+            "chips and science"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Recovery and Reinvestment Act",
+          "aliases": [
+            "arra",
+            "recovery act",
+            "2009 stimulus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Emergency Economic Stabilization Act",
+          "aliases": [
+            "eesa",
+            "tarp",
+            "troubled asset relief program",
+            "bank bailout act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Industrial Recovery Act",
+          "aliases": [
+            "nira"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agricultural Adjustment Act",
+          "aliases": [
+            "aaa",
+            "agricultural adjustment act of 1933"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Homestead Act",
+          "aliases": [
+            "homestead act of 1862"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Interstate Commerce Act",
+          "aliases": [
+            "interstate commerce act of 1887"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Robinson-Patman Act",
+          "aliases": [
+            "robinson patman act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Celler-Kefauver Act",
+          "aliases": [
+            "celler kefauver act",
+            "antimerger act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hart-Scott-Rodino Act",
+          "aliases": [
+            "hsr act",
+            "hart scott rodino",
+            "hart-scott-rodino antitrust improvements act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gramm-Leach-Bliley Act",
+          "aliases": [
+            "glba",
+            "gramm leach bliley",
+            "financial services modernization act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bank Holding Company Act",
+          "aliases": [
+            "bhca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community Reinvestment Act",
+          "aliases": [
+            "cra bank",
+            "community reinvestment act of 1977"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair Credit Reporting Act",
+          "aliases": [
+            "fcra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truth in Lending Act",
+          "aliases": [
+            "tila"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair Debt Collection Practices Act",
+          "aliases": [
+            "fdcpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employment Act of 1946",
+          "aliases": [
+            "full employment act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Full Employment and Balanced Growth Act",
+          "aliases": [
+            "humphrey-hawkins act",
+            "humphrey hawkins act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tax Reform Act of 1986",
+          "aliases": [
+            "1986 tax reform act",
+            "tra 1986"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic Recovery Tax Act of 1981",
+          "aliases": [
+            "erta",
+            "kemp-roth tax cut",
+            "reagan tax cuts",
+            "1981 tax cut"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Revenue Act of 1913",
+          "aliases": [
+            "underwood tariff",
+            "underwood-simmons act",
+            "underwood tariff act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trade Expansion Act of 1962",
+          "aliases": [
+            "trade expansion act",
+            "section 232"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trade Act of 1974",
+          "aliases": [
+            "section 301",
+            "section 201"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reciprocal Trade Agreements Act",
+          "aliases": [
+            "reciprocal trade agreements act of 1934",
+            "rtaa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "North American Free Trade Agreement Implementation Act",
+          "aliases": [
+            "nafta implementation act",
+            "nafta act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States-Mexico-Canada Agreement Implementation Act",
+          "aliases": [
+            "usmca implementation act",
+            "usmca act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Morrill Land-Grant Acts",
+          "aliases": [
+            "morrill act",
+            "land-grant college act",
+            "morrill land grant act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pacific Railway Acts",
+          "aliases": [
+            "pacific railroad act",
+            "pacific railway act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Budget and Accounting Act of 1921",
+          "aliases": [
+            "budget and accounting act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congressional Budget and Impoundment Control Act",
+          "aliases": [
+            "budget act of 1974",
+            "1974 budget act",
+            "congressional budget act",
+            "impoundment control act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gramm-Rudman-Hollings Act",
+          "aliases": [
+            "gramm rudman hollings",
+            "gramm-rudman",
+            "balanced budget and emergency deficit control act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Budget Control Act of 2011",
+          "aliases": [
+            "bca",
+            "budget control act",
+            "sequestration act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fiscal Responsibility Act of 2023",
+          "aliases": [
+            "fiscal responsibility act",
+            "debt ceiling deal 2023"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Food, Drug, and Cosmetic Act",
+          "aliases": [
+            "fdca",
+            "ffdca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pure Food and Drug Act",
+          "aliases": [
+            "pure food and drugs act",
+            "pure food and drug act of 1906"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Meat Inspection Act",
+          "aliases": [
+            "meat inspection act of 1906"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consumer Product Safety Act",
+          "aliases": [
+            "cpsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Telephone Consumer Protection Act",
+          "aliases": [
+            "tcpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Deposit Insurance Act",
+          "aliases": [
+            "fdi act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Investment Company Act",
+          "aliases": [
+            "investment company act of 1940"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Investment Advisers Act",
+          "aliases": [
+            "investment advisers act of 1940"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Utility Holding Company Act",
+          "aliases": [
+            "puhca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Commodity Exchange Act",
+          "aliases": [
+            "cea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Home Loan Bank Act",
+          "aliases": [
+            "fhlb act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Home Owners' Loan Act",
+          "aliases": [
+            "holc act",
+            "home owners loan act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Housing Act",
+          "aliases": [
+            "national housing act of 1934"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Housing and Economic Recovery Act",
+          "aliases": [
+            "hera",
+            "hera 2008"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jumpstart Our Business Startups Act",
+          "aliases": [
+            "jobs act",
+            "jobs act 2012"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Economic Growth, Regulatory Relief, and Consumer Protection Act",
+          "aliases": [
+            "egrrcpa",
+            "dodd-frank rollback law",
+            "2018 bank deregulation law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Riegle-Neal Interstate Banking and Branching Efficiency Act",
+          "aliases": [
+            "riegle-neal act",
+            "riegle neal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Depository Institutions Deregulation and Monetary Control Act",
+          "aliases": [
+            "dida",
+            "dimca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Garn-St Germain Depository Institutions Act",
+          "aliases": [
+            "garn-st germain act",
+            "garn st germain"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Financial Institutions Reform, Recovery, and Enforcement Act",
+          "aliases": [
+            "firrea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Deposit Insurance Corporation Improvement Act",
+          "aliases": [
+            "fdicia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Commodity Futures Modernization Act",
+          "aliases": [
+            "cfma"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Export Trading Company Act",
+          "aliases": [
+            "etca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Webb-Pomerene Act",
+          "aliases": [
+            "webb pomerene act",
+            "export trade act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capper-Volstead Act",
+          "aliases": [
+            "capper volstead act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Packers and Stockyards Act",
+          "aliases": [
+            "packers and stockyards act of 1921"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wheeler-Lea Act",
+          "aliases": [
+            "wheeler lea act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Miller-Tydings Act",
+          "aliases": [
+            "miller tydings act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elkins Act",
+          "aliases": [
+            "elkins act of 1903"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hepburn Act",
+          "aliases": [
+            "hepburn act of 1906"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mann-Elkins Act",
+          "aliases": [
+            "mann elkins act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "McKinley Tariff",
+          "aliases": [
+            "mckinley tariff act",
+            "tariff act of 1890"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dingley Tariff",
+          "aliases": [
+            "dingley act",
+            "tariff act of 1897"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Payne-Aldrich Tariff Act",
+          "aliases": [
+            "payne aldrich tariff",
+            "payne-aldrich tariff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fordney-McCumber Tariff",
+          "aliases": [
+            "fordney mccumber tariff",
+            "tariff act of 1922"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tariff of Abominations",
+          "aliases": [
+            "tariff of 1828"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wilson-Gorman Tariff Act",
+          "aliases": [
+            "wilson gorman tariff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resumption Act",
+          "aliases": [
+            "specie resumption act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bland-Allison Act",
+          "aliases": [
+            "bland allison act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sherman Silver Purchase Act",
+          "aliases": [
+            "silver purchase act of 1890"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coinage Act of 1873",
+          "aliases": [
+            "crime of 73",
+            "crime of '73"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gold Reserve Act",
+          "aliases": [
+            "gold reserve act of 1934"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

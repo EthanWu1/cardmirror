@@ -1,0 +1,3989 @@
+{
+  "slice": "econ",
+  "prompts": [
+    {
+      "id": "xl-econ-fed-chairs",
+      "event": "pf",
+      "theme": "fed-leaders",
+      "text": "Name a chair of the Federal Reserve (as of 2025)",
+      "answers": [
+        {
+          "text": "Jerome Powell",
+          "aliases": [
+            "powell",
+            "jay powell"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Alan Greenspan",
+          "aliases": [
+            "greenspan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Paul Volcker",
+          "aliases": [
+            "volcker"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ben Bernanke",
+          "aliases": [
+            "bernanke"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Janet Yellen",
+          "aliases": [
+            "yellen"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arthur Burns",
+          "aliases": [
+            "burns",
+            "arthur f burns"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William McChesney Martin",
+          "aliases": [
+            "martin",
+            "william martin",
+            "wm martin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marriner Eccles",
+          "aliases": [
+            "eccles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "G. William Miller",
+          "aliases": [
+            "miller",
+            "william miller",
+            "g william miller"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas McCabe",
+          "aliases": [
+            "mccabe",
+            "thomas b mccabe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eugene Black",
+          "aliases": [
+            "eugene r black"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eugene Meyer",
+          "aliases": [
+            "meyer",
+            "eugene isaac meyer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Roy Young",
+          "aliases": [
+            "roy a young"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "W. P. G. Harding",
+          "aliases": [
+            "harding",
+            "william harding",
+            "wpg harding",
+            "w p g harding"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charles Hamlin",
+          "aliases": [
+            "hamlin",
+            "charles s hamlin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Daniel Crissinger",
+          "aliases": [
+            "crissinger",
+            "daniel r crissinger"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-new-deal",
+      "event": "pf",
+      "theme": "new-deal",
+      "text": "Name a New Deal program, agency or law",
+      "answers": [
+        {
+          "text": "Social Security Act",
+          "aliases": [
+            "social security",
+            "social security act of 1935"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Civilian Conservation Corps",
+          "aliases": [
+            "ccc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Works Progress Administration",
+          "aliases": [
+            "wpa",
+            "work projects administration"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tennessee Valley Authority",
+          "aliases": [
+            "tva"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Deposit Insurance Corporation",
+          "aliases": [
+            "fdic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Securities and Exchange Commission",
+          "aliases": [
+            "sec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Glass-Steagall Act",
+          "aliases": [
+            "glass steagall",
+            "banking act of 1933",
+            "glass-steagall banking act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Industrial Recovery Act",
+          "aliases": [
+            "nira"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Recovery Administration",
+          "aliases": [
+            "nra"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agricultural Adjustment Act",
+          "aliases": [
+            "aaa",
+            "agricultural adjustment administration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Labor Relations Act",
+          "aliases": [
+            "wagner act",
+            "nlra"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fair Labor Standards Act",
+          "aliases": [
+            "flsa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Public Works Administration",
+          "aliases": [
+            "pwa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Emergency Relief Administration",
+          "aliases": [
+            "fera"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Works Administration",
+          "aliases": [
+            "cwa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rural Electrification Administration",
+          "aliases": [
+            "rea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Housing Administration",
+          "aliases": [
+            "fha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Home Owners' Loan Corporation",
+          "aliases": [
+            "holc",
+            "home owners loan corporation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emergency Banking Act",
+          "aliases": [
+            "emergency banking relief act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Securities Act of 1933",
+          "aliases": [
+            "truth in securities act",
+            "securities act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Securities Exchange Act of 1934",
+          "aliases": [
+            "securities exchange act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Farm Security Administration",
+          "aliases": [
+            "fsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Youth Administration",
+          "aliases": [
+            "nya"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Writers' Project",
+          "aliases": [
+            "federal writers project",
+            "federal project number one",
+            "federal one"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Theatre Project",
+          "aliases": [
+            "federal theater project"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Art Project",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Music Project",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Soil Conservation Service",
+          "aliases": [
+            "natural resources conservation service",
+            "soil erosion service"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Communications Commission",
+          "aliases": [
+            "fcc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Crop Insurance Corporation",
+          "aliases": [
+            "fcic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Farm Credit Administration",
+          "aliases": [
+            "fca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reconstruction Finance Corporation",
+          "aliases": [
+            "rfc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal National Mortgage Association",
+          "aliases": [
+            "fannie mae",
+            "fnma"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Banking Act of 1935",
+          "aliases": [
+            "banking act of 1935 federal reserve reform"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Revenue Act of 1935",
+          "aliases": [
+            "wealth tax act",
+            "wealth tax act of 1935"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Utility Holding Company Act",
+          "aliases": [
+            "puhca",
+            "wheeler-rayburn act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gold Reserve Act",
+          "aliases": [
+            "gold reserve act of 1934"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indian Reorganization Act",
+          "aliases": [
+            "wheeler-howard act",
+            "indian new deal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wagner-Steagall Housing Act",
+          "aliases": [
+            "united states housing act of 1937",
+            "housing act of 1937"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taylor Grazing Act",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Greenbelt towns program",
+          "aliases": [
+            "greenbelt towns",
+            "subsistence homesteads division"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Surplus Relief Corporation",
+          "aliases": [
+            "fsrc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Commodity Credit Corporation",
+          "aliases": [
+            "ccc farm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bonneville Power Administration",
+          "aliases": [
+            "bpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resettlement Administration",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agricultural Adjustment Act of 1938",
+          "aliases": [
+            "second aaa"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-g20",
+      "event": "pf",
+      "theme": "g20",
+      "text": "Name a G20 member (as of 2025)",
+      "answers": [
+        {
+          "text": "United States",
+          "aliases": [
+            "usa",
+            "us",
+            "america",
+            "united states of america"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "China",
+          "aliases": [
+            "prc",
+            "peoples republic of china",
+            "people's republic of china"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "India",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Japan",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Germany",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Kingdom",
+          "aliases": [
+            "uk",
+            "britain",
+            "great britain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "France",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Russia",
+          "aliases": [
+            "russian federation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brazil",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Canada",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Italy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mexico",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "South Korea",
+          "aliases": [
+            "republic of korea",
+            "rok"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Australia",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saudi Arabia",
+          "aliases": [
+            "ksa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indonesia",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turkey",
+          "aliases": [
+            "turkiye",
+            "türkiye"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argentina",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "South Africa",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "European Union",
+          "aliases": [
+            "eu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "African Union",
+          "aliases": [
+            "au"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-eurozone",
+      "event": "pf",
+      "theme": "euro",
+      "text": "Name a eurozone member state (as of 2025)",
+      "answers": [
+        {
+          "text": "Germany",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "France",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Italy",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spain",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Greece",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ireland",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Portugal",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Netherlands",
+          "aliases": [
+            "holland",
+            "the netherlands"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Belgium",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Austria",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Finland",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Luxembourg",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Croatia",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slovakia",
+          "aliases": [
+            "slovak republic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Slovenia",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Estonia",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Latvia",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithuania",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cyprus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Malta",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-tax-credits",
+      "event": "pf",
+      "theme": "tax-breaks",
+      "text": "Name a US federal tax credit, deduction or tax-advantaged provision",
+      "answers": [
+        {
+          "text": "Earned Income Tax Credit",
+          "aliases": [
+            "eitc",
+            "earned income credit"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Child Tax Credit",
+          "aliases": [
+            "ctc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Standard deduction",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Mortgage interest deduction",
+          "aliases": [
+            "home mortgage interest deduction",
+            "mid"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Charitable contribution deduction",
+          "aliases": [
+            "charitable deduction",
+            "charitable giving deduction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SALT deduction",
+          "aliases": [
+            "state and local tax deduction",
+            "salt cap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Itemized deductions",
+          "aliases": [
+            "itemized deduction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Opportunity Tax Credit",
+          "aliases": [
+            "aotc",
+            "american opportunity credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lifetime Learning Credit",
+          "aliases": [
+            "llc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Child and Dependent Care Credit",
+          "aliases": [
+            "child care credit",
+            "dependent care credit",
+            "cdcc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Saver's Credit",
+          "aliases": [
+            "savers credit",
+            "retirement savings contributions credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Student loan interest deduction",
+          "aliases": [
+            "student loan interest"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Premium tax credit",
+          "aliases": [
+            "ptc",
+            "aca premium tax credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Residential Clean Energy Credit",
+          "aliases": [
+            "residential energy credit",
+            "solar tax credit",
+            "itc",
+            "investment tax credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Electric vehicle tax credit",
+          "aliases": [
+            "ev tax credit",
+            "clean vehicle credit",
+            "clean vehicle tax credit",
+            "ev credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Production tax credit",
+          "aliases": [
+            "ptc energy",
+            "wind production tax credit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Research and development tax credit",
+          "aliases": [
+            "r&d tax credit",
+            "r&d credit",
+            "research credit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign tax credit",
+          "aliases": [
+            "ftc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Work Opportunity Tax Credit",
+          "aliases": [
+            "wotc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adoption credit",
+          "aliases": [
+            "adoption tax credit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Credit for the elderly or disabled",
+          "aliases": [
+            "elderly credit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Qualified business income deduction",
+          "aliases": [
+            "qbi deduction",
+            "section 199a",
+            "pass-through deduction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Section 179 deduction",
+          "aliases": [
+            "section 179",
+            "179 expensing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bonus depreciation",
+          "aliases": [
+            "accelerated depreciation",
+            "full expensing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Depreciation deduction",
+          "aliases": [
+            "depreciation",
+            "macrs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medical expense deduction",
+          "aliases": [
+            "medical deduction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Home office deduction",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Step-up in basis",
+          "aliases": [
+            "stepped-up basis",
+            "step up in basis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carried interest provision",
+          "aliases": [
+            "carried interest loophole",
+            "carried interest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Municipal bond interest exemption",
+          "aliases": [
+            "tax-exempt municipal bonds",
+            "muni bond exemption",
+            "municipal bond exclusion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employer health insurance exclusion",
+          "aliases": [
+            "employer-sponsored insurance exclusion",
+            "health insurance tax exclusion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capital loss deduction",
+          "aliases": [
+            "capital loss carryover",
+            "tax loss harvesting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Like-kind exchange",
+          "aliases": [
+            "1031 exchange",
+            "section 1031"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Opportunity zones",
+          "aliases": [
+            "opportunity zone tax benefits",
+            "qualified opportunity zone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Markets Tax Credit",
+          "aliases": [
+            "nmtc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Historic rehabilitation tax credit",
+          "aliases": [
+            "historic tax credit",
+            "historic preservation credit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Low-Income Housing Tax Credit",
+          "aliases": [
+            "lihtc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign earned income exclusion",
+          "aliases": [
+            "feie"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alimony deduction",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Educator expense deduction",
+          "aliases": [
+            "teacher expense deduction",
+            "teacher deduction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tip income deduction",
+          "aliases": [
+            "no tax on tips"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Overtime pay deduction",
+          "aliases": [
+            "no tax on overtime"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senior deduction",
+          "aliases": [
+            "enhanced deduction for seniors",
+            "additional deduction for seniors"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gift tax annual exclusion",
+          "aliases": [
+            "annual gift exclusion",
+            "gift exclusion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Estate tax exemption",
+          "aliases": [
+            "unified credit",
+            "lifetime exemption",
+            "estate exemption"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Qualified small business stock exclusion",
+          "aliases": [
+            "qsbs",
+            "section 1202",
+            "section 1202 exclusion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Intangible drilling cost deduction",
+          "aliases": [
+            "idc deduction",
+            "oil and gas deductions",
+            "percentage depletion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Domestic production activities deduction",
+          "aliases": [
+            "section 199",
+            "dpad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Foreign-derived intangible income deduction",
+          "aliases": [
+            "fdii",
+            "fdii deduction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Section 45Q carbon capture credit",
+          "aliases": [
+            "45q",
+            "carbon capture credit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Section 45X advanced manufacturing credit",
+          "aliases": [
+            "45x",
+            "advanced manufacturing production credit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Section 45V clean hydrogen credit",
+          "aliases": [
+            "45v",
+            "hydrogen production credit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Energy efficient home improvement credit",
+          "aliases": [
+            "25c",
+            "section 25c",
+            "nonbusiness energy property credit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alternative fuel vehicle refueling property credit",
+          "aliases": [
+            "30c",
+            "section 30c"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Health Coverage Tax Credit",
+          "aliases": [
+            "hctc"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-retirement-accounts",
+      "event": "pf",
+      "theme": "savings",
+      "text": "Name a type of retirement, savings or investment account or plan",
+      "answers": [
+        {
+          "text": "401(k)",
+          "aliases": [
+            "401k",
+            "401 k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Roth IRA",
+          "aliases": [
+            "roth"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Traditional IRA",
+          "aliases": [
+            "ira",
+            "individual retirement account",
+            "individual retirement arrangement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pension",
+          "aliases": [
+            "defined benefit plan",
+            "defined-benefit pension",
+            "pension plan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Roth 401(k)",
+          "aliases": [
+            "roth 401k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "403(b)",
+          "aliases": [
+            "403b",
+            "tax-sheltered annuity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "529 plan",
+          "aliases": [
+            "529",
+            "college savings plan",
+            "529 college savings plan",
+            "section 529"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Health savings account",
+          "aliases": [
+            "hsa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thrift Savings Plan",
+          "aliases": [
+            "tsp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Annuity",
+          "aliases": [
+            "annuities",
+            "fixed annuity",
+            "variable annuity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social Security",
+          "aliases": [
+            "social security retirement benefits"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SEP IRA",
+          "aliases": [
+            "sep-ira",
+            "simplified employee pension"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SIMPLE IRA",
+          "aliases": [
+            "simple ira plan",
+            "savings incentive match plan for employees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solo 401(k)",
+          "aliases": [
+            "solo 401k",
+            "individual 401(k)",
+            "one-participant 401(k)"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "457(b)",
+          "aliases": [
+            "457",
+            "457b",
+            "457(b) plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defined contribution plan",
+          "aliases": [
+            "defined-contribution plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cash balance plan",
+          "aliases": [
+            "cash balance pension"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Flexible spending account",
+          "aliases": [
+            "fsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coverdell Education Savings Account",
+          "aliases": [
+            "coverdell esa",
+            "coverdell",
+            "education savings account"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ABLE account",
+          "aliases": [
+            "able accounts",
+            "achieving a better life experience account",
+            "529a"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Custodial account",
+          "aliases": [
+            "utma account",
+            "ugma account",
+            "utma",
+            "ugma",
+            "custodial brokerage account"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brokerage account",
+          "aliases": [
+            "taxable brokerage account",
+            "taxable investment account"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rollover IRA",
+          "aliases": [
+            "conduit ira"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Backdoor Roth",
+          "aliases": [
+            "backdoor roth ira",
+            "mega backdoor roth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Keogh plan",
+          "aliases": [
+            "keogh",
+            "hr 10 plan",
+            "h.r. 10 plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Profit-sharing plan",
+          "aliases": [
+            "profit sharing plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Money purchase plan",
+          "aliases": [
+            "money purchase pension plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Employee stock ownership plan",
+          "aliases": [
+            "esop"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Employee stock purchase plan",
+          "aliases": [
+            "espp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nonqualified deferred compensation plan",
+          "aliases": [
+            "nqdc",
+            "409a plan",
+            "nonqualified plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multiemployer pension plan",
+          "aliases": [
+            "taft-hartley plan",
+            "union pension",
+            "multi-employer pension plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trump accounts",
+          "aliases": [
+            "trump account",
+            "children's investment account"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Baby bond account",
+          "aliases": [
+            "baby bonds",
+            "child trust fund",
+            "children's savings account"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Individual Development Account",
+          "aliases": [
+            "ida",
+            "ida account"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Roth 403(b)",
+          "aliases": [
+            "roth 403b"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deemed IRA",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Qualified longevity annuity contract",
+          "aliases": [
+            "qlac"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Life insurance cash value",
+          "aliases": [
+            "whole life insurance",
+            "cash value life insurance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Series I savings bond",
+          "aliases": [
+            "i bond",
+            "i bonds",
+            "series i bond",
+            "series ee bond",
+            "savings bonds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Certificate of deposit",
+          "aliases": [
+            "cd",
+            "cds",
+            "certificates of deposit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Money market account",
+          "aliases": [
+            "money market fund",
+            "money market deposit account"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "High-yield savings account",
+          "aliases": [
+            "savings account"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social Security Trust Fund",
+          "aliases": [
+            "oasdi trust funds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "State pension fund",
+          "aliases": [
+            "public pension fund",
+            "calpers",
+            "public pensions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Employees Retirement System",
+          "aliases": [
+            "fers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Service Retirement System",
+          "aliases": [
+            "csrs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Military Blended Retirement System",
+          "aliases": [
+            "blended retirement system",
+            "brs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Railroad Retirement system",
+          "aliases": [
+            "railroad retirement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pooled employer plan",
+          "aliases": [
+            "pep"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Auto-IRA",
+          "aliases": [
+            "state auto ira",
+            "calsavers",
+            "state-run retirement plan",
+            "state auto-enrollment ira"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spousal IRA",
+          "aliases": [
+            "spousal roth ira"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inherited IRA",
+          "aliases": [
+            "beneficiary ira"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stretch IRA",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Self-directed IRA",
+          "aliases": [
+            "sdira"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rabbi trust",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-stock-indices",
+      "event": "pf",
+      "theme": "markets",
+      "text": "Name a stock market index or stock exchange",
+      "answers": [
+        {
+          "text": "S&P 500",
+          "aliases": [
+            "sp500",
+            "s and p 500",
+            "standard and poor's 500",
+            "s&p500"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dow Jones Industrial Average",
+          "aliases": [
+            "dow",
+            "djia",
+            "dow jones",
+            "the dow"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nasdaq Composite",
+          "aliases": [
+            "nasdaq",
+            "nasdaq index"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "New York Stock Exchange",
+          "aliases": [
+            "nyse",
+            "big board"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "FTSE 100",
+          "aliases": [
+            "ftse",
+            "footsie",
+            "ftse100"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nikkei 225",
+          "aliases": [
+            "nikkei",
+            "nikkei index"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "DAX",
+          "aliases": [
+            "dax 40",
+            "dax index",
+            "dax 30"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hang Seng Index",
+          "aliases": [
+            "hang seng",
+            "hsi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shanghai Composite",
+          "aliases": [
+            "sse composite",
+            "shanghai composite index"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Russell 2000",
+          "aliases": [
+            "russell2000"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "London Stock Exchange",
+          "aliases": [
+            "lse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tokyo Stock Exchange",
+          "aliases": [
+            "tse",
+            "tokyo exchange"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CAC 40",
+          "aliases": [
+            "cac40",
+            "cac"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nasdaq-100",
+          "aliases": [
+            "nasdaq 100",
+            "ndx",
+            "qqq index"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sensex",
+          "aliases": [
+            "bse sensex",
+            "s&p bse sensex"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nifty 50",
+          "aliases": [
+            "nifty",
+            "nse nifty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "KOSPI",
+          "aliases": [
+            "korea composite stock price index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "S&P/TSX Composite",
+          "aliases": [
+            "tsx",
+            "s&p tsx",
+            "tsx composite",
+            "toronto stock exchange"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Euro Stoxx 50",
+          "aliases": [
+            "eurostoxx 50",
+            "euro stoxx",
+            "eurostoxx"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "STOXX Europe 600",
+          "aliases": [
+            "stoxx 600",
+            "stoxx600"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ASX 200",
+          "aliases": [
+            "s&p/asx 200",
+            "asx200"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wilshire 5000",
+          "aliases": [
+            "wilshire",
+            "total market index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Russell 3000",
+          "aliases": [
+            "russell3000"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Russell 1000",
+          "aliases": [
+            "russell1000"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shenzhen Component",
+          "aliases": [
+            "szse component",
+            "shenzhen composite",
+            "shenzhen index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CSI 300",
+          "aliases": [
+            "csi300"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Euronext",
+          "aliases": [
+            "euronext exchange"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deutsche Boerse",
+          "aliases": [
+            "deutsche börse",
+            "frankfurt stock exchange",
+            "xetra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shanghai Stock Exchange",
+          "aliases": [
+            "sse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shenzhen Stock Exchange",
+          "aliases": [
+            "szse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hong Kong Stock Exchange",
+          "aliases": [
+            "hkex",
+            "hong kong exchanges and clearing",
+            "sehk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nasdaq Stock Market",
+          "aliases": [
+            "nasdaq exchange"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bombay Stock Exchange",
+          "aliases": [
+            "bse",
+            "bombay exchange"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Stock Exchange of India",
+          "aliases": [
+            "nse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Korea Exchange",
+          "aliases": [
+            "krx"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Australian Securities Exchange",
+          "aliases": [
+            "asx"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SIX Swiss Exchange",
+          "aliases": [
+            "six",
+            "swiss exchange"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Singapore Exchange",
+          "aliases": [
+            "sgx"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Johannesburg Stock Exchange",
+          "aliases": [
+            "jse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "B3",
+          "aliases": [
+            "b3 brazil",
+            "bovespa",
+            "brasil bolsa balcao",
+            "bm&fbovespa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moscow Exchange",
+          "aliases": [
+            "moex"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saudi Exchange",
+          "aliases": [
+            "tadawul"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chicago Mercantile Exchange",
+          "aliases": [
+            "cme",
+            "cme group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cboe",
+          "aliases": [
+            "chicago board options exchange",
+            "cboe global markets"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intercontinental Exchange",
+          "aliases": [
+            "ice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chicago Board of Trade",
+          "aliases": [
+            "cbot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ibovespa",
+          "aliases": [
+            "bovespa index",
+            "ibov"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "IBEX 35",
+          "aliases": [
+            "ibex"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "FTSE MIB",
+          "aliases": [
+            "ftse mib index",
+            "mib"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Swiss Market Index",
+          "aliases": [
+            "smi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "AEX",
+          "aliases": [
+            "aex index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "OMX Stockholm 30",
+          "aliases": [
+            "omxs30",
+            "omx stockholm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "TOPIX",
+          "aliases": [
+            "tokyo stock price index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "TAIEX",
+          "aliases": [
+            "taiwan capitalization weighted stock index",
+            "taiwan weighted index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Straits Times Index",
+          "aliases": [
+            "sti"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jakarta Composite Index",
+          "aliases": [
+            "jci",
+            "ihsg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bursa Malaysia",
+          "aliases": [
+            "klci",
+            "ftse bursa malaysia klci",
+            "kuala lumpur composite index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SET Index",
+          "aliases": [
+            "stock exchange of thailand index",
+            "set"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "PSEi",
+          "aliases": [
+            "philippine stock exchange index",
+            "psei composite"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "S&P MidCap 400",
+          "aliases": [
+            "s&p 400",
+            "sp400"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "S&P SmallCap 600",
+          "aliases": [
+            "s&p 600",
+            "sp600"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "NYSE Composite",
+          "aliases": [
+            "nyse composite index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "NYSE American",
+          "aliases": [
+            "american stock exchange",
+            "amex",
+            "nyse mkt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dow Jones Transportation Average",
+          "aliases": [
+            "dow transports",
+            "djta",
+            "dow jones transportation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dow Jones Utility Average",
+          "aliases": [
+            "djua",
+            "dow jones utilities"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "MSCI World",
+          "aliases": [
+            "msci world index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "MSCI Emerging Markets",
+          "aliases": [
+            "msci emerging markets index",
+            "msci em"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "MSCI EAFE",
+          "aliases": [
+            "msci eafe index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "TA-35",
+          "aliases": [
+            "tel aviv 35",
+            "tel aviv stock exchange"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "EGX 30",
+          "aliases": [
+            "egx30",
+            "egyptian exchange"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BIST 100",
+          "aliases": [
+            "borsa istanbul",
+            "bist100"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nigerian Exchange",
+          "aliases": [
+            "ngx",
+            "nigerian stock exchange"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nairobi Securities Exchange",
+          "aliases": [
+            "nse kenya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bolsa Mexicana de Valores",
+          "aliases": [
+            "mexican stock exchange",
+            "bmv",
+            "bmv ipc",
+            "ipc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Merval",
+          "aliases": [
+            "s&p merval",
+            "buenos aires stock exchange"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bolsa de Santiago",
+          "aliases": [
+            "santiago stock exchange",
+            "ipsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amsterdam Stock Exchange",
+          "aliases": [
+            "beurs van amsterdam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philadelphia Stock Exchange",
+          "aliases": [
+            "phlx"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-2008-firms",
+      "event": "pf",
+      "theme": "2008-crisis",
+      "text": "Name a company or institution central to the 2008 financial crisis",
+      "answers": [
+        {
+          "text": "Lehman Brothers",
+          "aliases": [
+            "lehman"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "AIG",
+          "aliases": [
+            "american international group"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bear Stearns",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Fannie Mae",
+          "aliases": [
+            "federal national mortgage association",
+            "fnma"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freddie Mac",
+          "aliases": [
+            "federal home loan mortgage corporation",
+            "fhlmc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Merrill Lynch",
+          "aliases": [
+            "merrill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Goldman Sachs",
+          "aliases": [
+            "goldman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Citigroup",
+          "aliases": [
+            "citi",
+            "citibank"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Washington Mutual",
+          "aliases": [
+            "wamu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Countrywide Financial",
+          "aliases": [
+            "countrywide"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Morgan Stanley",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "JPMorgan Chase",
+          "aliases": [
+            "jp morgan",
+            "jpmorgan",
+            "jp morgan chase"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bank of America",
+          "aliases": [
+            "bofa",
+            "bank of america corporation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wachovia",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wells Fargo",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Moody's",
+          "aliases": [
+            "moodys",
+            "moody's investors service"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Standard & Poor's",
+          "aliases": [
+            "s&p ratings",
+            "standard and poors",
+            "s&p global ratings"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fitch Ratings",
+          "aliases": [
+            "fitch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "IndyMac",
+          "aliases": [
+            "indymac bank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Northern Rock",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Royal Bank of Scotland",
+          "aliases": [
+            "rbs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lloyds Banking Group",
+          "aliases": [
+            "lloyds",
+            "lloyds tsb",
+            "hbos"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fortis",
+          "aliases": [
+            "fortis bank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dexia",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "UBS",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Credit Suisse",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deutsche Bank",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hypo Real Estate",
+          "aliases": [
+            "hre"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Landsbanki",
+          "aliases": [
+            "landsbanki islands"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kaupthing",
+          "aliases": [
+            "kaupthing bank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Glitnir",
+          "aliases": [
+            "glitnir bank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bradford & Bingley",
+          "aliases": [
+            "bradford and bingley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "New Century Financial",
+          "aliases": [
+            "new century"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ameriquest",
+          "aliases": [
+            "ameriquest mortgage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thornburg Mortgage",
+          "aliases": [
+            "thornburg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ambac",
+          "aliases": [
+            "ambac financial group"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "MBIA",
+          "aliases": [
+            "mbia inc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reserve Primary Fund",
+          "aliases": [
+            "primary fund",
+            "the reserve"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "General Motors",
+          "aliases": [
+            "gm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chrysler",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Reserve",
+          "aliases": [
+            "the fed",
+            "fed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Treasury",
+          "aliases": [
+            "treasury department",
+            "department of the treasury"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Housing Finance Agency",
+          "aliases": [
+            "fhfa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Home Loan Banks",
+          "aliases": [
+            "fhlb",
+            "federal home loan bank system"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Thrift Supervision",
+          "aliases": [
+            "ots"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Securities and Exchange Commission",
+          "aliases": [
+            "sec"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National City",
+          "aliases": [
+            "national city corporation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HSBC Finance",
+          "aliases": [
+            "household international",
+            "hsbc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Magnetar",
+          "aliases": [
+            "magnetar capital"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "IKB Deutsche Industriebank",
+          "aliases": [
+            "ikb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BNP Paribas",
+          "aliases": [
+            "bnp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anglo Irish Bank",
+          "aliases": [
+            "anglo irish"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Allied Irish Banks",
+          "aliases": [
+            "aib"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Option One Mortgage",
+          "aliases": [
+            "option one"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Long Beach Mortgage",
+          "aliases": [
+            "long beach financial"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-international-finance",
+      "event": "pf",
+      "theme": "intl-orgs",
+      "text": "Name an international financial institution, multilateral bank or economic organization",
+      "answers": [
+        {
+          "text": "International Monetary Fund",
+          "aliases": [
+            "imf"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Bank",
+          "aliases": [
+            "world bank group",
+            "ibrd",
+            "international bank for reconstruction and development"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Trade Organization",
+          "aliases": [
+            "wto"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "OECD",
+          "aliases": [
+            "organisation for economic co-operation and development",
+            "organization for economic cooperation and development"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "European Central Bank",
+          "aliases": [
+            "ecb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "G7",
+          "aliases": [
+            "group of seven",
+            "g-7"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "G20",
+          "aliases": [
+            "group of twenty",
+            "g-20"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OPEC",
+          "aliases": [
+            "organization of the petroleum exporting countries"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asian Development Bank",
+          "aliases": [
+            "adb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "African Development Bank",
+          "aliases": [
+            "afdb",
+            "african development bank group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inter-American Development Bank",
+          "aliases": [
+            "idb",
+            "iadb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asian Infrastructure Investment Bank",
+          "aliases": [
+            "aiib"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New Development Bank",
+          "aliases": [
+            "ndb",
+            "brics bank"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "European Investment Bank",
+          "aliases": [
+            "eib"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "European Bank for Reconstruction and Development",
+          "aliases": [
+            "ebrd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bank for International Settlements",
+          "aliases": [
+            "bis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Finance Corporation",
+          "aliases": [
+            "ifc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Development Association",
+          "aliases": [
+            "ida"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multilateral Investment Guarantee Agency",
+          "aliases": [
+            "miga"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Islamic Development Bank",
+          "aliases": [
+            "isdb",
+            "isdb group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNCTAD",
+          "aliases": [
+            "united nations conference on trade and development"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Labour Organization",
+          "aliases": [
+            "ilo",
+            "international labor organization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Financial Stability Board",
+          "aliases": [
+            "fsb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Basel Committee on Banking Supervision",
+          "aliases": [
+            "basel committee",
+            "bcbs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paris Club",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "London Club",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "European Stability Mechanism",
+          "aliases": [
+            "esm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "European Financial Stability Facility",
+          "aliases": [
+            "efsf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Caribbean Development Bank",
+          "aliases": [
+            "cdb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Development Bank of Latin America and the Caribbean",
+          "aliases": [
+            "caf",
+            "corporacion andina de fomento",
+            "caf development bank"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eurasian Development Bank",
+          "aliases": [
+            "eadb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Council of Europe Development Bank",
+          "aliases": [
+            "ceb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nordic Investment Bank",
+          "aliases": [
+            "nib"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black Sea Trade and Development Bank",
+          "aliases": [
+            "bstdb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "West African Development Bank",
+          "aliases": [
+            "boad",
+            "banque ouest africaine de developpement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "East African Development Bank",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "African Export-Import Bank",
+          "aliases": [
+            "afreximbank"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arab Monetary Fund",
+          "aliases": [
+            "amf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Central American Bank for Economic Integration",
+          "aliases": [
+            "cabei",
+            "bcie"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Investment Bank",
+          "aliases": [
+            "iib"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Centre for Settlement of Investment Disputes",
+          "aliases": [
+            "icsid"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Fund for Agricultural Development",
+          "aliases": [
+            "ifad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Food and Agriculture Organization",
+          "aliases": [
+            "fao"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Development Programme",
+          "aliases": [
+            "undp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "World Economic Forum",
+          "aliases": [
+            "wef",
+            "davos"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Energy Agency",
+          "aliases": [
+            "iea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Trade Centre",
+          "aliases": [
+            "itc trade"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "World Intellectual Property Organization",
+          "aliases": [
+            "wipo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Organization of Securities Commissions",
+          "aliases": [
+            "iosco"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Financial Action Task Force",
+          "aliases": [
+            "fatf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Group of 77",
+          "aliases": [
+            "g77",
+            "g-77"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Group of 24",
+          "aliases": [
+            "g24",
+            "g-24"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BRICS",
+          "aliases": [
+            "brics group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Association of Southeast Asian Nations",
+          "aliases": [
+            "asean"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asia-Pacific Economic Cooperation",
+          "aliases": [
+            "apec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "European Union",
+          "aliases": [
+            "eu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Group of Ten",
+          "aliases": [
+            "g10",
+            "g-10"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Organization of Arab Petroleum Exporting Countries",
+          "aliases": [
+            "oapec"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-inflation-terms",
+      "event": "pf",
+      "theme": "inflation",
+      "text": "Name a type of inflation or price-level term",
+      "answers": [
+        {
+          "text": "Hyperinflation",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Deflation",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Stagflation",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Cost-push inflation",
+          "aliases": [
+            "cost push inflation",
+            "supply-side inflation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Demand-pull inflation",
+          "aliases": [
+            "demand pull inflation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Core inflation",
+          "aliases": [
+            "core cpi",
+            "core pce"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Headline inflation",
+          "aliases": [
+            "headline cpi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disinflation",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reflation",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Built-in inflation",
+          "aliases": [
+            "wage-price spiral",
+            "wage price spiral",
+            "built in inflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Creeping inflation",
+          "aliases": [
+            "mild inflation",
+            "gentle inflation",
+            "moderate inflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Galloping inflation",
+          "aliases": [
+            "runaway inflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Imported inflation",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asset price inflation",
+          "aliases": [
+            "asset inflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transitory inflation",
+          "aliases": [
+            "transitory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sticky inflation",
+          "aliases": [
+            "sticky prices",
+            "sticky-price inflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Greedflation",
+          "aliases": [
+            "profit-led inflation",
+            "profit inflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shrinkflation",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Core services inflation",
+          "aliases": [
+            "supercore inflation",
+            "supercore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Expected inflation",
+          "aliases": [
+            "inflation expectations",
+            "anticipated inflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Unanticipated inflation",
+          "aliases": [
+            "unexpected inflation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inflation tax",
+          "aliases": [
+            "seigniorage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bracket creep",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Menu costs",
+          "aliases": [
+            "menu cost"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shoe-leather costs",
+          "aliases": [
+            "shoeleather costs",
+            "shoe leather costs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cost-of-living adjustment",
+          "aliases": [
+            "cola",
+            "cost of living adjustment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Debt deflation",
+          "aliases": [
+            "fisher debt deflation",
+            "debt-deflation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phillips curve",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "NAIRU",
+          "aliases": [
+            "non-accelerating inflation rate of unemployment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chained CPI",
+          "aliases": [
+            "c-cpi-u",
+            "chained consumer price index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inflation targeting",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Currency debasement",
+          "aliases": [
+            "debasement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Price revolution",
+          "aliases": [
+            "the price revolution",
+            "european price revolution",
+            "spanish silver inflation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Repressed inflation",
+          "aliases": [
+            "suppressed inflation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cantillon effect",
+          "aliases": [
+            "cantillon effects"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-unemployment-types",
+      "event": "pf",
+      "theme": "unemployment",
+      "text": "Name a type or measure of unemployment",
+      "answers": [
+        {
+          "text": "Frictional unemployment",
+          "aliases": [
+            "frictional"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Structural unemployment",
+          "aliases": [
+            "structural"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cyclical unemployment",
+          "aliases": [
+            "cyclical"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Seasonal unemployment",
+          "aliases": [
+            "seasonal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Technological unemployment",
+          "aliases": [
+            "technological",
+            "automation unemployment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Long-term unemployment",
+          "aliases": [
+            "long term unemployment",
+            "chronic unemployment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Underemployment",
+          "aliases": [
+            "underemployed"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Natural rate of unemployment",
+          "aliases": [
+            "natural unemployment",
+            "natural rate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Voluntary unemployment",
+          "aliases": [
+            "voluntary"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Involuntary unemployment",
+          "aliases": [
+            "involuntary"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disguised unemployment",
+          "aliases": [
+            "hidden unemployment",
+            "disguised"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Discouraged workers",
+          "aliases": [
+            "discouraged worker",
+            "marginally attached workers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "U-3",
+          "aliases": [
+            "u3",
+            "official unemployment rate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "U-6",
+          "aliases": [
+            "u6",
+            "broad unemployment rate",
+            "underutilization rate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "U-1",
+          "aliases": [
+            "u1"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "U-2",
+          "aliases": [
+            "u2"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "U-4",
+          "aliases": [
+            "u4"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "U-5",
+          "aliases": [
+            "u5"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Classical unemployment",
+          "aliases": [
+            "real wage unemployment",
+            "wage unemployment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Demand-deficient unemployment",
+          "aliases": [
+            "keynesian unemployment",
+            "demand deficient unemployment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jobless recovery",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hysteresis",
+          "aliases": [
+            "unemployment hysteresis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Youth unemployment",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mismatch unemployment",
+          "aliases": [
+            "skills mismatch",
+            "skill mismatch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regional unemployment",
+          "aliases": [
+            "geographical unemployment",
+            "spatial mismatch"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Search unemployment",
+          "aliases": [
+            "search theory unemployment",
+            "job search unemployment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Insider-outsider unemployment",
+          "aliases": [
+            "insider outsider theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Efficiency wage unemployment",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Beveridge curve",
+          "aliases": [
+            "job vacancy curve"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-antitrust",
+      "event": "pf",
+      "theme": "antitrust",
+      "text": "Name a US antitrust law or landmark antitrust case",
+      "answers": [
+        {
+          "text": "Sherman Antitrust Act",
+          "aliases": [
+            "sherman act",
+            "sherman antitrust",
+            "sherman"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Clayton Antitrust Act",
+          "aliases": [
+            "clayton act",
+            "clayton"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Standard Oil v. United States",
+          "aliases": [
+            "standard oil",
+            "standard oil breakup",
+            "standard oil case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United States v. Microsoft",
+          "aliases": [
+            "microsoft antitrust case",
+            "microsoft case",
+            "us v microsoft"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Breakup of AT&T",
+          "aliases": [
+            "at&t breakup",
+            "united states v. at&t",
+            "bell system breakup",
+            "at&t divestiture",
+            "ma bell breakup"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Trade Commission Act",
+          "aliases": [
+            "ftc act",
+            "federal trade commission act of 1914"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Robinson-Patman Act",
+          "aliases": [
+            "robinson patman act",
+            "robinson-patman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Celler-Kefauver Act",
+          "aliases": [
+            "celler kefauver act",
+            "anti-merger act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hart-Scott-Rodino Act",
+          "aliases": [
+            "hsr act",
+            "hart scott rodino",
+            "hsr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Northern Securities Co. v. United States",
+          "aliases": [
+            "northern securities",
+            "northern securities case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. American Tobacco Co.",
+          "aliases": [
+            "american tobacco",
+            "american tobacco case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Alcoa",
+          "aliases": [
+            "alcoa",
+            "united states v. aluminum company of america",
+            "alcoa case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brown Shoe Co. v. United States",
+          "aliases": [
+            "brown shoe",
+            "brown shoe case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Philadelphia National Bank",
+          "aliases": [
+            "philadelphia national bank",
+            "pnb case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Paramount Pictures",
+          "aliases": [
+            "paramount decrees",
+            "paramount case",
+            "paramount decree"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. IBM",
+          "aliases": [
+            "ibm antitrust case",
+            "ibm case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Google",
+          "aliases": [
+            "google search antitrust case",
+            "us v google",
+            "google antitrust case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "FTC v. Meta",
+          "aliases": [
+            "ftc v. facebook",
+            "facebook antitrust case",
+            "meta antitrust case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "FTC v. Amazon",
+          "aliases": [
+            "amazon antitrust case",
+            "ftc amazon lawsuit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NCAA v. Alston",
+          "aliases": [
+            "alston",
+            "ncaa v alston"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NCAA v. Board of Regents of the University of Oklahoma",
+          "aliases": [
+            "ncaa v. board of regents",
+            "board of regents case",
+            "ncaa board of regents"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ohio v. American Express",
+          "aliases": [
+            "amex case",
+            "ohio v amex",
+            "ohio v. amex"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leegin Creative Leather Products v. PSKS",
+          "aliases": [
+            "leegin",
+            "leegin case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bell Atlantic v. Twombly",
+          "aliases": [
+            "twombly",
+            "bell atlantic corp. v. twombly"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Verizon v. Trinko",
+          "aliases": [
+            "trinko",
+            "verizon communications v. law offices of curtis v. trinko"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illinois Brick Co. v. Illinois",
+          "aliases": [
+            "illinois brick",
+            "illinois brick doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brunswick Corp. v. Pueblo Bowl-O-Mat",
+          "aliases": [
+            "brunswick",
+            "antitrust injury",
+            "pueblo bowl-o-mat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Matsushita v. Zenith",
+          "aliases": [
+            "matsushita electric v. zenith radio",
+            "matsushita"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eastman Kodak v. Image Technical Services",
+          "aliases": [
+            "kodak v. image technical",
+            "eastman kodak case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aspen Skiing v. Aspen Highlands",
+          "aliases": [
+            "aspen skiing",
+            "aspen skiing co."
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Continental T.V. v. GTE Sylvania",
+          "aliases": [
+            "gte sylvania",
+            "continental tv v gte sylvania",
+            "sylvania case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Socony-Vacuum Oil",
+          "aliases": [
+            "socony-vacuum",
+            "socony vacuum",
+            "socony-vacuum case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Topco Associates",
+          "aliases": [
+            "topco",
+            "topco case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Appalachian Coals v. United States",
+          "aliases": [
+            "appalachian coals"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Copperweld Corp. v. Independence Tube",
+          "aliases": [
+            "copperweld",
+            "copperweld doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Terminal Railroad Association",
+          "aliases": [
+            "terminal railroad",
+            "terminal railroad case",
+            "essential facilities doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chicago Board of Trade v. United States",
+          "aliases": [
+            "chicago board of trade case",
+            "rule of reason case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. E. C. Knight Co.",
+          "aliases": [
+            "e. c. knight",
+            "ec knight",
+            "sugar trust case",
+            "united states v. e.c. knight"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Trans-Missouri Freight Association",
+          "aliases": [
+            "trans-missouri freight",
+            "trans missouri freight"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Von's Grocery",
+          "aliases": [
+            "von's grocery",
+            "vons grocery",
+            "von's grocery case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. General Dynamics",
+          "aliases": [
+            "general dynamics case",
+            "general dynamics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Apple e-books case",
+          "aliases": [
+            "united states v. apple",
+            "apple ebooks antitrust",
+            "apple e-book case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epic Games v. Apple",
+          "aliases": [
+            "epic v apple",
+            "epic v. apple"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epic Games v. Google",
+          "aliases": [
+            "epic v google",
+            "epic v. google"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capper-Volstead Act",
+          "aliases": [
+            "capper volstead act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Webb-Pomerene Act",
+          "aliases": [
+            "webb pomerene act",
+            "webb-pomerene export trade act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "McCarran-Ferguson Act",
+          "aliases": [
+            "mccarran ferguson act",
+            "mccarran-ferguson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Miller-Tydings Act",
+          "aliases": [
+            "miller tydings act",
+            "fair trade laws"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wheeler-Lea Act",
+          "aliases": [
+            "wheeler lea act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Expediting Act",
+          "aliases": [
+            "antitrust expediting act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antitrust Procedures and Penalties Act",
+          "aliases": [
+            "tunney act",
+            "tunney act review"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Merger Guidelines",
+          "aliases": [
+            "horizontal merger guidelines",
+            "doj merger guidelines",
+            "2023 merger guidelines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nynex Corp. v. Discon",
+          "aliases": [
+            "nynex v. discon",
+            "nynex"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spectrum Sports v. McQuillan",
+          "aliases": [
+            "spectrum sports"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lorain Journal Co. v. United States",
+          "aliases": [
+            "lorain journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Interstate Circuit v. United States",
+          "aliases": [
+            "interstate circuit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Addyston Pipe and Steel Co. v. United States",
+          "aliases": [
+            "addyston pipe",
+            "addyston pipe & steel",
+            "addyston pipe & steel co. v. united states"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

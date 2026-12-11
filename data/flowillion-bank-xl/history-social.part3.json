@@ -1,0 +1,3828 @@
+{
+  "slice": "history-social",
+  "prompts": [
+    {
+      "id": "xl-history-social-public-health-interventions",
+      "event": "pf",
+      "theme": "public-health",
+      "text": "Name a public health intervention",
+      "answers": [
+        {
+          "text": "Vaccination",
+          "aliases": [
+            "Immunization",
+            "Vaccines",
+            "Mass vaccination",
+            "Vaccination campaigns"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Quarantine",
+          "aliases": [
+            "Quarantines"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mask mandates",
+          "aliases": [
+            "Mask requirements",
+            "Masking",
+            "Face mask mandates"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Contact tracing",
+          "aliases": [
+            "Test and trace"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Social distancing",
+          "aliases": [
+            "Physical distancing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lockdowns",
+          "aliases": [
+            "Stay-at-home orders",
+            "Shelter in place orders",
+            "Lockdown"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Water fluoridation",
+          "aliases": [
+            "Fluoridation",
+            "Fluoride in water"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tobacco taxes",
+          "aliases": [
+            "Cigarette tax",
+            "Cigarette taxes",
+            "Tobacco tax"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Smoking bans",
+          "aliases": [
+            "Indoor smoking bans",
+            "Smoke-free laws",
+            "Clean indoor air laws"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sugar tax",
+          "aliases": [
+            "Soda tax",
+            "Sugar-sweetened beverage tax",
+            "Sweetened drink tax"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Needle exchange programs",
+          "aliases": [
+            "Syringe exchange",
+            "Needle exchange",
+            "Syringe services programs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Naloxone distribution",
+          "aliases": [
+            "Narcan distribution",
+            "Naloxone access",
+            "Overdose reversal drugs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Supervised injection sites",
+          "aliases": [
+            "Safe injection sites",
+            "Overdose prevention centers",
+            "Supervised consumption sites"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Seat belt laws",
+          "aliases": [
+            "Seatbelt laws",
+            "Mandatory seat belts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Helmet laws",
+          "aliases": [
+            "Motorcycle helmet laws",
+            "Bicycle helmet laws"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drunk driving laws",
+          "aliases": [
+            "DUI laws",
+            "Blood alcohol limits",
+            "Drunk driving penalties"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sex education",
+          "aliases": [
+            "Comprehensive sex education",
+            "Sexual health education"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Condom distribution",
+          "aliases": [
+            "Free condoms",
+            "Condom access programs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clean water and sanitation",
+          "aliases": [
+            "Sanitation systems",
+            "Sewage systems",
+            "Water chlorination",
+            "Water treatment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Handwashing campaigns",
+          "aliases": [
+            "Hand hygiene campaigns",
+            "Handwashing promotion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pasteurization",
+          "aliases": [
+            "Milk pasteurization",
+            "Pasteurized milk laws"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vaccine mandates",
+          "aliases": [
+            "School vaccine requirements",
+            "Vaccine requirements",
+            "Mandatory vaccination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicaid expansion",
+          "aliases": [
+            "Expanding Medicaid"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Universal health coverage",
+          "aliases": [
+            "Universal healthcare",
+            "Universal health insurance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cancer screening",
+          "aliases": [
+            "Mammography screening",
+            "Mass screening",
+            "Colonoscopy screening"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Plain packaging",
+          "aliases": [
+            "Plain cigarette packaging",
+            "Standardized tobacco packaging"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Graphic warning labels",
+          "aliases": [
+            "Health warning labels",
+            "Cigarette warning labels"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trans fat ban",
+          "aliases": [
+            "Banning trans fats",
+            "Trans fat restrictions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food fortification",
+          "aliases": [
+            "Iodized salt",
+            "Folic acid fortification",
+            "Fortified flour",
+            "Salt iodization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "School meal programs",
+          "aliases": [
+            "School lunch program",
+            "School breakfast program",
+            "Free school lunches"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Methadone maintenance",
+          "aliases": [
+            "Opioid substitution therapy",
+            "Medication-assisted treatment",
+            "MAT",
+            "Medications for opioid use disorder"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "PrEP",
+          "aliases": [
+            "Pre-exposure prophylaxis",
+            "HIV PrEP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Insecticide-treated bed nets",
+          "aliases": [
+            "Mosquito nets",
+            "Bed nets",
+            "Bednets",
+            "Malaria nets"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vector control",
+          "aliases": [
+            "Mosquito control",
+            "Indoor residual spraying",
+            "DDT spraying"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lead abatement",
+          "aliases": [
+            "Lead paint removal",
+            "Phasing out leaded gasoline",
+            "Lead pipe replacement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Newborn screening",
+          "aliases": [
+            "Neonatal screening",
+            "Heel prick test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oral rehydration therapy",
+          "aliases": [
+            "ORT",
+            "Oral rehydration salts",
+            "ORS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Breastfeeding promotion",
+          "aliases": [
+            "Breastfeeding support programs",
+            "Baby-friendly hospitals"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Directly observed therapy",
+          "aliases": [
+            "DOT",
+            "DOTS",
+            "Directly observed treatment short-course"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Disease surveillance",
+          "aliases": [
+            "Public health surveillance",
+            "Epidemiological surveillance",
+            "Syndromic surveillance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food safety inspections",
+          "aliases": [
+            "Restaurant inspections",
+            "Meat inspection",
+            "Food safety regulation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community health workers",
+          "aliases": [
+            "Promotores",
+            "Community health worker programs",
+            "Village health workers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minimum legal drinking age",
+          "aliases": [
+            "Drinking age of 21",
+            "Minimum drinking age"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alcohol minimum unit pricing",
+          "aliases": [
+            "Minimum pricing for alcohol",
+            "Minimum unit pricing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Menu calorie labeling",
+          "aliases": [
+            "Calorie labeling",
+            "Nutrition labeling",
+            "Front-of-package labeling"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Safe drinking water standards",
+          "aliases": [
+            "Safe Drinking Water Act",
+            "Drinking water regulation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prescription drug monitoring programs",
+          "aliases": [
+            "PDMPs",
+            "Prescription monitoring"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Opioid prescribing limits",
+          "aliases": [
+            "Opioid prescription caps",
+            "Opioid prescribing guidelines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "988 crisis line",
+          "aliases": [
+            "988 Suicide and Crisis Lifeline",
+            "Suicide hotlines",
+            "Crisis hotlines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rabies control through dog vaccination",
+          "aliases": [
+            "Dog rabies vaccination",
+            "Rabies vaccination of dogs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deworming programs",
+          "aliases": [
+            "School-based deworming",
+            "Mass deworming"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vitamin A supplementation",
+          "aliases": [
+            "Vitamin A programs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zinc supplementation",
+          "aliases": [
+            "Zinc for diarrhea",
+            "Zinc programs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Herd immunity strategy",
+          "aliases": [
+            "Herd immunity",
+            "Natural herd immunity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Health education campaigns",
+          "aliases": [
+            "Public health messaging",
+            "Health communication campaigns",
+            "Social marketing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nicotine replacement therapy",
+          "aliases": [
+            "Smoking cessation programs",
+            "Quitlines",
+            "Nicotine patch programs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ring vaccination",
+          "aliases": [
+            "Surveillance and containment",
+            "Ring vaccination strategy"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-drug-policy-approaches",
+      "event": "pf",
+      "theme": "drug-policy",
+      "text": "Name a drug policy approach or measure",
+      "answers": [
+        {
+          "text": "War on drugs",
+          "aliases": [
+            "Drug war",
+            "Drug prohibition"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Decriminalization",
+          "aliases": [
+            "Drug decriminalization",
+            "Decriminalizing drugs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Legalization",
+          "aliases": [
+            "Drug legalization",
+            "Legalizing drugs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Harm reduction",
+          "aliases": [
+            "Harm reduction programs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cannabis legalization",
+          "aliases": [
+            "Marijuana legalization",
+            "Recreational cannabis legalization",
+            "Legalizing marijuana"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Medical marijuana",
+          "aliases": [
+            "Medical cannabis",
+            "Medical marijuana programs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Needle exchange programs",
+          "aliases": [
+            "Syringe exchange",
+            "Needle exchange"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Supervised consumption sites",
+          "aliases": [
+            "Safe injection sites",
+            "Overdose prevention centers",
+            "Supervised injection sites"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drug courts",
+          "aliases": [
+            "Drug treatment courts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mandatory minimum sentences",
+          "aliases": [
+            "Mandatory minimums for drug offenses"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medication-assisted treatment",
+          "aliases": [
+            "MAT",
+            "Methadone maintenance",
+            "Buprenorphine treatment",
+            "Opioid agonist therapy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Naloxone access",
+          "aliases": [
+            "Narcan access",
+            "Naloxone distribution",
+            "Overdose reversal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Portugal model",
+          "aliases": [
+            "Portuguese decriminalization",
+            "Portugal's 2001 drug policy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treatment instead of incarceration",
+          "aliases": [
+            "Treatment over incarceration",
+            "Diversion to treatment",
+            "Drug treatment diversion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Interdiction",
+          "aliases": [
+            "Drug interdiction",
+            "Border drug interdiction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crop eradication",
+          "aliases": [
+            "Coca eradication",
+            "Aerial fumigation",
+            "Poppy eradication"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Just Say No",
+          "aliases": [
+            "Just Say No campaign",
+            "DARE",
+            "D.A.R.E."
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Good Samaritan laws",
+          "aliases": [
+            "Overdose Good Samaritan laws",
+            "911 Good Samaritan laws"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fentanyl test strips",
+          "aliases": [
+            "Drug checking",
+            "Drug testing services",
+            "Drug checking services"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Psychedelic decriminalization",
+          "aliases": [
+            "Decriminalizing psychedelics",
+            "Decriminalizing psilocybin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Psychedelic-assisted therapy",
+          "aliases": [
+            "Psilocybin therapy",
+            "MDMA-assisted therapy",
+            "Psychedelic therapy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Safe supply programs",
+          "aliases": [
+            "Safer supply",
+            "Prescribed safer supply"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heroin-assisted treatment",
+          "aliases": [
+            "Heroin prescription",
+            "Diacetylmorphine treatment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alternative development",
+          "aliases": [
+            "Crop substitution",
+            "Crop substitution programs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oregon Measure 110",
+          "aliases": [
+            "Measure 110",
+            "Oregon drug decriminalization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dutch coffeeshop model",
+          "aliases": [
+            "Gedoogbeleid",
+            "Dutch toleration policy",
+            "Coffeeshop policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Controlled Substances Act scheduling",
+          "aliases": [
+            "Drug scheduling",
+            "Controlled Substances Act",
+            "Rescheduling cannabis",
+            "Schedule I"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan Colombia",
+          "aliases": [
+            "Plan Colombia aid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil penalties instead of criminal charges",
+          "aliases": [
+            "Civil fines for drug possession",
+            "Depenalization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asset forfeiture of drug proceeds",
+          "aliases": [
+            "Drug asset forfeiture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prescription drug monitoring programs",
+          "aliases": [
+            "PDMPs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prescription opioid restrictions",
+          "aliases": [
+            "Pill mill crackdowns",
+            "Opioid prescribing limits"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicalization of drug use",
+          "aliases": [
+            "Medicalisation",
+            "Public health approach to drugs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cannabis social clubs",
+          "aliases": [
+            "Cannabis clubs",
+            "Spanish cannabis social clubs"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-cold-war-events",
+      "event": "pf",
+      "theme": "cold-war",
+      "text": "Name a Cold War event, crisis, treaty or policy",
+      "answers": [
+        {
+          "text": "Cuban Missile Crisis",
+          "aliases": [
+            "October Crisis",
+            "Caribbean Crisis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Berlin Wall",
+          "aliases": [
+            "Construction of the Berlin Wall",
+            "Building of the Berlin Wall"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fall of the Berlin Wall",
+          "aliases": [
+            "Collapse of the Berlin Wall",
+            "1989 Berlin Wall fall"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Marshall Plan",
+          "aliases": [
+            "European Recovery Program",
+            "ERP"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Truman Doctrine",
+          "aliases": [
+            "Truman's containment policy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Vietnam War",
+          "aliases": [
+            "Second Indochina War",
+            "American War in Vietnam"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Korean War",
+          "aliases": [
+            "Korean conflict"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Space Race",
+          "aliases": [
+            "Sputnik",
+            "Launch of Sputnik",
+            "Sputnik launch"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Berlin Airlift",
+          "aliases": [
+            "Berlin Blockade",
+            "Operation Vittles",
+            "Berlin blockade and airlift"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bay of Pigs invasion",
+          "aliases": [
+            "Bay of Pigs",
+            "Playa Girón"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NATO",
+          "aliases": [
+            "Founding of NATO",
+            "North Atlantic Treaty",
+            "Formation of NATO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Warsaw Pact",
+          "aliases": [
+            "Formation of the Warsaw Pact",
+            "Warsaw Treaty Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "McCarthyism",
+          "aliases": [
+            "Second Red Scare",
+            "Red Scare",
+            "McCarthy hearings"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Containment",
+          "aliases": [
+            "Policy of containment",
+            "Containment policy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Domino theory",
+          "aliases": [
+            "Domino effect theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Détente",
+          "aliases": [
+            "Detente",
+            "Era of détente"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Soviet–Afghan War",
+          "aliases": [
+            "Soviet invasion of Afghanistan",
+            "Soviet-Afghan War",
+            "Soviet war in Afghanistan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prague Spring",
+          "aliases": [
+            "1968 Prague Spring"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hungarian Revolution of 1956",
+          "aliases": [
+            "Hungarian Uprising",
+            "1956 Hungarian Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Glasnost",
+          "aliases": [
+            "Gorbachev's openness policy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perestroika",
+          "aliases": [
+            "Gorbachev's restructuring"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dissolution of the Soviet Union",
+          "aliases": [
+            "Collapse of the USSR",
+            "Fall of the Soviet Union",
+            "Soviet collapse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iron Curtain speech",
+          "aliases": [
+            "Sinews of Peace",
+            "Churchill's Iron Curtain speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yalta Conference",
+          "aliases": [
+            "Yalta"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Potsdam Conference",
+          "aliases": [
+            "Potsdam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strategic Defense Initiative",
+          "aliases": [
+            "SDI",
+            "Star Wars program",
+            "Star Wars"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reagan Doctrine",
+          "aliases": [
+            "Reagan's rollback policy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nixon's visit to China",
+          "aliases": [
+            "Nixon goes to China",
+            "Nixon in China",
+            "Nixon's 1972 China trip"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gulf of Tonkin incident",
+          "aliases": [
+            "Gulf of Tonkin",
+            "Tonkin Gulf Resolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chinese Communist victory in 1949",
+          "aliases": [
+            "Fall of China",
+            "Communist takeover of China",
+            "Chinese Civil War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "U-2 incident",
+          "aliases": [
+            "U-2 spy plane incident",
+            "Gary Powers shootdown",
+            "1960 U-2 incident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Suez Crisis",
+          "aliases": [
+            "Suez War",
+            "1956 Suez Crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SALT I",
+          "aliases": [
+            "Strategic Arms Limitation Talks",
+            "SALT",
+            "SALT I Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SALT II",
+          "aliases": [
+            "SALT II Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-Ballistic Missile Treaty",
+          "aliases": [
+            "ABM Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "INF Treaty",
+          "aliases": [
+            "Intermediate-Range Nuclear Forces Treaty",
+            "INF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "START I",
+          "aliases": [
+            "Strategic Arms Reduction Treaty",
+            "START treaty",
+            "START"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reykjavik Summit",
+          "aliases": [
+            "Reykjavik",
+            "Reykjavik summit of 1986"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helsinki Accords",
+          "aliases": [
+            "Helsinki Final Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Partial Test Ban Treaty",
+          "aliases": [
+            "Limited Test Ban Treaty",
+            "Nuclear Test Ban Treaty",
+            "Test Ban Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear Non-Proliferation Treaty",
+          "aliases": [
+            "NPT",
+            "Non-Proliferation Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eisenhower Doctrine",
+          "aliases": [
+            "Eisenhower's Middle East policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Long Telegram",
+          "aliases": [
+            "Kennan's Long Telegram",
+            "X Article"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rosenberg trial",
+          "aliases": [
+            "Julius and Ethel Rosenberg trial",
+            "Rosenberg espionage case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hollywood blacklist",
+          "aliases": [
+            "Hollywood Ten",
+            "Blacklisting of Hollywood"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Soviet atomic bomb test",
+          "aliases": [
+            "RDS-1 test",
+            "First Soviet nuclear test",
+            "Joe-1"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sino-Soviet split",
+          "aliases": [
+            "Split between China and the USSR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iranian coup of 1953",
+          "aliases": [
+            "Operation Ajax",
+            "1953 Iranian coup",
+            "Mosaddegh coup"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guatemalan coup of 1954",
+          "aliases": [
+            "Operation PBSuccess",
+            "1954 Guatemalan coup",
+            "PBSuccess"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chilean coup of 1973",
+          "aliases": [
+            "1973 Chilean coup",
+            "Overthrow of Allende",
+            "Pinochet coup"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congo Crisis",
+          "aliases": [
+            "Congo crisis of 1960",
+            "Overthrow of Lumumba"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Angolan Civil War",
+          "aliases": [
+            "Angolan conflict"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Greek Civil War",
+          "aliases": [
+            "Greek Civil War 1946–1949"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kitchen Debate",
+          "aliases": [
+            "Nixon-Khrushchev kitchen debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vienna Summit",
+          "aliases": [
+            "Kennedy-Khrushchev Vienna summit",
+            "1961 Vienna summit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Checkpoint Charlie standoff",
+          "aliases": [
+            "Checkpoint Charlie",
+            "Checkpoint Charlie tank standoff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fall of Saigon",
+          "aliases": [
+            "Saigon 1975",
+            "End of the Vietnam War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1980 Olympic boycott",
+          "aliases": [
+            "Moscow Olympics boycott",
+            "1980 Moscow Olympics boycott"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1984 Olympic boycott",
+          "aliases": [
+            "Soviet boycott of the Los Angeles Olympics",
+            "LA Olympics boycott"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carter Doctrine",
+          "aliases": [
+            "Carter Doctrine of 1980"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iran–Contra affair",
+          "aliases": [
+            "Iran-Contra",
+            "Iran Contra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Invasion of Grenada",
+          "aliases": [
+            "Operation Urgent Fury",
+            "Grenada invasion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ping-pong diplomacy",
+          "aliases": [
+            "Ping Pong diplomacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Apollo–Soyuz Test Project",
+          "aliases": [
+            "Apollo-Soyuz",
+            "Apollo Soyuz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Korean Air Lines Flight 007 shootdown",
+          "aliases": [
+            "KAL 007",
+            "KAL007",
+            "KAL 007 shootdown"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solidarity strikes in Poland",
+          "aliases": [
+            "Gdansk strike",
+            "Gdańsk Shipyard strike",
+            "Polish Solidarity strikes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Velvet Revolution",
+          "aliases": [
+            "Czechoslovak Velvet Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "German reunification",
+          "aliases": [
+            "Reunification of Germany",
+            "Reunification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eisenhower's farewell address",
+          "aliases": [
+            "Military-industrial complex speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Operation Condor",
+          "aliases": [
+            "Plan Condor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Gladio",
+          "aliases": [
+            "Gladio",
+            "Stay-behind networks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Berlin Crisis of 1961",
+          "aliases": [
+            "Second Berlin Crisis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hotline Agreement",
+          "aliases": [
+            "Moscow–Washington hotline",
+            "Moscow-Washington hotline"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Able Archer 83",
+          "aliases": [
+            "Able Archer"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-decolonization-independence",
+      "event": "pf",
+      "theme": "decolonization",
+      "text": "Name a country that gained independence through decolonization between 1945 and 1975",
+      "answers": [
+        {
+          "text": "India",
+          "aliases": [
+            "Republic of India"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pakistan",
+          "aliases": [
+            "Islamic Republic of Pakistan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ghana",
+          "aliases": [
+            "Gold Coast"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nigeria",
+          "aliases": [
+            "Federal Republic of Nigeria"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kenya",
+          "aliases": [
+            "Republic of Kenya"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Algeria",
+          "aliases": [
+            "People's Democratic Republic of Algeria"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Indonesia",
+          "aliases": [
+            "Republic of Indonesia",
+            "Dutch East Indies"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Vietnam",
+          "aliases": [
+            "North Vietnam",
+            "Democratic Republic of Vietnam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Philippines",
+          "aliases": [
+            "Republic of the Philippines"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sri Lanka",
+          "aliases": [
+            "Ceylon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Myanmar",
+          "aliases": [
+            "Burma"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Israel",
+          "aliases": [
+            "State of Israel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jordan",
+          "aliases": [
+            "Transjordan",
+            "Hashemite Kingdom of Jordan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Syria",
+          "aliases": [
+            "Syrian Arab Republic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Libya",
+          "aliases": [
+            "United Kingdom of Libya"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Morocco",
+          "aliases": [
+            "Kingdom of Morocco"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tunisia",
+          "aliases": [
+            "Republic of Tunisia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sudan",
+          "aliases": [
+            "Republic of the Sudan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Malaysia",
+          "aliases": [
+            "Malaya",
+            "Federation of Malaya"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Singapore",
+          "aliases": [
+            "Republic of Singapore"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tanzania",
+          "aliases": [
+            "Tanganyika",
+            "Zanzibar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Uganda",
+          "aliases": [
+            "Republic of Uganda"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zambia",
+          "aliases": [
+            "Northern Rhodesia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Malawi",
+          "aliases": [
+            "Nyasaland"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Senegal",
+          "aliases": [
+            "Republic of Senegal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ivory Coast",
+          "aliases": [
+            "Côte d'Ivoire",
+            "Cote d'Ivoire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Democratic Republic of the Congo",
+          "aliases": [
+            "DR Congo",
+            "DRC",
+            "Belgian Congo",
+            "Congo-Kinshasa",
+            "Zaire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Angola",
+          "aliases": [
+            "Republic of Angola"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mozambique",
+          "aliases": [
+            "Republic of Mozambique"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jamaica",
+          "aliases": [
+            "Commonwealth of Jamaica"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cambodia",
+          "aliases": [
+            "Kingdom of Cambodia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Laos",
+          "aliases": [
+            "Lao People's Democratic Republic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cyprus",
+          "aliases": [
+            "Republic of Cyprus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trinidad and Tobago",
+          "aliases": [
+            "Trinidad",
+            "Trinidad & Tobago"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guinea",
+          "aliases": [
+            "French Guinea",
+            "Republic of Guinea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mali",
+          "aliases": [
+            "French Sudan",
+            "Republic of Mali"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Niger",
+          "aliases": [
+            "Republic of Niger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chad",
+          "aliases": [
+            "Republic of Chad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Benin",
+          "aliases": [
+            "Dahomey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burkina Faso",
+          "aliases": [
+            "Upper Volta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Togo",
+          "aliases": [
+            "Togolese Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cameroon",
+          "aliases": [
+            "Republic of Cameroon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Madagascar",
+          "aliases": [
+            "Malagasy Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gabon",
+          "aliases": [
+            "Gabonese Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Central African Republic",
+          "aliases": [
+            "CAR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Republic of the Congo",
+          "aliases": [
+            "Congo-Brazzaville",
+            "Congo Brazzaville",
+            "French Congo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mauritania",
+          "aliases": [
+            "Islamic Republic of Mauritania"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Somalia",
+          "aliases": [
+            "Somali Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sierra Leone",
+          "aliases": [
+            "Republic of Sierra Leone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rwanda",
+          "aliases": [
+            "Republic of Rwanda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burundi",
+          "aliases": [
+            "Republic of Burundi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kuwait",
+          "aliases": [
+            "State of Kuwait"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Malta",
+          "aliases": [
+            "Republic of Malta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gambia",
+          "aliases": [
+            "The Gambia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maldives",
+          "aliases": [
+            "Republic of Maldives"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Botswana",
+          "aliases": [
+            "Bechuanaland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lesotho",
+          "aliases": [
+            "Basutoland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guyana",
+          "aliases": [
+            "British Guiana"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barbados",
+          "aliases": [
+            "Commonwealth of Barbados"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mauritius",
+          "aliases": [
+            "Republic of Mauritius"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eswatini",
+          "aliases": [
+            "Swaziland",
+            "Kingdom of Eswatini"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equatorial Guinea",
+          "aliases": [
+            "Spanish Guinea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fiji",
+          "aliases": [
+            "Republic of Fiji"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bahrain",
+          "aliases": [
+            "Kingdom of Bahrain"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Qatar",
+          "aliases": [
+            "State of Qatar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Arab Emirates",
+          "aliases": [
+            "UAE",
+            "Trucial States"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bahamas",
+          "aliases": [
+            "The Bahamas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Grenada",
+          "aliases": [
+            "Spice Isle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guinea-Bissau",
+          "aliases": [
+            "Portuguese Guinea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cape Verde",
+          "aliases": [
+            "Cabo Verde"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "São Tomé and Príncipe",
+          "aliases": [
+            "Sao Tome and Principe",
+            "Sao Tome",
+            "São Tomé"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comoros",
+          "aliases": [
+            "Union of the Comoros"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Suriname",
+          "aliases": [
+            "Dutch Guiana",
+            "Surinam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Papua New Guinea",
+          "aliases": [
+            "PNG"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tonga",
+          "aliases": [
+            "Kingdom of Tonga"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samoa",
+          "aliases": [
+            "Western Samoa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "South Yemen",
+          "aliases": [
+            "People's Republic of South Yemen",
+            "Aden",
+            "People's Democratic Republic of Yemen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nauru",
+          "aliases": [
+            "Republic of Nauru",
+            "Pleasant Island"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-famous-speeches",
+      "event": "ld",
+      "theme": "speeches",
+      "text": "Name a famous speech or address",
+      "answers": [
+        {
+          "text": "I Have a Dream",
+          "aliases": [
+            "I Have a Dream speech",
+            "MLK's I Have a Dream"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gettysburg Address",
+          "aliases": [
+            "Lincoln's Gettysburg Address"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tear down this wall",
+          "aliases": [
+            "Reagan's Brandenburg Gate speech",
+            "Brandenburg Gate speech",
+            "Mr. Gorbachev, tear down this wall"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ask not what your country can do for you",
+          "aliases": [
+            "JFK inaugural address",
+            "Kennedy inaugural address",
+            "Kennedy's inaugural address"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "We shall fight on the beaches",
+          "aliases": [
+            "Churchill's We Shall Fight on the Beaches",
+            "Fight on the beaches"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Give me liberty or give me death",
+          "aliases": [
+            "Patrick Henry's speech",
+            "Liberty or death speech"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "A Date Which Will Live in Infamy",
+          "aliases": [
+            "Day of Infamy speech",
+            "FDR's Pearl Harbor address",
+            "Infamy speech"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ain't I a Woman?",
+          "aliases": [
+            "Ain't I a Woman",
+            "Sojourner Truth's speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "I've Been to the Mountaintop",
+          "aliases": [
+            "Mountaintop speech",
+            "I've Been to the Mountaintop speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ich bin ein Berliner",
+          "aliases": [
+            "I am a Berliner",
+            "Kennedy's Berlin speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Ballot or the Bullet",
+          "aliases": [
+            "Ballot or the Bullet",
+            "Malcolm X's Ballot or the Bullet"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Blood, Toil, Tears and Sweat",
+          "aliases": [
+            "Blood toil tears and sweat",
+            "Churchill's first speech as Prime Minister"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "This was their finest hour",
+          "aliases": [
+            "Their Finest Hour",
+            "Finest Hour speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "First Inaugural Address of Franklin Roosevelt",
+          "aliases": [
+            "Nothing to fear but fear itself",
+            "FDR's first inaugural",
+            "The only thing we have to fear is fear itself"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Four Freedoms speech",
+          "aliases": [
+            "Four Freedoms",
+            "FDR's Four Freedoms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "What to the Slave Is the Fourth of July?",
+          "aliases": [
+            "Fourth of July speech by Frederick Douglass",
+            "What to the Slave is the 4th of July"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Washington's Farewell Address",
+          "aliases": [
+            "George Washington's Farewell Address",
+            "Farewell Address of Washington"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eisenhower's Farewell Address",
+          "aliases": [
+            "Military-industrial complex speech",
+            "Eisenhower farewell address"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross of Gold speech",
+          "aliases": [
+            "Cross of Gold",
+            "William Jennings Bryan's Cross of Gold"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tryst with Destiny",
+          "aliases": [
+            "A Tryst with Destiny",
+            "Nehru's independence speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lincoln's Second Inaugural Address",
+          "aliases": [
+            "With malice toward none",
+            "Second Inaugural Address"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "A House Divided",
+          "aliases": [
+            "House Divided speech",
+            "Lincoln's House Divided speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iron Curtain speech",
+          "aliases": [
+            "Sinews of Peace",
+            "Churchill's Iron Curtain speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wind of Change speech",
+          "aliases": [
+            "Wind of Change",
+            "Macmillan's Wind of Change"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "We choose to go to the Moon",
+          "aliases": [
+            "Moon speech",
+            "Rice University speech",
+            "Kennedy's Rice speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Evil Empire speech",
+          "aliases": [
+            "Evil Empire",
+            "Reagan's Evil Empire speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rivers of Blood speech",
+          "aliases": [
+            "Rivers of Blood",
+            "Enoch Powell's Rivers of Blood"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "I Am Prepared to Die",
+          "aliases": [
+            "Rivonia Trial speech",
+            "Nelson Mandela's Rivonia speech",
+            "Mandela's Rivonia Trial statement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Obama's 2004 Democratic National Convention keynote",
+          "aliases": [
+            "Audacity of Hope speech",
+            "2004 DNC keynote",
+            "Obama's 2004 keynote"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "A More Perfect Union",
+          "aliases": [
+            "Obama's race speech",
+            "Obama's A More Perfect Union speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Quit India speech",
+          "aliases": [
+            "Do or Die speech",
+            "Gandhi's Do or Die speech",
+            "Quit India"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Checkers speech",
+          "aliases": [
+            "Checkers",
+            "Nixon's Checkers speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crisis of confidence speech",
+          "aliases": [
+            "Malaise speech",
+            "Carter's malaise speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "We Shall Overcome speech",
+          "aliases": [
+            "LBJ's voting rights speech",
+            "LBJ We Shall Overcome",
+            "The American Promise"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Man in the Arena",
+          "aliases": [
+            "Citizenship in a Republic",
+            "The Man in the Arena",
+            "Roosevelt's Sorbonne speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Nationalism speech",
+          "aliases": [
+            "New Nationalism",
+            "Osawatomie speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cooper Union Address",
+          "aliases": [
+            "Cooper Union speech",
+            "Lincoln's Cooper Union speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Beyond Vietnam",
+          "aliases": [
+            "Beyond Vietnam speech",
+            "MLK's Beyond Vietnam",
+            "A Time to Break Silence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truman Doctrine speech",
+          "aliases": [
+            "Truman's address to Congress in 1947"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marshall Plan speech",
+          "aliases": [
+            "Marshall's Harvard speech",
+            "Harvard commencement speech of 1947"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secret Speech",
+          "aliases": [
+            "Khrushchev's Secret Speech",
+            "On the Cult of Personality",
+            "Khrushchev's secret speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atoms for Peace",
+          "aliases": [
+            "Atoms for Peace speech",
+            "Eisenhower's Atoms for Peace"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fourteen Points",
+          "aliases": [
+            "Wilson's Fourteen Points",
+            "Fourteen Points speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quarantine speech",
+          "aliases": [
+            "FDR's Quarantine speech",
+            "Quarantine the aggressors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "A Time for Choosing",
+          "aliases": [
+            "Reagan's A Time for Choosing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Challenger disaster address",
+          "aliases": [
+            "Reagan's Challenger speech",
+            "Challenger address"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nixon's resignation speech",
+          "aliases": [
+            "Nixon resignation address",
+            "Resignation address"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American University speech",
+          "aliases": [
+            "A Strategy of Peace",
+            "Kennedy's peace speech",
+            "JFK American University address"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Address on the death of Martin Luther King",
+          "aliases": [
+            "RFK's speech on the assassination of MLK",
+            "Robert Kennedy's Indianapolis speech",
+            "On the Mindless Menace of Violence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atlanta Compromise",
+          "aliases": [
+            "Atlanta Exposition Address",
+            "Booker T. Washington's Atlanta speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Funeral Oration of Pericles",
+          "aliases": [
+            "Pericles' Funeral Oration",
+            "Pericles funeral speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sermon on the Mount",
+          "aliases": [
+            "Jesus's Sermon on the Mount"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Elizabeth I's Tilbury speech",
+          "aliases": [
+            "Tilbury speech",
+            "Speech to the Troops at Tilbury",
+            "Heart and stomach of a king"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Here I Stand",
+          "aliases": [
+            "Luther at the Diet of Worms",
+            "Martin Luther's Here I Stand"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal of 18 June",
+          "aliases": [
+            "De Gaulle's Appeal of 18 June",
+            "L'Appel du 18 juin",
+            "Appeal of June 18"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedom or Death",
+          "aliases": [
+            "Pankhurst's Freedom or Death speech",
+            "Emmeline Pankhurst's Freedom or Death"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Women's Rights Are Human Rights",
+          "aliases": [
+            "Hillary Clinton's Beijing speech",
+            "Beijing speech of 1995"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Malala Yousafzai's address to the United Nations",
+          "aliases": [
+            "Malala's UN speech",
+            "Malala UN speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "How dare you",
+          "aliases": [
+            "Greta Thunberg's UN speech",
+            "Thunberg's How Dare You speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HeForShe speech",
+          "aliases": [
+            "Emma Watson's UN speech",
+            "HeForShe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chief Joseph's surrender speech",
+          "aliases": [
+            "I will fight no more forever",
+            "Chief Joseph speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mandela's inaugural address",
+          "aliases": [
+            "Never, never and never again",
+            "Nelson Mandela's 1994 inaugural address"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mandela's release speech",
+          "aliases": [
+            "Nelson Mandela's 1990 speech in Cape Town",
+            "Mandela's speech from the Cape Town City Hall balcony"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barbara Jordan's Judiciary Committee statement",
+          "aliases": [
+            "Barbara Jordan impeachment speech",
+            "Barbara Jordan's 1974 statement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barbara Jordan's 1976 keynote address",
+          "aliases": [
+            "Barbara Jordan's DNC keynote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shirley Chisholm's Equal Rights for Women speech",
+          "aliases": [
+            "Equal Rights for Women speech",
+            "Chisholm's ERA speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Declaration of Sentiments",
+          "aliases": [
+            "Seneca Falls Declaration",
+            "Declaration of Sentiments and Resolutions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Susan B. Anthony's On Women's Right to Vote",
+          "aliases": [
+            "Is It a Crime for a Citizen of the United States to Vote?",
+            "Anthony's trial speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cicero's Catilinarian Orations",
+          "aliases": [
+            "Catilinarian orations",
+            "In Catilinam",
+            "How long, O Catiline"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Demosthenes' Philippics",
+          "aliases": [
+            "Philippics",
+            "Philippic orations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Urban II's Clermont speech",
+          "aliases": [
+            "Council of Clermont speech",
+            "Pope Urban II's speech at Clermont"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mao's Chinese people have stood up speech",
+          "aliases": [
+            "The Chinese people have stood up",
+            "Mao's 1949 proclamation",
+            "Proclamation of the People's Republic of China"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lumumba's independence day speech",
+          "aliases": [
+            "Patrice Lumumba's speech",
+            "Lumumba's Independence Day address"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nkrumah's independence speech",
+          "aliases": [
+            "Ghana is free forever",
+            "Nkrumah's Independence Day speech"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gorbachev's 1988 address to the UN",
+          "aliases": [
+            "Gorbachev's UN speech",
+            "Gorbachev's 1988 UN speech"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thatcher's The Lady's Not for Turning",
+          "aliases": [
+            "The Lady's not for turning",
+            "Lady's Not for Turning speech"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sukarno's Birth of Pancasila speech",
+          "aliases": [
+            "Birth of Pancasila",
+            "Sukarno's Pancasila speech"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Haile Selassie's 1936 address to the League of Nations",
+          "aliases": [
+            "Haile Selassie's League of Nations speech",
+            "Haile Selassie's appeal to the League of Nations"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-feminist-theories",
+      "event": "ld",
+      "theme": "feminism",
+      "text": "Name a type, branch or wave of feminism",
+      "answers": [
+        {
+          "text": "Liberal feminism",
+          "aliases": [
+            "Liberal feminist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Radical feminism",
+          "aliases": [
+            "Radical feminist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Intersectional feminism",
+          "aliases": [
+            "Intersectionality",
+            "Intersectional feminist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Third-wave feminism",
+          "aliases": [
+            "Third wave feminism",
+            "Third wave"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second-wave feminism",
+          "aliases": [
+            "Second wave feminism",
+            "Second wave"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "First-wave feminism",
+          "aliases": [
+            "First wave feminism",
+            "First wave"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Socialist feminism",
+          "aliases": [
+            "Marxist feminism",
+            "Socialist feminist"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Black feminism",
+          "aliases": [
+            "Black feminist thought"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ecofeminism",
+          "aliases": [
+            "Eco-feminism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fourth-wave feminism",
+          "aliases": [
+            "Fourth wave feminism",
+            "Fourth wave"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cultural feminism",
+          "aliases": [
+            "Difference feminism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Postmodern feminism",
+          "aliases": [
+            "Poststructuralist feminism",
+            "Postmodern feminist"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Postcolonial feminism",
+          "aliases": [
+            "Third world feminism",
+            "Transnational feminism",
+            "Decolonial feminism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anarcha-feminism",
+          "aliases": [
+            "Anarchist feminism",
+            "Anarcho-feminism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Womanism",
+          "aliases": [
+            "Womanist theory",
+            "Womanist"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sex-positive feminism",
+          "aliases": [
+            "Pro-sex feminism",
+            "Sex positive feminism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lesbian feminism",
+          "aliases": [
+            "Lesbian feminist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Separatist feminism",
+          "aliases": [
+            "Feminist separatism",
+            "Separatism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Standpoint feminism",
+          "aliases": [
+            "Feminist standpoint theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Existentialist feminism",
+          "aliases": [
+            "Beauvoirian feminism",
+            "Existential feminism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Libertarian feminism",
+          "aliases": [
+            "Individualist feminism",
+            "Equity feminism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Islamic feminism",
+          "aliases": [
+            "Muslim feminism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Christian feminism",
+          "aliases": [
+            "Evangelical feminism",
+            "Biblical feminism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-pornography feminism",
+          "aliases": [
+            "Anti-porn feminism",
+            "Anti-pornography movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Care ethics",
+          "aliases": [
+            "Ethics of care",
+            "Feminist care ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Queer feminism",
+          "aliases": [
+            "Queer theory feminism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trans feminism",
+          "aliases": [
+            "Transfeminism",
+            "Trans-inclusive feminism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gender-critical feminism",
+          "aliases": [
+            "Trans-exclusionary radical feminism",
+            "TERF",
+            "Gender critical feminism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chicana feminism",
+          "aliases": [
+            "Xicanisma",
+            "Chicana feminist thought"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Material feminism",
+          "aliases": [
+            "Feminist materialism",
+            "New materialist feminism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cyberfeminism",
+          "aliases": [
+            "Techno-feminism",
+            "Technofeminism",
+            "Xenofeminism"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-womens-rights-milestones",
+      "event": "congress",
+      "theme": "womens-rights",
+      "text": "Name a milestone, law, case or event in the history of women's rights",
+      "answers": [
+        {
+          "text": "Seneca Falls Convention",
+          "aliases": [
+            "Seneca Falls",
+            "1848 Seneca Falls Convention"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "19th Amendment",
+          "aliases": [
+            "Nineteenth Amendment",
+            "Women's suffrage amendment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Roe v. Wade",
+          "aliases": [
+            "Roe",
+            "Roe v Wade"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Title IX",
+          "aliases": [
+            "Title IX of the Education Amendments"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Equal Rights Amendment",
+          "aliases": [
+            "ERA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dobbs v. Jackson Women's Health Organization",
+          "aliases": [
+            "Dobbs",
+            "Dobbs v Jackson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Equal Pay Act of 1963",
+          "aliases": [
+            "Equal Pay Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Griswold v. Connecticut",
+          "aliases": [
+            "Griswold",
+            "Griswold v Connecticut"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Approval of the birth control pill",
+          "aliases": [
+            "FDA approval of the Pill",
+            "The Pill",
+            "Birth control pill approval"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Feminine Mystique",
+          "aliases": [
+            "Publication of The Feminine Mystique",
+            "Betty Friedan's The Feminine Mystique"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Organization for Women",
+          "aliases": [
+            "NOW",
+            "Founding of NOW"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Triangle Shirtwaist Factory fire",
+          "aliases": [
+            "Triangle Shirtwaist fire",
+            "Triangle fire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Women's March",
+          "aliases": [
+            "2017 Women's March",
+            "Women's March on Washington"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Violence Against Women Act",
+          "aliases": [
+            "VAWA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Planned Parenthood v. Casey",
+          "aliases": [
+            "Casey",
+            "Planned Parenthood v Casey"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Declaration of Sentiments",
+          "aliases": [
+            "Seneca Falls Declaration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rosie the Riveter and women in WWII industry",
+          "aliases": [
+            "Rosie the Riveter",
+            "Women in the wartime workforce"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Election of Jeannette Rankin",
+          "aliases": [
+            "Jeannette Rankin elected to Congress",
+            "First woman elected to Congress"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Title VII of the Civil Rights Act",
+          "aliases": [
+            "Title VII",
+            "Title VII sex discrimination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pregnancy Discrimination Act",
+          "aliases": [
+            "PDA 1978"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lilly Ledbetter Fair Pay Act",
+          "aliases": [
+            "Ledbetter Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reed v. Reed",
+          "aliases": [
+            "Reed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Muller v. Oregon",
+          "aliases": [
+            "Muller"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bradwell v. Illinois",
+          "aliases": [
+            "Bradwell"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minor v. Happersett",
+          "aliases": [
+            "Minor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Women's Strike for Equality",
+          "aliases": [
+            "1970 Women's Strike for Equality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bread and Roses strike",
+          "aliases": [
+            "Lawrence textile strike",
+            "Lawrence strike of 1912"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1913 Woman Suffrage Procession",
+          "aliases": [
+            "Suffrage parade of 1913",
+            "Women's Suffrage Parade"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Beijing Declaration and Platform for Action",
+          "aliases": [
+            "Fourth World Conference on Women",
+            "Beijing Conference",
+            "Beijing 1995"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adoption of CEDAW",
+          "aliases": [
+            "CEDAW adoption",
+            "CEDAW"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Representation of the People Act 1918",
+          "aliases": [
+            "Representation of the People Act",
+            "1918 Representation of the People Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equal Franchise Act 1928",
+          "aliases": [
+            "Equal Franchise Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Married Women's Property Acts",
+          "aliases": [
+            "Married Women's Property Act",
+            "Coverture reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Women's suffrage in New Zealand",
+          "aliases": [
+            "New Zealand women's suffrage 1893",
+            "1893 New Zealand suffrage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appointment of Sandra Day O'Connor",
+          "aliases": [
+            "Sandra Day O'Connor appointed to the Supreme Court",
+            "First female Supreme Court justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Geraldine Ferraro's vice presidential nomination",
+          "aliases": [
+            "Ferraro nomination",
+            "1984 Ferraro nomination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Miss America protest of 1968",
+          "aliases": [
+            "1968 Miss America protest",
+            "Bra burning myth protest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ms. magazine founding",
+          "aliases": [
+            "Founding of Ms. magazine",
+            "Ms. Magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Matchgirls' strike",
+          "aliases": [
+            "Match girls strike",
+            "Bryant and May strike of 1888"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Women's Day",
+          "aliases": [
+            "First International Women's Day"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Married women's right to work",
+          "aliases": [
+            "Ending marriage bars",
+            "Marriage bar abolition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frontiero v. Richardson",
+          "aliases": [
+            "Frontiero"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Craig v. Boren",
+          "aliases": [
+            "Craig"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Virginia",
+          "aliases": [
+            "VMI case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Night of Terror",
+          "aliases": [
+            "Occoquan Workhouse suffragist arrests",
+            "Occoquan Night of Terror",
+            "Night of Terror at Occoquan"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-lgbtq-milestones",
+      "event": "pf",
+      "theme": "lgbtq",
+      "text": "Name a milestone, law, case or event in LGBTQ rights history",
+      "answers": [
+        {
+          "text": "Stonewall riots",
+          "aliases": [
+            "Stonewall uprising",
+            "Stonewall",
+            "Stonewall Inn riots"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Obergefell v. Hodges",
+          "aliases": [
+            "Obergefell",
+            "Obergefell v Hodges"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Don't Ask, Don't Tell",
+          "aliases": [
+            "DADT",
+            "Don't Ask Don't Tell"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lawrence v. Texas",
+          "aliases": [
+            "Lawrence"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Defense of Marriage Act",
+          "aliases": [
+            "DOMA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Repeal of Don't Ask, Don't Tell",
+          "aliases": [
+            "DADT repeal",
+            "Don't Ask Don't Tell Repeal Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bostock v. Clayton County",
+          "aliases": [
+            "Bostock"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States v. Windsor",
+          "aliases": [
+            "Windsor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Romer v. Evans",
+          "aliases": [
+            "Romer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Election of Harvey Milk",
+          "aliases": [
+            "Harvey Milk's election",
+            "Harvey Milk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "AIDS crisis",
+          "aliases": [
+            "HIV/AIDS epidemic",
+            "AIDS epidemic",
+            "ACT UP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Respect for Marriage Act",
+          "aliases": [
+            "Respect for Marriage Act of 2022"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Proposition 8",
+          "aliases": [
+            "Prop 8",
+            "California Proposition 8",
+            "Hollingsworth v. Perry"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Matthew Shepard and James Byrd Jr. Hate Crimes Prevention Act",
+          "aliases": [
+            "Hate Crimes Prevention Act",
+            "Matthew Shepard Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lavender Scare",
+          "aliases": [
+            "The Lavender Scare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Compton's Cafeteria riot",
+          "aliases": [
+            "Compton's Cafeteria",
+            "Compton's Cafeteria uprising"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mattachine Society",
+          "aliases": [
+            "Founding of the Mattachine Society"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Daughters of Bilitis",
+          "aliases": [
+            "Founding of the Daughters of Bilitis",
+            "DOB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Removal of homosexuality from the DSM",
+          "aliases": [
+            "APA declassification of homosexuality",
+            "1973 DSM revision",
+            "DSM-II revision"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Netherlands legalizes same-sex marriage",
+          "aliases": [
+            "Dutch marriage equality",
+            "First same-sex marriages in the Netherlands",
+            "Netherlands marriage equality 2001"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Goodridge v. Department of Public Health",
+          "aliases": [
+            "Goodridge",
+            "Massachusetts same-sex marriage ruling"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boy Scouts of America v. Dale",
+          "aliases": [
+            "Boy Scouts v. Dale",
+            "Dale"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bowers v. Hardwick",
+          "aliases": [
+            "Bowers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Section 28",
+          "aliases": [
+            "Section 28 of the Local Government Act 1988",
+            "Repeal of Section 28"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sexual Offences Act 1967",
+          "aliases": [
+            "Wolfenden Report implementation",
+            "Sexual Offences Act of 1967"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wolfenden Report",
+          "aliases": [
+            "Wolfenden Committee report"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "First Pride march",
+          "aliases": [
+            "Christopher Street Liberation Day",
+            "Christopher Street Liberation Day march",
+            "1970 Pride march"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Canada's Civil Marriage Act",
+          "aliases": [
+            "Canada same-sex marriage 2005",
+            "Civil Marriage Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transgender military ban",
+          "aliases": [
+            "Trans military ban",
+            "Transgender service ban"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employment Non-Discrimination Act",
+          "aliases": [
+            "ENDA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equality Act",
+          "aliases": [
+            "Equality Act proposal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ending the death penalty for homosexuality in Britain",
+          "aliases": [
+            "Abolition of the buggery law death penalty",
+            "Offences against the Person Act 1861"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Executive Order 10450",
+          "aliases": [
+            "Eisenhower's Executive Order 10450",
+            "1953 security risk order"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-native-american-history",
+      "event": "ld",
+      "theme": "indigenous",
+      "text": "Name a policy, case or event in US Native American history",
+      "answers": [
+        {
+          "text": "Trail of Tears",
+          "aliases": [
+            "Cherokee removal",
+            "Indian removal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Indian Removal Act",
+          "aliases": [
+            "Indian Removal Act of 1830"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Little Bighorn",
+          "aliases": [
+            "Little Bighorn",
+            "Custer's Last Stand",
+            "Battle of the Greasy Grass"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Wounded Knee massacre",
+          "aliases": [
+            "Wounded Knee",
+            "Wounded Knee Massacre of 1890"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dawes Act",
+          "aliases": [
+            "General Allotment Act",
+            "Dawes Severalty Act",
+            "Allotment Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indian boarding schools",
+          "aliases": [
+            "Carlisle Indian Industrial School",
+            "Native American boarding schools",
+            "Carlisle boarding school"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Standing Rock protests",
+          "aliases": [
+            "Dakota Access Pipeline protests",
+            "NoDAPL",
+            "Standing Rock"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Occupation of Alcatraz",
+          "aliases": [
+            "Alcatraz occupation",
+            "Alcatraz Island occupation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wounded Knee occupation",
+          "aliases": [
+            "Wounded Knee incident",
+            "1973 Wounded Knee occupation",
+            "Siege of Wounded Knee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indian Reorganization Act",
+          "aliases": [
+            "Wheeler-Howard Act",
+            "Indian New Deal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Termination policy",
+          "aliases": [
+            "Indian termination",
+            "Termination era",
+            "House Concurrent Resolution 108"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Worcester v. Georgia",
+          "aliases": [
+            "Worcester"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indian Citizenship Act",
+          "aliases": [
+            "Snyder Act",
+            "Indian Citizenship Act of 1924"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indian Child Welfare Act",
+          "aliases": [
+            "ICWA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Indian Movement",
+          "aliases": [
+            "AIM"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Fort Laramie",
+          "aliases": [
+            "Fort Laramie Treaty",
+            "Fort Laramie Treaty of 1868",
+            "Fort Laramie Treaty of 1851"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sand Creek massacre",
+          "aliases": [
+            "Sand Creek"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Long Walk of the Navajo",
+          "aliases": [
+            "Long Walk",
+            "Navajo Long Walk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cherokee Nation v. Georgia",
+          "aliases": [
+            "Cherokee Nation v Georgia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Johnson v. M'Intosh",
+          "aliases": [
+            "Johnson v. McIntosh",
+            "Johnson v McIntosh"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ghost Dance movement",
+          "aliases": [
+            "Ghost Dance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Self-Determination and Education Assistance Act",
+          "aliases": [
+            "Indian Self-Determination Act",
+            "Self-determination policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Relocation Act",
+          "aliases": [
+            "Indian Relocation Act of 1956",
+            "Urban Indian relocation program",
+            "Relocation program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trail of Broken Treaties",
+          "aliases": [
+            "Trail of Broken Treaties march",
+            "BIA occupation of 1972"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nez Perce War",
+          "aliases": [
+            "Flight of the Nez Perce",
+            "Nez Perce flight"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black Hawk War",
+          "aliases": [
+            "Black Hawk War of 1832"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seminole Wars",
+          "aliases": [
+            "Second Seminole War",
+            "Seminole War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dakota War of 1862",
+          "aliases": [
+            "Dakota Uprising",
+            "Sioux Uprising",
+            "Dakota War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "King Philip's War",
+          "aliases": [
+            "Metacom's War",
+            "Metacomet's War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pontiac's War",
+          "aliases": [
+            "Pontiac's Rebellion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Gaming Regulatory Act",
+          "aliases": [
+            "IGRA",
+            "Indian Gaming Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "McGirt v. Oklahoma",
+          "aliases": [
+            "McGirt",
+            "McGirt v Oklahoma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Washita massacre",
+          "aliases": [
+            "Battle of Washita River",
+            "Battle of the Washita"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bear River massacre",
+          "aliases": [
+            "Battle of Bear River"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oklahoma Land Run of 1889",
+          "aliases": [
+            "Land Run of 1889",
+            "Oklahoma land rush",
+            "Unassigned Lands land run"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marshall Trilogy",
+          "aliases": [
+            "Marshall trilogy cases",
+            "Marshall Court Indian law cases"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Navajo Code Talkers",
+          "aliases": [
+            "Code Talkers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wampanoag treaty with the Pilgrims",
+          "aliases": [
+            "Treaty of Plymouth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fish-ins",
+          "aliases": [
+            "Fish-in movement",
+            "Pacific Northwest fish-ins"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "American Indian Religious Freedom Act",
+          "aliases": [
+            "AIRFA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Native American Graves Protection and Repatriation Act",
+          "aliases": [
+            "NAGPRA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cobell v. Salazar settlement",
+          "aliases": [
+            "Cobell settlement",
+            "Cobell v. Salazar",
+            "Indian trust fund settlement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of New Echota",
+          "aliases": [
+            "New Echota Treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Boldt decision",
+          "aliases": [
+            "United States v. Washington",
+            "Boldt Decision",
+            "Boldt ruling"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

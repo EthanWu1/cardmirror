@@ -1,0 +1,2493 @@
+{
+  "slice": "debate-craft",
+  "prompts": [
+    {
+      "id": "xl-debate-craft-debate-formats",
+      "event": "policy",
+      "theme": "formats",
+      "text": "Name a debate format or style",
+      "answers": [
+        {
+          "text": "Policy debate",
+          "aliases": [
+            "policy",
+            "team policy",
+            "cross-examination debate",
+            "CX debate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lincoln-Douglas debate",
+          "aliases": [
+            "LD",
+            "lincoln douglas",
+            "LD debate",
+            "value debate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Public Forum debate",
+          "aliases": [
+            "PF",
+            "public forum",
+            "PF debate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Congressional debate",
+          "aliases": [
+            "congress",
+            "student congress"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "British Parliamentary",
+          "aliases": [
+            "BP",
+            "worlds style",
+            "british parli",
+            "BPD"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Schools debate",
+          "aliases": [
+            "WSDC",
+            "world schools",
+            "worlds schools",
+            "world schools style"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Parliamentary Debate Association",
+          "aliases": [
+            "APDA",
+            "american parli",
+            "apda style"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Parliamentary Debate Association",
+          "aliases": [
+            "NPDA",
+            "npda style",
+            "american parliamentary debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Parliamentary debate",
+          "aliases": [
+            "parli",
+            "parliamentary",
+            "parli debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NDT",
+          "aliases": [
+            "national debate tournament",
+            "ndt policy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CEDA",
+          "aliases": [
+            "cross examination debate association",
+            "ceda debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NFA-LD",
+          "aliases": [
+            "nfa ld",
+            "national forensic association lincoln-douglas",
+            "nfa lincoln douglas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "IPDA",
+          "aliases": [
+            "international public debate association",
+            "ipda debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oxford-style debate",
+          "aliases": [
+            "oxford style",
+            "oxford debate",
+            "oxford-format"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Karl Popper debate",
+          "aliases": [
+            "karl popper",
+            "popper debate",
+            "popper format"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Australs",
+          "aliases": [
+            "australasian debating",
+            "australasian intervarsity debating",
+            "australasian parliamentary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asian Parliamentary",
+          "aliases": [
+            "asians",
+            "asian parli",
+            "AP debate",
+            "asian parliamentary debate"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Canadian Parliamentary",
+          "aliases": [
+            "CUSID",
+            "canadian parli",
+            "canadian national parliamentary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NPTE",
+          "aliases": [
+            "national parliamentary tournament of excellence",
+            "npte tournament"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Worlds Universities Debating Championship",
+          "aliases": [
+            "WUDC",
+            "worlds",
+            "worlds championships",
+            "universities worlds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Westminster-style debate",
+          "aliases": [
+            "westminster style",
+            "westminster debate",
+            "UK parliamentary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spontaneous argumentation",
+          "aliases": [
+            "SPAR",
+            "spar debate",
+            "spar style"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Big Questions",
+          "aliases": [
+            "BQ",
+            "big questions debate",
+            "big question"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-congress-roles",
+      "event": "congress",
+      "theme": "congress-roles",
+      "text": "Name a role or person in a Congressional debate chamber",
+      "answers": [
+        {
+          "text": "Presiding officer",
+          "aliases": [
+            "PO",
+            "p.o.",
+            "chair",
+            "the chair"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Parliamentarian",
+          "aliases": [
+            "parli",
+            "parliamentarian role",
+            "chamber parliamentarian"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Scorer",
+          "aliases": [
+            "scorekeeper",
+            "judge scorer",
+            "chamber scorer",
+            "score keeper"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sponsor",
+          "aliases": [
+            "bill sponsor",
+            "author of the bill",
+            "legislation sponsor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Author",
+          "aliases": [
+            "authorship",
+            "bill author",
+            "legislation author"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Representative",
+          "aliases": [
+            "rep",
+            "house member",
+            "member of the house"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Senator",
+          "aliases": [
+            "sen",
+            "senate member",
+            "member of the senate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Legislator",
+          "aliases": [
+            "student legislator",
+            "member",
+            "congressperson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judge",
+          "aliases": [
+            "adjudicator",
+            "congress judge",
+            "chamber judge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clerk",
+          "aliases": [
+            "chamber clerk",
+            "recording clerk",
+            "legislative clerk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Recording secretary",
+          "aliases": [
+            "secretary",
+            "chamber secretary",
+            "recorder"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Timekeeper",
+          "aliases": [
+            "timer",
+            "chamber timer",
+            "time keeper"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sergeant at arms",
+          "aliases": [
+            "sergeant-at-arms",
+            "sergeant",
+            "sgt at arms",
+            "sergeant at arms role"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pro-speaker",
+          "aliases": [
+            "affirmative speaker",
+            "pro speaker",
+            "aff speaker"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Con-speaker",
+          "aliases": [
+            "negative speaker",
+            "con speaker",
+            "neg speaker"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Questioner",
+          "aliases": [
+            "person asking a question",
+            "question asker",
+            "interrogator"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chair of the committee",
+          "aliases": [
+            "committee chair",
+            "committee chairperson",
+            "chairperson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Floor leader",
+          "aliases": [
+            "majority leader",
+            "floor manager",
+            "floor leaders"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speaker of the House",
+          "aliases": [
+            "speaker",
+            "house speaker",
+            "house presiding officer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "President pro tempore",
+          "aliases": [
+            "president pro tem",
+            "pro tem",
+            "pro tempore"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Coauthor",
+          "aliases": [
+            "co-author",
+            "bill coauthor",
+            "co-sponsor",
+            "cosponsor"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-pf-jargon",
+      "event": "pf",
+      "theme": "pf-jargon",
+      "text": "Name a piece of Public Forum debate jargon",
+      "answers": [
+        {
+          "text": "Frontline",
+          "aliases": [
+            "frontlining",
+            "front line",
+            "frontlined"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Collapse",
+          "aliases": [
+            "collapsing",
+            "collapsed"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Extend",
+          "aliases": [
+            "extending",
+            "extension",
+            "extended"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Weigh",
+          "aliases": [
+            "weighing",
+            "weighs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Link",
+          "aliases": [
+            "link chain",
+            "links",
+            "linking"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Impact",
+          "aliases": [
+            "impacts",
+            "impacting"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Turn",
+          "aliases": [
+            "turns",
+            "turning"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Delink",
+          "aliases": [
+            "de-link",
+            "delinking",
+            "delinked"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Warrant",
+          "aliases": [
+            "warrants",
+            "warranting",
+            "warranted"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Contention",
+          "aliases": [
+            "contentions",
+            "content"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Card",
+          "aliases": [
+            "cards",
+            "evidence card",
+            "a card"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tag",
+          "aliases": [
+            "taglines",
+            "tagline",
+            "tagging"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Voter",
+          "aliases": [
+            "voters",
+            "voting issue",
+            "voting issues"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dropped argument",
+          "aliases": [
+            "drop",
+            "dropped",
+            "dropping",
+            "conceded argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross-apply",
+          "aliases": [
+            "cross apply",
+            "cross-applying",
+            "cross applied"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Preflow",
+          "aliases": [
+            "pre-flow",
+            "preflowing",
+            "pre flow"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flow",
+          "aliases": [
+            "flowing",
+            "flowed",
+            "flow sheet"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sheet",
+          "aliases": [
+            "flow sheet paper",
+            "flow pad",
+            "legal pad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overview",
+          "aliases": [
+            "overviews",
+            "over view"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Underview",
+          "aliases": [
+            "under view",
+            "underviews"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Offense",
+          "aliases": [
+            "offensive argument",
+            "offence",
+            "offensive"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense",
+          "aliases": [
+            "defensive argument",
+            "defence",
+            "defensive"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sticky defense",
+          "aliases": [
+            "sticky",
+            "sticky defence"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Second rebuttal",
+          "aliases": [
+            "second-speaking rebuttal",
+            "2nd rebuttal",
+            "second speaker rebuttal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Case turn",
+          "aliases": [
+            "turn the case",
+            "turning case",
+            "case turns"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paraphrasing",
+          "aliases": [
+            "paraphrase",
+            "paraphrased card",
+            "paraphrased evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cut card",
+          "aliases": [
+            "cut cards",
+            "cut evidence",
+            "cutting cards"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence exchange",
+          "aliases": [
+            "exchange evidence",
+            "ev exchange",
+            "card exchange"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence ethics",
+          "aliases": [
+            "ev ethics",
+            "evidence rules",
+            "evidence challenge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Case",
+          "aliases": [
+            "constructive case",
+            "first constructive",
+            "cases"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Blocks",
+          "aliases": [
+            "blockfile",
+            "block file",
+            "block files",
+            "pre-written responses"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spreading",
+          "aliases": [
+            "speed",
+            "spread",
+            "speed reading",
+            "spreading in pf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Disclosure",
+          "aliases": [
+            "disclosing",
+            "disclose",
+            "open-source disclosure",
+            "disclosing cases"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wiki",
+          "aliases": [
+            "debate wiki",
+            "opencaselist",
+            "case wiki",
+            "open caselist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theory",
+          "aliases": [
+            "theory shell",
+            "pf theory",
+            "paragraph theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Off-time roadmap",
+          "aliases": [
+            "roadmap",
+            "road map",
+            "offtime roadmap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Signposting",
+          "aliases": [
+            "sign posting",
+            "signpost",
+            "signposts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terminal impact",
+          "aliases": [
+            "terminal",
+            "terminal impacts",
+            "end impact"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Internal link",
+          "aliases": [
+            "IL",
+            "internal links",
+            "internal link chain"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Uniqueness",
+          "aliases": [
+            "unique",
+            "uq",
+            "uniqueness link"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Concession",
+          "aliases": [
+            "concede",
+            "conceded",
+            "concessions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Clash",
+          "aliases": [
+            "clashing",
+            "direct clash",
+            "clashed"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "New in the final",
+          "aliases": [
+            "new in final focus",
+            "new in the final focus",
+            "new in the FF",
+            "new arguments in final"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Email chain",
+          "aliases": [
+            "email thread",
+            "speech chain",
+            "evidence email chain"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Whole resolution",
+          "aliases": [
+            "whole res",
+            "whole-res",
+            "wholeres"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-ld-jargon",
+      "event": "ld",
+      "theme": "ld-jargon",
+      "text": "Name a piece of Lincoln-Douglas debate jargon",
+      "answers": [
+        {
+          "text": "Value",
+          "aliases": [
+            "values",
+            "value premise",
+            "core value"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Value criterion",
+          "aliases": [
+            "VC",
+            "criterion",
+            "criteria",
+            "standard"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Framework",
+          "aliases": [
+            "FW",
+            "fw",
+            "framing",
+            "framework debate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Contention",
+          "aliases": [
+            "contentions",
+            "content",
+            "offense"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Burden",
+          "aliases": [
+            "burden of proof",
+            "burdens",
+            "burden of the aff",
+            "affirmative burden"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tricks",
+          "aliases": [
+            "trick",
+            "a priori",
+            "tricks debate",
+            "triggers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spikes",
+          "aliases": [
+            "spike",
+            "case spikes",
+            "aff spikes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Theory shell",
+          "aliases": [
+            "shell",
+            "theory",
+            "theory argument",
+            "shells"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "RVI",
+          "aliases": [
+            "reverse voting issue",
+            "reverse voter",
+            "reverse voting issues"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the ballot",
+          "aliases": [
+            "ROB",
+            "role of ballot",
+            "rob"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the judge",
+          "aliases": [
+            "ROJ",
+            "judge role",
+            "role of judge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Phil",
+          "aliases": [
+            "philosophy",
+            "phil debate",
+            "philosophical framework"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Util",
+          "aliases": [
+            "utilitarianism",
+            "utilitarian",
+            "consequentialism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drop the debater",
+          "aliases": [
+            "DTD",
+            "drop debater",
+            "drop the debater remedy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drop the argument",
+          "aliases": [
+            "DTA",
+            "drop argument",
+            "drop the arg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Competing interpretations",
+          "aliases": [
+            "competing interps",
+            "CI",
+            "comp interps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reasonability",
+          "aliases": [
+            "reasonable",
+            "reasonability standard",
+            "reasonability brightline"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Affirmative constructive",
+          "aliases": [
+            "AC",
+            "aff constructive",
+            "1AC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Negative constructive",
+          "aliases": [
+            "NC",
+            "neg constructive",
+            "1NC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Skep",
+          "aliases": [
+            "skepticism",
+            "skeptic",
+            "skep triggers",
+            "skeptic framework"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Permissibility",
+          "aliases": [
+            "permissibility triggers",
+            "permissibility negates",
+            "perm and presumption",
+            "permissibility and presumption"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presumption",
+          "aliases": [
+            "presume neg",
+            "presume aff",
+            "presumption triggers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Disclosure theory",
+          "aliases": [
+            "disclo",
+            "disclosure shell",
+            "disclo theory",
+            "disclosure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paragraph theory",
+          "aliases": [
+            "paragraph theories",
+            "paragraph shell",
+            "para theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aff flex",
+          "aliases": [
+            "affirmative flexibility",
+            "aff flexibility",
+            "affirmative flex"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Underview",
+          "aliases": [
+            "under view",
+            "AC underview",
+            "underviews"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overview",
+          "aliases": [
+            "over view",
+            "overviews",
+            "NC overview"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kritik",
+          "aliases": [
+            "K",
+            "critique",
+            "kritiks",
+            "k debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Meta-theory",
+          "aliases": [
+            "metatheory",
+            "meta theory",
+            "meta-theory shell"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counter-interpretation",
+          "aliases": [
+            "counter-interp",
+            "counter interp",
+            "c/i",
+            "counterinterpretation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Interpretation",
+          "aliases": [
+            "interp",
+            "violation interp",
+            "the interp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Violation",
+          "aliases": [
+            "the violation",
+            "standards violation",
+            "shell violation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Voters",
+          "aliases": [
+            "voter",
+            "voting issues",
+            "voting issue"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Standards",
+          "aliases": [
+            "theory standards",
+            "fairness and education",
+            "shell standards"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evaluate after",
+          "aliases": [
+            "eval after",
+            "evaluate the debate after",
+            "prefer after"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1AR theory",
+          "aliases": [
+            "1ar shell",
+            "1AR shell",
+            "first rebuttal theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Independent voter",
+          "aliases": [
+            "independent voting issue",
+            "IVI",
+            "ivi",
+            "independent voters"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Truth testing",
+          "aliases": [
+            "truth-testing",
+            "truth tester",
+            "truth testing paradigm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Comparative worlds",
+          "aliases": [
+            "comparative worlds framework",
+            "compare worlds",
+            "comparative worlds paradigm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non-unique",
+          "aliases": [
+            "non unique",
+            "nonunique",
+            "NU"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Condo",
+          "aliases": [
+            "conditionality",
+            "condo bad",
+            "conditional advocacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Offense/defense",
+          "aliases": [
+            "offense defense paradigm",
+            "offence defence",
+            "offense-defense"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Syllogism",
+          "aliases": [
+            "syllogistic framework",
+            "syllogistic",
+            "syllogisms"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-ld-values",
+      "event": "ld",
+      "theme": "values",
+      "text": "Name a value or criterion commonly used in Lincoln-Douglas debate",
+      "answers": [
+        {
+          "text": "Justice",
+          "aliases": [
+            "just",
+            "social justice",
+            "justness"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Morality",
+          "aliases": [
+            "moral",
+            "ethics",
+            "ethical behavior",
+            "moral permissibility"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Liberty",
+          "aliases": [
+            "freedom",
+            "individual liberty",
+            "free"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Equality",
+          "aliases": [
+            "equal",
+            "equal treatment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Human dignity",
+          "aliases": [
+            "dignity",
+            "human worth"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Democracy",
+          "aliases": [
+            "democratic legitimacy",
+            "democratic governance",
+            "democratic values"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rule of law",
+          "aliases": [
+            "rule-of-law",
+            "legality",
+            "lawfulness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Security",
+          "aliases": [
+            "national security",
+            "safety",
+            "public safety",
+            "societal security"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Welfare",
+          "aliases": [
+            "well-being",
+            "wellbeing",
+            "societal welfare",
+            "social welfare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Human rights",
+          "aliases": [
+            "rights",
+            "protection of rights",
+            "respect for human rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Utilitarianism",
+          "aliases": [
+            "util",
+            "maximizing utility",
+            "greatest good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social contract",
+          "aliases": [
+            "social contract theory",
+            "contractarianism",
+            "social-contract"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Autonomy",
+          "aliases": [
+            "individual autonomy",
+            "self-determination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peace",
+          "aliases": [
+            "international peace",
+            "global peace",
+            "peaceful order"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Common good",
+          "aliases": [
+            "the common good",
+            "collective good",
+            "general welfare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fairness",
+          "aliases": [
+            "fair treatment",
+            "procedural fairness",
+            "equity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Life",
+          "aliases": [
+            "preserving life",
+            "sanctity of life",
+            "protection of life",
+            "human life"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Happiness",
+          "aliases": [
+            "pleasure",
+            "hedonism",
+            "maximizing happiness",
+            "joy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Truth",
+          "aliases": [
+            "honesty",
+            "truthfulness",
+            "knowledge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Order",
+          "aliases": [
+            "social order",
+            "public order",
+            "stability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solidarity",
+          "aliases": [
+            "social solidarity",
+            "community",
+            "communitarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Property rights",
+          "aliases": [
+            "private property",
+            "ownership",
+            "property"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sustainability",
+          "aliases": [
+            "environmental sustainability",
+            "sustainable development",
+            "ecological sustainability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Categorical imperative",
+          "aliases": [
+            "Kantian ethics",
+            "Kant",
+            "kant's categorical imperative",
+            "universalizability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Veil of ignorance",
+          "aliases": [
+            "rawlsian veil of ignorance",
+            "original position",
+            "rawls",
+            "justice as fairness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maximizing expected well-being",
+          "aliases": [
+            "maximize expected wellbeing",
+            "expected well-being",
+            "maximizing expected welfare",
+            "expected wellbeing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minimizing suffering",
+          "aliases": [
+            "minimize suffering",
+            "reducing suffering",
+            "preventing suffering",
+            "minimize harm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Respect for persons",
+          "aliases": [
+            "respecting persons",
+            "treating persons as ends",
+            "respect for rational agents"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Respect for autonomy",
+          "aliases": [
+            "respecting autonomy",
+            "autonomy respect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Individual rights",
+          "aliases": [
+            "natural rights",
+            "liberty rights",
+            "inalienable rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consent",
+          "aliases": [
+            "informed consent",
+            "consent theory",
+            "meaningful consent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pluralism",
+          "aliases": [
+            "value pluralism",
+            "pluralist values",
+            "social pluralism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Legitimacy",
+          "aliases": [
+            "state legitimacy",
+            "political legitimacy",
+            "legitimate authority"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sovereignty",
+          "aliases": [
+            "state sovereignty",
+            "national sovereignty",
+            "popular sovereignty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Self-preservation",
+          "aliases": [
+            "self preservation",
+            "survival",
+            "self-defense",
+            "preserving oneself"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Virtue",
+          "aliases": [
+            "virtue ethics",
+            "human flourishing",
+            "eudaimonia",
+            "excellence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capability",
+          "aliases": [
+            "capabilities approach",
+            "human capabilities",
+            "capabilities",
+            "nussbaum capabilities"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public reason",
+          "aliases": [
+            "public reasoning",
+            "rawlsian public reason",
+            "public justification"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prevention of harm",
+          "aliases": [
+            "harm principle",
+            "preventing harm",
+            "harm prevention",
+            "mill harm principle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral obligation",
+          "aliases": [
+            "duty",
+            "obligation",
+            "moral duty",
+            "ethical obligation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Republicanism",
+          "aliases": [
+            "civic republicanism",
+            "non-domination",
+            "freedom from domination",
+            "republican freedom"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Egalitarianism",
+          "aliases": [
+            "distributive equality",
+            "luck egalitarianism",
+            "egalitarian"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reciprocity",
+          "aliases": [
+            "mutual benefit",
+            "mutuality",
+            "reciprocal obligations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Care ethics",
+          "aliases": [
+            "ethic of care",
+            "care",
+            "caring relationships"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Recognition",
+          "aliases": [
+            "mutual recognition",
+            "hegelian recognition",
+            "recognition theory"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-famous-orators",
+      "event": "congress",
+      "theme": "orators",
+      "text": "Name a famous orator from history (deceased)",
+      "answers": [
+        {
+          "text": "Martin Luther King Jr.",
+          "aliases": [
+            "MLK",
+            "Martin Luther King",
+            "King"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Winston Churchill",
+          "aliases": [
+            "Churchill",
+            "Winston Spencer Churchill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Abraham Lincoln",
+          "aliases": [
+            "Lincoln",
+            "Honest Abe"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cicero",
+          "aliases": [
+            "Marcus Tullius Cicero",
+            "Tully"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Demosthenes",
+          "aliases": [
+            "Demosthenes of Athens"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Frederick Douglass",
+          "aliases": [
+            "Douglass"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John F. Kennedy",
+          "aliases": [
+            "JFK",
+            "John Kennedy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Franklin D. Roosevelt",
+          "aliases": [
+            "FDR",
+            "Franklin Roosevelt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Malcolm X",
+          "aliases": [
+            "Malcolm Little",
+            "El-Hajj Malik El-Shabazz"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pericles",
+          "aliases": [
+            "Pericles of Athens"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Patrick Henry",
+          "aliases": [
+            "Henry"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ronald Reagan",
+          "aliases": [
+            "Reagan",
+            "the Great Communicator"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sojourner Truth",
+          "aliases": [
+            "Truth",
+            "Isabella Baumfree"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Susan B. Anthony",
+          "aliases": [
+            "Anthony",
+            "Susan Anthony"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Theodore Roosevelt",
+          "aliases": [
+            "Teddy Roosevelt",
+            "TR",
+            "Theodore"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "William Jennings Bryan",
+          "aliases": [
+            "Bryan",
+            "the Great Commoner",
+            "WJB"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Daniel Webster",
+          "aliases": [
+            "Webster"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Barbara Jordan",
+          "aliases": [
+            "Jordan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mahatma Gandhi",
+          "aliases": [
+            "Gandhi",
+            "Mohandas Gandhi",
+            "Mohandas K. Gandhi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nelson Mandela",
+          "aliases": [
+            "Mandela",
+            "Madiba"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Edmund Burke",
+          "aliases": [
+            "Burke"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Margaret Thatcher",
+          "aliases": [
+            "Thatcher",
+            "the Iron Lady"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Julius Caesar",
+          "aliases": [
+            "Caesar",
+            "Gaius Julius Caesar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mark Antony",
+          "aliases": [
+            "Marcus Antonius",
+            "Marc Antony",
+            "Antony"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Henry Clay",
+          "aliases": [
+            "Clay",
+            "the Great Compromiser"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John C. Calhoun",
+          "aliases": [
+            "Calhoun",
+            "John Calhoun"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stephen Douglas",
+          "aliases": [
+            "Stephen A. Douglas",
+            "Stephen Arnold Douglas",
+            "the Little Giant"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles de Gaulle",
+          "aliases": [
+            "de Gaulle",
+            "De Gaulle",
+            "Charles De Gaulle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Gladstone",
+          "aliases": [
+            "Gladstone",
+            "William Ewart Gladstone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Benjamin Disraeli",
+          "aliases": [
+            "Disraeli",
+            "Dizzy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "David Lloyd George",
+          "aliases": [
+            "Lloyd George"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Pitt the Elder",
+          "aliases": [
+            "Pitt the Elder",
+            "Earl of Chatham",
+            "William Pitt, 1st Earl of Chatham",
+            "Chatham"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Pitt the Younger",
+          "aliases": [
+            "Pitt the Younger",
+            "Pitt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles James Fox",
+          "aliases": [
+            "Fox",
+            "C. J. Fox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Richard Brinsley Sheridan",
+          "aliases": [
+            "Sheridan",
+            "R. B. Sheridan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Wilberforce",
+          "aliases": [
+            "Wilberforce"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Daniel O'Connell",
+          "aliases": [
+            "O'Connell",
+            "Daniel O Connell",
+            "the Liberator"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Ingersoll",
+          "aliases": [
+            "Ingersoll",
+            "Robert G. Ingersoll",
+            "Bob Ingersoll"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eugene V. Debs",
+          "aliases": [
+            "Debs",
+            "Eugene Debs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clarence Darrow",
+          "aliases": [
+            "Darrow"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Booker T. Washington",
+          "aliases": [
+            "Booker Washington"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "W. E. B. Du Bois",
+          "aliases": [
+            "Du Bois",
+            "WEB Du Bois",
+            "DuBois",
+            "W.E.B. Du Bois"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert F. Kennedy",
+          "aliases": [
+            "RFK",
+            "Robert Kennedy",
+            "Bobby Kennedy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lyndon B. Johnson",
+          "aliases": [
+            "LBJ",
+            "Lyndon Johnson",
+            "President Johnson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eleanor Roosevelt",
+          "aliases": [
+            "Eleanor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Woodrow Wilson",
+          "aliases": [
+            "Wilson",
+            "Thomas Woodrow Wilson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shirley Chisholm",
+          "aliases": [
+            "Chisholm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ida B. Wells",
+          "aliases": [
+            "Wells",
+            "Ida Wells",
+            "Ida B. Wells-Barnett"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Elizabeth Cady Stanton",
+          "aliases": [
+            "Stanton",
+            "Cady Stanton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lucretia Mott",
+          "aliases": [
+            "Mott"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fannie Lou Hamer",
+          "aliases": [
+            "Hamer",
+            "Fanny Lou Hamer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mary McLeod Bethune",
+          "aliases": [
+            "Bethune",
+            "Mary Bethune"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Huey P. Long",
+          "aliases": [
+            "Huey Long",
+            "Long",
+            "the Kingfish"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mario Cuomo",
+          "aliases": [
+            "Cuomo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edward M. Kennedy",
+          "aliases": [
+            "Ted Kennedy",
+            "Teddy Kennedy",
+            "Edward Kennedy",
+            "Senator Kennedy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dwight D. Eisenhower",
+          "aliases": [
+            "Eisenhower",
+            "Ike",
+            "Dwight Eisenhower"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harvey Milk",
+          "aliases": [
+            "Milk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cesar Chavez",
+          "aliases": [
+            "Chavez",
+            "César Chávez",
+            "Cesar Estrada Chavez"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Billy Graham",
+          "aliases": [
+            "Graham",
+            "Billy Graham evangelist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Isocrates",
+          "aliases": [
+            "Isocrates of Athens"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aeschines",
+          "aliases": [
+            "Aeschines of Athens",
+            "Aischines"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lysias",
+          "aliases": [
+            "Lysias of Athens"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gorgias",
+          "aliases": [
+            "Gorgias of Leontini"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antiphon",
+          "aliases": [
+            "Antiphon of Rhamnus",
+            "Antiphon the Orator"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hypereides",
+          "aliases": [
+            "Hyperides",
+            "Hypereides of Athens"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Quintilian",
+          "aliases": [
+            "Marcus Fabius Quintilianus",
+            "Quintilianus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hortensius",
+          "aliases": [
+            "Quintus Hortensius",
+            "Hortensius Hortalus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cato the Elder",
+          "aliases": [
+            "Cato the Censor",
+            "Marcus Porcius Cato",
+            "Cato Major"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tiberius Gracchus",
+          "aliases": [
+            "Tiberius Sempronius Gracchus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gaius Gracchus",
+          "aliases": [
+            "Gaius Sempronius Gracchus",
+            "Caius Gracchus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pliny the Younger",
+          "aliases": [
+            "Pliny",
+            "Gaius Plinius Caecilius Secundus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Savonarola",
+          "aliases": [
+            "Girolamo Savonarola"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bernard of Clairvaux",
+          "aliases": [
+            "St. Bernard"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mirabeau",
+          "aliases": [
+            "Comte de Mirabeau",
+            "Honore Mirabeau",
+            "Honoré Gabriel Riqueti, comte de Mirabeau"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Georges Danton",
+          "aliases": [
+            "Danton",
+            "Georges Jacques Danton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maximilien Robespierre",
+          "aliases": [
+            "Robespierre"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Victor Hugo",
+          "aliases": [
+            "Hugo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean Jaures",
+          "aliases": [
+            "Jaures",
+            "Jean Jaurès",
+            "Jaurès"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lajos Kossuth",
+          "aliases": [
+            "Kossuth",
+            "Louis Kossuth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rosa Luxemburg",
+          "aliases": [
+            "Luxemburg",
+            "Red Rosa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jawaharlal Nehru",
+          "aliases": [
+            "Nehru",
+            "Pandit Nehru"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "B. R. Ambedkar",
+          "aliases": [
+            "Ambedkar",
+            "Dr. Ambedkar",
+            "Bhimrao Ambedkar",
+            "Babasaheb Ambedkar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Swami Vivekananda",
+          "aliases": [
+            "Vivekananda",
+            "Narendranath Datta"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sarojini Naidu",
+          "aliases": [
+            "Naidu",
+            "Nightingale of India"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Desmond Tutu",
+          "aliases": [
+            "Tutu",
+            "Archbishop Tutu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kwame Nkrumah",
+          "aliases": [
+            "Nkrumah"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Julius Nyerere",
+          "aliases": [
+            "Nyerere",
+            "Mwalimu Nyerere"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Patrice Lumumba",
+          "aliases": [
+            "Lumumba"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Haile Selassie",
+          "aliases": [
+            "Selassie",
+            "Haile Selassie I",
+            "Emperor Haile Selassie"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Golda Meir",
+          "aliases": [
+            "Meir"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eva Peron",
+          "aliases": [
+            "Evita",
+            "Eva Perón",
+            "Evita Peron"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Salvador Allende",
+          "aliases": [
+            "Allende"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fidel Castro",
+          "aliases": [
+            "Castro"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aneurin Bevan",
+          "aliases": [
+            "Nye Bevan",
+            "Bevan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Enoch Powell",
+          "aliases": [
+            "Powell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emma Goldman",
+          "aliases": [
+            "Goldman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Margaret Chase Smith",
+          "aliases": [
+            "Chase Smith",
+            "Senator Margaret Chase Smith"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Angelina Grimke",
+          "aliases": [
+            "Grimke",
+            "Angelina Grimké",
+            "Grimké"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wendell Phillips",
+          "aliases": [
+            "Phillips",
+            "Wendell Phillips abolitionist"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chief Joseph",
+          "aliases": [
+            "Young Joseph"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Red Jacket",
+          "aliases": [
+            "Sagoyewatha",
+            "Sa-go-ye-wat-ha"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tecumseh",
+          "aliases": [
+            "Tecumseh of the Shawnee"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chief Seattle",
+          "aliases": [
+            "Seattle",
+            "Si'ahl",
+            "Sealth",
+            "Chief Sealth"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    }
+  ]
+}

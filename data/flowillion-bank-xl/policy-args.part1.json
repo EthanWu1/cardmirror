@@ -1,0 +1,3433 @@
+{
+  "slice": "policy-args",
+  "prompts": [
+    {
+      "id": "xl-policy-args-kritik",
+      "event": "policy",
+      "theme": "kritik",
+      "text": "Name a kritik run in policy debate",
+      "answers": [
+        {
+          "text": "Capitalism",
+          "aliases": [
+            "cap",
+            "cap k",
+            "capitalism k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Security",
+          "aliases": [
+            "security k",
+            "securitization",
+            "sec k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Biopower",
+          "aliases": [
+            "biopolitics",
+            "biopower k",
+            "bio-power"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Settler colonialism",
+          "aliases": [
+            "setcol",
+            "set col",
+            "settler colonialism k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Afro-pessimism",
+          "aliases": [
+            "afropess",
+            "afropessimism",
+            "afro-pess",
+            "afropess k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Neoliberalism",
+          "aliases": [
+            "neolib",
+            "neoliberalism k",
+            "neolib k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Feminist IR",
+          "aliases": [
+            "fem IR",
+            "feminist international relations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anthropocentrism",
+          "aliases": [
+            "anthro",
+            "anthro k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Imperialism",
+          "aliases": [
+            "imperialism k",
+            "empire"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Orientalism",
+          "aliases": [
+            "orientalism k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Militarism",
+          "aliases": [
+            "militarism k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Queer theory",
+          "aliases": [
+            "queerness",
+            "queer k",
+            "queer"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Heidegger",
+          "aliases": [
+            "heidegger k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nietzsche",
+          "aliases": [
+            "nietzsche k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Foucault",
+          "aliases": [
+            "foucault k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deleuze and Guattari",
+          "aliases": [
+            "D and G",
+            "D&G",
+            "deleuze",
+            "deleuze k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Baudrillard",
+          "aliases": [
+            "baudrillard k",
+            "simulacra",
+            "hyperreality"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Psychoanalysis",
+          "aliases": [
+            "psychoanalysis k",
+            "psychoanalytic k",
+            "psycho"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Racial capitalism",
+          "aliases": [
+            "racial cap",
+            "racial capitalism k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Colonialism",
+          "aliases": [
+            "colonialism k",
+            "colonization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Decolonization",
+          "aliases": [
+            "decolonial",
+            "decol",
+            "decolonial k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anarchism",
+          "aliases": [
+            "anarchy",
+            "anarchism k",
+            "anarchist k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Abolition",
+          "aliases": [
+            "abolition k",
+            "abolitionism",
+            "prison abolition",
+            "abolish"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ableism",
+          "aliases": [
+            "ableism k",
+            "disability k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Whiteness",
+          "aliases": [
+            "whiteness k",
+            "white supremacy k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Black feminism",
+          "aliases": [
+            "black feminist k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Threat construction",
+          "aliases": [
+            "threat con",
+            "threat construction k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Statism",
+          "aliases": [
+            "state k",
+            "statism k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Humanitarianism",
+          "aliases": [
+            "humanitarian k",
+            "humanitarian intervention k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Human rights",
+          "aliases": [
+            "human rights k",
+            "rights k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Development",
+          "aliases": [
+            "development k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neocolonialism",
+          "aliases": [
+            "neocolonial",
+            "neocolonialism k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Postcolonialism",
+          "aliases": [
+            "postcolonial",
+            "postcolonial k",
+            "post-colonial"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cruel optimism",
+          "aliases": [
+            "berlant k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Queer pessimism",
+          "aliases": [
+            "queer pess",
+            "queer pess k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Queer optimism",
+          "aliases": [
+            "queer opt",
+            "queer futurity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Homonationalism",
+          "aliases": [
+            "homonationalism k",
+            "pinkwashing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Homonormativity",
+          "aliases": [
+            "homonormativity k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Necropolitics",
+          "aliases": [
+            "necropolitics k",
+            "mbembe k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Governmentality",
+          "aliases": [
+            "governmentality k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agamben",
+          "aliases": [
+            "agamben k",
+            "bare life",
+            "state of exception"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arendt",
+          "aliases": [
+            "arendt k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lacan",
+          "aliases": [
+            "lacan k",
+            "lacanian psychoanalysis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zizek",
+          "aliases": [
+            "zizek k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Badiou",
+          "aliases": [
+            "badiou k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Levinas",
+          "aliases": [
+            "levinas k",
+            "levinasian ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deconstruction",
+          "aliases": [
+            "derrida",
+            "derrida k",
+            "decon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Butler",
+          "aliases": [
+            "butler k",
+            "judith butler",
+            "gender performativity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Haraway",
+          "aliases": [
+            "haraway k",
+            "cyborg k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Posthumanism",
+          "aliases": [
+            "posthuman",
+            "posthumanism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transhumanism",
+          "aliases": [
+            "transhumanism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Accelerationism",
+          "aliases": [
+            "accel",
+            "accelerationism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Degrowth",
+          "aliases": [
+            "dedev",
+            "de-development",
+            "degrowth k",
+            "dedevelopment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ecofeminism",
+          "aliases": [
+            "ecofeminism k",
+            "eco-feminism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deep ecology",
+          "aliases": [
+            "deep ecology k",
+            "ecocentrism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speciesism",
+          "aliases": [
+            "animal rights k",
+            "animal liberation k",
+            "speciesism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eurocentrism",
+          "aliases": [
+            "eurocentrism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nihilism",
+          "aliases": [
+            "nihilism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Existentialism",
+          "aliases": [
+            "existentialism k",
+            "sartre k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pessimism",
+          "aliases": [
+            "pessimism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fugitivity",
+          "aliases": [
+            "fugitivity k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marxism",
+          "aliases": [
+            "marx",
+            "marx k",
+            "marxism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Communism",
+          "aliases": [
+            "communism k",
+            "communist k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Realism",
+          "aliases": [
+            "realism k",
+            "IR realism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberalism",
+          "aliases": [
+            "liberalism k",
+            "liberal k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Legalism",
+          "aliases": [
+            "legalism k",
+            "law k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sovereignty",
+          "aliases": [
+            "sovereignty k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Borders",
+          "aliases": [
+            "borders k",
+            "border k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nationalism",
+          "aliases": [
+            "nationalism k",
+            "nation k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hegemony",
+          "aliases": [
+            "heg k",
+            "hegemony k",
+            "primacy k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deterrence",
+          "aliases": [
+            "deterrence k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclearism",
+          "aliases": [
+            "nuclear k",
+            "nuclearism k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "War on terror",
+          "aliases": [
+            "terrorism k",
+            "terror talk",
+            "war on terror k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surveillance",
+          "aliases": [
+            "surveillance k",
+            "panopticon k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carceral state",
+          "aliases": [
+            "carceral k",
+            "carcerality",
+            "carceral"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Object-oriented ontology",
+          "aliases": [
+            "OOO",
+            "object oriented ontology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spinoza",
+          "aliases": [
+            "spinoza k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kant",
+          "aliases": [
+            "kant k",
+            "kantian ethics k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hegel",
+          "aliases": [
+            "hegel k",
+            "hegelian dialectics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stirner",
+          "aliases": [
+            "stirner k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Daoism",
+          "aliases": [
+            "taoism",
+            "daoism k",
+            "daoist k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Buddhism",
+          "aliases": [
+            "buddhism k",
+            "buddhist k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spectacle",
+          "aliases": [
+            "debord",
+            "spectacle k",
+            "society of the spectacle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Culture industry",
+          "aliases": [
+            "adorno k",
+            "adorno",
+            "frankfurt school k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Futurism",
+          "aliases": [
+            "futurism k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Temporality",
+          "aliases": [
+            "time k",
+            "temporality k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Speed",
+          "aliases": [
+            "virilio",
+            "speed k",
+            "dromology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rhetoric",
+          "aliases": [
+            "rhetoric k",
+            "language k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Semiotics",
+          "aliases": [
+            "semiotics k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gaze",
+          "aliases": [
+            "gaze k",
+            "the gaze"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fanon",
+          "aliases": [
+            "fanon k",
+            "fanonian k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wynter",
+          "aliases": [
+            "sylvia wynter",
+            "wynter k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black nationalism",
+          "aliases": [
+            "black nationalism k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Afro-optimism",
+          "aliases": [
+            "afro-opt",
+            "afro optimism",
+            "black optimism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transfeminism",
+          "aliases": [
+            "trans k",
+            "trans studies k",
+            "transfeminist k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Masculinity",
+          "aliases": [
+            "masculinity k",
+            "toxic masculinity k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Patriarchy",
+          "aliases": [
+            "patriarchy k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gender binary",
+          "aliases": [
+            "gender k",
+            "binary k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Crip theory",
+          "aliases": [
+            "crip k",
+            "crip theory k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sanism",
+          "aliases": [
+            "sanism k",
+            "mad studies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eugenics",
+          "aliases": [
+            "eugenics k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Population control",
+          "aliases": [
+            "malthus k",
+            "malthusian k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Consumerism",
+          "aliases": [
+            "consumerism k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anti-work",
+          "aliases": [
+            "work k",
+            "antiwork"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Property",
+          "aliases": [
+            "property k",
+            "privatization k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Growth",
+          "aliases": [
+            "growth k",
+            "economism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Death",
+          "aliases": [
+            "death k",
+            "fear of death",
+            "becker k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Latour",
+          "aliases": [
+            "latour k",
+            "actor-network theory",
+            "ANT"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bataille",
+          "aliases": [
+            "bataille k",
+            "general economy"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-theorist",
+      "event": "policy",
+      "theme": "theorist",
+      "text": "Name a philosopher or theorist cited in kritik evidence",
+      "answers": [
+        {
+          "text": "Karl Marx",
+          "aliases": [
+            "marx"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Michel Foucault",
+          "aliases": [
+            "foucault"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Friedrich Nietzsche",
+          "aliases": [
+            "nietzsche"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Martin Heidegger",
+          "aliases": [
+            "heidegger"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gilles Deleuze",
+          "aliases": [
+            "deleuze"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Felix Guattari",
+          "aliases": [
+            "guattari"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jean Baudrillard",
+          "aliases": [
+            "baudrillard"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jacques Derrida",
+          "aliases": [
+            "derrida"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Judith Butler",
+          "aliases": [
+            "butler"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Frantz Fanon",
+          "aliases": [
+            "fanon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Slavoj Zizek",
+          "aliases": [
+            "zizek"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Giorgio Agamben",
+          "aliases": [
+            "agamben"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Frank Wilderson",
+          "aliases": [
+            "wilderson"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jacques Lacan",
+          "aliases": [
+            "lacan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sigmund Freud",
+          "aliases": [
+            "freud"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Saidiya Hartman",
+          "aliases": [
+            "hartman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Edward Said",
+          "aliases": [
+            "said"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gayatri Spivak",
+          "aliases": [
+            "spivak"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Homi Bhabha",
+          "aliases": [
+            "bhabha"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Achille Mbembe",
+          "aliases": [
+            "mbembe"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lauren Berlant",
+          "aliases": [
+            "berlant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lee Edelman",
+          "aliases": [
+            "edelman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jose Esteban Munoz",
+          "aliases": [
+            "munoz",
+            "jose munoz"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Donna Haraway",
+          "aliases": [
+            "haraway"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hannah Arendt",
+          "aliases": [
+            "arendt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Theodor Adorno",
+          "aliases": [
+            "adorno"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Max Horkheimer",
+          "aliases": [
+            "horkheimer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Herbert Marcuse",
+          "aliases": [
+            "marcuse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Walter Benjamin",
+          "aliases": [
+            "benjamin"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jurgen Habermas",
+          "aliases": [
+            "habermas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antonio Gramsci",
+          "aliases": [
+            "gramsci"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Louis Althusser",
+          "aliases": [
+            "althusser"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Immanuel Kant",
+          "aliases": [
+            "kant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Georg Hegel",
+          "aliases": [
+            "hegel",
+            "g.w.f. hegel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Emmanuel Levinas",
+          "aliases": [
+            "levinas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carl Schmitt",
+          "aliases": [
+            "schmitt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kimberle Crenshaw",
+          "aliases": [
+            "crenshaw"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "bell hooks",
+          "aliases": [
+            "hooks"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Audre Lorde",
+          "aliases": [
+            "lorde"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Angela Davis",
+          "aliases": [
+            "davis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eve Tuck",
+          "aliases": [
+            "tuck"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "K. Wayne Yang",
+          "aliases": [
+            "yang",
+            "wayne yang"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Patrick Wolfe",
+          "aliases": [
+            "wolfe"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Friedrich Engels",
+          "aliases": [
+            "engels"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vladimir Lenin",
+          "aliases": [
+            "lenin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rosa Luxemburg",
+          "aliases": [
+            "luxemburg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Max Weber",
+          "aliases": [
+            "weber"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emile Durkheim",
+          "aliases": [
+            "durkheim"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alain Badiou",
+          "aliases": [
+            "badiou"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jacques Ranciere",
+          "aliases": [
+            "ranciere"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antonio Negri",
+          "aliases": [
+            "negri"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michael Hardt",
+          "aliases": [
+            "hardt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "David Harvey",
+          "aliases": [
+            "harvey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immanuel Wallerstein",
+          "aliases": [
+            "wallerstein"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nancy Fraser",
+          "aliases": [
+            "fraser"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "W. E. B. Du Bois",
+          "aliases": [
+            "du bois",
+            "dubois",
+            "web dubois"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Baldwin",
+          "aliases": [
+            "baldwin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gloria Anzaldua",
+          "aliases": [
+            "anzaldua"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sylvia Wynter",
+          "aliases": [
+            "wynter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jared Sexton",
+          "aliases": [
+            "sexton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fred Moten",
+          "aliases": [
+            "moten"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hortense Spillers",
+          "aliases": [
+            "spillers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Walter Mignolo",
+          "aliases": [
+            "mignolo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anibal Quijano",
+          "aliases": [
+            "quijano"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enrique Dussel",
+          "aliases": [
+            "dussel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arturo Escobar",
+          "aliases": [
+            "escobar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dipesh Chakrabarty",
+          "aliases": [
+            "chakrabarty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ranajit Guha",
+          "aliases": [
+            "guha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aime Cesaire",
+          "aliases": [
+            "cesaire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Albert Memmi",
+          "aliases": [
+            "memmi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Steve Biko",
+          "aliases": [
+            "biko"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kwame Nkrumah",
+          "aliases": [
+            "nkrumah"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edouard Glissant",
+          "aliases": [
+            "glissant"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ruth Wilson Gilmore",
+          "aliases": [
+            "gilmore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robin D. G. Kelley",
+          "aliases": [
+            "kelley",
+            "robin kelley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cedric Robinson",
+          "aliases": [
+            "robinson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lewis Gordon",
+          "aliases": [
+            "gordon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Mills",
+          "aliases": [
+            "mills"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stuart Hall",
+          "aliases": [
+            "hall"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paul Gilroy",
+          "aliases": [
+            "gilroy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guy Debord",
+          "aliases": [
+            "debord"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Roland Barthes",
+          "aliases": [
+            "barthes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Julia Kristeva",
+          "aliases": [
+            "kristeva"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Luce Irigaray",
+          "aliases": [
+            "irigaray"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Simone de Beauvoir",
+          "aliases": [
+            "beauvoir",
+            "de beauvoir"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eve Sedgwick",
+          "aliases": [
+            "sedgwick"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jack Halberstam",
+          "aliases": [
+            "halberstam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jasbir Puar",
+          "aliases": [
+            "puar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert McRuer",
+          "aliases": [
+            "mcruer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alison Kafer",
+          "aliases": [
+            "kafer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sara Ahmed",
+          "aliases": [
+            "ahmed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rosi Braidotti",
+          "aliases": [
+            "braidotti"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Silvia Federici",
+          "aliases": [
+            "federici"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Catharine MacKinnon",
+          "aliases": [
+            "mackinnon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adrienne Rich",
+          "aliases": [
+            "rich"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Monique Wittig",
+          "aliases": [
+            "wittig"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gayle Rubin",
+          "aliases": [
+            "rubin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Hobbes",
+          "aliases": [
+            "hobbes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Locke",
+          "aliases": [
+            "locke"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean-Jacques Rousseau",
+          "aliases": [
+            "rousseau"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jeremy Bentham",
+          "aliases": [
+            "bentham"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Stuart Mill",
+          "aliases": [
+            "mill"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Rawls",
+          "aliases": [
+            "rawls"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robert Nozick",
+          "aliases": [
+            "nozick"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean-Paul Sartre",
+          "aliases": [
+            "sartre"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Albert Camus",
+          "aliases": [
+            "camus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Soren Kierkegaard",
+          "aliases": [
+            "kierkegaard"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arthur Schopenhauer",
+          "aliases": [
+            "schopenhauer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Baruch Spinoza",
+          "aliases": [
+            "spinoza"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plato",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aristotle",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rene Descartes",
+          "aliases": [
+            "descartes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "David Hume",
+          "aliases": [
+            "hume"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alfred North Whitehead",
+          "aliases": [
+            "whitehead"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bruno Latour",
+          "aliases": [
+            "latour"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quentin Meillassoux",
+          "aliases": [
+            "meillassoux"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Graham Harman",
+          "aliases": [
+            "harman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Timothy Morton",
+          "aliases": [
+            "morton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jane Bennett",
+          "aliases": [
+            "bennett"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Isabelle Stengers",
+          "aliases": [
+            "stengers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean-Luc Nancy",
+          "aliases": [
+            "nancy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maurice Blanchot",
+          "aliases": [
+            "blanchot"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Henri Bergson",
+          "aliases": [
+            "bergson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maurice Merleau-Ponty",
+          "aliases": [
+            "merleau-ponty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edmund Husserl",
+          "aliases": [
+            "husserl"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hans-Georg Gadamer",
+          "aliases": [
+            "gadamer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paul Ricoeur",
+          "aliases": [
+            "ricoeur"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Simone Weil",
+          "aliases": [
+            "weil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ivan Illich",
+          "aliases": [
+            "illich"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jacques Ellul",
+          "aliases": [
+            "ellul"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marshall McLuhan",
+          "aliases": [
+            "mcluhan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Neil Postman",
+          "aliases": [
+            "postman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lewis Mumford",
+          "aliases": [
+            "mumford"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elaine Scarry",
+          "aliases": [
+            "scarry"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zygmunt Bauman",
+          "aliases": [
+            "bauman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ulrich Beck",
+          "aliases": [
+            "beck"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anthony Giddens",
+          "aliases": [
+            "giddens"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pierre Bourdieu",
+          "aliases": [
+            "bourdieu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Erving Goffman",
+          "aliases": [
+            "goffman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean-Francois Lyotard",
+          "aliases": [
+            "lyotard"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fredric Jameson",
+          "aliases": [
+            "jameson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Terry Eagleton",
+          "aliases": [
+            "eagleton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Max Stirner",
+          "aliases": [
+            "stirner"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peter Kropotkin",
+          "aliases": [
+            "kropotkin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mikhail Bakunin",
+          "aliases": [
+            "bakunin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emma Goldman",
+          "aliases": [
+            "goldman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pierre-Joseph Proudhon",
+          "aliases": [
+            "proudhon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mahatma Gandhi",
+          "aliases": [
+            "gandhi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "B. R. Ambedkar",
+          "aliases": [
+            "ambedkar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ashis Nandy",
+          "aliases": [
+            "nandy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chandra Talpade Mohanty",
+          "aliases": [
+            "mohanty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maria Lugones",
+          "aliases": [
+            "lugones"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Glen Coulthard",
+          "aliases": [
+            "coulthard"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jodi Byrd",
+          "aliases": [
+            "byrd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paul Virilio",
+          "aliases": [
+            "virilio"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Georges Bataille",
+          "aliases": [
+            "bataille"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ernest Becker",
+          "aliases": [
+            "becker"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carl Jung",
+          "aliases": [
+            "jung"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wilhelm Reich",
+          "aliases": [
+            "reich"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Karl Polanyi",
+          "aliases": [
+            "polanyi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thorstein Veblen",
+          "aliases": [
+            "veblen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph Schumpeter",
+          "aliases": [
+            "schumpeter"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Walter Rodney",
+          "aliases": [
+            "rodney"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marcus Garvey",
+          "aliases": [
+            "garvey"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paulo Freire",
+          "aliases": [
+            "freire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Giambattista Vico",
+          "aliases": [
+            "vico"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean Genet",
+          "aliases": [
+            "genet"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cornelius Castoriadis",
+          "aliases": [
+            "castoriadis"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-cp-type",
+      "event": "policy",
+      "theme": "counterplan",
+      "text": "Name a type of counterplan",
+      "answers": [
+        {
+          "text": "Agent counterplan",
+          "aliases": [
+            "agent CP",
+            "actor CP",
+            "agent"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "PIC",
+          "aliases": [
+            "plan inclusive counterplan",
+            "plan-inclusive counterplan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Process counterplan",
+          "aliases": [
+            "process CP",
+            "process"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Consult counterplan",
+          "aliases": [
+            "consult CP",
+            "consultation CP",
+            "consult"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Conditions counterplan",
+          "aliases": [
+            "conditions CP",
+            "condition CP",
+            "conditions"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Advantage counterplan",
+          "aliases": [
+            "advantage CP",
+            "adv CP"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Delay counterplan",
+          "aliases": [
+            "delay CP",
+            "delay"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Word PIC",
+          "aliases": [
+            "word PICs",
+            "wordPIC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Study counterplan",
+          "aliases": [
+            "study CP",
+            "commission CP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sunsetting counterplan",
+          "aliases": [
+            "sunset CP",
+            "sunset counterplan",
+            "sunsetting CP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Courts counterplan",
+          "aliases": [
+            "courts CP",
+            "judicial CP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "States counterplan",
+          "aliases": [
+            "50 state fiat",
+            "states CP",
+            "50 states CP",
+            "fifty states counterplan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Executive order counterplan",
+          "aliases": [
+            "EO CP",
+            "executive order CP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Legislative counterplan",
+          "aliases": [
+            "Congress CP",
+            "legislation CP",
+            "congress counterplan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International counterplan",
+          "aliases": [
+            "international fiat CP",
+            "international CP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Multilateral counterplan",
+          "aliases": [
+            "multilat CP",
+            "multilateral CP",
+            "multilat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unilateral counterplan",
+          "aliases": [
+            "unilat CP",
+            "unilateral CP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Veto counterplan",
+          "aliases": [
+            "veto cheato",
+            "veto CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lobbying counterplan",
+          "aliases": [
+            "lobbying CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consensus counterplan",
+          "aliases": [
+            "consensus CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Competition-based counterplan",
+          "aliases": [
+            "competitive counterplan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exclusive counterplan",
+          "aliases": [
+            "exclusive CP",
+            "plan exclusive counterplan",
+            "PEC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Phrase PIC",
+          "aliases": [
+            "phrase PICs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Out of round PIC",
+          "aliases": [
+            "out-of-round PIC",
+            "OOR PIC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Textually competitive counterplan",
+          "aliases": [
+            "textual competition CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Functionally competitive counterplan",
+          "aliases": [
+            "functional competition CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Referendum counterplan",
+          "aliases": [
+            "referendum CP",
+            "popular vote CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timeframe counterplan",
+          "aliases": [
+            "timeframe CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Funding counterplan",
+          "aliases": [
+            "funding CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tax counterplan",
+          "aliases": [
+            "tax CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regulation counterplan",
+          "aliases": [
+            "regulatory CP",
+            "regulation CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolutional counterplan",
+          "aliases": [
+            "resolutional CP",
+            "topical counterplan",
+            "topical CP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Object fiat counterplan",
+          "aliases": [
+            "object fiat CP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dual fiat counterplan",
+          "aliases": [
+            "dual fiat CP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Appropriations counterplan",
+          "aliases": [
+            "appropriations CP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multi-plank counterplan",
+          "aliases": [
+            "multi-plank CP",
+            "multiplank CP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plan plus counterplan",
+          "aliases": [
+            "plan plus CP",
+            "plan-plus CP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plan minus counterplan",
+          "aliases": [
+            "plan minus CP",
+            "plan-minus CP"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-cp-actor",
+      "event": "policy",
+      "theme": "counterplan",
+      "text": "Name an actor used in an agent counterplan",
+      "answers": [
+        {
+          "text": "States",
+          "aliases": [
+            "50 states",
+            "fifty states",
+            "the states",
+            "state governments"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Congress",
+          "aliases": [
+            "legislative branch",
+            "US Congress"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Courts",
+          "aliases": [
+            "Supreme Court",
+            "judiciary",
+            "SCOTUS",
+            "judicial branch"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Executive branch",
+          "aliases": [
+            "president",
+            "the executive",
+            "POTUS"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "European Union",
+          "aliases": [
+            "EU"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United Nations",
+          "aliases": [
+            "UN"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NATO",
+          "aliases": [
+            "North Atlantic Treaty Organization"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Private sector",
+          "aliases": [
+            "private companies",
+            "private industry",
+            "corporations",
+            "businesses"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Local governments",
+          "aliases": [
+            "cities",
+            "municipalities",
+            "local government",
+            "counties"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Reserve",
+          "aliases": [
+            "the Fed",
+            "Fed"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mexico",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Canada",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Japan",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "China",
+          "aliases": [
+            "PRC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Russia",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "India",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Germany",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Kingdom",
+          "aliases": [
+            "UK",
+            "Britain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "World Trade Organization",
+          "aliases": [
+            "WTO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Monetary Fund",
+          "aliases": [
+            "IMF"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "World Bank",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Defense",
+          "aliases": [
+            "DOD",
+            "Pentagon",
+            "DoD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Energy",
+          "aliases": [
+            "DOE",
+            "DoE"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Environmental Protection Agency",
+          "aliases": [
+            "EPA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Communications Commission",
+          "aliases": [
+            "FCC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food and Drug Administration",
+          "aliases": [
+            "FDA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Energy Regulatory Commission",
+          "aliases": [
+            "FERC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear Regulatory Commission",
+          "aliases": [
+            "NRC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Justice",
+          "aliases": [
+            "DOJ",
+            "DoJ"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of State",
+          "aliases": [
+            "State Department",
+            "DOS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Homeland Security",
+          "aliases": [
+            "DHS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Transportation",
+          "aliases": [
+            "DOT",
+            "DoT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Commerce",
+          "aliases": [
+            "DOC",
+            "Commerce Department"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of the Treasury",
+          "aliases": [
+            "Treasury",
+            "Treasury Department"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Agriculture",
+          "aliases": [
+            "USDA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Health and Human Services",
+          "aliases": [
+            "HHS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Education",
+          "aliases": [
+            "Education Department"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of the Interior",
+          "aliases": [
+            "DOI",
+            "Interior Department"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Labor",
+          "aliases": [
+            "DOL"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Trade Commission",
+          "aliases": [
+            "FTC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Securities and Exchange Commission",
+          "aliases": [
+            "SEC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Aviation Administration",
+          "aliases": [
+            "FAA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Aeronautics and Space Administration",
+          "aliases": [
+            "NASA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Army Corps of Engineers",
+          "aliases": [
+            "Corps of Engineers",
+            "USACE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Association of Southeast Asian Nations",
+          "aliases": [
+            "ASEAN"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "African Union",
+          "aliases": [
+            "AU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Organization of American States",
+          "aliases": [
+            "OAS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arab League",
+          "aliases": [
+            "League of Arab States"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Group of Twenty",
+          "aliases": [
+            "G20",
+            "G-20"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Group of Seven",
+          "aliases": [
+            "G7",
+            "G-7"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Criminal Court",
+          "aliases": [
+            "ICC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Court of Justice",
+          "aliases": [
+            "ICJ",
+            "World Court"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Native American tribes",
+          "aliases": [
+            "tribal governments",
+            "tribes",
+            "tribal nations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non-governmental organizations",
+          "aliases": [
+            "NGOs",
+            "NGO"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Universities",
+          "aliases": [
+            "colleges",
+            "higher education institutions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Emergency Management Agency",
+          "aliases": [
+            "FEMA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Management and Budget",
+          "aliases": [
+            "OMB"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Government Accountability Office",
+          "aliases": [
+            "GAO"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congressional Budget Office",
+          "aliases": [
+            "CBO"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Internal Revenue Service",
+          "aliases": [
+            "IRS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Central Intelligence Agency",
+          "aliases": [
+            "CIA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Security Council",
+          "aliases": [
+            "NSC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Land Management",
+          "aliases": [
+            "BLM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Highway Administration",
+          "aliases": [
+            "FHWA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shanghai Cooperation Organization",
+          "aliases": [
+            "SCO"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quadrilateral Security Dialogue",
+          "aliases": [
+            "Quad",
+            "the Quad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Five Eyes",
+          "aliases": [
+            "FVEY"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-da-type",
+      "event": "policy",
+      "theme": "disad",
+      "text": "Name a disadvantage argument run in policy debate",
+      "answers": [
+        {
+          "text": "Politics",
+          "aliases": [
+            "politics DA",
+            "ptx",
+            "PTX DA",
+            "political capital"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Elections",
+          "aliases": [
+            "elections DA",
+            "election DA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Capitalism DA",
+          "aliases": [
+            "cap DA",
+            "cap good",
+            "capitalism good"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Spending",
+          "aliases": [
+            "spending DA",
+            "deficit DA",
+            "budget DA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federalism",
+          "aliases": [
+            "federalism DA",
+            "feds DA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hegemony",
+          "aliases": [
+            "heg",
+            "heg DA",
+            "primacy DA",
+            "hegemony DA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Economy",
+          "aliases": [
+            "econ",
+            "econ DA",
+            "economy DA",
+            "economic decline"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Terrorism",
+          "aliases": [
+            "terrorism DA",
+            "terror DA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russia",
+          "aliases": [
+            "Russia DA",
+            "Russia relations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "China relations",
+          "aliases": [
+            "China DA",
+            "US-China relations",
+            "China"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oil prices",
+          "aliases": [
+            "oil DA",
+            "oil price DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trade",
+          "aliases": [
+            "trade DA",
+            "trade war"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tradeoff",
+          "aliases": [
+            "tradeoff DA",
+            "trade-off DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Case-specific disadvantage",
+          "aliases": [
+            "case specific DA",
+            "specific DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agenda politics",
+          "aliases": [
+            "agenda DA",
+            "agenda"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presidential popularity",
+          "aliases": [
+            "PC",
+            "popularity DA",
+            "capital DA",
+            "PC DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Midterms",
+          "aliases": [
+            "midterm DA",
+            "midterms DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nominations",
+          "aliases": [
+            "nominations DA",
+            "confirmation DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Debt ceiling",
+          "aliases": [
+            "debt ceiling DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Government shutdown",
+          "aliases": [
+            "shutdown DA",
+            "shutdown"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appropriations",
+          "aliases": [
+            "approps",
+            "approps DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Immigration",
+          "aliases": [
+            "immigration DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Climate",
+          "aliases": [
+            "climate DA",
+            "warming DA",
+            "global warming DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prolif",
+          "aliases": [
+            "proliferation DA",
+            "nuclear prolif DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deterrence",
+          "aliases": [
+            "deterrence DA",
+            "credibility DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alliance",
+          "aliases": [
+            "alliance DA",
+            "allied relations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cyber",
+          "aliases": [
+            "cyber DA",
+            "cybersecurity DA",
+            "cyberwar DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Health care",
+          "aliases": [
+            "healthcare DA",
+            "health DA",
+            "insurance DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Innovation",
+          "aliases": [
+            "innovation DA",
+            "tech DA",
+            "technology DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Space",
+          "aliases": [
+            "space DA",
+            "space weaponization DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cuba",
+          "aliases": [
+            "Cuba DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iran",
+          "aliases": [
+            "Iran DA",
+            "Iran deal DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "North Korea",
+          "aliases": [
+            "DPRK DA",
+            "North Korea DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Taiwan",
+          "aliases": [
+            "Taiwan DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "India-Pakistan",
+          "aliases": [
+            "Pakistan DA",
+            "India DA",
+            "Indo-Pak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Middle East",
+          "aliases": [
+            "Middle East DA",
+            "Mideast DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energy",
+          "aliases": [
+            "energy DA",
+            "power grid DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural gas",
+          "aliases": [
+            "gas DA",
+            "LNG DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Courts",
+          "aliases": [
+            "court legitimacy",
+            "courts DA",
+            "legitimacy DA",
+            "judicial legitimacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Executive power",
+          "aliases": [
+            "unitary executive DA",
+            "presidential power DA",
+            "executive authority DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Separation of powers",
+          "aliases": [
+            "separation of powers DA",
+            "SOP DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rule of law",
+          "aliases": [
+            "rule of law DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Soft power",
+          "aliases": [
+            "soft power DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heg transition",
+          "aliases": [
+            "power transition DA",
+            "transition wars"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dollar",
+          "aliases": [
+            "dollar collapse DA",
+            "dollar DA",
+            "dollar hegemony DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inflation",
+          "aliases": [
+            "inflation DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Housing",
+          "aliases": [
+            "housing DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Labor",
+          "aliases": [
+            "labor DA",
+            "unions DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biodiversity",
+          "aliases": [
+            "bio-d DA",
+            "biodiversity DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ag",
+          "aliases": [
+            "agriculture DA",
+            "ag DA",
+            "food prices DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Backlash",
+          "aliases": [
+            "backlash DA",
+            "public backlash DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crime",
+          "aliases": [
+            "crime DA",
+            "crime rate DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Drug",
+          "aliases": [
+            "drug DA",
+            "drugs DA",
+            "fentanyl DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fiscal cliff",
+          "aliases": [
+            "fiscal cliff DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strait of Hormuz",
+          "aliases": [
+            "Hormuz DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arctic",
+          "aliases": [
+            "Arctic DA",
+            "Arctic conflict DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "South China Sea",
+          "aliases": [
+            "SCS DA",
+            "South China Sea DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Outbreak",
+          "aliases": [
+            "pandemic DA",
+            "disease DA",
+            "bioterror DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fracking",
+          "aliases": [
+            "fracking DA",
+            "shale DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wind",
+          "aliases": [
+            "wind DA",
+            "wind power DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear power",
+          "aliases": [
+            "nuclear power DA",
+            "nukes power DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coal",
+          "aliases": [
+            "coal DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cap-and-trade",
+          "aliases": [
+            "cap and trade DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carbon tax",
+          "aliases": [
+            "carbon tax DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rare earths",
+          "aliases": [
+            "rare earth DA",
+            "REE DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sequestration",
+          "aliases": [
+            "sequester DA",
+            "sequestration DA"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,853 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-statutes-criminal-justice",
+      "event": "policy",
+      "theme": "statutes-criminal",
+      "text": "Name a US federal criminal justice, policing or gun statute",
+      "answers": [
+        {
+          "text": "Controlled Substances Act",
+          "aliases": [
+            "csa",
+            "controlled substances act of 1970"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "First Step Act",
+          "aliases": [
+            "first step act of 2018"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Violent Crime Control and Law Enforcement Act",
+          "aliases": [
+            "1994 crime bill",
+            "crime bill of 1994",
+            "1994 crime act",
+            "violent crime control act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Brady Handgun Violence Prevention Act",
+          "aliases": [
+            "brady bill",
+            "brady act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gun Control Act of 1968",
+          "aliases": [
+            "gca",
+            "gun control act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Firearms Act",
+          "aliases": [
+            "nfa",
+            "national firearms act of 1934"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Racketeer Influenced and Corrupt Organizations Act",
+          "aliases": [
+            "rico",
+            "rico act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fair Sentencing Act",
+          "aliases": [
+            "fair sentencing act of 2010"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anti-Drug Abuse Act of 1986",
+          "aliases": [
+            "anti drug abuse act",
+            "1986 drug law",
+            "anti-drug abuse act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Omnibus Crime Control and Safe Streets Act",
+          "aliases": [
+            "omnibus crime control act of 1968",
+            "safe streets act",
+            "crime control act of 1968"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Comprehensive Crime Control Act of 1984",
+          "aliases": [
+            "comprehensive crime control act",
+            "1984 crime control act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sentencing Reform Act of 1984",
+          "aliases": [
+            "sentencing reform act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Harrison Narcotics Tax Act",
+          "aliases": [
+            "harrison act",
+            "harrison narcotics act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Volstead Act",
+          "aliases": [
+            "national prohibition act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Matthew Shepard and James Byrd Jr. Hate Crimes Prevention Act",
+          "aliases": [
+            "hate crimes prevention act",
+            "shepard-byrd act",
+            "matthew shepard act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antiterrorism and Effective Death Penalty Act",
+          "aliases": [
+            "aedpa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prison Rape Elimination Act",
+          "aliases": [
+            "prea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prison Litigation Reform Act",
+          "aliases": [
+            "plra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marihuana Tax Act",
+          "aliases": [
+            "marijuana tax act of 1937",
+            "marihuana tax act of 1937"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mann Act",
+          "aliases": [
+            "white-slave traffic act",
+            "white slave traffic act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speedy Trial Act",
+          "aliases": [
+            "speedy trial act of 1974"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bail Reform Act",
+          "aliases": [
+            "bail reform act of 1984"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jencks Act",
+          "aliases": [
+            "jencks act of 1957"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crime Victims' Rights Act",
+          "aliases": [
+            "cvra",
+            "crime victims rights act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Victims of Crime Act",
+          "aliases": [
+            "voca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trafficking Victims Protection Act",
+          "aliases": [
+            "tvpa trafficking",
+            "tvpa 2000"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adam Walsh Child Protection and Safety Act",
+          "aliases": [
+            "adam walsh act",
+            "sorna"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hobbs Act",
+          "aliases": [
+            "hobbs act of 1946"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign Corrupt Practices Act",
+          "aliases": [
+            "fcpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wiretap Act",
+          "aliases": [
+            "title iii",
+            "omnibus title iii wiretap act",
+            "federal wiretap act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stored Communications Act",
+          "aliases": [
+            "sca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Tort Claims Act",
+          "aliases": [
+            "ftca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Asset Forfeiture Reform Act",
+          "aliases": [
+            "cafra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Juvenile Justice and Delinquency Prevention Act",
+          "aliases": [
+            "jjdpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Second Chance Act",
+          "aliases": [
+            "second chance act of 2007"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Death in Custody Reporting Act",
+          "aliases": [
+            "dcra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Law Enforcement Officers Safety Act",
+          "aliases": [
+            "leosa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights of Institutionalized Persons Act",
+          "aliases": [
+            "cripa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Firearms Act of 1938",
+          "aliases": [
+            "federal firearms act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Firearm Owners Protection Act",
+          "aliases": [
+            "fopa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Undetectable Firearms Act",
+          "aliases": [
+            "ufa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bipartisan Safer Communities Act",
+          "aliases": [
+            "bsca",
+            "2022 gun safety law",
+            "safer communities act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Protection of Lawful Commerce in Arms Act",
+          "aliases": [
+            "plcaa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Assimilative Crimes Act",
+          "aliases": [
+            "aca crimes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Comprehensive Drug Abuse Prevention and Control Act",
+          "aliases": [
+            "comprehensive drug abuse prevention and control act of 1970"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Narcotic Addict Rehabilitation Act",
+          "aliases": [
+            "nara addicts"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Boggs Act",
+          "aliases": [
+            "boggs act of 1951"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Narcotics Control Act of 1956",
+          "aliases": [
+            "daniel act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dyer Act",
+          "aliases": [
+            "national motor vehicle theft act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seditious conspiracy statute",
+          "aliases": [
+            "seditious conspiracy",
+            "18 usc 2384"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anti-Riot Act",
+          "aliases": [
+            "riot act 1968",
+            "anti riot act of 1968"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Youth Corrections Act",
+          "aliases": [
+            "fyca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pretrial Services Act",
+          "aliases": [
+            "pretrial services act of 1982"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Kidnapping Act",
+          "aliases": [
+            "lindbergh law"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-statutes-social-health-education",
+      "event": "policy",
+      "theme": "statutes-social",
+      "text": "Name a US federal health, education or social welfare statute",
+      "answers": [
+        {
+          "text": "Affordable Care Act",
+          "aliases": [
+            "aca",
+            "obamacare",
+            "patient protection and affordable care act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Social Security Act",
+          "aliases": [
+            "social security act of 1935"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "No Child Left Behind Act",
+          "aliases": [
+            "nclb"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Every Student Succeeds Act",
+          "aliases": [
+            "essa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elementary and Secondary Education Act",
+          "aliases": [
+            "esea"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Higher Education Act",
+          "aliases": [
+            "hea",
+            "higher education act of 1965"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Individuals with Disabilities Education Act",
+          "aliases": [
+            "idea"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Servicemen's Readjustment Act",
+          "aliases": [
+            "gi bill",
+            "g.i. bill",
+            "gi bill of rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicare",
+          "aliases": [
+            "medicare act",
+            "title xviii"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicaid",
+          "aliases": [
+            "title xix",
+            "medicaid act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Personal Responsibility and Work Opportunity Reconciliation Act",
+          "aliases": [
+            "prwora",
+            "welfare reform act",
+            "1996 welfare reform",
+            "welfare reform law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Health Insurance Portability and Accountability Act",
+          "aliases": [
+            "hipaa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Family Smoking Prevention and Tobacco Control Act",
+          "aliases": [
+            "tobacco control act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emergency Medical Treatment and Labor Act",
+          "aliases": [
+            "emtala"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consolidated Omnibus Budget Reconciliation Act",
+          "aliases": [
+            "cobra",
+            "cobra act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicare Prescription Drug, Improvement, and Modernization Act",
+          "aliases": [
+            "medicare part d",
+            "medicare modernization act",
+            "mma",
+            "part d"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hill-Burton Act",
+          "aliases": [
+            "hill burton act",
+            "hospital survey and construction act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food Stamp Act",
+          "aliases": [
+            "food stamp act of 1964",
+            "snap authorization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National School Lunch Act",
+          "aliases": [
+            "school lunch act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Child Nutrition Act",
+          "aliases": [
+            "child nutrition act of 1966"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Older Americans Act",
+          "aliases": [
+            "oaa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic Opportunity Act",
+          "aliases": [
+            "eoa",
+            "war on poverty act",
+            "economic opportunity act of 1964"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Defense Education Act",
+          "aliases": [
+            "ndea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mental Health Parity and Addiction Equity Act",
+          "aliases": [
+            "mhpaea",
+            "mental health parity act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community Mental Health Act",
+          "aliases": [
+            "community mental health centers act",
+            "mental retardation facilities and community mental health centers construction act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "21st Century Cures Act",
+          "aliases": [
+            "cures act",
+            "twenty-first century cures act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SUPPORT for Patients and Communities Act",
+          "aliases": [
+            "support act",
+            "opioid crisis response act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food Safety Modernization Act",
+          "aliases": [
+            "fsma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Orphan Drug Act",
+          "aliases": [
+            "orphan drug act of 1983"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hatch-Waxman Act",
+          "aliases": [
+            "hatch waxman act",
+            "drug price competition and patent term restoration act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Housing Act of 1949",
+          "aliases": [
+            "housing act of 1949 title i",
+            "urban renewal act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "McKinney-Vento Homeless Assistance Act",
+          "aliases": [
+            "mckinney vento act",
+            "mckinney-vento"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Children's Health Insurance Program Reauthorization Act",
+          "aliases": [
+            "chipra",
+            "chip act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Morrill Act of 1862",
+          "aliases": [
+            "first morrill act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Smith-Hughes Act",
+          "aliases": [
+            "smith hughes act",
+            "smith-hughes national vocational education act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carl D. Perkins Career and Technical Education Act",
+          "aliases": [
+            "perkins act",
+            "perkins v"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Head Start Act",
+          "aliases": [
+            "head start",
+            "head start act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pell Grant authorization",
+          "aliases": [
+            "pell grants",
+            "basic educational opportunity grant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Education for All Handicapped Children Act",
+          "aliases": [
+            "eahca",
+            "public law 94-142",
+            "pl 94-142"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Health Service Act",
+          "aliases": [
+            "phsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Employees Health Benefits Act",
+          "aliases": [
+            "fehb act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tax Equity and Fiscal Responsibility Act",
+          "aliases": [
+            "tefra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deficit Reduction Act",
+          "aliases": [
+            "deficit reduction act of 2005"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medicare Access and CHIP Reauthorization Act",
+          "aliases": [
+            "macra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ryan White CARE Act",
+          "aliases": [
+            "ryan white act",
+            "ryan white comprehensive aids resources emergency act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pandemic and All-Hazards Preparedness Act",
+          "aliases": [
+            "pahpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Americans with Disabilities Act Amendments Act",
+          "aliases": [
+            "adaaa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Assisted Suicide Funding Restriction Act",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dietary Supplement Health and Education Act",
+          "aliases": [
+            "dshea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nutrition Labeling and Education Act",
+          "aliases": [
+            "nlea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sheppard-Towner Act",
+          "aliases": [
+            "sheppard towner act",
+            "maternity and infancy act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kerr-Mills Act",
+          "aliases": [
+            "kerr mills act",
+            "medical assistance for the aged"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Temporary Assistance for Needy Families",
+          "aliases": [
+            "tanf",
+            "aid to families with dependent children"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Coal Mine Health and Safety Act",
+          "aliases": [
+            "coal mine health and safety act",
+            "black lung act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Community Services Block Grant Act",
+          "aliases": [
+            "csbg act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rehabilitation Services Act",
+          "aliases": [
+            "vocational rehabilitation act"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

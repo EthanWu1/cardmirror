@@ -1,0 +1,3693 @@
+{
+  "slice": "policy-args",
+  "prompts": [
+    {
+      "id": "xl-policy-args-cold-war",
+      "event": "policy",
+      "theme": "cold-war",
+      "text": "Name a Cold War crisis, conflict or event cited in nuclear and IR arguments",
+      "answers": [
+        {
+          "text": "Cuban Missile Crisis",
+          "aliases": [
+            "Cuban missile crisis",
+            "October Crisis",
+            "1962 missile crisis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Berlin Wall",
+          "aliases": [
+            "building of the Berlin Wall",
+            "Berlin Wall construction"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Korean War",
+          "aliases": [
+            "Korea",
+            "Korean conflict"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Vietnam War",
+          "aliases": [
+            "Vietnam",
+            "Second Indochina War"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Berlin Blockade",
+          "aliases": [
+            "Berlin Airlift",
+            "Berlin blockade and airlift"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bay of Pigs",
+          "aliases": [
+            "Bay of Pigs invasion",
+            "Bay of Pigs Invasion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Able Archer 83",
+          "aliases": [
+            "Able Archer",
+            "Able Archer scare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sputnik",
+          "aliases": [
+            "Sputnik launch",
+            "Sputnik 1"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Soviet invasion of Afghanistan",
+          "aliases": [
+            "Afghanistan invasion",
+            "Soviet-Afghan War",
+            "Soviet war in Afghanistan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hungarian Revolution",
+          "aliases": [
+            "Hungarian uprising",
+            "Hungary 1956",
+            "1956 Hungarian Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prague Spring",
+          "aliases": [
+            "Soviet invasion of Czechoslovakia",
+            "1968 invasion of Czechoslovakia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Suez Crisis",
+          "aliases": [
+            "Suez",
+            "1956 Suez Crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yom Kippur War",
+          "aliases": [
+            "1973 Arab-Israeli War",
+            "October War",
+            "Ramadan War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fall of the Berlin Wall",
+          "aliases": [
+            "fall of the Wall",
+            "1989 fall of the Berlin Wall"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dissolution of the Soviet Union",
+          "aliases": [
+            "Soviet collapse",
+            "collapse of the USSR",
+            "fall of the Soviet Union"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Marshall Plan",
+          "aliases": [
+            "European Recovery Program"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Formation of NATO",
+          "aliases": [
+            "founding of NATO",
+            "NATO founding",
+            "North Atlantic Treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Warsaw Pact formation",
+          "aliases": [
+            "founding of the Warsaw Pact",
+            "Warsaw Pact founding"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "U-2 incident",
+          "aliases": [
+            "U-2 crisis",
+            "Gary Powers incident",
+            "1960 U-2 incident"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strategic Defense Initiative",
+          "aliases": [
+            "SDI",
+            "Star Wars",
+            "Star Wars program"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chinese Civil War",
+          "aliases": [
+            "Chinese Revolution",
+            "communist victory in China",
+            "Fall of China"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iron Curtain speech",
+          "aliases": [
+            "Iron Curtain",
+            "Sinews of Peace",
+            "Churchill Iron Curtain speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Long Telegram",
+          "aliases": [
+            "Kennan Long Telegram",
+            "X Article"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truman Doctrine speech",
+          "aliases": [
+            "Truman Doctrine announcement",
+            "1947 Truman speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Greek Civil War",
+          "aliases": [
+            "Greece 1946-49"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Soviet atomic bomb test",
+          "aliases": [
+            "RDS-1",
+            "Joe-1",
+            "first Soviet nuclear test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hydrogen bomb development",
+          "aliases": [
+            "Ivy Mike",
+            "H-bomb race",
+            "thermonuclear arms race"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Taiwan Strait Crises",
+          "aliases": [
+            "Taiwan Strait Crisis",
+            "Quemoy and Matsu crises",
+            "First Taiwan Strait Crisis",
+            "Second Taiwan Strait Crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guatemala coup",
+          "aliases": [
+            "1954 Guatemalan coup",
+            "Operation PBSUCCESS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1953 Iranian coup",
+          "aliases": [
+            "Operation Ajax",
+            "Iran coup 1953",
+            "Mosaddegh coup"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congo Crisis",
+          "aliases": [
+            "Congo crisis",
+            "Lumumba crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sino-Soviet split",
+          "aliases": [
+            "Sino-Soviet rift",
+            "Sino Soviet split"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sino-Soviet border conflict",
+          "aliases": [
+            "Zhenbao Island",
+            "1969 border clashes",
+            "Damansky incident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nixon's visit to China",
+          "aliases": [
+            "Nixon in China",
+            "1972 Nixon China visit",
+            "opening to China"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helsinki Accords",
+          "aliases": [
+            "Helsinki Final Act",
+            "Helsinki Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cuban Revolution",
+          "aliases": [
+            "Castro revolution",
+            "1959 Cuban Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Operation Mongoose",
+          "aliases": [
+            "Mongoose",
+            "Cuban Project"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gulf of Tonkin incident",
+          "aliases": [
+            "Tonkin Gulf incident",
+            "Gulf of Tonkin Resolution",
+            "Gulf of Tonkin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tet Offensive",
+          "aliases": [
+            "Tet",
+            "1968 Tet Offensive"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fall of Saigon",
+          "aliases": [
+            "Saigon falls",
+            "1975 fall of Saigon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iran hostage crisis",
+          "aliases": [
+            "Iranian hostage crisis",
+            "1979 hostage crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iranian Revolution",
+          "aliases": [
+            "1979 Iranian Revolution",
+            "Islamic Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reykjavik Summit",
+          "aliases": [
+            "Reykjavik 1986",
+            "Reagan-Gorbachev Reykjavik"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iran-Contra affair",
+          "aliases": [
+            "Iran Contra",
+            "Iran-Contra scandal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Grenada invasion",
+          "aliases": [
+            "Operation Urgent Fury",
+            "1983 invasion of Grenada"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solidarity movement",
+          "aliases": [
+            "Solidarity",
+            "Solidarnosc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Euromissile crisis",
+          "aliases": [
+            "Pershing II crisis",
+            "INF crisis",
+            "Euromissiles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "KAL 007 shootdown",
+          "aliases": [
+            "Korean Air Lines Flight 007",
+            "KAL 007",
+            "KAL007"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Velvet Revolution",
+          "aliases": [
+            "Czechoslovak Velvet Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tiananmen Square protests",
+          "aliases": [
+            "Tiananmen",
+            "Tiananmen 1989",
+            "June Fourth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "German reunification",
+          "aliases": [
+            "reunification of Germany",
+            "1990 German reunification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gulf War",
+          "aliases": [
+            "Operation Desert Storm",
+            "Persian Gulf War",
+            "1991 Gulf War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Malayan Emergency",
+          "aliases": [
+            "Malaya Emergency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dominican intervention",
+          "aliases": [
+            "1965 Dominican intervention",
+            "Operation Power Pack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chilean coup",
+          "aliases": [
+            "1973 Chilean coup",
+            "Allende coup",
+            "Pinochet coup"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Angolan Civil War",
+          "aliases": [
+            "Angola proxy war"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ogaden War",
+          "aliases": [
+            "Ethiopia-Somalia war",
+            "Ogaden conflict"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nicaraguan Revolution",
+          "aliases": [
+            "Sandinista revolution",
+            "Sandinista Revolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polish martial law",
+          "aliases": [
+            "1981 martial law in Poland",
+            "martial law in Poland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yugoslav-Soviet split",
+          "aliases": [
+            "Tito-Stalin split",
+            "Tito–Stalin split"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bandung Conference",
+          "aliases": [
+            "Bandung",
+            "1955 Bandung Conference"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eisenhower's Farewell Address",
+          "aliases": [
+            "military-industrial complex speech",
+            "military industrial complex"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kitchen Debate",
+          "aliases": [
+            "Nixon-Khrushchev Kitchen Debate",
+            "kitchen debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vienna Summit",
+          "aliases": [
+            "Kennedy-Khrushchev Vienna Summit",
+            "1961 Vienna Summit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Apollo-Soyuz",
+          "aliases": [
+            "Apollo-Soyuz Test Project",
+            "Apollo Soyuz"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moscow Olympic boycott",
+          "aliases": [
+            "1980 Olympic boycott",
+            "1980 Moscow Olympics boycott"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sino-Indian War",
+          "aliases": [
+            "1962 Sino-Indian War",
+            "India-China War 1962"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indo-Pakistani War of 1971",
+          "aliases": [
+            "1971 India-Pakistan War",
+            "Bangladesh Liberation War"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Six-Day War",
+          "aliases": [
+            "1967 Six-Day War",
+            "June War",
+            "1967 Arab-Israeli War"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non-Aligned Movement founding",
+          "aliases": [
+            "Belgrade Conference 1961",
+            "founding of NAM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cambodian incursion",
+          "aliases": [
+            "1970 Cambodian incursion",
+            "Cambodian Campaign"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pueblo incident",
+          "aliases": [
+            "USS Pueblo seizure",
+            "USS Pueblo incident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mayaguez incident",
+          "aliases": [
+            "SS Mayaguez",
+            "Mayaguez crisis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lebanon intervention of 1958",
+          "aliases": [
+            "1958 Lebanon crisis",
+            "Operation Blue Bat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trieste crisis",
+          "aliases": [
+            "Trieste dispute",
+            "Free Territory of Trieste"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Anadyr",
+          "aliases": [
+            "Anadyr",
+            "Soviet missile deployment to Cuba"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-statute",
+      "event": "policy",
+      "theme": "law",
+      "text": "Name a US federal statute commonly cited in policy debate",
+      "answers": [
+        {
+          "text": "Clean Air Act",
+          "aliases": [
+            "CAA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Clean Water Act",
+          "aliases": [
+            "CWA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Affordable Care Act",
+          "aliases": [
+            "ACA",
+            "Obamacare"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "USA PATRIOT Act",
+          "aliases": [
+            "PATRIOT Act",
+            "Patriot Act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Civil Rights Act of 1964",
+          "aliases": [
+            "Civil Rights Act",
+            "1964 Civil Rights Act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Voting Rights Act",
+          "aliases": [
+            "VRA",
+            "Voting Rights Act of 1965"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Endangered Species Act",
+          "aliases": [
+            "ESA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "War Powers Resolution",
+          "aliases": [
+            "War Powers Act",
+            "WPR"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Foreign Intelligence Surveillance Act",
+          "aliases": [
+            "FISA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Environmental Policy Act",
+          "aliases": [
+            "NEPA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Atomic Energy Act",
+          "aliases": [
+            "AEA",
+            "Atomic Energy Act of 1954"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Defense Authorization Act",
+          "aliases": [
+            "NDAA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Authorization for Use of Military Force",
+          "aliases": [
+            "AUMF",
+            "2001 AUMF",
+            "2002 AUMF"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Immigration and Nationality Act",
+          "aliases": [
+            "INA",
+            "McCarran-Walter Act",
+            "Hart-Celler Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dodd-Frank Act",
+          "aliases": [
+            "Dodd-Frank",
+            "Dodd Frank Wall Street Reform"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sherman Antitrust Act",
+          "aliases": [
+            "Sherman Act",
+            "Sherman Antitrust"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clayton Antitrust Act",
+          "aliases": [
+            "Clayton Act",
+            "Clayton Antitrust"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Glass-Steagall Act",
+          "aliases": [
+            "Glass-Steagall",
+            "Banking Act of 1933"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Americans with Disabilities Act",
+          "aliases": [
+            "ADA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Title IX",
+          "aliases": [
+            "Education Amendments of 1972",
+            "Title 9"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fair Labor Standards Act",
+          "aliases": [
+            "FLSA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Labor Relations Act",
+          "aliases": [
+            "NLRA",
+            "Wagner Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social Security Act",
+          "aliases": [
+            "Social Security Act of 1935"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicare Act",
+          "aliases": [
+            "Medicare",
+            "Social Security Amendments of 1965"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Telecommunications Act of 1996",
+          "aliases": [
+            "Telecom Act",
+            "Telecommunications Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Communications Act of 1934",
+          "aliases": [
+            "Communications Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inflation Reduction Act",
+          "aliases": [
+            "IRA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CHIPS and Science Act",
+          "aliases": [
+            "CHIPS Act",
+            "CHIPS and Science"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Infrastructure Investment and Jobs Act",
+          "aliases": [
+            "bipartisan infrastructure law",
+            "IIJA",
+            "Bipartisan Infrastructure Law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Energy Policy Act",
+          "aliases": [
+            "Energy Policy Act of 2005",
+            "EPAct"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Safe Drinking Water Act",
+          "aliases": [
+            "SDWA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resource Conservation and Recovery Act",
+          "aliases": [
+            "RCRA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comprehensive Environmental Response, Compensation, and Liability Act",
+          "aliases": [
+            "CERCLA",
+            "Superfund",
+            "Superfund Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Toxic Substances Control Act",
+          "aliases": [
+            "TSCA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Power Act",
+          "aliases": [
+            "FPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural Gas Act",
+          "aliases": [
+            "NGA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Outer Continental Shelf Lands Act",
+          "aliases": [
+            "OCSLA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mineral Leasing Act",
+          "aliases": [
+            "MLA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antiquities Act",
+          "aliases": [
+            "Antiquities Act of 1906"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jones Act",
+          "aliases": [
+            "Merchant Marine Act of 1920",
+            "Jones Act cabotage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense Production Act",
+          "aliases": [
+            "DPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Emergency Economic Powers Act",
+          "aliases": [
+            "IEEPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trading with the Enemy Act",
+          "aliases": [
+            "TWEA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arms Export Control Act",
+          "aliases": [
+            "AECA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign Assistance Act",
+          "aliases": [
+            "FAA aid",
+            "Foreign Assistance Act of 1961"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Export Administration Act",
+          "aliases": [
+            "EAA",
+            "Export Administration Regulations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trade Expansion Act",
+          "aliases": [
+            "Section 232",
+            "Trade Expansion Act of 1962"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trade Act of 1974",
+          "aliases": [
+            "Section 301",
+            "Section 201",
+            "Trade Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Smoot-Hawley Tariff Act",
+          "aliases": [
+            "Smoot-Hawley",
+            "Tariff Act of 1930"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear Nonproliferation Act",
+          "aliases": [
+            "NNPA",
+            "Nuclear Non-Proliferation Act of 1978"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Price-Anderson Act",
+          "aliases": [
+            "Price Anderson Act",
+            "Price-Anderson Nuclear Industries Indemnity Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear Waste Policy Act",
+          "aliases": [
+            "NWPA",
+            "Nuclear Waste Policy Act of 1982"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Posse Comitatus Act",
+          "aliases": [
+            "Posse Comitatus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Insurrection Act",
+          "aliases": [
+            "Insurrection Act of 1807"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Emergencies Act",
+          "aliases": [
+            "NEA",
+            "National Emergencies Act of 1976"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Espionage Act",
+          "aliases": [
+            "Espionage Act of 1917"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Computer Fraud and Abuse Act",
+          "aliases": [
+            "CFAA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Electronic Communications Privacy Act",
+          "aliases": [
+            "ECPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "USA FREEDOM Act",
+          "aliases": [
+            "USA Freedom Act",
+            "Freedom Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Administrative Procedure Act",
+          "aliases": [
+            "APA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedom of Information Act",
+          "aliases": [
+            "FOIA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Reserve Act",
+          "aliases": [
+            "Federal Reserve Act of 1913"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employment Retirement Income Security Act",
+          "aliases": [
+            "ERISA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Elementary and Secondary Education Act",
+          "aliases": [
+            "ESEA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "No Child Left Behind Act",
+          "aliases": [
+            "NCLB",
+            "No Child Left Behind"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Every Student Succeeds Act",
+          "aliases": [
+            "ESSA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Higher Education Act",
+          "aliases": [
+            "HEA",
+            "Higher Education Act of 1965"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Individuals with Disabilities Education Act",
+          "aliases": [
+            "IDEA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food Stamp Act",
+          "aliases": [
+            "Supplemental Nutrition Assistance Program",
+            "SNAP legislation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Personal Responsibility and Work Opportunity Act",
+          "aliases": [
+            "PRWORA",
+            "1996 welfare reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair Housing Act",
+          "aliases": [
+            "Title VIII",
+            "Civil Rights Act of 1968"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Violence Against Women Act",
+          "aliases": [
+            "VAWA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Controlled Substances Act",
+          "aliases": [
+            "CSA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "First Step Act",
+          "aliases": [
+            "FIRST STEP Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Violent Crime Control and Law Enforcement Act",
+          "aliases": [
+            "1994 Crime Bill",
+            "1994 crime bill",
+            "Crime Bill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-Drug Abuse Act",
+          "aliases": [
+            "Anti-Drug Abuse Act of 1986",
+            "1986 drug law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "REAL ID Act",
+          "aliases": [
+            "Real ID Act",
+            "REAL ID"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Homeland Security Act",
+          "aliases": [
+            "Homeland Security Act of 2002"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intelligence Reform and Terrorism Prevention Act",
+          "aliases": [
+            "IRTPA",
+            "2004 intelligence reform law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immigration Reform and Control Act",
+          "aliases": [
+            "IRCA",
+            "1986 immigration amnesty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chinese Exclusion Act",
+          "aliases": [
+            "Chinese Exclusion Act of 1882"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Refugee Act of 1980",
+          "aliases": [
+            "Refugee Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Magnuson-Stevens Act",
+          "aliases": [
+            "Magnuson-Stevens Fishery Conservation and Management Act",
+            "Magnuson Stevens"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marine Mammal Protection Act",
+          "aliases": [
+            "MMPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wilderness Act",
+          "aliases": [
+            "Wilderness Act of 1964"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Land Policy and Management Act",
+          "aliases": [
+            "FLPMA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surface Mining Control and Reclamation Act",
+          "aliases": [
+            "SMCRA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oil Pollution Act",
+          "aliases": [
+            "OPA",
+            "Oil Pollution Act of 1990"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Insecticide, Fungicide, and Rodenticide Act",
+          "aliases": [
+            "FIFRA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food, Drug, and Cosmetic Act",
+          "aliases": [
+            "FDCA",
+            "Federal Food Drug and Cosmetic Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food Safety Modernization Act",
+          "aliases": [
+            "FSMA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public Utility Regulatory Policies Act",
+          "aliases": [
+            "PURPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energy Independence and Security Act",
+          "aliases": [
+            "EISA",
+            "Energy Independence and Security Act of 2007"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Aviation Act",
+          "aliases": [
+            "Federal Aviation Act of 1958"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Airline Deregulation Act",
+          "aliases": [
+            "Airline Deregulation Act of 1978"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Space Act",
+          "aliases": [
+            "National Aeronautics and Space Act",
+            "National Aeronautics and Space Act of 1958"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commercial Space Launch Competitiveness Act",
+          "aliases": [
+            "CSLCA",
+            "2015 commercial space law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Magnitsky Act",
+          "aliases": [
+            "Sergei Magnitsky Rule of Law Accountability Act",
+            "Global Magnitsky Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Countering America's Adversaries Through Sanctions Act",
+          "aliases": [
+            "CAATSA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taiwan Relations Act",
+          "aliases": [
+            "TRA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Iran Sanctions Act",
+          "aliases": [
+            "ISA sanctions",
+            "Iran-Libya Sanctions Act",
+            "ILSA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Helms-Burton Act",
+          "aliases": [
+            "Libertad Act",
+            "Cuban Liberty and Democratic Solidarity Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jackson-Vanik Amendment",
+          "aliases": [
+            "Jackson Vanik",
+            "Jackson-Vanik"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Case-Zablocki Act",
+          "aliases": [
+            "Case Zablocki",
+            "Case-Zablocki"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hughes-Ryan Amendment",
+          "aliases": [
+            "Hughes Ryan",
+            "Hughes-Ryan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Boland Amendment",
+          "aliases": [
+            "Boland amendments",
+            "Boland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Foreign Corrupt Practices Act",
+          "aliases": [
+            "FCPA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sarbanes-Oxley Act",
+          "aliases": [
+            "SOX",
+            "Sarbanes Oxley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Securities Exchange Act",
+          "aliases": [
+            "Securities Exchange Act of 1934"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Truth in Lending Act",
+          "aliases": [
+            "TILA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Community Reinvestment Act",
+          "aliases": [
+            "CRA lending",
+            "Community Reinvestment Act of 1977"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emergency Economic Stabilization Act",
+          "aliases": [
+            "EESA",
+            "TARP legislation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "American Recovery and Reinvestment Act",
+          "aliases": [
+            "ARRA",
+            "2009 stimulus",
+            "Recovery Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CARES Act",
+          "aliases": [
+            "Coronavirus Aid, Relief, and Economic Security Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "American Rescue Plan Act",
+          "aliases": [
+            "ARPA",
+            "American Rescue Plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Budget Control Act",
+          "aliases": [
+            "Budget Control Act of 2011",
+            "BCA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congressional Budget and Impoundment Control Act",
+          "aliases": [
+            "Budget Act of 1974",
+            "Congressional Budget Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gramm-Rudman-Hollings Act",
+          "aliases": [
+            "Gramm-Rudman",
+            "Gramm Rudman Hollings"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tax Cuts and Jobs Act",
+          "aliases": [
+            "TCJA",
+            "2017 tax law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Homestead Act",
+          "aliases": [
+            "Homestead Act of 1862"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dawes Act",
+          "aliases": [
+            "General Allotment Act",
+            "Dawes Severalty Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indian Removal Act",
+          "aliases": [
+            "Indian Removal Act of 1830"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indian Self-Determination and Education Assistance Act",
+          "aliases": [
+            "ISDEAA",
+            "Indian Self-Determination Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indian Child Welfare Act",
+          "aliases": [
+            "ICWA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Trade Commission Act",
+          "aliases": [
+            "FTC Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robinson-Patman Act",
+          "aliases": [
+            "Robinson Patman Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Digital Millennium Copyright Act",
+          "aliases": [
+            "DMCA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Children's Online Privacy Protection Act",
+          "aliases": [
+            "COPPA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Health Insurance Portability and Accountability Act",
+          "aliases": [
+            "HIPAA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emergency Medical Treatment and Labor Act",
+          "aliases": [
+            "EMTALA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medicare Modernization Act",
+          "aliases": [
+            "Medicare Part D law",
+            "Medicare Prescription Drug, Improvement, and Modernization Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hatch-Waxman Act",
+          "aliases": [
+            "Hatch Waxman",
+            "Drug Price Competition and Patent Term Restoration Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bayh-Dole Act",
+          "aliases": [
+            "Bayh Dole",
+            "Bayh-Dole"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stafford Act",
+          "aliases": [
+            "Robert T. Stafford Disaster Relief and Emergency Assistance Act",
+            "Stafford Disaster Relief Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Defense of Marriage Act",
+          "aliases": [
+            "DOMA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pendleton Civil Service Reform Act",
+          "aliases": [
+            "Pendleton Act",
+            "Pendleton Civil Service Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hatch Act",
+          "aliases": [
+            "Hatch Act of 1939"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taft-Hartley Act",
+          "aliases": [
+            "Taft Hartley",
+            "Labor Management Relations Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Occupational Safety and Health Act",
+          "aliases": [
+            "OSH Act",
+            "OSHA statute"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Family and Medical Leave Act",
+          "aliases": [
+            "FMLA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal Pay Act",
+          "aliases": [
+            "Equal Pay Act of 1963"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pregnancy Discrimination Act",
+          "aliases": [
+            "Pregnancy Discrimination Act of 1978"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Age Discrimination in Employment Act",
+          "aliases": [
+            "ADEA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rehabilitation Act",
+          "aliases": [
+            "Section 504",
+            "Rehabilitation Act of 1973"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lilly Ledbetter Fair Pay Act",
+          "aliases": [
+            "Ledbetter Act",
+            "Ledbetter Fair Pay Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indian Citizenship Act",
+          "aliases": [
+            "Snyder Act",
+            "Indian Citizenship Act of 1924"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Native American Graves Protection and Repatriation Act",
+          "aliases": [
+            "NAGPRA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Water Pollution Control Act",
+          "aliases": [
+            "FWPCA",
+            "Federal Water Pollution Control Act of 1972"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rivers and Harbors Act",
+          "aliases": [
+            "Rivers and Harbors Appropriations Act",
+            "Rivers and Harbors Act of 1899"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lacey Act",
+          "aliases": [
+            "Lacey Act of 1900"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Migratory Bird Treaty Act",
+          "aliases": [
+            "MBTA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bald and Golden Eagle Protection Act",
+          "aliases": [
+            "Bald Eagle Protection Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Railroad Safety Act",
+          "aliases": [
+            "FRSA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hazardous Materials Transportation Act",
+          "aliases": [
+            "HMTA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Intermodal Surface Transportation Efficiency Act",
+          "aliases": [
+            "ISTEA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal-Aid Highway Act",
+          "aliases": [
+            "Federal Aid Highway Act",
+            "Interstate Highway Act",
+            "Federal-Aid Highway Act of 1956"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transportation Equity Act for the 21st Century",
+          "aliases": [
+            "TEA-21",
+            "TEA21"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mann Act",
+          "aliases": [
+            "White-Slave Traffic Act",
+            "White Slave Traffic Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Comstock Act",
+          "aliases": [
+            "Comstock Law",
+            "Comstock Act of 1873"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alien and Sedition Acts",
+          "aliases": [
+            "Alien and Sedition Acts of 1798",
+            "Sedition Act of 1798"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fugitive Slave Act",
+          "aliases": [
+            "Fugitive Slave Act of 1850"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gold Reserve Act",
+          "aliases": [
+            "Gold Reserve Act of 1934"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reconstruction Acts",
+          "aliases": [
+            "Reconstruction Acts of 1867",
+            "Military Reconstruction Acts"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Enforcement Acts",
+          "aliases": [
+            "Force Acts",
+            "Ku Klux Klan Act",
+            "Enforcement Acts of 1870"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights Act of 1875",
+          "aliases": [
+            "1875 Civil Rights Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights Act of 1957",
+          "aliases": [
+            "1957 Civil Rights Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights Act of 1991",
+          "aliases": [
+            "1991 Civil Rights Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taylor Grazing Act",
+          "aliases": [
+            "Taylor Grazing Act of 1934"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reclamation Act",
+          "aliases": [
+            "Newlands Reclamation Act",
+            "Newlands Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Radio Act",
+          "aliases": [
+            "Radio Act of 1927"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pure Food and Drug Act",
+          "aliases": [
+            "Pure Food and Drug Act of 1906"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Meat Inspection Act",
+          "aliases": [
+            "Federal Meat Inspection Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Interstate Commerce Act",
+          "aliases": [
+            "Interstate Commerce Act of 1887"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hepburn Act",
+          "aliases": [
+            "Hepburn Act of 1906"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Humphrey-Hawkins Act",
+          "aliases": [
+            "Humphrey Hawkins",
+            "Full Employment and Balanced Growth Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Employment Act of 1946",
+          "aliases": [
+            "Employment Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Economic Opportunity Act",
+          "aliases": [
+            "War on Poverty act",
+            "Economic Opportunity Act of 1964"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "GI Bill",
+          "aliases": [
+            "Servicemen's Readjustment Act",
+            "Servicemen's Readjustment Act of 1944",
+            "G.I. Bill"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Security Act of 1947",
+          "aliases": [
+            "National Security Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Goldwater-Nichols Act",
+          "aliases": [
+            "Goldwater-Nichols",
+            "Goldwater Nichols Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Radiation Exposure Compensation Act",
+          "aliases": [
+            "RECA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Energy Reorganization Act",
+          "aliases": [
+            "Energy Reorganization Act of 1974"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Department of Energy Organization Act",
+          "aliases": [
+            "DOE Organization Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Health Service Act",
+          "aliases": [
+            "PHS Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bioterrorism Act",
+          "aliases": [
+            "Public Health Security and Bioterrorism Preparedness and Response Act",
+            "Bioterrorism Preparedness Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Project BioShield Act",
+          "aliases": [
+            "Project BioShield"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pandemic and All-Hazards Preparedness Act",
+          "aliases": [
+            "PAHPA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prison Rape Elimination Act",
+          "aliases": [
+            "PREA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fair Sentencing Act",
+          "aliases": [
+            "Fair Sentencing Act of 2010"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sentencing Reform Act",
+          "aliases": [
+            "Sentencing Reform Act of 1984"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prison Litigation Reform Act",
+          "aliases": [
+            "PLRA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antiterrorism and Effective Death Penalty Act",
+          "aliases": [
+            "AEDPA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Illegal Immigration Reform and Immigrant Responsibility Act",
+          "aliases": [
+            "IIRIRA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Secure Fence Act",
+          "aliases": [
+            "Secure Fence Act of 2006"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rural Electrification Act",
+          "aliases": [
+            "Rural Electrification Act of 1936"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Utility Holding Company Act",
+          "aliases": [
+            "PUHCA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Powerplant and Industrial Fuel Use Act",
+          "aliases": [
+            "Fuel Use Act",
+            "PIFUA"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-think-tank",
+      "event": "policy",
+      "theme": "sources",
+      "text": "Name a think tank or policy research institution often cited in debate evidence",
+      "answers": [
+        {
+          "text": "Brookings Institution",
+          "aliases": [
+            "Brookings"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Heritage Foundation",
+          "aliases": [
+            "Heritage"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cato Institute",
+          "aliases": [
+            "Cato"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "RAND Corporation",
+          "aliases": [
+            "RAND",
+            "Rand Corporation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Council on Foreign Relations",
+          "aliases": [
+            "CFR"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Center for Strategic and International Studies",
+          "aliases": [
+            "CSIS"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "American Enterprise Institute",
+          "aliases": [
+            "AEI"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Carnegie Endowment for International Peace",
+          "aliases": [
+            "Carnegie Endowment",
+            "Carnegie"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Center for American Progress",
+          "aliases": [
+            "CAP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Atlantic Council",
+          "aliases": [
+            "The Atlantic Council"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hoover Institution",
+          "aliases": [
+            "Hoover"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peterson Institute for International Economics",
+          "aliases": [
+            "PIIE",
+            "Peterson Institute"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Urban Institute",
+          "aliases": [
+            "Urban"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pew Research Center",
+          "aliases": [
+            "Pew"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Center on Budget and Policy Priorities",
+          "aliases": [
+            "CBPP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Economic Policy Institute",
+          "aliases": [
+            "EPI"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tax Foundation",
+          "aliases": [
+            "The Tax Foundation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resources for the Future",
+          "aliases": [
+            "RFF"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chatham House",
+          "aliases": [
+            "Royal Institute of International Affairs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Crisis Group",
+          "aliases": [
+            "ICG",
+            "Crisis Group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stimson Center",
+          "aliases": [
+            "Henry L. Stimson Center",
+            "Stimson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wilson Center",
+          "aliases": [
+            "Woodrow Wilson Center",
+            "Woodrow Wilson International Center for Scholars"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Center for a New American Security",
+          "aliases": [
+            "CNAS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arms Control Association",
+          "aliases": [
+            "ACA arms control"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federation of American Scientists",
+          "aliases": [
+            "FAS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Union of Concerned Scientists",
+          "aliases": [
+            "UCS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Natural Resources Defense Council",
+          "aliases": [
+            "NRDC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Environmental Defense Fund",
+          "aliases": [
+            "EDF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Resources Institute",
+          "aliases": [
+            "WRI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Worldwatch Institute",
+          "aliases": [
+            "Worldwatch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rocky Mountain Institute",
+          "aliases": [
+            "RMI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Breakthrough Institute",
+          "aliases": [
+            "The Breakthrough Institute"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Center for Global Development",
+          "aliases": [
+            "CGD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overseas Development Institute",
+          "aliases": [
+            "ODI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Institute for Strategic Studies",
+          "aliases": [
+            "IISS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stockholm International Peace Research Institute",
+          "aliases": [
+            "SIPRI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Royal United Services Institute",
+          "aliases": [
+            "RUSI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Center for Naval Analyses",
+          "aliases": [
+            "CNA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Institute for Defense Analyses",
+          "aliases": [
+            "IDA defense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mercatus Center",
+          "aliases": [
+            "Mercatus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Manhattan Institute",
+          "aliases": [
+            "Manhattan Institute for Policy Research"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hudson Institute",
+          "aliases": [
+            "Hudson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heritage Action",
+          "aliases": [
+            "Heritage Action for America"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Center for Immigration Studies",
+          "aliases": [
+            "CIS immigration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Migration Policy Institute",
+          "aliases": [
+            "MPI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brennan Center for Justice",
+          "aliases": [
+            "Brennan Center"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New America",
+          "aliases": [
+            "New America Foundation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Third Way",
+          "aliases": [
+            "Third Way think tank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Roosevelt Institute",
+          "aliases": [
+            "Roosevelt Institute think tank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Progressive Policy Institute",
+          "aliases": [
+            "PPI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Institute for Policy Studies",
+          "aliases": [
+            "IPS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Center for the National Interest",
+          "aliases": [
+            "Nixon Center",
+            "CFTNI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quincy Institute",
+          "aliases": [
+            "Quincy Institute for Responsible Statecraft",
+            "QI think tank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Belfer Center",
+          "aliases": [
+            "Belfer Center for Science and International Affairs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Center for Nonproliferation Studies",
+          "aliases": [
+            "CNS",
+            "James Martin Center"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear Threat Initiative",
+          "aliases": [
+            "NTI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carnegie Council",
+          "aliases": [
+            "Carnegie Council for Ethics in International Affairs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Institute for the Study of War",
+          "aliases": [
+            "ISW"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Foreign Policy Research Institute",
+          "aliases": [
+            "FPRI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jamestown Foundation",
+          "aliases": [
+            "Jamestown"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Middle East Institute",
+          "aliases": [
+            "MEI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Washington Institute for Near East Policy",
+          "aliases": [
+            "WINEP",
+            "Washington Institute"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Center for Climate and Energy Solutions",
+          "aliases": [
+            "C2ES",
+            "Pew Center on Global Climate Change"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aspen Institute",
+          "aliases": [
+            "Aspen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Santa Fe Institute",
+          "aliases": [
+            "SFI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Future of Humanity Institute",
+          "aliases": [
+            "FHI",
+            "Oxford Future of Humanity Institute"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Machine Intelligence Research Institute",
+          "aliases": [
+            "MIRI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Centre for the Study of Existential Risk",
+          "aliases": [
+            "CSER"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Future of Life Institute",
+          "aliases": [
+            "FLI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global Catastrophic Risk Institute",
+          "aliases": [
+            "GCRI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bipartisan Policy Center",
+          "aliases": [
+            "BPC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Center for Security and Emerging Technology",
+          "aliases": [
+            "CSET"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Johns Hopkins Center for Health Security",
+          "aliases": [
+            "CHS Johns Hopkins"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Center for International Policy",
+          "aliases": [
+            "CIP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lowy Institute",
+          "aliases": [
+            "Lowy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Australian Strategic Policy Institute",
+          "aliases": [
+            "ASPI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Observer Research Foundation",
+          "aliases": [
+            "ORF"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Institute for Defence Studies and Analyses",
+          "aliases": [
+            "IDSA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mercator Institute for China Studies",
+          "aliases": [
+            "MERICS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "German Marshall Fund",
+          "aliases": [
+            "GMF",
+            "German Marshall Fund of the United States"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bruegel",
+          "aliases": [
+            "Bruegel think tank"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Institute for Fiscal Studies",
+          "aliases": [
+            "IFS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adam Smith Institute",
+          "aliases": [
+            "ASI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fraser Institute",
+          "aliases": [
+            "Fraser"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Policy Exchange",
+          "aliases": [
+            "PX think tank"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Foreign Policy in Focus",
+          "aliases": [
+            "FPIF"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Council on Hemispheric Affairs",
+          "aliases": [
+            "COHA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inter-American Dialogue",
+          "aliases": [
+            "IAD"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Americas Society",
+          "aliases": [
+            "AS/COA",
+            "Council of the Americas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Earth Policy Institute",
+          "aliases": [
+            "EPI Earth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pacific Institute",
+          "aliases": [
+            "Pacific Institute water"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Institute for Science and International Security",
+          "aliases": [
+            "ISIS think tank",
+            "ISIS Albright",
+            "Institute for Science and International Security ISIS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Center for Arms Control and Non-Proliferation",
+          "aliases": [
+            "Center for Arms Control",
+            "CACNP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Council for a Livable World",
+          "aliases": [
+            "CLW"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ploughshares Fund",
+          "aliases": [
+            "Ploughshares"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strategic Studies Institute",
+          "aliases": [
+            "SSI",
+            "Army SSI",
+            "Army War College Strategic Studies Institute"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-publication",
+      "event": "policy",
+      "theme": "sources",
+      "text": "Name a journal, magazine or newspaper often cited in debate evidence",
+      "answers": [
+        {
+          "text": "Foreign Affairs",
+          "aliases": [
+            "Foreign Affairs journal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Foreign Policy",
+          "aliases": [
+            "Foreign Policy magazine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The New York Times",
+          "aliases": [
+            "New York Times",
+            "NYT"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Washington Post",
+          "aliases": [
+            "Washington Post",
+            "WaPo"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Wall Street Journal",
+          "aliases": [
+            "Wall Street Journal",
+            "WSJ"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Economist",
+          "aliases": [
+            "Economist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Atlantic",
+          "aliases": [
+            "Atlantic",
+            "The Atlantic Monthly",
+            "Atlantic Monthly"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Financial Times",
+          "aliases": [
+            "FT",
+            "The Financial Times"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Guardian",
+          "aliases": [
+            "Guardian"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Hill",
+          "aliases": [
+            "Hill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Politico",
+          "aliases": [
+            "POLITICO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The National Interest",
+          "aliases": [
+            "National Interest"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Diplomat",
+          "aliases": [
+            "Diplomat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Foreign Policy Analysis",
+          "aliases": [
+            "FPA journal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Security",
+          "aliases": [
+            "International Security journal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Organization",
+          "aliases": [
+            "IO journal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "World Politics",
+          "aliases": [
+            "World Politics journal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Political Science Review",
+          "aliases": [
+            "APSR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Journal of Conflict Resolution",
+          "aliases": [
+            "JCR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Survival",
+          "aliases": [
+            "Survival journal",
+            "Survival Global Politics and Strategy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Orbis",
+          "aliases": [
+            "Orbis journal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Science",
+          "aliases": [
+            "Science magazine",
+            "AAAS Science"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nature",
+          "aliases": [
+            "Nature journal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Harvard Law Review",
+          "aliases": [
+            "HLR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yale Law Journal",
+          "aliases": [
+            "YLJ"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stanford Law Review",
+          "aliases": [
+            "Stanford Law Rev"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Columbia Law Review",
+          "aliases": [
+            "Columbia Law Rev"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Journal of Politics",
+          "aliases": [
+            "JOP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "British Journal of Political Science",
+          "aliases": [
+            "BJPS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Security Studies",
+          "aliases": [
+            "Security Studies journal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Journal of Strategic Studies",
+          "aliases": [
+            "JSS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategic Studies Quarterly",
+          "aliases": [
+            "SSQ"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Parameters",
+          "aliases": [
+            "Parameters journal",
+            "US Army War College Quarterly Parameters"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joint Force Quarterly",
+          "aliases": [
+            "JFQ"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Naval War College Review",
+          "aliases": [
+            "NWC Review"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comparative Strategy",
+          "aliases": [
+            "Comparative Strategy journal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Journal of Peace Research",
+          "aliases": [
+            "JPR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Millennium",
+          "aliases": [
+            "Millennium Journal of International Studies",
+            "Millennium journal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Review of International Studies",
+          "aliases": [
+            "RIS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "European Journal of International Relations",
+          "aliases": [
+            "EJIR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Journal of Democracy",
+          "aliases": [
+            "Journal of Democracy journal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Journal of Economic Perspectives",
+          "aliases": [
+            "JEP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Economic Review",
+          "aliases": [
+            "AER"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quarterly Journal of Economics",
+          "aliases": [
+            "QJE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Journal of Political Economy",
+          "aliases": [
+            "JPE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Journal of Finance",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energy Policy",
+          "aliases": [
+            "Energy Policy journal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Climatic Change",
+          "aliases": [
+            "Climatic Change journal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environmental Science and Technology",
+          "aliases": [
+            "ES&T",
+            "ES and T"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Lancet",
+          "aliases": [
+            "Lancet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New England Journal of Medicine",
+          "aliases": [
+            "NEJM"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proceedings of the National Academy of Sciences",
+          "aliases": [
+            "PNAS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bulletin of the Atomic Scientists",
+          "aliases": [
+            "the Bulletin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arms Control Today",
+          "aliases": [
+            "ACT magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense News",
+          "aliases": [
+            "DefenseNews"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jane's Defence Weekly",
+          "aliases": [
+            "Janes",
+            "Jane's",
+            "Jane's Defense Weekly"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bloomberg",
+          "aliases": [
+            "Bloomberg News",
+            "Bloomberg Businessweek"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reuters",
+          "aliases": [
+            "Reuters news"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Associated Press",
+          "aliases": [
+            "AP",
+            "AP News"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "BBC News",
+          "aliases": [
+            "BBC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Al Jazeera",
+          "aliases": [
+            "Al Jazeera English"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Times of India",
+          "aliases": [
+            "Times of India"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "South China Morning Post",
+          "aliases": [
+            "SCMP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Los Angeles Times",
+          "aliases": [
+            "LA Times",
+            "LAT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Nation",
+          "aliases": [
+            "Nation magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Review",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The New Republic",
+          "aliases": [
+            "New Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mother Jones",
+          "aliases": [
+            "MoJo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slate",
+          "aliases": [
+            "Slate magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vox",
+          "aliases": [
+            "Vox.com"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Conversation",
+          "aliases": [
+            "The Conversation journal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wired",
+          "aliases": [
+            "Wired magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scientific American",
+          "aliases": [
+            "SciAm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Popular Science",
+          "aliases": [
+            "PopSci"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MIT Technology Review",
+          "aliases": [
+            "Technology Review"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harvard Business Review",
+          "aliases": [
+            "HBR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Forbes",
+          "aliases": [
+            "Forbes magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fortune",
+          "aliases": [
+            "Fortune magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The American Prospect",
+          "aliases": [
+            "American Prospect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jacobin",
+          "aliases": [
+            "Jacobin magazine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dissent",
+          "aliases": [
+            "Dissent magazine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Monthly Review",
+          "aliases": [
+            "Monthly Review journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "New Left Review",
+          "aliases": [
+            "NLR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social Text",
+          "aliases": [
+            "Social Text journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Critical Inquiry",
+          "aliases": [
+            "Critical Inquiry journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alternatives",
+          "aliases": [
+            "Alternatives Global Local Political",
+            "Alternatives journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Review of International Political Economy",
+          "aliases": [
+            "RIPE"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Journal of Black Studies",
+          "aliases": [
+            "JBS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Theory and Event",
+          "aliases": [
+            "Theory & Event"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cultural Critique",
+          "aliases": [
+            "Cultural Critique journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Signs",
+          "aliases": [
+            "Signs journal",
+            "Signs Journal of Women in Culture and Society"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "GLQ",
+          "aliases": [
+            "GLQ journal",
+            "A Journal of Lesbian and Gay Studies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Decolonization Indigeneity Education and Society",
+          "aliases": [
+            "Decolonization journal",
+            "DIES"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antipode",
+          "aliases": [
+            "Antipode journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capitalism Nature Socialism",
+          "aliases": [
+            "CNS journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Environmental Politics",
+          "aliases": [
+            "Environmental Politics journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global Environmental Politics",
+          "aliases": [
+            "GEP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global Environmental Change",
+          "aliases": [
+            "GEC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Annual Review of Political Science",
+          "aliases": [
+            "ARPS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Annual Review of Environment and Resources",
+          "aliases": [
+            "ARER"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "American Journal of International Law",
+          "aliases": [
+            "AJIL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harvard International Law Journal",
+          "aliases": [
+            "HILJ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Journal of Nuclear Materials Management",
+          "aliases": [
+            "JNMM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nonproliferation Review",
+          "aliases": [
+            "The Nonproliferation Review"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Journal of Cold War Studies",
+          "aliases": [
+            "JCWS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Diplomatic History",
+          "aliases": [
+            "Diplomatic History journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Presidential Studies Quarterly",
+          "aliases": [
+            "PSQ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congress and the Presidency",
+          "aliases": [
+            "Congress & the Presidency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legislative Studies Quarterly",
+          "aliases": [
+            "LSQ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Political Science Quarterly",
+          "aliases": [
+            "PSQ political science"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polity",
+          "aliases": [
+            "Polity journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Perspectives on Politics",
+          "aliases": [
+            "Perspectives on Politics journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global Policy",
+          "aliases": [
+            "Global Policy journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Space Policy",
+          "aliases": [
+            "Space Policy journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SpaceNews",
+          "aliases": [
+            "Space News"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Environmental Health Perspectives",
+          "aliases": [
+            "EHP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BMJ",
+          "aliases": [
+            "British Medical Journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "JAMA",
+          "aliases": [
+            "Journal of the American Medical Association"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emerging Infectious Diseases",
+          "aliases": [
+            "EID journal",
+            "EID"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Health Security",
+          "aliases": [
+            "Biosecurity and Bioterrorism"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    }
+  ]
+}

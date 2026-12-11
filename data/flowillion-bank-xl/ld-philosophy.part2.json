@@ -1,0 +1,2445 @@
+{
+  "slice": "ld-philosophy",
+  "prompts": [
+    {
+      "id": "xl-ld-philosophy-critrace",
+      "event": "ld",
+      "theme": "critical-race",
+      "text": "Name a critical race theorist or Black studies thinker",
+      "answers": [
+        {
+          "text": "W. E. B. Du Bois",
+          "aliases": [
+            "du bois",
+            "dubois",
+            "web du bois"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Frantz Fanon",
+          "aliases": [
+            "fanon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kimberle Crenshaw",
+          "aliases": [
+            "crenshaw",
+            "kimberlé crenshaw"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Derrick Bell",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "James Baldwin",
+          "aliases": [
+            "baldwin"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Malcolm X",
+          "aliases": [
+            "malcolm little"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Martin Luther King Jr.",
+          "aliases": [
+            "mlk",
+            "king",
+            "martin luther king",
+            "dr king"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Angela Davis",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "bell hooks",
+          "aliases": [
+            "hooks"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Audre Lorde",
+          "aliases": [
+            "lorde"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Frank Wilderson",
+          "aliases": [
+            "wilderson",
+            "frank b. wilderson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Saidiya Hartman",
+          "aliases": [
+            "hartman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Michelle Alexander",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ta-Nehisi Coates",
+          "aliases": [
+            "coates"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Richard Delgado",
+          "aliases": [
+            "delgado"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jean Stefancic",
+          "aliases": [
+            "stefancic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mari Matsuda",
+          "aliases": [
+            "matsuda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Patricia J. Williams",
+          "aliases": [
+            "patricia williams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cheryl Harris",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alan Freeman",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kendall Thomas",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lani Guinier",
+          "aliases": [
+            "guinier"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Angela Harris",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Lawrence III",
+          "aliases": [
+            "charles lawrence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neil Gotanda",
+          "aliases": [
+            "gotanda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gloria Ladson-Billings",
+          "aliases": [
+            "ladson-billings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ian Haney Lopez",
+          "aliases": [
+            "haney lopez",
+            "ian haney lópez"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eduardo Bonilla-Silva",
+          "aliases": [
+            "bonilla-silva"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hortense Spillers",
+          "aliases": [
+            "spillers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Calvin Warren",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jared Sexton",
+          "aliases": [
+            "sexton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fred Moten",
+          "aliases": [
+            "moten"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stefano Harney",
+          "aliases": [
+            "harney"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Orlando Patterson",
+          "aliases": [
+            "patterson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cedric Robinson",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Patricia Hill Collins",
+          "aliases": [
+            "hill collins"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cornel West",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Mills",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Toni Morrison",
+          "aliases": [
+            "morrison"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stuart Hall",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paul Gilroy",
+          "aliases": [
+            "gilroy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ibram X. Kendi",
+          "aliases": [
+            "kendi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sylvia Wynter",
+          "aliases": [
+            "wynter"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aime Cesaire",
+          "aliases": [
+            "cesaire",
+            "césaire",
+            "aimé césaire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edouard Glissant",
+          "aliases": [
+            "glissant",
+            "édouard glissant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Leopold Senghor",
+          "aliases": [
+            "senghor",
+            "léopold sédar senghor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Steve Biko",
+          "aliases": [
+            "biko"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Walter Rodney",
+          "aliases": [
+            "rodney"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amilcar Cabral",
+          "aliases": [
+            "cabral",
+            "amílcar cabral"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kwame Nkrumah",
+          "aliases": [
+            "nkrumah"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "C. L. R. James",
+          "aliases": [
+            "clr james"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marcus Garvey",
+          "aliases": [
+            "garvey"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Booker T. Washington",
+          "aliases": [
+            "washington",
+            "booker washington"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Frederick Douglass",
+          "aliases": [
+            "douglass"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anna Julia Cooper",
+          "aliases": [
+            "cooper"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alain Locke",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lewis Gordon",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tommie Shelby",
+          "aliases": [
+            "shelby"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Achille Mbembe",
+          "aliases": [
+            "mbembe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robin DiAngelo",
+          "aliases": [
+            "diangelo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Daniel Solorzano",
+          "aliases": [
+            "solorzano",
+            "daniel solórzano"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tara Yosso",
+          "aliases": [
+            "yosso"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Frank Wu",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zora Neale Hurston",
+          "aliases": [
+            "hurston"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carter G. Woodson",
+          "aliases": [
+            "woodson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ida B. Wells",
+          "aliases": [
+            "wells",
+            "ida wells"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elijah Anderson",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kwame Ture",
+          "aliases": [
+            "stokely carmichael",
+            "carmichael"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Huey P. Newton",
+          "aliases": [
+            "huey newton",
+            "newton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mumia Abu-Jamal",
+          "aliases": [
+            "abu-jamal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robin D. G. Kelley",
+          "aliases": [
+            "robin kelley",
+            "kelley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Christina Sharpe",
+          "aliases": [
+            "sharpe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hubert Harrison",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-marxist",
+      "event": "ld",
+      "theme": "marxism",
+      "text": "Name a Marxist or Marxist-tradition thinker",
+      "answers": [
+        {
+          "text": "Karl Marx",
+          "aliases": [
+            "marx"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Friedrich Engels",
+          "aliases": [
+            "engels"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Vladimir Lenin",
+          "aliases": [
+            "lenin"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Antonio Gramsci",
+          "aliases": [
+            "gramsci"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rosa Luxemburg",
+          "aliases": [
+            "luxemburg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Leon Trotsky",
+          "aliases": [
+            "trotsky"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Louis Althusser",
+          "aliases": [
+            "althusser"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Georg Lukacs",
+          "aliases": [
+            "lukacs",
+            "lukács",
+            "györgy lukács"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Theodor Adorno",
+          "aliases": [
+            "adorno"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Herbert Marcuse",
+          "aliases": [
+            "marcuse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mao Zedong",
+          "aliases": [
+            "mao",
+            "mao tse-tung"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Max Horkheimer",
+          "aliases": [
+            "horkheimer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Walter Benjamin",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Erich Fromm",
+          "aliases": [
+            "fromm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ernest Mandel",
+          "aliases": [
+            "mandel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "David Harvey",
+          "aliases": [
+            "harvey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fredric Jameson",
+          "aliases": [
+            "jameson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terry Eagleton",
+          "aliases": [
+            "eagleton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eric Hobsbawm",
+          "aliases": [
+            "hobsbawm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "E. P. Thompson",
+          "aliases": [
+            "ep thompson",
+            "edward thompson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Raymond Williams",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stuart Hall",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immanuel Wallerstein",
+          "aliases": [
+            "wallerstein"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Samir Amin",
+          "aliases": [
+            "amin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Andre Gunder Frank",
+          "aliases": [
+            "gunder frank",
+            "andré gunder frank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cedric Robinson",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "C. L. R. James",
+          "aliases": [
+            "clr james"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Che Guevara",
+          "aliases": [
+            "guevara",
+            "che"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Karl Kautsky",
+          "aliases": [
+            "kautsky"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eduard Bernstein",
+          "aliases": [
+            "bernstein"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Georgi Plekhanov",
+          "aliases": [
+            "plekhanov"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nikolai Bukharin",
+          "aliases": [
+            "bukharin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Karl Korsch",
+          "aliases": [
+            "korsch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ernst Bloch",
+          "aliases": [
+            "bloch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Henri Lefebvre",
+          "aliases": [
+            "lefebvre"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guy Debord",
+          "aliases": [
+            "debord"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nicos Poulantzas",
+          "aliases": [
+            "poulantzas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "G. A. Cohen",
+          "aliases": [
+            "ga cohen",
+            "gerald cohen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Roemer",
+          "aliases": [
+            "roemer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Erik Olin Wright",
+          "aliases": [
+            "olin wright"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ralph Miliband",
+          "aliases": [
+            "miliband"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paul Sweezy",
+          "aliases": [
+            "sweezy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paul Baran",
+          "aliases": [
+            "baran"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harry Braverman",
+          "aliases": [
+            "braverman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Michael Burawoy",
+          "aliases": [
+            "burawoy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antonio Negri",
+          "aliases": [
+            "negri",
+            "toni negri"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Michael Hardt",
+          "aliases": [
+            "hardt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Etienne Balibar",
+          "aliases": [
+            "balibar",
+            "étienne balibar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moishe Postone",
+          "aliases": [
+            "postone"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Slavoj Zizek",
+          "aliases": [
+            "zizek",
+            "žižek"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alain Badiou",
+          "aliases": [
+            "badiou"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Silvia Federici",
+          "aliases": [
+            "federici"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Angela Davis",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alexandra Kollontai",
+          "aliases": [
+            "kollontai"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Clara Zetkin",
+          "aliases": [
+            "zetkin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph Stalin",
+          "aliases": [
+            "stalin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ho Chi Minh",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jose Carlos Mariategui",
+          "aliases": [
+            "mariategui",
+            "mariátegui"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fidel Castro",
+          "aliases": [
+            "castro"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kwame Nkrumah",
+          "aliases": [
+            "nkrumah"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amilcar Cabral",
+          "aliases": [
+            "cabral",
+            "amílcar cabral"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Walter Rodney",
+          "aliases": [
+            "rodney"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean-Paul Sartre",
+          "aliases": [
+            "sartre"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maurice Merleau-Ponty",
+          "aliases": [
+            "merleau-ponty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Isaac Deutscher",
+          "aliases": [
+            "deutscher"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Perry Anderson",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tom Nairn",
+          "aliases": [
+            "nairn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lucio Colletti",
+          "aliases": [
+            "colletti"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Galvano Della Volpe",
+          "aliases": [
+            "della volpe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mario Tronti",
+          "aliases": [
+            "tronti"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Evald Ilyenkov",
+          "aliases": [
+            "ilyenkov"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anton Pannekoek",
+          "aliases": [
+            "pannekoek"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-ethical-theory",
+      "event": "ld",
+      "theme": "ethical-theories",
+      "text": "Name an ethical theory or moral framework",
+      "answers": [
+        {
+          "text": "Utilitarianism",
+          "aliases": [
+            "util",
+            "utilitarian"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kantian ethics",
+          "aliases": [
+            "kantianism",
+            "kant",
+            "kantian"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Deontology",
+          "aliases": [
+            "deontological ethics",
+            "deont"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Virtue ethics",
+          "aliases": [
+            "virtue theory",
+            "aristotelian ethics"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Consequentialism",
+          "aliases": [
+            "consequentialist ethics"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Social contract theory",
+          "aliases": [
+            "contractarianism",
+            "social contract"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ethical egoism",
+          "aliases": [
+            "egoism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Care ethics",
+          "aliases": [
+            "ethics of care"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Natural law theory",
+          "aliases": [
+            "natural law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Divine command theory",
+          "aliases": [
+            "dct",
+            "divine command"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Moral relativism",
+          "aliases": [
+            "relativism",
+            "ethical relativism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Act utilitarianism",
+          "aliases": [
+            "act util"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rule utilitarianism",
+          "aliases": [
+            "rule util"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Contractualism",
+          "aliases": [
+            "scanlonian contractualism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Existentialist ethics",
+          "aliases": [
+            "existentialism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Moral nihilism",
+          "aliases": [
+            "nihilism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cultural relativism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral particularism",
+          "aliases": [
+            "particularism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethical intuitionism",
+          "aliases": [
+            "intuitionism",
+            "moral intuitionism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prima facie duties",
+          "aliases": [
+            "rossian ethics",
+            "ross's pluralism",
+            "pluralistic deontology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Preference utilitarianism",
+          "aliases": [
+            "preference util"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rule consequentialism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Act consequentialism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Negative utilitarianism",
+          "aliases": [
+            "negative util"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Two-level utilitarianism",
+          "aliases": [
+            "two level utilitarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scalar consequentialism",
+          "aliases": [
+            "scalar utilitarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Satisficing consequentialism",
+          "aliases": [
+            "satisficing utilitarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eudaimonism",
+          "aliases": [
+            "eudaimonistic ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stoic ethics",
+          "aliases": [
+            "stoicism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epicureanism",
+          "aliases": [
+            "epicurean ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Confucian ethics",
+          "aliases": [
+            "confucianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Buddhist ethics",
+          "aliases": [
+            "buddhism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Feminist ethics",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environmental ethics",
+          "aliases": [
+            "eco ethics",
+            "ecological ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Discourse ethics",
+          "aliases": [
+            "habermasian ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pragmatist ethics",
+          "aliases": [
+            "pragmatism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Situation ethics",
+          "aliases": [
+            "situationism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rights-based ethics",
+          "aliases": [
+            "rights theory",
+            "rights ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ubuntu ethics",
+          "aliases": [
+            "ubuntu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capabilities approach",
+          "aliases": [
+            "capability approach",
+            "capabilities theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Communitarian ethics",
+          "aliases": [
+            "communitarianism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral realism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Error theory",
+          "aliases": [
+            "moral error theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emotivism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prescriptivism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Expressivism",
+          "aliases": [
+            "non-cognitivism",
+            "noncognitivism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral sentimentalism",
+          "aliases": [
+            "sentimentalism",
+            "moral sense theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hedonism",
+          "aliases": [
+            "ethical hedonism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Perfectionism",
+          "aliases": [
+            "moral perfectionism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prioritarianism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Egalitarianism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sufficientarianism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Welfarism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Libertarian ethics",
+          "aliases": [
+            "libertarianism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Objectivist ethics",
+          "aliases": [
+            "objectivism",
+            "rational egoism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thomistic ethics",
+          "aliases": [
+            "thomism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Daoist ethics",
+          "aliases": [
+            "taoism",
+            "daoism",
+            "taoist ethics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Absurdism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral constructivism",
+          "aliases": [
+            "constructivism",
+            "kantian constructivism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ideal observer theory",
+          "aliases": [
+            "ideal observer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral fictionalism",
+          "aliases": [
+            "fictionalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quasi-realism",
+          "aliases": [
+            "quasi realism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral skepticism",
+          "aliases": [
+            "moral scepticism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Levinasian ethics",
+          "aliases": [
+            "ethics of the other",
+            "ethics of alterity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Consent theory",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Threshold deontology",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agent-relative consequentialism",
+          "aliases": [
+            "agent relative consequentialism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motive utilitarianism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sophisticated consequentialism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral rigorism",
+          "aliases": [
+            "rigorism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mohist ethics",
+          "aliases": [
+            "mohism",
+            "impartial care"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legalism",
+          "aliases": [
+            "fajia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cyrenaic hedonism",
+          "aliases": [
+            "cyrenaicism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cynicism",
+          "aliases": [
+            "cynic ethics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Skeptical ethics",
+          "aliases": [
+            "pyrrhonism"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-value",
+      "event": "ld",
+      "theme": "values",
+      "text": "Name a value used in Lincoln-Douglas debate",
+      "answers": [
+        {
+          "text": "Justice",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Morality",
+          "aliases": [
+            "ethics"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Liberty",
+          "aliases": [
+            "freedom"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Equality",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Human dignity",
+          "aliases": [
+            "dignity"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Individual rights",
+          "aliases": [
+            "rights"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Democracy",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Social welfare",
+          "aliases": [
+            "welfare",
+            "general welfare"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Autonomy",
+          "aliases": [
+            "individual autonomy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peace",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Security",
+          "aliases": [
+            "safety"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Well-being",
+          "aliases": [
+            "wellbeing",
+            "human well-being"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Happiness",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fairness",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The common good",
+          "aliases": [
+            "common good",
+            "public good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sovereignty",
+          "aliases": [
+            "state sovereignty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Human rights",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Respect for persons",
+          "aliases": [
+            "respect"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Self-determination",
+          "aliases": [
+            "self determination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Legitimacy",
+          "aliases": [
+            "political legitimacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rule of law",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social order",
+          "aliases": [
+            "order",
+            "public order"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stability",
+          "aliases": [
+            "social stability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solidarity",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Utility",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truth",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Knowledge",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Progress",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prosperity",
+          "aliases": [
+            "economic prosperity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Health",
+          "aliases": [
+            "public health"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Life",
+          "aliases": [
+            "human life",
+            "right to life",
+            "sanctity of life"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consent",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reciprocity",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tolerance",
+          "aliases": [
+            "toleration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Privacy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Justice as fairness",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral permissibility",
+          "aliases": [
+            "permissibility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rationality",
+          "aliases": [
+            "reason"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Honesty",
+          "aliases": [
+            "truthfulness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Integrity",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Responsibility",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Compassion",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Virtue",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environmental sustainability",
+          "aliases": [
+            "sustainability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cooperation",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trust",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agency",
+          "aliases": [
+            "moral agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Self-ownership",
+          "aliases": [
+            "self ownership"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bodily autonomy",
+          "aliases": [
+            "bodily integrity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equity",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pluralism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "National security",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Distributive justice",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Retributive justice",
+          "aliases": [
+            "retribution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Restorative justice",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social justice",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Procedural justice",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civic virtue",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutual recognition",
+          "aliases": [
+            "recognition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Flourishing",
+          "aliases": [
+            "human flourishing",
+            "eudaimonia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Authenticity",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Innovation",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cultural preservation",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Self-preservation",
+          "aliases": [
+            "self preservation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Property rights",
+          "aliases": [
+            "property"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Individual liberty",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Negative liberty",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Positive liberty",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Minimizing suffering",
+          "aliases": [
+            "reduction of suffering"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public reason",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public trust",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global justice",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Collective security",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gender equality",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Racial justice",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non-domination",
+          "aliases": [
+            "nondomination",
+            "republican freedom"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-criterion",
+      "event": "ld",
+      "theme": "value-criteria",
+      "text": "Name a value criterion or standard used in Lincoln-Douglas debate",
+      "answers": [
+        {
+          "text": "Utilitarianism",
+          "aliases": [
+            "util",
+            "maximizing expected well-being"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Social contract",
+          "aliases": [
+            "social contract theory"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Categorical imperative",
+          "aliases": [
+            "kantian categorical imperative"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Respecting autonomy",
+          "aliases": [
+            "respect for autonomy",
+            "autonomy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Protecting human rights",
+          "aliases": [
+            "protecting rights",
+            "respect for rights",
+            "rights protection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Maximizing well-being",
+          "aliases": [
+            "maximizing welfare",
+            "maximizing happiness",
+            "maximizing utility"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Minimizing harm",
+          "aliases": [
+            "harm minimization",
+            "minimizing suffering",
+            "reducing harm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Veil of ignorance",
+          "aliases": [
+            "rawlsian veil",
+            "original position"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Respect for persons",
+          "aliases": [
+            "respecting persons"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treating persons as ends",
+          "aliases": [
+            "treating people as ends",
+            "formula of humanity",
+            "ends in themselves"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Universalizability",
+          "aliases": [
+            "universal law",
+            "universalizability test"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Consent",
+          "aliases": [
+            "respecting consent"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Promoting the common good",
+          "aliases": [
+            "common good",
+            "promoting the general welfare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Maintaining social order",
+          "aliases": [
+            "social order",
+            "preserving order"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rule of law",
+          "aliases": [
+            "upholding the rule of law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Democratic legitimacy",
+          "aliases": [
+            "popular sovereignty",
+            "democratic will"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Equal consideration of interests",
+          "aliases": [
+            "equal consideration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-aggression principle",
+          "aliases": [
+            "non aggression principle",
+            "nap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Difference principle",
+          "aliases": [
+            "rawlsian difference principle",
+            "maximin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Distributive justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maximizing freedom",
+          "aliases": [
+            "maximizing liberty",
+            "protecting liberty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Protecting the vulnerable",
+          "aliases": [
+            "protection of the vulnerable"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Virtue ethics",
+          "aliases": [
+            "virtue"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eudaimonia",
+          "aliases": [
+            "flourishing",
+            "human flourishing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The golden mean",
+          "aliases": [
+            "golden mean",
+            "doctrine of the mean"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rule consequentialism",
+          "aliases": [
+            "rule utilitarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Act consequentialism",
+          "aliases": [
+            "act utilitarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reciprocity",
+          "aliases": [
+            "mutual reciprocity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reasonable rejectability",
+          "aliases": [
+            "contractualism",
+            "scanlonian contractualism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minimizing rights violations",
+          "aliases": [
+            "minimizing violations of rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Preserving life",
+          "aliases": [
+            "protecting life",
+            "preservation of life",
+            "life preservation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reducing inequality",
+          "aliases": [
+            "equality of outcome",
+            "reducing inequalities"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impartiality",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair procedures",
+          "aliases": [
+            "procedural fairness",
+            "procedural justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maximizing expected value",
+          "aliases": [
+            "expected value",
+            "expected utility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral uncertainty",
+          "aliases": [
+            "moral uncertainty framework"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capabilities approach",
+          "aliases": [
+            "capabilities",
+            "maximizing capabilities"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutual recognition",
+          "aliases": [
+            "hegelian recognition",
+            "recognition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Self-ownership",
+          "aliases": [
+            "self ownership",
+            "lockean self-ownership"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non-domination",
+          "aliases": [
+            "nondomination",
+            "republican non-domination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Authenticity",
+          "aliases": [
+            "existential authenticity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bad faith avoidance",
+          "aliases": [
+            "avoiding bad faith",
+            "sartrean bad faith"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Care",
+          "aliases": [
+            "care ethics",
+            "ethics of care"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Solidarity",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Truth-tracking",
+          "aliases": [
+            "epistemic reliability",
+            "truth tracking"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Practical reason",
+          "aliases": [
+            "practical reasoning",
+            "constitutivism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral realism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Natural law",
+          "aliases": [
+            "natural law theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Divine command",
+          "aliases": [
+            "divine command theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethical egoism",
+          "aliases": [
+            "egoism",
+            "rational egoism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prioritarianism",
+          "aliases": [
+            "priority view"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sufficientarianism",
+          "aliases": [
+            "sufficiency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Negative utilitarianism",
+          "aliases": [
+            "negative util"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Existential risk reduction",
+          "aliases": [
+            "reducing existential risk",
+            "x-risk",
+            "xrisk"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ubuntu",
+          "aliases": [
+            "ubuntu ethics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Structural justice",
+          "aliases": [
+            "structural injustice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public reason",
+          "aliases": [
+            "public reason liberalism"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

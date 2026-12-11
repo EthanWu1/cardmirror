@@ -1,0 +1,1369 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-house-committees",
+      "event": "congress",
+      "theme": "congress-committees",
+      "text": "Name a committee of the US House of Representatives (119th Congress)",
+      "answers": [
+        {
+          "text": "Judiciary Committee",
+          "aliases": [
+            "house judiciary",
+            "judiciary",
+            "committee on the judiciary"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Appropriations Committee",
+          "aliases": [
+            "house appropriations",
+            "appropriations",
+            "committee on appropriations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Armed Services Committee",
+          "aliases": [
+            "house armed services",
+            "armed services",
+            "hasc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ways and Means Committee",
+          "aliases": [
+            "ways and means",
+            "house ways and means"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Foreign Affairs Committee",
+          "aliases": [
+            "house foreign affairs",
+            "foreign affairs",
+            "hfac"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Energy and Commerce Committee",
+          "aliases": [
+            "energy and commerce",
+            "house energy and commerce"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oversight and Government Reform Committee",
+          "aliases": [
+            "oversight committee",
+            "house oversight",
+            "oversight and accountability",
+            "oversight and accountability committee",
+            "government reform"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rules Committee",
+          "aliases": [
+            "house rules",
+            "rules",
+            "committee on rules"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Budget Committee",
+          "aliases": [
+            "house budget",
+            "budget",
+            "committee on the budget"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Financial Services Committee",
+          "aliases": [
+            "financial services",
+            "house financial services"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Homeland Security Committee",
+          "aliases": [
+            "house homeland security",
+            "homeland security"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intelligence Committee",
+          "aliases": [
+            "house intelligence",
+            "permanent select committee on intelligence",
+            "hpsci",
+            "house permanent select committee on intelligence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agriculture Committee",
+          "aliases": [
+            "house agriculture",
+            "agriculture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Education and Workforce Committee",
+          "aliases": [
+            "education and the workforce",
+            "education and labor",
+            "education and labor committee",
+            "education and workforce"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural Resources Committee",
+          "aliases": [
+            "natural resources",
+            "house natural resources"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transportation and Infrastructure Committee",
+          "aliases": [
+            "transportation and infrastructure",
+            "house transportation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Science, Space, and Technology Committee",
+          "aliases": [
+            "science space and technology",
+            "house science",
+            "science committee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Veterans' Affairs Committee",
+          "aliases": [
+            "veterans affairs committee",
+            "house veterans affairs",
+            "veterans affairs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Small Business Committee",
+          "aliases": [
+            "small business",
+            "house small business"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethics Committee",
+          "aliases": [
+            "house ethics",
+            "ethics",
+            "committee on ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "House Administration Committee",
+          "aliases": [
+            "house administration",
+            "committee on house administration"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Select Committee on the Chinese Communist Party",
+          "aliases": [
+            "select committee on china",
+            "china select committee",
+            "select committee on the ccp",
+            "ccp committee"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-senate-committees",
+      "event": "congress",
+      "theme": "congress-committees",
+      "text": "Name a committee of the US Senate (119th Congress)",
+      "answers": [
+        {
+          "text": "Judiciary Committee",
+          "aliases": [
+            "senate judiciary",
+            "judiciary",
+            "committee on the judiciary"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Foreign Relations Committee",
+          "aliases": [
+            "senate foreign relations",
+            "foreign relations",
+            "sfrc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Armed Services Committee",
+          "aliases": [
+            "senate armed services",
+            "armed services",
+            "sasc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Appropriations Committee",
+          "aliases": [
+            "senate appropriations",
+            "appropriations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Finance Committee",
+          "aliases": [
+            "senate finance",
+            "finance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intelligence Committee",
+          "aliases": [
+            "senate intelligence",
+            "select committee on intelligence",
+            "ssci"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Banking, Housing, and Urban Affairs Committee",
+          "aliases": [
+            "banking committee",
+            "senate banking",
+            "banking housing and urban affairs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Commerce, Science, and Transportation Committee",
+          "aliases": [
+            "commerce committee",
+            "senate commerce",
+            "commerce science and transportation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Health, Education, Labor, and Pensions Committee",
+          "aliases": [
+            "help committee",
+            "senate help",
+            "health education labor and pensions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Homeland Security and Governmental Affairs Committee",
+          "aliases": [
+            "hsgac",
+            "homeland security committee",
+            "senate homeland security",
+            "homeland security and governmental affairs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Budget Committee",
+          "aliases": [
+            "senate budget",
+            "budget"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Energy and Natural Resources Committee",
+          "aliases": [
+            "senate energy",
+            "energy and natural resources",
+            "enr committee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environment and Public Works Committee",
+          "aliases": [
+            "epw committee",
+            "senate epw",
+            "environment and public works"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agriculture, Nutrition, and Forestry Committee",
+          "aliases": [
+            "senate agriculture",
+            "agriculture committee",
+            "agriculture nutrition and forestry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rules and Administration Committee",
+          "aliases": [
+            "senate rules",
+            "rules committee",
+            "rules and administration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Veterans' Affairs Committee",
+          "aliases": [
+            "senate veterans affairs",
+            "veterans affairs committee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Small Business and Entrepreneurship Committee",
+          "aliases": [
+            "senate small business",
+            "small business committee",
+            "small business and entrepreneurship"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Affairs Committee",
+          "aliases": [
+            "senate indian affairs",
+            "indian affairs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethics Committee",
+          "aliases": [
+            "select committee on ethics",
+            "senate ethics",
+            "ethics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Special Committee on Aging",
+          "aliases": [
+            "aging committee",
+            "senate aging",
+            "special committee on aging"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-cd-motions",
+      "event": "congress",
+      "theme": "parliamentary-procedure",
+      "text": "Name a parliamentary motion or procedural move in Congressional Debate",
+      "answers": [
+        {
+          "text": "Previous question",
+          "aliases": [
+            "move the previous question",
+            "move previous question",
+            "call the question",
+            "move to end debate",
+            "end debate",
+            "motion for previous question"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Point of order",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Point of personal privilege",
+          "aliases": [
+            "personal privilege",
+            "ppp",
+            "privilege"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Amendment",
+          "aliases": [
+            "move to amend",
+            "motion to amend",
+            "amend"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Motion to adjourn",
+          "aliases": [
+            "adjourn",
+            "move to adjourn",
+            "adjournment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Motion to table",
+          "aliases": [
+            "table",
+            "lay on the table",
+            "move to table",
+            "move to lay on the table",
+            "motion to lay on the table"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Motion to recess",
+          "aliases": [
+            "recess",
+            "move to recess"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Motion to suspend the rules",
+          "aliases": [
+            "suspend the rules",
+            "move to suspend the rules",
+            "suspension of the rules"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Motion to reconsider",
+          "aliases": [
+            "reconsider",
+            "move to reconsider"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Motion to postpone indefinitely",
+          "aliases": [
+            "postpone indefinitely",
+            "move to postpone indefinitely"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Motion to postpone to a time certain",
+          "aliases": [
+            "postpone to a certain time",
+            "postpone definitely",
+            "move to postpone to a time certain",
+            "postpone to a time certain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Motion to refer to committee",
+          "aliases": [
+            "refer to committee",
+            "commit",
+            "move to commit",
+            "motion to commit",
+            "refer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Point of parliamentary inquiry",
+          "aliases": [
+            "parliamentary inquiry",
+            "point of information",
+            "parliamentary inquiry point"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appeal the decision of the chair",
+          "aliases": [
+            "appeal the chair",
+            "appeal from the decision of the chair",
+            "appeal the ruling",
+            "appeal of the chair's ruling",
+            "appeal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Motion to extend questioning",
+          "aliases": [
+            "extend questioning",
+            "extend cross-examination",
+            "extend questioning time",
+            "motion to extend questioning time"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Motion to limit debate",
+          "aliases": [
+            "limit debate",
+            "move to limit debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to extend debate",
+          "aliases": [
+            "extend debate",
+            "move to extend debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Division of the house",
+          "aliases": [
+            "call for a division",
+            "division",
+            "move for a division",
+            "call for division of the assembly",
+            "division of the assembly"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to divide the question",
+          "aliases": [
+            "divide the question",
+            "division of the question",
+            "move to divide the question"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to withdraw a motion",
+          "aliases": [
+            "withdraw a motion",
+            "withdraw motion",
+            "request to withdraw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to take from the table",
+          "aliases": [
+            "take from the table",
+            "move to take from the table"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to rescind",
+          "aliases": [
+            "rescind",
+            "move to rescind",
+            "motion to repeal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amendment to an amendment",
+          "aliases": [
+            "secondary amendment",
+            "amend the amendment",
+            "second degree amendment",
+            "amendment of the second degree"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Substitute motion",
+          "aliases": [
+            "amend by substitution",
+            "amendment by substitution",
+            "motion to substitute",
+            "substitute"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amend by striking",
+          "aliases": [
+            "strike",
+            "motion to strike",
+            "amendment to strike",
+            "amend by striking out"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amend by inserting",
+          "aliases": [
+            "insert",
+            "amend by adding",
+            "amendment to insert",
+            "amend by inserting words"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Objection to consideration of the question",
+          "aliases": [
+            "objection to consideration",
+            "object to consideration",
+            "objection to the consideration of a question"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Call for the orders of the day",
+          "aliases": [
+            "orders of the day",
+            "call for orders of the day",
+            "demand the orders of the day"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to fix the time to which to adjourn",
+          "aliases": [
+            "fix the time to which to adjourn",
+            "fix time to adjourn"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Motion to go into the Committee of the Whole",
+          "aliases": [
+            "committee of the whole",
+            "resolve into committee of the whole",
+            "go into committee of the whole"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to amend something previously adopted",
+          "aliases": [
+            "amend something previously adopted",
+            "amend previously adopted"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to expunge",
+          "aliases": [
+            "expunge",
+            "expunge from the record"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to close nominations",
+          "aliases": [
+            "close nominations",
+            "close the nominations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to reopen nominations",
+          "aliases": [
+            "reopen nominations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to adopt",
+          "aliases": [
+            "move adoption",
+            "move to adopt",
+            "adopt",
+            "motion for adoption"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Request for unanimous consent",
+          "aliases": [
+            "unanimous consent",
+            "ask unanimous consent",
+            "general consent",
+            "request unanimous consent",
+            "by unanimous consent"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to dispense with the reading of the legislation",
+          "aliases": [
+            "dispense with the reading",
+            "waive the reading",
+            "motion to waive reading"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to censure",
+          "aliases": [
+            "censure",
+            "move to censure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Question of privilege of the assembly",
+          "aliases": [
+            "question of privilege",
+            "privilege of the assembly",
+            "raise a question of privilege"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motion to discharge a committee",
+          "aliases": [
+            "discharge committee",
+            "discharge a committee",
+            "discharge the committee"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-roberts-rules-terms",
+      "event": "congress",
+      "theme": "parliamentary-procedure",
+      "text": "Name a term or concept from Robert's Rules of Order or parliamentary procedure",
+      "answers": [
+        {
+          "text": "Quorum",
+          "aliases": [
+            "quorum call",
+            "quorum requirement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Motion",
+          "aliases": [
+            "make a motion",
+            "motions"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second",
+          "aliases": [
+            "seconding a motion",
+            "seconded",
+            "second a motion",
+            "seconder"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Point of order",
+          "aliases": [
+            "raise a point of order"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Amendment",
+          "aliases": [
+            "amend",
+            "amending a motion"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gavel",
+          "aliases": [
+            "gavel bang"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Main motion",
+          "aliases": [
+            "principal motion",
+            "primary motion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Subsidiary motion",
+          "aliases": [
+            "subsidiary motions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Privileged motion",
+          "aliases": [
+            "privileged motions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Incidental motion",
+          "aliases": [
+            "incidental motions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Minutes",
+          "aliases": [
+            "meeting minutes",
+            "record of proceedings"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agenda",
+          "aliases": [
+            "meeting agenda",
+            "docket"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Voice vote",
+          "aliases": [
+            "viva voce",
+            "vote by voice",
+            "aye and no vote",
+            "ayes and noes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roll call vote",
+          "aliases": [
+            "roll call",
+            "yeas and nays",
+            "recorded vote",
+            "vote by roll call"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Majority vote",
+          "aliases": [
+            "simple majority",
+            "majority"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Two-thirds vote",
+          "aliases": [
+            "two thirds vote",
+            "two-thirds majority",
+            "supermajority",
+            "two thirds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unanimous consent",
+          "aliases": [
+            "general consent",
+            "by unanimous consent"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presiding officer",
+          "aliases": [
+            "chair",
+            "chairperson",
+            "the chair",
+            "president of the assembly"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Parliamentarian",
+          "aliases": [
+            "parliamentary advisor",
+            "parliamentarian advice"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The floor",
+          "aliases": [
+            "gain the floor",
+            "claim the floor",
+            "have the floor",
+            "obtain the floor",
+            "recognized"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yield",
+          "aliases": [
+            "yield the floor",
+            "yield time",
+            "yielding"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Table",
+          "aliases": [
+            "lay on the table",
+            "motion to table"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Previous question",
+          "aliases": [
+            "call the question",
+            "close debate",
+            "move the previous question"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Adjournment",
+          "aliases": [
+            "adjourn",
+            "motion to adjourn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Recess",
+          "aliases": [
+            "take a recess",
+            "motion to recess"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Germane",
+          "aliases": [
+            "germaneness",
+            "germane amendment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Division of the assembly",
+          "aliases": [
+            "division",
+            "call for division",
+            "rising vote",
+            "standing vote",
+            "vote by rising",
+            "show of hands"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plurality vote",
+          "aliases": [
+            "plurality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tie vote",
+          "aliases": [
+            "tie",
+            "tied vote",
+            "tie-breaking vote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abstention",
+          "aliases": [
+            "abstain",
+            "abstaining",
+            "present vote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ballot vote",
+          "aliases": [
+            "secret ballot",
+            "vote by ballot",
+            "ballot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex officio",
+          "aliases": [
+            "ex-officio member",
+            "ex officio member"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Standing committee",
+          "aliases": [
+            "standing committees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ad hoc committee",
+          "aliases": [
+            "special committee",
+            "select committee",
+            "ad hoc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Committee of the whole",
+          "aliases": [
+            "committee of the whole house"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bylaws",
+          "aliases": [
+            "by-laws",
+            "organization bylaws"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Standing rules",
+          "aliases": [
+            "rules of the body"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Special rules of order",
+          "aliases": [
+            "special rules"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parliamentary authority",
+          "aliases": [
+            "adopted parliamentary authority",
+            "robert's rules as authority"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Order of business",
+          "aliases": [
+            "orders of the day",
+            "order of the day"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Old business",
+          "aliases": [
+            "unfinished business",
+            "unfinished business and general orders"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New business",
+          "aliases": [
+            "new matters"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consent agenda",
+          "aliases": [
+            "consent calendar",
+            "omnibus consent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Friendly amendment",
+          "aliases": [
+            "friendly amendments",
+            "accepted amendment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dilatory motion",
+          "aliases": [
+            "dilatory tactics",
+            "dilatory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Out of order",
+          "aliases": [
+            "ruled out of order",
+            "declared out of order"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal",
+          "aliases": [
+            "appeal the ruling",
+            "appeal the decision of the chair"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reconsider",
+          "aliases": [
+            "motion to reconsider"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rescind",
+          "aliases": [
+            "motion to rescind",
+            "repeal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sergeant at arms",
+          "aliases": [
+            "sergeant-at-arms"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of the assembly",
+          "aliases": [
+            "recording secretary",
+            "secretary",
+            "clerk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proxy voting",
+          "aliases": [
+            "proxy",
+            "vote by proxy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Censure",
+          "aliases": [
+            "motion to censure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Expunge",
+          "aliases": [
+            "expunge from the minutes",
+            "motion to expunge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nominations",
+          "aliases": [
+            "nominate",
+            "nomination from the floor",
+            "close nominations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Suspend the rules",
+          "aliases": [
+            "suspension of the rules",
+            "motion to suspend the rules"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Postpone indefinitely",
+          "aliases": [
+            "motion to postpone indefinitely"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Postpone to a certain time",
+          "aliases": [
+            "postpone to a time certain",
+            "postpone definitely"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Commit",
+          "aliases": [
+            "refer to committee",
+            "refer",
+            "motion to commit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Limit or extend limits of debate",
+          "aliases": [
+            "limit debate",
+            "extend debate",
+            "limit or extend debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Question of privilege",
+          "aliases": [
+            "privilege of the assembly",
+            "raise a question of privilege"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Call for the orders of the day",
+          "aliases": [
+            "demand the orders of the day"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Withdraw a motion",
+          "aliases": [
+            "withdrawal of a motion",
+            "request to withdraw"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fix the time to which to adjourn",
+          "aliases": [
+            "fix time to adjourn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Take from the table",
+          "aliases": [
+            "motion to take from the table"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Division of the question",
+          "aliases": [
+            "divide the question"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Objection to consideration",
+          "aliases": [
+            "object to consideration"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quasi-committee of the whole",
+          "aliases": [
+            "consider informally",
+            "informal consideration of a motion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ratify",
+          "aliases": [
+            "ratification",
+            "ratify an action"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pro forma",
+          "aliases": [
+            "pro forma meeting"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sine die",
+          "aliases": [
+            "adjourn sine die",
+            "adjournment sine die"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Round of debate",
+          "aliases": [
+            "speech limit",
+            "debate time limit",
+            "time limit on speeches"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dispense with reading of minutes",
+          "aliases": [
+            "approve minutes",
+            "approval of minutes",
+            "approve the minutes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Honorary member",
+          "aliases": [
+            "life member"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

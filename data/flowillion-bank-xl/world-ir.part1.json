@@ -1,0 +1,917 @@
+{
+  "slice": "world-ir",
+  "prompts": [
+    {
+      "id": "xl-world-ir-un-member",
+      "event": "pf",
+      "theme": "countries",
+      "text": "Name a UN member state (as of 2025)",
+      "answers": [
+        {
+          "text": "United States",
+          "aliases": [
+            "US",
+            "USA",
+            "America",
+            "United States of America"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "China",
+          "aliases": [
+            "PRC",
+            "People's Republic of China"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russia",
+          "aliases": [
+            "Russian Federation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United Kingdom",
+          "aliases": [
+            "UK",
+            "Britain",
+            "Great Britain"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "France",
+          "rarity": "common"
+        },
+        {
+          "text": "Germany",
+          "rarity": "common"
+        },
+        {
+          "text": "India",
+          "rarity": "common"
+        },
+        {
+          "text": "Japan",
+          "rarity": "common"
+        },
+        {
+          "text": "Canada",
+          "rarity": "common"
+        },
+        {
+          "text": "Mexico",
+          "rarity": "common"
+        },
+        {
+          "text": "Brazil",
+          "rarity": "common"
+        },
+        {
+          "text": "Australia",
+          "rarity": "common"
+        },
+        {
+          "text": "Italy",
+          "rarity": "common"
+        },
+        {
+          "text": "Spain",
+          "rarity": "common"
+        },
+        {
+          "text": "South Korea",
+          "aliases": [
+            "Republic of Korea",
+            "ROK"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Iran",
+          "aliases": [
+            "Islamic Republic of Iran",
+            "Persia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Israel",
+          "rarity": "common"
+        },
+        {
+          "text": "Saudi Arabia",
+          "rarity": "common"
+        },
+        {
+          "text": "Turkey",
+          "aliases": [
+            "Türkiye",
+            "Turkiye"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Egypt",
+          "rarity": "common"
+        },
+        {
+          "text": "Ukraine",
+          "rarity": "common"
+        },
+        {
+          "text": "Pakistan",
+          "rarity": "common"
+        },
+        {
+          "text": "North Korea",
+          "aliases": [
+            "DPRK",
+            "Democratic People's Republic of Korea"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "South Africa",
+          "rarity": "common"
+        },
+        {
+          "text": "Argentina",
+          "rarity": "common"
+        },
+        {
+          "text": "Indonesia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nigeria",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Netherlands",
+          "aliases": [
+            "Holland"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sweden",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Norway",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Switzerland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Greece",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iraq",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Syria",
+          "aliases": [
+            "Syrian Arab Republic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Afghanistan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cuba",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Venezuela",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Colombia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chile",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peru",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vietnam",
+          "aliases": [
+            "Viet Nam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thailand",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Philippines",
+          "aliases": [
+            "The Philippines"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ethiopia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kenya",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ireland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Denmark",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Finland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Belgium",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Austria",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Portugal",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New Zealand",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Singapore",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lebanon",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jordan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Arab Emirates",
+          "aliases": [
+            "UAE",
+            "Emirates"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Qatar",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bangladesh",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Libya",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Morocco",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Algeria",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kazakhstan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Malaysia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Cambodia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Myanmar",
+          "aliases": [
+            "Burma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nepal",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sri Lanka",
+          "rarity": "rare"
+        },
+        {
+          "text": "Mongolia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Hungary",
+          "rarity": "rare"
+        },
+        {
+          "text": "Czechia",
+          "aliases": [
+            "Czech Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Romania",
+          "rarity": "rare"
+        },
+        {
+          "text": "Bulgaria",
+          "rarity": "rare"
+        },
+        {
+          "text": "Serbia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Croatia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Belarus",
+          "rarity": "rare"
+        },
+        {
+          "text": "Georgia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Armenia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Azerbaijan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Uzbekistan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Iceland",
+          "rarity": "rare"
+        },
+        {
+          "text": "Estonia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Latvia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Lithuania",
+          "rarity": "rare"
+        },
+        {
+          "text": "Luxembourg",
+          "rarity": "rare"
+        },
+        {
+          "text": "Slovakia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Slovenia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Cyprus",
+          "rarity": "rare"
+        },
+        {
+          "text": "Malta",
+          "rarity": "rare"
+        },
+        {
+          "text": "Tunisia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sudan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Somalia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Ghana",
+          "rarity": "rare"
+        },
+        {
+          "text": "Tanzania",
+          "rarity": "rare"
+        },
+        {
+          "text": "Uganda",
+          "rarity": "rare"
+        },
+        {
+          "text": "Senegal",
+          "rarity": "rare"
+        },
+        {
+          "text": "Angola",
+          "rarity": "rare"
+        },
+        {
+          "text": "Democratic Republic of the Congo",
+          "aliases": [
+            "DRC",
+            "DR Congo",
+            "Congo-Kinshasa",
+            "Zaire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zimbabwe",
+          "rarity": "rare"
+        },
+        {
+          "text": "Zambia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Mozambique",
+          "rarity": "rare"
+        },
+        {
+          "text": "Côte d'Ivoire",
+          "aliases": [
+            "Ivory Coast",
+            "Cote d'Ivoire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cameroon",
+          "rarity": "rare"
+        },
+        {
+          "text": "Yemen",
+          "rarity": "rare"
+        },
+        {
+          "text": "Oman",
+          "rarity": "rare"
+        },
+        {
+          "text": "Kuwait",
+          "rarity": "rare"
+        },
+        {
+          "text": "Bahrain",
+          "rarity": "rare"
+        },
+        {
+          "text": "Jamaica",
+          "rarity": "rare"
+        },
+        {
+          "text": "Haiti",
+          "rarity": "rare"
+        },
+        {
+          "text": "Dominican Republic",
+          "rarity": "rare"
+        },
+        {
+          "text": "Panama",
+          "rarity": "rare"
+        },
+        {
+          "text": "Costa Rica",
+          "rarity": "rare"
+        },
+        {
+          "text": "Ecuador",
+          "rarity": "rare"
+        },
+        {
+          "text": "Bolivia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Uruguay",
+          "rarity": "rare"
+        },
+        {
+          "text": "Paraguay",
+          "rarity": "rare"
+        },
+        {
+          "text": "Guatemala",
+          "rarity": "rare"
+        },
+        {
+          "text": "Honduras",
+          "rarity": "rare"
+        },
+        {
+          "text": "Nicaragua",
+          "rarity": "rare"
+        },
+        {
+          "text": "El Salvador",
+          "rarity": "rare"
+        },
+        {
+          "text": "Laos",
+          "aliases": [
+            "Lao PDR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Albania",
+          "rarity": "deep"
+        },
+        {
+          "text": "Andorra",
+          "rarity": "deep"
+        },
+        {
+          "text": "Antigua and Barbuda",
+          "rarity": "deep"
+        },
+        {
+          "text": "Bahamas",
+          "aliases": [
+            "The Bahamas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Barbados",
+          "rarity": "deep"
+        },
+        {
+          "text": "Belize",
+          "rarity": "deep"
+        },
+        {
+          "text": "Benin",
+          "rarity": "deep"
+        },
+        {
+          "text": "Bhutan",
+          "rarity": "deep"
+        },
+        {
+          "text": "Bosnia and Herzegovina",
+          "aliases": [
+            "Bosnia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Botswana",
+          "rarity": "deep"
+        },
+        {
+          "text": "Brunei",
+          "aliases": [
+            "Brunei Darussalam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Burkina Faso",
+          "rarity": "deep"
+        },
+        {
+          "text": "Burundi",
+          "rarity": "deep"
+        },
+        {
+          "text": "Cabo Verde",
+          "aliases": [
+            "Cape Verde"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Central African Republic",
+          "aliases": [
+            "CAR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chad",
+          "rarity": "deep"
+        },
+        {
+          "text": "Comoros",
+          "rarity": "deep"
+        },
+        {
+          "text": "Republic of the Congo",
+          "aliases": [
+            "Congo",
+            "Congo-Brazzaville"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Djibouti",
+          "rarity": "deep"
+        },
+        {
+          "text": "Dominica",
+          "rarity": "deep"
+        },
+        {
+          "text": "Equatorial Guinea",
+          "rarity": "deep"
+        },
+        {
+          "text": "Eritrea",
+          "rarity": "deep"
+        },
+        {
+          "text": "Eswatini",
+          "aliases": [
+            "Swaziland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fiji",
+          "rarity": "deep"
+        },
+        {
+          "text": "Gabon",
+          "rarity": "deep"
+        },
+        {
+          "text": "Gambia",
+          "aliases": [
+            "The Gambia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grenada",
+          "rarity": "deep"
+        },
+        {
+          "text": "Guinea",
+          "rarity": "deep"
+        },
+        {
+          "text": "Guinea-Bissau",
+          "aliases": [
+            "Guinea Bissau"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Guyana",
+          "rarity": "deep"
+        },
+        {
+          "text": "Kiribati",
+          "rarity": "deep"
+        },
+        {
+          "text": "Kyrgyzstan",
+          "aliases": [
+            "Kyrgyz Republic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lesotho",
+          "rarity": "deep"
+        },
+        {
+          "text": "Liberia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Liechtenstein",
+          "rarity": "deep"
+        },
+        {
+          "text": "Madagascar",
+          "rarity": "deep"
+        },
+        {
+          "text": "Malawi",
+          "rarity": "deep"
+        },
+        {
+          "text": "Maldives",
+          "rarity": "deep"
+        },
+        {
+          "text": "Mali",
+          "rarity": "deep"
+        },
+        {
+          "text": "Marshall Islands",
+          "rarity": "deep"
+        },
+        {
+          "text": "Mauritania",
+          "rarity": "deep"
+        },
+        {
+          "text": "Mauritius",
+          "rarity": "deep"
+        },
+        {
+          "text": "Micronesia",
+          "aliases": [
+            "Federated States of Micronesia",
+            "FSM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moldova",
+          "rarity": "deep"
+        },
+        {
+          "text": "Monaco",
+          "rarity": "deep"
+        },
+        {
+          "text": "Montenegro",
+          "rarity": "deep"
+        },
+        {
+          "text": "Namibia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Nauru",
+          "rarity": "deep"
+        },
+        {
+          "text": "Niger",
+          "rarity": "deep"
+        },
+        {
+          "text": "North Macedonia",
+          "aliases": [
+            "Macedonia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Palau",
+          "rarity": "deep"
+        },
+        {
+          "text": "Papua New Guinea",
+          "aliases": [
+            "PNG"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rwanda",
+          "rarity": "deep"
+        },
+        {
+          "text": "Saint Kitts and Nevis",
+          "aliases": [
+            "St Kitts and Nevis",
+            "St. Kitts and Nevis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Saint Lucia",
+          "aliases": [
+            "St Lucia",
+            "St. Lucia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Saint Vincent and the Grenadines",
+          "aliases": [
+            "St Vincent and the Grenadines",
+            "St. Vincent and the Grenadines"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samoa",
+          "rarity": "deep"
+        },
+        {
+          "text": "San Marino",
+          "rarity": "deep"
+        },
+        {
+          "text": "São Tomé and Príncipe",
+          "aliases": [
+            "Sao Tome and Principe",
+            "Sao Tome"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seychelles",
+          "rarity": "deep"
+        },
+        {
+          "text": "Sierra Leone",
+          "rarity": "deep"
+        },
+        {
+          "text": "Solomon Islands",
+          "rarity": "deep"
+        },
+        {
+          "text": "South Sudan",
+          "rarity": "deep"
+        },
+        {
+          "text": "Suriname",
+          "rarity": "deep"
+        },
+        {
+          "text": "Tajikistan",
+          "rarity": "deep"
+        },
+        {
+          "text": "Timor-Leste",
+          "aliases": [
+            "East Timor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Togo",
+          "rarity": "deep"
+        },
+        {
+          "text": "Tonga",
+          "rarity": "deep"
+        },
+        {
+          "text": "Trinidad and Tobago",
+          "aliases": [
+            "Trinidad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Turkmenistan",
+          "rarity": "deep"
+        },
+        {
+          "text": "Vanuatu",
+          "rarity": "deep"
+        },
+        {
+          "text": "Tuvalu",
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

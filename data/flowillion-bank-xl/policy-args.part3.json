@@ -1,0 +1,2626 @@
+{
+  "slice": "policy-args",
+  "prompts": [
+    {
+      "id": "xl-policy-args-t-word",
+      "event": "policy",
+      "theme": "topicality",
+      "text": "Name a word or phrase that gets defined in a topicality shell",
+      "answers": [
+        {
+          "text": "Substantial",
+          "aliases": [
+            "substantially"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Resolved",
+          "aliases": [
+            "resolved definition"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Should",
+          "aliases": [
+            "should definition"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Increase",
+          "aliases": [
+            "increases"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Reduce",
+          "aliases": [
+            "reduction",
+            "reduces"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Restrict",
+          "aliases": [
+            "restriction",
+            "restrictions"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United States federal government",
+          "aliases": [
+            "USFG",
+            "US federal government",
+            "federal government",
+            "the United States federal government"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Prohibit",
+          "aliases": [
+            "prohibition",
+            "prohibits"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eliminate",
+          "aliases": [
+            "elimination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reform",
+          "aliases": [
+            "reforms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Decrease",
+          "aliases": [
+            "decreases"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Its",
+          "aliases": [
+            "its definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Domestic",
+          "aliases": [
+            "domestic definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Engagement",
+          "aliases": [
+            "engage",
+            "engaging"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Economic",
+          "aliases": [
+            "economic engagement",
+            "economic definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Military",
+          "aliases": [
+            "military presence",
+            "military definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presence",
+          "aliases": [
+            "military presence definition",
+            "presence definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Authority",
+          "aliases": [
+            "authority definition",
+            "legal authority"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Energy",
+          "aliases": [
+            "energy definition",
+            "energy production"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fossil fuels",
+          "aliases": [
+            "fossil fuel",
+            "fossil fuel production"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sanctions",
+          "aliases": [
+            "economic sanctions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Surveillance",
+          "aliases": [
+            "domestic surveillance",
+            "surveillance definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transportation infrastructure",
+          "aliases": [
+            "infrastructure",
+            "transportation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Immigration",
+          "aliases": [
+            "immigration definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Criminal justice",
+          "aliases": [
+            "criminal justice reform",
+            "criminal justice system"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arms sales",
+          "aliases": [
+            "arms sales definition",
+            "arms transfers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Security cooperation",
+          "aliases": [
+            "security assistance",
+            "cooperation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Water",
+          "aliases": [
+            "water resources",
+            "water resources definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Space",
+          "aliases": [
+            "outer space",
+            "space exploration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear weapons",
+          "aliases": [
+            "nuclear arsenal",
+            "nuclear weapons definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trade",
+          "aliases": [
+            "trade restrictions",
+            "free trade"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tariffs",
+          "aliases": [
+            "tariff",
+            "tariff definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rights",
+          "aliases": [
+            "rights definition",
+            "individual rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Policing",
+          "aliases": [
+            "police",
+            "law enforcement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Monopoly",
+          "aliases": [
+            "antitrust",
+            "monopoly power"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Persons",
+          "aliases": [
+            "person",
+            "natural persons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appropriate",
+          "aliases": [
+            "appropriate definition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Curtail",
+          "aliases": [
+            "curtailment",
+            "curtail definition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enact",
+          "aliases": [
+            "enacts",
+            "enactment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Expand",
+          "aliases": [
+            "expansion",
+            "expands"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Improve",
+          "aliases": [
+            "improvement",
+            "improves"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Protection",
+          "aliases": [
+            "protect",
+            "protections"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regulation",
+          "aliases": [
+            "regulate",
+            "regulations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Citizens",
+          "aliases": [
+            "citizenship",
+            "citizen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Physical",
+          "aliases": [
+            "physical presence",
+            "physical definition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Policy",
+          "aliases": [
+            "policy definition",
+            "public policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Government",
+          "aliases": [
+            "government definition",
+            "governmental"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal",
+          "aliases": [
+            "federal definition",
+            "federal means"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign",
+          "aliases": [
+            "foreign policy",
+            "foreign definition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Development assistance",
+          "aliases": [
+            "foreign aid",
+            "development aid",
+            "aid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural resources",
+          "aliases": [
+            "resources",
+            "resource exploration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exploration",
+          "aliases": [
+            "exploration and development",
+            "exploration definition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Development",
+          "aliases": [
+            "development definition",
+            "resource development"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ocean",
+          "aliases": [
+            "oceans",
+            "ocean development"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intelligence",
+          "aliases": [
+            "intelligence gathering",
+            "intelligence community"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Executive",
+          "aliases": [
+            "executive authority",
+            "executive branch definition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wages",
+          "aliases": [
+            "minimum wage",
+            "wage definition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employment",
+          "aliases": [
+            "employment definition",
+            "workers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Education",
+          "aliases": [
+            "education definition",
+            "K-12 education"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Health",
+          "aliases": [
+            "health care",
+            "healthcare",
+            "health care definition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Housing",
+          "aliases": [
+            "housing definition",
+            "public housing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cuba",
+          "aliases": [
+            "Cuba definition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Venezuela",
+          "aliases": [
+            "Venezuela definition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Troops",
+          "aliases": [
+            "troop presence",
+            "military personnel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deterrence",
+          "aliases": [
+            "deterrent",
+            "deterrence definition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fishing",
+          "aliases": [
+            "fisheries",
+            "fisheries management"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Subsidies",
+          "aliases": [
+            "subsidy",
+            "subsidies definition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Normal means",
+          "aliases": [
+            "normal means definition",
+            "normal means of implementation"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-framework",
+      "event": "policy",
+      "theme": "framework",
+      "text": "Name an argument made in framework debates",
+      "answers": [
+        {
+          "text": "Fairness",
+          "aliases": [
+            "procedural fairness",
+            "fairness impact"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Education",
+          "aliases": [
+            "topic education",
+            "educational value"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Clash",
+          "aliases": [
+            "clash of ideas",
+            "argument clash"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Skills",
+          "aliases": [
+            "debate skills",
+            "portable skills"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Topical version of the affirmative",
+          "aliases": [
+            "TVA",
+            "topical version of the aff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Switch-side debate",
+          "aliases": [
+            "SSD",
+            "switch side debate",
+            "switch side"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Roleplaying",
+          "aliases": [
+            "role playing",
+            "role-playing",
+            "policymaking",
+            "role of the policymaker"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the ballot",
+          "aliases": [
+            "ROB",
+            "role of ballot"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the judge",
+          "aliases": [
+            "ROJ",
+            "role of judge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Truth testing",
+          "aliases": [
+            "truth-testing",
+            "hypothesis testing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Debate is a game",
+          "aliases": [
+            "game",
+            "debate as a game",
+            "debate is a game argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fairness is a terminal impact",
+          "aliases": [
+            "fairness is an impact",
+            "fairness terminal impact",
+            "terminal fairness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fairness is an internal link",
+          "aliases": [
+            "fairness is just an internal link",
+            "fairness internal link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Limits",
+          "aliases": [
+            "limits DA",
+            "predictable limits"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ground",
+          "aliases": [
+            "negative ground",
+            "neg ground"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Predictability",
+          "aliases": [
+            "predictable",
+            "predictable ground"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Counter-interpretation",
+          "aliases": [
+            "counter interp",
+            "CI",
+            "counter-interp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact turn",
+          "aliases": [
+            "impact turns framework",
+            "framework impact turn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presumption",
+          "aliases": [
+            "presumption flips",
+            "presume neg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cede the political",
+          "aliases": [
+            "cede the political is bad",
+            "ceding the political"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deliberation",
+          "aliases": [
+            "deliberative",
+            "deliberative democracy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Decision-making",
+          "aliases": [
+            "decisionmaking",
+            "decision making skills"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Simulation",
+          "aliases": [
+            "simulation framework",
+            "debate is a simulation",
+            "simulation of policymaking"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pre-fiat",
+          "aliases": [
+            "pre fiat",
+            "prefiat",
+            "pre-fiat impacts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Post-fiat",
+          "aliases": [
+            "post fiat",
+            "postfiat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fiat",
+          "aliases": [
+            "fiat is illusory",
+            "fiat good",
+            "fiat bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jurisdiction",
+          "aliases": [
+            "jurisdictional",
+            "judge jurisdiction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolutional focus",
+          "aliases": [
+            "resolution focus",
+            "resolutionality",
+            "resolutional"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Procedural education",
+          "aliases": [
+            "procedural skills"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Subjectivity",
+          "aliases": [
+            "subject formation",
+            "subjectivity formation",
+            "subjectivity first"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agency",
+          "aliases": [
+            "agency good",
+            "political agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Activism",
+          "aliases": [
+            "activism good",
+            "real world activism",
+            "movement building"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Political engagement",
+          "aliases": [
+            "engagement with the state",
+            "state engagement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Policy relevance",
+          "aliases": [
+            "policy education",
+            "policy relevance good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Accessibility",
+          "aliases": [
+            "access",
+            "inclusion",
+            "inclusivity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exclusion",
+          "aliases": [
+            "exclusion DA",
+            "exclusionary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethics",
+          "aliases": [
+            "ethical",
+            "ethical obligation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Normativity",
+          "aliases": [
+            "normative",
+            "normative framework"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impact framing",
+          "aliases": [
+            "impact calculus framework",
+            "weighing the aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Weigh the affirmative",
+          "aliases": [
+            "weigh the aff",
+            "weigh the plan",
+            "weighing the case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critical education",
+          "aliases": [
+            "critical pedagogy",
+            "pedagogy",
+            "pedagogical"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Case outweighs",
+          "aliases": [
+            "case outweighs framework",
+            "aff outweighs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Roleplaying bad",
+          "aliases": [
+            "roleplay bad",
+            "role playing bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nonideal theory",
+          "aliases": [
+            "non-ideal theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dialogue",
+          "aliases": [
+            "dialogue good",
+            "dialogic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Research skills",
+          "aliases": [
+            "research"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Policy debate is oppressive",
+          "aliases": [
+            "policy debate is bad",
+            "debate is oppressive"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Methodology",
+          "aliases": [
+            "methodology first",
+            "method debate",
+            "methodology debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Method versus method",
+          "aliases": [
+            "method v method",
+            "method vs method",
+            "competing methods"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Performance",
+          "aliases": [
+            "performance first",
+            "performance framework"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hermeneutics",
+          "aliases": [
+            "interpretation of the resolution",
+            "hermeneutic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ontology",
+          "aliases": [
+            "ontology first",
+            "ontology framework"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistemology",
+          "aliases": [
+            "epistemology first",
+            "epistemic framework"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Util",
+          "aliases": [
+            "utilitarianism",
+            "utilitarian framework",
+            "consequentialism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deontology",
+          "aliases": [
+            "deontological framework",
+            "kantian framework"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Contractualism",
+          "aliases": [
+            "contractarianism",
+            "contractualism framework"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Virtue ethics",
+          "aliases": [
+            "virtue framework"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Debate is not a game",
+          "aliases": [
+            "debate is not just a game",
+            "not a game"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ballot as endorsement",
+          "aliases": [
+            "ballot endorsement",
+            "ballot is an endorsement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ballot as a referendum",
+          "aliases": [
+            "referendum on the 1AC",
+            "ballot is a referendum",
+            "referendum framework"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-solvency",
+      "event": "policy",
+      "theme": "solvency",
+      "text": "Name a solvency or case-defense argument",
+      "answers": [
+        {
+          "text": "Solvency deficit",
+          "aliases": [
+            "solvency",
+            "deficit",
+            "solvency takeout"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Circumvention",
+          "aliases": [
+            "circumvent",
+            "circumvention argument"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Enforcement",
+          "aliases": [
+            "non-enforcement",
+            "enforcement problems",
+            "enforcement fails"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Implementation",
+          "aliases": [
+            "implementation problems",
+            "implementation fails"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "No solvency advocate",
+          "aliases": [
+            "no advocate",
+            "advocate",
+            "lack of an advocate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inherency",
+          "aliases": [
+            "no inherency",
+            "inherency argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "No internal link",
+          "aliases": [
+            "no link",
+            "no internal link to advantage",
+            "internal link defense"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link turn",
+          "aliases": [
+            "turn",
+            "advantage turn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact turn",
+          "aliases": [
+            "impact turns the case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non-unique",
+          "aliases": [
+            "nonunique",
+            "non unique",
+            "no uniqueness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Backlash",
+          "aliases": [
+            "blowback",
+            "public backlash"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Legal challenges",
+          "aliases": [
+            "litigation",
+            "court challenges",
+            "lawsuits"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mechanism",
+          "aliases": [
+            "mechanism fails",
+            "mechanism flaw"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Funding",
+          "aliases": [
+            "no funding",
+            "funding problems"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rollback",
+          "aliases": [
+            "roll back",
+            "reversal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Compliance",
+          "aliases": [
+            "non-compliance",
+            "noncompliance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unintended consequences",
+          "aliases": [
+            "unintended effects",
+            "unintended side effects"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spillover",
+          "aliases": [
+            "spill over",
+            "spillover effects"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judicial override",
+          "aliases": [
+            "judicial overrule",
+            "courts strike down",
+            "courts block"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Regulatory capture",
+          "aliases": [
+            "capture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Loopholes",
+          "aliases": [
+            "loophole",
+            "loophole exploitation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Substitution",
+          "aliases": [
+            "substitution effect",
+            "substitutes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leakage",
+          "aliases": [
+            "carbon leakage",
+            "leakage effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rebound effect",
+          "aliases": [
+            "rebound",
+            "Jevons paradox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Free riding",
+          "aliases": [
+            "free rider",
+            "free rider problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mixed messages",
+          "aliases": [
+            "mixed message",
+            "mixed signals"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal preemption",
+          "aliases": [
+            "preemption",
+            "preempted"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sunset",
+          "aliases": [
+            "sunset clause",
+            "sunset provision",
+            "sunsets"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Politics unraveling",
+          "aliases": [
+            "unraveling",
+            "unravel",
+            "plan unravels"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thumper",
+          "aliases": [
+            "thumpers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Too slow",
+          "aliases": [
+            "timeframe",
+            "slow solvency",
+            "timeframe deficit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Too small",
+          "aliases": [
+            "scale",
+            "scale deficit",
+            "not enough"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vague plan",
+          "aliases": [
+            "vagueness",
+            "plan vagueness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Normal means",
+          "aliases": [
+            "normal means evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan flaw",
+          "aliases": [
+            "plan text flaw",
+            "plan flaws"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adaptation",
+          "aliases": [
+            "adapt",
+            "actors adapt",
+            "adaptation fails"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Empirics",
+          "aliases": [
+            "empirical denial",
+            "history denies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Takeout",
+          "aliases": [
+            "advantage takeout",
+            "impact takeout"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense",
+          "aliases": [
+            "case defense",
+            "defensive arguments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zero risk",
+          "aliases": [
+            "zero risk of solvency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brink",
+          "aliases": [
+            "brink DA",
+            "brink argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Threshold",
+          "aliases": [
+            "threshold argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overstated impacts",
+          "aliases": [
+            "impact exaggeration",
+            "exaggerated impact",
+            "impact defense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alternate causality",
+          "aliases": [
+            "alt cause",
+            "alt causes",
+            "alternative causality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resiliency",
+          "aliases": [
+            "resilient",
+            "system resilience"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Already happening",
+          "aliases": [
+            "inevitable",
+            "inevitability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Uniqueness overwhelms the link",
+          "aliases": [
+            "UO",
+            "UO the link"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Link overwhelms uniqueness",
+          "aliases": [
+            "LO",
+            "link overwhelms"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aff-specific evidence",
+          "aliases": [
+            "specific evidence",
+            "author indicts"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Author qualifications",
+          "aliases": [
+            "author quals",
+            "evidence qualifications"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Evidence indict",
+          "aliases": [
+            "card indict",
+            "evidence indicts"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral hazard",
+          "aliases": [
+            "moral hazard problem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adverse selection",
+          "aliases": [
+            "adverse selection problem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Crowding out",
+          "aliases": [
+            "crowd out",
+            "crowds out"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Principal-agent problem",
+          "aliases": [
+            "principal agent",
+            "principal-agent"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Collective action problem",
+          "aliases": [
+            "collective action",
+            "tragedy of the commons"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prisoners dilemma",
+          "aliases": [
+            "prisoner's dilemma",
+            "prisoners' dilemma"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-round-stage",
+      "event": "policy",
+      "theme": "format",
+      "text": "Name a speech or stage of a policy debate round",
+      "answers": [
+        {
+          "text": "First affirmative constructive",
+          "aliases": [
+            "1AC",
+            "1ac",
+            "first aff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "First negative constructive",
+          "aliases": [
+            "1NC",
+            "1nc",
+            "first neg"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second affirmative constructive",
+          "aliases": [
+            "2AC",
+            "2ac",
+            "second aff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second negative constructive",
+          "aliases": [
+            "2NC",
+            "2nc",
+            "second neg"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "First negative rebuttal",
+          "aliases": [
+            "1NR",
+            "1nr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "First affirmative rebuttal",
+          "aliases": [
+            "1AR",
+            "1ar"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second negative rebuttal",
+          "aliases": [
+            "2NR",
+            "2nr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second affirmative rebuttal",
+          "aliases": [
+            "2AR",
+            "2ar"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cross-examination of the 1AC",
+          "aliases": [
+            "CX of the 1AC",
+            "CX1",
+            "1AC cross-ex"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross-examination of the 1NC",
+          "aliases": [
+            "CX of the 1NC",
+            "CX2",
+            "1NC cross-ex"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross-examination of the 2AC",
+          "aliases": [
+            "CX of the 2AC",
+            "CX3",
+            "2AC cross-ex"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross-examination of the 2NC",
+          "aliases": [
+            "CX of the 2NC",
+            "CX4",
+            "2NC cross-ex"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prep time",
+          "aliases": [
+            "preparation time",
+            "prep"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flex prep",
+          "aliases": [
+            "flex",
+            "flex prep time"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Negative block",
+          "aliases": [
+            "neg block",
+            "the block"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roadmap",
+          "aliases": [
+            "road map",
+            "speech roadmap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Coin flip",
+          "aliases": [
+            "flip",
+            "side flip",
+            "sides flip"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pre-round disclosure",
+          "aliases": [
+            "disclosure",
+            "pre round disclosure"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Decision",
+          "aliases": [
+            "ballot",
+            "the decision"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reason for decision",
+          "aliases": [
+            "RFD",
+            "reason for the decision"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oral critique",
+          "aliases": [
+            "oral critiques",
+            "critique",
+            "oral feedback"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Post-round",
+          "aliases": [
+            "post-rounding",
+            "post round"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judge paradigm reading",
+          "aliases": [
+            "judge philosophy",
+            "paradigm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speaker points",
+          "aliases": [
+            "speaks",
+            "speaker points awarded"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pairings",
+          "aliases": [
+            "pairing",
+            "round pairings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strikes",
+          "aliases": [
+            "striking judges",
+            "judge strikes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mutual preference judging",
+          "aliases": [
+            "MPJ",
+            "mutual preference",
+            "judge prefs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sides determination",
+          "aliases": [
+            "side selection",
+            "side choice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cross-examination",
+          "aliases": [
+            "CX",
+            "cross-ex",
+            "cross-x"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Constructive",
+          "aliases": [
+            "constructive speech",
+            "constructives"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rebuttal",
+          "aliases": [
+            "rebuttal speech",
+            "rebuttals"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tournament breaks",
+          "aliases": [
+            "breaks",
+            "elimination rounds",
+            "elims",
+            "outrounds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prelims",
+          "aliases": [
+            "preliminary rounds",
+            "prelim round",
+            "preliminary round"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Round robin",
+          "aliases": [
+            "round robins"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bid round",
+          "aliases": [
+            "bid",
+            "first-round bid"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Octofinals",
+          "aliases": [
+            "octos",
+            "octo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quarterfinals",
+          "aliases": [
+            "quarters",
+            "quarterfinal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Semifinals",
+          "aliases": [
+            "semis",
+            "semifinal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Finals",
+          "aliases": [
+            "final round",
+            "championship round"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-jargon",
+      "event": "policy",
+      "theme": "jargon",
+      "text": "Name a piece of policy debate jargon",
+      "answers": [
+        {
+          "text": "Flow",
+          "aliases": [
+            "flowing",
+            "the flow",
+            "flow sheet"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Card",
+          "aliases": [
+            "cards",
+            "evidence card"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tag",
+          "aliases": [
+            "tagline",
+            "card tag"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Extend",
+          "aliases": [
+            "extension",
+            "extensions",
+            "extending"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dropped",
+          "aliases": [
+            "drop",
+            "dropped argument",
+            "conceded"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Spread",
+          "aliases": [
+            "spreading",
+            "speed reading"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Link",
+          "aliases": [
+            "the link"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Impact",
+          "aliases": [
+            "impacts"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Uniqueness",
+          "aliases": [
+            "unique",
+            "uniqueness question"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Turn",
+          "aliases": [
+            "turns",
+            "turned"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Off-case",
+          "aliases": [
+            "off case",
+            "offcase"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "On-case",
+          "aliases": [
+            "on case",
+            "oncase"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Line by line",
+          "aliases": [
+            "line-by-line",
+            "LBL"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Overview",
+          "aliases": [
+            "overviews"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Underview",
+          "aliases": [
+            "underviews"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Signpost",
+          "aliases": [
+            "signposting",
+            "sign post"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross-apply",
+          "aliases": [
+            "cross apply",
+            "cross-application",
+            "crossapply"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross-ex",
+          "aliases": [
+            "CX",
+            "cross-x",
+            "cross examination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prep time",
+          "aliases": [
+            "prep"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fiat",
+          "aliases": [
+            "fiat power"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm",
+          "aliases": [
+            "permutation",
+            "permutations",
+            "perms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alt",
+          "aliases": [
+            "alternative",
+            "the alt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Framework",
+          "aliases": [
+            "FW",
+            "fw"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the ballot",
+          "aliases": [
+            "ROB"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Condo",
+          "aliases": [
+            "conditionality"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dispo",
+          "aliases": [
+            "dispositionality",
+            "disposition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kick",
+          "aliases": [
+            "kick the CP",
+            "kick the counterplan",
+            "kicking out"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Collapse",
+          "aliases": [
+            "collapse down",
+            "collapsing",
+            "collapsed"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Go for",
+          "aliases": [
+            "go for it",
+            "going for"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rebuttal",
+          "aliases": [
+            "rebuttals"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Constructive",
+          "aliases": [
+            "constructives"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Block",
+          "aliases": [
+            "blocks",
+            "neg block",
+            "negative block"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Frontline",
+          "aliases": [
+            "front line",
+            "frontlines",
+            "front-line"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Backfile",
+          "aliases": [
+            "back file",
+            "backfiles"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tub",
+          "aliases": [
+            "tubs",
+            "evidence tub",
+            "tub of cards"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paperless",
+          "aliases": [
+            "paperless debate",
+            "laptop debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Verbatim",
+          "aliases": [
+            "verbatim template",
+            "verbatim macro"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wiki",
+          "aliases": [
+            "debate wiki",
+            "opencaselist",
+            "open caselist",
+            "caselist"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disclosure",
+          "aliases": [
+            "disclose",
+            "disclosing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speaker points",
+          "aliases": [
+            "speaks",
+            "speaker point"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ballot",
+          "aliases": [
+            "the ballot"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reason for decision",
+          "aliases": [
+            "RFD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paradigm",
+          "aliases": [
+            "judge paradigm",
+            "paradigms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tabroom",
+          "aliases": [
+            "tab room",
+            "tab"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bid",
+          "aliases": [
+            "bids",
+            "TOC bid",
+            "qualifier bid"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elims",
+          "aliases": [
+            "outrounds",
+            "elimination rounds",
+            "out rounds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power match",
+          "aliases": [
+            "power matching",
+            "power-matched",
+            "power matched"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "High-high",
+          "aliases": [
+            "high high",
+            "high-high pairing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mutual preference judging",
+          "aliases": [
+            "MPJ",
+            "mutual preference",
+            "MJP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strike",
+          "aliases": [
+            "strikes",
+            "judge strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pref",
+          "aliases": [
+            "prefs",
+            "preference sheet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Flow judge",
+          "aliases": [
+            "flow judges",
+            "tech judge",
+            "tab judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lay judge",
+          "aliases": [
+            "lay",
+            "layperson judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tech over truth",
+          "aliases": [
+            "tech>truth",
+            "tech vs truth",
+            "tech over truth judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truth over tech",
+          "aliases": [
+            "truth>tech",
+            "truth over tech judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clipping",
+          "aliases": [
+            "clipped cards",
+            "card clipping"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cut card",
+          "aliases": [
+            "cut cards",
+            "cutting cards",
+            "card cutting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Highlighting",
+          "aliases": [
+            "highlight",
+            "highlighted",
+            "underlining"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cite",
+          "aliases": [
+            "citation",
+            "cites"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warrant",
+          "aliases": [
+            "warrants",
+            "warranting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Claim",
+          "aliases": [
+            "claim warrant impact",
+            "CWI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impact calculus",
+          "aliases": [
+            "impact calc",
+            "impact comparison",
+            "impact framing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Magnitude",
+          "aliases": [
+            "scope",
+            "severity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Probability",
+          "aliases": [
+            "likelihood",
+            "prob"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timeframe",
+          "aliases": [
+            "time frame",
+            "speed of impact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reversibility",
+          "aliases": [
+            "irreversibility",
+            "irreversible"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Net benefit",
+          "aliases": [
+            "NB",
+            "net benefits",
+            "netben"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Offense-defense",
+          "aliases": [
+            "offense/defense",
+            "offense and defense",
+            "off-def"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense",
+          "aliases": [
+            "defensive arguments",
+            "def"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Offense",
+          "aliases": [
+            "offensive arguments",
+            "off"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Risk",
+          "aliases": [
+            "risk of the link",
+            "risk of offense",
+            "risk calculus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zero risk",
+          "aliases": [
+            "zero-risk",
+            "no risk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wash",
+          "aliases": [
+            "washes",
+            "it washes",
+            "wash out"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Outweighs",
+          "aliases": [
+            "outweigh",
+            "outweighing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turns case",
+          "aliases": [
+            "turns the case",
+            "case turn",
+            "turn the case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terminal impact",
+          "aliases": [
+            "terminal",
+            "terminal defense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mitigate",
+          "aliases": [
+            "mitigation",
+            "mitigated",
+            "mitigates"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-unique",
+          "aliases": [
+            "nonunique",
+            "non unique"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brink",
+          "aliases": [
+            "brink of",
+            "at the brink"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thumper",
+          "aliases": [
+            "thumpers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Internal link",
+          "aliases": [
+            "IL",
+            "internal links"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solvency",
+          "aliases": [
+            "solvency advocate",
+            "solves"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inherency",
+          "aliases": [
+            "inherent barrier"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presumption",
+          "aliases": [
+            "presume",
+            "presumption flips"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shotgun",
+          "aliases": [
+            "shotgunning",
+            "shotgun arguments",
+            "kitchen sink"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dump",
+          "aliases": [
+            "dumping",
+            "dumps",
+            "dump arguments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Time skew",
+          "aliases": [
+            "timeskew",
+            "skew"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strat",
+          "aliases": [
+            "strategy",
+            "strat skew"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New in the 2",
+          "aliases": [
+            "new in the two",
+            "new in the 2NR",
+            "new in the 2AR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judge kick",
+          "aliases": [
+            "judge kicking",
+            "judge kicks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Two-off",
+          "aliases": [
+            "2-off",
+            "two off",
+            "two-off strategy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "One-off",
+          "aliases": [
+            "1-off",
+            "one off",
+            "1 off",
+            "one-off strategy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Impact stacking",
+          "aliases": [
+            "stacking impacts",
+            "stack impacts"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,995 @@
+{
+  "slice": "world-ir",
+  "prompts": [
+    {
+      "id": "xl-world-ir-peacekeeping-missions",
+      "event": "ld",
+      "theme": "un-system",
+      "text": "Name a UN peacekeeping or observer mission, past or present",
+      "answers": [
+        {
+          "text": "UNIFIL",
+          "aliases": [
+            "United Nations Interim Force in Lebanon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNPROFOR",
+          "aliases": [
+            "United Nations Protection Force"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNAMIR",
+          "aliases": [
+            "United Nations Assistance Mission for Rwanda"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNFICYP",
+          "aliases": [
+            "United Nations Peacekeeping Force in Cyprus"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "MONUSCO",
+          "aliases": [
+            "United Nations Organization Stabilization Mission in the DR Congo"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNDOF",
+          "aliases": [
+            "United Nations Disengagement Observer Force"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNMISS",
+          "aliases": [
+            "United Nations Mission in South Sudan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "MINUSCA",
+          "aliases": [
+            "United Nations Multidimensional Integrated Stabilization Mission in the Central African Republic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNTSO",
+          "aliases": [
+            "United Nations Truce Supervision Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "MINURSO",
+          "aliases": [
+            "United Nations Mission for the Referendum in Western Sahara"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNMOGIP",
+          "aliases": [
+            "United Nations Military Observer Group in India and Pakistan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "MINUSMA",
+          "aliases": [
+            "United Nations Multidimensional Integrated Stabilization Mission in Mali"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNEF",
+          "aliases": [
+            "United Nations Emergency Force",
+            "UNEF I",
+            "UNEF II"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ONUC",
+          "aliases": [
+            "United Nations Operation in the Congo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNMIK",
+          "aliases": [
+            "United Nations Interim Administration Mission in Kosovo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNISFA",
+          "aliases": [
+            "United Nations Interim Security Force for Abyei"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNTAC",
+          "aliases": [
+            "United Nations Transitional Authority in Cambodia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNOSOM II",
+          "aliases": [
+            "United Nations Operation in Somalia II"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNAMID",
+          "aliases": [
+            "African Union-United Nations Hybrid Operation in Darfur"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MINUSTAH",
+          "aliases": [
+            "United Nations Stabilization Mission in Haiti"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNMIL",
+          "aliases": [
+            "United Nations Mission in Liberia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNTAET",
+          "aliases": [
+            "United Nations Transitional Administration in East Timor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNAMSIL",
+          "aliases": [
+            "United Nations Mission in Sierra Leone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNOSOM I",
+          "aliases": [
+            "United Nations Operation in Somalia I"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNTAG",
+          "aliases": [
+            "United Nations Transition Assistance Group"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNOCI",
+          "aliases": [
+            "United Nations Operation in Côte d'Ivoire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNMEE",
+          "aliases": [
+            "United Nations Mission in Ethiopia and Eritrea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNMIT",
+          "aliases": [
+            "United Nations Integrated Mission in Timor-Leste"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNIKOM",
+          "aliases": [
+            "United Nations Iraq-Kuwait Observation Mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNAVEM",
+          "aliases": [
+            "United Nations Angola Verification Mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNPREDEP",
+          "aliases": [
+            "United Nations Preventive Deployment Force"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ONUMOZ",
+          "aliases": [
+            "United Nations Operation in Mozambique"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNMIBH",
+          "aliases": [
+            "United Nations Mission in Bosnia and Herzegovina"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNSMIS",
+          "aliases": [
+            "United Nations Supervision Mission in Syria"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNMIS",
+          "aliases": [
+            "United Nations Mission in the Sudan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "MONUC",
+          "aliases": [
+            "United Nations Organization Mission in the Democratic Republic of the Congo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNOMIG",
+          "aliases": [
+            "United Nations Observer Mission in Georgia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNOMIL",
+          "aliases": [
+            "United Nations Observer Mission in Liberia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNMIH",
+          "aliases": [
+            "United Nations Mission in Haiti"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNIPOM",
+          "aliases": [
+            "United Nations India-Pakistan Observation Mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNYOM",
+          "aliases": [
+            "United Nations Yemen Observation Mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UNTEA",
+          "aliases": [
+            "United Nations Temporary Executive Authority"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-international-courts",
+      "event": "ld",
+      "theme": "law",
+      "text": "Name an international or regional court or tribunal, past or present",
+      "answers": [
+        {
+          "text": "International Court of Justice",
+          "aliases": [
+            "ICJ",
+            "World Court"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Criminal Court",
+          "aliases": [
+            "ICC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "European Court of Human Rights",
+          "aliases": [
+            "ECtHR",
+            "ECHR court",
+            "Strasbourg Court"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nuremberg Tribunal",
+          "aliases": [
+            "Nuremberg trials",
+            "International Military Tribunal",
+            "IMT"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Criminal Tribunal for the former Yugoslavia",
+          "aliases": [
+            "ICTY"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Criminal Tribunal for Rwanda",
+          "aliases": [
+            "ICTR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tokyo Tribunal",
+          "aliases": [
+            "Tokyo trials",
+            "IMTFE",
+            "International Military Tribunal for the Far East"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Permanent Court of Arbitration",
+          "aliases": [
+            "PCA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Court of Justice of the European Union",
+          "aliases": [
+            "CJEU",
+            "European Court of Justice",
+            "ECJ"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Tribunal for the Law of the Sea",
+          "aliases": [
+            "ITLOS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Permanent Court of International Justice",
+          "aliases": [
+            "PCIJ"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inter-American Court of Human Rights",
+          "aliases": [
+            "IACtHR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "African Court on Human and Peoples' Rights",
+          "aliases": [
+            "African Court"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Special Court for Sierra Leone",
+          "aliases": [
+            "SCSL"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extraordinary Chambers in the Courts of Cambodia",
+          "aliases": [
+            "ECCC",
+            "Khmer Rouge Tribunal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Residual Mechanism for Criminal Tribunals",
+          "aliases": [
+            "IRMCT",
+            "MICT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "WTO Appellate Body",
+          "aliases": [
+            "Appellate Body"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Court of Arbitration for Sport",
+          "aliases": [
+            "CAS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ICSID",
+          "aliases": [
+            "International Centre for Settlement of Investment Disputes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Special Tribunal for Lebanon",
+          "aliases": [
+            "STL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kosovo Specialist Chambers",
+          "aliases": [
+            "KSC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "EFTA Court",
+          "rarity": "deep"
+        },
+        {
+          "text": "Caribbean Court of Justice",
+          "aliases": [
+            "CCJ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "East African Court of Justice",
+          "aliases": [
+            "EACJ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ECOWAS Community Court of Justice",
+          "aliases": [
+            "ECOWAS Court"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Iran-US Claims Tribunal",
+          "aliases": [
+            "Iran–United States Claims Tribunal",
+            "Iran-United States Claims Tribunal"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-unsc-resolutions",
+      "event": "ld",
+      "theme": "un-system",
+      "text": "Name a famous UN Security Council resolution (by number)",
+      "answers": [
+        {
+          "text": "Resolution 242",
+          "aliases": [
+            "UNSCR 242",
+            "UN Resolution 242",
+            "Security Council Resolution 242"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Resolution 1973",
+          "aliases": [
+            "UNSCR 1973",
+            "UN Resolution 1973",
+            "Security Council Resolution 1973"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Resolution 1441",
+          "aliases": [
+            "UNSCR 1441",
+            "UN Resolution 1441",
+            "Security Council Resolution 1441"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Resolution 678",
+          "aliases": [
+            "UNSCR 678",
+            "UN Resolution 678",
+            "Security Council Resolution 678"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Resolution 338",
+          "aliases": [
+            "UNSCR 338",
+            "UN Resolution 338",
+            "Security Council Resolution 338"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resolution 1325",
+          "aliases": [
+            "UNSCR 1325",
+            "UN Resolution 1325",
+            "Security Council Resolution 1325"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resolution 687",
+          "aliases": [
+            "UNSCR 687",
+            "UN Resolution 687",
+            "Security Council Resolution 687"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resolution 2231",
+          "aliases": [
+            "UNSCR 2231",
+            "UN Resolution 2231",
+            "Security Council Resolution 2231"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resolution 1373",
+          "aliases": [
+            "UNSCR 1373",
+            "UN Resolution 1373",
+            "Security Council Resolution 1373"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resolution 2334",
+          "aliases": [
+            "UNSCR 2334",
+            "UN Resolution 2334",
+            "Security Council Resolution 2334"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resolution 1244",
+          "aliases": [
+            "UNSCR 1244",
+            "UN Resolution 1244",
+            "Security Council Resolution 1244"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 1368",
+          "aliases": [
+            "UNSCR 1368",
+            "UN Resolution 1368",
+            "Security Council Resolution 1368"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 1701",
+          "aliases": [
+            "UNSCR 1701",
+            "UN Resolution 1701",
+            "Security Council Resolution 1701"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 1267",
+          "aliases": [
+            "UNSCR 1267",
+            "UN Resolution 1267",
+            "Security Council Resolution 1267"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 827",
+          "aliases": [
+            "UNSCR 827",
+            "UN Resolution 827",
+            "Security Council Resolution 827"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 955",
+          "aliases": [
+            "UNSCR 955",
+            "UN Resolution 955",
+            "Security Council Resolution 955"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 1540",
+          "aliases": [
+            "UNSCR 1540",
+            "UN Resolution 1540",
+            "Security Council Resolution 1540"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 2254",
+          "aliases": [
+            "UNSCR 2254",
+            "UN Resolution 2254",
+            "Security Council Resolution 2254"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 1593",
+          "aliases": [
+            "UNSCR 1593",
+            "UN Resolution 1593",
+            "Security Council Resolution 1593"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 1559",
+          "aliases": [
+            "UNSCR 1559",
+            "UN Resolution 1559",
+            "Security Council Resolution 1559"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution 1737",
+          "aliases": [
+            "UNSCR 1737",
+            "UN Resolution 1737",
+            "Security Council Resolution 1737"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution 1929",
+          "aliases": [
+            "UNSCR 1929",
+            "UN Resolution 1929",
+            "Security Council Resolution 1929"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution 1970",
+          "aliases": [
+            "UNSCR 1970",
+            "UN Resolution 1970",
+            "Security Council Resolution 1970"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution 2118",
+          "aliases": [
+            "UNSCR 2118",
+            "UN Resolution 2118",
+            "Security Council Resolution 2118"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution 425",
+          "aliases": [
+            "UNSCR 425",
+            "UN Resolution 425",
+            "Security Council Resolution 425"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution 598",
+          "aliases": [
+            "UNSCR 598",
+            "UN Resolution 598",
+            "Security Council Resolution 598"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution 82",
+          "aliases": [
+            "UNSCR 82",
+            "UN Resolution 82",
+            "Security Council Resolution 82"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution 83",
+          "aliases": [
+            "UNSCR 83",
+            "UN Resolution 83",
+            "Security Council Resolution 83"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution 84",
+          "aliases": [
+            "UNSCR 84",
+            "UN Resolution 84",
+            "Security Council Resolution 84"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-environmental-treaties",
+      "event": "ld",
+      "theme": "environment",
+      "text": "Name an international environmental treaty, convention or protocol",
+      "answers": [
+        {
+          "text": "Paris Agreement",
+          "aliases": [
+            "Paris Climate Agreement",
+            "Paris Accord",
+            "Paris climate accord"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kyoto Protocol",
+          "rarity": "common"
+        },
+        {
+          "text": "Montreal Protocol",
+          "rarity": "common"
+        },
+        {
+          "text": "UNFCCC",
+          "aliases": [
+            "United Nations Framework Convention on Climate Change",
+            "Framework Convention on Climate Change"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Convention on Biological Diversity",
+          "aliases": [
+            "CBD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CITES",
+          "aliases": [
+            "Convention on International Trade in Endangered Species"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNCLOS",
+          "aliases": [
+            "United Nations Convention on the Law of the Sea",
+            "Law of the Sea Convention"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ramsar Convention",
+          "aliases": [
+            "Convention on Wetlands",
+            "Ramsar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Basel Convention",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stockholm Convention",
+          "aliases": [
+            "Stockholm Convention on Persistent Organic Pollutants",
+            "POPs Convention"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vienna Convention for the Protection of the Ozone Layer",
+          "aliases": [
+            "Vienna Convention on ozone"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Minamata Convention",
+          "aliases": [
+            "Minamata Convention on Mercury"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cartagena Protocol",
+          "aliases": [
+            "Cartagena Protocol on Biosafety"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nagoya Protocol",
+          "rarity": "rare"
+        },
+        {
+          "text": "Rotterdam Convention",
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Convention to Combat Desertification",
+          "aliases": [
+            "UNCCD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MARPOL",
+          "aliases": [
+            "MARPOL Convention",
+            "International Convention for the Prevention of Pollution from Ships"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convention on Migratory Species",
+          "aliases": [
+            "Bonn Convention",
+            "CMS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Heritage Convention",
+          "aliases": [
+            "Convention Concerning the Protection of the World Cultural and Natural Heritage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Madrid Protocol",
+          "aliases": [
+            "Protocol on Environmental Protection to the Antarctic Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kigali Amendment",
+          "rarity": "rare"
+        },
+        {
+          "text": "Antarctic Treaty",
+          "rarity": "rare"
+        },
+        {
+          "text": "London Convention",
+          "aliases": [
+            "London Dumping Convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Espoo Convention",
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on Long-range Transboundary Air Pollution",
+          "aliases": [
+            "CLRTAP",
+            "LRTAP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CCAMLR",
+          "aliases": [
+            "Convention on the Conservation of Antarctic Marine Living Resources"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Convention for the Regulation of Whaling",
+          "aliases": [
+            "ICRW",
+            "Whaling Convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Doha Amendment",
+          "rarity": "deep"
+        },
+        {
+          "text": "Gothenburg Protocol",
+          "rarity": "deep"
+        },
+        {
+          "text": "High Seas Treaty",
+          "aliases": [
+            "BBNJ",
+            "BBNJ Agreement",
+            "Biodiversity Beyond National Jurisdiction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention for the Conservation of Antarctic Seals",
+          "aliases": [
+            "Antarctic Seals Convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Tropical Timber Agreement",
+          "aliases": [
+            "ITTA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aarhus Convention",
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2122 @@
+{
+  "slice": "world-ir",
+  "prompts": [
+    {
+      "id": "xl-world-ir-ir-thinkers",
+      "event": "ld",
+      "theme": "theory",
+      "text": "Name an international relations theorist or classic political thinker on war and statecraft",
+      "answers": [
+        {
+          "text": "Hans Morgenthau",
+          "aliases": [
+            "Morgenthau"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kenneth Waltz",
+          "aliases": [
+            "Waltz"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Mearsheimer",
+          "aliases": [
+            "Mearsheimer"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Joseph Nye",
+          "aliases": [
+            "Nye",
+            "Joseph S. Nye"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Samuel Huntington",
+          "aliases": [
+            "Huntington"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Francis Fukuyama",
+          "aliases": [
+            "Fukuyama"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thucydides",
+          "rarity": "common"
+        },
+        {
+          "text": "Niccolò Machiavelli",
+          "aliases": [
+            "Machiavelli",
+            "Niccolo Machiavelli"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Immanuel Kant",
+          "aliases": [
+            "Kant"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thomas Hobbes",
+          "aliases": [
+            "Hobbes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Robert Keohane",
+          "aliases": [
+            "Keohane"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alexander Wendt",
+          "aliases": [
+            "Wendt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "E. H. Carr",
+          "aliases": [
+            "Carr",
+            "Edward Hallett Carr",
+            "EH Carr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hugo Grotius",
+          "aliases": [
+            "Grotius"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carl von Clausewitz",
+          "aliases": [
+            "Clausewitz"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sun Tzu",
+          "aliases": [
+            "Sun Zi",
+            "Sunzi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "George Kennan",
+          "aliases": [
+            "Kennan",
+            "George F. Kennan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zbigniew Brzezinski",
+          "aliases": [
+            "Brzezinski"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thomas Schelling",
+          "aliases": [
+            "Schelling"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Graham Allison",
+          "aliases": [
+            "Allison"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stephen Walt",
+          "aliases": [
+            "Walt",
+            "Stephen M. Walt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vladimir Lenin",
+          "aliases": [
+            "Lenin"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Immanuel Wallerstein",
+          "aliases": [
+            "Wallerstein"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hedley Bull",
+          "aliases": [
+            "Bull"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Henry Kissinger",
+          "aliases": [
+            "Kissinger"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Robert Gilpin",
+          "aliases": [
+            "Gilpin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Jervis",
+          "aliases": [
+            "Jervis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Ikenberry",
+          "aliases": [
+            "Ikenberry",
+            "G. John Ikenberry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fareed Zakaria",
+          "aliases": [
+            "Zakaria"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michael Doyle",
+          "aliases": [
+            "Doyle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barry Buzan",
+          "aliases": [
+            "Buzan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Martin Wight",
+          "aliases": [
+            "Wight"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alfred Thayer Mahan",
+          "aliases": [
+            "Mahan",
+            "A. T. Mahan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Halford Mackinder",
+          "aliases": [
+            "Mackinder"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nicholas Spykman",
+          "aliases": [
+            "Spykman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Johan Galtung",
+          "aliases": [
+            "Galtung"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "J. Ann Tickner",
+          "aliases": [
+            "Tickner",
+            "Ann Tickner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cynthia Enloe",
+          "aliases": [
+            "Enloe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peter Katzenstein",
+          "aliases": [
+            "Katzenstein"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stephen Krasner",
+          "aliases": [
+            "Krasner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Ruggie",
+          "aliases": [
+            "Ruggie",
+            "John Gerard Ruggie"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert W. Cox",
+          "aliases": [
+            "Cox",
+            "Robert Cox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antonio Gramsci",
+          "aliases": [
+            "Gramsci"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Norman Angell",
+          "aliases": [
+            "Angell"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "J. A. Hobson",
+          "aliases": [
+            "Hobson",
+            "John Hobson",
+            "John A. Hobson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Kindleberger",
+          "aliases": [
+            "Kindleberger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Fearon",
+          "aliases": [
+            "Fearon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ernst Haas",
+          "aliases": [
+            "Haas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Karl Deutsch",
+          "aliases": [
+            "Deutsch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "David Mitrany",
+          "aliases": [
+            "Mitrany"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Rosenau",
+          "aliases": [
+            "Rosenau"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Herz",
+          "aliases": [
+            "Herz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reinhold Niebuhr",
+          "aliases": [
+            "Niebuhr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Raymond Aron",
+          "aliases": [
+            "Aron"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jean-Jacques Rousseau",
+          "aliases": [
+            "Rousseau"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ole Wæver",
+          "aliases": [
+            "Wæver",
+            "Waever",
+            "Ole Waever"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Barry Posen",
+          "aliases": [
+            "Posen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Geoffrey Blainey",
+          "aliases": [
+            "Blainey"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robert Powell",
+          "aliases": [
+            "Powell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bruce Russett",
+          "aliases": [
+            "Russett"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "David Lake",
+          "aliases": [
+            "Lake"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "A. F. K. Organski",
+          "aliases": [
+            "Organski"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean Bodin",
+          "aliases": [
+            "Bodin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emer de Vattel",
+          "aliases": [
+            "Vattel",
+            "Emmerich de Vattel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samuel von Pufendorf",
+          "aliases": [
+            "Pufendorf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Francisco de Vitoria",
+          "aliases": [
+            "Vitoria"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charles Tilly",
+          "aliases": [
+            "Tilly"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Friedrich Kratochwil",
+          "aliases": [
+            "Kratochwil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nicholas Onuf",
+          "aliases": [
+            "Onuf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Richard Ashley",
+          "aliases": [
+            "Ashley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "James Der Derian",
+          "aliases": [
+            "Der Derian"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Andrew Linklater",
+          "aliases": [
+            "Linklater"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Andrew Hurrell",
+          "aliases": [
+            "Hurrell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Susan Strange",
+          "aliases": [
+            "Strange"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ibn Khaldun",
+          "aliases": [
+            "Ibn Khaldūn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alberico Gentili",
+          "aliases": [
+            "Gentili"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kautilya",
+          "aliases": [
+            "Chanakya",
+            "Kautalya",
+            "Arthashastra author"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-ir-concepts",
+      "event": "ld",
+      "theme": "theory",
+      "text": "Name an international relations theory or concept",
+      "answers": [
+        {
+          "text": "Realism",
+          "aliases": [
+            "Classical realism",
+            "Political realism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Liberalism",
+          "aliases": [
+            "Liberal internationalism",
+            "Liberal IR theory"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Constructivism",
+          "rarity": "common"
+        },
+        {
+          "text": "Balance of power",
+          "rarity": "common"
+        },
+        {
+          "text": "Soft power",
+          "rarity": "common"
+        },
+        {
+          "text": "Deterrence",
+          "rarity": "common"
+        },
+        {
+          "text": "Security dilemma",
+          "rarity": "common"
+        },
+        {
+          "text": "Sovereignty",
+          "rarity": "common"
+        },
+        {
+          "text": "Mutually assured destruction",
+          "aliases": [
+            "MAD"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Neorealism",
+          "aliases": [
+            "Structural realism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neoliberal institutionalism",
+          "aliases": [
+            "Neoliberalism",
+            "Liberal institutionalism",
+            "Institutionalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hard power",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Collective security",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Democratic peace theory",
+          "aliases": [
+            "Democratic peace"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hegemonic stability theory",
+          "aliases": [
+            "Hegemonic stability"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thucydides Trap",
+          "aliases": [
+            "Thucydides's Trap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unipolarity",
+          "aliases": [
+            "Unipolar world",
+            "Unipolar moment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Multipolarity",
+          "aliases": [
+            "Multipolar world"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bipolarity",
+          "aliases": [
+            "Bipolar world"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anarchy",
+          "aliases": [
+            "International anarchy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Responsibility to protect",
+          "aliases": [
+            "R2P"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Humanitarian intervention",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "English School",
+          "aliases": [
+            "International society"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dependency theory",
+          "rarity": "rare"
+        },
+        {
+          "text": "World-systems theory",
+          "aliases": [
+            "World systems theory",
+            "World-systems analysis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Feminist IR",
+          "aliases": [
+            "Feminist international relations",
+            "Feminist security studies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Postcolonialism",
+          "aliases": [
+            "Postcolonial theory",
+            "Post-colonialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critical theory",
+          "aliases": [
+            "Critical IR theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Offshore balancing",
+          "rarity": "rare"
+        },
+        {
+          "text": "Bandwagoning",
+          "rarity": "rare"
+        },
+        {
+          "text": "Buck-passing",
+          "aliases": [
+            "Buck passing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Smart power",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sharp power",
+          "rarity": "rare"
+        },
+        {
+          "text": "Just war theory",
+          "aliases": [
+            "Just war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clash of civilizations",
+          "aliases": [
+            "Clash of Civilisations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "End of history",
+          "aliases": [
+            "The End of History"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Complex interdependence",
+          "aliases": [
+            "Interdependence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power transition theory",
+          "aliases": [
+            "Power transition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Offense-defense theory",
+          "aliases": [
+            "Offense-defense balance",
+            "Offence-defence balance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extended deterrence",
+          "aliases": [
+            "Nuclear umbrella"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Second-strike capability",
+          "aliases": [
+            "Second strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spheres of influence",
+          "aliases": [
+            "Sphere of influence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Soft balancing",
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberal hegemony",
+          "rarity": "rare"
+        },
+        {
+          "text": "Westphalian sovereignty",
+          "aliases": [
+            "Westphalian system",
+            "Westphalian order"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brinkmanship",
+          "rarity": "rare"
+        },
+        {
+          "text": "Compellence",
+          "rarity": "rare"
+        },
+        {
+          "text": "Security community",
+          "rarity": "deep"
+        },
+        {
+          "text": "Stability-instability paradox",
+          "aliases": [
+            "Stability instability paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear taboo",
+          "rarity": "deep"
+        },
+        {
+          "text": "Regime theory",
+          "aliases": [
+            "International regimes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Neoclassical realism",
+          "rarity": "deep"
+        },
+        {
+          "text": "Defensive realism",
+          "rarity": "deep"
+        },
+        {
+          "text": "Offensive realism",
+          "rarity": "deep"
+        },
+        {
+          "text": "Poststructuralism",
+          "aliases": [
+            "Post-structuralism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Securitization theory",
+          "aliases": [
+            "Securitization",
+            "Securitisation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Copenhagen School",
+          "rarity": "deep"
+        },
+        {
+          "text": "Audience costs",
+          "rarity": "deep"
+        },
+        {
+          "text": "Two-level games",
+          "aliases": [
+            "Two-level game",
+            "Two level game"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Relative gains",
+          "aliases": [
+            "Relative gains problem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistemic communities",
+          "aliases": [
+            "Epistemic community"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Logic of appropriateness",
+          "rarity": "deep"
+        },
+        {
+          "text": "Bargaining model of war",
+          "aliases": [
+            "Bargaining theory of war",
+            "Rationalist explanations for war"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Commitment problem",
+          "aliases": [
+            "Commitment problems"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Diversionary war theory",
+          "aliases": [
+            "Diversionary war"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutually hurting stalemate",
+          "aliases": [
+            "Ripeness theory",
+            "Ripe moment"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-foreign-policy-doctrines",
+      "event": "ld",
+      "theme": "foreign-policy",
+      "text": "Name a foreign policy doctrine or strategic policy of any country",
+      "answers": [
+        {
+          "text": "Monroe Doctrine",
+          "rarity": "common"
+        },
+        {
+          "text": "Truman Doctrine",
+          "rarity": "common"
+        },
+        {
+          "text": "Manifest Destiny",
+          "rarity": "common"
+        },
+        {
+          "text": "Containment",
+          "rarity": "common"
+        },
+        {
+          "text": "Bush Doctrine",
+          "aliases": [
+            "Bush doctrine of preemption",
+            "Preemption doctrine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Domino theory",
+          "rarity": "common"
+        },
+        {
+          "text": "Roosevelt Corollary",
+          "aliases": [
+            "Roosevelt Corollary to the Monroe Doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Big Stick diplomacy",
+          "aliases": [
+            "Big Stick",
+            "Big Stick policy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reagan Doctrine",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nixon Doctrine",
+          "aliases": [
+            "Guam Doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carter Doctrine",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eisenhower Doctrine",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wilsonianism",
+          "aliases": [
+            "Wilsonian idealism",
+            "Wilsonian internationalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pivot to Asia",
+          "aliases": [
+            "Asia pivot",
+            "Pivot to the Pacific",
+            "Rebalance to Asia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Open Door Policy",
+          "aliases": [
+            "Open Door"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Good Neighbor Policy",
+          "aliases": [
+            "Good Neighbour Policy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Powell Doctrine",
+          "aliases": [
+            "Powell-Weinberger Doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Weinberger Doctrine",
+          "rarity": "rare"
+        },
+        {
+          "text": "Brezhnev Doctrine",
+          "rarity": "rare"
+        },
+        {
+          "text": "Dollar diplomacy",
+          "rarity": "rare"
+        },
+        {
+          "text": "Massive retaliation",
+          "rarity": "rare"
+        },
+        {
+          "text": "Flexible response",
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategic ambiguity",
+          "rarity": "rare"
+        },
+        {
+          "text": "One China policy",
+          "aliases": [
+            "One-China policy",
+            "One China principle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fourteen Points",
+          "aliases": [
+            "14 Points"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lend-Lease",
+          "aliases": [
+            "Lend Lease"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neutrality Acts",
+          "rarity": "rare"
+        },
+        {
+          "text": "Stimson Doctrine",
+          "rarity": "rare"
+        },
+        {
+          "text": "Rollback",
+          "rarity": "rare"
+        },
+        {
+          "text": "Ostpolitik",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sunshine Policy",
+          "rarity": "rare"
+        },
+        {
+          "text": "Marshall Plan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Hallstein Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Primakov Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Sinatra Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Estrada Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Drago Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Calvo Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Tobar Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Betancourt Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Lodge Corollary",
+          "rarity": "deep"
+        },
+        {
+          "text": "Madman theory",
+          "rarity": "deep"
+        },
+        {
+          "text": "Hide and bide",
+          "aliases": [
+            "Hide your strength and bide your time",
+            "Tao guang yang hui",
+            "Taoguang yanghui"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peaceful Rise",
+          "aliases": [
+            "Peaceful Development",
+            "Heping jueqi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Five Principles of Peaceful Coexistence",
+          "aliases": [
+            "Panchsheel",
+            "Panchsheel Treaty",
+            "Panchsheel Agreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non-alignment",
+          "aliases": [
+            "Nonalignment",
+            "Non-Alignment policy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Finlandization",
+          "aliases": [
+            "Finlandisation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fukuda Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Look East Policy",
+          "aliases": [
+            "Act East Policy",
+            "Look East"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gujral Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Zero Problems with Neighbours",
+          "aliases": [
+            "Zero Problems with Neighbors",
+            "Strategic depth doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yoshida Doctrine",
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-intelligence-agencies",
+      "event": "ld",
+      "theme": "security",
+      "text": "Name an intelligence agency or secret service, past or present",
+      "answers": [
+        {
+          "text": "CIA",
+          "aliases": [
+            "Central Intelligence Agency"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "KGB",
+          "aliases": [
+            "Committee for State Security"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "MI6",
+          "aliases": [
+            "Secret Intelligence Service",
+            "SIS",
+            "British Secret Intelligence Service"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "FBI",
+          "aliases": [
+            "Federal Bureau of Investigation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mossad",
+          "aliases": [
+            "Institute for Intelligence and Special Operations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NSA",
+          "aliases": [
+            "National Security Agency"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "MI5",
+          "aliases": [
+            "Security Service"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "FSB",
+          "aliases": [
+            "Federal Security Service"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "GRU",
+          "aliases": [
+            "Main Intelligence Directorate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "ISI",
+          "aliases": [
+            "Inter-Services Intelligence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ministry of State Security",
+          "aliases": [
+            "MSS",
+            "China MSS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stasi",
+          "aliases": [
+            "Ministry for State Security",
+            "East German Stasi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "GCHQ",
+          "aliases": [
+            "Government Communications Headquarters"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SVR",
+          "aliases": [
+            "Foreign Intelligence Service of Russia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "RAW",
+          "aliases": [
+            "Research and Analysis Wing",
+            "R&AW"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "BND",
+          "aliases": [
+            "Bundesnachrichtendienst",
+            "Federal Intelligence Service"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "DGSE",
+          "aliases": [
+            "Direction Générale de la Sécurité Extérieure",
+            "General Directorate for External Security"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ASIO",
+          "aliases": [
+            "Australian Security Intelligence Organisation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ASIS",
+          "aliases": [
+            "Australian Secret Intelligence Service"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CSIS",
+          "aliases": [
+            "Canadian Security Intelligence Service"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Communications Security Establishment",
+          "aliases": [
+            "CSE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "GCSB",
+          "aliases": [
+            "Government Communications Security Bureau"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shin Bet",
+          "aliases": [
+            "Shabak",
+            "Israel Security Agency",
+            "ISA Israel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NKVD",
+          "aliases": [
+            "People's Commissariat for Internal Affairs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cheka",
+          "aliases": [
+            "Che-Ka",
+            "VChK"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense Intelligence Agency",
+          "aliases": [
+            "DIA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Unit 8200",
+          "aliases": [
+            "8200"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "OSS",
+          "aliases": [
+            "Office of Strategic Services"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SOE",
+          "aliases": [
+            "Special Operations Executive"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Reconnaissance Office",
+          "aliases": [
+            "NRO"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Geospatial-Intelligence Agency",
+          "aliases": [
+            "NGA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SAVAK",
+          "rarity": "deep"
+        },
+        {
+          "text": "DGSI",
+          "aliases": [
+            "Direction Générale de la Sécurité Intérieure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "AMAN",
+          "aliases": [
+            "Israeli Military Intelligence Directorate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Okhrana",
+          "aliases": [
+            "Ohrana"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Abwehr",
+          "rarity": "deep"
+        },
+        {
+          "text": "Bletchley Park",
+          "aliases": [
+            "Government Code and Cypher School",
+            "GC&CS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Securitate",
+          "rarity": "deep"
+        },
+        {
+          "text": "StB",
+          "aliases": [
+            "Státní bezpečnost",
+            "Czechoslovak State Security"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ÁVH",
+          "aliases": [
+            "AVH",
+            "State Protection Authority"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sigurimi",
+          "rarity": "deep"
+        },
+        {
+          "text": "UDBA",
+          "aliases": [
+            "Uprava državne bezbednosti"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "AIVD",
+          "aliases": [
+            "General Intelligence and Security Service"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BfV",
+          "aliases": [
+            "Bundesamt für Verfassungsschutz"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "MOIS",
+          "aliases": [
+            "Ministry of Intelligence of Iran",
+            "VAJA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black Chamber",
+          "aliases": [
+            "Cipher Bureau",
+            "MI-8"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Room 40",
+          "aliases": [
+            "ID25"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-think-tanks",
+      "event": "ld",
+      "theme": "institutions",
+      "text": "Name a foreign policy or security think tank or research institute",
+      "answers": [
+        {
+          "text": "Brookings Institution",
+          "aliases": [
+            "Brookings"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Council on Foreign Relations",
+          "aliases": [
+            "CFR"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "RAND Corporation",
+          "aliases": [
+            "RAND"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Heritage Foundation",
+          "aliases": [
+            "Heritage"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Carnegie Endowment for International Peace",
+          "aliases": [
+            "Carnegie Endowment",
+            "Carnegie"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Center for Strategic and International Studies",
+          "aliases": [
+            "CSIS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chatham House",
+          "aliases": [
+            "Royal Institute of International Affairs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cato Institute",
+          "aliases": [
+            "Cato"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Enterprise Institute",
+          "aliases": [
+            "AEI"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Atlantic Council",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hoover Institution",
+          "aliases": [
+            "Hoover"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Institute for Strategic Studies",
+          "aliases": [
+            "IISS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Center for a New American Security",
+          "aliases": [
+            "CNAS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wilson Center",
+          "aliases": [
+            "Woodrow Wilson International Center for Scholars",
+            "Woodrow Wilson Center"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stimson Center",
+          "aliases": [
+            "Henry L. Stimson Center"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SIPRI",
+          "aliases": [
+            "Stockholm International Peace Research Institute"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quincy Institute",
+          "aliases": [
+            "Quincy Institute for Responsible Statecraft"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peterson Institute for International Economics",
+          "aliases": [
+            "PIIE",
+            "Peterson Institute"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hudson Institute",
+          "rarity": "rare"
+        },
+        {
+          "text": "Lowy Institute",
+          "rarity": "rare"
+        },
+        {
+          "text": "International Crisis Group",
+          "aliases": [
+            "Crisis Group",
+            "ICG"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eurasia Group",
+          "rarity": "rare"
+        },
+        {
+          "text": "Center for American Progress",
+          "aliases": [
+            "CAP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Belfer Center",
+          "aliases": [
+            "Belfer Center for Science and International Affairs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jamestown Foundation",
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign Policy Research Institute",
+          "aliases": [
+            "FPRI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Washington Institute for Near East Policy",
+          "aliases": [
+            "Washington Institute",
+            "WINEP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Middle East Institute",
+          "aliases": [
+            "MEI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Royal United Services Institute",
+          "aliases": [
+            "RUSI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Institute for the Study of War",
+          "aliases": [
+            "ISW"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chicago Council on Global Affairs",
+          "rarity": "deep"
+        },
+        {
+          "text": "Defense Priorities",
+          "rarity": "deep"
+        },
+        {
+          "text": "MERICS",
+          "aliases": [
+            "Mercator Institute for China Studies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "IFRI",
+          "aliases": [
+            "Institut français des relations internationales",
+            "French Institute of International Relations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SWP",
+          "aliases": [
+            "Stiftung Wissenschaft und Politik",
+            "German Institute for International and Security Affairs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Observer Research Foundation",
+          "aliases": [
+            "ORF"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "European Council on Foreign Relations",
+          "aliases": [
+            "ECFR"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "German Marshall Fund",
+          "aliases": [
+            "GMF",
+            "German Marshall Fund of the United States"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Center for Global Development",
+          "aliases": [
+            "CGD"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bruegel",
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-international-ngos",
+      "event": "pf",
+      "theme": "institutions",
+      "text": "Name a major international NGO or humanitarian organization",
+      "answers": [
+        {
+          "text": "International Committee of the Red Cross",
+          "aliases": [
+            "ICRC",
+            "Red Cross"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Médecins Sans Frontières",
+          "aliases": [
+            "Doctors Without Borders",
+            "MSF",
+            "Medecins Sans Frontieres"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Amnesty International",
+          "aliases": [
+            "Amnesty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Human Rights Watch",
+          "aliases": [
+            "HRW"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Greenpeace",
+          "rarity": "common"
+        },
+        {
+          "text": "Oxfam",
+          "aliases": [
+            "Oxfam International"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Save the Children",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "World Wildlife Fund",
+          "aliases": [
+            "WWF",
+            "World Wide Fund for Nature"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transparency International",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reporters Without Borders",
+          "aliases": [
+            "RSF",
+            "Reporters sans frontières"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Rescue Committee",
+          "aliases": [
+            "IRC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CARE International",
+          "aliases": [
+            "CARE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Vision",
+          "aliases": [
+            "World Vision International"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mercy Corps",
+          "rarity": "rare"
+        },
+        {
+          "text": "Catholic Relief Services",
+          "aliases": [
+            "CRS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedom House",
+          "rarity": "rare"
+        },
+        {
+          "text": "Carter Center",
+          "aliases": [
+            "The Carter Center"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humanity & Inclusion",
+          "aliases": [
+            "Handicap International",
+            "Humanity and Inclusion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Action Against Hunger",
+          "aliases": [
+            "Action contre la Faim",
+            "ACF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Norwegian Refugee Council",
+          "aliases": [
+            "NRC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan International",
+          "rarity": "rare"
+        },
+        {
+          "text": "Médecins du Monde",
+          "aliases": [
+            "Doctors of the World",
+            "Medecins du Monde"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ActionAid",
+          "aliases": [
+            "Action Aid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Open Society Foundations",
+          "aliases": [
+            "Open Society",
+            "OSF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Federation of Red Cross and Red Crescent Societies",
+          "aliases": [
+            "IFRC",
+            "Red Crescent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Committee to Protect Journalists",
+          "aliases": [
+            "CPJ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "PEN International",
+          "aliases": [
+            "PEN"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Federation for Human Rights",
+          "aliases": [
+            "FIDH"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Campaign to Ban Landmines",
+          "aliases": [
+            "ICBL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Avaaz",
+          "rarity": "deep"
+        },
+        {
+          "text": "Global Witness",
+          "rarity": "deep"
+        },
+        {
+          "text": "Survival International",
+          "rarity": "deep"
+        },
+        {
+          "text": "Minority Rights Group International",
+          "aliases": [
+            "Minority Rights Group",
+            "MRG"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Article 19",
+          "rarity": "deep"
+        },
+        {
+          "text": "Index on Censorship",
+          "rarity": "deep"
+        },
+        {
+          "text": "Physicians for Human Rights",
+          "aliases": [
+            "PHR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fund for Peace",
+          "rarity": "deep"
+        },
+        {
+          "text": "International Campaign to Abolish Nuclear Weapons",
+          "aliases": [
+            "ICAN"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

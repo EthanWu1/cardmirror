@@ -1,0 +1,2525 @@
+{
+  "slice": "world-ir",
+  "prompts": [
+    {
+      "id": "xl-world-ir-military-alliances",
+      "event": "pf",
+      "theme": "alliances",
+      "text": "Name a military alliance, defense pact or security grouping (past or present)",
+      "answers": [
+        {
+          "text": "NATO",
+          "aliases": [
+            "North Atlantic Treaty Organization",
+            "North Atlantic Treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Warsaw Pact",
+          "aliases": [
+            "Warsaw Treaty Organization"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "AUKUS",
+          "rarity": "common"
+        },
+        {
+          "text": "Five Eyes",
+          "aliases": [
+            "FVEY",
+            "UKUSA Agreement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Quad",
+          "aliases": [
+            "Quadrilateral Security Dialogue"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SEATO",
+          "aliases": [
+            "Southeast Asia Treaty Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CENTO",
+          "aliases": [
+            "Central Treaty Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "ANZUS",
+          "aliases": [
+            "ANZUS Treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CSTO",
+          "aliases": [
+            "Collective Security Treaty Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Axis powers",
+          "aliases": [
+            "Axis",
+            "Tripartite Pact"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Triple Entente",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Triple Alliance",
+          "rarity": "rare"
+        },
+        {
+          "text": "Rio Treaty",
+          "aliases": [
+            "Inter-American Treaty of Reciprocal Assistance",
+            "TIAR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baghdad Pact",
+          "rarity": "rare"
+        },
+        {
+          "text": "Shanghai Cooperation Organisation",
+          "aliases": [
+            "SCO",
+            "Shanghai Cooperation Organization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US-Japan Security Treaty",
+          "aliases": [
+            "US-Japan alliance",
+            "Treaty of Mutual Cooperation and Security"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US-South Korea Mutual Defense Treaty",
+          "aliases": [
+            "US-ROK alliance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Holy Alliance",
+          "rarity": "rare"
+        },
+        {
+          "text": "Concert of Europe",
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-Comintern Pact",
+          "rarity": "rare"
+        },
+        {
+          "text": "Entente Cordiale",
+          "rarity": "rare"
+        },
+        {
+          "text": "Joint Expeditionary Force",
+          "aliases": [
+            "JEF"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Five Power Defence Arrangements",
+          "aliases": [
+            "FPDA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "NORDEFCO",
+          "aliases": [
+            "Nordic Defence Cooperation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Western European Union",
+          "aliases": [
+            "WEU"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Brussels",
+          "aliases": [
+            "Brussels Treaty",
+            "Brussels Pact"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Little Entente",
+          "rarity": "deep"
+        },
+        {
+          "text": "Balkan League",
+          "rarity": "deep"
+        },
+        {
+          "text": "Dual Alliance",
+          "rarity": "deep"
+        },
+        {
+          "text": "Quadruple Alliance",
+          "rarity": "deep"
+        },
+        {
+          "text": "Pact of Steel",
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-arms-control-treaties",
+      "event": "ld",
+      "theme": "nuclear",
+      "text": "Name an arms control, disarmament or non-proliferation treaty or agreement",
+      "answers": [
+        {
+          "text": "Treaty on the Non-Proliferation of Nuclear Weapons",
+          "aliases": [
+            "NPT",
+            "Nuclear Non-Proliferation Treaty",
+            "Non-Proliferation Treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "New START",
+          "aliases": [
+            "New START Treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "INF Treaty",
+          "aliases": [
+            "Intermediate-Range Nuclear Forces Treaty",
+            "INF"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "ABM Treaty",
+          "aliases": [
+            "Anti-Ballistic Missile Treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Comprehensive Nuclear-Test-Ban Treaty",
+          "aliases": [
+            "CTBT"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "SALT I",
+          "aliases": [
+            "SALT 1",
+            "Strategic Arms Limitation Talks"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SALT II",
+          "aliases": [
+            "SALT 2"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "START I",
+          "aliases": [
+            "START",
+            "START 1",
+            "Strategic Arms Reduction Treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Partial Test Ban Treaty",
+          "aliases": [
+            "Limited Test Ban Treaty",
+            "PTBT",
+            "LTBT"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chemical Weapons Convention",
+          "aliases": [
+            "CWC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Biological Weapons Convention",
+          "aliases": [
+            "BWC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Joint Comprehensive Plan of Action",
+          "aliases": [
+            "JCPOA",
+            "Iran nuclear deal",
+            "Iran deal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "START II",
+          "aliases": [
+            "START 2"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moscow Treaty",
+          "aliases": [
+            "SORT",
+            "Strategic Offensive Reductions Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Open Skies Treaty",
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty on Conventional Armed Forces in Europe",
+          "aliases": [
+            "CFE Treaty",
+            "CFE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Outer Space Treaty",
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty on the Prohibition of Nuclear Weapons",
+          "aliases": [
+            "TPNW",
+            "Nuclear Ban Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Threshold Test Ban Treaty",
+          "aliases": [
+            "TTBT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Geneva Protocol",
+          "aliases": [
+            "Geneva Gas Protocol",
+            "1925 Geneva Protocol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ottawa Treaty",
+          "aliases": [
+            "Mine Ban Treaty",
+            "Anti-Personnel Mine Ban Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convention on Cluster Munitions",
+          "aliases": [
+            "Oslo Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arms Trade Treaty",
+          "aliases": [
+            "ATT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Tlatelolco",
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Rarotonga",
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Bangkok",
+          "aliases": [
+            "Southeast Asian Nuclear-Weapon-Free Zone Treaty",
+            "SEANWFZ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Pelindaba",
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Semipalatinsk",
+          "aliases": [
+            "Central Asian Nuclear-Weapon-Free Zone Treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seabed Arms Control Treaty",
+          "aliases": [
+            "Seabed Treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antarctic Treaty",
+          "rarity": "deep"
+        },
+        {
+          "text": "Environmental Modification Convention",
+          "aliases": [
+            "ENMOD"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Incidents at Sea Agreement",
+          "aliases": [
+            "INCSEA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Budapest Memorandum",
+          "rarity": "deep"
+        },
+        {
+          "text": "Agreed Framework",
+          "aliases": [
+            "US-North Korea Agreed Framework"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vienna Document",
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on Certain Conventional Weapons",
+          "aliases": [
+            "CCW",
+            "Inhumane Weapons Convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peaceful Nuclear Explosions Treaty",
+          "aliases": [
+            "PNET"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Washington Naval Treaty",
+          "aliases": [
+            "Five-Power Treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "London Naval Treaty",
+          "rarity": "deep"
+        },
+        {
+          "text": "Hot Line Agreement",
+          "aliases": [
+            "Hotline Agreement",
+            "Moscow-Washington hotline"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agreement on the Prevention of Nuclear War",
+          "rarity": "deep"
+        },
+        {
+          "text": "Rush-Bagot Agreement",
+          "aliases": [
+            "Rush–Bagot Agreement",
+            "Rush-Bagot Treaty"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-un-agencies",
+      "event": "pf",
+      "theme": "un-system",
+      "text": "Name a UN agency, fund, programme or related organization",
+      "answers": [
+        {
+          "text": "World Health Organization",
+          "aliases": [
+            "WHO"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNICEF",
+          "aliases": [
+            "United Nations Children's Fund"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNESCO",
+          "aliases": [
+            "United Nations Educational, Scientific and Cultural Organization"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Monetary Fund",
+          "aliases": [
+            "IMF"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Bank",
+          "aliases": [
+            "World Bank Group",
+            "IBRD"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Food Programme",
+          "aliases": [
+            "WFP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN High Commissioner for Refugees",
+          "aliases": [
+            "UNHCR",
+            "UN Refugee Agency"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Development Programme",
+          "aliases": [
+            "UNDP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Food and Agriculture Organization",
+          "aliases": [
+            "FAO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Labour Organization",
+          "aliases": [
+            "ILO",
+            "International Labor Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Atomic Energy Agency",
+          "aliases": [
+            "IAEA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Environment Programme",
+          "aliases": [
+            "UNEP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Population Fund",
+          "aliases": [
+            "UNFPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Women",
+          "rarity": "rare"
+        },
+        {
+          "text": "UNAIDS",
+          "aliases": [
+            "Joint UN Programme on HIV/AIDS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Conference on Trade and Development",
+          "aliases": [
+            "UNCTAD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Civil Aviation Organization",
+          "aliases": [
+            "ICAO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Maritime Organization",
+          "aliases": [
+            "IMO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Telecommunication Union",
+          "aliases": [
+            "ITU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Meteorological Organization",
+          "aliases": [
+            "WMO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Intellectual Property Organization",
+          "aliases": [
+            "WIPO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Relief and Works Agency",
+          "aliases": [
+            "UNRWA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of the High Commissioner for Human Rights",
+          "aliases": [
+            "OHCHR",
+            "UN Human Rights Office"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Fund for Agricultural Development",
+          "aliases": [
+            "IFAD"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Industrial Development Organization",
+          "aliases": [
+            "UNIDO"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Tourism",
+          "aliases": [
+            "UNWTO",
+            "World Tourism Organization"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN-Habitat",
+          "aliases": [
+            "UN Human Settlements Programme"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Office on Drugs and Crime",
+          "aliases": [
+            "UNODC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Office for Project Services",
+          "aliases": [
+            "UNOPS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Institute for Training and Research",
+          "aliases": [
+            "UNITAR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN University",
+          "aliases": [
+            "UNU"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Comprehensive Nuclear-Test-Ban Treaty Organization",
+          "aliases": [
+            "CTBTO"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Organisation for the Prohibition of Chemical Weapons",
+          "aliases": [
+            "OPCW"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Office for Disaster Risk Reduction",
+          "aliases": [
+            "UNDRR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Volunteers",
+          "aliases": [
+            "UNV"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Capital Development Fund",
+          "aliases": [
+            "UNCDF"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Seabed Authority",
+          "aliases": [
+            "ISA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Trade Centre",
+          "aliases": [
+            "ITC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Office for the Coordination of Humanitarian Affairs",
+          "aliases": [
+            "OCHA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Universal Postal Union",
+          "aliases": [
+            "UPU"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-international-orgs",
+      "event": "pf",
+      "theme": "institutions",
+      "text": "Name an international or regional organization (not part of the UN system)",
+      "answers": [
+        {
+          "text": "European Union",
+          "aliases": [
+            "EU"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NATO",
+          "aliases": [
+            "North Atlantic Treaty Organization"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "African Union",
+          "aliases": [
+            "AU"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "ASEAN",
+          "aliases": [
+            "Association of Southeast Asian Nations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "OPEC",
+          "aliases": [
+            "Organization of the Petroleum Exporting Countries"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "G7",
+          "aliases": [
+            "Group of Seven",
+            "G-7"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "G20",
+          "aliases": [
+            "Group of Twenty",
+            "G-20"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "BRICS",
+          "rarity": "common"
+        },
+        {
+          "text": "Organization of American States",
+          "aliases": [
+            "OAS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OECD",
+          "aliases": [
+            "Organisation for Economic Co-operation and Development"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OSCE",
+          "aliases": [
+            "Organization for Security and Co-operation in Europe"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arab League",
+          "aliases": [
+            "League of Arab States"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Commonwealth of Nations",
+          "aliases": [
+            "Commonwealth",
+            "British Commonwealth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shanghai Cooperation Organisation",
+          "aliases": [
+            "SCO",
+            "Shanghai Cooperation Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "APEC",
+          "aliases": [
+            "Asia-Pacific Economic Cooperation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mercosur",
+          "aliases": [
+            "Southern Common Market"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Interpol",
+          "aliases": [
+            "International Criminal Police Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "World Trade Organization",
+          "aliases": [
+            "WTO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Committee of the Red Cross",
+          "aliases": [
+            "ICRC",
+            "Red Cross"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Olympic Committee",
+          "aliases": [
+            "IOC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Council of Europe",
+          "rarity": "rare"
+        },
+        {
+          "text": "EFTA",
+          "aliases": [
+            "European Free Trade Association"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CARICOM",
+          "aliases": [
+            "Caribbean Community"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ECOWAS",
+          "aliases": [
+            "Economic Community of West African States"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SADC",
+          "aliases": [
+            "Southern African Development Community"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "East African Community",
+          "aliases": [
+            "EAC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gulf Cooperation Council",
+          "aliases": [
+            "GCC",
+            "Cooperation Council for the Arab States of the Gulf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Organisation of Islamic Cooperation",
+          "aliases": [
+            "OIC",
+            "Organization of Islamic Cooperation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eurasian Economic Union",
+          "aliases": [
+            "EAEU",
+            "EEU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commonwealth of Independent States",
+          "aliases": [
+            "CIS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-Aligned Movement",
+          "aliases": [
+            "NAM"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Energy Agency",
+          "aliases": [
+            "IEA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bank for International Settlements",
+          "aliases": [
+            "BIS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pacific Islands Forum",
+          "aliases": [
+            "PIF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CELAC",
+          "aliases": [
+            "Community of Latin American and Caribbean States"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SAARC",
+          "aliases": [
+            "South Asian Association for Regional Cooperation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BIMSTEC",
+          "rarity": "deep"
+        },
+        {
+          "text": "Visegrad Group",
+          "aliases": [
+            "V4",
+            "Visegrád Group"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nordic Council",
+          "rarity": "deep"
+        },
+        {
+          "text": "Benelux",
+          "aliases": [
+            "Benelux Union"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Organization of Turkic States",
+          "aliases": [
+            "OTS",
+            "Turkic Council"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ALBA",
+          "aliases": [
+            "Bolivarian Alliance for the Americas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Andean Community",
+          "aliases": [
+            "CAN",
+            "Comunidad Andina"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "COMESA",
+          "aliases": [
+            "Common Market for Eastern and Southern Africa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "IGAD",
+          "aliases": [
+            "Intergovernmental Authority on Development"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mekong River Commission",
+          "aliases": [
+            "MRC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arctic Council",
+          "rarity": "deep"
+        },
+        {
+          "text": "Union for the Mediterranean",
+          "aliases": [
+            "UfM"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "League of Nations",
+          "rarity": "deep"
+        },
+        {
+          "text": "Comecon",
+          "aliases": [
+            "Council for Mutual Economic Assistance",
+            "CMEA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Francophonie",
+          "aliases": [
+            "Organisation internationale de la Francophonie",
+            "OIF"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-wars-since-1945",
+      "event": "pf",
+      "theme": "conflicts",
+      "text": "Name a war or major armed conflict since 1945",
+      "answers": [
+        {
+          "text": "Korean War",
+          "rarity": "common"
+        },
+        {
+          "text": "Vietnam War",
+          "aliases": [
+            "Second Indochina War",
+            "American War"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gulf War",
+          "aliases": [
+            "Persian Gulf War",
+            "First Gulf War",
+            "Operation Desert Storm"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Iraq War",
+          "aliases": [
+            "2003 invasion of Iraq",
+            "Second Gulf War"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "War in Afghanistan",
+          "aliases": [
+            "Afghanistan War",
+            "War in Afghanistan (2001-2021)"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russo-Ukrainian War",
+          "aliases": [
+            "Russia-Ukraine War",
+            "Ukraine War",
+            "Russian invasion of Ukraine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Six-Day War",
+          "aliases": [
+            "Six Day War",
+            "1967 Arab-Israeli War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yom Kippur War",
+          "aliases": [
+            "October War",
+            "1973 Arab-Israeli War",
+            "Ramadan War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Falklands War",
+          "aliases": [
+            "Falklands Conflict",
+            "Malvinas War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Syrian Civil War",
+          "aliases": [
+            "Syria War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iran-Iraq War",
+          "aliases": [
+            "Iran–Iraq War",
+            "First Persian Gulf War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Soviet-Afghan War",
+          "aliases": [
+            "Soviet–Afghan War",
+            "Soviet invasion of Afghanistan",
+            "Soviet war in Afghanistan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yugoslav Wars",
+          "aliases": [
+            "Breakup of Yugoslavia wars"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Israel-Hamas War",
+          "aliases": [
+            "Gaza War",
+            "Gaza war 2023",
+            "Israel–Hamas war"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Suez Crisis",
+          "aliases": [
+            "Second Arab-Israeli War",
+            "Tripartite Aggression",
+            "Sinai War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "1948 Arab-Israeli War",
+          "aliases": [
+            "Israeli War of Independence",
+            "War of Independence",
+            "Nakba war",
+            "First Arab-Israeli War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bosnian War",
+          "rarity": "rare"
+        },
+        {
+          "text": "Kosovo War",
+          "rarity": "rare"
+        },
+        {
+          "text": "Indo-Pakistani War of 1965",
+          "aliases": [
+            "1965 Indo-Pakistani War",
+            "Second Kashmir War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indo-Pakistani War of 1971",
+          "aliases": [
+            "1971 Indo-Pakistani War",
+            "Bangladesh Liberation War",
+            "Bangladesh war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kargil War",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sino-Indian War",
+          "aliases": [
+            "1962 Sino-Indian War",
+            "Sino-Indian War of 1962"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chinese Civil War",
+          "rarity": "rare"
+        },
+        {
+          "text": "First Indochina War",
+          "aliases": [
+            "Indochina War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Algerian War",
+          "aliases": [
+            "Algerian War of Independence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chechen Wars",
+          "aliases": [
+            "First Chechen War",
+            "Second Chechen War",
+            "Chechnya War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Russo-Georgian War",
+          "aliases": [
+            "2008 Russo-Georgian War",
+            "South Ossetia War",
+            "Five-Day War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nagorno-Karabakh War",
+          "aliases": [
+            "First Nagorno-Karabakh War",
+            "Second Nagorno-Karabakh War",
+            "Karabakh War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Libyan Civil War",
+          "aliases": [
+            "2011 Libyan civil war",
+            "Libya intervention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yemeni Civil War",
+          "aliases": [
+            "Yemen Civil War",
+            "Yemen war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lebanese Civil War",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sri Lankan Civil War",
+          "rarity": "rare"
+        },
+        {
+          "text": "Second Congo War",
+          "aliases": [
+            "Great War of Africa",
+            "Africa's World War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Angolan Civil War",
+          "rarity": "rare"
+        },
+        {
+          "text": "Nigerian Civil War",
+          "aliases": [
+            "Biafran War",
+            "Biafra war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eritrean-Ethiopian War",
+          "aliases": [
+            "Eritrean–Ethiopian War",
+            "Ethiopia-Eritrea War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ogaden War",
+          "rarity": "deep"
+        },
+        {
+          "text": "Sino-Vietnamese War",
+          "aliases": [
+            "1979 Sino-Vietnamese War",
+            "Third Indochina War"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cambodian-Vietnamese War",
+          "aliases": [
+            "Cambodian–Vietnamese War",
+            "Vietnamese invasion of Cambodia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Malayan Emergency",
+          "rarity": "deep"
+        },
+        {
+          "text": "Mau Mau Uprising",
+          "aliases": [
+            "Mau Mau Rebellion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Greek Civil War",
+          "rarity": "deep"
+        },
+        {
+          "text": "Rwandan Civil War",
+          "rarity": "deep"
+        },
+        {
+          "text": "First Congo War",
+          "rarity": "deep"
+        },
+        {
+          "text": "Tigray War",
+          "aliases": [
+            "Tigray conflict"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sudanese Civil War",
+          "aliases": [
+            "Second Sudanese Civil War",
+            "Sudan civil war"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1982 Lebanon War",
+          "aliases": [
+            "First Lebanon War",
+            "Israeli invasion of Lebanon 1982"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Second Lebanon War",
+          "aliases": [
+            "2006 Lebanon War"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cuban Revolution",
+          "rarity": "deep"
+        },
+        {
+          "text": "Indonesian National Revolution",
+          "aliases": [
+            "Indonesian War of Independence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cenepa War",
+          "aliases": [
+            "Ecuador-Peru War of 1995",
+            "Alto Cenepa War"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Football War",
+          "aliases": [
+            "Soccer War",
+            "Honduras-El Salvador War",
+            "Hundred Hours' War"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-territorial-disputes",
+      "event": "ld",
+      "theme": "territory",
+      "text": "Name a disputed or contested territory",
+      "answers": [
+        {
+          "text": "Kashmir",
+          "rarity": "common"
+        },
+        {
+          "text": "Crimea",
+          "rarity": "common"
+        },
+        {
+          "text": "Taiwan",
+          "rarity": "common"
+        },
+        {
+          "text": "South China Sea",
+          "aliases": [
+            "Spratly Islands",
+            "Spratlys"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "West Bank",
+          "rarity": "common"
+        },
+        {
+          "text": "Golan Heights",
+          "aliases": [
+            "Golan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Falkland Islands",
+          "aliases": [
+            "Falklands",
+            "Malvinas",
+            "Islas Malvinas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gibraltar",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kuril Islands",
+          "aliases": [
+            "Kurils",
+            "Northern Territories",
+            "Southern Kurils"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Senkaku Islands",
+          "aliases": [
+            "Senkakus",
+            "Diaoyu Islands",
+            "Diaoyu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Western Sahara",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nagorno-Karabakh",
+          "aliases": [
+            "Karabakh",
+            "Artsakh"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gaza Strip",
+          "aliases": [
+            "Gaza"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jerusalem",
+          "aliases": [
+            "East Jerusalem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Donbas",
+          "aliases": [
+            "Donbass",
+            "Donetsk and Luhansk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Abkhazia",
+          "rarity": "rare"
+        },
+        {
+          "text": "South Ossetia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Transnistria",
+          "aliases": [
+            "Pridnestrovie"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Northern Cyprus",
+          "aliases": [
+            "Turkish Republic of Northern Cyprus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kosovo",
+          "rarity": "rare"
+        },
+        {
+          "text": "Paracel Islands",
+          "aliases": [
+            "Paracels",
+            "Xisha Islands"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scarborough Shoal",
+          "aliases": [
+            "Huangyan Island"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dokdo",
+          "aliases": [
+            "Liancourt Rocks",
+            "Takeshima"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aksai Chin",
+          "rarity": "rare"
+        },
+        {
+          "text": "Arunachal Pradesh",
+          "aliases": [
+            "South Tibet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Siachen Glacier",
+          "aliases": [
+            "Siachen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chagos Archipelago",
+          "aliases": [
+            "Chagos Islands",
+            "British Indian Ocean Territory",
+            "Diego Garcia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Essequibo",
+          "aliases": [
+            "Guayana Esequiba"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abyei",
+          "rarity": "rare"
+        },
+        {
+          "text": "Shebaa Farms",
+          "aliases": [
+            "Shebaa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Doklam",
+          "aliases": [
+            "Donglang"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hala'ib Triangle",
+          "aliases": [
+            "Halaib Triangle",
+            "Halayeb Triangle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hans Island",
+          "rarity": "deep"
+        },
+        {
+          "text": "Ceuta and Melilla",
+          "aliases": [
+            "Ceuta",
+            "Melilla"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Abu Musa and the Tunbs",
+          "aliases": [
+            "Abu Musa",
+            "Tunb Islands",
+            "Greater and Lesser Tunbs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Imia/Kardak",
+          "aliases": [
+            "Imia",
+            "Kardak"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sabah",
+          "aliases": [
+            "North Borneo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rockall",
+          "rarity": "deep"
+        },
+        {
+          "text": "Spratly Island of Itu Aba",
+          "aliases": [
+            "Itu Aba",
+            "Taiping Island"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bajo Nuevo Bank",
+          "aliases": [
+            "Bajo Nuevo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Navassa Island",
+          "aliases": [
+            "Navassa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Olivenza",
+          "aliases": [
+            "Olivença"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arctic Lomonosov Ridge",
+          "aliases": [
+            "Lomonosov Ridge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Svalbard",
+          "rarity": "deep"
+        },
+        {
+          "text": "Antarctic territorial claims",
+          "aliases": [
+            "Antarctica claims",
+            "Antarctica"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bir Tawil",
+          "aliases": [
+            "Bir Tawil Triangle"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-chokepoints",
+      "event": "pf",
+      "theme": "geography",
+      "text": "Name a strait, canal or maritime chokepoint",
+      "answers": [
+        {
+          "text": "Strait of Hormuz",
+          "aliases": [
+            "Hormuz"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Strait of Malacca",
+          "aliases": [
+            "Malacca Strait",
+            "Malacca"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Suez Canal",
+          "aliases": [
+            "Suez"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Panama Canal",
+          "rarity": "common"
+        },
+        {
+          "text": "Bab-el-Mandeb",
+          "aliases": [
+            "Bab el-Mandeb",
+            "Bab al-Mandab",
+            "Bab el Mandeb",
+            "Bab-al-Mandab"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Taiwan Strait",
+          "aliases": [
+            "Formosa Strait"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strait of Gibraltar",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bosphorus",
+          "aliases": [
+            "Bosporus",
+            "Bosphorus Strait",
+            "Istanbul Strait"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dardanelles",
+          "aliases": [
+            "Strait of Çanakkale",
+            "Canakkale Strait"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "English Channel",
+          "aliases": [
+            "Strait of Dover",
+            "Dover Strait",
+            "Channel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bering Strait",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Danish Straits",
+          "aliases": [
+            "Øresund",
+            "Oresund",
+            "Oresund Strait",
+            "Great Belt",
+            "Little Belt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cape of Good Hope",
+          "aliases": [
+            "Cape Route"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strait of Magellan",
+          "aliases": [
+            "Magellan Strait"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Drake Passage",
+          "rarity": "rare"
+        },
+        {
+          "text": "Korea Strait",
+          "aliases": [
+            "Tsushima Strait",
+            "Strait of Korea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Luzon Strait",
+          "rarity": "rare"
+        },
+        {
+          "text": "Lombok Strait",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sunda Strait",
+          "rarity": "rare"
+        },
+        {
+          "text": "Makassar Strait",
+          "rarity": "rare"
+        },
+        {
+          "text": "Kerch Strait",
+          "rarity": "rare"
+        },
+        {
+          "text": "Strait of Sicily",
+          "aliases": [
+            "Sicilian Channel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strait of Florida",
+          "aliases": [
+            "Florida Straits"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yucatán Channel",
+          "aliases": [
+            "Yucatan Channel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mozambique Channel",
+          "rarity": "rare"
+        },
+        {
+          "text": "GIUK Gap",
+          "aliases": [
+            "Greenland-Iceland-UK gap",
+            "Greenland-Iceland-United Kingdom Gap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strait of Tiran",
+          "aliases": [
+            "Straits of Tiran",
+            "Tiran"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Soya Strait",
+          "aliases": [
+            "La Perouse Strait",
+            "La Pérouse Strait"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tsugaru Strait",
+          "rarity": "deep"
+        },
+        {
+          "text": "Palk Strait",
+          "rarity": "deep"
+        },
+        {
+          "text": "Strait of Otranto",
+          "aliases": [
+            "Otranto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strait of Messina",
+          "aliases": [
+            "Messina"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strait of Bonifacio",
+          "aliases": [
+            "Bonifacio"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cook Strait",
+          "rarity": "deep"
+        },
+        {
+          "text": "Bass Strait",
+          "rarity": "deep"
+        },
+        {
+          "text": "Hudson Strait",
+          "rarity": "deep"
+        },
+        {
+          "text": "Davis Strait",
+          "rarity": "deep"
+        },
+        {
+          "text": "Denmark Strait",
+          "rarity": "deep"
+        },
+        {
+          "text": "Strait of Juan de Fuca",
+          "aliases": [
+            "Juan de Fuca Strait"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strait of Belle Isle",
+          "rarity": "deep"
+        },
+        {
+          "text": "Kiel Canal",
+          "aliases": [
+            "Kiel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Corinth Canal",
+          "rarity": "deep"
+        },
+        {
+          "text": "Northwest Passage",
+          "rarity": "deep"
+        },
+        {
+          "text": "Northern Sea Route",
+          "aliases": [
+            "Northeast Passage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Torres Strait",
+          "aliases": [
+            "Torres Straits"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-nuclear-power-countries",
+      "event": "pf",
+      "theme": "energy",
+      "text": "Name a country with an operating commercial nuclear power reactor (as of mid-2025)",
+      "answers": [
+        {
+          "text": "United States",
+          "aliases": [
+            "US",
+            "USA",
+            "America"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "France",
+          "rarity": "common"
+        },
+        {
+          "text": "China",
+          "aliases": [
+            "PRC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russia",
+          "rarity": "common"
+        },
+        {
+          "text": "Japan",
+          "rarity": "common"
+        },
+        {
+          "text": "India",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "South Korea",
+          "aliases": [
+            "Republic of Korea",
+            "ROK"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Canada",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Kingdom",
+          "aliases": [
+            "UK",
+            "Britain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ukraine",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spain",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sweden",
+          "rarity": "rare"
+        },
+        {
+          "text": "Finland",
+          "rarity": "rare"
+        },
+        {
+          "text": "Czechia",
+          "aliases": [
+            "Czech Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Belgium",
+          "rarity": "rare"
+        },
+        {
+          "text": "Switzerland",
+          "rarity": "rare"
+        },
+        {
+          "text": "Pakistan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Argentina",
+          "rarity": "rare"
+        },
+        {
+          "text": "Brazil",
+          "rarity": "rare"
+        },
+        {
+          "text": "Mexico",
+          "rarity": "rare"
+        },
+        {
+          "text": "South Africa",
+          "rarity": "deep"
+        },
+        {
+          "text": "Hungary",
+          "rarity": "deep"
+        },
+        {
+          "text": "Slovakia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Romania",
+          "rarity": "deep"
+        },
+        {
+          "text": "Bulgaria",
+          "rarity": "deep"
+        },
+        {
+          "text": "Slovenia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Netherlands",
+          "aliases": [
+            "Holland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Armenia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Iran",
+          "rarity": "deep"
+        },
+        {
+          "text": "Belarus",
+          "rarity": "deep"
+        },
+        {
+          "text": "United Arab Emirates",
+          "aliases": [
+            "UAE",
+            "Emirates"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-commonwealth-member",
+      "event": "pf",
+      "theme": "alliances",
+      "text": "Name a member of the Commonwealth of Nations (as of 2025)",
+      "answers": [
+        {
+          "text": "United Kingdom",
+          "aliases": [
+            "UK",
+            "Britain",
+            "Great Britain"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Canada",
+          "rarity": "common"
+        },
+        {
+          "text": "Australia",
+          "rarity": "common"
+        },
+        {
+          "text": "India",
+          "rarity": "common"
+        },
+        {
+          "text": "Nigeria",
+          "rarity": "common"
+        },
+        {
+          "text": "South Africa",
+          "rarity": "common"
+        },
+        {
+          "text": "New Zealand",
+          "rarity": "common"
+        },
+        {
+          "text": "Jamaica",
+          "rarity": "common"
+        },
+        {
+          "text": "Pakistan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kenya",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ghana",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Singapore",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Malaysia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bangladesh",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sri Lanka",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fiji",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zambia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Uganda",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tanzania",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bahamas",
+          "aliases": [
+            "The Bahamas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barbados",
+          "rarity": "rare"
+        },
+        {
+          "text": "Belize",
+          "rarity": "rare"
+        },
+        {
+          "text": "Botswana",
+          "rarity": "rare"
+        },
+        {
+          "text": "Cyprus",
+          "rarity": "rare"
+        },
+        {
+          "text": "Malta",
+          "rarity": "rare"
+        },
+        {
+          "text": "Mozambique",
+          "rarity": "rare"
+        },
+        {
+          "text": "Rwanda",
+          "rarity": "rare"
+        },
+        {
+          "text": "Trinidad and Tobago",
+          "aliases": [
+            "Trinidad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Papua New Guinea",
+          "aliases": [
+            "PNG"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guyana",
+          "rarity": "rare"
+        },
+        {
+          "text": "Namibia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Malawi",
+          "rarity": "rare"
+        },
+        {
+          "text": "Mauritius",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sierra Leone",
+          "rarity": "rare"
+        },
+        {
+          "text": "Gambia",
+          "aliases": [
+            "The Gambia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Samoa",
+          "rarity": "rare"
+        },
+        {
+          "text": "Antigua and Barbuda",
+          "rarity": "deep"
+        },
+        {
+          "text": "Brunei",
+          "aliases": [
+            "Brunei Darussalam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cameroon",
+          "rarity": "deep"
+        },
+        {
+          "text": "Dominica",
+          "rarity": "deep"
+        },
+        {
+          "text": "Eswatini",
+          "aliases": [
+            "Swaziland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grenada",
+          "rarity": "deep"
+        },
+        {
+          "text": "Kiribati",
+          "rarity": "deep"
+        },
+        {
+          "text": "Lesotho",
+          "rarity": "deep"
+        },
+        {
+          "text": "Maldives",
+          "rarity": "deep"
+        },
+        {
+          "text": "Nauru",
+          "rarity": "deep"
+        },
+        {
+          "text": "Saint Kitts and Nevis",
+          "aliases": [
+            "St Kitts and Nevis",
+            "St. Kitts and Nevis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Saint Lucia",
+          "aliases": [
+            "St Lucia",
+            "St. Lucia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Saint Vincent and the Grenadines",
+          "aliases": [
+            "St Vincent and the Grenadines",
+            "St. Vincent and the Grenadines"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seychelles",
+          "rarity": "deep"
+        },
+        {
+          "text": "Solomon Islands",
+          "rarity": "deep"
+        },
+        {
+          "text": "Tonga",
+          "rarity": "deep"
+        },
+        {
+          "text": "Tuvalu",
+          "rarity": "deep"
+        },
+        {
+          "text": "Vanuatu",
+          "rarity": "deep"
+        },
+        {
+          "text": "Togo",
+          "rarity": "deep"
+        },
+        {
+          "text": "Gabon",
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

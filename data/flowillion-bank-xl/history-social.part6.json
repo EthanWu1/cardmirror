@@ -1,0 +1,441 @@
+{
+  "slice": "history-social",
+  "prompts": [
+    {
+      "id": "xl-history-social-civil-war-battles",
+      "event": "congress",
+      "theme": "us-history",
+      "text": "Name a battle of the American Civil War",
+      "answers": [
+        {
+          "text": "Battle of Gettysburg",
+          "aliases": [
+            "Gettysburg"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Antietam",
+          "aliases": [
+            "Antietam",
+            "Battle of Sharpsburg",
+            "Sharpsburg"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Fort Sumter",
+          "aliases": [
+            "Fort Sumter",
+            "Attack on Fort Sumter"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "First Battle of Bull Run",
+          "aliases": [
+            "First Bull Run",
+            "First Manassas",
+            "First Battle of Manassas",
+            "Bull Run"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Vicksburg",
+          "aliases": [
+            "Siege of Vicksburg",
+            "Vicksburg",
+            "Vicksburg Campaign"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Shiloh",
+          "aliases": [
+            "Shiloh",
+            "Battle of Pittsburg Landing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Fredericksburg",
+          "aliases": [
+            "Fredericksburg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Chancellorsville",
+          "aliases": [
+            "Chancellorsville"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Chickamauga",
+          "aliases": [
+            "Chickamauga"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of the Wilderness",
+          "aliases": [
+            "Wilderness",
+            "The Wilderness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Spotsylvania Court House",
+          "aliases": [
+            "Spotsylvania",
+            "Battle of Spotsylvania"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Cold Harbor",
+          "aliases": [
+            "Cold Harbor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Siege of Petersburg",
+          "aliases": [
+            "Petersburg",
+            "Petersburg Campaign",
+            "Battle of Petersburg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Atlanta",
+          "aliases": [
+            "Atlanta Campaign",
+            "Siege of Atlanta"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Appomattox Court House",
+          "aliases": [
+            "Appomattox",
+            "Appomattox Campaign",
+            "Appomattox Court House"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Second Battle of Bull Run",
+          "aliases": [
+            "Second Bull Run",
+            "Second Manassas",
+            "Second Battle of Manassas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Hampton Roads",
+          "aliases": [
+            "Monitor and Merrimack",
+            "USS Monitor vs CSS Virginia",
+            "Monitor vs Merrimack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Chattanooga",
+          "aliases": [
+            "Chattanooga",
+            "Battles for Chattanooga"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Fort Donelson",
+          "aliases": [
+            "Fort Donelson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Fort Henry",
+          "aliases": [
+            "Fort Henry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Franklin",
+          "aliases": [
+            "Second Battle of Franklin",
+            "Franklin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Nashville",
+          "aliases": [
+            "Nashville"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seven Days Battles",
+          "aliases": [
+            "Seven Days",
+            "Seven Days Battle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Perryville",
+          "aliases": [
+            "Perryville"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Stones River",
+          "aliases": [
+            "Stones River",
+            "Battle of Murfreesboro"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Wilson's Creek",
+          "aliases": [
+            "Wilson's Creek"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Pea Ridge",
+          "aliases": [
+            "Pea Ridge",
+            "Elkhorn Tavern"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of New Orleans (1862)",
+          "aliases": [
+            "Capture of New Orleans",
+            "Fall of New Orleans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Siege of Port Hudson",
+          "aliases": [
+            "Port Hudson",
+            "Battle of Port Hudson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Mobile Bay",
+          "aliases": [
+            "Mobile Bay",
+            "Damn the torpedoes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Second Battle of Fort Wagner",
+          "aliases": [
+            "Fort Wagner",
+            "Battle of Fort Wagner",
+            "Battery Wagner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Champion Hill",
+          "aliases": [
+            "Champion Hill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Brandy Station",
+          "aliases": [
+            "Brandy Station"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Cedar Creek",
+          "aliases": [
+            "Cedar Creek"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Monocacy",
+          "aliases": [
+            "Monocacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Kennesaw Mountain",
+          "aliases": [
+            "Kennesaw Mountain"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Bentonville",
+          "aliases": [
+            "Bentonville"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Five Forks",
+          "aliases": [
+            "Five Forks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Fort Pillow",
+          "aliases": [
+            "Fort Pillow",
+            "Fort Pillow massacre"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of the Crater",
+          "aliases": [
+            "The Crater",
+            "Battle of the Crater at Petersburg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Fort Fisher",
+          "aliases": [
+            "Fort Fisher"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Sailor's Creek",
+          "aliases": [
+            "Sayler's Creek",
+            "Battle of Sayler's Creek",
+            "Sailor's Creek"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Glorieta Pass",
+          "aliases": [
+            "Glorieta Pass",
+            "Gettysburg of the West"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Mill Springs",
+          "aliases": [
+            "Mill Springs",
+            "Battle of Logan's Cross Roads"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Prairie Grove",
+          "aliases": [
+            "Prairie Grove"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Westport",
+          "aliases": [
+            "Westport",
+            "Battle of Westport Missouri"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Olustee",
+          "aliases": [
+            "Olustee",
+            "Battle of Ocean Pond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Brice's Crossroads",
+          "aliases": [
+            "Brice's Cross Roads",
+            "Brices Crossroads"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Jonesboro",
+          "aliases": [
+            "Jonesborough",
+            "Battle of Jonesborough"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Peachtree Creek",
+          "aliases": [
+            "Peachtree Creek"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Fort Stedman",
+          "aliases": [
+            "Fort Stedman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Ball's Bluff",
+          "aliases": [
+            "Ball's Bluff",
+            "Battle of Balls Bluff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Secessionville",
+          "aliases": [
+            "Secessionville"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Honey Springs",
+          "aliases": [
+            "Honey Springs",
+            "Elk Creek"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Palmito Ranch",
+          "aliases": [
+            "Palmito Ranch",
+            "Palmito Hill"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

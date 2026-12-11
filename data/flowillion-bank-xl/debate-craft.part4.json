@@ -1,0 +1,3151 @@
+{
+  "slice": "debate-craft",
+  "prompts": [
+    {
+      "id": "xl-debate-craft-historic-debates",
+      "event": "congress",
+      "theme": "history",
+      "text": "Name a famous historical debate",
+      "answers": [
+        {
+          "text": "Lincoln-Douglas debates",
+          "aliases": [
+            "Lincoln Douglas debates",
+            "Lincoln-Douglas 1858",
+            "Great Debates of 1858",
+            "Lincoln vs Douglas",
+            "Lincoln-Douglas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kennedy-Nixon debates",
+          "aliases": [
+            "Kennedy Nixon debate",
+            "1960 presidential debate",
+            "Kennedy vs Nixon",
+            "Nixon-Kennedy debates",
+            "first televised presidential debate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kitchen Debate",
+          "aliases": [
+            "Nixon-Khrushchev kitchen debate",
+            "Nixon Khrushchev debate",
+            "kitchen debate 1959"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Webster-Hayne debate",
+          "aliases": [
+            "Webster Hayne debate",
+            "Webster-Hayne",
+            "Hayne-Webster debate",
+            "1830 Senate debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Huxley-Wilberforce debate",
+          "aliases": [
+            "Wilberforce Huxley debate",
+            "Oxford evolution debate",
+            "1860 Oxford evolution debate",
+            "Oxford University Museum debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carter-Reagan debate",
+          "aliases": [
+            "Carter Reagan debate",
+            "1980 presidential debate",
+            "Reagan-Carter debate",
+            "there you go again debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ford-Carter debates",
+          "aliases": [
+            "Ford Carter debate",
+            "1976 presidential debate",
+            "Carter-Ford debates"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reagan-Mondale debates",
+          "aliases": [
+            "Reagan Mondale debate",
+            "1984 presidential debate",
+            "Mondale-Reagan debates"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bush-Dukakis debates",
+          "aliases": [
+            "Bush Dukakis debate",
+            "1988 presidential debate",
+            "Dukakis-Bush debates"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "1992 presidential debates",
+          "aliases": [
+            "Clinton-Bush-Perot debates",
+            "Bush Clinton Perot debate",
+            "1992 town hall debate",
+            "1992 presidential debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bush-Gore debates",
+          "aliases": [
+            "Bush Gore debate",
+            "2000 presidential debate",
+            "Gore-Bush debates"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oxford Union King and Country debate",
+          "aliases": [
+            "King and Country debate",
+            "1933 Oxford Union debate",
+            "Oxford Union 1933",
+            "this house will in no circumstances fight for its king and country"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Buckley-Baldwin debate",
+          "aliases": [
+            "Baldwin Buckley debate",
+            "Cambridge Union debate 1965",
+            "Baldwin vs Buckley",
+            "1965 Cambridge Union debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Valladolid debate",
+          "aliases": [
+            "Junta of Valladolid",
+            "Las Casas-Sepulveda debate",
+            "Las Casas Sepulveda debate",
+            "Valladolid controversy",
+            "Valladolid disputation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Putney Debates",
+          "aliases": [
+            "Putney debate",
+            "Putney Debates 1647",
+            "army debates at Putney"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Great Debate of 1920",
+          "aliases": [
+            "Shapley-Curtis debate",
+            "Shapley Curtis debate",
+            "Great Debate astronomy",
+            "Great Debate Shapley Curtis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Russell-Copleston debate",
+          "aliases": [
+            "Russell Copleston debate",
+            "Copleston-Russell debate",
+            "BBC radio debate on the existence of God",
+            "1948 BBC debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chomsky-Foucault debate",
+          "aliases": [
+            "Chomsky Foucault debate",
+            "Foucault-Chomsky debate",
+            "human nature debate",
+            "1971 Dutch television debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bohr-Einstein debates",
+          "aliases": [
+            "Bohr Einstein debates",
+            "Einstein-Bohr debates",
+            "Solvay debates",
+            "Einstein Bohr debates"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leipzig Disputation",
+          "aliases": [
+            "Leipzig debate",
+            "Disputation of Leipzig",
+            "Luther-Eck debate",
+            "Eck-Luther debate",
+            "Luther Eck Leipzig"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heidelberg Disputation",
+          "aliases": [
+            "Heidelberg debate",
+            "Disputation of Heidelberg",
+            "Luther at Heidelberg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marburg Colloquy",
+          "aliases": [
+            "Marburg Colloquy 1529",
+            "Colloquy of Marburg",
+            "Marburg Conference",
+            "Luther-Zwingli debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dewey-Stassen debate",
+          "aliases": [
+            "Dewey Stassen debate",
+            "Stassen-Dewey debate",
+            "1948 Oregon primary debate",
+            "Oregon primary radio debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gore-Perot NAFTA debate",
+          "aliases": [
+            "Gore Perot debate",
+            "Gore-Perot debate",
+            "Gore vs Perot",
+            "NAFTA debate on Larry King"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federalist and Anti-Federalist ratification debates",
+          "aliases": [
+            "ratification debates",
+            "Federalist Anti-Federalist debate",
+            "constitutional ratification debates",
+            "ratifying conventions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lincoln-Douglas Ottawa debate",
+          "aliases": [
+            "Ottawa debate",
+            "first Lincoln-Douglas debate",
+            "Ottawa 1858"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lincoln-Douglas Freeport debate",
+          "aliases": [
+            "Freeport debate",
+            "Freeport Doctrine debate",
+            "Freeport 1858"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lincoln-Douglas Alton debate",
+          "aliases": [
+            "Alton debate",
+            "final Lincoln-Douglas debate",
+            "Alton 1858"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Disputation of Barcelona",
+          "aliases": [
+            "Barcelona Disputation",
+            "Barcelona disputation 1263",
+            "Nahmanides disputation",
+            "Disputation of 1263"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Disputation of Paris",
+          "aliases": [
+            "Paris Disputation",
+            "Talmud trial",
+            "Disputation of Paris 1240",
+            "Trial of the Talmud"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tortosa Disputation",
+          "aliases": [
+            "Disputation of Tortosa",
+            "Tortosa 1413",
+            "Tortosa Disputation 1413-14"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Malcolm X Oxford Union debate",
+          "aliases": [
+            "Oxford Union 1964",
+            "Malcolm X at the Oxford Union",
+            "Malcolm X Oxford Union",
+            "extremism in defense of liberty debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reagan-RFK Vietnam debate",
+          "aliases": [
+            "Reagan Kennedy debate",
+            "Town Meeting of the World",
+            "Kennedy-Reagan debate",
+            "1967 Reagan Kennedy debate",
+            "Robert Kennedy Reagan Vietnam debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biden-Trump debate of 2024",
+          "aliases": [
+            "June 2024 debate",
+            "2024 Atlanta debate",
+            "Biden Trump debate",
+            "Trump-Biden debate 2024"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harris-Trump debate",
+          "aliases": [
+            "Harris Trump debate",
+            "Trump-Harris debate",
+            "September 2024 debate",
+            "2024 Philadelphia debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vice presidential debate of 1976",
+          "aliases": [
+            "Dole-Mondale debate",
+            "Mondale Dole debate",
+            "1976 vice presidential debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hitchens-Galloway debate",
+          "aliases": [
+            "Great Debate Hitchens Galloway",
+            "Hitchens Galloway Iraq debate",
+            "Galloway-Hitchens debate",
+            "Hitchens vs Galloway"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lincoln-Douglas Charleston debate",
+          "aliases": [
+            "Charleston debate",
+            "fourth Lincoln-Douglas debate",
+            "Charleston 1858"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lincoln-Douglas Galesburg debate",
+          "aliases": [
+            "Galesburg debate",
+            "fifth Lincoln-Douglas debate",
+            "Galesburg 1858"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lincoln-Douglas Quincy debate",
+          "aliases": [
+            "Quincy debate",
+            "sixth Lincoln-Douglas debate",
+            "Quincy 1858"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lincoln-Douglas Jonesboro debate",
+          "aliases": [
+            "Jonesboro debate",
+            "third Lincoln-Douglas debate",
+            "Jonesboro 1858"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-rhetorical-devices",
+      "event": "congress",
+      "theme": "rhetoric",
+      "text": "Name a rhetorical device or figure of speech",
+      "answers": [
+        {
+          "text": "Metaphor",
+          "aliases": [
+            "metaphors",
+            "extended metaphor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Simile",
+          "aliases": [
+            "similes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Alliteration",
+          "aliases": [
+            "alliterate",
+            "alliterative"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hyperbole",
+          "aliases": [
+            "exaggeration",
+            "overstatement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anaphora",
+          "aliases": [
+            "anaphoric repetition",
+            "repetition at the start"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rhetorical question",
+          "aliases": [
+            "rhetorical questions",
+            "erotema",
+            "interrogatio"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Irony",
+          "aliases": [
+            "ironic",
+            "verbal irony"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Personification",
+          "aliases": [
+            "personify",
+            "anthropomorphism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antithesis",
+          "aliases": [
+            "antithetical",
+            "contrast"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Analogy",
+          "aliases": [
+            "analogies",
+            "argument by analogy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Allusion",
+          "aliases": [
+            "allusions",
+            "allude"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tricolon",
+          "aliases": [
+            "rule of three",
+            "triad",
+            "triplet",
+            "tricolon crescens"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oxymoron",
+          "aliases": [
+            "oxymora"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paradox",
+          "aliases": [
+            "paradoxical"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Understatement",
+          "aliases": [
+            "meiosis",
+            "downplaying"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Euphemism",
+          "aliases": [
+            "euphemistic language",
+            "softening"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Parallelism",
+          "aliases": [
+            "parallel structure",
+            "parallel construction",
+            "parison"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chiasmus",
+          "aliases": [
+            "chiasm",
+            "reverse parallelism",
+            "crossing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Epistrophe",
+          "aliases": [
+            "epiphora",
+            "repetition at the end"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asyndeton",
+          "aliases": [
+            "omitting conjunctions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polysyndeton",
+          "aliases": [
+            "many conjunctions",
+            "repeated conjunctions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Metonymy",
+          "aliases": [
+            "metonym"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Synecdoche",
+          "aliases": [
+            "synecdoches",
+            "part for whole"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Onomatopoeia",
+          "aliases": [
+            "onomatopoeic",
+            "sound words"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Apostrophe",
+          "aliases": [
+            "address to absent",
+            "direct address to abstraction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Climax",
+          "aliases": [
+            "gradatio",
+            "ascending order",
+            "building up"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anticlimax",
+          "aliases": [
+            "bathos",
+            "descent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Symploce",
+          "aliases": [
+            "symploké",
+            "anaphora and epistrophe combined"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anadiplosis",
+          "aliases": [
+            "reduplication",
+            "repeating the last word"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epizeuxis",
+          "aliases": [
+            "immediate repetition",
+            "word repetition in a row"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antimetabole",
+          "aliases": [
+            "reversal of words",
+            "inverted repetition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antanaclasis",
+          "aliases": [
+            "repetition with a different meaning",
+            "play on word meaning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hypophora",
+          "aliases": [
+            "self-answered question",
+            "asking and answering",
+            "anthypophora"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paralipsis",
+          "aliases": [
+            "apophasis",
+            "praeteritio",
+            "preterition",
+            "occupatio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aposiopesis",
+          "aliases": [
+            "trailing off",
+            "breaking off",
+            "sudden silence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zeugma",
+          "aliases": [
+            "syllepsis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Litotes",
+          "aliases": [
+            "negated opposite",
+            "ironic understatement",
+            "not bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pun",
+          "aliases": [
+            "puns",
+            "paronomasia",
+            "wordplay"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Assonance",
+          "aliases": [
+            "vowel repetition",
+            "assonant"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consonance",
+          "aliases": [
+            "consonant repetition",
+            "consonant sounds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sibilance",
+          "aliases": [
+            "repeated s sounds",
+            "hissing sounds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hendiadys",
+          "aliases": [
+            "two for one",
+            "hendiadis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hyperbaton",
+          "aliases": [
+            "inversion",
+            "inverted word order",
+            "anastrophe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Isocolon",
+          "aliases": [
+            "equal clauses",
+            "equal length phrases",
+            "parallel length"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Imagery",
+          "aliases": [
+            "vivid imagery",
+            "sensory imagery",
+            "visual language"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Juxtaposition",
+          "aliases": [
+            "juxtapose",
+            "placing side by side"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prolepsis",
+          "aliases": [
+            "anticipation",
+            "procatalepsis",
+            "anticipating objections",
+            "preemptive rebuttal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sarcasm",
+          "aliases": [
+            "sarcastic",
+            "biting irony"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Satire",
+          "aliases": [
+            "satirical",
+            "mockery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Diacope",
+          "aliases": [
+            "repetition with intervening words",
+            "interrupted repetition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epanalepsis",
+          "aliases": [
+            "begin and end with same word",
+            "framing repetition",
+            "epanalepsis repetition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Merism",
+          "aliases": [
+            "listing opposites",
+            "totality by parts",
+            "merismus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Catachresis",
+          "aliases": [
+            "strained metaphor",
+            "misuse of a word",
+            "abusio"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Metalepsis",
+          "aliases": [
+            "transumption",
+            "chain of metonymy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Periphrasis",
+          "aliases": [
+            "circumlocution",
+            "roundabout expression"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aporia",
+          "aliases": [
+            "feigned doubt",
+            "expressed doubt",
+            "dubitatio"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anacoluthon",
+          "aliases": [
+            "broken syntax",
+            "grammatical break",
+            "abrupt change in construction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pleonasm",
+          "aliases": [
+            "redundant phrasing",
+            "redundancy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tautology",
+          "aliases": [
+            "tautological",
+            "saying the same twice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dysphemism",
+          "aliases": [
+            "harsh language for mild",
+            "dysphemistic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Parenthesis",
+          "aliases": [
+            "aside",
+            "digression in parentheses",
+            "parenthetical"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ellipsis",
+          "aliases": [
+            "omission",
+            "elliptical",
+            "elision of words"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epithet",
+          "aliases": [
+            "descriptive epithet",
+            "epitheton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prosopopoeia",
+          "aliases": [
+            "prosopopeia",
+            "impersonation",
+            "speaking as another"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-classical-rhetoric",
+      "event": "congress",
+      "theme": "classical-rhetoric",
+      "text": "Name a concept from classical rhetoric",
+      "answers": [
+        {
+          "text": "Ethos",
+          "aliases": [
+            "appeal to character",
+            "credibility appeal",
+            "ethical appeal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pathos",
+          "aliases": [
+            "appeal to emotion",
+            "emotional appeal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Logos",
+          "aliases": [
+            "appeal to logic",
+            "logical appeal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kairos",
+          "aliases": [
+            "right moment",
+            "opportune moment",
+            "timeliness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Invention",
+          "aliases": [
+            "inventio",
+            "finding arguments"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arrangement",
+          "aliases": [
+            "dispositio",
+            "organization of speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Style",
+          "aliases": [
+            "elocutio",
+            "language choice"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Memory",
+          "aliases": [
+            "memoria",
+            "memorization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Delivery",
+          "aliases": [
+            "actio",
+            "pronuntiatio",
+            "performance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Exordium",
+          "aliases": [
+            "introduction",
+            "opening",
+            "proem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Narratio",
+          "aliases": [
+            "statement of facts",
+            "narration",
+            "narrative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Confirmatio",
+          "aliases": [
+            "proof",
+            "confirmation",
+            "argument section"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Refutatio",
+          "aliases": [
+            "confutatio",
+            "refutation",
+            "rebuttal section"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peroratio",
+          "aliases": [
+            "peroration",
+            "conclusion",
+            "closing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Partitio",
+          "aliases": [
+            "divisio",
+            "partition",
+            "division of points",
+            "outline of the speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deliberative rhetoric",
+          "aliases": [
+            "deliberative oratory",
+            "political rhetoric",
+            "symbouleutikon",
+            "legislative speaking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Forensic rhetoric",
+          "aliases": [
+            "judicial rhetoric",
+            "forensic oratory",
+            "dikanikon",
+            "courtroom rhetoric"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epideictic rhetoric",
+          "aliases": [
+            "ceremonial rhetoric",
+            "epideictic oratory",
+            "demonstrative rhetoric",
+            "display rhetoric"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stasis theory",
+          "aliases": [
+            "stasis",
+            "status theory",
+            "issue theory",
+            "stases"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Topoi",
+          "aliases": [
+            "topics",
+            "topos",
+            "commonplaces",
+            "loci communes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enthymeme",
+          "aliases": [
+            "rhetorical syllogism",
+            "truncated syllogism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decorum",
+          "aliases": [
+            "propriety",
+            "fitting style",
+            "appropriateness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Copia",
+          "aliases": [
+            "abundance",
+            "copiousness",
+            "rich variety"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dialectic",
+          "aliases": [
+            "dialectics",
+            "dialectical method"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sophistic rhetoric",
+          "aliases": [
+            "sophistry",
+            "sophists",
+            "sophistic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rhetorical situation",
+          "aliases": [
+            "situation",
+            "bitzer's rhetorical situation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exigence",
+          "aliases": [
+            "exigency",
+            "urgency of a situation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paradeigma",
+          "aliases": [
+            "example",
+            "rhetorical example",
+            "argument from example"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Common topics",
+          "aliases": [
+            "koinoi topoi",
+            "common topoi",
+            "general topics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Special topics",
+          "aliases": [
+            "idioi topoi",
+            "special topoi",
+            "specific topics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Atechnoi pisteis",
+          "aliases": [
+            "inartistic proofs",
+            "nonartistic proofs",
+            "inartificial proofs",
+            "extrinsic proofs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Entechnoi pisteis",
+          "aliases": [
+            "artistic proofs",
+            "artificial proofs",
+            "intrinsic proofs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Progymnasmata",
+          "aliases": [
+            "preliminary exercises",
+            "rhetorical exercises",
+            "rhetoric exercises"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Declamatio",
+          "aliases": [
+            "declamation exercise",
+            "controversiae and suasoriae",
+            "suasoria"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lexis",
+          "aliases": [
+            "style of speech",
+            "diction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taxis",
+          "aliases": [
+            "arrangement of words",
+            "greek arrangement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eunoia",
+          "aliases": [
+            "good will",
+            "goodwill toward the audience"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phronesis",
+          "aliases": [
+            "practical wisdom",
+            "practical intelligence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arete",
+          "aliases": [
+            "virtue",
+            "excellence of character"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Captatio benevolentiae",
+          "aliases": [
+            "capturing goodwill",
+            "winning the audience",
+            "benevolentiam captare"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-inference-forms",
+      "event": "ld",
+      "theme": "logic",
+      "text": "Name a named rule of inference or argument form in logic",
+      "answers": [
+        {
+          "text": "Modus ponens",
+          "aliases": [
+            "affirming the antecedent",
+            "MP",
+            "law of detachment",
+            "implication elimination"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Modus tollens",
+          "aliases": [
+            "denying the consequent",
+            "MT",
+            "law of contrapositive",
+            "indirect proof"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hypothetical syllogism",
+          "aliases": [
+            "chain argument",
+            "chain rule",
+            "HS",
+            "transitivity of implication"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Disjunctive syllogism",
+          "aliases": [
+            "DS",
+            "modus tollendo ponens",
+            "process of elimination",
+            "or elimination"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Reductio ad absurdum",
+          "aliases": [
+            "reductio",
+            "proof by contradiction",
+            "indirect proof by contradiction",
+            "apagogical argument"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Categorical syllogism",
+          "aliases": [
+            "syllogism",
+            "classical syllogism",
+            "aristotelian syllogism",
+            "standard syllogism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Constructive dilemma",
+          "aliases": [
+            "CD",
+            "constructive dilemma argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Destructive dilemma",
+          "aliases": [
+            "DD",
+            "destructive dilemma argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conjunction introduction",
+          "aliases": [
+            "conjunction",
+            "adjunction",
+            "and introduction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Simplification",
+          "aliases": [
+            "conjunction elimination",
+            "and elimination",
+            "simplification rule"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Addition",
+          "aliases": [
+            "disjunction introduction",
+            "or introduction",
+            "addition rule"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Proof by cases",
+          "aliases": [
+            "case analysis",
+            "disjunction elimination",
+            "argument by cases",
+            "proof by exhaustion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conditional proof",
+          "aliases": [
+            "CP",
+            "deduction theorem",
+            "implication introduction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "De Morgan's laws",
+          "aliases": [
+            "de morgan",
+            "demorgan's laws",
+            "de morgan's law",
+            "De Morgan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Double negation",
+          "aliases": [
+            "double negation elimination",
+            "DN",
+            "negation of negation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Contraposition",
+          "aliases": [
+            "transposition",
+            "law of contraposition",
+            "contrapositive"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Universal instantiation",
+          "aliases": [
+            "UI",
+            "universal elimination",
+            "universal specification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Existential generalization",
+          "aliases": [
+            "EG",
+            "existential introduction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Universal generalization",
+          "aliases": [
+            "UG",
+            "universal introduction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Existential instantiation",
+          "aliases": [
+            "EI",
+            "existential elimination",
+            "existential specification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Absorption",
+          "aliases": [
+            "absorption rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution",
+          "aliases": [
+            "resolution rule",
+            "resolution principle",
+            "clausal resolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biconditional introduction",
+          "aliases": [
+            "equivalence introduction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Material implication",
+          "aliases": [
+            "implication",
+            "conditional equivalence",
+            "material conditional equivalence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exportation",
+          "aliases": [
+            "exportation rule",
+            "importation",
+            "import-export"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Distribution",
+          "aliases": [
+            "distributive law",
+            "distribution rule",
+            "distributivity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commutation",
+          "aliases": [
+            "commutativity",
+            "commutative law",
+            "commutation rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Association",
+          "aliases": [
+            "associativity",
+            "associative law",
+            "association rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex falso quodlibet",
+          "aliases": [
+            "principle of explosion",
+            "explosion",
+            "from falsehood anything",
+            "ex contradictione quodlibet"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Modus ponendo tollens",
+          "aliases": [
+            "MPT",
+            "denying a conjunct",
+            "affirming one denying the other"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Barbara",
+          "aliases": [
+            "AAA-1",
+            "syllogism barbara",
+            "barbara syllogism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Celarent",
+          "aliases": [
+            "EAE-1",
+            "celarent syllogism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Darii",
+          "aliases": [
+            "AII-1",
+            "darii syllogism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ferio",
+          "aliases": [
+            "EIO-1",
+            "ferio syllogism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sorites",
+          "aliases": [
+            "chain syllogism",
+            "polysyllogism",
+            "soritical argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tertium non datur",
+          "aliases": [
+            "law of excluded middle",
+            "excluded middle",
+            "LEM",
+            "principium exclusi tertii"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Law of noncontradiction",
+          "aliases": [
+            "non-contradiction",
+            "law of non-contradiction",
+            "principle of non-contradiction",
+            "LNC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Law of identity",
+          "aliases": [
+            "principle of identity",
+            "A is A",
+            "identity law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cesare",
+          "aliases": [
+            "EAE-2",
+            "cesare syllogism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Camestres",
+          "aliases": [
+            "AEE-2",
+            "camestres syllogism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Disamis",
+          "aliases": [
+            "IAI-3",
+            "disamis syllogism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bocardo",
+          "aliases": [
+            "OAO-3",
+            "bocardo syllogism"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-reasoning-types",
+      "event": "ld",
+      "theme": "reasoning",
+      "text": "Name a type of reasoning or argument",
+      "answers": [
+        {
+          "text": "Deductive reasoning",
+          "aliases": [
+            "deduction",
+            "deductive argument",
+            "deductive"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inductive reasoning",
+          "aliases": [
+            "induction",
+            "inductive argument",
+            "inductive"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Causal reasoning",
+          "aliases": [
+            "causal argument",
+            "argument from cause",
+            "cause and effect",
+            "causal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Argument from analogy",
+          "aliases": [
+            "analogical reasoning",
+            "analogy argument",
+            "reasoning by analogy",
+            "analogical"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Argument from authority",
+          "aliases": [
+            "appeal to expertise",
+            "authority argument",
+            "expert testimony argument",
+            "argument from testimony"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Argument from example",
+          "aliases": [
+            "reasoning from example",
+            "example argument",
+            "argument by example",
+            "exemplification"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Abductive reasoning",
+          "aliases": [
+            "abduction",
+            "inference to the best explanation",
+            "abductive inference",
+            "IBE"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Statistical reasoning",
+          "aliases": [
+            "statistical argument",
+            "argument from statistics",
+            "statistical syllogism",
+            "probabilistic reasoning"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Argument from consequences",
+          "aliases": [
+            "consequentialist argument",
+            "consequence argument",
+            "reasoning from consequences",
+            "pragmatic argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Argument from definition",
+          "aliases": [
+            "definitional argument",
+            "reasoning from definition",
+            "definition argument",
+            "genus-species argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Argument from sign",
+          "aliases": [
+            "sign reasoning",
+            "reasoning from sign",
+            "sign argument",
+            "symptomatic argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Argument from principle",
+          "aliases": [
+            "principled argument",
+            "reasoning from principle",
+            "principle argument",
+            "argument from values"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Argument by contradiction",
+          "aliases": [
+            "proof by contradiction",
+            "reductio argument",
+            "reductio",
+            "argument by absurdity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from precedent",
+          "aliases": [
+            "precedent argument",
+            "reasoning from precedent",
+            "stare decisis argument",
+            "appeal to precedent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from classification",
+          "aliases": [
+            "classification argument",
+            "categorical argument",
+            "reasoning from classification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from comparison",
+          "aliases": [
+            "comparative argument",
+            "reasoning from comparison",
+            "a pari argument",
+            "a pari"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from degree",
+          "aliases": [
+            "more or less argument",
+            "a fortiori argument",
+            "a fortiori",
+            "argument from the greater to the lesser"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from opposites",
+          "aliases": [
+            "a contrario argument",
+            "a contrario",
+            "argument from contraries",
+            "opposites argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counterfactual reasoning",
+          "aliases": [
+            "counterfactual argument",
+            "counterfactuals",
+            "what-if reasoning",
+            "counterfactual"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dilemma argument",
+          "aliases": [
+            "dilemma reasoning",
+            "argument by dilemma",
+            "horns argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slippery slope argument",
+          "aliases": [
+            "slippery slope reasoning",
+            "domino argument",
+            "argument from slippery slope",
+            "causal chain argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from silence",
+          "aliases": [
+            "silence argument",
+            "argumentum ex silentio argument",
+            "ex silentio reasoning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transcendental argument",
+          "aliases": [
+            "transcendental reasoning",
+            "transcendental deduction",
+            "presuppositional argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dialectical reasoning",
+          "aliases": [
+            "dialectic reasoning",
+            "dialectical argument",
+            "dialectical method"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument from ignorance",
+          "aliases": [
+            "ignorance argument",
+            "argument from lack of evidence",
+            "appeal to ignorance argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argument from commitment",
+          "aliases": [
+            "commitment argument",
+            "ad hominem circumstantial",
+            "circumstantial argument",
+            "inconsistency argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argument from position to know",
+          "aliases": [
+            "position to know argument",
+            "witness argument",
+            "eyewitness reasoning",
+            "argument from knowledge position"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Argument from waste",
+          "aliases": [
+            "sunk cost argument",
+            "waste argument",
+            "argument from wasted effort",
+            "argument from previous investment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Proof by exhaustion",
+          "aliases": [
+            "exhaustive proof",
+            "reasoning by elimination",
+            "argument by elimination",
+            "elimination argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argument from popular opinion",
+          "aliases": [
+            "popular opinion argument",
+            "argument from consensus",
+            "consensus argument",
+            "appeal to common knowledge"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-delivery-skills",
+      "event": "pf",
+      "theme": "delivery",
+      "text": "Name a public speaking or delivery skill",
+      "answers": [
+        {
+          "text": "Eye contact",
+          "aliases": [
+            "looking at the audience",
+            "looking at the judge",
+            "eye-contact"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Volume",
+          "aliases": [
+            "loudness",
+            "speaking loudly",
+            "projection",
+            "vocal volume"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pace",
+          "aliases": [
+            "speaking rate",
+            "rate",
+            "tempo",
+            "pacing",
+            "speed"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tone",
+          "aliases": [
+            "tone of voice",
+            "vocal tone",
+            "voice tone"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gestures",
+          "aliases": [
+            "hand gestures",
+            "gesturing",
+            "gesture",
+            "body language"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Posture",
+          "aliases": [
+            "standing tall",
+            "stance",
+            "upright posture"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Enunciation",
+          "aliases": [
+            "diction",
+            "articulation",
+            "pronunciation",
+            "clear speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pausing",
+          "aliases": [
+            "pauses",
+            "strategic pause",
+            "dramatic pause",
+            "the pause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inflection",
+          "aliases": [
+            "vocal inflection",
+            "intonation",
+            "pitch variation",
+            "voice inflection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vocal variety",
+          "aliases": [
+            "vocal variation",
+            "voice variety",
+            "varied voice",
+            "modulation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Emphasis",
+          "aliases": [
+            "stress",
+            "vocal emphasis",
+            "stressing key words"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fluency",
+          "aliases": [
+            "smooth delivery",
+            "speaking smoothly",
+            "flow of speech",
+            "fluent speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Confidence",
+          "aliases": [
+            "poise",
+            "composure",
+            "self-assurance",
+            "assurance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Facial expression",
+          "aliases": [
+            "facial expressions",
+            "expressions",
+            "face",
+            "smiling"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stage presence",
+          "aliases": [
+            "presence",
+            "command of the room",
+            "charisma"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Movement",
+          "aliases": [
+            "walking",
+            "moving",
+            "stage movement",
+            "staging"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Signposting",
+          "aliases": [
+            "signposts",
+            "sign posting",
+            "verbal signposts",
+            "roadmapping"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transitions",
+          "aliases": [
+            "transition",
+            "smooth transitions",
+            "transition words"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Organization",
+          "aliases": [
+            "structure",
+            "clear structure",
+            "speech structure"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clarity",
+          "aliases": [
+            "being clear",
+            "clarity of expression"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conciseness",
+          "aliases": [
+            "brevity",
+            "being concise",
+            "economy of words",
+            "concision"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Breath control",
+          "aliases": [
+            "breathing",
+            "diaphragmatic breathing",
+            "breath support",
+            "breath"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pitch",
+          "aliases": [
+            "vocal pitch",
+            "pitch range",
+            "high and low voice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energy",
+          "aliases": [
+            "enthusiasm",
+            "vocal energy",
+            "energetic delivery",
+            "passion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Storytelling",
+          "aliases": [
+            "narrative",
+            "anecdotes",
+            "using stories",
+            "story use"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humor",
+          "aliases": [
+            "wit",
+            "using humor",
+            "jokes",
+            "levity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rhetorical devices",
+          "aliases": [
+            "rhetoric",
+            "figures of speech",
+            "rhetorical flourish"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Use of notes",
+          "aliases": [
+            "note use",
+            "speaking from notes",
+            "notecards",
+            "note cards"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Time management",
+          "aliases": [
+            "timing",
+            "using time wisely",
+            "staying within time",
+            "time use"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vocal projection",
+          "aliases": [
+            "projecting",
+            "projecting your voice",
+            "voice projection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Voice warm-up",
+          "aliases": [
+            "vocal warm-up",
+            "warm-ups",
+            "vocal warm up",
+            "warming up the voice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adaptation to the audience",
+          "aliases": [
+            "audience adaptation",
+            "reading the room",
+            "audience awareness",
+            "adapting to the judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Handling nerves",
+          "aliases": [
+            "managing anxiety",
+            "nervousness control",
+            "stage fright management",
+            "calm under pressure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Filler word control",
+          "aliases": [
+            "avoiding filler words",
+            "cutting ums",
+            "no filler words",
+            "avoiding um and uh",
+            "filler words"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Callbacks",
+          "aliases": [
+            "call-backs",
+            "callback",
+            "return to an opening theme",
+            "bookending"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-argument-components",
+      "event": "ld",
+      "theme": "argument-structure",
+      "text": "Name a component of an argument or an argument model",
+      "answers": [
+        {
+          "text": "Claim",
+          "aliases": [
+            "assertion",
+            "thesis",
+            "claims",
+            "statement of position"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Warrant",
+          "aliases": [
+            "reasoning",
+            "warrants",
+            "reason",
+            "why"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Impact",
+          "aliases": [
+            "so what",
+            "significance",
+            "impacts"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Evidence",
+          "aliases": [
+            "data",
+            "grounds",
+            "support",
+            "proof",
+            "facts"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Link",
+          "aliases": [
+            "links",
+            "causal link",
+            "connection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Internal link",
+          "aliases": [
+            "IL",
+            "internal links",
+            "chain link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Uniqueness",
+          "aliases": [
+            "unique",
+            "uq",
+            "status quo baseline"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Premise",
+          "aliases": [
+            "premises",
+            "foundation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conclusion",
+          "aliases": [
+            "conclusions",
+            "inferred claim",
+            "therefore"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Backing",
+          "aliases": [
+            "support for the warrant",
+            "warrant support",
+            "toulmin backing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Qualifier",
+          "aliases": [
+            "modal qualifier",
+            "hedge",
+            "probably",
+            "degree of force"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rebuttal condition",
+          "aliases": [
+            "reservation",
+            "exception",
+            "toulmin rebuttal",
+            "conditions of exception"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tag",
+          "aliases": [
+            "tagline",
+            "label",
+            "taglines",
+            "summary line"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Counterargument",
+          "aliases": [
+            "counter-argument",
+            "counterclaim",
+            "opposing argument",
+            "counter claim"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Concession",
+          "aliases": [
+            "grant",
+            "granting a point",
+            "acknowledgement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inference",
+          "aliases": [
+            "inferential leap",
+            "drawing a conclusion",
+            "inferential step"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Assumption",
+          "aliases": [
+            "unstated assumption",
+            "hidden premise",
+            "implicit premise",
+            "assumptions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Example",
+          "aliases": [
+            "illustration",
+            "instance",
+            "case study",
+            "examples"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Analysis",
+          "aliases": [
+            "commentary",
+            "explanation",
+            "elaboration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terminal impact",
+          "aliases": [
+            "terminal",
+            "end impact",
+            "final impact",
+            "ultimate harm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impact calculus",
+          "aliases": [
+            "weighing",
+            "impact comparison",
+            "magnitude probability timeframe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Major premise",
+          "aliases": [
+            "universal premise",
+            "general premise",
+            "first premise"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minor premise",
+          "aliases": [
+            "particular premise",
+            "specific premise",
+            "second premise"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Middle term",
+          "aliases": [
+            "term in both premises",
+            "mediating term",
+            "linking term"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Subpoint",
+          "aliases": [
+            "sub-point",
+            "subpoints",
+            "sub point",
+            "subclaim",
+            "sub-claim"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Implication",
+          "aliases": [
+            "entailment",
+            "consequence",
+            "downstream effect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Defeater",
+          "aliases": [
+            "rebutting defeater",
+            "undercutter",
+            "undercutting defeater",
+            "defeaters"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Burden of proof",
+          "aliases": [
+            "burden",
+            "onus",
+            "onus probandi",
+            "burden of persuasion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Presumption",
+          "aliases": [
+            "default position",
+            "presumed position",
+            "presumption of the status quo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Syllogism",
+          "aliases": [
+            "three-part argument",
+            "major minor conclusion",
+            "basic syllogism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argument scheme",
+          "aliases": [
+            "argumentation scheme",
+            "scheme",
+            "argument schema",
+            "walton scheme"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Critical question",
+          "aliases": [
+            "critical questions",
+            "scheme critical questions",
+            "walton critical questions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Claim, evidence, reasoning",
+          "aliases": [
+            "CER",
+            "claim evidence reasoning",
+            "CER model",
+            "cer framework"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Assertion, reasoning, evidence",
+          "aliases": [
+            "ARE",
+            "assertion reasoning evidence",
+            "ARE model",
+            "are framework"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Point, evidence, explanation, link",
+          "aliases": [
+            "PEEL",
+            "PEEL paragraph",
+            "point evidence explain link",
+            "peel model"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Toulmin model",
+          "aliases": [
+            "toulmin argument model",
+            "toulmin layout",
+            "toulmin method",
+            "toulmin"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-argumentation-scholars",
+      "event": "ld",
+      "theme": "argumentation-theory",
+      "text": "Name a rhetorician or argumentation theorist (deceased)",
+      "answers": [
+        {
+          "text": "Aristotle",
+          "aliases": [
+            "Aristoteles",
+            "the Philosopher"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cicero",
+          "aliases": [
+            "Marcus Tullius Cicero",
+            "Tully"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Plato",
+          "aliases": [
+            "Platon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Quintilian",
+          "aliases": [
+            "Marcus Fabius Quintilianus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Isocrates",
+          "aliases": [
+            "Isocrates of Athens"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gorgias",
+          "aliases": [
+            "Gorgias of Leontini"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Protagoras",
+          "aliases": [
+            "Protagoras of Abdera"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stephen Toulmin",
+          "aliases": [
+            "Toulmin",
+            "Stephen Edelston Toulmin"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chaim Perelman",
+          "aliases": [
+            "Perelman",
+            "Chaïm Perelman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kenneth Burke",
+          "aliases": [
+            "Burke",
+            "Kenneth Duva Burke"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Francis Bacon",
+          "aliases": [
+            "Bacon",
+            "Lord Verulam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Corax",
+          "aliases": [
+            "Corax of Syracuse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tisias",
+          "aliases": [
+            "Tisias of Syracuse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hermagoras of Temnos",
+          "aliases": [
+            "Hermagoras",
+            "Hermagoras of Temnus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Longinus",
+          "aliases": [
+            "Pseudo-Longinus",
+            "Longinus On the Sublime",
+            "Cassius Longinus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Augustine",
+          "aliases": [
+            "St. Augustine",
+            "Augustine of Hippo",
+            "Saint Augustine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boethius",
+          "aliases": [
+            "Anicius Manlius Severinus Boethius"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peter Ramus",
+          "aliases": [
+            "Pierre de la Ramee",
+            "Petrus Ramus",
+            "Ramus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George Campbell",
+          "aliases": [
+            "Campbell",
+            "George Campbell philosopher of rhetoric"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hugh Blair",
+          "aliases": [
+            "Blair",
+            "Rev. Hugh Blair"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Richard Whately",
+          "aliases": [
+            "Whately",
+            "Archbishop Whately"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Giambattista Vico",
+          "aliases": [
+            "Vico",
+            "Giovanni Battista Vico"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "I. A. Richards",
+          "aliases": [
+            "Richards",
+            "Ivor Armstrong Richards",
+            "IA Richards"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Richard Weaver",
+          "aliases": [
+            "Weaver",
+            "Richard M. Weaver"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wayne Booth",
+          "aliases": [
+            "Booth",
+            "Wayne C. Booth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Hamblin",
+          "aliases": [
+            "Hamblin",
+            "C. L. Hamblin",
+            "Charles Leonard Hamblin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Douglas Walton",
+          "aliases": [
+            "Walton",
+            "Douglas N. Walton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lucie Olbrechts-Tyteca",
+          "aliases": [
+            "Olbrechts-Tyteca",
+            "Olbrechts Tyteca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lloyd Bitzer",
+          "aliases": [
+            "Bitzer",
+            "Lloyd F. Bitzer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Walter Fisher",
+          "aliases": [
+            "Fisher",
+            "Walter R. Fisher",
+            "Walter Fisher narrative paradigm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edwin Black",
+          "aliases": [
+            "Black",
+            "Edwin Black rhetorical critic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ernest Bormann",
+          "aliases": [
+            "Bormann",
+            "Ernest G. Bormann",
+            "fantasy theme analysis Bormann"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Henry Johnstone",
+          "aliases": [
+            "Johnstone",
+            "Henry W. Johnstone Jr.",
+            "Henry W. Johnstone"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Michael Leff",
+          "aliases": [
+            "Leff",
+            "Michael C. Leff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Demetrius",
+          "aliases": [
+            "Demetrius of Phalerum",
+            "pseudo-Demetrius",
+            "On Style author"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hermogenes",
+          "aliases": [
+            "Hermogenes of Tarsus",
+            "Hermogenes of Tarsus rhetor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dionysius of Halicarnassus",
+          "aliases": [
+            "Dionysius Halicarnassus",
+            "Dionysius of Halicarnassus rhetor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anaximenes of Lampsacus",
+          "aliases": [
+            "Anaximenes",
+            "Rhetoric to Alexander author"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thrasymachus",
+          "aliases": [
+            "Thrasymachus of Chalcedon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prodicus",
+          "aliases": [
+            "Prodicus of Ceos",
+            "Prodicus of Keos"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hippias",
+          "aliases": [
+            "Hippias of Elis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antiphon",
+          "aliases": [
+            "Antiphon the Sophist",
+            "Antiphon of Rhamnus rhetorician"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rudolph Agricola",
+          "aliases": [
+            "Agricola",
+            "Rodolphus Agricola"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Desiderius Erasmus",
+          "aliases": [
+            "Erasmus",
+            "Erasmus of Rotterdam",
+            "De Copia Erasmus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philip Melanchthon",
+          "aliases": [
+            "Melanchthon",
+            "Philipp Melanchthon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thomas Wilson",
+          "aliases": [
+            "Wilson Art of Rhetorique",
+            "Thomas Wilson rhetorician"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Henry Peacham",
+          "aliases": [
+            "Peacham",
+            "Garden of Eloquence author",
+            "Henry Peacham the Elder"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Susanne Langer",
+          "aliases": [
+            "Langer",
+            "Susanne K. Langer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ernst Cassirer",
+          "aliases": [
+            "Cassirer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Richard McKeon",
+          "aliases": [
+            "McKeon",
+            "Richard Peter McKeon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hugh Dalziel Duncan",
+          "aliases": [
+            "Duncan",
+            "H. D. Duncan",
+            "Hugh Duncan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Everett Lee Hunt",
+          "aliases": [
+            "Hunt",
+            "E. L. Hunt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Herbert Wichelns",
+          "aliases": [
+            "Wichelns",
+            "Herbert A. Wichelns"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Karl Wallace",
+          "aliases": [
+            "Wallace",
+            "Karl R. Wallace",
+            "Karl Richards Wallace"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "James Winans",
+          "aliases": [
+            "Winans",
+            "James A. Winans"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wilbur Samuel Howell",
+          "aliases": [
+            "Howell",
+            "W. S. Howell",
+            "Wilbur S. Howell"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

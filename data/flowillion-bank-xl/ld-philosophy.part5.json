@@ -1,0 +1,1834 @@
+{
+  "slice": "ld-philosophy",
+  "prompts": [
+    {
+      "id": "xl-ld-philosophy-epistemology",
+      "event": "ld",
+      "theme": "epistemology",
+      "text": "Name an epistemology term or theory",
+      "answers": [
+        {
+          "text": "Empiricism",
+          "aliases": [
+            "empiricist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rationalism",
+          "aliases": [
+            "rationalist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Skepticism",
+          "aliases": [
+            "scepticism",
+            "skep"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "A priori",
+          "aliases": [
+            "a priori knowledge"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "A posteriori",
+          "aliases": [
+            "a posteriori knowledge"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Justified true belief",
+          "aliases": [
+            "jtb",
+            "tripartite analysis of knowledge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gettier problem",
+          "aliases": [
+            "gettier cases",
+            "gettier"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Foundationalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Coherentism",
+          "aliases": [
+            "coherence theory of justification"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Problem of induction",
+          "aliases": [
+            "induction problem",
+            "hume's problem of induction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Analytic-synthetic distinction",
+          "aliases": [
+            "analytic synthetic distinction",
+            "analytic and synthetic",
+            "analytic",
+            "synthetic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Synthetic a priori",
+          "aliases": [
+            "synthetic a priori knowledge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tabula rasa",
+          "aliases": [
+            "blank slate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Innate ideas",
+          "aliases": [
+            "innatism",
+            "nativism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Falsificationism",
+          "aliases": [
+            "falsifiability",
+            "falsification"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Infinitism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reliabilism",
+          "aliases": [
+            "process reliabilism",
+            "reliabilist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Internalism",
+          "aliases": [
+            "epistemic internalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Externalism",
+          "aliases": [
+            "epistemic externalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fallibilism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contextualism",
+          "aliases": [
+            "epistemic contextualism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Virtue epistemology",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social epistemology",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epistemic injustice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Testimonial injustice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hermeneutical injustice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Standpoint theory",
+          "aliases": [
+            "standpoint epistemology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Naturalized epistemology",
+          "aliases": [
+            "epistemology naturalized"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidentialism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Verificationism",
+          "aliases": [
+            "verification principle",
+            "logical positivism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Induction",
+          "aliases": [
+            "inductive reasoning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deduction",
+          "aliases": [
+            "deductive reasoning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abduction",
+          "aliases": [
+            "inference to the best explanation",
+            "abductive reasoning",
+            "ibe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cartesian doubt",
+          "aliases": [
+            "methodological doubt",
+            "hyperbolic doubt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Direct realism",
+          "aliases": [
+            "naive realism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indirect realism",
+          "aliases": [
+            "representative realism",
+            "representationalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Phenomenalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Idealism",
+          "aliases": [
+            "epistemic idealism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Correspondence theory of truth",
+          "aliases": [
+            "correspondence theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coherence theory of truth",
+          "aliases": [
+            "coherence theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pragmatic theory of truth",
+          "aliases": [
+            "pragmatic theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deflationary theory of truth",
+          "aliases": [
+            "deflationism",
+            "redundancy theory",
+            "minimalism about truth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Constructivism",
+          "aliases": [
+            "social constructivism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epistemic relativism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epistemic closure",
+          "aliases": [
+            "closure principle",
+            "closure under known entailment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Safety condition",
+          "aliases": [
+            "safety",
+            "safety principle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sensitivity condition",
+          "aliases": [
+            "sensitivity",
+            "truth-tracking",
+            "nozick's tracking theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Defeater",
+          "aliases": [
+            "defeaters",
+            "defeasibility"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Warrant",
+          "aliases": [
+            "plantinga's warrant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistemic luck",
+          "aliases": [
+            "veritic luck",
+            "environmental luck"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistemic humility",
+          "aliases": [
+            "intellectual humility"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistemic modesty",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistemic privilege",
+          "aliases": [
+            "epistemic advantage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Situated knowledge",
+          "aliases": [
+            "situated knowledges"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Testimony",
+          "aliases": [
+            "epistemology of testimony"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reformed epistemology",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Skeptical hypothesis",
+          "aliases": [
+            "skeptical scenario",
+            "skeptical scenarios"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moorean response",
+          "aliases": [
+            "moorean shift",
+            "moore's proof of an external world"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Underdetermination",
+          "aliases": [
+            "underdetermination of theory by evidence",
+            "duhem-quine thesis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paradigm shift",
+          "aliases": [
+            "incommensurability"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Myth of the given",
+          "aliases": [
+            "the myth of the given"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agrippan trilemma",
+          "aliases": [
+            "munchausen trilemma",
+            "agrippa's trilemma",
+            "regress problem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistemic peer disagreement",
+          "aliases": [
+            "peer disagreement",
+            "disagreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bayesian epistemology",
+          "aliases": [
+            "bayesianism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Formal epistemology",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Knowledge-first epistemology",
+          "aliases": [
+            "knowledge first",
+            "e=k"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pyrrhonian skepticism",
+          "aliases": [
+            "pyrrhonism",
+            "pyrrhonian scepticism"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-metaethics",
+      "event": "ld",
+      "theme": "metaethics",
+      "text": "Name a metaethics position",
+      "answers": [
+        {
+          "text": "Moral realism",
+          "aliases": [
+            "realism",
+            "ethical realism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Moral relativism",
+          "aliases": [
+            "relativism",
+            "ethical relativism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Moral skepticism",
+          "aliases": [
+            "moral scepticism",
+            "skepticism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Moral nihilism",
+          "aliases": [
+            "nihilism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Subjectivism",
+          "aliases": [
+            "moral subjectivism",
+            "ethical subjectivism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Emotivism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Error theory",
+          "aliases": [
+            "moral error theory",
+            "mackie's error theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Expressivism",
+          "aliases": [
+            "moral expressivism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non-cognitivism",
+          "aliases": [
+            "noncognitivism",
+            "non cognitivism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cognitivism",
+          "aliases": [
+            "moral cognitivism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anti-realism",
+          "aliases": [
+            "moral anti-realism",
+            "antirealism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Constructivism",
+          "aliases": [
+            "moral constructivism",
+            "ethical constructivism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ethical naturalism",
+          "aliases": [
+            "moral naturalism",
+            "naturalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non-naturalism",
+          "aliases": [
+            "ethical non-naturalism",
+            "nonnaturalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intuitionism",
+          "aliases": [
+            "ethical intuitionism",
+            "moral intuitionism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prescriptivism",
+          "aliases": [
+            "universal prescriptivism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quasi-realism",
+          "aliases": [
+            "quasi realism",
+            "blackburn's quasi-realism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Divine command theory",
+          "aliases": [
+            "divine command"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ideal observer theory",
+          "aliases": [
+            "ideal observer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cultural relativism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral internalism",
+          "aliases": [
+            "motivational internalism",
+            "internalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral externalism",
+          "aliases": [
+            "motivational externalism",
+            "externalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humeanism",
+          "aliases": [
+            "humean theory of motivation",
+            "humean"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kantian constructivism",
+          "aliases": [
+            "kantian constructivist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cornell realism",
+          "aliases": [
+            "synthetic naturalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral fictionalism",
+          "aliases": [
+            "fictionalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reductive naturalism",
+          "aliases": [
+            "analytical naturalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-reductive naturalism",
+          "aliases": [
+            "nonreductive naturalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Response-dependence theory",
+          "aliases": [
+            "response dependence",
+            "response-dependent theory",
+            "dispositionalism",
+            "sensibility theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral rationalism",
+          "aliases": [
+            "ethical rationalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sentimentalism",
+          "aliases": [
+            "moral sentimentalism",
+            "moral sense theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Norm-expressivism",
+          "aliases": [
+            "norm expressivism",
+            "gibbard's expressivism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Contractualist constructivism",
+          "aliases": [
+            "rawlsian constructivism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Minimalism",
+          "aliases": [
+            "moral minimalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hermeneutic fictionalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral particularism",
+          "aliases": [
+            "particularism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral universalism",
+          "aliases": [
+            "universalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral pluralism",
+          "aliases": [
+            "value pluralism",
+            "pluralism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral monism",
+          "aliases": [
+            "value monism",
+            "monism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hybrid expressivism",
+          "aliases": [
+            "hybrid theories"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral eliminativism",
+          "aliases": [
+            "eliminativism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral conventionalism",
+          "aliases": [
+            "conventionalism",
+            "ethical conventionalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Constitutivism",
+          "aliases": [
+            "constitutivist"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Evolutionary debunking",
+          "aliases": [
+            "debunking arguments",
+            "evolutionary debunking argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Open question argument",
+          "aliases": [
+            "open-question argument"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-political-philosophy",
+      "event": "ld",
+      "theme": "political-philosophy",
+      "text": "Name a political philosophy or ideology",
+      "answers": [
+        {
+          "text": "Liberalism",
+          "aliases": [
+            "liberal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Conservatism",
+          "aliases": [
+            "conservative"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Socialism",
+          "aliases": [
+            "socialist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Communism",
+          "aliases": [
+            "communist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Libertarianism",
+          "aliases": [
+            "libertarian"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anarchism",
+          "aliases": [
+            "anarchist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fascism",
+          "aliases": [
+            "fascist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Marxism",
+          "aliases": [
+            "marxist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Feminism",
+          "aliases": [
+            "feminist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Republicanism",
+          "aliases": [
+            "civic republicanism",
+            "neo-republicanism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Communitarianism",
+          "aliases": [
+            "communitarian"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social democracy",
+          "aliases": [
+            "social democrat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nationalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cosmopolitanism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Classical liberalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neoliberalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Populism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Authoritarianism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Totalitarianism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Environmentalism",
+          "aliases": [
+            "green politics"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Democratic socialism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anarcho-capitalism",
+          "aliases": [
+            "anarcho capitalism",
+            "ancap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Realism",
+          "aliases": [
+            "political realism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Egalitarianism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pluralism",
+          "aliases": [
+            "political pluralism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multiculturalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anarcho-syndicalism",
+          "aliases": [
+            "anarcho syndicalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Syndicalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mutualism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Technocracy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Meritocracy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theocracy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Monarchism",
+          "aliases": [
+            "monarchy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oligarchy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aristocracy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plutocracy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paternalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neoconservatism",
+          "aliases": [
+            "neocon",
+            "neoconservative"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paleoconservatism",
+          "aliases": [
+            "paleocon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberal egalitarianism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Left-libertarianism",
+          "aliases": [
+            "left libertarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right-libertarianism",
+          "aliases": [
+            "right libertarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Objectivism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leninism",
+          "aliases": [
+            "marxism-leninism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maoism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trotskyism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stalinism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eurocommunism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fabianism",
+          "aliases": [
+            "fabian socialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ordoliberalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zionism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pan-Africanism",
+          "aliases": [
+            "pan africanism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black nationalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Postcolonialism",
+          "aliases": [
+            "post-colonialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decolonial thought",
+          "aliases": [
+            "decolonialism",
+            "decoloniality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ecofeminism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eco-socialism",
+          "aliases": [
+            "ecosocialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Distributism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Georgism",
+          "aliases": [
+            "georgist"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anarcho-primitivism",
+          "aliases": [
+            "primitivism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Accelerationism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Third Way",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kemalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peronism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ba'athism",
+          "aliases": [
+            "baathism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gandhism",
+          "aliases": [
+            "gandhian philosophy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutual aid anarchism",
+          "aliases": [
+            "kropotkinism",
+            "anarcho-communism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Individualist anarchism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Council communism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Market socialism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social liberalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Conservative liberalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tory radicalism",
+          "aliases": [
+            "one-nation conservatism",
+            "one nation conservatism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Corporatism",
+          "aliases": [],
+          "rarity": "vault"
+        },
+        {
+          "text": "Utopian socialism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Radical democracy",
+          "aliases": [
+            "agonistic pluralism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deliberative democracy",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Participatory democracy",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cultural conservatism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Statism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Minarchism",
+          "aliases": [
+            "minimal statism",
+            "night-watchman state"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Synarchism",
+          "aliases": [],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-principle",
+      "event": "ld",
+      "theme": "named-principles",
+      "text": "Name a named principle, doctrine or law from philosophy or ethics",
+      "answers": [
+        {
+          "text": "Doctrine of double effect",
+          "aliases": [
+            "double effect",
+            "dde",
+            "principle of double effect"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Harm principle",
+          "aliases": [
+            "mill's harm principle"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Categorical imperative",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Golden rule",
+          "aliases": [
+            "the golden rule",
+            "ethic of reciprocity"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Veil of ignorance",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Difference principle",
+          "aliases": [
+            "rawls's difference principle"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Principle of utility",
+          "aliases": [
+            "greatest happiness principle",
+            "greatest happiness for the greatest number",
+            "utility principle"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Occam's razor",
+          "aliases": [
+            "ockham's razor",
+            "occams razor",
+            "law of parsimony"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hypothetical imperative",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Principle of charity",
+          "aliases": [
+            "charity principle"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Precautionary principle",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Principle of sufficient reason",
+          "aliases": [
+            "psr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Law of non-contradiction",
+          "aliases": [
+            "principle of non-contradiction",
+            "law of noncontradiction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Law of excluded middle",
+          "aliases": [
+            "principle of excluded middle",
+            "tertium non datur"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Law of identity",
+          "aliases": [
+            "principle of identity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ought implies can",
+          "aliases": [
+            "ought implies can principle",
+            "ought-implies-can"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hume's guillotine",
+          "aliases": [
+            "humes guillotine",
+            "is-ought gap",
+            "is ought gap",
+            "hume's law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hume's fork",
+          "aliases": [
+            "humes fork"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Formula of humanity",
+          "aliases": [
+            "humanity formula",
+            "means-ends principle",
+            "principle of humanity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Formula of universal law",
+          "aliases": [
+            "universal law formulation",
+            "universalizability principle",
+            "principle of universalizability"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kingdom of ends",
+          "aliases": [
+            "formula of the kingdom of ends"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non-aggression principle",
+          "aliases": [
+            "non aggression principle",
+            "nap",
+            "non-aggression axiom"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Principle of beneficence",
+          "aliases": [
+            "beneficence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of non-maleficence",
+          "aliases": [
+            "nonmaleficence",
+            "non-maleficence",
+            "do no harm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of autonomy",
+          "aliases": [
+            "respect for autonomy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of justice (bioethics)",
+          "aliases": [
+            "principle of justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of proportionality",
+          "aliases": [
+            "proportionality principle",
+            "proportionality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of discrimination",
+          "aliases": [
+            "principle of distinction",
+            "noncombatant immunity",
+            "distinction principle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Last resort",
+          "aliases": [
+            "principle of last resort"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Just cause",
+          "aliases": [
+            "principle of just cause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right intention",
+          "aliases": [
+            "principle of right intention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Legitimate authority",
+          "aliases": [
+            "proper authority",
+            "competent authority"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reasonable chance of success",
+          "aliases": [
+            "probability of success"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberty principle",
+          "aliases": [
+            "rawls's first principle",
+            "first principle of justice",
+            "equal liberty principle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair equality of opportunity",
+          "aliases": [
+            "fair equality of opportunity principle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of fairness",
+          "aliases": [
+            "principle of fair play",
+            "fair play principle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural duty of justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of publicity",
+          "aliases": [
+            "publicity condition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of subsidiarity",
+          "aliases": [
+            "subsidiarity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of equal consideration of interests",
+          "aliases": [
+            "equal consideration of interests",
+            "equal consideration principle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pareto efficiency",
+          "aliases": [
+            "pareto optimality",
+            "pareto principle",
+            "pareto improvement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kaldor-Hicks efficiency",
+          "aliases": [
+            "kaldor hicks efficiency",
+            "kaldor-hicks criterion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maximin principle",
+          "aliases": [
+            "maximin rule",
+            "maximin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of indifference",
+          "aliases": [
+            "principle of insufficient reason"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leibniz's law",
+          "aliases": [
+            "leibnizs law",
+            "indiscernibility of identicals"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Identity of indiscernibles",
+          "aliases": [
+            "principle of identity of indiscernibles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of bivalence",
+          "aliases": [
+            "bivalence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of explosion",
+          "aliases": [
+            "ex falso quodlibet",
+            "ex falso"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of alternate possibilities",
+          "aliases": [
+            "pap",
+            "principle of alternative possibilities"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of tolerance",
+          "aliases": [
+            "carnap's principle of tolerance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of plenitude",
+          "aliases": [
+            "plenitude"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Responsibility to protect",
+          "aliases": [
+            "r2p",
+            "rtop"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of non-intervention",
+          "aliases": [
+            "nonintervention",
+            "non-intervention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of self-determination",
+          "aliases": [
+            "self-determination of peoples"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presumption of innocence",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of legality",
+          "aliases": [
+            "nulla poena sine lege",
+            "nullum crimen sine lege"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Doctrine of the mean",
+          "aliases": [
+            "golden mean",
+            "aristotelian mean"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Doctrine of acts and omissions",
+          "aliases": [
+            "acts and omissions doctrine",
+            "act omission distinction",
+            "doing and allowing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principle of non-refoulement",
+          "aliases": [
+            "non-refoulement",
+            "nonrefoulement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Principle of least restrictive means",
+          "aliases": [
+            "least restrictive alternative",
+            "least restrictive means"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lockean proviso",
+          "aliases": [
+            "proviso",
+            "locke's proviso",
+            "enough and as good"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Principle of rectification",
+          "aliases": [
+            "rectification of injustice",
+            "nozick's rectification"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Principle of just acquisition",
+          "aliases": [
+            "justice in acquisition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Principle of just transfer",
+          "aliases": [
+            "justice in transfer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Entitlement theory",
+          "aliases": [
+            "entitlement theory of justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kant's principle of right",
+          "aliases": [
+            "universal principle of right",
+            "principle of right"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    }
+  ]
+}

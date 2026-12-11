@@ -1,0 +1,3301 @@
+{
+  "slice": "sci-tech-env",
+  "prompts": [
+    {
+      "id": "xl-sci-tech-env-greenhouse-gases",
+      "event": "pf",
+      "theme": "greenhouse-gases",
+      "text": "Name a greenhouse gas",
+      "answers": [
+        {
+          "text": "Carbon dioxide",
+          "aliases": [
+            "co2",
+            "carbon dioxide gas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Methane",
+          "aliases": [
+            "ch4",
+            "natural gas methane"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Water vapor",
+          "aliases": [
+            "water vapour",
+            "h2o",
+            "steam"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nitrous oxide",
+          "aliases": [
+            "n2o",
+            "laughing gas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ozone",
+          "aliases": [
+            "o3",
+            "tropospheric ozone",
+            "ground-level ozone"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chlorofluorocarbons",
+          "aliases": [
+            "cfc",
+            "cfcs",
+            "freon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hydrofluorocarbons",
+          "aliases": [
+            "hfc",
+            "hfcs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sulfur hexafluoride",
+          "aliases": [
+            "sf6",
+            "sulphur hexafluoride"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perfluorocarbons",
+          "aliases": [
+            "pfc",
+            "pfcs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hydrochlorofluorocarbons",
+          "aliases": [
+            "hcfc",
+            "hcfcs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Halons",
+          "aliases": [
+            "halon",
+            "halogenated hydrocarbons"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "HFC-134a",
+          "aliases": [
+            "r-134a",
+            "tetrafluoroethane",
+            "hfc134a"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HFC-23",
+          "aliases": [
+            "trifluoromethane",
+            "fluoroform",
+            "hfc23"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tetrafluoromethane",
+          "aliases": [
+            "cf4",
+            "pfc-14",
+            "carbon tetrafluoride"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hexafluoroethane",
+          "aliases": [
+            "c2f6",
+            "pfc-116"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CFC-11",
+          "aliases": [
+            "trichlorofluoromethane",
+            "cfc11",
+            "r-11"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CFC-12",
+          "aliases": [
+            "dichlorodifluoromethane",
+            "cfc12",
+            "r-12"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HCFC-22",
+          "aliases": [
+            "chlorodifluoromethane",
+            "r-22",
+            "hcfc22"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carbon tetrachloride",
+          "aliases": [
+            "ccl4",
+            "tetrachloromethane"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Methyl chloroform",
+          "aliases": [
+            "1,1,1-trichloroethane",
+            "ch3ccl3"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HFC-32",
+          "aliases": [
+            "difluoromethane",
+            "r-32",
+            "hfc32"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HFC-125",
+          "aliases": [
+            "pentafluoroethane",
+            "r-125",
+            "hfc125"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HFC-143a",
+          "aliases": [
+            "trifluoroethane",
+            "r-143a"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HFC-152a",
+          "aliases": [
+            "difluoroethane",
+            "r-152a"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HFC-227ea",
+          "aliases": [
+            "heptafluoropropane",
+            "hfc227ea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HFC-245fa",
+          "aliases": [
+            "pentafluoropropane",
+            "hfc245fa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HFC-236fa",
+          "aliases": [
+            "hexafluoropropane",
+            "hfc236fa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HFC-134",
+          "aliases": [
+            "hfc134"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HFC-43-10mee",
+          "aliases": [
+            "hfc-4310mee",
+            "hfc4310"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Octafluoropropane",
+          "aliases": [
+            "c3f8",
+            "pfc-218"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Decafluorobutane",
+          "aliases": [
+            "c4f10",
+            "pfc-3-1-10"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Octafluorocyclobutane",
+          "aliases": [
+            "c-c4f8",
+            "pfc-318"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CFC-113",
+          "aliases": [
+            "cfc113",
+            "r-113"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CFC-114",
+          "aliases": [
+            "cfc114",
+            "r-114"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CFC-115",
+          "aliases": [
+            "cfc115",
+            "r-115"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HCFC-141b",
+          "aliases": [
+            "hcfc141b",
+            "r-141b"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HCFC-142b",
+          "aliases": [
+            "hcfc142b",
+            "r-142b"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Halon-1301",
+          "aliases": [
+            "halon 1301",
+            "bromotrifluoromethane",
+            "cbrf3"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Halon-1211",
+          "aliases": [
+            "halon 1211",
+            "bromochlorodifluoromethane"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Perfluorohexane",
+          "aliases": [
+            "c6f14",
+            "pfc-5-1-14"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nitrogen trifluoride",
+          "aliases": [
+            "nf3"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-renewables",
+      "event": "pf",
+      "theme": "renewable-energy",
+      "text": "Name a renewable energy source or technology",
+      "answers": [
+        {
+          "text": "Solar",
+          "aliases": [
+            "solar power",
+            "solar energy",
+            "photovoltaic",
+            "pv",
+            "solar panels"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Wind",
+          "aliases": [
+            "wind power",
+            "wind energy",
+            "wind turbines"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hydropower",
+          "aliases": [
+            "hydroelectric",
+            "hydro",
+            "hydroelectric power",
+            "hydroelectricity"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Geothermal",
+          "aliases": [
+            "geothermal energy",
+            "geothermal power"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Biomass",
+          "aliases": [
+            "bioenergy",
+            "biomass energy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Biofuels",
+          "aliases": [
+            "biofuel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tidal power",
+          "aliases": [
+            "tidal",
+            "tidal energy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wave power",
+          "aliases": [
+            "wave energy",
+            "ocean wave energy",
+            "wave"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Offshore wind",
+          "aliases": [
+            "offshore wind farms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Concentrated solar power",
+          "aliases": [
+            "csp",
+            "solar thermal power",
+            "concentrating solar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Green hydrogen",
+          "aliases": [
+            "renewable hydrogen",
+            "electrolytic hydrogen"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ethanol",
+          "aliases": [
+            "bioethanol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biodiesel",
+          "aliases": [
+            "bio-diesel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biogas",
+          "aliases": [
+            "landfill gas",
+            "digester gas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Onshore wind",
+          "aliases": [
+            "land-based wind"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rooftop solar",
+          "aliases": [
+            "distributed solar",
+            "residential solar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solar thermal",
+          "aliases": [
+            "solar water heating",
+            "solar heating"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Floating solar",
+          "aliases": [
+            "floatovoltaics",
+            "floating photovoltaics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enhanced geothermal systems",
+          "aliases": [
+            "egs",
+            "enhanced geothermal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Run-of-river hydro",
+          "aliases": [
+            "run of river",
+            "run-of-the-river"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Small hydro",
+          "aliases": [
+            "small hydropower",
+            "micro hydro"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tidal stream",
+          "aliases": [
+            "tidal turbines",
+            "tidal current"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tidal barrage",
+          "aliases": [
+            "tidal barrages"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Renewable diesel",
+          "aliases": [
+            "green diesel",
+            "hvo",
+            "hydrotreated vegetable oil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sustainable aviation fuel",
+          "aliases": [
+            "saf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biomethane",
+          "aliases": [
+            "renewable natural gas",
+            "rng"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anaerobic digestion",
+          "aliases": [
+            "anaerobic digesters"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ocean thermal energy conversion",
+          "aliases": [
+            "otec",
+            "ocean thermal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agrivoltaics",
+          "aliases": [
+            "agrophotovoltaics",
+            "solar grazing",
+            "agrovoltaics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tidal lagoon",
+          "aliases": [
+            "tidal lagoons"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hydrokinetic",
+          "aliases": [
+            "hydrokinetic energy",
+            "in-stream hydrokinetic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Airborne wind energy",
+          "aliases": [
+            "kite power",
+            "high altitude wind",
+            "flying wind turbines"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Solar updraft tower",
+          "aliases": [
+            "solar chimney",
+            "solar tower updraft"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bagasse cogeneration",
+          "aliases": [
+            "bagasse",
+            "sugarcane bagasse power"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Space-based solar power",
+          "aliases": [
+            "orbital solar",
+            "sbsp",
+            "space solar power"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Salinity gradient power",
+          "aliases": [
+            "osmotic power",
+            "blue energy",
+            "pressure retarded osmosis"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-reactor-types",
+      "event": "policy",
+      "theme": "nuclear-power",
+      "text": "Name a type or design of nuclear reactor",
+      "answers": [
+        {
+          "text": "Pressurized water reactor",
+          "aliases": [
+            "pwr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Boiling water reactor",
+          "aliases": [
+            "bwr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Small modular reactor",
+          "aliases": [
+            "smr",
+            "smrs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Light water reactor",
+          "aliases": [
+            "lwr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "CANDU",
+          "aliases": [
+            "candu reactor",
+            "canada deuterium uranium"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "RBMK",
+          "aliases": [
+            "chernobyl reactor",
+            "rbmk-1000"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Molten salt reactor",
+          "aliases": [
+            "msr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fast breeder reactor",
+          "aliases": [
+            "fbr",
+            "breeder reactor",
+            "fast reactor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Heavy water reactor",
+          "aliases": [
+            "phwr",
+            "pressurized heavy water reactor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gas-cooled reactor",
+          "aliases": [
+            "gcr",
+            "gas cooled reactor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Magnox",
+          "aliases": [
+            "magnox reactor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Advanced gas-cooled reactor",
+          "aliases": [
+            "agr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "VVER",
+          "aliases": [
+            "wwer",
+            "vver-1000",
+            "water-water energetic reactor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "High-temperature gas-cooled reactor",
+          "aliases": [
+            "htgr",
+            "htr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pebble bed reactor",
+          "aliases": [
+            "pebble-bed",
+            "pbr",
+            "pbmr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sodium-cooled fast reactor",
+          "aliases": [
+            "sfr",
+            "liquid metal fast breeder reactor",
+            "lmfbr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lead-cooled fast reactor",
+          "aliases": [
+            "lfr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Microreactor",
+          "aliases": [
+            "micro reactor",
+            "micro-reactor",
+            "microreactors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thorium reactor",
+          "aliases": [
+            "thorium fuel cycle reactor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Naval reactor",
+          "aliases": [
+            "submarine reactor",
+            "nuclear submarine reactor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Research reactor",
+          "aliases": [
+            "triga",
+            "triga reactor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "AP1000",
+          "aliases": [
+            "ap-1000",
+            "westinghouse ap1000"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "EPR",
+          "aliases": [
+            "european pressurized reactor",
+            "evolutionary power reactor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Very high temperature reactor",
+          "aliases": [
+            "vhtr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gas-cooled fast reactor",
+          "aliases": [
+            "gfr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Supercritical water-cooled reactor",
+          "aliases": [
+            "scwr",
+            "supercritical water reactor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Advanced boiling water reactor",
+          "aliases": [
+            "abwr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Economic simplified boiling water reactor",
+          "aliases": [
+            "esbwr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "APR1400",
+          "aliases": [
+            "apr-1400",
+            "advanced power reactor 1400"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hualong One",
+          "aliases": [
+            "hpr1000",
+            "hualong"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Graphite-moderated reactor",
+          "aliases": [
+            "graphite reactor",
+            "graphite moderated"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Travelling wave reactor",
+          "aliases": [
+            "traveling wave reactor",
+            "twr",
+            "terrapower traveling wave"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dual fluid reactor",
+          "aliases": [
+            "dfr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Boiling heavy water reactor",
+          "aliases": [
+            "bhwr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Organic moderated reactor",
+          "aliases": [
+            "organic cooled reactor",
+            "omr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Integral fast reactor",
+          "aliases": [
+            "ifr",
+            "argonne integral fast reactor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reduced moderation water reactor",
+          "aliases": [
+            "rmwr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Liquid fluoride thorium reactor",
+          "aliases": [
+            "lftr",
+            "lifter",
+            "flibe reactor"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-tipping-points",
+      "event": "pf",
+      "theme": "climate-tipping",
+      "text": "Name a proposed climate tipping element or tipping point",
+      "answers": [
+        {
+          "text": "Greenland ice sheet collapse",
+          "aliases": [
+            "greenland ice sheet",
+            "greenland ice",
+            "greenland melt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "West Antarctic ice sheet collapse",
+          "aliases": [
+            "west antarctic ice sheet",
+            "wais",
+            "west antarctica"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Amazon rainforest dieback",
+          "aliases": [
+            "amazon dieback",
+            "amazon rainforest",
+            "amazon tipping point"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "AMOC collapse",
+          "aliases": [
+            "amoc",
+            "atlantic meridional overturning circulation",
+            "gulf stream collapse",
+            "gulf stream shutdown",
+            "thermohaline circulation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Permafrost thaw",
+          "aliases": [
+            "abrupt permafrost thaw",
+            "permafrost collapse",
+            "boreal permafrost"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arctic summer sea ice loss",
+          "aliases": [
+            "arctic sea ice",
+            "arctic ice loss",
+            "arctic sea ice loss"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Coral reef die-off",
+          "aliases": [
+            "coral reef collapse",
+            "warm-water coral reefs",
+            "coral bleaching tipping",
+            "low-latitude coral reefs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Boreal forest dieback",
+          "aliases": [
+            "boreal forest",
+            "taiga dieback"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indian summer monsoon shift",
+          "aliases": [
+            "indian monsoon",
+            "indian summer monsoon",
+            "south asian monsoon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "West African monsoon shift",
+          "aliases": [
+            "west african monsoon",
+            "sahel monsoon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Methane hydrate release",
+          "aliases": [
+            "methane clathrates",
+            "clathrate gun",
+            "methane hydrates"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mountain glacier loss",
+          "aliases": [
+            "mountain glaciers",
+            "glacier loss",
+            "alpine glaciers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "East Antarctic ice sheet",
+          "aliases": [
+            "east antarctica",
+            "east antarctic ice sheet collapse",
+            "eais"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "East Antarctic subglacial basins",
+          "aliases": [
+            "east antarctic subglacial basin",
+            "wilkes basin",
+            "aurora basin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arctic winter sea ice",
+          "aliases": [
+            "winter arctic sea ice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Barents Sea ice loss",
+          "aliases": [
+            "barents sea ice",
+            "barents sea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "El Nino Southern Oscillation shift",
+          "aliases": [
+            "enso",
+            "enso change",
+            "permanent el nino"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sahel greening",
+          "aliases": [
+            "sahara greening",
+            "green sahara"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Southern Ocean overturning",
+          "aliases": [
+            "southern ocean circulation",
+            "antarctic overturning"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Labrador-Irminger Sea convection collapse",
+          "aliases": [
+            "labrador sea convection",
+            "subpolar gyre collapse",
+            "labrador-irminger sea convection",
+            "subpolar gyre convection"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-climate-agreements",
+      "event": "pf",
+      "theme": "climate-diplomacy",
+      "text": "Name an international climate agreement, accord, protocol or major COP outcome",
+      "answers": [
+        {
+          "text": "Paris Agreement",
+          "aliases": [
+            "paris accord",
+            "paris climate agreement",
+            "cop21",
+            "paris climate accord"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kyoto Protocol",
+          "aliases": [
+            "kyoto",
+            "kyoto accord",
+            "cop3"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNFCCC",
+          "aliases": [
+            "united nations framework convention on climate change",
+            "framework convention on climate change",
+            "rio convention on climate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Montreal Protocol",
+          "aliases": [
+            "montreal accord"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kigali Amendment",
+          "aliases": [
+            "kigali accord",
+            "kigali agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Copenhagen Accord",
+          "aliases": [
+            "copenhagen",
+            "cop15"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Glasgow Climate Pact",
+          "aliases": [
+            "glasgow pact",
+            "cop26",
+            "glasgow climate agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Global Methane Pledge",
+          "aliases": [
+            "methane pledge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Doha Amendment",
+          "aliases": [
+            "doha amendment to the kyoto protocol",
+            "cop18"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cancun Agreements",
+          "aliases": [
+            "cancun accords",
+            "cancun",
+            "cop16"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bali Action Plan",
+          "aliases": [
+            "bali roadmap",
+            "cop13"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marrakech Accords",
+          "aliases": [
+            "marrakesh accords",
+            "cop7"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Durban Platform",
+          "aliases": [
+            "durban platform for enhanced action",
+            "cop17"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lima Call for Climate Action",
+          "aliases": [
+            "lima call",
+            "cop20"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Katowice Rulebook",
+          "aliases": [
+            "katowice climate package",
+            "paris rulebook",
+            "cop24"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sharm el-Sheikh Implementation Plan",
+          "aliases": [
+            "cop27",
+            "loss and damage fund agreement",
+            "sharm el sheikh implementation plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UAE Consensus",
+          "aliases": [
+            "cop28",
+            "transition away from fossil fuels",
+            "dubai consensus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Collective Quantified Goal",
+          "aliases": [
+            "ncqg",
+            "cop29",
+            "baku climate finance goal",
+            "baku finance goal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warsaw International Mechanism for Loss and Damage",
+          "aliases": [
+            "warsaw mechanism",
+            "wim",
+            "cop19",
+            "warsaw framework for redd+"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vienna Convention for the Protection of the Ozone Layer",
+          "aliases": [
+            "vienna convention",
+            "vienna convention on ozone"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rio Earth Summit",
+          "aliases": [
+            "earth summit",
+            "unced",
+            "rio 1992",
+            "rio conference"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Buenos Aires Plan of Action",
+          "aliases": [
+            "cop4",
+            "buenos aires plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Glasgow Leaders Declaration on Forests and Land Use",
+          "aliases": [
+            "glasgow forest declaration",
+            "glasgow declaration on forests",
+            "forest and land use declaration"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Powering Past Coal Alliance",
+          "aliases": [
+            "ppca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Beyond Oil and Gas Alliance",
+          "aliases": [
+            "boga"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Under2 Coalition",
+          "aliases": [
+            "under 2 coalition",
+            "under2 mou"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carbon Offsetting and Reduction Scheme for International Aviation",
+          "aliases": [
+            "corsia",
+            "icao carbon offsetting scheme"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lima-Paris Action Agenda",
+          "aliases": [
+            "lima paris action agenda",
+            "lpaa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Doha Climate Gateway",
+          "aliases": [
+            "doha gateway",
+            "cop18 gateway"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chile-Madrid Time for Action",
+          "aliases": [
+            "madrid time for action",
+            "cop25 time for action"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Berlin Mandate",
+          "aliases": [
+            "cop1",
+            "berlin mandate 1995"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-rare-earths",
+      "event": "policy",
+      "theme": "critical-minerals",
+      "text": "Name one of the 17 rare earth elements",
+      "answers": [
+        {
+          "text": "Neodymium",
+          "aliases": [
+            "nd"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dysprosium",
+          "aliases": [
+            "dy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lanthanum",
+          "aliases": [
+            "la"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cerium",
+          "aliases": [
+            "ce"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yttrium",
+          "aliases": [
+            "yttria"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Europium",
+          "aliases": [
+            "eu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Terbium",
+          "aliases": [
+            "tb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scandium",
+          "aliases": [
+            "sc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Praseodymium",
+          "aliases": [
+            "pr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Samarium",
+          "aliases": [
+            "sm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gadolinium",
+          "aliases": [
+            "gd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Erbium",
+          "aliases": [
+            "er"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ytterbium",
+          "aliases": [
+            "yb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Holmium",
+          "aliases": [
+            "ho"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lutetium",
+          "aliases": [
+            "lu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thulium",
+          "aliases": [
+            "tm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Promethium",
+          "aliases": [
+            "pm"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-critical-minerals",
+      "event": "policy",
+      "theme": "critical-minerals",
+      "text": "Name a mineral on the 2022 US Geological Survey critical minerals list",
+      "answers": [
+        {
+          "text": "Lithium",
+          "aliases": [
+            "li"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cobalt",
+          "aliases": [
+            "cobalt metal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nickel",
+          "aliases": [
+            "ni"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Graphite",
+          "aliases": [
+            "natural graphite"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Neodymium",
+          "aliases": [
+            "nd"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Manganese",
+          "aliases": [
+            "mn"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Aluminum",
+          "aliases": [
+            "aluminium"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Platinum",
+          "aliases": [
+            "pt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Palladium",
+          "aliases": [
+            "pd"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tungsten",
+          "aliases": [
+            "wolfram"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Titanium",
+          "aliases": [
+            "ti"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zinc",
+          "aliases": [
+            "zn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tin",
+          "aliases": [
+            "sn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gallium",
+          "aliases": [
+            "ga"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Germanium",
+          "aliases": [
+            "ge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vanadium",
+          "aliases": [
+            "v"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tantalum",
+          "aliases": [
+            "ta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Niobium",
+          "aliases": [
+            "nb",
+            "columbium"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chromium",
+          "aliases": [
+            "chrome",
+            "cr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antimony",
+          "aliases": [
+            "sb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indium",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tellurium",
+          "aliases": [
+            "te"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Beryllium",
+          "aliases": [
+            "be"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Magnesium",
+          "aliases": [
+            "mg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zirconium",
+          "aliases": [
+            "zr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dysprosium",
+          "aliases": [
+            "dy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cerium",
+          "aliases": [
+            "ce"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lanthanum",
+          "aliases": [
+            "la"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yttrium",
+          "aliases": [
+            "yttria"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scandium",
+          "aliases": [
+            "sc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rhodium",
+          "aliases": [
+            "rh"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Iridium",
+          "aliases": [
+            "ir"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ruthenium",
+          "aliases": [
+            "ru"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arsenic",
+          "aliases": [
+            "arsenic metal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bismuth",
+          "aliases": [
+            "bi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Barite",
+          "aliases": [
+            "baryte",
+            "barium sulfate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fluorspar",
+          "aliases": [
+            "fluorite",
+            "calcium fluoride"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hafnium",
+          "aliases": [
+            "hf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cesium",
+          "aliases": [
+            "caesium",
+            "cs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Praseodymium",
+          "aliases": [
+            "pr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samarium",
+          "aliases": [
+            "sm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Terbium",
+          "aliases": [
+            "tb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Europium",
+          "aliases": [
+            "eu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gadolinium",
+          "aliases": [
+            "gd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Erbium",
+          "aliases": [
+            "er"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Holmium",
+          "aliases": [
+            "ho"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ytterbium",
+          "aliases": [
+            "yb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lutetium",
+          "aliases": [
+            "lu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thulium",
+          "aliases": [
+            "tm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rubidium",
+          "aliases": [
+            "rb"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-energy-storage",
+      "event": "pf",
+      "theme": "energy-storage",
+      "text": "Name an energy storage technology or battery chemistry",
+      "answers": [
+        {
+          "text": "Lithium-ion battery",
+          "aliases": [
+            "lithium ion",
+            "li-ion",
+            "lithium-ion",
+            "lithium ion battery"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pumped hydro",
+          "aliases": [
+            "pumped storage",
+            "pumped hydroelectric storage",
+            "pumped-storage hydropower",
+            "pumped hydropower"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hydrogen storage",
+          "aliases": [
+            "hydrogen",
+            "hydrogen fuel cell storage"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Flow battery",
+          "aliases": [
+            "redox flow battery",
+            "flow batteries"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lead-acid battery",
+          "aliases": [
+            "lead acid",
+            "lead-acid"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Compressed air energy storage",
+          "aliases": [
+            "caes",
+            "compressed air storage"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flywheel",
+          "aliases": [
+            "flywheel energy storage",
+            "flywheels"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Solid-state battery",
+          "aliases": [
+            "solid state battery",
+            "solid-state batteries"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sodium-ion battery",
+          "aliases": [
+            "sodium ion",
+            "sodium-ion",
+            "na-ion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Supercapacitor",
+          "aliases": [
+            "ultracapacitor",
+            "supercapacitors",
+            "electric double-layer capacitor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thermal energy storage",
+          "aliases": [
+            "thermal storage",
+            "heat storage"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Molten salt storage",
+          "aliases": [
+            "molten salt thermal storage",
+            "molten salt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vanadium redox flow battery",
+          "aliases": [
+            "vanadium flow battery",
+            "vrfb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lithium iron phosphate",
+          "aliases": [
+            "lfp",
+            "lifepo4"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nickel-metal hydride",
+          "aliases": [
+            "nimh",
+            "nickel metal hydride"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nickel-cadmium",
+          "aliases": [
+            "nicd",
+            "ni-cd",
+            "nickel cadmium"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sodium-sulfur battery",
+          "aliases": [
+            "nas battery",
+            "sodium sulfur",
+            "sodium-sulphur"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zinc-air battery",
+          "aliases": [
+            "zinc air",
+            "zinc-air"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iron-air battery",
+          "aliases": [
+            "iron air",
+            "form energy battery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gravity storage",
+          "aliases": [
+            "gravity battery",
+            "gravity energy storage",
+            "energy vault"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lithium nickel manganese cobalt oxide",
+          "aliases": [
+            "nmc",
+            "nmc battery",
+            "lithium nmc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lithium-sulfur battery",
+          "aliases": [
+            "lithium sulfur",
+            "li-s",
+            "li-sulfur"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liquid air energy storage",
+          "aliases": [
+            "laes",
+            "cryogenic energy storage",
+            "cryogenic storage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithium nickel cobalt aluminum oxide",
+          "aliases": [
+            "nca",
+            "nca battery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithium titanate",
+          "aliases": [
+            "lto",
+            "lithium titanate oxide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithium cobalt oxide",
+          "aliases": [
+            "lco",
+            "licoo2"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithium manganese oxide",
+          "aliases": [
+            "lmo",
+            "limn2o4"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithium-air battery",
+          "aliases": [
+            "lithium air",
+            "li-air",
+            "lithium-oxygen battery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nickel-iron battery",
+          "aliases": [
+            "edison battery",
+            "nife",
+            "nickel iron"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zinc-bromine flow battery",
+          "aliases": [
+            "zinc bromine",
+            "znbr battery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zinc-ion battery",
+          "aliases": [
+            "zinc ion",
+            "zn-ion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aluminum-ion battery",
+          "aliases": [
+            "aluminium-ion",
+            "aluminum ion",
+            "al-ion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Magnesium battery",
+          "aliases": [
+            "magnesium-ion",
+            "mg-ion",
+            "magnesium ion battery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Potassium-ion battery",
+          "aliases": [
+            "potassium ion",
+            "k-ion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sodium nickel chloride battery",
+          "aliases": [
+            "zebra battery",
+            "sodium-nickel chloride"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithium metal battery",
+          "aliases": [
+            "lithium-metal",
+            "li-metal battery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power-to-gas",
+          "aliases": [
+            "p2g",
+            "power to gas",
+            "synthetic methane storage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ammonia storage",
+          "aliases": [
+            "ammonia energy storage",
+            "ammonia as energy carrier"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phase-change material storage",
+          "aliases": [
+            "phase change materials",
+            "pcm",
+            "latent heat storage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ice storage",
+          "aliases": [
+            "ice thermal storage",
+            "ice bear",
+            "thermal ice storage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sand battery",
+          "aliases": [
+            "sand thermal battery",
+            "polar night energy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vehicle-to-grid",
+          "aliases": [
+            "v2g",
+            "vehicle to grid"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Underground hydrogen storage",
+          "aliases": [
+            "salt cavern hydrogen",
+            "salt cavern storage",
+            "hydrogen salt caverns"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adiabatic compressed air energy storage",
+          "aliases": [
+            "a-caes",
+            "adiabatic caes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithium polymer battery",
+          "aliases": [
+            "lipo",
+            "li-po",
+            "lithium polymer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Superconducting magnetic energy storage",
+          "aliases": [
+            "smes",
+            "superconducting magnet storage"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-geoengineering",
+      "event": "ld",
+      "theme": "geoengineering",
+      "text": "Name a geoengineering or carbon dioxide removal method",
+      "answers": [
+        {
+          "text": "Stratospheric aerosol injection",
+          "aliases": [
+            "sai",
+            "stratospheric aerosols",
+            "sulfate aerosol injection",
+            "solar radiation management",
+            "srm"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Direct air capture",
+          "aliases": [
+            "dac",
+            "direct air carbon capture"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Carbon capture and storage",
+          "aliases": [
+            "ccs",
+            "carbon capture",
+            "ccus",
+            "carbon capture utilization and storage"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Afforestation",
+          "aliases": [
+            "reforestation",
+            "tree planting",
+            "afforestation and reforestation",
+            "planting trees"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ocean iron fertilization",
+          "aliases": [
+            "iron fertilization",
+            "ocean fertilization",
+            "iron fertilisation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Marine cloud brightening",
+          "aliases": [
+            "cloud brightening",
+            "mcb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bioenergy with carbon capture and storage",
+          "aliases": [
+            "beccs",
+            "bio-ccs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Enhanced weathering",
+          "aliases": [
+            "enhanced rock weathering",
+            "olivine weathering"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Biochar",
+          "aliases": [
+            "biochar sequestration",
+            "pyrolysis biochar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Space sunshade",
+          "aliases": [
+            "space mirrors",
+            "orbital sunshade",
+            "space-based reflectors",
+            "solar shield",
+            "l1 sunshade"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ocean alkalinity enhancement",
+          "aliases": [
+            "ocean liming",
+            "alkalinity enhancement",
+            "oae"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cirrus cloud thinning",
+          "aliases": [
+            "cirrus thinning",
+            "cirrus cloud modification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Soil carbon sequestration",
+          "aliases": [
+            "soil carbon",
+            "regenerative agriculture sequestration",
+            "carbon farming"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Blue carbon restoration",
+          "aliases": [
+            "blue carbon",
+            "mangrove restoration",
+            "seagrass restoration",
+            "coastal wetland restoration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mineral carbonation",
+          "aliases": [
+            "carbon mineralization",
+            "mineral carbonisation",
+            "carbfix"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surface albedo modification",
+          "aliases": [
+            "white roofs",
+            "cool roofs",
+            "painting roofs white",
+            "albedo enhancement",
+            "reflective roofs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seaweed farming",
+          "aliases": [
+            "ocean afforestation",
+            "kelp farming",
+            "macroalgae cultivation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Artificial upwelling",
+          "aliases": [
+            "ocean upwelling pumps",
+            "artificial ocean upwelling"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sea ice thickening",
+          "aliases": [
+            "arctic ice thickening",
+            "arctic ice pumping",
+            "ice pumping",
+            "refreezing the arctic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seabed curtains",
+          "aliases": [
+            "glacier geoengineering",
+            "glacier stabilization",
+            "undersea barriers",
+            "subsea curtains"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ocean microbubbles",
+          "aliases": [
+            "microbubble albedo",
+            "reflective bubbles",
+            "sea surface brightening"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reflective desert covering",
+          "aliases": [
+            "desert reflective sheeting",
+            "desert albedo",
+            "desert mirrors"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Crop albedo enhancement",
+          "aliases": [
+            "bright crops",
+            "grassland albedo",
+            "high-albedo crops"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Methane removal",
+          "aliases": [
+            "atmospheric methane removal",
+            "methane oxidation enhancement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Direct ocean capture",
+          "aliases": [
+            "electrochemical ocean capture",
+            "ocean carbon capture",
+            "direct ocean carbon capture"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biomass burial",
+          "aliases": [
+            "bio-oil injection",
+            "bio-oil burial",
+            "wood vaulting",
+            "crop residue burial"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peatland restoration",
+          "aliases": [
+            "peatland rewetting",
+            "rewetting peat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stratospheric balloons",
+          "aliases": [
+            "stratospheric reflective balloons",
+            "reflective balloons"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cloud seeding",
+          "aliases": [
+            "weather modification",
+            "cloud seeding with silver iodide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Direct deep-sea carbon storage",
+          "aliases": [
+            "deep ocean carbon injection",
+            "ocean carbon injection",
+            "ocean storage of co2",
+            "deep sea co2 injection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Atmospheric aerosol injection with calcium carbonate",
+          "aliases": [
+            "calcite aerosols",
+            "calcium carbonate aerosol",
+            "alternative aerosols"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-cyberattack-types",
+      "event": "policy",
+      "theme": "cybersecurity",
+      "text": "Name a type of cyberattack or hacking technique",
+      "answers": [
+        {
+          "text": "Phishing",
+          "aliases": [
+            "phishing attack",
+            "phishing email"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ransomware",
+          "aliases": [
+            "ransom malware"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "DDoS",
+          "aliases": [
+            "distributed denial of service",
+            "ddos attack",
+            "distributed denial-of-service"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Malware",
+          "aliases": [
+            "malicious software"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Virus",
+          "aliases": [
+            "computer virus"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Man-in-the-middle attack",
+          "aliases": [
+            "mitm",
+            "man in the middle",
+            "on-path attack"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "SQL injection",
+          "aliases": [
+            "sqli",
+            "sql injection attack"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Social engineering",
+          "aliases": [
+            "human hacking"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Brute force attack",
+          "aliases": [
+            "brute force",
+            "brute-force"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Spyware",
+          "aliases": [
+            "stalkerware"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Trojan",
+          "aliases": [
+            "trojan horse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Worm",
+          "aliases": [
+            "computer worm",
+            "network worm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spear phishing",
+          "aliases": [
+            "spearphishing",
+            "spear-phishing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Botnet",
+          "aliases": [
+            "zombie network",
+            "bot network"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross-site scripting",
+          "aliases": [
+            "xss",
+            "cross site scripting"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zero-day exploit",
+          "aliases": [
+            "zero day",
+            "zero-day attack",
+            "0-day"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Keylogger",
+          "aliases": [
+            "keylogging",
+            "keystroke logging"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Credential stuffing",
+          "aliases": [
+            "credential stuffing attack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Denial of service",
+          "aliases": [
+            "dos",
+            "dos attack",
+            "denial-of-service"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rootkit",
+          "aliases": [
+            "root kit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Adware",
+          "aliases": [
+            "advertising malware"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Backdoor",
+          "aliases": [
+            "back door",
+            "backdoor attack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Supply chain attack",
+          "aliases": [
+            "software supply chain attack",
+            "third-party attack",
+            "supply-chain attack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spoofing",
+          "aliases": [
+            "identity spoofing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Whaling",
+          "aliases": [
+            "whale phishing",
+            "whaling attack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Smishing",
+          "aliases": [
+            "sms phishing",
+            "text message phishing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vishing",
+          "aliases": [
+            "voice phishing",
+            "phone phishing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Password spraying",
+          "aliases": [
+            "spraying attack",
+            "password spray"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dictionary attack",
+          "aliases": [
+            "password dictionary attack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cross-site request forgery",
+          "aliases": [
+            "csrf",
+            "xsrf",
+            "cross site request forgery",
+            "session riding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Session hijacking",
+          "aliases": [
+            "cookie hijacking",
+            "session theft",
+            "sidejacking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "DNS spoofing",
+          "aliases": [
+            "dns cache poisoning",
+            "dns poisoning",
+            "cache poisoning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ARP spoofing",
+          "aliases": [
+            "arp poisoning",
+            "arp cache poisoning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "IP spoofing",
+          "aliases": [
+            "ip address spoofing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Buffer overflow",
+          "aliases": [
+            "buffer overrun",
+            "stack overflow exploit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Privilege escalation",
+          "aliases": [
+            "elevation of privilege",
+            "privesc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Business email compromise",
+          "aliases": [
+            "bec",
+            "ceo fraud",
+            "email account compromise"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Watering hole attack",
+          "aliases": [
+            "watering hole"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Drive-by download",
+          "aliases": [
+            "drive by download",
+            "drive-by attack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pharming",
+          "aliases": [
+            "dns pharming"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clickjacking",
+          "aliases": [
+            "ui redress attack",
+            "click jacking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cryptojacking",
+          "aliases": [
+            "crypto jacking",
+            "cryptomining malware"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Logic bomb",
+          "aliases": [
+            "time bomb malware"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Advanced persistent threat",
+          "aliases": [
+            "apt",
+            "apt attack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Insider threat",
+          "aliases": [
+            "malicious insider",
+            "insider attack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wiper malware",
+          "aliases": [
+            "wiper attack",
+            "data wiper",
+            "disk wiper"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pretexting",
+          "aliases": [
+            "pretext attack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baiting",
+          "aliases": [
+            "usb baiting",
+            "usb drop attack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tailgating",
+          "aliases": [
+            "piggybacking",
+            "physical tailgating"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eavesdropping",
+          "aliases": [
+            "network eavesdropping",
+            "passive sniffing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Packet sniffing",
+          "aliases": [
+            "sniffing",
+            "network sniffing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Replay attack",
+          "aliases": [
+            "playback attack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fileless malware",
+          "aliases": [
+            "memory-resident malware",
+            "living off the land"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evil twin",
+          "aliases": [
+            "rogue access point",
+            "evil twin attack",
+            "rogue wi-fi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Juice jacking",
+          "aliases": [
+            "usb charging attack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Typosquatting",
+          "aliases": [
+            "url hijacking",
+            "cybersquatting typo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Formjacking",
+          "aliases": [
+            "magecart",
+            "web skimming",
+            "e-skimming"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zero-click exploit",
+          "aliases": [
+            "zero click",
+            "zero-click attack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SIM swapping",
+          "aliases": [
+            "sim swap",
+            "sim hijacking",
+            "sim swap fraud"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deepfake fraud",
+          "aliases": [
+            "deepfake attack",
+            "voice cloning scam",
+            "deepfake scam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Directory traversal",
+          "aliases": [
+            "path traversal",
+            "dot-dot-slash"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Remote code execution",
+          "aliases": [
+            "rce"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "XML external entity attack",
+          "aliases": [
+            "xxe",
+            "xml external entity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Server-side request forgery",
+          "aliases": [
+            "ssrf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Command injection",
+          "aliases": [
+            "os command injection",
+            "shell injection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Side-channel attack",
+          "aliases": [
+            "side channel attack",
+            "timing attack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spectre and Meltdown",
+          "aliases": [
+            "spectre",
+            "meltdown",
+            "speculative execution attack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bluejacking",
+          "aliases": [
+            "blue jacking"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bluesnarfing",
+          "aliases": [
+            "blue snarfing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Scareware",
+          "aliases": [
+            "fake antivirus",
+            "rogue security software"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Double extortion",
+          "aliases": [
+            "double extortion ransomware",
+            "leak extortion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cold boot attack",
+          "aliases": [
+            "memory remanence attack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shoulder surfing",
+          "aliases": [
+            "shoulder-surfing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dumpster diving",
+          "aliases": [
+            "trashing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SYN flood",
+          "aliases": [
+            "syn flooding",
+            "tcp syn flood"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Smurf attack",
+          "aliases": [
+            "icmp smurf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ping of death",
+          "aliases": [
+            "pod attack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Teardrop attack",
+          "aliases": [
+            "teardrop"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "DNS amplification",
+          "aliases": [
+            "dns amplification attack",
+            "dns reflection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Memcached amplification",
+          "aliases": [
+            "memcached ddos"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hardware trojan",
+          "aliases": [
+            "hardware implant",
+            "malicious hardware"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quishing",
+          "aliases": [
+            "qr code phishing",
+            "qr phishing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Birthday attack",
+          "aliases": [
+            "hash collision attack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rainbow table attack",
+          "aliases": [
+            "rainbow table",
+            "rainbow tables"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Slowloris",
+          "aliases": [
+            "slow loris attack",
+            "slowloris attack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sybil attack",
+          "aliases": [
+            "sybil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pass-the-hash",
+          "aliases": [
+            "pass the hash",
+            "pth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kerberoasting",
+          "aliases": [
+            "kerberos ticket cracking"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "GPS spoofing",
+          "aliases": [
+            "gps spoof"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Man-in-the-browser attack",
+          "aliases": [
+            "man in the browser",
+            "mitb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rowhammer",
+          "aliases": [
+            "row hammer",
+            "rowhammer attack"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

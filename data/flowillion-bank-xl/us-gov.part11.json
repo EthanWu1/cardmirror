@@ -1,0 +1,1045 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-statutes-tech-privacy",
+      "event": "policy",
+      "theme": "statutes-tech",
+      "text": "Name a US federal technology, privacy, media or intellectual property statute",
+      "answers": [
+        {
+          "text": "Communications Decency Act",
+          "aliases": [
+            "cda",
+            "section 230",
+            "cda 230"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Digital Millennium Copyright Act",
+          "aliases": [
+            "dmca"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Telecommunications Act of 1996",
+          "aliases": [
+            "telecom act",
+            "telecommunications act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Computer Fraud and Abuse Act",
+          "aliases": [
+            "cfaa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Freedom of Information Act",
+          "aliases": [
+            "foia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Privacy Act of 1974",
+          "aliases": [
+            "privacy act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Electronic Communications Privacy Act",
+          "aliases": [
+            "ecpa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Children's Online Privacy Protection Act",
+          "aliases": [
+            "coppa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Copyright Act of 1976",
+          "aliases": [
+            "copyright act",
+            "1976 copyright act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Communications Act of 1934",
+          "aliases": [
+            "communications act",
+            "fcc act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Family Educational Rights and Privacy Act",
+          "aliases": [
+            "ferpa",
+            "buckley amendment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CAN-SPAM Act",
+          "aliases": [
+            "can spam act",
+            "can-spam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Video Privacy Protection Act",
+          "aliases": [
+            "vppa",
+            "bork bill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Driver's Privacy Protection Act",
+          "aliases": [
+            "dppa",
+            "drivers privacy protection act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Children's Internet Protection Act",
+          "aliases": [
+            "cipa filter",
+            "cipa internet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Communications Assistance for Law Enforcement Act",
+          "aliases": [
+            "calea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cable Communications Policy Act",
+          "aliases": [
+            "cable act of 1984"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lanham Act",
+          "aliases": [
+            "trademark act",
+            "lanham trademark act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Patent Act",
+          "aliases": [
+            "patent act of 1952",
+            "title 35"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "America Invents Act",
+          "aliases": [
+            "aia",
+            "leahy-smith america invents act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defend Trade Secrets Act",
+          "aliases": [
+            "dtsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic Espionage Act",
+          "aliases": [
+            "eea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Take It Down Act",
+          "aliases": [
+            "take it down act of 2025"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Protecting Americans from Foreign Adversary Controlled Applications Act",
+          "aliases": [
+            "tiktok ban law",
+            "pafacaa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cybersecurity Information Sharing Act",
+          "aliases": [
+            "cisa act",
+            "cisa 2015"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cyber Incident Reporting for Critical Infrastructure Act",
+          "aliases": [
+            "circia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Information Security Modernization Act",
+          "aliases": [
+            "fisma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "E-Government Act",
+          "aliases": [
+            "e-government act of 2002",
+            "egov act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paperwork Reduction Act",
+          "aliases": [
+            "pra paperwork"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Government in the Sunshine Act",
+          "aliases": [
+            "sunshine act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Advisory Committee Act",
+          "aliases": [
+            "faca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Internet Tax Freedom Act",
+          "aliases": [
+            "itfa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Music Modernization Act",
+          "aliases": [
+            "mma music",
+            "orrin g. hatch-bob goodlatte music modernization act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Copyright Term Extension Act",
+          "aliases": [
+            "sonny bono copyright term extension act",
+            "ctea",
+            "mickey mouse protection act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Audio Home Recording Act",
+          "aliases": [
+            "ahra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Telephone Consumer Protection Act of 1991",
+          "aliases": [
+            "tcpa 1991"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Radio Act of 1927",
+          "aliases": [
+            "radio act",
+            "federal radio act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Broadcasting Act",
+          "aliases": [
+            "public broadcasting act of 1967"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Satellite Home Viewer Act",
+          "aliases": [
+            "shva"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Online Copyright Infringement Liability Limitation Act",
+          "aliases": [
+            "ocilla",
+            "dmca title ii"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anticybersquatting Consumer Protection Act",
+          "aliases": [
+            "acpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Digital Performance Right in Sound Recordings Act",
+          "aliases": [
+            "dprsra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fair and Accurate Credit Transactions Act",
+          "aliases": [
+            "facta"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to Financial Privacy Act",
+          "aliases": [
+            "rfpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cable Television Consumer Protection and Competition Act",
+          "aliases": [
+            "cable act of 1992"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Telephone Records and Privacy Protection Act",
+          "aliases": [
+            "trppa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pen Register Act",
+          "aliases": [
+            "pen register and trap and trace statute",
+            "pen/trap act"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-statutes-government-structure",
+      "event": "policy",
+      "theme": "statutes-government",
+      "text": "Name a US federal statute about how government, elections or the courts operate",
+      "answers": [
+        {
+          "text": "Administrative Procedure Act",
+          "aliases": [
+            "apa"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Judiciary Act of 1789",
+          "aliases": [
+            "judiciary act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Election Campaign Act",
+          "aliases": [
+            "feca campaign",
+            "feca elections"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bipartisan Campaign Reform Act",
+          "aliases": [
+            "bcra",
+            "mccain-feingold act",
+            "mccain-feingold",
+            "mccain feingold"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hatch Act",
+          "aliases": [
+            "hatch act of 1939"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pendleton Act",
+          "aliases": [
+            "pendleton civil service reform act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ethics in Government Act",
+          "aliases": [
+            "ethics in government act of 1978"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presidential Succession Act",
+          "aliases": [
+            "presidential succession act of 1947",
+            "succession act of 1947"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Electoral Count Act",
+          "aliases": [
+            "electoral count act of 1887",
+            "eca"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Electoral Count Reform Act",
+          "aliases": [
+            "ecra elections",
+            "electoral count reform and presidential transition improvement act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congressional Review Act",
+          "aliases": [
+            "cra"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presidential Records Act",
+          "aliases": [
+            "pra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inspector General Act",
+          "aliases": [
+            "inspector general act of 1978"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Service Reform Act",
+          "aliases": [
+            "civil service reform act of 1978",
+            "csra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whistleblower Protection Act",
+          "aliases": [
+            "wpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regulatory Flexibility Act",
+          "aliases": [
+            "rfa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Unfunded Mandates Reform Act",
+          "aliases": [
+            "umra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Register Act",
+          "aliases": [
+            "federal register act of 1935"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antideficiency Act",
+          "aliases": [
+            "anti-deficiency act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impoundment Control Act",
+          "aliases": [
+            "ica",
+            "impoundment control act of 1974"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Honest Leadership and Open Government Act",
+          "aliases": [
+            "hloga",
+            "hlog act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "STOCK Act",
+          "aliases": [
+            "stop trading on congressional knowledge act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lobbying Disclosure Act",
+          "aliases": [
+            "lda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tillman Act",
+          "aliases": [
+            "tillman act of 1907"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Corrupt Practices Act",
+          "aliases": [
+            "corrupt practices act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judiciary Act of 1801",
+          "aliases": [
+            "midnight judges act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judiciary Act of 1925",
+          "aliases": [
+            "judges bill",
+            "certiorari act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evarts Act",
+          "aliases": [
+            "circuit courts of appeals act",
+            "judiciary act of 1891"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rules Enabling Act",
+          "aliases": [
+            "rules enabling act of 1934"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Vacancies Reform Act",
+          "aliases": [
+            "fvra",
+            "vacancies act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presidential Transition Act",
+          "aliases": [
+            "pta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Independent Counsel Act",
+          "aliases": [
+            "independent counsel statute"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethics Reform Act",
+          "aliases": [
+            "ethics reform act of 1989"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Government Performance and Results Act",
+          "aliases": [
+            "gpra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Property and Administrative Services Act",
+          "aliases": [
+            "fpasa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Budget Enforcement Act",
+          "aliases": [
+            "bea 1990"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Line Item Veto Act",
+          "aliases": [
+            "line item veto act of 1996"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tenure of Office Act",
+          "aliases": [
+            "tenure of office act of 1867"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reconstruction Acts",
+          "aliases": [
+            "military reconstruction acts",
+            "reconstruction act of 1867"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Force Act of 1833",
+          "aliases": [
+            "force bill",
+            "force bill of 1833"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Apportionment Act of 1842",
+          "aliases": [
+            "single-member district law of 1842"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Permanent Apportionment Act",
+          "aliases": [
+            "reapportionment act of 1929",
+            "apportionment act of 1929"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Uniform Congressional District Act",
+          "aliases": [
+            "single-member district act",
+            "uniform congressional district act of 1967"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Overseas Citizens Voting Rights Act",
+          "aliases": [
+            "ocvra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Presidential Election Campaign Fund Act",
+          "aliases": [
+            "presidential election campaign fund act of 1966"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Regulation of Lobbying Act",
+          "aliases": [
+            "federal regulation of lobbying act of 1946"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legislative Reorganization Act",
+          "aliases": [
+            "legislative reorganization act of 1946",
+            "legislative reorganization act of 1970"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Government Employees Training Act",
+          "aliases": [
+            "geta"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reorganization Act of 1939",
+          "aliases": [
+            "reorganization act",
+            "reorganization act of 1949"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Freedmen's Bureau Act",
+          "aliases": [
+            "freedmens bureau act",
+            "bureau of refugees freedmen and abandoned lands act"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-federal-courts",
+      "event": "congress",
+      "theme": "courts",
+      "text": "Name a US federal court or federal court of appeals",
+      "answers": [
+        {
+          "text": "Supreme Court of the United States",
+          "aliases": [
+            "supreme court",
+            "scotus",
+            "us supreme court"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "US District Court",
+          "aliases": [
+            "district court",
+            "federal district court",
+            "us district courts"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "US Court of Appeals",
+          "aliases": [
+            "court of appeals",
+            "circuit court of appeals",
+            "federal appeals court"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ninth Circuit",
+          "aliases": [
+            "9th circuit",
+            "ninth circuit court of appeals",
+            "9th cir"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "D.C. Circuit",
+          "aliases": [
+            "dc circuit",
+            "district of columbia circuit",
+            "dc court of appeals federal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fifth Circuit",
+          "aliases": [
+            "5th circuit",
+            "fifth circuit court of appeals"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Second Circuit",
+          "aliases": [
+            "2nd circuit",
+            "second circuit court of appeals"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Circuit",
+          "aliases": [
+            "court of appeals for the federal circuit",
+            "cafc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "First Circuit",
+          "aliases": [
+            "1st circuit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Third Circuit",
+          "aliases": [
+            "3rd circuit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fourth Circuit",
+          "aliases": [
+            "4th circuit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sixth Circuit",
+          "aliases": [
+            "6th circuit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Seventh Circuit",
+          "aliases": [
+            "7th circuit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eighth Circuit",
+          "aliases": [
+            "8th circuit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tenth Circuit",
+          "aliases": [
+            "10th circuit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eleventh Circuit",
+          "aliases": [
+            "11th circuit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Bankruptcy Court",
+          "aliases": [
+            "bankruptcy court",
+            "bankruptcy courts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Tax Court",
+          "aliases": [
+            "tax court"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Foreign Intelligence Surveillance Court",
+          "aliases": [
+            "fisa court",
+            "fisc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Court of International Trade",
+          "aliases": [
+            "court of international trade",
+            "cit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Court of Federal Claims",
+          "aliases": [
+            "court of federal claims",
+            "claims court"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Court of Appeals for Veterans Claims",
+          "aliases": [
+            "court of appeals for veterans claims",
+            "cavc",
+            "veterans court"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Court of Appeals for the Armed Forces",
+          "aliases": [
+            "court of appeals for the armed forces",
+            "caaf",
+            "military appeals court"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign Intelligence Surveillance Court of Review",
+          "aliases": [
+            "fisa court of review",
+            "fiscr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judicial Panel on Multidistrict Litigation",
+          "aliases": [
+            "jpml",
+            "mdl panel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Court of Military Commission Review",
+          "aliases": [
+            "court of military commission review",
+            "cmcr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Army Court of Criminal Appeals",
+          "aliases": [
+            "acca",
+            "army acca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Navy-Marine Corps Court of Criminal Appeals",
+          "aliases": [
+            "nmcca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Air Force Court of Criminal Appeals",
+          "aliases": [
+            "afcca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coast Guard Court of Criminal Appeals",
+          "aliases": [
+            "cgcca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alien Terrorist Removal Court",
+          "aliases": [
+            "atrc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Court of Customs and Patent Appeals",
+          "aliases": [
+            "court of customs and patent appeals",
+            "ccpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Court of Claims",
+          "aliases": [
+            "court of claims"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Temporary Emergency Court of Appeals",
+          "aliases": [
+            "teca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Commerce Court",
+          "aliases": [
+            "united states commerce court"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Territorial district court",
+          "aliases": [
+            "district court of guam",
+            "district court of the virgin islands",
+            "district court of the northern mariana islands"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Court of Customs Appeals",
+          "aliases": [
+            "court of customs appeals"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Regional Rail Reorganization Court",
+          "aliases": [
+            "special court rrra",
+            "special court regional rail reorganization act"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

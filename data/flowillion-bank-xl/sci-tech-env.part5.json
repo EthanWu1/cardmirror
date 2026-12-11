@@ -1,0 +1,4440 @@
+{
+  "slice": "sci-tech-env",
+  "prompts": [
+    {
+      "id": "xl-sci-tech-env-space-missions",
+      "event": "pf",
+      "theme": "space-exploration",
+      "text": "Name a space mission, probe, telescope or crewed spaceflight program",
+      "answers": [
+        {
+          "text": "Apollo",
+          "aliases": [
+            "apollo program",
+            "apollo 11",
+            "apollo missions"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hubble Space Telescope",
+          "aliases": [
+            "hubble",
+            "hst"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "James Webb Space Telescope",
+          "aliases": [
+            "jwst",
+            "webb",
+            "james webb telescope"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Voyager",
+          "aliases": [
+            "voyager 1",
+            "voyager 2",
+            "voyager program"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Space Station",
+          "aliases": [
+            "iss"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Space Shuttle",
+          "aliases": [
+            "shuttle",
+            "space shuttle program",
+            "nasa shuttle"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sputnik",
+          "aliases": [
+            "sputnik 1",
+            "sputnik 2"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Curiosity",
+          "aliases": [
+            "curiosity rover",
+            "mars science laboratory",
+            "msl"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Perseverance",
+          "aliases": [
+            "perseverance rover",
+            "mars 2020"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mercury program",
+          "aliases": [
+            "project mercury",
+            "mercury seven",
+            "mercury"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gemini program",
+          "aliases": [
+            "project gemini",
+            "gemini"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Artemis program",
+          "aliases": [
+            "artemis",
+            "artemis missions",
+            "artemis 1",
+            "artemis ii"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cassini-Huygens",
+          "aliases": [
+            "cassini",
+            "huygens",
+            "cassini huygens",
+            "cassini mission"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New Horizons",
+          "aliases": [
+            "new horizons probe",
+            "pluto flyby"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pioneer",
+          "aliases": [
+            "pioneer 10",
+            "pioneer 11",
+            "pioneer program"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Viking",
+          "aliases": [
+            "viking 1",
+            "viking 2",
+            "viking landers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mariner",
+          "aliases": [
+            "mariner program",
+            "mariner 4",
+            "mariner 10"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Skylab",
+          "aliases": [
+            "skylab space station"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mir",
+          "aliases": [
+            "mir space station"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tiangong",
+          "aliases": [
+            "tiangong space station",
+            "chinese space station"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Soyuz",
+          "aliases": [
+            "soyuz program",
+            "soyuz spacecraft"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vostok",
+          "aliases": [
+            "vostok program",
+            "vostok 1"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Opportunity",
+          "aliases": [
+            "opportunity rover",
+            "mer-b"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spirit",
+          "aliases": [
+            "spirit rover",
+            "mer-a"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Juno",
+          "aliases": [
+            "juno jupiter probe",
+            "juno mission"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Galileo",
+          "aliases": [
+            "galileo probe",
+            "galileo orbiter",
+            "galileo jupiter mission"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kepler",
+          "aliases": [
+            "kepler space telescope",
+            "kepler mission"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Parker Solar Probe",
+          "aliases": [
+            "parker probe",
+            "psp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chandrayaan",
+          "aliases": [
+            "chandrayaan-3",
+            "chandrayaan-1",
+            "chandrayaan-2",
+            "chandrayaan 3"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chang'e",
+          "aliases": [
+            "chang e",
+            "chang'e 4",
+            "chang'e 5",
+            "chang'e program"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Falcon 9",
+          "aliases": [
+            "falcon9",
+            "spacex falcon 9",
+            "falcon heavy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Starship",
+          "aliases": [
+            "spacex starship",
+            "super heavy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crew Dragon",
+          "aliases": [
+            "dragon capsule",
+            "spacex dragon",
+            "dragon 2",
+            "dragon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Space Launch System",
+          "aliases": [
+            "sls"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Orion",
+          "aliases": [
+            "orion capsule",
+            "orion spacecraft",
+            "orion mpcv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boeing Starliner",
+          "aliases": [
+            "starliner",
+            "cst-100"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chandra X-ray Observatory",
+          "aliases": [
+            "chandra",
+            "axaf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spitzer Space Telescope",
+          "aliases": [
+            "spitzer",
+            "sirtf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "TESS",
+          "aliases": [
+            "transiting exoplanet survey satellite"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gaia",
+          "aliases": [
+            "gaia space observatory",
+            "gaia mission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Planck",
+          "aliases": [
+            "planck satellite",
+            "planck space observatory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "COBE",
+          "aliases": [
+            "cosmic background explorer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "WMAP",
+          "aliases": [
+            "wilkinson microwave anisotropy probe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Herschel Space Observatory",
+          "aliases": [
+            "herschel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fermi Gamma-ray Space Telescope",
+          "aliases": [
+            "fermi",
+            "fermi telescope",
+            "glast"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Euclid",
+          "aliases": [
+            "euclid space telescope",
+            "euclid mission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SOHO",
+          "aliases": [
+            "solar and heliospheric observatory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solar Orbiter",
+          "aliases": [
+            "solo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rosetta",
+          "aliases": [
+            "rosetta probe",
+            "philae",
+            "rosetta mission",
+            "rosetta and philae"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Magellan",
+          "aliases": [
+            "magellan venus probe",
+            "magellan mission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MESSENGER",
+          "aliases": [
+            "messenger probe",
+            "mercury messenger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "BepiColombo",
+          "aliases": [
+            "bepi colombo",
+            "bepicolombo mission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hayabusa",
+          "aliases": [
+            "hayabusa2",
+            "hayabusa 2"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "OSIRIS-REx",
+          "aliases": [
+            "osiris rex",
+            "osiris-apex",
+            "osiris apex"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dawn",
+          "aliases": [
+            "dawn spacecraft",
+            "dawn mission",
+            "dawn probe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "DART",
+          "aliases": [
+            "double asteroid redirection test",
+            "dart mission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lucy",
+          "aliases": [
+            "lucy mission",
+            "lucy spacecraft",
+            "lucy trojan mission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Psyche",
+          "aliases": [
+            "psyche mission",
+            "psyche spacecraft"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Europa Clipper",
+          "aliases": [
+            "clipper",
+            "europa clipper mission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "JUICE",
+          "aliases": [
+            "jupiter icy moons explorer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mars Reconnaissance Orbiter",
+          "aliases": [
+            "mro"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mars Odyssey",
+          "aliases": [
+            "2001 mars odyssey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MAVEN",
+          "aliases": [
+            "mars atmosphere and volatile evolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mars Express",
+          "aliases": [
+            "mars express orbiter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mars Pathfinder",
+          "aliases": [
+            "sojourner",
+            "pathfinder",
+            "sojourner rover"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Phoenix",
+          "aliases": [
+            "phoenix mars lander",
+            "phoenix lander"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "InSight",
+          "aliases": [
+            "insight lander",
+            "insight mars lander"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ingenuity",
+          "aliases": [
+            "ingenuity helicopter",
+            "mars helicopter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tianwen",
+          "aliases": [
+            "tianwen-1",
+            "tianwen 1",
+            "tianwen-2",
+            "zhurong"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Luna program",
+          "aliases": [
+            "luna",
+            "luna 2",
+            "luna 9",
+            "luna 3"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Venera",
+          "aliases": [
+            "venera program",
+            "venera 7",
+            "venera 9",
+            "venera 13"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Explorer 1",
+          "aliases": [
+            "explorer",
+            "explorer program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Salyut",
+          "aliases": [
+            "salyut program",
+            "salyut 1",
+            "salyut space station"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Voskhod",
+          "aliases": [
+            "voskhod program",
+            "voskhod 2"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vanguard",
+          "aliases": [
+            "vanguard program",
+            "vanguard tv-3"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Blue Origin New Shepard",
+          "aliases": [
+            "new shepard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ranger",
+          "aliases": [
+            "ranger program",
+            "ranger 7"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Surveyor",
+          "aliases": [
+            "surveyor program",
+            "surveyor 1"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lunar Orbiter",
+          "aliases": [
+            "lunar orbiter program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lunar Reconnaissance Orbiter",
+          "aliases": [
+            "lro"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "LCROSS",
+          "aliases": [
+            "lunar crater observation and sensing satellite"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "GRAIL",
+          "aliases": [
+            "gravity recovery and interior laboratory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Clementine",
+          "aliases": [
+            "clementine mission",
+            "clementine lunar probe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lunar Prospector",
+          "aliases": [
+            "lunar prospector mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SMART-1",
+          "aliases": [
+            "smart 1",
+            "smart-1 lunar probe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kaguya",
+          "aliases": [
+            "selene",
+            "selene kaguya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hipparcos",
+          "aliases": [
+            "hipparcos satellite"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "XMM-Newton",
+          "aliases": [
+            "xmm newton",
+            "xmm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Swift",
+          "aliases": [
+            "neil gehrels swift observatory",
+            "swift gamma-ray burst mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "NuSTAR",
+          "aliases": [
+            "nuclear spectroscopic telescope array"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Compton Gamma Ray Observatory",
+          "aliases": [
+            "cgro",
+            "compton observatory",
+            "compton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "IRAS",
+          "aliases": [
+            "infrared astronomical satellite"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ulysses",
+          "aliases": [
+            "ulysses solar probe",
+            "ulysses mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Giotto",
+          "aliases": [
+            "giotto probe",
+            "giotto halley mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stardust",
+          "aliases": [
+            "stardust mission",
+            "stardust-next"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deep Impact",
+          "aliases": [
+            "deep impact mission",
+            "epoxi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Genesis",
+          "aliases": [
+            "genesis solar wind mission",
+            "genesis mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "NEAR Shoemaker",
+          "aliases": [
+            "near",
+            "near shoemaker mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Akatsuki",
+          "aliases": [
+            "venus climate orbiter",
+            "planet-c"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Venus Express",
+          "aliases": [
+            "venus express orbiter"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mangalyaan",
+          "aliases": [
+            "mars orbiter mission",
+            "mom",
+            "mangalyaan mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hope probe",
+          "aliases": [
+            "emirates mars mission",
+            "al-amal",
+            "al amal",
+            "hope mars probe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ExoMars",
+          "aliases": [
+            "exomars trace gas orbiter",
+            "tgo",
+            "rosalind franklin rover",
+            "exomars mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Beagle 2",
+          "aliases": [
+            "beagle2",
+            "beagle 2 lander"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mars Climate Orbiter",
+          "aliases": [
+            "mco",
+            "mars climate orbiter mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mars Polar Lander",
+          "aliases": [
+            "mpl",
+            "mars polar lander mission"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mars Global Surveyor",
+          "aliases": [
+            "mgs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mars Observer",
+          "aliases": [
+            "mars observer probe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fobos-Grunt",
+          "aliases": [
+            "phobos-grunt",
+            "phobos grunt",
+            "fobos grunt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zond",
+          "aliases": [
+            "zond program",
+            "zond 5",
+            "zond 7"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Apollo-Soyuz Test Project",
+          "aliases": [
+            "astp",
+            "apollo soyuz",
+            "apollo-soyuz"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Space Shuttle Challenger",
+          "aliases": [
+            "challenger",
+            "sts-51-l"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lunokhod",
+          "aliases": [
+            "lunokhod 1",
+            "lunokhod 2",
+            "lunokhod rover"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-env-ngos",
+      "event": "pf",
+      "theme": "environmental-groups",
+      "text": "Name an environmental or conservation organization or advocacy group",
+      "answers": [
+        {
+          "text": "Greenpeace",
+          "aliases": [
+            "greenpeace international"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Wildlife Fund",
+          "aliases": [
+            "wwf",
+            "world wide fund for nature"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sierra Club",
+          "aliases": [
+            "the sierra club"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Nature Conservancy",
+          "aliases": [
+            "nature conservancy",
+            "tnc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Friends of the Earth",
+          "aliases": [
+            "foe",
+            "friends of the earth international"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Environmental Defense Fund",
+          "aliases": [
+            "edf"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Natural Resources Defense Council",
+          "aliases": [
+            "nrdc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "350.org",
+          "aliases": [
+            "350",
+            "350 org"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sunrise Movement",
+          "aliases": [
+            "sunrise",
+            "the sunrise movement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Extinction Rebellion",
+          "aliases": [
+            "xr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fridays for Future",
+          "aliases": [
+            "school strike for climate",
+            "climate strike",
+            "fff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Audubon Society",
+          "aliases": [
+            "audubon",
+            "audubon society"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sea Shepherd",
+          "aliases": [
+            "sea shepherd conservation society"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Earthjustice",
+          "aliases": [
+            "earth justice",
+            "sierra club legal defense fund"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conservation International",
+          "aliases": [
+            "conservation intl"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Just Stop Oil",
+          "aliases": [
+            "jso"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rainforest Action Network",
+          "aliases": [
+            "ran"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rainforest Alliance",
+          "aliases": [
+            "rainforest alliance certified"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Union of Concerned Scientists",
+          "aliases": [
+            "ucs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Resources Institute",
+          "aliases": [
+            "wri"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wilderness Society",
+          "aliases": [
+            "the wilderness society"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ocean Conservancy",
+          "aliases": [
+            "ocean conservancy international coastal cleanup"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oceana",
+          "aliases": [
+            "oceana inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wildlife Conservation Society",
+          "aliases": [
+            "wcs",
+            "bronx zoo society"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Wildlife Federation",
+          "aliases": [
+            "nwf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defenders of Wildlife",
+          "aliases": [
+            "defenders"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Center for Biological Diversity",
+          "aliases": [
+            "cbd center",
+            "biological diversity center",
+            "the center for biological diversity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Earth First!",
+          "aliases": [
+            "earth first",
+            "earthfirst"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Earth Liberation Front",
+          "aliases": [
+            "elf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environmental Working Group",
+          "aliases": [
+            "ewg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Citizens' Climate Lobby",
+          "aliases": [
+            "ccl",
+            "citizens climate lobby"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ClientEarth",
+          "aliases": [
+            "client earth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environmental Investigation Agency",
+          "aliases": [
+            "eia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ducks Unlimited",
+          "aliases": [
+            "ducks unlimited inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trout Unlimited",
+          "aliases": [
+            "trout unlimited inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surfrider Foundation",
+          "aliases": [
+            "surfrider"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Waterkeeper Alliance",
+          "aliases": [
+            "waterkeepers",
+            "riverkeeper"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Climate Action Network",
+          "aliases": [
+            "can international",
+            "can-i"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public Citizen",
+          "aliases": [
+            "public citizen inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cousteau Society",
+          "aliases": [
+            "the cousteau society",
+            "equipe cousteau"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zero Hour",
+          "aliases": [
+            "zero hour youth climate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ende Gelande",
+          "aliases": [
+            "ende gelaende",
+            "ende gelande coal protests"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Youth Climate Strike",
+          "aliases": [
+            "us youth climate strike",
+            "youth climate strike us"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Last Generation",
+          "aliases": [
+            "letzte generation",
+            "last generation germany"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Worldwatch Institute",
+          "aliases": [
+            "worldwatch"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resources for the Future",
+          "aliases": [
+            "rff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Climate Central",
+          "aliases": [
+            "climate central org"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Environmental Law Institute",
+          "aliases": [
+            "eli",
+            "environmental law institute dc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pesticide Action Network",
+          "aliases": [
+            "pan",
+            "pan international"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Basel Action Network",
+          "aliases": [
+            "ban basel",
+            "basel action network ban"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Forest Stewardship Council",
+          "aliases": [
+            "fsc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marine Stewardship Council",
+          "aliases": [
+            "msc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BirdLife International",
+          "aliases": [
+            "birdlife"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fauna and Flora International",
+          "aliases": [
+            "fauna & flora international",
+            "ffi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "TRAFFIC",
+          "aliases": [
+            "traffic network",
+            "traffic wildlife trade monitoring network"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rewilding Europe",
+          "aliases": [
+            "rewilding europe org"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mighty Earth",
+          "aliases": [
+            "mighty earth org"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chipko Movement",
+          "aliases": [
+            "chipko",
+            "chipko andolan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Green Belt Movement",
+          "aliases": [
+            "gbm",
+            "green belt movement kenya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Narmada Bachao Andolan",
+          "aliases": [
+            "nba",
+            "save the narmada movement",
+            "narmada bachao"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Project Drawdown",
+          "aliases": [
+            "drawdown"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-intergov-bodies",
+      "event": "pf",
+      "theme": "international-institutions",
+      "text": "Name an intergovernmental body, fund or agency with a major environmental, climate or nuclear role",
+      "answers": [
+        {
+          "text": "IPCC",
+          "aliases": [
+            "intergovernmental panel on climate change"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNEP",
+          "aliases": [
+            "united nations environment programme",
+            "un environment programme",
+            "un environment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "IAEA",
+          "aliases": [
+            "international atomic energy agency"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNFCCC Secretariat",
+          "aliases": [
+            "unfccc",
+            "un climate change secretariat"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Energy Agency",
+          "aliases": [
+            "iea"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "World Meteorological Organization",
+          "aliases": [
+            "wmo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "IUCN",
+          "aliases": [
+            "international union for conservation of nature"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Green Climate Fund",
+          "aliases": [
+            "gcf"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Global Environment Facility",
+          "aliases": [
+            "gef"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Renewable Energy Agency",
+          "aliases": [
+            "irena"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Maritime Organization",
+          "aliases": [
+            "imo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "FAO",
+          "aliases": [
+            "food and agriculture organization",
+            "un food and agriculture organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "World Bank",
+          "aliases": [
+            "ibrd",
+            "world bank group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNESCO",
+          "aliases": [
+            "united nations educational scientific and cultural organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "IPBES",
+          "aliases": [
+            "intergovernmental science-policy platform on biodiversity and ecosystem services"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Civil Aviation Organization",
+          "aliases": [
+            "icao"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adaptation Fund",
+          "aliases": [
+            "the adaptation fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Climate Investment Funds",
+          "aliases": [
+            "cif",
+            "cifs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fund for responding to Loss and Damage",
+          "aliases": [
+            "loss and damage fund",
+            "frld"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Development Programme",
+          "aliases": [
+            "undp",
+            "united nations development programme"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Seabed Authority",
+          "aliases": [
+            "isa",
+            "seabed authority"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Whaling Commission",
+          "aliases": [
+            "iwc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN-Habitat",
+          "aliases": [
+            "un habitat",
+            "united nations human settlements programme"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intergovernmental Oceanographic Commission",
+          "aliases": [
+            "ioc",
+            "ioc-unesco"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CTBTO",
+          "aliases": [
+            "comprehensive nuclear-test-ban treaty organization",
+            "ctbt organization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ITER Organization",
+          "aliases": [
+            "iter",
+            "international thermonuclear experimental reactor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Euratom",
+          "aliases": [
+            "european atomic energy community"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "OECD Nuclear Energy Agency",
+          "aliases": [
+            "nea",
+            "oecd nea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arctic Council",
+          "aliases": [
+            "arctic council secretariat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antarctic Treaty Secretariat",
+          "aliases": [
+            "atcm",
+            "antarctic treaty consultative meeting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commission for the Conservation of Antarctic Marine Living Resources",
+          "aliases": [
+            "ccamlr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Technology Executive Committee",
+          "aliases": [
+            "tec",
+            "unfccc technology mechanism",
+            "climate technology centre and network",
+            "ctcn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Scientific Committee on Antarctic Research",
+          "aliases": [
+            "scar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on International Trade in Endangered Species Secretariat",
+          "aliases": [
+            "cites secretariat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ramsar Secretariat",
+          "aliases": [
+            "ramsar convention secretariat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Group on Earth Observations",
+          "aliases": [
+            "geo",
+            "geoss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Tropical Timber Organization",
+          "aliases": [
+            "itto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mekong River Commission",
+          "aliases": [
+            "mrc"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-gmo-organisms",
+      "event": "ld",
+      "theme": "genetic-engineering",
+      "text": "Name a genetically engineered crop or animal that has been commercialised or approved",
+      "answers": [
+        {
+          "text": "Bt corn",
+          "aliases": [
+            "bt maize",
+            "insect-resistant corn",
+            "mon810"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Roundup Ready soybeans",
+          "aliases": [
+            "gm soybeans",
+            "glyphosate-resistant soy",
+            "roundup ready soy",
+            "herbicide-tolerant soybean"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Golden Rice",
+          "aliases": [
+            "vitamin a rice",
+            "golden rice gr2e"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "AquAdvantage salmon",
+          "aliases": [
+            "gm salmon",
+            "genetically engineered salmon",
+            "aquabounty salmon",
+            "frankenfish"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bt cotton",
+          "aliases": [
+            "insect-resistant cotton",
+            "bollgard cotton"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flavr Savr tomato",
+          "aliases": [
+            "flavr savr",
+            "calgene tomato"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rainbow papaya",
+          "aliases": [
+            "virus-resistant papaya",
+            "gm papaya",
+            "sunup papaya"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "GloFish",
+          "aliases": [
+            "glo fish",
+            "fluorescent zebrafish",
+            "glofish tetra"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arctic apple",
+          "aliases": [
+            "non-browning apple",
+            "okanagan specialty fruits apple"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roundup Ready corn",
+          "aliases": [
+            "herbicide-tolerant corn",
+            "glyphosate-tolerant corn",
+            "nk603"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roundup Ready canola",
+          "aliases": [
+            "gm canola",
+            "herbicide-tolerant canola",
+            "liberty link canola"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roundup Ready sugar beets",
+          "aliases": [
+            "gm sugar beet",
+            "herbicide-tolerant sugar beet"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roundup Ready alfalfa",
+          "aliases": [
+            "gm alfalfa",
+            "herbicide-tolerant alfalfa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bt eggplant",
+          "aliases": [
+            "bt brinjal",
+            "insect-resistant eggplant"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Innate potato",
+          "aliases": [
+            "simplot innate potato",
+            "non-bruising potato",
+            "gm potato",
+            "innate russet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Virus-resistant squash",
+          "aliases": [
+            "gm squash",
+            "zucchini gm",
+            "asgrow squash",
+            "virus resistant squash"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pink pineapple",
+          "aliases": [
+            "del monte rosa pineapple",
+            "rosy pineapple",
+            "pinkglow pineapple"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Purple tomato",
+          "aliases": [
+            "norfolk purple tomato",
+            "anthocyanin tomato"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HB4 wheat",
+          "aliases": [
+            "drought-tolerant wheat",
+            "hb4",
+            "bioceres wheat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "GalSafe pig",
+          "aliases": [
+            "galsafe",
+            "alpha-gal-free pig",
+            "revivicor pig",
+            "gal-safe pig"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Bt soybean",
+          "aliases": [
+            "intacta soybean",
+            "insect-resistant soybean"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gene-edited high-oleic soybean",
+          "aliases": [
+            "calyxt soybean",
+            "high oleic soybean",
+            "high-oleic soybean oil"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bt banana",
+          "aliases": [
+            "qcav-4 banana",
+            "tr4 resistant banana",
+            "qcav-4"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "PRRS-resistant pig",
+          "aliases": [
+            "gene-edited pig prrs",
+            "genus pig",
+            "prrs resistant pig"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Slick-hair cattle",
+          "aliases": [
+            "heat-tolerant gene-edited cattle",
+            "slick cattle",
+            "gene-edited slick cattle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oxitec mosquito",
+          "aliases": [
+            "oxitec aedes aegypti",
+            "gm mosquito",
+            "friendly mosquito",
+            "ox513a"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Low-acrylamide potato",
+          "aliases": [
+            "gm low acrylamide potato",
+            "e12 potato",
+            "innate low acrylamide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cry1Ab maize",
+          "aliases": [
+            "bt11 maize",
+            "bt-11 corn",
+            "event bt11"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ringspot-resistant papaya",
+          "aliases": [
+            "ringspot virus-resistant papaya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gene-edited tomato with GABA",
+          "aliases": [
+            "sicilian rouge tomato",
+            "gaba tomato",
+            "sanatech tomato",
+            "sicilian rouge high gaba"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gene-edited sea bream",
+          "aliases": [
+            "regional fish sea bream",
+            "regional fish gene-edited sea bream",
+            "madai",
+            "tiger puffer",
+            "gene-edited red sea bream"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gene-edited waxy corn",
+          "aliases": [
+            "waxy corn",
+            "corteva waxy corn"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-plastics",
+      "event": "pf",
+      "theme": "plastics",
+      "text": "Name a type of plastic or polymer",
+      "answers": [
+        {
+          "text": "PET",
+          "aliases": [
+            "polyethylene terephthalate",
+            "pete"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Polyethylene",
+          "aliases": [
+            "pe",
+            "hdpe",
+            "ldpe",
+            "high-density polyethylene",
+            "low-density polyethylene"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "PVC",
+          "aliases": [
+            "polyvinyl chloride",
+            "vinyl"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Polypropylene",
+          "aliases": [
+            "pp"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Polystyrene",
+          "aliases": [
+            "ps",
+            "styrofoam",
+            "expanded polystyrene",
+            "eps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nylon",
+          "aliases": [
+            "polyamide",
+            "pa6",
+            "nylon 6,6"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polycarbonate",
+          "aliases": [
+            "pc plastic",
+            "lexan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Teflon",
+          "aliases": [
+            "ptfe",
+            "polytetrafluoroethylene"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polyurethane",
+          "aliases": [
+            "pu",
+            "pur",
+            "spandex"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Acrylic",
+          "aliases": [
+            "pmma",
+            "plexiglas",
+            "plexiglass",
+            "polymethyl methacrylate",
+            "perspex"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "ABS",
+          "aliases": [
+            "acrylonitrile butadiene styrene",
+            "lego plastic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bakelite",
+          "aliases": [
+            "phenolic resin",
+            "phenol formaldehyde"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Silicone",
+          "aliases": [
+            "polysiloxane",
+            "silicone rubber"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polylactic acid",
+          "aliases": [
+            "pla",
+            "polylactide"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Epoxy",
+          "aliases": [
+            "epoxy resin",
+            "epoxide"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polyhydroxyalkanoates",
+          "aliases": [
+            "pha",
+            "phb",
+            "phas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kevlar",
+          "aliases": [
+            "para-aramid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Celluloid",
+          "aliases": [
+            "cellulose nitrate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cellophane",
+          "aliases": [
+            "regenerated cellulose film"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "PEEK",
+          "aliases": [
+            "polyether ether ketone",
+            "polyetheretherketone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "PETG",
+          "aliases": [
+            "glycol-modified pet",
+            "polyethylene terephthalate glycol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polyvinylidene fluoride",
+          "aliases": [
+            "pvdf",
+            "kynar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polyoxymethylene",
+          "aliases": [
+            "pom",
+            "acetal",
+            "delrin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polyvinyl acetate",
+          "aliases": [
+            "pvac",
+            "pva glue",
+            "white glue polymer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polyvinyl alcohol",
+          "aliases": [
+            "pvoh",
+            "pva",
+            "pvoh film"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polybutylene adipate terephthalate",
+          "aliases": [
+            "pbat",
+            "ecoflex"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polybutylene succinate",
+          "aliases": [
+            "pbs",
+            "bionolle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polycaprolactone",
+          "aliases": [
+            "pcl"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polyethylene furanoate",
+          "aliases": [
+            "pef",
+            "polyethylene furandicarboxylate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polysulfone",
+          "aliases": [
+            "psu",
+            "polyethersulfone",
+            "pes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polyimide",
+          "aliases": [
+            "kapton",
+            "pi plastic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polybutylene terephthalate",
+          "aliases": [
+            "pbt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ultra-high-molecular-weight polyethylene",
+          "aliases": [
+            "uhmwpe",
+            "dyneema",
+            "spectra fiber"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polylactic-co-glycolic acid",
+          "aliases": [
+            "plga"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethylene vinyl acetate",
+          "aliases": [
+            "eva",
+            "eva foam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thermoplastic polyurethane",
+          "aliases": [
+            "tpu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Melamine formaldehyde",
+          "aliases": [
+            "melamine resin",
+            "formica resin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Urea-formaldehyde",
+          "aliases": [
+            "uf resin",
+            "urea formaldehyde"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polyphenylene sulfide",
+          "aliases": [
+            "pps",
+            "ryton"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-ocean-threats",
+      "event": "pf",
+      "theme": "oceans",
+      "text": "Name a threat to ocean health or marine ecosystems",
+      "answers": [
+        {
+          "text": "Overfishing",
+          "aliases": [
+            "overexploitation of fish",
+            "fish stock depletion",
+            "industrial fishing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Plastic pollution",
+          "aliases": [
+            "ocean plastic",
+            "marine debris",
+            "microplastics",
+            "plastic waste"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ocean acidification",
+          "aliases": [
+            "acidification"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Coral bleaching",
+          "aliases": [
+            "coral reef decline",
+            "reef bleaching"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Oil spills",
+          "aliases": [
+            "oil spill",
+            "offshore oil spills"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rising ocean temperatures",
+          "aliases": [
+            "ocean warming",
+            "sea surface temperature rise"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bycatch",
+          "aliases": [
+            "by-catch",
+            "incidental catch"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sea level rise",
+          "aliases": [
+            "rising seas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dead zones",
+          "aliases": [
+            "hypoxic zones",
+            "oxygen-depleted zones",
+            "eutrophication dead zones"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bottom trawling",
+          "aliases": [
+            "trawling",
+            "seabed trawling",
+            "bottom trawl"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deep-sea mining",
+          "aliases": [
+            "seabed mining",
+            "polymetallic nodule mining",
+            "deep sea mining"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agricultural runoff",
+          "aliases": [
+            "nutrient runoff",
+            "fertilizer runoff",
+            "nitrogen runoff",
+            "fertiliser runoff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ghost nets",
+          "aliases": [
+            "ghost fishing",
+            "abandoned fishing gear",
+            "derelict fishing gear",
+            "lost fishing nets"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Harmful algal blooms",
+          "aliases": [
+            "red tide",
+            "algal blooms",
+            "toxic algae",
+            "habs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Invasive species",
+          "aliases": [
+            "ballast water introductions",
+            "ballast water",
+            "alien species",
+            "lionfish"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Coastal development",
+          "aliases": [
+            "habitat destruction",
+            "coastal construction",
+            "shoreline development",
+            "urban sprawl on coasts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illegal fishing",
+          "aliases": [
+            "iuu fishing",
+            "illegal unreported and unregulated fishing",
+            "poaching at sea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shark finning",
+          "aliases": [
+            "finning",
+            "shark fin trade"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ocean deoxygenation",
+          "aliases": [
+            "declining ocean oxygen",
+            "oxygen loss"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shipping noise",
+          "aliases": [
+            "underwater noise",
+            "noise pollution at sea",
+            "vessel noise",
+            "acoustic pollution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ship strikes",
+          "aliases": [
+            "vessel collisions",
+            "ship collisions with whales",
+            "whale ship strikes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mangrove loss",
+          "aliases": [
+            "mangrove destruction",
+            "mangrove deforestation",
+            "shrimp farm mangrove clearing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sewage discharge",
+          "aliases": [
+            "untreated sewage",
+            "wastewater discharge",
+            "sewage pollution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aquaculture pollution",
+          "aliases": [
+            "fish farm pollution",
+            "salmon farm waste",
+            "sea lice",
+            "aquaculture waste"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sunscreen chemicals",
+          "aliases": [
+            "oxybenzone",
+            "reef-toxic sunscreen",
+            "sunscreen pollution",
+            "octinoxate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seismic surveys",
+          "aliases": [
+            "seismic airguns",
+            "airgun surveys",
+            "oil exploration seismic testing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Military sonar",
+          "aliases": [
+            "naval sonar",
+            "active sonar",
+            "sonar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whaling",
+          "aliases": [
+            "commercial whaling",
+            "whale hunting",
+            "scientific whaling"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marine heatwaves",
+          "aliases": [
+            "ocean heat waves"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sargassum blooms",
+          "aliases": [
+            "sargassum",
+            "great atlantic sargassum belt",
+            "sargassum influx"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thermal pollution from power plants",
+          "aliases": [
+            "power plant cooling water",
+            "heated effluent",
+            "thermal discharge to sea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dredging",
+          "aliases": [
+            "harbor dredging",
+            "channel dredging",
+            "dredge spoil dumping"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ocean dumping",
+          "aliases": [
+            "dumping at sea",
+            "marine dumping",
+            "dumping of waste at sea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Radioactive discharge",
+          "aliases": [
+            "fukushima water release",
+            "treated water release",
+            "nuclear waste dumping at sea",
+            "tritiated water release"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sea star wasting disease",
+          "aliases": [
+            "sea star wasting syndrome",
+            "sea star wasting",
+            "starfish wasting disease"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stony coral tissue loss disease",
+          "aliases": [
+            "sctld",
+            "coral disease",
+            "white band disease",
+            "white plague coral"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Lost cargo containers",
+          "aliases": [
+            "container spills",
+            "shipping container loss",
+            "lost shipping containers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chemical munitions dumping",
+          "aliases": [
+            "dumped munitions",
+            "underwater munitions",
+            "chemical weapons dumped at sea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cruise ship waste",
+          "aliases": [
+            "cruise ship pollution",
+            "greywater discharge",
+            "cruise ship discharges"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Loss of kelp forests",
+          "aliases": [
+            "kelp forest collapse",
+            "kelp decline",
+            "urchin barrens",
+            "kelp deforestation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pharmaceutical pollution",
+          "aliases": [
+            "drug residues in the ocean",
+            "antibiotic pollution",
+            "contraceptive hormone pollution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Atmospheric nitrogen deposition",
+          "aliases": [
+            "nitrogen deposition",
+            "airborne nutrient deposition",
+            "atmospheric deposition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gillnet entanglement",
+          "aliases": [
+            "gillnets",
+            "gill net bycatch",
+            "entanglement in fishing gear",
+            "whale entanglement"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-dams",
+      "event": "ld",
+      "theme": "dams",
+      "text": "Name a famous or controversial dam",
+      "answers": [
+        {
+          "text": "Hoover Dam",
+          "aliases": [
+            "boulder dam",
+            "hoover",
+            "lake mead dam"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Three Gorges Dam",
+          "aliases": [
+            "three gorges",
+            "yangtze three gorges dam"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Aswan High Dam",
+          "aliases": [
+            "aswan dam",
+            "high dam",
+            "aswan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Grand Coulee Dam",
+          "aliases": [
+            "grand coulee",
+            "coulee dam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Glen Canyon Dam",
+          "aliases": [
+            "glen canyon",
+            "lake powell dam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Itaipu Dam",
+          "aliases": [
+            "itaipu",
+            "itaipu binacional"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Grand Ethiopian Renaissance Dam",
+          "aliases": [
+            "gerd",
+            "renaissance dam",
+            "ethiopian renaissance dam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kariba Dam",
+          "aliases": [
+            "kariba",
+            "lake kariba dam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hetch Hetchy Dam",
+          "aliases": [
+            "hetch hetchy",
+            "o'shaughnessy dam",
+            "oshaughnessy dam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oroville Dam",
+          "aliases": [
+            "oroville",
+            "lake oroville dam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Belo Monte Dam",
+          "aliases": [
+            "belo monte",
+            "belo monte hydroelectric complex"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Atatürk Dam",
+          "aliases": [
+            "ataturk dam",
+            "ataturk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tarbela Dam",
+          "aliases": [
+            "tarbela"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Banqiao Dam",
+          "aliases": [
+            "banqiao",
+            "banqiao reservoir dam",
+            "banqiao dam failure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vajont Dam",
+          "aliases": [
+            "vajont",
+            "vaiont dam",
+            "vaiont"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "St. Francis Dam",
+          "aliases": [
+            "st francis dam",
+            "saint francis dam",
+            "st. francis dam failure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Teton Dam",
+          "aliases": [
+            "teton dam failure",
+            "teton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "South Fork Dam",
+          "aliases": [
+            "johnstown flood dam",
+            "south fork fishing and hunting club dam",
+            "johnstown dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sardar Sarovar Dam",
+          "aliases": [
+            "sardar sarovar",
+            "narmada dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tehri Dam",
+          "aliases": [
+            "tehri"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bhakra Nangal Dam",
+          "aliases": [
+            "bhakra dam",
+            "bhakra nangal",
+            "bhakra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ilisu Dam",
+          "aliases": [
+            "ilisu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mosul Dam",
+          "aliases": [
+            "saddam dam",
+            "mosul dam iraq"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rogun Dam",
+          "aliases": [
+            "rogun"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nurek Dam",
+          "aliases": [
+            "nurek"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Xiluodu Dam",
+          "aliases": [
+            "xiluodu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baihetan Dam",
+          "aliases": [
+            "baihetan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Xiaowan Dam",
+          "aliases": [
+            "xiaowan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bratsk Dam",
+          "aliases": [
+            "bratsk",
+            "bratsk hydroelectric"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guri Dam",
+          "aliases": [
+            "guri",
+            "simon bolivar hydroelectric plant",
+            "raul leoni dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tucurui Dam",
+          "aliases": [
+            "tucurui"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gabcikovo-Nagymaros Dam",
+          "aliases": [
+            "gabcikovo",
+            "gabcikovo dam",
+            "nagymaros dam",
+            "gabcikovo nagymaros"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Xayaburi Dam",
+          "aliases": [
+            "xayaburi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Elwha Dam",
+          "aliases": [
+            "elwha river dam removal",
+            "glines canyon dam",
+            "elwha and glines canyon dams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Klamath dams",
+          "aliases": [
+            "klamath river dams",
+            "iron gate dam",
+            "copco dam",
+            "j.c. boyle dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tellico Dam",
+          "aliases": [
+            "tellico",
+            "snail darter dam",
+            "tellico dam snail darter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edwards Dam",
+          "aliases": [
+            "edwards dam removal",
+            "kennebec river dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fort Peck Dam",
+          "aliases": [
+            "fort peck"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kinzua Dam",
+          "aliases": [
+            "kinzua",
+            "allegheny reservoir dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shasta Dam",
+          "aliases": [
+            "shasta",
+            "lake shasta dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gordon Dam",
+          "aliases": [
+            "franklin river dam",
+            "gordon below franklin dam",
+            "tasmania gordon dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kaprun Dam",
+          "aliases": [
+            "kaprun",
+            "kaprun dams"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grande Dixence Dam",
+          "aliases": [
+            "grande dixence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mauvoisin Dam",
+          "aliases": [
+            "mauvoisin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Verzasca Dam",
+          "aliases": [
+            "contra dam",
+            "verzasca",
+            "goldeneye dam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kolnbrein Dam",
+          "aliases": [
+            "koelnbrein dam",
+            "kolnbrein"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jinping-I Dam",
+          "aliases": [
+            "jinping 1",
+            "jinping-i",
+            "jinping i dam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Krasnoyarsk Dam",
+          "aliases": [
+            "krasnoyarsk",
+            "krasnoyarsk hydroelectric"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kishanganga Dam",
+          "aliases": [
+            "kishanganga",
+            "kishenganga"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Baglihar Dam",
+          "aliases": [
+            "baglihar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hirakud Dam",
+          "aliases": [
+            "hirakud"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Salma Dam",
+          "aliases": [
+            "afghan-india friendship dam",
+            "afghanistan india friendship dam",
+            "salma"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ruzizi dams",
+          "aliases": [
+            "ruzizi",
+            "rusizi dams"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inga Dam",
+          "aliases": [
+            "inga falls",
+            "inga 1",
+            "inga 2",
+            "grand inga",
+            "inga dams"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Akosombo Dam",
+          "aliases": [
+            "akosombo",
+            "lake volta dam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cahora Bassa Dam",
+          "aliases": [
+            "cahora bassa",
+            "cabora bassa",
+            "cabora bassa dam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Merowe Dam",
+          "aliases": [
+            "merowe",
+            "meroe dam",
+            "hamdab dam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gibe III Dam",
+          "aliases": [
+            "gibe iii",
+            "gilgel gibe iii",
+            "gibe 3"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lesotho Highlands Water Project dams",
+          "aliases": [
+            "katse dam",
+            "mohale dam",
+            "lesotho highlands water project",
+            "lhwp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Walter F. George Dam",
+          "aliases": [
+            "walter f george lock and dam",
+            "chattahoochee dam",
+            "walter f. george lock and dam"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-radioactive-isotopes",
+      "event": "pf",
+      "theme": "radioactive-materials",
+      "text": "Name a radioactive isotope or radionuclide",
+      "answers": [
+        {
+          "text": "Uranium-235",
+          "aliases": [
+            "u-235",
+            "u235",
+            "235u"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Plutonium-239",
+          "aliases": [
+            "pu-239",
+            "pu239",
+            "239pu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Uranium-238",
+          "aliases": [
+            "u-238",
+            "u238"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Carbon-14",
+          "aliases": [
+            "c-14",
+            "c14",
+            "radiocarbon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cesium-137",
+          "aliases": [
+            "cs-137",
+            "cs137",
+            "caesium-137"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iodine-131",
+          "aliases": [
+            "i-131",
+            "i131"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strontium-90",
+          "aliases": [
+            "sr-90",
+            "sr90"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Radon-222",
+          "aliases": [
+            "rn-222",
+            "rn222"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tritium",
+          "aliases": [
+            "hydrogen-3",
+            "h-3",
+            "h3"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cobalt-60",
+          "aliases": [
+            "co-60",
+            "co60"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Radium-226",
+          "aliases": [
+            "ra-226",
+            "ra226"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polonium-210",
+          "aliases": [
+            "po-210",
+            "po210"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Americium-241",
+          "aliases": [
+            "am-241",
+            "am241"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thorium-232",
+          "aliases": [
+            "th-232",
+            "th232"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Technetium-99m",
+          "aliases": [
+            "tc-99m",
+            "tc99m"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Plutonium-238",
+          "aliases": [
+            "pu-238",
+            "pu238"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Uranium-233",
+          "aliases": [
+            "u-233",
+            "u233"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Potassium-40",
+          "aliases": [
+            "k-40",
+            "k40"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iridium-192",
+          "aliases": [
+            "ir-192",
+            "ir192"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iodine-129",
+          "aliases": [
+            "i-129",
+            "i129"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Technetium-99",
+          "aliases": [
+            "tc-99",
+            "tc99"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neptunium-237",
+          "aliases": [
+            "np-237",
+            "np237"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Curium-244",
+          "aliases": [
+            "cm-244",
+            "cm244"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Californium-252",
+          "aliases": [
+            "cf-252",
+            "cf252"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Krypton-85",
+          "aliases": [
+            "kr-85",
+            "kr85"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ruthenium-106",
+          "aliases": [
+            "ru-106",
+            "ru106"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plutonium-240",
+          "aliases": [
+            "pu-240",
+            "pu240"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plutonium-241",
+          "aliases": [
+            "pu-241",
+            "pu241"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lutetium-177",
+          "aliases": [
+            "lu-177",
+            "lu177"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fluorine-18",
+          "aliases": [
+            "f-18",
+            "f18",
+            "fdg isotope"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cesium-134",
+          "aliases": [
+            "cs-134",
+            "cs134"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Selenium-79",
+          "aliases": [
+            "se-79",
+            "se79"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zirconium-93",
+          "aliases": [
+            "zr-93",
+            "zr93"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Palladium-107",
+          "aliases": [
+            "pd-107",
+            "pd107"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tin-126",
+          "aliases": [
+            "sn-126",
+            "sn126"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cesium-135",
+          "aliases": [
+            "cs-135",
+            "cs135"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chlorine-36",
+          "aliases": [
+            "cl-36",
+            "cl36"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Beryllium-10",
+          "aliases": [
+            "be-10",
+            "be10"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aluminum-26",
+          "aliases": [
+            "al-26",
+            "al26",
+            "aluminium-26"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lead-210",
+          "aliases": [
+            "pb-210",
+            "pb210"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Actinium-225",
+          "aliases": [
+            "ac-225",
+            "ac225"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Radium-223",
+          "aliases": [
+            "ra-223",
+            "ra223",
+            "xofigo isotope"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thallium-201",
+          "aliases": [
+            "tl-201",
+            "tl201"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gallium-68",
+          "aliases": [
+            "ga-68",
+            "ga68"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Molybdenum-99",
+          "aliases": [
+            "mo-99",
+            "mo99",
+            "moly-99"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Xenon-133",
+          "aliases": [
+            "xe-133",
+            "xe133"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samarium-153",
+          "aliases": [
+            "sm-153",
+            "sm153"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phosphorus-32",
+          "aliases": [
+            "p-32",
+            "p32"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sulfur-35",
+          "aliases": [
+            "s-35",
+            "s35"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nickel-63",
+          "aliases": [
+            "ni-63",
+            "ni63"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Promethium-147",
+          "aliases": [
+            "pm-147",
+            "pm147"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Europium-152",
+          "aliases": [
+            "eu-152",
+            "eu152"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Protactinium-231",
+          "aliases": [
+            "pa-231",
+            "pa231"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rhenium-188",
+          "aliases": [
+            "re-188",
+            "re188"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Astatine-211",
+          "aliases": [
+            "at-211",
+            "at211"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-alt-fuels",
+      "event": "pf",
+      "theme": "alternative-fuels",
+      "text": "Name an alternative or low-carbon fuel",
+      "answers": [
+        {
+          "text": "Hydrogen",
+          "aliases": [
+            "h2",
+            "green hydrogen",
+            "blue hydrogen",
+            "hydrogen fuel"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ethanol",
+          "aliases": [
+            "bioethanol",
+            "e85",
+            "corn ethanol",
+            "e10"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Biodiesel",
+          "aliases": [
+            "b20",
+            "b100",
+            "bio-diesel"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Natural gas",
+          "aliases": [
+            "cng",
+            "compressed natural gas",
+            "lng"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Biogas",
+          "aliases": [
+            "landfill gas",
+            "digester gas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Propane",
+          "aliases": [
+            "lpg",
+            "autogas",
+            "liquefied petroleum gas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Electricity",
+          "aliases": [
+            "battery electric",
+            "electric power",
+            "grid electricity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Renewable diesel",
+          "aliases": [
+            "green diesel",
+            "hvo",
+            "hydrotreated vegetable oil"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sustainable aviation fuel",
+          "aliases": [
+            "saf",
+            "bio-jet",
+            "biojet fuel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ammonia",
+          "aliases": [
+            "green ammonia",
+            "ammonia fuel",
+            "nh3"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Methanol",
+          "aliases": [
+            "green methanol",
+            "methyl alcohol",
+            "e-methanol"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cellulosic ethanol",
+          "aliases": [
+            "second-generation ethanol",
+            "switchgrass ethanol",
+            "lignocellulosic ethanol"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Biomethane",
+          "aliases": [
+            "renewable natural gas",
+            "rng"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "E-fuels",
+          "aliases": [
+            "synthetic fuels",
+            "efuels",
+            "power-to-liquid",
+            "ptl fuels",
+            "synfuels"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fischer-Tropsch fuels",
+          "aliases": [
+            "fischer tropsch",
+            "ft fuels",
+            "ft diesel",
+            "gas to liquids"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Algae fuel",
+          "aliases": [
+            "algal biofuel",
+            "algae biofuel",
+            "algae oil",
+            "algae biodiesel",
+            "algal oil"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biobutanol",
+          "aliases": [
+            "butanol",
+            "bio-butanol",
+            "isobutanol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dimethyl ether",
+          "aliases": [
+            "dme",
+            "bio-dme",
+            "renewable dme"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pyrolysis oil",
+          "aliases": [
+            "bio-oil",
+            "biocrude",
+            "fast pyrolysis oil"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jatropha biodiesel",
+          "aliases": [
+            "jatropha oil",
+            "jatropha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wood pellets",
+          "aliases": [
+            "biomass pellets",
+            "fuel pellets"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Used cooking oil fuel",
+          "aliases": [
+            "waste vegetable oil",
+            "uco biodiesel",
+            "straight vegetable oil",
+            "svo",
+            "used cooking oil"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Syngas",
+          "aliases": [
+            "synthesis gas",
+            "producer gas",
+            "wood gas",
+            "gasification gas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Compressed hydrogen",
+          "aliases": [
+            "gaseous hydrogen",
+            "700 bar hydrogen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liquid hydrogen",
+          "aliases": [
+            "lh2",
+            "cryogenic hydrogen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hydrogen-natural gas blend",
+          "aliases": [
+            "hythane",
+            "hydrogen blending",
+            "hcng"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biocrude from hydrothermal liquefaction",
+          "aliases": [
+            "hydrothermal liquefaction",
+            "htl biocrude",
+            "htl"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alcohol-to-jet",
+          "aliases": [
+            "atj",
+            "alcohol to jet",
+            "atj fuel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Co-processed renewable fuel",
+          "aliases": [
+            "co-processing",
+            "refinery co-processing",
+            "coprocessed biofuel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bagasse ethanol",
+          "aliases": [
+            "sugarcane ethanol",
+            "brazilian ethanol",
+            "flex-fuel ethanol",
+            "sugar ethanol"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tall oil",
+          "aliases": [
+            "crude tall oil",
+            "cto",
+            "tall oil diesel",
+            "pine-based biofuel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biochar fuel",
+          "aliases": [
+            "torrefied biomass",
+            "torrefied pellets",
+            "black pellets",
+            "torrefied wood"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Green hydrogen carriers",
+          "aliases": [
+            "lohc",
+            "liquid organic hydrogen carriers",
+            "liquid organic hydrogen carrier"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear-produced hydrogen",
+          "aliases": [
+            "pink hydrogen",
+            "purple hydrogen",
+            "red hydrogen",
+            "nuclear hydrogen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Turquoise hydrogen",
+          "aliases": [
+            "methane pyrolysis hydrogen",
+            "pyrolysis hydrogen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "White hydrogen",
+          "aliases": [
+            "natural hydrogen",
+            "geologic hydrogen",
+            "gold hydrogen",
+            "geological hydrogen"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-biomes",
+      "event": "ld",
+      "theme": "ecosystems",
+      "text": "Name a biome or type of ecosystem",
+      "answers": [
+        {
+          "text": "Tropical rainforest",
+          "aliases": [
+            "rainforest",
+            "rain forest",
+            "jungle",
+            "amazon rainforest"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Desert",
+          "aliases": [
+            "deserts",
+            "hot desert",
+            "sahara"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tundra",
+          "aliases": [
+            "arctic tundra"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Coral reef",
+          "aliases": [
+            "coral reefs",
+            "reef"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Savanna",
+          "aliases": [
+            "savannah",
+            "tropical grassland"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Temperate deciduous forest",
+          "aliases": [
+            "deciduous forest",
+            "broadleaf forest",
+            "temperate forest"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Taiga",
+          "aliases": [
+            "boreal forest",
+            "coniferous forest",
+            "boreal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Grassland",
+          "aliases": [
+            "prairie",
+            "steppe",
+            "pampas",
+            "temperate grassland",
+            "veld",
+            "velds",
+            "plains"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wetland",
+          "aliases": [
+            "wetlands",
+            "marsh",
+            "swamp",
+            "bog",
+            "fen"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mangrove forest",
+          "aliases": [
+            "mangroves",
+            "mangrove swamp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Estuary",
+          "aliases": [
+            "estuaries",
+            "river mouth ecosystem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kelp forest",
+          "aliases": [
+            "kelp forests",
+            "kelp bed"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Open ocean",
+          "aliases": [
+            "pelagic zone",
+            "pelagic",
+            "high seas",
+            "epipelagic zone"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deep sea",
+          "aliases": [
+            "abyssal plain",
+            "abyssal zone",
+            "deep ocean",
+            "bathyal zone",
+            "hadal zone"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polar ice",
+          "aliases": [
+            "polar ice cap",
+            "ice sheet"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alpine tundra",
+          "aliases": [
+            "mountain tundra",
+            "montane grassland",
+            "alpine meadow"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chaparral",
+          "aliases": [
+            "mediterranean scrub",
+            "mediterranean woodland",
+            "matorral",
+            "fynbos",
+            "maquis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Temperate rainforest",
+          "aliases": [
+            "coastal temperate rainforest",
+            "pacific temperate rainforest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cloud forest",
+          "aliases": [
+            "montane cloud forest",
+            "fog forest",
+            "tropical montane forest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seagrass meadow",
+          "aliases": [
+            "seagrass bed",
+            "seagrass",
+            "eelgrass bed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Salt marsh",
+          "aliases": [
+            "saltmarsh",
+            "tidal marsh",
+            "coastal marsh"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intertidal zone",
+          "aliases": [
+            "tide pools",
+            "rocky shore",
+            "littoral zone",
+            "tidal zone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peatland",
+          "aliases": [
+            "peat bog",
+            "peat swamp",
+            "mire",
+            "muskeg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freshwater lake",
+          "aliases": [
+            "lake",
+            "lakes",
+            "lentic ecosystem",
+            "pond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "River ecosystem",
+          "aliases": [
+            "river",
+            "stream",
+            "lotic ecosystem",
+            "freshwater stream"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tropical dry forest",
+          "aliases": [
+            "dry forest",
+            "seasonally dry tropical forest",
+            "monsoon forest",
+            "tropical deciduous forest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cold desert",
+          "aliases": [
+            "polar desert",
+            "gobi",
+            "great basin desert",
+            "temperate desert"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hydrothermal vent",
+          "aliases": [
+            "hydrothermal vents",
+            "black smokers",
+            "deep sea vents",
+            "hot vents"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cave ecosystem",
+          "aliases": [
+            "caves",
+            "cave",
+            "subterranean ecosystem",
+            "cavern ecosystem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Urban ecosystem",
+          "aliases": [
+            "city ecosystem",
+            "urban habitat",
+            "urban green space"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agroecosystem",
+          "aliases": [
+            "farmland",
+            "agricultural ecosystem",
+            "cropland",
+            "pasture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Karst",
+          "aliases": [
+            "karst landscape",
+            "karst ecosystem",
+            "sinkhole ecosystem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cold seep",
+          "aliases": [
+            "cold seeps",
+            "methane seep",
+            "methane seeps"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Whale fall",
+          "aliases": [
+            "whale falls",
+            "whale carcass ecosystem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seamount",
+          "aliases": [
+            "seamounts",
+            "seamount ecosystem",
+            "underwater mountain"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Glacier ecosystem",
+          "aliases": [
+            "glacial ecosystem",
+            "cryoconite",
+            "glacier ice ecosystem",
+            "supraglacial ecosystem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sea ice ecosystem",
+          "aliases": [
+            "arctic sea ice ecosystem",
+            "ice algae",
+            "ice-edge ecosystem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Salt flat",
+          "aliases": [
+            "salt pan",
+            "salar",
+            "playa",
+            "salt lake ecosystem",
+            "alkali flat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vernal pool",
+          "aliases": [
+            "vernal pools",
+            "temporary pond",
+            "ephemeral pool"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mudflat",
+          "aliases": [
+            "tidal flat",
+            "mud flats",
+            "tidal flats",
+            "wadden sea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oasis",
+          "aliases": [
+            "oases",
+            "desert oasis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lava field ecosystem",
+          "aliases": [
+            "volcanic ecosystem",
+            "lava flow colonization",
+            "volcanic island ecosystem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pine barrens",
+          "aliases": [
+            "barrens",
+            "sand plains",
+            "oak savanna",
+            "longleaf pine savanna",
+            "pine savanna"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mesophotic coral ecosystem",
+          "aliases": [
+            "twilight zone reef",
+            "deep reef",
+            "mesophotic reef",
+            "rariphotic zone"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Subglacial lake",
+          "aliases": [
+            "lake vostok",
+            "antarctic subglacial lake",
+            "subglacial lakes",
+            "subglacial ecosystem"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

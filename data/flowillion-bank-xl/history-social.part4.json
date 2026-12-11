@@ -1,0 +1,3369 @@
+{
+  "slice": "history-social",
+  "prompts": [
+    {
+      "id": "xl-history-social-us-presidents",
+      "event": "congress",
+      "theme": "us-history",
+      "text": "Name a US president (as of 2025)",
+      "answers": [
+        {
+          "text": "Abraham Lincoln",
+          "aliases": [
+            "Lincoln",
+            "Honest Abe"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "George Washington",
+          "aliases": [
+            "Washington"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Donald Trump",
+          "aliases": [
+            "Trump",
+            "Donald J. Trump"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Barack Obama",
+          "aliases": [
+            "Obama"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Joe Biden",
+          "aliases": [
+            "Biden",
+            "Joseph Biden"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John F. Kennedy",
+          "aliases": [
+            "JFK",
+            "Kennedy",
+            "John Kennedy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Franklin D. Roosevelt",
+          "aliases": [
+            "FDR",
+            "Franklin Roosevelt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thomas Jefferson",
+          "aliases": [
+            "Jefferson"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ronald Reagan",
+          "aliases": [
+            "Reagan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Theodore Roosevelt",
+          "aliases": [
+            "Teddy Roosevelt",
+            "TR",
+            "Teddy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "George W. Bush",
+          "aliases": [
+            "George Bush Jr.",
+            "Bush 43",
+            "W. Bush",
+            "Dubya",
+            "George W Bush"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bill Clinton",
+          "aliases": [
+            "William Jefferson Clinton",
+            "Clinton",
+            "William J. Clinton"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Richard Nixon",
+          "aliases": [
+            "Nixon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jimmy Carter",
+          "aliases": [
+            "Carter",
+            "James Earl Carter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dwight D. Eisenhower",
+          "aliases": [
+            "Eisenhower",
+            "Ike",
+            "Dwight Eisenhower"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Harry S. Truman",
+          "aliases": [
+            "Truman",
+            "Harry Truman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lyndon B. Johnson",
+          "aliases": [
+            "LBJ",
+            "Lyndon Johnson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Andrew Jackson",
+          "aliases": [
+            "Jackson",
+            "Old Hickory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ulysses S. Grant",
+          "aliases": [
+            "Grant",
+            "Ulysses Grant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Woodrow Wilson",
+          "aliases": [
+            "Wilson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "James Madison",
+          "aliases": [
+            "Madison"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "George H. W. Bush",
+          "aliases": [
+            "George Bush Sr.",
+            "Bush 41",
+            "H. W. Bush",
+            "George H.W. Bush",
+            "George Bush"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gerald Ford",
+          "aliases": [
+            "Ford",
+            "Gerald R. Ford"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "John Adams",
+          "aliases": [
+            "President John Adams"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "James Monroe",
+          "aliases": [
+            "Monroe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James K. Polk",
+          "aliases": [
+            "Polk",
+            "James Polk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Herbert Hoover",
+          "aliases": [
+            "Hoover"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Calvin Coolidge",
+          "aliases": [
+            "Coolidge",
+            "Silent Cal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William McKinley",
+          "aliases": [
+            "McKinley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Howard Taft",
+          "aliases": [
+            "Taft",
+            "William Taft"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Quincy Adams",
+          "aliases": [
+            "JQA",
+            "John Q. Adams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Grover Cleveland",
+          "aliases": [
+            "Cleveland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rutherford B. Hayes",
+          "aliases": [
+            "Hayes",
+            "Rutherford Hayes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James A. Garfield",
+          "aliases": [
+            "Garfield",
+            "James Garfield"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Andrew Johnson",
+          "aliases": [
+            "President Andrew Johnson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Martin Van Buren",
+          "aliases": [
+            "Van Buren"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zachary Taylor",
+          "aliases": [
+            "Taylor",
+            "Old Rough and Ready"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warren G. Harding",
+          "aliases": [
+            "Harding",
+            "Warren Harding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Benjamin Harrison",
+          "aliases": [
+            "Ben Harrison"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Henry Harrison",
+          "aliases": [
+            "Tippecanoe",
+            "William Harrison"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Tyler",
+          "aliases": [
+            "Tyler"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Millard Fillmore",
+          "aliases": [
+            "Fillmore"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Franklin Pierce",
+          "aliases": [
+            "Pierce"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "James Buchanan",
+          "aliases": [
+            "Buchanan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chester A. Arthur",
+          "aliases": [
+            "Chester Arthur",
+            "Arthur"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-great-society-programs",
+      "event": "congress",
+      "theme": "great-society",
+      "text": "Name a Great Society or War on Poverty program or law",
+      "answers": [
+        {
+          "text": "Medicare",
+          "aliases": [
+            "Medicare program"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicaid",
+          "aliases": [
+            "Medicaid program"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Civil Rights Act of 1964",
+          "aliases": [
+            "Civil Rights Act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Voting Rights Act of 1965",
+          "aliases": [
+            "Voting Rights Act",
+            "VRA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Head Start",
+          "aliases": [
+            "Project Head Start"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Food Stamp Act of 1964",
+          "aliases": [
+            "Food Stamps",
+            "Food Stamp Act",
+            "Food Stamp program"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elementary and Secondary Education Act",
+          "aliases": [
+            "ESEA",
+            "Elementary and Secondary Education Act of 1965"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Higher Education Act of 1965",
+          "aliases": [
+            "Higher Education Act",
+            "HEA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Economic Opportunity Act",
+          "aliases": [
+            "Economic Opportunity Act of 1964",
+            "War on Poverty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Job Corps",
+          "aliases": [
+            "Job Corps program"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "VISTA",
+          "aliases": [
+            "Volunteers in Service to America",
+            "Domestic Peace Corps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Office of Economic Opportunity",
+          "aliases": [
+            "OEO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Community Action Program",
+          "aliases": [
+            "Community Action Agencies",
+            "CAP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fair Housing Act",
+          "aliases": [
+            "Civil Rights Act of 1968",
+            "Title VIII"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Housing and Urban Development",
+          "aliases": [
+            "HUD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Transportation",
+          "aliases": [
+            "DOT",
+            "US Department of Transportation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Immigration and Nationality Act of 1965",
+          "aliases": [
+            "Hart-Celler Act",
+            "Hart–Celler Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Public Broadcasting Act",
+          "aliases": [
+            "Corporation for Public Broadcasting",
+            "CPB",
+            "Public Broadcasting Act of 1967"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Endowment for the Arts",
+          "aliases": [
+            "NEA",
+            "National Foundation on the Arts and the Humanities Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Endowment for the Humanities",
+          "aliases": [
+            "NEH"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Model Cities Program",
+          "aliases": [
+            "Model Cities",
+            "Demonstration Cities and Metropolitan Development Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wilderness Act",
+          "aliases": [
+            "Wilderness Act of 1964"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clean Air Act of 1963",
+          "aliases": [
+            "Clean Air Act 1963"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Water Quality Act of 1965",
+          "aliases": [
+            "Water Quality Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Highway Beautification Act",
+          "aliases": [
+            "Highway Beautification Act of 1965",
+            "Lady Bird Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Traffic and Motor Vehicle Safety Act",
+          "aliases": [
+            "Motor Vehicle Safety Act",
+            "Traffic Safety Act of 1966"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Upward Bound",
+          "aliases": [
+            "Upward Bound program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Older Americans Act",
+          "aliases": [
+            "Older Americans Act of 1965"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appalachian Regional Development Act",
+          "aliases": [
+            "ARDA",
+            "Appalachian Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Land and Water Conservation Fund",
+          "aliases": [
+            "LWCF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair Packaging and Labeling Act",
+          "aliases": [
+            "Truth in Packaging Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truth in Lending Act",
+          "aliases": [
+            "TILA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wholesome Meat Act",
+          "aliases": [
+            "Wholesome Meat Act of 1967"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gun Control Act of 1968",
+          "aliases": [
+            "Gun Control Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Work Study program",
+          "aliases": [
+            "Federal Work-Study",
+            "Work-Study"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neighborhood Youth Corps",
+          "aliases": [
+            "NYC program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legal Services Program",
+          "aliases": [
+            "Legal Services Corporation",
+            "Office of Legal Services"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Teacher Corps",
+          "aliases": [
+            "National Teacher Corps"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Child Nutrition Act",
+          "aliases": [
+            "Child Nutrition Act of 1966"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Urban Mass Transportation Act",
+          "aliases": [
+            "Urban Mass Transportation Act of 1964"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Appalachian Regional Commission",
+          "aliases": [
+            "Appalachian Commission",
+            "ARC"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-us-safety-net-programs",
+      "event": "congress",
+      "theme": "welfare",
+      "text": "Name a US social safety net or social insurance program",
+      "answers": [
+        {
+          "text": "Social Security",
+          "aliases": [
+            "Old-Age, Survivors, and Disability Insurance",
+            "OASDI",
+            "Social Security retirement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicare",
+          "aliases": [
+            "Medicare program"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicaid",
+          "aliases": [
+            "Medicaid program"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "SNAP",
+          "aliases": [
+            "Food stamps",
+            "Supplemental Nutrition Assistance Program",
+            "EBT"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Unemployment insurance",
+          "aliases": [
+            "Unemployment benefits",
+            "UI"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "TANF",
+          "aliases": [
+            "Temporary Assistance for Needy Families",
+            "Welfare"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Earned Income Tax Credit",
+          "aliases": [
+            "EITC",
+            "EIC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Supplemental Security Income",
+          "aliases": [
+            "SSI"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social Security Disability Insurance",
+          "aliases": [
+            "SSDI",
+            "Disability insurance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "WIC",
+          "aliases": [
+            "Women, Infants, and Children",
+            "Special Supplemental Nutrition Program for Women, Infants, and Children"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Child Tax Credit",
+          "aliases": [
+            "CTC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Section 8 vouchers",
+          "aliases": [
+            "Section 8",
+            "Housing Choice Vouchers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Children's Health Insurance Program",
+          "aliases": [
+            "CHIP",
+            "SCHIP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Head Start",
+          "aliases": [
+            "Project Head Start"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National School Lunch Program",
+          "aliases": [
+            "School lunch program",
+            "NSLP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pell Grants",
+          "aliases": [
+            "Federal Pell Grant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Workers' compensation",
+          "aliases": [
+            "Workers compensation",
+            "Workman's comp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Veterans benefits",
+          "aliases": [
+            "VA benefits",
+            "GI Bill",
+            "G.I. Bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aid to Families with Dependent Children",
+          "aliases": [
+            "AFDC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Affordable Care Act subsidies",
+          "aliases": [
+            "ACA marketplace subsidies",
+            "Obamacare subsidies",
+            "Premium tax credits"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "LIHEAP",
+          "aliases": [
+            "Low Income Home Energy Assistance Program",
+            "Energy assistance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public housing",
+          "aliases": [
+            "Government housing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Child Care and Development Block Grant",
+          "aliases": [
+            "CCDBG",
+            "Child care subsidies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Emergency Food Assistance Program",
+          "aliases": [
+            "TEFAP",
+            "Emergency food assistance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commodity Supplemental Food Program",
+          "aliases": [
+            "CSFP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Weatherization Assistance Program",
+          "aliases": [
+            "Weatherization program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lifeline program",
+          "aliases": [
+            "Lifeline",
+            "Lifeline phone service"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "FEMA disaster assistance",
+          "aliases": [
+            "Disaster assistance",
+            "FEMA aid",
+            "FEMA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "General Assistance",
+          "aliases": [
+            "General relief",
+            "State general assistance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicare Savings Programs",
+          "aliases": [
+            "Medicare Savings Program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Summer EBT",
+          "aliases": [
+            "SUN Bucks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Survivors insurance",
+          "aliases": [
+            "Social Security survivors benefits"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Railroad Retirement System",
+          "aliases": [
+            "Railroad retirement",
+            "Railroad Retirement Board"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trade Adjustment Assistance",
+          "aliases": [
+            "TAA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Employees' Compensation Act",
+          "aliases": [
+            "FECA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black Lung Benefits Program",
+          "aliases": [
+            "Black lung benefits",
+            "Federal Black Lung Program"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-labor-unions",
+      "event": "pf",
+      "theme": "labor",
+      "text": "Name a labor union or labor federation",
+      "answers": [
+        {
+          "text": "Teamsters",
+          "aliases": [
+            "International Brotherhood of Teamsters",
+            "IBT"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United Auto Workers",
+          "aliases": [
+            "UAW"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "AFL-CIO",
+          "aliases": [
+            "AFL CIO",
+            "American Federation of Labor and Congress of Industrial Organizations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "SEIU",
+          "aliases": [
+            "Service Employees International Union"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United Farm Workers",
+          "aliases": [
+            "UFW"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "American Federation of Teachers",
+          "aliases": [
+            "AFT"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Education Association",
+          "aliases": [
+            "NEA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "AFSCME",
+          "aliases": [
+            "American Federation of State, County and Municipal Employees"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Steelworkers",
+          "aliases": [
+            "USW",
+            "Steelworkers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Federation of Labor",
+          "aliases": [
+            "AFL"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congress of Industrial Organizations",
+          "aliases": [
+            "CIO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Industrial Workers of the World",
+          "aliases": [
+            "IWW",
+            "Wobblies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Knights of Labor",
+          "aliases": [
+            "Noble and Holy Order of the Knights of Labor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SAG-AFTRA",
+          "aliases": [
+            "Screen Actors Guild",
+            "SAG",
+            "AFTRA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Writers Guild of America",
+          "aliases": [
+            "WGA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Mine Workers of America",
+          "aliases": [
+            "UMWA",
+            "United Mine Workers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Brotherhood of Electrical Workers",
+          "aliases": [
+            "IBEW"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Food and Commercial Workers",
+          "aliases": [
+            "UFCW"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Communications Workers of America",
+          "aliases": [
+            "CWA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Professional Air Traffic Controllers Organization",
+          "aliases": [
+            "PATCO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brotherhood of Sleeping Car Porters",
+          "aliases": [
+            "BSCP",
+            "Sleeping Car Porters union"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Longshoremen's Association",
+          "aliases": [
+            "ILA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Longshore and Warehouse Union",
+          "aliases": [
+            "ILWU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Ladies' Garment Workers' Union",
+          "aliases": [
+            "ILGWU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amalgamated Clothing Workers of America",
+          "aliases": [
+            "ACWA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Association of Machinists and Aerospace Workers",
+          "aliases": [
+            "IAM",
+            "Machinists union"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Laborers' International Union of North America",
+          "aliases": [
+            "LIUNA",
+            "Laborers union"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Union of Operating Engineers",
+          "aliases": [
+            "IUOE",
+            "Operating Engineers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Brotherhood of Carpenters and Joiners of America",
+          "aliases": [
+            "Carpenters union",
+            "UBC",
+            "United Brotherhood of Carpenters"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Association of Plumbers and Pipefitters",
+          "aliases": [
+            "Plumbers union",
+            "UA Plumbers and Pipefitters"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNITE HERE",
+          "aliases": [
+            "Unite Here"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Nurses United",
+          "aliases": [
+            "NNU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Air Line Pilots Association",
+          "aliases": [
+            "ALPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Association of Flight Attendants",
+          "aliases": [
+            "AFA-CWA",
+            "AFA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Federation of Government Employees",
+          "aliases": [
+            "AFGE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Association of Letter Carriers",
+          "aliases": [
+            "NALC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Postal Workers Union",
+          "aliases": [
+            "APWU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transport Workers Union of America",
+          "aliases": [
+            "TWU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amalgamated Transit Union",
+          "aliases": [
+            "ATU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Federation of Musicians",
+          "aliases": [
+            "AFM"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Actors' Equity Association",
+          "aliases": [
+            "Actors Equity",
+            "Equity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Alliance of Theatrical Stage Employees",
+          "aliases": [
+            "IATSE"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sheet Metal, Air, Rail and Transportation Workers",
+          "aliases": [
+            "SMART",
+            "Sheet Metal Workers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Association of Bridge, Structural, Ornamental and Reinforcing Iron Workers",
+          "aliases": [
+            "Ironworkers",
+            "Iron Workers union"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Union of Painters and Allied Trades",
+          "aliases": [
+            "IUPAT",
+            "Painters union"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fraternal Order of Police",
+          "aliases": [
+            "FOP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Association of Fire Fighters",
+          "aliases": [
+            "IAFF",
+            "Firefighters union"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trades Union Congress",
+          "aliases": [
+            "TUC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Unite the Union",
+          "aliases": [
+            "Unite"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Confédération générale du travail",
+          "aliases": [
+            "CGT",
+            "French General Confederation of Labour"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congress of South African Trade Unions",
+          "aliases": [
+            "COSATU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solidarity (Poland)",
+          "aliases": [
+            "Solidarnosc",
+            "Solidarność",
+            "NSZZ Solidarność"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boilermakers",
+          "aliases": [
+            "International Brotherhood of Boilermakers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bricklayers and Allied Craftworkers",
+          "aliases": [
+            "BAC",
+            "Bricklayers union"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United Brotherhood of Railway Employees",
+          "rarity": "deep"
+        },
+        {
+          "text": "National Labor Union",
+          "aliases": [
+            "NLU"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brotherhood of Locomotive Engineers",
+          "aliases": [
+            "BLE",
+            "Locomotive Engineers union"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Textile Workers Union of America",
+          "aliases": [
+            "TWUA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amalgamated Association of Iron and Steel Workers",
+          "aliases": [
+            "AAISW",
+            "Amalgamated Association of Iron, Steel and Tin Workers"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-protests-strikes-marches",
+      "event": "ld",
+      "theme": "protest",
+      "text": "Name a famous protest, march or strike",
+      "answers": [
+        {
+          "text": "March on Washington",
+          "aliases": [
+            "March on Washington for Jobs and Freedom",
+            "1963 March on Washington"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Boston Tea Party",
+          "aliases": [
+            "Boston Tea Party protest"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tiananmen Square protests",
+          "aliases": [
+            "Tiananmen Square",
+            "1989 Tiananmen protests",
+            "Tiananmen"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Women's March",
+          "aliases": [
+            "2017 Women's March",
+            "Women's March on Washington"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Stonewall riots",
+          "aliases": [
+            "Stonewall"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Selma to Montgomery marches",
+          "aliases": [
+            "Selma march",
+            "Selma marches",
+            "Bloody Sunday"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Occupy Wall Street",
+          "aliases": [
+            "Occupy",
+            "Occupy movement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Montgomery Bus Boycott",
+          "aliases": [
+            "Montgomery boycott"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Salt March",
+          "aliases": [
+            "Dandi March",
+            "Salt Satyagraha",
+            "Gandhi's Salt March"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pullman Strike",
+          "aliases": [
+            "Pullman strike of 1894",
+            "Pullman boycott"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Haymarket affair",
+          "aliases": [
+            "Haymarket riot",
+            "Haymarket massacre",
+            "Haymarket"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kent State protests",
+          "aliases": [
+            "Kent State shootings",
+            "Kent State massacre",
+            "Kent State"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Million Man March",
+          "aliases": [
+            "Million Man March 1995"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bonus Army",
+          "aliases": [
+            "Bonus Army March",
+            "Bonus March"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Homestead Strike",
+          "aliases": [
+            "Homestead steel strike",
+            "Homestead Strike of 1892",
+            "Battle of Homestead"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tahrir Square protests",
+          "aliases": [
+            "Tahrir Square",
+            "Egyptian revolution protests"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Soweto uprising",
+          "aliases": [
+            "Soweto student uprising",
+            "Soweto riots",
+            "Soweto 1976"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Greensboro sit-ins",
+          "aliases": [
+            "Greensboro sit-in"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Freedom Rides",
+          "aliases": [
+            "Freedom Riders"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flint sit-down strike",
+          "aliases": [
+            "Flint sit down strike",
+            "1936 Flint sit-down strike",
+            "GM sit-down strike"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peterloo Massacre",
+          "aliases": [
+            "Peterloo",
+            "Peterloo massacre of 1819"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "1968 Democratic National Convention protests",
+          "aliases": [
+            "Chicago 1968 protests",
+            "Battle of Michigan Avenue",
+            "Chicago Democratic Convention protests"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "May 1968 protests in France",
+          "aliases": [
+            "May 68",
+            "May 1968 Paris protests",
+            "Paris May 1968"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "General Strike of 1926",
+          "aliases": [
+            "UK General Strike",
+            "British General Strike of 1926"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Great Railroad Strike of 1877",
+          "aliases": [
+            "Great Railroad Strike",
+            "Railroad Strike of 1877",
+            "Great Upheaval"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Women's Suffrage Parade of 1913",
+          "aliases": [
+            "1913 Suffrage parade",
+            "Woman Suffrage Procession"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shays' Rebellion",
+          "aliases": [
+            "Shays Rebellion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Whiskey Rebellion",
+          "aliases": [
+            "Whiskey Insurrection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "March for Our Lives",
+          "aliases": [
+            "March for Our Lives 2018"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "People's Climate March",
+          "aliases": [
+            "2014 People's Climate March"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "March for Life",
+          "aliases": [
+            "Annual March for Life"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Million Woman March",
+          "aliases": [
+            "Million Woman March 1997"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coxey's Army",
+          "aliases": [
+            "Coxey's Army march",
+            "Coxey's Army of 1894"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ludlow massacre",
+          "aliases": [
+            "Ludlow",
+            "Colorado Coalfield War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lawrence textile strike",
+          "aliases": [
+            "Bread and Roses strike",
+            "Lawrence strike of 1912"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "PATCO strike",
+          "aliases": [
+            "1981 air traffic controllers strike",
+            "Air traffic controllers strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Delano grape strike",
+          "aliases": [
+            "Delano strike",
+            "Delano grape boycott",
+            "Grape strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Memphis sanitation workers strike",
+          "aliases": [
+            "Memphis sanitation strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boston Police Strike",
+          "aliases": [
+            "Boston Police Strike of 1919"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seattle General Strike",
+          "aliases": [
+            "Seattle General Strike of 1919"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anthracite Coal Strike",
+          "aliases": [
+            "Anthracite coal strike of 1902",
+            "1902 coal strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Red for Ed strikes",
+          "aliases": [
+            "2018 teachers' strikes",
+            "Red for Ed",
+            "West Virginia teachers strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UK miners' strike of 1984–85",
+          "aliases": [
+            "Miners' strike",
+            "1984 miners' strike",
+            "Miners strike 1984"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gdańsk Shipyard strike",
+          "aliases": [
+            "Gdansk strike",
+            "Lenin Shipyard strike",
+            "1980 Gdańsk strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yellow vest protests",
+          "aliases": [
+            "Gilets jaunes protests",
+            "Yellow vests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "2014 Hong Kong Umbrella Movement",
+          "aliases": [
+            "Umbrella Movement",
+            "Occupy Central"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moratorium to End the War in Vietnam",
+          "aliases": [
+            "Vietnam Moratorium",
+            "Vietnam Moratorium Day",
+            "1969 Moratorium"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "March on the Pentagon",
+          "aliases": [
+            "1967 March on the Pentagon",
+            "Pentagon March"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "March on Washington Movement",
+          "aliases": [
+            "1941 March on Washington Movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fight for $15 strikes",
+          "aliases": [
+            "Fight for 15 strikes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baltic Way",
+          "aliases": [
+            "Baltic Chain",
+            "Singing Revolution Baltic Way"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anti-Poll Tax riots",
+          "aliases": [
+            "Poll Tax Riots",
+            "1990 Poll Tax Riot",
+            "Trafalgar Square poll tax riot"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Newsboys' strike of 1899",
+          "aliases": [
+            "Newsboys strike",
+            "Newsies strike"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Matchgirls' strike",
+          "aliases": [
+            "Matchgirls strike of 1888"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rent strikes of 1907",
+          "aliases": [
+            "Lower East Side rent strike",
+            "1907 New York rent strike"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jarrow March",
+          "aliases": [
+            "Jarrow Crusade",
+            "Jarrow Hunger March"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-foreign-policy-tools",
+      "event": "pf",
+      "theme": "foreign-policy",
+      "text": "Name a foreign policy tool or form of international pressure",
+      "answers": [
+        {
+          "text": "Economic sanctions",
+          "aliases": [
+            "Sanctions",
+            "Trade sanctions"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Trade embargo",
+          "aliases": [
+            "Embargo",
+            "Economic embargo"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tariffs",
+          "aliases": [
+            "Import duties",
+            "Trade tariffs",
+            "Tariff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Military intervention",
+          "aliases": [
+            "Military force",
+            "Armed intervention",
+            "Invasion"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Foreign aid",
+          "aliases": [
+            "Development aid",
+            "Foreign assistance"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Diplomacy",
+          "aliases": [
+            "Diplomatic negotiations",
+            "Negotiations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Arms embargo",
+          "aliases": [
+            "Weapons embargo",
+            "Arms sales ban"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asset freezes",
+          "aliases": [
+            "Freezing assets",
+            "Asset freeze"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Travel bans",
+          "aliases": [
+            "Visa bans",
+            "Visa restrictions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Targeted sanctions",
+          "aliases": [
+            "Smart sanctions",
+            "Individual sanctions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Secondary sanctions",
+          "aliases": [
+            "Secondary sanctions on third countries"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Export controls",
+          "aliases": [
+            "Export restrictions",
+            "Technology export controls"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Naval blockade",
+          "aliases": [
+            "Blockade"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "No-fly zone",
+          "aliases": [
+            "Air exclusion zone"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Humanitarian intervention",
+          "aliases": [
+            "Responsibility to Protect",
+            "R2P"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN peacekeeping",
+          "aliases": [
+            "Peacekeeping",
+            "Peacekeeping missions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Covert action",
+          "aliases": [
+            "Covert operations",
+            "Covert intervention"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deterrence",
+          "aliases": [
+            "Nuclear deterrence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Containment",
+          "aliases": [
+            "Policy of containment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appeasement",
+          "aliases": [
+            "Policy of appeasement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Détente",
+          "aliases": [
+            "Detente"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Soft power",
+          "aliases": [
+            "Cultural diplomacy",
+            "Public diplomacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alliances",
+          "aliases": [
+            "Military alliances",
+            "Security alliances"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaties",
+          "aliases": [
+            "Arms control treaties",
+            "International treaties"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Boycotts",
+          "aliases": [
+            "Consumer boycott",
+            "International boycott",
+            "Olympic boycott"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conditional aid",
+          "aliases": [
+            "Aid conditionality",
+            "Aid with strings attached"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cutting off aid",
+          "aliases": [
+            "Aid suspension",
+            "Withholding aid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Magnitsky sanctions",
+          "aliases": [
+            "Global Magnitsky Act",
+            "Magnitsky Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SWIFT disconnection",
+          "aliases": [
+            "Removal from SWIFT",
+            "Cutting off from SWIFT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sectoral sanctions",
+          "aliases": [
+            "Sector sanctions",
+            "Sectoral sanction regime"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Expelling diplomats",
+          "aliases": [
+            "Diplomatic expulsions",
+            "Persona non grata declarations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recalling ambassadors",
+          "aliases": [
+            "Withdrawing ambassadors",
+            "Ambassador recall"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cutting diplomatic relations",
+          "aliases": [
+            "Severing diplomatic ties",
+            "Breaking diplomatic relations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cyber operations",
+          "aliases": [
+            "Cyberattacks",
+            "Offensive cyber operations",
+            "Cyber warfare"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Security guarantees",
+          "aliases": [
+            "Extended deterrence",
+            "Nuclear umbrella"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Engagement",
+          "aliases": [
+            "Constructive engagement",
+            "Policy of engagement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shuttle diplomacy",
+          "aliases": [
+            "Kissinger-style shuttle diplomacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Summit diplomacy",
+          "aliases": [
+            "Summitry",
+            "Leader summits"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Most favored nation status",
+          "aliases": [
+            "MFN status",
+            "Normal trade relations",
+            "Permanent normal trade relations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Divestment campaigns",
+          "aliases": [
+            "Divestment",
+            "Investment bans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Referral to the International Criminal Court",
+          "aliases": [
+            "ICC referral",
+            "ICC indictments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Security Council resolutions",
+          "aliases": [
+            "UN Security Council resolutions",
+            "UNSC resolutions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capital controls",
+          "aliases": [
+            "Financial restrictions",
+            "Investment restrictions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Debt relief",
+          "aliases": [
+            "Debt forgiveness",
+            "Debt restructuring"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quarantine",
+          "aliases": [
+            "Naval quarantine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rewards for Justice",
+          "aliases": [
+            "Bounties",
+            "Reward programs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trade preferences",
+          "aliases": [
+            "Generalized System of Preferences",
+            "GSP",
+            "Preferential trade access"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Track II diplomacy",
+          "aliases": [
+            "Track 2 diplomacy",
+            "Back-channel diplomacy",
+            "Backchannel diplomacy",
+            "Track Two diplomacy"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-international-organizations",
+      "event": "pf",
+      "theme": "international-orgs",
+      "text": "Name an international organization or alliance",
+      "answers": [
+        {
+          "text": "United Nations",
+          "aliases": [
+            "UN"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NATO",
+          "aliases": [
+            "North Atlantic Treaty Organization"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "European Union",
+          "aliases": [
+            "EU"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Health Organization",
+          "aliases": [
+            "WHO"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Trade Organization",
+          "aliases": [
+            "WTO"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Monetary Fund",
+          "aliases": [
+            "IMF"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Bank",
+          "aliases": [
+            "World Bank Group",
+            "IBRD"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "G7",
+          "aliases": [
+            "Group of Seven",
+            "G-7"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "G20",
+          "aliases": [
+            "Group of Twenty",
+            "G-20"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "OPEC",
+          "aliases": [
+            "Organization of the Petroleum Exporting Countries"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "African Union",
+          "aliases": [
+            "AU"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "ASEAN",
+          "aliases": [
+            "Association of Southeast Asian Nations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Organization of American States",
+          "aliases": [
+            "OAS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arab League",
+          "aliases": [
+            "League of Arab States"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "BRICS",
+          "aliases": [
+            "BRICS+",
+            "BRICS bloc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OECD",
+          "aliases": [
+            "Organisation for Economic Co-operation and Development"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "APEC",
+          "aliases": [
+            "Asia-Pacific Economic Cooperation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Criminal Court",
+          "aliases": [
+            "ICC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Court of Justice",
+          "aliases": [
+            "ICJ",
+            "World Court"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Interpol",
+          "aliases": [
+            "International Criminal Police Organization",
+            "INTERPOL"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Red Cross",
+          "aliases": [
+            "Red Cross",
+            "ICRC",
+            "International Committee of the Red Cross"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Amnesty International",
+          "aliases": [
+            "Amnesty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Human Rights Watch",
+          "aliases": [
+            "HRW"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Doctors Without Borders",
+          "aliases": [
+            "Médecins Sans Frontières",
+            "MSF"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Atomic Energy Agency",
+          "aliases": [
+            "IAEA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Commonwealth of Nations",
+          "aliases": [
+            "Commonwealth",
+            "British Commonwealth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Council of Europe",
+          "aliases": [
+            "CoE"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OSCE",
+          "aliases": [
+            "Organization for Security and Co-operation in Europe"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shanghai Cooperation Organisation",
+          "aliases": [
+            "SCO",
+            "Shanghai Cooperation Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mercosur",
+          "aliases": [
+            "Southern Common Market"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ECOWAS",
+          "aliases": [
+            "Economic Community of West African States"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SADC",
+          "aliases": [
+            "Southern African Development Community"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CARICOM",
+          "aliases": [
+            "Caribbean Community"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gulf Cooperation Council",
+          "aliases": [
+            "GCC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pacific Islands Forum",
+          "aliases": [
+            "PIF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "East African Community",
+          "aliases": [
+            "EAC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Collective Security Treaty Organization",
+          "aliases": [
+            "CSTO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commonwealth of Independent States",
+          "aliases": [
+            "CIS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Organisation internationale de la Francophonie",
+          "aliases": [
+            "Francophonie",
+            "OIF",
+            "La Francophonie"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Organisation of Islamic Cooperation",
+          "aliases": [
+            "OIC",
+            "Organization of Islamic Cooperation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-Aligned Movement",
+          "aliases": [
+            "NAM"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quad",
+          "aliases": [
+            "Quadrilateral Security Dialogue",
+            "QUAD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "AUKUS",
+          "aliases": [
+            "Australia–UK–US security pact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Five Eyes",
+          "aliases": [
+            "FVEY",
+            "Five Eyes alliance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oxfam",
+          "aliases": [
+            "Oxfam International"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Greenpeace",
+          "aliases": [
+            "Greenpeace International"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transparency International",
+          "aliases": [
+            "Transparency Intl"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Economic Forum",
+          "aliases": [
+            "WEF",
+            "Davos"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asian Development Bank",
+          "aliases": [
+            "ADB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "African Development Bank",
+          "aliases": [
+            "AfDB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inter-American Development Bank",
+          "aliases": [
+            "IDB",
+            "IADB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asian Infrastructure Investment Bank",
+          "aliases": [
+            "AIIB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "European Central Bank",
+          "aliases": [
+            "ECB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "League of Nations",
+          "aliases": [
+            "The League of Nations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SEATO",
+          "aliases": [
+            "Southeast Asia Treaty Organization"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CENTO",
+          "aliases": [
+            "Central Treaty Organization",
+            "Baghdad Pact"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pacific Alliance",
+          "aliases": [
+            "Alianza del Pacífico"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CELAC",
+          "aliases": [
+            "Community of Latin American and Caribbean States"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paris Club",
+          "aliases": [
+            "Paris Club of creditor nations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Warsaw Pact",
+          "aliases": [
+            "Warsaw Treaty Organization"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "COMECON",
+          "aliases": [
+            "Council for Mutual Economic Assistance",
+            "CMEA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bank for International Settlements",
+          "aliases": [
+            "BIS"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-un-bodies",
+      "event": "pf",
+      "theme": "united-nations",
+      "text": "Name a United Nations organ, agency, fund or programme",
+      "answers": [
+        {
+          "text": "UN General Assembly",
+          "aliases": [
+            "General Assembly",
+            "UNGA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UN Security Council",
+          "aliases": [
+            "Security Council",
+            "UNSC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNICEF",
+          "aliases": [
+            "United Nations Children's Fund",
+            "United Nations International Children's Emergency Fund"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Health Organization",
+          "aliases": [
+            "WHO"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNESCO",
+          "aliases": [
+            "United Nations Educational, Scientific and Cultural Organization"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "UNHCR",
+          "aliases": [
+            "UN Refugee Agency",
+            "United Nations High Commissioner for Refugees"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Food Programme",
+          "aliases": [
+            "WFP"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Court of Justice",
+          "aliases": [
+            "ICJ",
+            "World Court"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Development Programme",
+          "aliases": [
+            "UNDP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Environment Programme",
+          "aliases": [
+            "UNEP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Women",
+          "aliases": [
+            "United Nations Entity for Gender Equality and the Empowerment of Women"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Labour Organization",
+          "aliases": [
+            "ILO",
+            "International Labor Organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Food and Agriculture Organization",
+          "aliases": [
+            "FAO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Monetary Fund",
+          "aliases": [
+            "IMF"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "World Bank Group",
+          "aliases": [
+            "World Bank",
+            "IBRD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Atomic Energy Agency",
+          "aliases": [
+            "IAEA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Human Rights Council",
+          "aliases": [
+            "Human Rights Council",
+            "UNHRC",
+            "HRC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Office of the High Commissioner for Human Rights",
+          "aliases": [
+            "OHCHR",
+            "UN High Commissioner for Human Rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Secretariat",
+          "aliases": [
+            "Secretariat",
+            "UN Secretary-General's office"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Economic and Social Council",
+          "aliases": [
+            "ECOSOC",
+            "UN Economic and Social Council"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Population Fund",
+          "aliases": [
+            "UNFPA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNRWA",
+          "aliases": [
+            "United Nations Relief and Works Agency for Palestine Refugees in the Near East"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNAIDS",
+          "aliases": [
+            "Joint United Nations Programme on HIV/AIDS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Office on Drugs and Crime",
+          "aliases": [
+            "UNODC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Conference on Trade and Development",
+          "aliases": [
+            "UNCTAD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN-Habitat",
+          "aliases": [
+            "United Nations Human Settlements Programme"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office for the Coordination of Humanitarian Affairs",
+          "aliases": [
+            "OCHA",
+            "UN OCHA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Maritime Organization",
+          "aliases": [
+            "IMO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Civil Aviation Organization",
+          "aliases": [
+            "ICAO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Telecommunication Union",
+          "aliases": [
+            "ITU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Intellectual Property Organization",
+          "aliases": [
+            "WIPO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Meteorological Organization",
+          "aliases": [
+            "WMO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Fund for Agricultural Development",
+          "aliases": [
+            "IFAD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Industrial Development Organization",
+          "aliases": [
+            "UNIDO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Tourism",
+          "aliases": [
+            "World Tourism Organization",
+            "UNWTO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trusteeship Council",
+          "aliases": [
+            "UN Trusteeship Council"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Peacebuilding Commission",
+          "aliases": [
+            "Peacebuilding Commission",
+            "PBC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Department of Peace Operations",
+          "aliases": [
+            "DPO",
+            "Department of Peacekeeping Operations",
+            "DPKO"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Criminal Tribunal for the former Yugoslavia",
+          "aliases": [
+            "ICTY"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Criminal Tribunal for Rwanda",
+          "aliases": [
+            "ICTR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN University",
+          "aliases": [
+            "United Nations University",
+            "UNU"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Institute for Training and Research",
+          "aliases": [
+            "UNITAR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Framework Convention on Climate Change secretariat",
+          "aliases": [
+            "UNFCCC",
+            "UNFCCC secretariat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Capital Development Fund",
+          "aliases": [
+            "UNCDF"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Volunteers",
+          "aliases": [
+            "UNV",
+            "United Nations Volunteers programme"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "UN Office for Disarmament Affairs",
+          "aliases": [
+            "UNODA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Universal Postal Union",
+          "aliases": [
+            "UPU"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-us-wars",
+      "event": "congress",
+      "theme": "us-history",
+      "text": "Name a war or armed conflict involving the United States",
+      "answers": [
+        {
+          "text": "American Civil War",
+          "aliases": [
+            "Civil War",
+            "US Civil War",
+            "War Between the States"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "American Revolutionary War",
+          "aliases": [
+            "Revolutionary War",
+            "American Revolution",
+            "War of Independence"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World War II",
+          "aliases": [
+            "WWII",
+            "WW2",
+            "Second World War"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World War I",
+          "aliases": [
+            "WWI",
+            "WW1",
+            "First World War",
+            "Great War"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Vietnam War",
+          "aliases": [
+            "Vietnam"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Korean War",
+          "aliases": [
+            "Korea"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Iraq War",
+          "aliases": [
+            "Second Gulf War",
+            "Operation Iraqi Freedom",
+            "War in Iraq"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "War in Afghanistan",
+          "aliases": [
+            "Afghanistan War",
+            "Operation Enduring Freedom",
+            "Afghan War"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "War of 1812",
+          "aliases": [
+            "War of Eighteen Twelve"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Spanish–American War",
+          "aliases": [
+            "Spanish-American War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mexican–American War",
+          "aliases": [
+            "Mexican-American War",
+            "US–Mexican War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gulf War",
+          "aliases": [
+            "Persian Gulf War",
+            "Operation Desert Storm",
+            "First Gulf War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Philippine–American War",
+          "aliases": [
+            "Philippine-American War",
+            "Philippine Insurrection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Barbary Wars",
+          "aliases": [
+            "First Barbary War",
+            "Second Barbary War",
+            "Tripolitan War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Quasi-War",
+          "aliases": [
+            "Quasi War",
+            "Undeclared Naval War with France"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indian Wars",
+          "aliases": [
+            "American Indian Wars",
+            "Plains Indian Wars"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "War on Terror",
+          "aliases": [
+            "Global War on Terror",
+            "GWOT"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Banana Wars",
+          "aliases": [
+            "Banana War interventions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Seminole Wars",
+          "aliases": [
+            "Seminole War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Black Hawk War",
+          "aliases": [
+            "Black Hawk War of 1832"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Invasion of Panama",
+          "aliases": [
+            "Operation Just Cause",
+            "US invasion of Panama"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Invasion of Grenada",
+          "aliases": [
+            "Operation Urgent Fury",
+            "Grenada invasion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kosovo War intervention",
+          "aliases": [
+            "Operation Allied Force",
+            "NATO bombing of Yugoslavia",
+            "Kosovo War"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bosnian War intervention",
+          "aliases": [
+            "Operation Deliberate Force",
+            "NATO intervention in Bosnia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Libyan intervention of 2011",
+          "aliases": [
+            "Operation Odyssey Dawn",
+            "NATO intervention in Libya",
+            "2011 Libya intervention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Operation Inherent Resolve",
+          "aliases": [
+            "War against ISIS",
+            "Campaign against ISIS",
+            "Anti-ISIS campaign"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lebanon intervention of 1958",
+          "aliases": [
+            "Operation Blue Bat",
+            "1958 Lebanon crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dominican Republic intervention of 1965",
+          "aliases": [
+            "Operation Power Pack",
+            "1965 Dominican intervention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Somalia intervention",
+          "aliases": [
+            "Operation Restore Hope",
+            "Battle of Mogadishu",
+            "UNOSOM"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boxer Rebellion intervention",
+          "aliases": [
+            "China Relief Expedition",
+            "Boxer Rebellion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Veracruz occupation",
+          "aliases": [
+            "Occupation of Veracruz",
+            "1914 Veracruz occupation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pancho Villa Expedition",
+          "aliases": [
+            "Punitive Expedition",
+            "Mexican Expedition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Siberian intervention",
+          "aliases": [
+            "Polar Bear Expedition",
+            "American Expeditionary Force Siberia",
+            "Russian intervention of 1918"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pig War",
+          "aliases": [
+            "Pig and Potato War"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aroostook War",
+          "aliases": [
+            "Pork and Beans War",
+            "Aroostook Pork and Beans War"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

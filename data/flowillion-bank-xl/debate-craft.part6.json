@@ -1,0 +1,3146 @@
+{
+  "slice": "debate-craft",
+  "prompts": [
+    {
+      "id": "xl-debate-craft-film-tv-advocacy",
+      "event": "congress",
+      "theme": "media",
+      "text": "Name a film or TV show about debate, courtroom advocacy or politics",
+      "answers": [
+        {
+          "text": "The Great Debaters",
+          "aliases": [
+            "Great Debaters",
+            "great debaters 2007"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "12 Angry Men",
+          "aliases": [
+            "Twelve Angry Men",
+            "12 angry men 1957"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "A Few Good Men",
+          "aliases": [
+            "few good men"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Legally Blonde",
+          "aliases": [
+            "legally blonde 2001"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The West Wing",
+          "aliases": [
+            "West Wing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Law & Order",
+          "aliases": [
+            "Law and Order"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "To Kill a Mockingbird",
+          "aliases": [
+            "Mockingbird",
+            "to kill a mockingbird 1962"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inherit the Wind",
+          "aliases": [
+            "inherit the wind 1960"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mr. Smith Goes to Washington",
+          "aliases": [
+            "Mr Smith Goes to Washington",
+            "Mister Smith Goes to Washington"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "My Cousin Vinny",
+          "aliases": [
+            "my cousin vinny 1992"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Suits",
+          "aliases": [
+            "suits tv show"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "House of Cards",
+          "aliases": [
+            "house of cards tv"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Veep",
+          "aliases": [
+            "veep hbo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lincoln",
+          "aliases": [
+            "lincoln 2012",
+            "Lincoln film"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Better Call Saul",
+          "aliases": [
+            "BCS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perry Mason",
+          "aliases": [
+            "perry mason tv"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Boston Legal",
+          "aliases": [
+            "boston legal tv"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Philadelphia",
+          "aliases": [
+            "philadelphia 1993"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Trial of the Chicago 7",
+          "aliases": [
+            "Trial of the Chicago Seven",
+            "chicago 7"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The King's Speech",
+          "aliases": [
+            "Kings Speech",
+            "king's speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Good Wife",
+          "aliases": [
+            "good wife"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ally McBeal",
+          "aliases": [
+            "ally mcbeal tv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "L.A. Law",
+          "aliases": [
+            "LA Law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Matlock",
+          "aliases": [
+            "matlock tv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judging Amy",
+          "aliases": [
+            "judging amy tv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "How to Get Away with Murder",
+          "aliases": [
+            "HTGAWM",
+            "how to get away with murder tv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scandal",
+          "aliases": [
+            "scandal tv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parks and Recreation",
+          "aliases": [
+            "Parks and Rec",
+            "parks & rec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The American President",
+          "aliases": [
+            "american president 1995"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wag the Dog",
+          "aliases": [
+            "wag the dog 1997"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Candidate",
+          "aliases": [
+            "candidate 1972"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Primary Colors",
+          "aliases": [
+            "primary colors 1998"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Ides of March",
+          "aliases": [
+            "ides of march 2011"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "All the King's Men",
+          "aliases": [
+            "all the kings men"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Election",
+          "aliases": [
+            "election 1999"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thank You for Smoking",
+          "aliases": [
+            "thank you for smoking 2005"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anatomy of a Murder",
+          "aliases": [
+            "anatomy of a murder 1959"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judgment at Nuremberg",
+          "aliases": [
+            "judgement at nuremberg",
+            "judgment at nuremberg 1961"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "...And Justice for All",
+          "aliases": [
+            "And Justice for All",
+            "and justice for all 1979"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Verdict",
+          "aliases": [
+            "verdict 1982",
+            "the verdict 1982"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "A Civil Action",
+          "aliases": [
+            "civil action 1998"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Witness for the Prosecution",
+          "aliases": [
+            "witness for the prosecution 1957"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amistad",
+          "aliases": [
+            "amistad 1997"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Madam Secretary",
+          "aliases": [
+            "madam secretary tv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Designated Survivor",
+          "aliases": [
+            "designated survivor tv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yes Minister",
+          "aliases": [
+            "Yes, Minister",
+            "yes prime minister"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Thick of It",
+          "aliases": [
+            "thick of it"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rumpole of the Bailey",
+          "aliases": [
+            "Rumpole",
+            "rumpole of the bailey tv"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "The Practice",
+          "aliases": [
+            "practice tv"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spin City",
+          "aliases": [
+            "spin city tv"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kramer vs. Kramer",
+          "aliases": [
+            "Kramer vs Kramer",
+            "kramer v kramer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reversal of Fortune",
+          "aliases": [
+            "reversal of fortune 1990"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Damages",
+          "aliases": [
+            "damages tv"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-speech-occasions",
+      "event": "congress",
+      "theme": "speech-types",
+      "text": "Name a type of speech or speaking occasion",
+      "answers": [
+        {
+          "text": "Eulogy",
+          "aliases": [
+            "funeral speech",
+            "funeral eulogy",
+            "memorial speech"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Toast",
+          "aliases": [
+            "wedding toast",
+            "toasts",
+            "champagne toast"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Keynote address",
+          "aliases": [
+            "keynote",
+            "keynote speech",
+            "keynote talk"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Commencement address",
+          "aliases": [
+            "graduation speech",
+            "commencement speech",
+            "graduation address"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inaugural address",
+          "aliases": [
+            "inauguration speech",
+            "inaugural speech",
+            "inauguration address"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "State of the Union",
+          "aliases": [
+            "State of the Union address",
+            "SOTU",
+            "state of the union speech"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Stump speech",
+          "aliases": [
+            "campaign speech",
+            "stump",
+            "campaign stump speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Concession speech",
+          "aliases": [
+            "concession",
+            "conceding speech",
+            "concession address"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Acceptance speech",
+          "aliases": [
+            "award acceptance",
+            "acceptance remarks",
+            "award speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Victory speech",
+          "aliases": [
+            "election night speech",
+            "victory address",
+            "winning speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Valedictory address",
+          "aliases": [
+            "valedictorian speech",
+            "valedictory",
+            "valedictory speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sermon",
+          "aliases": [
+            "homily",
+            "church sermon",
+            "pulpit address"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lecture",
+          "aliases": [
+            "university lecture",
+            "classroom lecture",
+            "guest lecture"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sales pitch",
+          "aliases": [
+            "pitch",
+            "business pitch",
+            "product pitch"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elevator pitch",
+          "aliases": [
+            "elevator speech",
+            "30-second pitch",
+            "thirty second pitch"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "TED Talk",
+          "aliases": [
+            "TED talk",
+            "ted talk",
+            "TEDx talk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roast",
+          "aliases": [
+            "comedy roast",
+            "celebrity roast",
+            "roast speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Best man speech",
+          "aliases": [
+            "best man's speech",
+            "best man toast",
+            "groomsman speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Farewell address",
+          "aliases": [
+            "farewell speech",
+            "goodbye speech",
+            "farewell remarks"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Retirement speech",
+          "aliases": [
+            "retirement remarks",
+            "retirement toast",
+            "retirement address"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Closing argument",
+          "aliases": [
+            "closing statement",
+            "summation",
+            "closing arguments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Opening statement",
+          "aliases": [
+            "opening argument",
+            "opening remarks",
+            "trial opening statement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Filibuster",
+          "aliases": [
+            "talking filibuster",
+            "marathon floor speech",
+            "Senate filibuster"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maiden speech",
+          "aliases": [
+            "first speech",
+            "inaugural speech in parliament",
+            "maiden address"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Floor speech",
+          "aliases": [
+            "speech on the floor",
+            "legislative floor speech",
+            "floor remarks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fireside chat",
+          "aliases": [
+            "fireside chats",
+            "radio chat",
+            "FDR fireside chat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Weekly address",
+          "aliases": [
+            "radio address",
+            "weekly radio address",
+            "presidential weekly address"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Press conference",
+          "aliases": [
+            "news conference",
+            "press briefing",
+            "presser"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rally speech",
+          "aliases": [
+            "campaign rally speech",
+            "rally address",
+            "political rally remarks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pep talk",
+          "aliases": [
+            "locker room speech",
+            "halftime speech",
+            "motivational speech",
+            "pep rally speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maid of honor speech",
+          "aliases": [
+            "maid of honour speech",
+            "maid of honor toast",
+            "bridesmaid speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dedication address",
+          "aliases": [
+            "dedication speech",
+            "dedicatory remarks",
+            "dedication"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oration",
+          "aliases": [
+            "formal oration",
+            "public oration",
+            "oratory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panegyric",
+          "aliases": [
+            "speech of praise",
+            "laudatory speech",
+            "encomium"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philippic",
+          "aliases": [
+            "tirade",
+            "bitter denunciation",
+            "denunciatory speech"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jeremiad",
+          "aliases": [
+            "prophetic lament",
+            "lamenting sermon",
+            "moral lament"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-openers-closers",
+      "event": "congress",
+      "theme": "speechcraft",
+      "text": "Name a technique for opening or closing a speech",
+      "answers": [
+        {
+          "text": "Rhetorical question",
+          "aliases": [
+            "opening question",
+            "question hook",
+            "question opener"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Quotation",
+          "aliases": [
+            "quote",
+            "famous quote",
+            "opening quote",
+            "closing quote"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Statistic",
+          "aliases": [
+            "startling statistic",
+            "statistics",
+            "opening statistic",
+            "shocking statistic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anecdote",
+          "aliases": [
+            "personal anecdote",
+            "short story",
+            "story",
+            "opening story"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Call to action",
+          "aliases": [
+            "final appeal",
+            "closing call to action",
+            "call-to-action"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Humor",
+          "aliases": [
+            "joke",
+            "opening joke",
+            "light humor",
+            "funny opener"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hypothetical scenario",
+          "aliases": [
+            "imagine scenario",
+            "imagine opener",
+            "hypothetical",
+            "imagine this"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Historical reference",
+          "aliases": [
+            "historical anecdote",
+            "history hook",
+            "historical example",
+            "history opener"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Callback",
+          "aliases": [
+            "full circle",
+            "return to the opening",
+            "bookend",
+            "bookending",
+            "circular ending"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Summary",
+          "aliases": [
+            "recap",
+            "restating main points",
+            "summarizing points",
+            "review of main points"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Startling fact",
+          "aliases": [
+            "shocking fact",
+            "surprising fact",
+            "startling statement",
+            "shocking statement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Personal experience",
+          "aliases": [
+            "personal story",
+            "first-hand experience",
+            "personal narrative",
+            "my story"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Analogy",
+          "aliases": [
+            "opening analogy",
+            "extended analogy",
+            "comparison"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Definition",
+          "aliases": [
+            "dictionary definition",
+            "opening definition",
+            "defining a term",
+            "defining key terms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Metaphor",
+          "aliases": [
+            "opening metaphor",
+            "extended metaphor",
+            "central metaphor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Current event",
+          "aliases": [
+            "news hook",
+            "recent news",
+            "today's headline",
+            "headline"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vision of the future",
+          "aliases": [
+            "look ahead",
+            "future vision",
+            "picture of the future",
+            "future-pacing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Direct address",
+          "aliases": [
+            "addressing the audience",
+            "audience address",
+            "you statement",
+            "direct appeal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contrast",
+          "aliases": [
+            "before and after",
+            "then and now",
+            "contrasting scenes",
+            "juxtaposition opener"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proverb",
+          "aliases": [
+            "saying",
+            "old saying",
+            "adage",
+            "maxim"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Poem",
+          "aliases": [
+            "poetry",
+            "poetic opening",
+            "poem excerpt",
+            "verse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Silence",
+          "aliases": [
+            "pause",
+            "opening silence",
+            "dramatic pause opener",
+            "stunned silence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thesis restatement",
+          "aliases": [
+            "restating the thesis",
+            "thesis restated",
+            "thesis recap",
+            "reaffirming the thesis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Visual aid",
+          "aliases": [
+            "prop",
+            "object",
+            "show an object",
+            "using a prop"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Challenge",
+          "aliases": [
+            "challenge to the audience",
+            "gauntlet",
+            "throwing down the gauntlet",
+            "dare"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appeal to emotion",
+          "aliases": [
+            "emotional appeal",
+            "pathos closing",
+            "emotional close",
+            "emotional opening"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Memorable line",
+          "aliases": [
+            "sound bite",
+            "soundbite",
+            "closing line",
+            "kicker"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Preview",
+          "aliases": [
+            "roadmap",
+            "road map",
+            "preview of points",
+            "outline of points"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reference to the occasion",
+          "aliases": [
+            "occasion reference",
+            "acknowledging the occasion",
+            "setting the scene",
+            "addressing the occasion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Compliment to the audience",
+          "aliases": [
+            "audience compliment",
+            "thanking the audience",
+            "praise of the audience",
+            "captatio benevolentiae"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Rule of three",
+          "aliases": [
+            "tricolon ending",
+            "triple ending",
+            "three-part close",
+            "three part close"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-types-of-support",
+      "event": "ld",
+      "theme": "evidence-types",
+      "text": "Name a type of support or evidence for an argument",
+      "answers": [
+        {
+          "text": "Statistics",
+          "aliases": [
+            "statistic",
+            "stats",
+            "numerical data",
+            "quantitative data",
+            "numbers"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Expert testimony",
+          "aliases": [
+            "expert opinion",
+            "expert quote",
+            "expert testimony evidence",
+            "testimony from experts"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Examples",
+          "aliases": [
+            "example",
+            "specific example",
+            "real-world example",
+            "illustration"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Analogy",
+          "aliases": [
+            "analogies",
+            "comparison",
+            "analogical evidence"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Case study",
+          "aliases": [
+            "case studies",
+            "specific case",
+            "case example"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Historical precedent",
+          "aliases": [
+            "precedent",
+            "historical example",
+            "history",
+            "historical evidence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Empirical study",
+          "aliases": [
+            "empirical evidence",
+            "empirics",
+            "study",
+            "research study"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anecdote",
+          "aliases": [
+            "anecdotal evidence",
+            "anecdotes",
+            "personal story",
+            "story"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peer-reviewed study",
+          "aliases": [
+            "peer reviewed study",
+            "peer-reviewed research",
+            "peer reviewed article",
+            "scholarly study"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Survey data",
+          "aliases": [
+            "survey",
+            "survey results",
+            "survey evidence",
+            "polling data"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poll",
+          "aliases": [
+            "polls",
+            "polling",
+            "opinion poll",
+            "public opinion poll"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Government data",
+          "aliases": [
+            "government statistics",
+            "official statistics",
+            "federal data",
+            "census data"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Court ruling",
+          "aliases": [
+            "court decision",
+            "judicial opinion",
+            "legal precedent",
+            "court case",
+            "case law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Statute",
+          "aliases": [
+            "law",
+            "legislation",
+            "legal text",
+            "statutory text"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Meta-analysis",
+          "aliases": [
+            "meta analysis",
+            "metaanalysis",
+            "systematic review",
+            "meta-study"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Randomized controlled trial",
+          "aliases": [
+            "RCT",
+            "randomised controlled trial",
+            "randomized trial",
+            "clinical trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Longitudinal study",
+          "aliases": [
+            "long-term study",
+            "panel study",
+            "longitudinal research",
+            "cohort study"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural experiment",
+          "aliases": [
+            "natural experiments",
+            "quasi-experiment",
+            "quasi experiment",
+            "quasi-experimental study"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Official report",
+          "aliases": [
+            "agency report",
+            "government report",
+            "committee report",
+            "official findings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eyewitness testimony",
+          "aliases": [
+            "witness testimony",
+            "eyewitness account",
+            "firsthand account",
+            "first-hand account"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thought experiment",
+          "aliases": [
+            "hypothetical",
+            "hypothetical example",
+            "intuition pump",
+            "thought experiments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comparative case",
+          "aliases": [
+            "comparative example",
+            "cross-country comparison",
+            "country comparison",
+            "comparative evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic model",
+          "aliases": [
+            "econometric model",
+            "modeling",
+            "model-based projection",
+            "modelling"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Simulation",
+          "aliases": [
+            "computer simulation",
+            "simulations",
+            "modeled simulation",
+            "scenario modeling"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Expert consensus",
+          "aliases": [
+            "scientific consensus",
+            "consensus of experts",
+            "consensus view",
+            "consensus opinion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quotation",
+          "aliases": [
+            "quote",
+            "direct quotation",
+            "quoted text",
+            "cited quote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Definition",
+          "aliases": [
+            "dictionary definition",
+            "legal definition",
+            "defined term",
+            "definitional evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philosophical argument",
+          "aliases": [
+            "philosophical reasoning",
+            "philosophical support",
+            "reasoned argument",
+            "a priori reasoning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Primary source",
+          "aliases": [
+            "primary sources",
+            "original document",
+            "original source",
+            "firsthand source"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secondary source",
+          "aliases": [
+            "secondary sources",
+            "secondary literature",
+            "commentary source",
+            "scholarly commentary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Legislative record",
+          "aliases": [
+            "congressional record",
+            "legislative history",
+            "hearing testimony",
+            "hearings"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Field experiment",
+          "aliases": [
+            "field trial",
+            "field experiments",
+            "field study"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Regression discontinuity",
+          "aliases": [
+            "regression discontinuity design",
+            "RDD",
+            "discontinuity study",
+            "RD design"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Difference-in-differences",
+          "aliases": [
+            "diff-in-diff",
+            "DiD",
+            "difference in differences",
+            "diff in diff"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-cognitive-biases",
+      "event": "ld",
+      "theme": "psychology",
+      "text": "Name a cognitive bias or heuristic",
+      "answers": [
+        {
+          "text": "Confirmation bias",
+          "aliases": [
+            "confirmatory bias",
+            "myside bias",
+            "my-side bias"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anchoring",
+          "aliases": [
+            "anchoring bias",
+            "anchoring effect",
+            "anchoring heuristic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Availability heuristic",
+          "aliases": [
+            "availability bias",
+            "availability",
+            "availability effect"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hindsight bias",
+          "aliases": [
+            "knew-it-all-along effect",
+            "I knew it all along",
+            "creeping determinism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dunning-Kruger effect",
+          "aliases": [
+            "Dunning Kruger",
+            "Dunning-Kruger",
+            "Dunning Kruger effect"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Framing effect",
+          "aliases": [
+            "framing bias",
+            "framing",
+            "frame effect"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Survivorship bias",
+          "aliases": [
+            "survival bias",
+            "survivor bias",
+            "survivorship fallacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Selection bias",
+          "aliases": [
+            "sampling bias",
+            "selection effect",
+            "sample selection bias"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bandwagon effect",
+          "aliases": [
+            "bandwagon bias",
+            "herd mentality",
+            "herd behavior",
+            "herd effect"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Halo effect",
+          "aliases": [
+            "halo bias",
+            "halo",
+            "halo error"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Optimism bias",
+          "aliases": [
+            "optimistic bias",
+            "unrealistic optimism",
+            "comparative optimism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Negativity bias",
+          "aliases": [
+            "negativity effect",
+            "negative bias",
+            "positive-negative asymmetry"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Status quo bias",
+          "aliases": [
+            "status-quo bias",
+            "default bias",
+            "status quo effect"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Loss aversion",
+          "aliases": [
+            "loss-aversion",
+            "prospect theory loss aversion",
+            "loss averse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sunk cost fallacy",
+          "aliases": [
+            "sunk cost",
+            "sunk-cost fallacy",
+            "sunk cost effect",
+            "concorde effect"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gambler's fallacy",
+          "aliases": [
+            "gamblers fallacy",
+            "monte carlo fallacy",
+            "fallacy of the maturity of chances"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Self-serving bias",
+          "aliases": [
+            "self serving bias",
+            "self-serving attribution",
+            "ego-protective bias"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Endowment effect",
+          "aliases": [
+            "endowment bias",
+            "divestiture aversion",
+            "ownership bias"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fundamental attribution error",
+          "aliases": [
+            "FAE",
+            "correspondence bias",
+            "attribution bias",
+            "fundamental attribution bias"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "In-group bias",
+          "aliases": [
+            "ingroup bias",
+            "in group bias",
+            "in-group favoritism",
+            "ingroup favoritism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Representativeness heuristic",
+          "aliases": [
+            "representativeness",
+            "representative heuristic",
+            "similarity heuristic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Overconfidence bias",
+          "aliases": [
+            "overconfidence",
+            "overconfidence effect",
+            "excessive confidence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Recency bias",
+          "aliases": [
+            "recency effect",
+            "recency illusion",
+            "recency heuristic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Primacy effect",
+          "aliases": [
+            "primacy bias",
+            "primacy",
+            "first impression bias",
+            "first-impression effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Actor-observer bias",
+          "aliases": [
+            "actor observer bias",
+            "actor-observer asymmetry",
+            "actor observer asymmetry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Out-group homogeneity bias",
+          "aliases": [
+            "outgroup homogeneity",
+            "out-group homogeneity effect",
+            "outgroup homogeneity bias",
+            "they are all alike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Planning fallacy",
+          "aliases": [
+            "planning bias",
+            "optimistic planning",
+            "planning optimism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illusory correlation",
+          "aliases": [
+            "illusory association",
+            "false correlation illusion",
+            "illusory-correlation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clustering illusion",
+          "aliases": [
+            "clustering bias",
+            "pattern illusion",
+            "illusion of clusters",
+            "texas sharpshooter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barnum effect",
+          "aliases": [
+            "Forer effect",
+            "barnum statement effect",
+            "Forer",
+            "personal validation effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Curse of knowledge",
+          "aliases": [
+            "knowledge curse",
+            "curse of expertise",
+            "expert blind spot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Backfire effect",
+          "aliases": [
+            "backfire",
+            "boomerang effect",
+            "belief backfire",
+            "backfiring effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Belief perseverance",
+          "aliases": [
+            "belief persistence",
+            "perseverance effect",
+            "belief perseverance effect",
+            "persistence of discredited beliefs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Just-world hypothesis",
+          "aliases": [
+            "just world hypothesis",
+            "just-world fallacy",
+            "just world belief",
+            "belief in a just world"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "False consensus effect",
+          "aliases": [
+            "false consensus bias",
+            "false-consensus effect",
+            "consensus illusion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spotlight effect",
+          "aliases": [
+            "spotlight bias",
+            "illusion of transparency spotlight",
+            "spotlight illusion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illusion of control",
+          "aliases": [
+            "control illusion",
+            "illusory control",
+            "illusion-of-control"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hot-hand fallacy",
+          "aliases": [
+            "hot hand fallacy",
+            "hot hand",
+            "hot-hand effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Base rate neglect",
+          "aliases": [
+            "base rate fallacy",
+            "base-rate neglect",
+            "neglecting base rates",
+            "base-rate fallacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conjunction fallacy",
+          "aliases": [
+            "linda problem",
+            "conjunction error",
+            "conjunction bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Attentional bias",
+          "aliases": [
+            "attention bias",
+            "attentional-bias",
+            "selective attention bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Choice-supportive bias",
+          "aliases": [
+            "choice supportive bias",
+            "post-purchase rationalization",
+            "buyer's stockholm syndrome",
+            "post purchase rationalization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bias blind spot",
+          "aliases": [
+            "blind spot bias",
+            "bias-blind-spot",
+            "blind spot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Naive realism",
+          "aliases": [
+            "naïve realism",
+            "naive-realism",
+            "naive realist bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Affect heuristic",
+          "aliases": [
+            "affect bias",
+            "emotional heuristic",
+            "gut-feeling heuristic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Authority bias",
+          "aliases": [
+            "obedience to authority bias",
+            "deference to authority",
+            "authority effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Automation bias",
+          "aliases": [
+            "automation reliance bias",
+            "overreliance on automation",
+            "machine deference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Normalcy bias",
+          "aliases": [
+            "normality bias",
+            "normalcy effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zero-risk bias",
+          "aliases": [
+            "zero risk bias",
+            "zero-risk preference",
+            "certainty bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scope neglect",
+          "aliases": [
+            "scope insensitivity",
+            "scope-neglect",
+            "scale neglect",
+            "scale insensitivity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mere-exposure effect",
+          "aliases": [
+            "mere exposure effect",
+            "familiarity principle",
+            "exposure effect",
+            "familiarity effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Availability cascade",
+          "aliases": [
+            "availability cascades",
+            "informational cascade",
+            "information cascade",
+            "belief cascade"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Groupthink",
+          "aliases": [
+            "group think",
+            "group-think",
+            "groupthink bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peak-end rule",
+          "aliases": [
+            "peak end rule",
+            "peak-end effect",
+            "peak-end heuristic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reactance",
+          "aliases": [
+            "psychological reactance",
+            "reactance bias",
+            "reverse psychology effect",
+            "boomerang reactance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Semmelweis reflex",
+          "aliases": [
+            "Semmelweis effect",
+            "semmelweis",
+            "rejecting new evidence reflex"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "IKEA effect",
+          "aliases": [
+            "ikea bias",
+            "labor effect",
+            "effort justification effect",
+            "ikea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pro-innovation bias",
+          "aliases": [
+            "pro innovation bias",
+            "innovation bias",
+            "technology bias"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Observer-expectancy effect",
+          "aliases": [
+            "observer expectancy effect",
+            "experimenter bias",
+            "experimenter effect",
+            "expectancy bias"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pygmalion effect",
+          "aliases": [
+            "Rosenthal effect",
+            "self-fulfilling expectation",
+            "teacher expectancy effect",
+            "pygmalion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Illusory truth effect",
+          "aliases": [
+            "illusion of truth effect",
+            "truth by repetition",
+            "repetition effect",
+            "illusory truth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fading affect bias",
+          "aliases": [
+            "FAB",
+            "affect fading",
+            "fading emotion bias",
+            "fading affect"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-legal-standards",
+      "event": "ld",
+      "theme": "legal-concepts",
+      "text": "Name a legal standard of proof or standard of review",
+      "answers": [
+        {
+          "text": "Beyond a reasonable doubt",
+          "aliases": [
+            "reasonable doubt",
+            "BARD",
+            "beyond reasonable doubt",
+            "criminal standard"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Preponderance of the evidence",
+          "aliases": [
+            "preponderance",
+            "more likely than not",
+            "balance of probabilities",
+            "civil standard"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Clear and convincing evidence",
+          "aliases": [
+            "clear and convincing",
+            "clear and convincing standard",
+            "C&C"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Probable cause",
+          "aliases": [
+            "probable cause standard",
+            "PC",
+            "reasonable ground for belief"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reasonable suspicion",
+          "aliases": [
+            "reasonable suspicion standard",
+            "articulable suspicion",
+            "Terry standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strict scrutiny",
+          "aliases": [
+            "strict scrutiny review",
+            "strictest scrutiny",
+            "compelling interest test"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rational basis review",
+          "aliases": [
+            "rational basis",
+            "rational basis test",
+            "minimum scrutiny",
+            "rational basis standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intermediate scrutiny",
+          "aliases": [
+            "intermediate scrutiny review",
+            "heightened scrutiny",
+            "intermediate-level scrutiny",
+            "middle-tier scrutiny"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "De novo review",
+          "aliases": [
+            "de novo",
+            "de novo standard",
+            "independent review",
+            "fresh review"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Abuse of discretion",
+          "aliases": [
+            "abuse of discretion standard",
+            "abuse-of-discretion review",
+            "discretion review"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clearly erroneous",
+          "aliases": [
+            "clear error",
+            "clearly erroneous standard",
+            "clear error review"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arbitrary and capricious",
+          "aliases": [
+            "arbitrary and capricious standard",
+            "arbitrary or capricious",
+            "APA arbitrary and capricious"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Substantial evidence",
+          "aliases": [
+            "substantial evidence standard",
+            "substantial evidence review",
+            "substantial-evidence test"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prima facie case",
+          "aliases": [
+            "prima facie standard",
+            "prima facie showing",
+            "prima facie evidence",
+            "prima facie burden"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chevron deference",
+          "aliases": [
+            "Chevron",
+            "Chevron test",
+            "Chevron two-step",
+            "Chevron doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Skidmore deference",
+          "aliases": [
+            "Skidmore",
+            "Skidmore respect",
+            "Skidmore weight",
+            "Skidmore standard"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Auer deference",
+          "aliases": [
+            "Auer",
+            "Seminole Rock deference",
+            "Auer/Seminole Rock",
+            "Kisor deference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burden of production",
+          "aliases": [
+            "burden of going forward",
+            "production burden",
+            "burden of producing evidence",
+            "evidentiary burden"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burden of persuasion",
+          "aliases": [
+            "persuasion burden",
+            "burden of proof",
+            "ultimate burden",
+            "risk of nonpersuasion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presumption of innocence",
+          "aliases": [
+            "innocent until proven guilty",
+            "innocence presumption",
+            "presumed innocent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Some evidence",
+          "aliases": [
+            "some evidence standard",
+            "any evidence standard",
+            "some-evidence test",
+            "scintilla"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reasonable belief",
+          "aliases": [
+            "reasonable belief standard",
+            "reasonable-belief test",
+            "objectively reasonable belief"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reasonable person standard",
+          "aliases": [
+            "reasonable person",
+            "reasonable man",
+            "reasonable man standard",
+            "objective reasonableness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Daubert standard",
+          "aliases": [
+            "Daubert",
+            "Daubert test",
+            "Daubert hearing",
+            "Daubert rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frye standard",
+          "aliases": [
+            "Frye",
+            "Frye test",
+            "general acceptance test",
+            "Frye rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plausibility standard",
+          "aliases": [
+            "plausibility pleading",
+            "Twombly Iqbal standard",
+            "Twombly",
+            "Iqbal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Summary judgment standard",
+          "aliases": [
+            "no genuine dispute of material fact",
+            "summary judgment",
+            "genuine dispute standard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harmless error",
+          "aliases": [
+            "harmless error standard",
+            "harmless-error review",
+            "harmless error doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plain error",
+          "aliases": [
+            "plain error review",
+            "plain-error standard",
+            "plain error doctrine"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-courtroom-objections",
+      "event": "ld",
+      "theme": "courtroom",
+      "text": "Name an objection used in a courtroom or mock trial",
+      "answers": [
+        {
+          "text": "Hearsay",
+          "aliases": [
+            "objection hearsay",
+            "that is hearsay",
+            "hearsay objection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Relevance",
+          "aliases": [
+            "irrelevant",
+            "objection relevance",
+            "not relevant",
+            "relevancy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Leading",
+          "aliases": [
+            "leading the witness",
+            "leading question",
+            "objection leading",
+            "leading objection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Speculation",
+          "aliases": [
+            "calls for speculation",
+            "speculative",
+            "objection speculation",
+            "speculation objection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Asked and answered",
+          "aliases": [
+            "already asked and answered",
+            "repetitive",
+            "asked and answered objection",
+            "repetitious"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Argumentative",
+          "aliases": [
+            "objection argumentative",
+            "arguing with the witness",
+            "argumentative question"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Compound question",
+          "aliases": [
+            "compound",
+            "objection compound",
+            "multiple questions",
+            "compound objection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Assumes facts not in evidence",
+          "aliases": [
+            "assumes facts",
+            "assuming facts not in evidence",
+            "facts not in evidence",
+            "assumes a fact not in evidence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lack of foundation",
+          "aliases": [
+            "foundation",
+            "no foundation",
+            "improper foundation",
+            "objection foundation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Badgering the witness",
+          "aliases": [
+            "badgering",
+            "harassing the witness",
+            "harassment",
+            "asked and badgering"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Narrative",
+          "aliases": [
+            "calls for a narrative",
+            "narrative answer",
+            "objection narrative",
+            "narrative response"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non-responsive",
+          "aliases": [
+            "nonresponsive",
+            "move to strike non-responsive",
+            "unresponsive",
+            "non responsive"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cumulative",
+          "aliases": [
+            "needlessly cumulative",
+            "objection cumulative",
+            "cumulative evidence",
+            "repetitive evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Calls for a legal conclusion",
+          "aliases": [
+            "legal conclusion",
+            "improper legal conclusion",
+            "calls for legal conclusion",
+            "objection legal conclusion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vague",
+          "aliases": [
+            "vague question",
+            "vagueness",
+            "ambiguous",
+            "unclear question",
+            "vague and ambiguous"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Beyond the scope",
+          "aliases": [
+            "outside the scope",
+            "beyond the scope of direct",
+            "exceeds the scope",
+            "scope objection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Privileged",
+          "aliases": [
+            "privilege",
+            "attorney-client privilege objection",
+            "objection privileged",
+            "privileged communication"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Improper character evidence",
+          "aliases": [
+            "character evidence",
+            "improper character",
+            "prior bad acts",
+            "propensity evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Improper opinion",
+          "aliases": [
+            "lay opinion",
+            "improper lay opinion",
+            "opinion testimony",
+            "calls for an opinion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Best evidence rule",
+          "aliases": [
+            "best evidence",
+            "original document rule",
+            "secondary evidence objection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Authentication",
+          "aliases": [
+            "lack of authentication",
+            "unauthenticated",
+            "not authenticated",
+            "authenticity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prejudicial",
+          "aliases": [
+            "unfairly prejudicial",
+            "more prejudicial than probative",
+            "Rule 403",
+            "403 objection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mischaracterizes testimony",
+          "aliases": [
+            "mischaracterizing",
+            "mischaracterizes the testimony",
+            "misstates the testimony",
+            "misstates the evidence"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-debate-moments",
+      "event": "congress",
+      "theme": "history",
+      "text": "Name a memorable moment or line from a US presidential or vice-presidential debate",
+      "answers": [
+        {
+          "text": "There you go again",
+          "aliases": [
+            "Reagan there you go again",
+            "Reagan 1980 line",
+            "there you go again 1980"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Are you better off than you were four years ago?",
+          "aliases": [
+            "are you better off",
+            "better off than four years ago",
+            "Reagan better off question",
+            "better off than you were four years ago"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "You're no Jack Kennedy",
+          "aliases": [
+            "no Jack Kennedy",
+            "Bentsen Quayle line",
+            "Senator you're no Jack Kennedy",
+            "Youre no Jack Kennedy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bush looking at his watch",
+          "aliases": [
+            "Bush checks watch",
+            "Bush checking his watch",
+            "1992 watch check",
+            "Bush watch"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gore sighing",
+          "aliases": [
+            "Gore sighs",
+            "Gore's sighs",
+            "Al Gore sighing",
+            "2000 sighing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Binders full of women",
+          "aliases": [
+            "Romney binders",
+            "binders full of women line",
+            "Romney binders full of women"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Will you shut up, man?",
+          "aliases": [
+            "will you shut up man",
+            "shut up man",
+            "Biden shut up man",
+            "will you shut up"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nixon's five o'clock shadow",
+          "aliases": [
+            "five o'clock shadow",
+            "Nixon sweating",
+            "Nixon makeup",
+            "Kennedy Nixon appearance",
+            "Nixon perspiring"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Who am I? Why am I here?",
+          "aliases": [
+            "Stockdale who am I",
+            "Admiral Stockdale opening",
+            "who am I why am I here",
+            "Stockdale line"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Giant sucking sound",
+          "aliases": [
+            "Perot giant sucking sound",
+            "that giant sucking sound",
+            "giant sucking sound line",
+            "Perot NAFTA line"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Horses and bayonets",
+          "aliases": [
+            "Obama horses and bayonets",
+            "fewer horses and bayonets",
+            "horses and bayonets line"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bad hombres",
+          "aliases": [
+            "bad hombres line",
+            "Trump bad hombres",
+            "a lot of bad hombres"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Such a nasty woman",
+          "aliases": [
+            "nasty woman",
+            "Trump nasty woman",
+            "such a nasty woman line"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ford's Eastern Europe remark",
+          "aliases": [
+            "no Soviet domination of Eastern Europe",
+            "Ford Poland gaffe",
+            "Ford Eastern Europe gaffe",
+            "Ford 1976 Poland remark"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Youth and inexperience",
+          "aliases": [
+            "Reagan youth and inexperience",
+            "I will not make age an issue",
+            "Reagan age joke",
+            "Reagan 1984 age joke"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dukakis capital punishment question",
+          "aliases": [
+            "Dukakis death penalty question",
+            "Dukakis wife question",
+            "Shaw question to Dukakis",
+            "Dukakis question about his wife"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Malarkey",
+          "aliases": [
+            "Biden malarkey",
+            "that's a bunch of malarkey",
+            "Biden's malarkey"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stand back and stand by",
+          "aliases": [
+            "Trump stand back and stand by",
+            "Proud Boys remark",
+            "stand back and stand by line"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fuzzy math",
+          "aliases": [
+            "Bush fuzzy math",
+            "fuzzy math line",
+            "fuzzy Math"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gore stalking Bush",
+          "aliases": [
+            "Gore approaching Bush",
+            "Gore walks over to Bush",
+            "Gore walks toward Bush",
+            "2000 town hall walk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amy and nuclear proliferation",
+          "aliases": [
+            "Carter asked his daughter Amy",
+            "Carter Amy remark",
+            "Carter Amy and nuclear weapons",
+            "Amy nuclear weapons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Where's the beef?",
+          "aliases": [
+            "wheres the beef",
+            "Mondale where's the beef",
+            "where is the beef",
+            "Where's the Beef"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "I am paying for this microphone",
+          "aliases": [
+            "I paid for this microphone",
+            "Reagan microphone",
+            "Mr. Green microphone",
+            "Reagan paid for this microphone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "How has the national debt personally affected you?",
+          "aliases": [
+            "national debt question 1992",
+            "town hall national debt question",
+            "Bush national debt question",
+            "1992 town hall question"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "That one",
+          "aliases": [
+            "Obama that one",
+            "can I just say that one",
+            "McCain that one",
+            "that one 2008"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eating the dogs",
+          "aliases": [
+            "they're eating the dogs",
+            "eating the cats",
+            "they are eating the pets",
+            "Springfield pets claim"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sarah Palin winking",
+          "aliases": [
+            "Palin wink",
+            "Palin winked",
+            "Palin wink 2008",
+            "Palin winks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Cheney-Edwards never-met exchange",
+          "aliases": [
+            "Cheney I have never met you",
+            "Cheney first met you tonight",
+            "Cheney Edwards first meeting",
+            "Cheney Edwards never met"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kaine-Pence interruptions",
+          "aliases": [
+            "Kaine Pence interruptions",
+            "Kaine interrupts Pence",
+            "2016 vice presidential interruptions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The fly on Pence's head",
+          "aliases": [
+            "Pence fly",
+            "fly on Pence",
+            "fly on Mike Pence's head",
+            "the fly"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harris asks for a handshake",
+          "aliases": [
+            "Harris handshake",
+            "Kamala Harris handshake",
+            "Harris Trump handshake",
+            "Harris introduces herself"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biden-Trump golf handicap exchange",
+          "aliases": [
+            "golf handicap exchange",
+            "golf handicap",
+            "Biden Trump golf exchange",
+            "golf exchange"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-famous-trials-oratory",
+      "event": "congress",
+      "theme": "history",
+      "text": "Name a famous trial known for oratory or advocacy",
+      "answers": [
+        {
+          "text": "Scopes Trial",
+          "aliases": [
+            "Scopes Monkey Trial",
+            "Monkey Trial",
+            "Tennessee v. Scopes",
+            "State of Tennessee v. John Scopes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nuremberg trials",
+          "aliases": [
+            "Nuremberg Trials",
+            "Nuremberg",
+            "Nuremberg tribunal",
+            "International Military Tribunal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Trial of Socrates",
+          "aliases": [
+            "Socrates trial",
+            "Apology of Socrates trial",
+            "trial of Socrates 399 BC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Salem witch trials",
+          "aliases": [
+            "Salem trials",
+            "Salem witch trial",
+            "Salem witchcraft trials"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "O. J. Simpson trial",
+          "aliases": [
+            "OJ Simpson trial",
+            "People v. Simpson",
+            "OJ trial",
+            "Trial of the Century"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Leopold and Loeb trial",
+          "aliases": [
+            "Leopold and Loeb",
+            "Darrow Leopold Loeb",
+            "Leopold Loeb sentencing",
+            "Darrow's plea for Leopold and Loeb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sacco and Vanzetti trial",
+          "aliases": [
+            "Sacco and Vanzetti",
+            "Sacco Vanzetti trial",
+            "Sacco-Vanzetti case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Scottsboro Boys trials",
+          "aliases": [
+            "Scottsboro trials",
+            "Scottsboro Boys",
+            "Scottsboro case",
+            "Powell v. Alabama"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chicago Seven trial",
+          "aliases": [
+            "Chicago Seven",
+            "Chicago 7 trial",
+            "Chicago Eight trial",
+            "Chicago Conspiracy Trial"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trial of Charles I",
+          "aliases": [
+            "trial of King Charles I",
+            "Charles I trial",
+            "trial of Charles Stuart",
+            "regicide trial"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trial of Joan of Arc",
+          "aliases": [
+            "Joan of Arc trial",
+            "condemnation trial of Joan of Arc",
+            "trial of Joan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trial of Galileo",
+          "aliases": [
+            "Galileo trial",
+            "Galileo Inquisition trial",
+            "Galileo affair",
+            "Galileo's trial"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eichmann trial",
+          "aliases": [
+            "trial of Adolf Eichmann",
+            "Eichmann in Jerusalem trial",
+            "Adolf Eichmann trial",
+            "Jerusalem trial of Eichmann"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trial of Oscar Wilde",
+          "aliases": [
+            "Oscar Wilde trial",
+            "Wilde trials",
+            "Wilde v. Queensberry",
+            "Queensberry libel trial"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dreyfus trials",
+          "aliases": [
+            "Dreyfus Affair trial",
+            "Dreyfus trial",
+            "Dreyfus court martial"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rosenberg trial",
+          "aliases": [
+            "trial of the Rosenbergs",
+            "Julius and Ethel Rosenberg trial",
+            "Rosenbergs trial",
+            "Rosenberg espionage trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zenger trial",
+          "aliases": [
+            "trial of John Peter Zenger",
+            "John Peter Zenger trial",
+            "Zenger libel trial",
+            "Andrew Hamilton Zenger defense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boston Massacre trial",
+          "aliases": [
+            "Boston Massacre trials",
+            "John Adams Boston Massacre defense",
+            "trial of Captain Preston",
+            "Preston trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aaron Burr treason trial",
+          "aliases": [
+            "trial of Aaron Burr",
+            "Burr treason trial",
+            "United States v. Burr",
+            "Burr trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amistad trial",
+          "aliases": [
+            "Amistad case",
+            "United States v. The Amistad",
+            "Amistad trials",
+            "Amistad Supreme Court case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trial of the Lincoln conspirators",
+          "aliases": [
+            "Lincoln conspirators trial",
+            "Lincoln assassination trial",
+            "military commission trial of Lincoln conspirators",
+            "trial of the assassination conspirators"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trial of Susan B. Anthony",
+          "aliases": [
+            "Susan B. Anthony trial",
+            "United States v. Susan B. Anthony",
+            "Anthony voting trial",
+            "1873 Anthony trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rivonia Trial",
+          "aliases": [
+            "Rivonia",
+            "Mandela Rivonia trial",
+            "Rivonia trialists",
+            "Mandela's trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trial of Eugene V. Debs",
+          "aliases": [
+            "Debs trial",
+            "Eugene Debs trial",
+            "Debs sedition trial",
+            "1918 Debs trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trial of Louis XVI",
+          "aliases": [
+            "Louis XVI trial",
+            "trial of the French king",
+            "trial of the king",
+            "trial of Louis Capet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tokyo war crimes trials",
+          "aliases": [
+            "Tokyo Trials",
+            "International Military Tribunal for the Far East",
+            "IMTFE",
+            "Tokyo tribunal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trial of Warren Hastings",
+          "aliases": [
+            "impeachment of Warren Hastings",
+            "Hastings trial",
+            "Warren Hastings impeachment",
+            "Burke Hastings trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trial of Anne Hutchinson",
+          "aliases": [
+            "Anne Hutchinson trial",
+            "Hutchinson trial",
+            "Hutchinson heresy trial"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trial of Lizzie Borden",
+          "aliases": [
+            "Lizzie Borden trial",
+            "Borden trial",
+            "Commonwealth v. Borden",
+            "Lizzie Borden murder trial"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trial of Gandhi",
+          "aliases": [
+            "Gandhi trial",
+            "1922 trial of Gandhi",
+            "Great Trial of 1922",
+            "Gandhi sedition trial",
+            "Gandhi 1922 trial"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trial of Andrew Johnson",
+          "aliases": [
+            "impeachment trial of Andrew Johnson",
+            "Andrew Johnson impeachment",
+            "Johnson impeachment trial",
+            "1868 impeachment trial"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trial of Verres",
+          "aliases": [
+            "Cicero against Verres",
+            "Verrine Orations",
+            "prosecution of Verres",
+            "Verres trial",
+            "In Verrem"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2301 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-presidents",
+      "event": "congress",
+      "theme": "presidents",
+      "text": "Name a US president",
+      "answers": [
+        {
+          "text": "George Washington",
+          "aliases": [
+            "washington"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Abraham Lincoln",
+          "aliases": [
+            "lincoln",
+            "honest abe"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thomas Jefferson",
+          "aliases": [
+            "jefferson"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Barack Obama",
+          "aliases": [
+            "obama"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Donald Trump",
+          "aliases": [
+            "trump"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Joe Biden",
+          "aliases": [
+            "biden"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Franklin D. Roosevelt",
+          "aliases": [
+            "fdr",
+            "franklin roosevelt",
+            "franklin delano roosevelt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John F. Kennedy",
+          "aliases": [
+            "jfk",
+            "kennedy",
+            "john kennedy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ronald Reagan",
+          "aliases": [
+            "reagan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Theodore Roosevelt",
+          "aliases": [
+            "teddy roosevelt",
+            "teddy",
+            "tr",
+            "theodore roosevelt jr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Richard Nixon",
+          "aliases": [
+            "nixon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bill Clinton",
+          "aliases": [
+            "clinton",
+            "william jefferson clinton",
+            "william clinton"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "George W. Bush",
+          "aliases": [
+            "george bush jr",
+            "bush 43",
+            "dubya",
+            "george w bush"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "George H. W. Bush",
+          "aliases": [
+            "george bush sr",
+            "bush 41",
+            "hw bush",
+            "george hw bush",
+            "george h w bush"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jimmy Carter",
+          "aliases": [
+            "carter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Andrew Jackson",
+          "aliases": [
+            "jackson",
+            "old hickory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "John Adams",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Harry S. Truman",
+          "aliases": [
+            "truman",
+            "harry truman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dwight D. Eisenhower",
+          "aliases": [
+            "eisenhower",
+            "ike",
+            "dwight eisenhower"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ulysses S. Grant",
+          "aliases": [
+            "grant",
+            "ulysses grant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Woodrow Wilson",
+          "aliases": [
+            "wilson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lyndon B. Johnson",
+          "aliases": [
+            "lbj",
+            "lyndon johnson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "James Madison",
+          "aliases": [
+            "madison"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gerald Ford",
+          "aliases": [
+            "ford",
+            "gerald r. ford",
+            "gerald r ford"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Herbert Hoover",
+          "aliases": [
+            "hoover"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Calvin Coolidge",
+          "aliases": [
+            "coolidge",
+            "silent cal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William McKinley",
+          "aliases": [
+            "mckinley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Howard Taft",
+          "aliases": [
+            "taft"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Monroe",
+          "aliases": [
+            "monroe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James K. Polk",
+          "aliases": [
+            "polk",
+            "james polk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Andrew Johnson",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Garfield",
+          "aliases": [
+            "garfield",
+            "james a. garfield"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Grover Cleveland",
+          "aliases": [
+            "cleveland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rutherford B. Hayes",
+          "aliases": [
+            "hayes",
+            "rutherford hayes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Quincy Adams",
+          "aliases": [
+            "jqa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Martin Van Buren",
+          "aliases": [
+            "van buren"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warren G. Harding",
+          "aliases": [
+            "harding",
+            "warren harding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zachary Taylor",
+          "aliases": [
+            "taylor",
+            "old rough and ready"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chester A. Arthur",
+          "aliases": [
+            "arthur",
+            "chester arthur"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Benjamin Harrison",
+          "aliases": [
+            "ben harrison"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Henry Harrison",
+          "aliases": [
+            "william harrison",
+            "whh"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Tyler",
+          "aliases": [
+            "tyler"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Millard Fillmore",
+          "aliases": [
+            "fillmore"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Franklin Pierce",
+          "aliases": [
+            "pierce"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "James Buchanan",
+          "aliases": [
+            "buchanan"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-vice-presidents",
+      "event": "congress",
+      "theme": "presidents",
+      "text": "Name a US vice president (as of 2025)",
+      "answers": [
+        {
+          "text": "Kamala Harris",
+          "aliases": [
+            "harris"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Joe Biden",
+          "aliases": [
+            "biden"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mike Pence",
+          "aliases": [
+            "pence"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dick Cheney",
+          "aliases": [
+            "cheney",
+            "richard cheney"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Al Gore",
+          "aliases": [
+            "gore",
+            "albert gore"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "JD Vance",
+          "aliases": [
+            "vance",
+            "j.d. vance",
+            "jd vance"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dan Quayle",
+          "aliases": [
+            "quayle"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "George H. W. Bush",
+          "aliases": [
+            "george bush",
+            "hw bush",
+            "george hw bush"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Walter Mondale",
+          "aliases": [
+            "mondale",
+            "fritz mondale"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nelson Rockefeller",
+          "aliases": [
+            "rockefeller"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gerald Ford",
+          "aliases": [
+            "ford"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spiro Agnew",
+          "aliases": [
+            "agnew"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hubert Humphrey",
+          "aliases": [
+            "humphrey"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lyndon B. Johnson",
+          "aliases": [
+            "lbj",
+            "lyndon johnson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Richard Nixon",
+          "aliases": [
+            "nixon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Harry S. Truman",
+          "aliases": [
+            "truman",
+            "harry truman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aaron Burr",
+          "aliases": [
+            "burr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "John Adams",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thomas Jefferson",
+          "aliases": [
+            "jefferson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Theodore Roosevelt",
+          "aliases": [
+            "teddy roosevelt",
+            "tr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Calvin Coolidge",
+          "aliases": [
+            "coolidge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alben Barkley",
+          "aliases": [
+            "barkley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Henry A. Wallace",
+          "aliases": [
+            "henry wallace",
+            "wallace"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Nance Garner",
+          "aliases": [
+            "garner",
+            "cactus jack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Curtis",
+          "aliases": [
+            "curtis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles G. Dawes",
+          "aliases": [
+            "charles dawes",
+            "dawes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas R. Marshall",
+          "aliases": [
+            "thomas marshall"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James S. Sherman",
+          "aliases": [
+            "james sherman",
+            "sherman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles W. Fairbanks",
+          "aliases": [
+            "charles fairbanks",
+            "fairbanks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John C. Calhoun",
+          "aliases": [
+            "calhoun"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Martin Van Buren",
+          "aliases": [
+            "van buren"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George Clinton",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chester A. Arthur",
+          "aliases": [
+            "chester arthur"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Millard Fillmore",
+          "aliases": [
+            "fillmore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Tyler",
+          "aliases": [
+            "tyler"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Andrew Johnson",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Elbridge Gerry",
+          "aliases": [
+            "gerry"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Daniel D. Tompkins",
+          "aliases": [
+            "tompkins",
+            "daniel tompkins"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Richard Mentor Johnson",
+          "aliases": [
+            "richard m. johnson",
+            "richard johnson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "George M. Dallas",
+          "aliases": [
+            "george dallas",
+            "dallas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William R. King",
+          "aliases": [
+            "william rufus king",
+            "william king"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John C. Breckinridge",
+          "aliases": [
+            "breckinridge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hannibal Hamlin",
+          "aliases": [
+            "hamlin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Schuyler Colfax",
+          "aliases": [
+            "colfax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Henry Wilson",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "William A. Wheeler",
+          "aliases": [
+            "william wheeler",
+            "wheeler"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thomas A. Hendricks",
+          "aliases": [
+            "thomas hendricks",
+            "hendricks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Levi P. Morton",
+          "aliases": [
+            "levi morton",
+            "morton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adlai Stevenson I",
+          "aliases": [
+            "adlai e. stevenson",
+            "adlai stevenson i",
+            "adlai stevenson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Garret Hobart",
+          "aliases": [
+            "hobart",
+            "garret a. hobart"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-speakers",
+      "event": "congress",
+      "theme": "congress-people",
+      "text": "Name a Speaker of the US House of Representatives (before 2025)",
+      "answers": [
+        {
+          "text": "Nancy Pelosi",
+          "aliases": [
+            "pelosi"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Newt Gingrich",
+          "aliases": [
+            "gingrich"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Paul Ryan",
+          "aliases": [
+            "ryan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Boehner",
+          "aliases": [
+            "boehner"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kevin McCarthy",
+          "aliases": [
+            "mccarthy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mike Johnson",
+          "aliases": [
+            "michael johnson"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dennis Hastert",
+          "aliases": [
+            "hastert"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tip O'Neill",
+          "aliases": [
+            "tip oneill",
+            "oneill",
+            "thomas p. o'neill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sam Rayburn",
+          "aliases": [
+            "rayburn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Henry Clay",
+          "aliases": [
+            "clay"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tom Foley",
+          "aliases": [
+            "foley",
+            "thomas foley"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jim Wright",
+          "aliases": [
+            "wright"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carl Albert",
+          "aliases": [
+            "albert"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John McCormack",
+          "aliases": [
+            "mccormack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joseph Cannon",
+          "aliases": [
+            "joe cannon",
+            "uncle joe cannon",
+            "cannon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Brackett Reed",
+          "aliases": [
+            "thomas reed",
+            "czar reed",
+            "tom reed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Champ Clark",
+          "aliases": [
+            "clark"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nicholas Longworth",
+          "aliases": [
+            "longworth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Nance Garner",
+          "aliases": [
+            "garner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James K. Polk",
+          "aliases": [
+            "polk",
+            "james polk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James G. Blaine",
+          "aliases": [
+            "blaine",
+            "james blaine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joseph W. Martin",
+          "aliases": [
+            "joe martin",
+            "joseph martin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frederick Muhlenberg",
+          "aliases": [
+            "muhlenberg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Schuyler Colfax",
+          "aliases": [
+            "colfax"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joseph Byrns",
+          "aliases": [
+            "byrns"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William B. Bankhead",
+          "aliases": [
+            "bankhead",
+            "william bankhead"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Henry T. Rainey",
+          "aliases": [
+            "rainey",
+            "henry rainey"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Frederick H. Gillett",
+          "aliases": [
+            "gillett",
+            "frederick gillett"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charles F. Crisp",
+          "aliases": [
+            "crisp",
+            "charles crisp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John G. Carlisle",
+          "aliases": [
+            "carlisle",
+            "john carlisle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samuel J. Randall",
+          "aliases": [
+            "samuel randall",
+            "randall"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "David B. Henderson",
+          "aliases": [
+            "david henderson",
+            "henderson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jonathan Dayton",
+          "aliases": [
+            "dayton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Theodore Sedgwick",
+          "aliases": [
+            "sedgwick"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nathaniel Macon",
+          "aliases": [
+            "macon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Langdon Cheves",
+          "aliases": [
+            "cheves"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Andrew Stevenson",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jonathan Trumbull Jr.",
+          "aliases": [
+            "jonathan trumbull",
+            "trumbull"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph Bradley Varnum",
+          "aliases": [
+            "joseph varnum",
+            "varnum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philip P. Barbour",
+          "aliases": [
+            "philip barbour"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Bell",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-presidential-succession",
+      "event": "congress",
+      "theme": "executive-branch",
+      "text": "Name a position in the presidential line of succession (as of 2025)",
+      "answers": [
+        {
+          "text": "Vice President",
+          "aliases": [
+            "vp",
+            "vice president of the united states"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Speaker of the House",
+          "aliases": [
+            "speaker",
+            "speaker of the house of representatives"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "President pro tempore of the Senate",
+          "aliases": [
+            "president pro tem",
+            "pro tem",
+            "president pro tempore"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Secretary of State",
+          "aliases": [
+            "secstate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Secretary of the Treasury",
+          "aliases": [
+            "treasury secretary",
+            "secretary of treasury"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Secretary of Defense",
+          "aliases": [
+            "defense secretary",
+            "secretary of war"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Attorney General",
+          "aliases": [
+            "us attorney general",
+            "ag"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Secretary of the Interior",
+          "aliases": [
+            "interior secretary",
+            "secretary of interior"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Agriculture",
+          "aliases": [
+            "agriculture secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Commerce",
+          "aliases": [
+            "commerce secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Labor",
+          "aliases": [
+            "labor secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Health and Human Services",
+          "aliases": [
+            "hhs secretary",
+            "health and human services secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Housing and Urban Development",
+          "aliases": [
+            "hud secretary",
+            "housing secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Transportation",
+          "aliases": [
+            "transportation secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Energy",
+          "aliases": [
+            "energy secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Education",
+          "aliases": [
+            "education secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Veterans Affairs",
+          "aliases": [
+            "veterans affairs secretary",
+            "va secretary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secretary of Homeland Security",
+          "aliases": [
+            "homeland security secretary",
+            "dhs secretary"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-article-1-powers",
+      "event": "congress",
+      "theme": "constitution",
+      "text": "Name a power of Congress listed in Article I of the Constitution",
+      "answers": [
+        {
+          "text": "Power to tax",
+          "aliases": [
+            "lay and collect taxes",
+            "taxing power",
+            "tax",
+            "levy taxes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Power to declare war",
+          "aliases": [
+            "declare war",
+            "war powers"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Power to regulate interstate commerce",
+          "aliases": [
+            "commerce clause",
+            "regulate commerce",
+            "regulate commerce among the states",
+            "interstate commerce"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Power to borrow money",
+          "aliases": [
+            "borrow money on the credit of the united states",
+            "borrowing power"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power to coin money",
+          "aliases": [
+            "coin money and regulate its value",
+            "coinage",
+            "currency power"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power to raise and support armies",
+          "aliases": [
+            "raise armies",
+            "raise an army",
+            "support armies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power to provide and maintain a navy",
+          "aliases": [
+            "maintain a navy",
+            "provide a navy",
+            "navy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power of impeachment",
+          "aliases": [
+            "impeach",
+            "impeach federal officials",
+            "sole power of impeachment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Necessary and Proper Clause",
+          "aliases": [
+            "necessary and proper",
+            "elastic clause",
+            "make all laws necessary and proper"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power to establish courts inferior to the Supreme Court",
+          "aliases": [
+            "create federal courts",
+            "constitute tribunals inferior to the supreme court",
+            "create lower courts",
+            "establish lower federal courts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power to establish uniform rules of naturalization",
+          "aliases": [
+            "naturalization",
+            "regulate immigration",
+            "immigration power",
+            "establish a uniform rule of naturalization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power to establish uniform bankruptcy laws",
+          "aliases": [
+            "bankruptcy",
+            "bankruptcy laws",
+            "bankruptcy power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to regulate commerce with foreign nations",
+          "aliases": [
+            "foreign commerce",
+            "regulate foreign commerce"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to regulate commerce with Indian tribes",
+          "aliases": [
+            "indian commerce clause",
+            "regulate commerce with the indian tribes",
+            "tribal commerce"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to establish post offices and post roads",
+          "aliases": [
+            "postal power",
+            "post office",
+            "establish post offices",
+            "postal service"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to grant patents and copyrights",
+          "aliases": [
+            "patents and copyrights",
+            "copyright clause",
+            "intellectual property clause",
+            "promote the progress of science and useful arts",
+            "patent power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to fix the standard of weights and measures",
+          "aliases": [
+            "weights and measures",
+            "fix weights and measures"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to punish counterfeiting",
+          "aliases": [
+            "punish counterfeiting of securities and coin",
+            "counterfeiting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to define and punish piracies and felonies on the high seas",
+          "aliases": [
+            "define piracies",
+            "punish piracy",
+            "piracy",
+            "offenses against the law of nations",
+            "define and punish offenses against the law of nations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to make rules for the armed forces",
+          "aliases": [
+            "make rules for the government and regulation of the land and naval forces",
+            "regulate the military",
+            "military regulation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to call forth the militia",
+          "aliases": [
+            "call forth the militia",
+            "calling the militia",
+            "militia power",
+            "call out the militia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to organize, arm and discipline the militia",
+          "aliases": [
+            "organize the militia",
+            "arm the militia",
+            "provide for organizing arming and disciplining the militia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to collect duties, imposts and excises",
+          "aliases": [
+            "duties imposts and excises",
+            "tariffs",
+            "impose tariffs",
+            "impose duties",
+            "excise taxes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to provide for the general welfare",
+          "aliases": [
+            "general welfare clause",
+            "spend for the general welfare",
+            "spending power",
+            "general welfare",
+            "spending clause",
+            "power of the purse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to provide for the common defense",
+          "aliases": [
+            "common defense",
+            "provide for the common defence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power to exercise exclusive legislation over the District of Columbia",
+          "aliases": [
+            "govern washington dc",
+            "govern the district of columbia",
+            "authority over dc",
+            "dc power",
+            "seat of government"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to exercise authority over federal enclaves",
+          "aliases": [
+            "enclave clause",
+            "forts magazines arsenals and dockyards",
+            "federal enclaves"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to grant letters of marque and reprisal",
+          "aliases": [
+            "letters of marque and reprisal",
+            "letters of marque",
+            "marque and reprisal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to make rules concerning captures on land and water",
+          "aliases": [
+            "rules concerning captures",
+            "captures on land and water",
+            "make rules concerning captures"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to try impeachments in the Senate",
+          "aliases": [
+            "senate trial of impeachments",
+            "sole power to try impeachments",
+            "try impeachments"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to determine each house's rules of proceedings",
+          "aliases": [
+            "determine the rules of its proceedings",
+            "set own rules",
+            "make own rules",
+            "rules of proceedings",
+            "each house determines its rules"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to punish or expel its own members",
+          "aliases": [
+            "expel members",
+            "discipline members",
+            "expulsion",
+            "punish members",
+            "expel a member"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to originate revenue bills in the House",
+          "aliases": [
+            "origination clause",
+            "revenue bills originate in the house",
+            "originate revenue bills"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to override a presidential veto",
+          "aliases": [
+            "veto override",
+            "override a veto",
+            "override the veto",
+            "override presidential veto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to regulate the times, places and manner of congressional elections",
+          "aliases": [
+            "elections clause",
+            "times places and manner",
+            "regulate elections",
+            "regulate congressional elections"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to judge elections, returns and qualifications of its members",
+          "aliases": [
+            "judge qualifications of members",
+            "judge elections of its members",
+            "seat or refuse members"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to compel attendance of absent members",
+          "aliases": [
+            "compel attendance",
+            "compel attendance of members"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to adjourn",
+          "aliases": [
+            "adjourn",
+            "adjourn congress",
+            "power of adjournment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to keep and publish a journal of proceedings",
+          "aliases": [
+            "keep a journal",
+            "journal clause",
+            "publish journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to appropriate money",
+          "aliases": [
+            "appropriations",
+            "appropriations power",
+            "appropriations clause",
+            "power to appropriate funds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power to set the pay of members of Congress",
+          "aliases": [
+            "set congressional pay",
+            "compensation of members",
+            "ascertain compensation"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-presidential-powers",
+      "event": "congress",
+      "theme": "executive-branch",
+      "text": "Name a power or duty of the US president",
+      "answers": [
+        {
+          "text": "Commander in chief of the armed forces",
+          "aliases": [
+            "commander in chief",
+            "commander-in-chief",
+            "command the military"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Veto legislation",
+          "aliases": [
+            "veto",
+            "veto power",
+            "veto bills"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pardon federal offenses",
+          "aliases": [
+            "pardon",
+            "pardon power",
+            "grant pardons",
+            "clemency"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sign bills into law",
+          "aliases": [
+            "sign legislation",
+            "sign bills",
+            "signing bills"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Make treaties with Senate approval",
+          "aliases": [
+            "negotiate treaties",
+            "treaty power",
+            "make treaties",
+            "negotiate and sign treaties"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nominate Supreme Court justices",
+          "aliases": [
+            "appoint judges",
+            "nominate judges",
+            "nominate federal judges",
+            "judicial appointments",
+            "appoint justices"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Appoint ambassadors",
+          "aliases": [
+            "nominate ambassadors",
+            "appoint ambassadors and public ministers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appoint cabinet secretaries",
+          "aliases": [
+            "appoint cabinet",
+            "nominate cabinet",
+            "appoint heads of departments",
+            "cabinet appointments"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deliver the State of the Union",
+          "aliases": [
+            "state of the union",
+            "give information on the state of the union",
+            "state of the union address"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Issue executive orders",
+          "aliases": [
+            "executive orders",
+            "executive order",
+            "executive action"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Take care that the laws be faithfully executed",
+          "aliases": [
+            "take care clause",
+            "faithfully execute the laws",
+            "execute the laws",
+            "enforce the laws"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Receive ambassadors",
+          "aliases": [
+            "receive foreign ambassadors",
+            "recognize foreign governments",
+            "diplomatic recognition",
+            "recognition power",
+            "receive ambassadors and other public ministers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Make recess appointments",
+          "aliases": [
+            "recess appointment",
+            "recess appointments",
+            "fill vacancies during the recess of the senate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Convene Congress in special session",
+          "aliases": [
+            "call special sessions",
+            "convene congress",
+            "call congress into special session",
+            "convene both houses"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adjourn Congress in case of disagreement",
+          "aliases": [
+            "adjourn congress",
+            "adjourn the houses"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Require written opinions of department heads",
+          "aliases": [
+            "opinion clause",
+            "require the opinion in writing of principal officers",
+            "seek advice of cabinet",
+            "ask cabinet for opinions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reprieve",
+          "aliases": [
+            "grant reprieves",
+            "reprieves"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commission all officers of the United States",
+          "aliases": [
+            "commission officers",
+            "commission all officers",
+            "commissioning power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recommend legislation to Congress",
+          "aliases": [
+            "recommend measures to congress",
+            "legislative recommendations",
+            "recommend measures",
+            "propose legislation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Remove executive officials",
+          "aliases": [
+            "removal power",
+            "fire executive officials",
+            "fire officials",
+            "remove officers",
+            "firing power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Declare a national emergency",
+          "aliases": [
+            "national emergency declaration",
+            "declare emergencies",
+            "national emergencies act",
+            "emergency powers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Negotiate executive agreements",
+          "aliases": [
+            "executive agreements",
+            "sole executive agreements",
+            "make executive agreements"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Assert executive privilege",
+          "aliases": [
+            "executive privilege"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Issue proclamations",
+          "aliases": [
+            "proclamations",
+            "proclamation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Issue presidential memoranda",
+          "aliases": [
+            "presidential memorandum",
+            "presidential memoranda",
+            "memoranda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Issue signing statements",
+          "aliases": [
+            "signing statement",
+            "signing statements"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pocket veto",
+          "aliases": [
+            "pocket veto power",
+            "use the pocket veto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grant commutations",
+          "aliases": [
+            "commutation",
+            "commute sentences",
+            "commutations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grant amnesty",
+          "aliases": [
+            "amnesty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federalize the National Guard",
+          "aliases": [
+            "call up the national guard",
+            "federalize state militias",
+            "call militia into federal service",
+            "insurrection act powers",
+            "invoke insurrection act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Introduce the annual budget proposal",
+          "aliases": [
+            "submit the budget",
+            "presidential budget",
+            "propose a budget",
+            "budget proposal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Impose tariffs under delegated statutory authority",
+          "aliases": [
+            "impose tariffs",
+            "tariff authority",
+            "section 232 tariffs",
+            "section 301 tariffs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Impound or defer spending",
+          "aliases": [
+            "impoundment",
+            "impound funds",
+            "deferral of spending"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Appoint inferior officers when Congress allows",
+          "aliases": [
+            "appoint inferior officers",
+            "appointments clause inferior officers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Direct foreign policy as the sole organ of foreign relations",
+          "aliases": [
+            "sole organ",
+            "sole organ of foreign relations",
+            "foreign affairs power",
+            "conduct foreign policy",
+            "direct foreign policy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Use military force without a declaration of war",
+          "aliases": [
+            "use force abroad",
+            "deploy troops",
+            "deploy forces",
+            "war powers resolution notification",
+            "introduce armed forces into hostilities",
+            "military deployment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Classify and declassify national security information",
+          "aliases": [
+            "classify information",
+            "classification authority",
+            "declassify information",
+            "declassification",
+            "grant security clearances"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-checks-and-balances",
+      "event": "congress",
+      "theme": "constitution",
+      "text": "Name a check or balance between the branches of the US government",
+      "answers": [
+        {
+          "text": "Presidential veto",
+          "aliases": [
+            "veto",
+            "president vetoes bill",
+            "presidential veto of legislation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Judicial review",
+          "aliases": [
+            "supreme court strikes down laws",
+            "courts declare laws unconstitutional",
+            "judicial review of legislation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Impeachment",
+          "aliases": [
+            "impeach the president",
+            "impeachment of officials"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Congressional veto override",
+          "aliases": [
+            "override a veto",
+            "veto override",
+            "override the veto",
+            "two-thirds override"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Senate confirmation of nominees",
+          "aliases": [
+            "advice and consent",
+            "senate confirms appointments",
+            "confirm judges",
+            "confirmation hearings",
+            "senate confirmation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Senate ratification of treaties",
+          "aliases": [
+            "treaty ratification",
+            "ratify treaties",
+            "senate approves treaties",
+            "two-thirds treaty ratification"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congressional power of the purse",
+          "aliases": [
+            "power of the purse",
+            "appropriations",
+            "control spending",
+            "control of funding",
+            "congress controls spending"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congressional oversight hearings",
+          "aliases": [
+            "oversight",
+            "congressional oversight",
+            "oversight hearings",
+            "investigations",
+            "congressional investigations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congressional subpoenas",
+          "aliases": [
+            "subpoena power",
+            "congress subpoenas executive officials",
+            "subpoenas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presidential nomination of judges",
+          "aliases": [
+            "presidential appointment of judges",
+            "president appoints judges",
+            "judicial nominations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presidential pardon power",
+          "aliases": [
+            "pardon",
+            "pardons",
+            "pardon power"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "War Powers Resolution",
+          "aliases": [
+            "war powers act",
+            "war powers limits",
+            "congress declares war",
+            "declaration of war"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congress can propose constitutional amendments to overturn court decisions",
+          "aliases": [
+            "constitutional amendment overturns court",
+            "amend the constitution",
+            "overturn court rulings by amendment",
+            "court overruled by amendment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congress sets jurisdiction of federal courts",
+          "aliases": [
+            "jurisdiction stripping",
+            "court stripping",
+            "control court jurisdiction",
+            "congress limits jurisdiction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congress creates lower federal courts",
+          "aliases": [
+            "create lower courts",
+            "establish federal courts",
+            "congress sets number of justices",
+            "congress sets court size"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Senate trial of impeachments",
+          "aliases": [
+            "senate trial",
+            "senate convicts",
+            "conviction by two thirds of the senate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Executive orders can be struck down by courts",
+          "aliases": [
+            "courts strike down executive orders",
+            "judicial review of executive action",
+            "injunctions against executive actions",
+            "nationwide injunctions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congress can pass laws overriding executive orders",
+          "aliases": [
+            "legislation overrides executive orders",
+            "statutes supersede executive orders"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congressional Review Act",
+          "aliases": [
+            "cra",
+            "resolution of disapproval",
+            "congressional review act disapproval"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inspectors general reporting to Congress",
+          "aliases": [
+            "inspectors general",
+            "inspector general reports"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "GAO audits",
+          "aliases": [
+            "government accountability office",
+            "gao",
+            "gao reports",
+            "gao investigations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bicameralism",
+          "aliases": [
+            "two houses of congress",
+            "bicameral legislature",
+            "bicameral congress",
+            "house and senate must agree"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presentment",
+          "aliases": [
+            "presentment clause",
+            "bills presented to the president",
+            "president must sign bills"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lifetime tenure for federal judges",
+          "aliases": [
+            "life tenure",
+            "judicial independence",
+            "good behavior tenure",
+            "judges serve during good behavior"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prohibition on reducing judicial salaries",
+          "aliases": [
+            "judicial salary protection",
+            "judges' pay cannot be diminished",
+            "compensation clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Executive privilege",
+          "aliases": [
+            "executive privilege claim"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pocket veto",
+          "aliases": [
+            "pocket veto power"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Recess appointments",
+          "aliases": [
+            "recess appointment",
+            "senate recess appointments"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senate holds and filibusters on nominees",
+          "aliases": [
+            "hold on nominee",
+            "senate hold",
+            "blue slip",
+            "blue slips",
+            "filibuster nominee"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federalism and state resistance",
+          "aliases": [
+            "federalism",
+            "anti-commandeering",
+            "state nullification",
+            "dual sovereignty",
+            "states limit federal power",
+            "tenth amendment limits"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Electoral accountability",
+          "aliases": [
+            "elections",
+            "voters remove officials",
+            "midterm elections",
+            "elections check government"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Speech or Debate Clause",
+          "aliases": [
+            "legislative immunity",
+            "speech or debate clause immunity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vice president casts tie-breaking vote",
+          "aliases": [
+            "tie-breaking vote",
+            "vp tie break",
+            "vice president breaks ties",
+            "tie breaker vote"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Twenty-Fifth Amendment removal of an incapacitated president",
+          "aliases": [
+            "25th amendment",
+            "presidential disability",
+            "remove incapacitated president"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Court-packing",
+          "aliases": [
+            "court packing",
+            "expanding the supreme court",
+            "change the size of the supreme court"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Special counsel appointment",
+          "aliases": [
+            "independent counsel",
+            "special prosecutor",
+            "special counsel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senate blocking of treaties",
+          "aliases": [
+            "senate rejects treaty",
+            "reject treaties"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Two-year limit on army appropriations",
+          "aliases": [
+            "army appropriations limited to two years",
+            "two year limit on army appropriations",
+            "military appropriations limits",
+            "army appropriations clause"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

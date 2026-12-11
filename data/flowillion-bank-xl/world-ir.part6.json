@@ -1,0 +1,1444 @@
+{
+  "slice": "world-ir",
+  "prompts": [
+    {
+      "id": "xl-world-ir-development-banks",
+      "event": "ld",
+      "theme": "institutions",
+      "text": "Name a multilateral development bank or international financial institution",
+      "answers": [
+        {
+          "text": "World Bank",
+          "aliases": [
+            "World Bank Group"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Monetary Fund",
+          "aliases": [
+            "IMF"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Asian Development Bank",
+          "aliases": [
+            "ADB"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Asian Infrastructure Investment Bank",
+          "aliases": [
+            "AIIB"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "African Development Bank",
+          "aliases": [
+            "AfDB"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inter-American Development Bank",
+          "aliases": [
+            "IDB",
+            "IADB"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "European Bank for Reconstruction and Development",
+          "aliases": [
+            "EBRD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New Development Bank",
+          "aliases": [
+            "NDB",
+            "BRICS Bank",
+            "BRICS Development Bank"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "European Investment Bank",
+          "aliases": [
+            "EIB"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Bank for Reconstruction and Development",
+          "aliases": [
+            "IBRD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Development Association",
+          "aliases": [
+            "IDA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Finance Corporation",
+          "aliases": [
+            "IFC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multilateral Investment Guarantee Agency",
+          "aliases": [
+            "MIGA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bank for International Settlements",
+          "aliases": [
+            "BIS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Islamic Development Bank",
+          "aliases": [
+            "IsDB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Caribbean Development Bank",
+          "aliases": [
+            "CDB"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CAF Development Bank of Latin America",
+          "aliases": [
+            "CAF",
+            "Corporación Andina de Fomento",
+            "Andean Development Corporation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eurasian Development Bank",
+          "aliases": [
+            "EDB"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black Sea Trade and Development Bank",
+          "aliases": [
+            "BSTDB"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Council of Europe Development Bank",
+          "aliases": [
+            "CEB"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "West African Development Bank",
+          "aliases": [
+            "BOAD",
+            "Banque Ouest Africaine de Développement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "East African Development Bank",
+          "aliases": [
+            "EADB"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "OPEC Fund for International Development",
+          "aliases": [
+            "OPEC Fund",
+            "OFID"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inter-American Investment Corporation",
+          "aliases": [
+            "IDB Invest",
+            "IIC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Central American Bank for Economic Integration",
+          "aliases": [
+            "CABEI",
+            "BCIE"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nordic Investment Bank",
+          "aliases": [
+            "NIB"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-arab-israeli-diplomacy",
+      "event": "ld",
+      "theme": "middle-east",
+      "text": "Name a peace plan, accord or key diplomatic document of the Arab-Israeli conflict",
+      "answers": [
+        {
+          "text": "Camp David Accords",
+          "aliases": [
+            "Camp David 1978",
+            "Camp David Agreement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Oslo Accords",
+          "aliases": [
+            "Oslo I",
+            "Oslo Agreement",
+            "Declaration of Principles"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Abraham Accords",
+          "rarity": "common"
+        },
+        {
+          "text": "Balfour Declaration",
+          "rarity": "common"
+        },
+        {
+          "text": "Sykes-Picot Agreement",
+          "aliases": [
+            "Sykes–Picot Agreement",
+            "Sykes-Picot"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Partition Plan",
+          "aliases": [
+            "Resolution 181",
+            "UNGA 181",
+            "Partition Plan for Palestine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Egypt-Israel Peace Treaty",
+          "aliases": [
+            "Egypt–Israel Peace Treaty",
+            "1979 Egypt-Israel treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resolution 242",
+          "aliases": [
+            "UNSCR 242",
+            "UN Resolution 242"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Madrid Conference",
+          "aliases": [
+            "Madrid Peace Conference",
+            "Madrid Conference of 1991"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arab Peace Initiative",
+          "aliases": [
+            "Saudi Peace Plan",
+            "Beirut Initiative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Israel-Jordan Peace Treaty",
+          "aliases": [
+            "Wadi Araba Treaty",
+            "Israel–Jordan peace treaty",
+            "Treaty of Peace between Israel and Jordan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Road Map for Peace",
+          "aliases": [
+            "Roadmap for Peace",
+            "Quartet Road Map",
+            "Roadmap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Annapolis Conference",
+          "rarity": "rare"
+        },
+        {
+          "text": "Oslo II",
+          "aliases": [
+            "Taba Agreement",
+            "Interim Agreement on the West Bank and Gaza Strip"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Camp David Summit 2000",
+          "aliases": [
+            "Camp David 2000",
+            "2000 Camp David Summit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clinton Parameters",
+          "aliases": [
+            "Clinton Plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution 338",
+          "aliases": [
+            "UNSCR 338",
+            "UN Resolution 338"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peel Commission",
+          "aliases": [
+            "Peel Plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "White Paper of 1939",
+          "aliases": [
+            "1939 White Paper",
+            "MacDonald White Paper"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wye River Memorandum",
+          "aliases": [
+            "Wye River Accords",
+            "Wye Plantation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Khartoum Resolution",
+          "aliases": [
+            "Three Nos",
+            "Three No's",
+            "Khartoum Declaration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Geneva Initiative",
+          "aliases": [
+            "Geneva Accord"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Taba Talks",
+          "aliases": [
+            "Taba Summit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hebron Protocol",
+          "aliases": [
+            "Hebron Agreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sharm el-Sheikh Memorandum",
+          "aliases": [
+            "Sharm el Sheikh Memorandum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fez Plan",
+          "aliases": [
+            "Fez Initiative"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reagan Plan",
+          "aliases": [
+            "Reagan Initiative"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fahd Plan",
+          "aliases": [
+            "Fahd Peace Plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gaza-Jericho Agreement",
+          "aliases": [
+            "Cairo Agreement 1994",
+            "Gaza–Jericho Agreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Disengagement Plan",
+          "aliases": [
+            "Gaza disengagement",
+            "2005 Gaza disengagement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peace to Prosperity",
+          "aliases": [
+            "Trump peace plan",
+            "Deal of the Century",
+            "Trump Plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "May 17 Agreement",
+          "aliases": [
+            "Israel-Lebanon Agreement of 1983",
+            "Israel–Lebanon Agreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rogers Plan",
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-cold-war-events",
+      "event": "pf",
+      "theme": "history",
+      "text": "Name a Cold War event, crisis, policy or doctrine",
+      "answers": [
+        {
+          "text": "Cuban Missile Crisis",
+          "rarity": "common"
+        },
+        {
+          "text": "Berlin Wall",
+          "aliases": [
+            "Building of the Berlin Wall"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Marshall Plan",
+          "aliases": [
+            "European Recovery Program"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Truman Doctrine",
+          "rarity": "common"
+        },
+        {
+          "text": "Korean War",
+          "rarity": "common"
+        },
+        {
+          "text": "Vietnam War",
+          "rarity": "common"
+        },
+        {
+          "text": "Berlin Blockade",
+          "rarity": "common"
+        },
+        {
+          "text": "Berlin Airlift",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bay of Pigs Invasion",
+          "aliases": [
+            "Bay of Pigs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prague Spring",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hungarian Revolution of 1956",
+          "aliases": [
+            "Hungarian Uprising",
+            "1956 Hungarian Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sputnik",
+          "aliases": [
+            "Sputnik launch",
+            "Sputnik 1"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iron Curtain speech",
+          "aliases": [
+            "Sinews of Peace",
+            "Iron Curtain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Soviet invasion of Afghanistan",
+          "aliases": [
+            "Soviet-Afghan War"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fall of the Berlin Wall",
+          "aliases": [
+            "1989 fall of the Berlin Wall"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Détente",
+          "aliases": [
+            "Detente"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Long Telegram",
+          "aliases": [
+            "Kennan's Long Telegram"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NSC-68",
+          "aliases": [
+            "NSC 68"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "U-2 incident",
+          "aliases": [
+            "U-2 affair",
+            "Gary Powers shootdown",
+            "1960 U-2 incident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Able Archer 83",
+          "aliases": [
+            "Able Archer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategic Defense Initiative",
+          "aliases": [
+            "SDI",
+            "Star Wars"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reykjavik Summit",
+          "aliases": [
+            "Reykjavík Summit",
+            "Reykjavik"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helsinki Accords",
+          "aliases": [
+            "Helsinki Final Act",
+            "Helsinki Accord"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nixon's visit to China",
+          "aliases": [
+            "Nixon goes to China",
+            "Nixon in China",
+            "Opening to China"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sino-Soviet split",
+          "rarity": "rare"
+        },
+        {
+          "text": "Gulf of Tonkin incident",
+          "aliases": [
+            "Gulf of Tonkin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tet Offensive",
+          "rarity": "rare"
+        },
+        {
+          "text": "Iran hostage crisis",
+          "aliases": [
+            "Tehran hostage crisis",
+            "Iranian hostage crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solidarity",
+          "aliases": [
+            "Solidarity movement",
+            "Solidarność"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warsaw Pact",
+          "rarity": "rare"
+        },
+        {
+          "text": "Suez Crisis",
+          "rarity": "rare"
+        },
+        {
+          "text": "Bandung Conference",
+          "rarity": "rare"
+        },
+        {
+          "text": "Kitchen Debate",
+          "rarity": "rare"
+        },
+        {
+          "text": "Domino theory",
+          "rarity": "rare"
+        },
+        {
+          "text": "Containment",
+          "aliases": [
+            "Policy of containment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dien Bien Phu",
+          "aliases": [
+            "Battle of Dien Bien Phu",
+            "Điện Biên Phủ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Geneva Conference of 1954",
+          "aliases": [
+            "1954 Geneva Conference",
+            "Geneva Accords"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pueblo incident",
+          "aliases": [
+            "USS Pueblo",
+            "Capture of the USS Pueblo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Invasion of Grenada",
+          "aliases": [
+            "Operation Urgent Fury",
+            "Grenada invasion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brezhnev Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Reagan Doctrine",
+          "rarity": "deep"
+        },
+        {
+          "text": "Korean Air Lines Flight 007",
+          "aliases": [
+            "KAL 007",
+            "KAL007"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Ajax",
+          "aliases": [
+            "1953 Iranian coup",
+            "1953 Iran coup"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1954 Guatemalan coup",
+          "aliases": [
+            "Operation PBSuccess",
+            "PBSuccess"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congo Crisis",
+          "aliases": [
+            "Congo crisis of 1960"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Apollo-Soyuz Test Project",
+          "aliases": [
+            "Apollo–Soyuz",
+            "Apollo-Soyuz"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Malta Summit",
+          "aliases": [
+            "Malta Summit 1989"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Velvet Revolution",
+          "rarity": "deep"
+        },
+        {
+          "text": "German reunification",
+          "aliases": [
+            "Reunification of Germany"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dissolution of the Soviet Union",
+          "aliases": [
+            "Collapse of the Soviet Union",
+            "Fall of the USSR",
+            "Soviet collapse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Anadyr",
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-nuclear-events",
+      "event": "ld",
+      "theme": "nuclear",
+      "text": "Name a nuclear test, accident, crisis or incident",
+      "answers": [
+        {
+          "text": "Hiroshima",
+          "aliases": [
+            "Bombing of Hiroshima",
+            "Hiroshima bombing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nagasaki",
+          "aliases": [
+            "Bombing of Nagasaki",
+            "Nagasaki bombing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Chernobyl",
+          "aliases": [
+            "Chernobyl disaster",
+            "Chornobyl"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fukushima",
+          "aliases": [
+            "Fukushima Daiichi",
+            "Fukushima disaster"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cuban Missile Crisis",
+          "rarity": "common"
+        },
+        {
+          "text": "Trinity test",
+          "aliases": [
+            "Trinity"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Three Mile Island",
+          "aliases": [
+            "Three Mile Island accident",
+            "TMI"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tsar Bomba",
+          "aliases": [
+            "RDS-220"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Castle Bravo",
+          "aliases": [
+            "Bravo test"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Able Archer 83",
+          "aliases": [
+            "Able Archer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Operation Crossroads",
+          "aliases": [
+            "Crossroads"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stuxnet",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kyshtym disaster",
+          "aliases": [
+            "Mayak accident",
+            "Kyshtym"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Windscale fire",
+          "aliases": [
+            "Windscale",
+            "Windscale accident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Goiânia accident",
+          "aliases": [
+            "Goiania accident",
+            "Goiânia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1983 Soviet nuclear false alarm incident",
+          "aliases": [
+            "Petrov incident",
+            "Stanislav Petrov incident",
+            "1983 false alarm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Palomares incident",
+          "aliases": [
+            "1966 Palomares B-52 crash",
+            "Palomares"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thule accident",
+          "aliases": [
+            "1968 Thule Air Base B-52 crash",
+            "Thule B-52 crash"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Operation Opera",
+          "aliases": [
+            "Osirak raid",
+            "Osirak bombing",
+            "Osirak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Operation Orchard",
+          "aliases": [
+            "Operation Outside the Box",
+            "Al Kibar strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "A. Q. Khan network",
+          "aliases": [
+            "AQ Khan network",
+            "Khan network"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pokhran-I",
+          "aliases": [
+            "Smiling Buddha",
+            "Pokhran I",
+            "1974 Indian nuclear test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pokhran-II",
+          "aliases": [
+            "Operation Shakti",
+            "Pokhran II",
+            "1998 Indian nuclear tests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chagai-I",
+          "aliases": [
+            "1998 Pakistani nuclear tests",
+            "Chagai I",
+            "Chagai"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "2006 North Korean nuclear test",
+          "aliases": [
+            "North Korea first nuclear test",
+            "2006 nuclear test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Semipalatinsk tests",
+          "aliases": [
+            "Semipalatinsk Test Site",
+            "Semipalatinsk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Novaya Zemlya tests",
+          "aliases": [
+            "Novaya Zemlya"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bikini Atoll tests",
+          "aliases": [
+            "Bikini Atoll",
+            "Bikini tests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lop Nur tests",
+          "aliases": [
+            "Lop Nur"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mururoa tests",
+          "aliases": [
+            "Moruroa",
+            "Mururoa Atoll",
+            "Mururoa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lucky Dragon incident",
+          "aliases": [
+            "Daigo Fukuryū Maru",
+            "Lucky Dragon No. 5",
+            "Lucky Dragon 5"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tokaimura criticality accident",
+          "aliases": [
+            "Tokaimura accident",
+            "Tokaimura",
+            "Tokai-mura"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SL-1 accident",
+          "aliases": [
+            "SL-1",
+            "SL-1 reactor accident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rainbow Warrior bombing",
+          "aliases": [
+            "Sinking of the Rainbow Warrior",
+            "Rainbow Warrior"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Norwegian rocket incident",
+          "aliases": [
+            "1995 Norwegian rocket incident",
+            "Black Brant incident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Damascus Titan missile explosion",
+          "aliases": [
+            "1980 Damascus Titan II explosion",
+            "Damascus Titan II"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Goldsboro B-52 crash",
+          "aliases": [
+            "1961 Goldsboro B-52 crash",
+            "Goldsboro"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "K-19 incident",
+          "aliases": [
+            "K-19",
+            "Soviet submarine K-19"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vela incident",
+          "aliases": [
+            "South Atlantic Flash",
+            "1979 Vela incident"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-historic-conferences",
+      "event": "pf",
+      "theme": "history",
+      "text": "Name a historic international conference, summit or peace congress",
+      "answers": [
+        {
+          "text": "Yalta Conference",
+          "aliases": [
+            "Yalta"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Potsdam Conference",
+          "aliases": [
+            "Potsdam"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Congress of Vienna",
+          "aliases": [
+            "Vienna Congress"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Paris Peace Conference",
+          "aliases": [
+            "Paris Peace Conference of 1919",
+            "Versailles Conference"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bretton Woods Conference",
+          "aliases": [
+            "Bretton Woods"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "COP21",
+          "aliases": [
+            "Paris climate conference",
+            "2015 Paris Climate Conference"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tehran Conference",
+          "aliases": [
+            "Tehran"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Munich Conference",
+          "aliases": [
+            "Munich Agreement conference",
+            "Munich Conference 1938"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bandung Conference",
+          "aliases": [
+            "Asian-African Conference"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Camp David summit",
+          "aliases": [
+            "Camp David"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "San Francisco Conference",
+          "aliases": [
+            "United Nations Conference on International Organization",
+            "UNCIO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kyoto Conference",
+          "aliases": [
+            "COP3",
+            "Kyoto climate conference",
+            "1997 Kyoto Conference"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rio Earth Summit",
+          "aliases": [
+            "Earth Summit",
+            "1992 Earth Summit",
+            "UNCED",
+            "Rio Summit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Helsinki Conference",
+          "aliases": [
+            "Conference on Security and Cooperation in Europe",
+            "CSCE"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Casablanca Conference",
+          "rarity": "rare"
+        },
+        {
+          "text": "Cairo Conference",
+          "aliases": [
+            "Cairo Conference 1943"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dumbarton Oaks Conference",
+          "aliases": [
+            "Dumbarton Oaks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Berlin Conference",
+          "aliases": [
+            "Berlin Conference of 1884",
+            "Congo Conference",
+            "Berlin West Africa Conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Geneva Conference of 1954",
+          "aliases": [
+            "1954 Geneva Conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hague Peace Conferences",
+          "aliases": [
+            "Hague Conference",
+            "Hague Conferences",
+            "Hague Peace Conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Locarno Conference",
+          "aliases": [
+            "Locarno",
+            "Locarno Treaties conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Washington Naval Conference",
+          "aliases": [
+            "Washington Conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evian Conference",
+          "aliases": [
+            "Évian Conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Madrid Peace Conference",
+          "aliases": [
+            "Madrid Conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lausanne Conference",
+          "aliases": [
+            "Conference of Lausanne"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "COP15",
+          "aliases": [
+            "Copenhagen Summit",
+            "Copenhagen climate conference",
+            "Copenhagen Conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "COP26",
+          "aliases": [
+            "Glasgow climate conference",
+            "Glasgow Conference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reykjavik Summit",
+          "aliases": [
+            "Reykjavík Summit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Malta Summit",
+          "rarity": "rare"
+        },
+        {
+          "text": "Genoa Conference",
+          "aliases": [
+            "Genoa Conference of 1922"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stresa Conference",
+          "aliases": [
+            "Stresa Front",
+            "Stresa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Algeciras Conference",
+          "aliases": [
+            "Conference of Algeciras"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congress of Berlin",
+          "aliases": [
+            "Berlin Congress of 1878"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quebec Conference",
+          "aliases": [
+            "Quebec Conference 1943",
+            "Quebec Conference 1944"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moscow Conference",
+          "aliases": [
+            "Moscow Conference of 1944",
+            "Tolstoy Conference"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stockholm Conference",
+          "aliases": [
+            "UN Conference on the Human Environment",
+            "1972 Stockholm Conference"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "World Conference on Human Rights",
+          "aliases": [
+            "Vienna Conference on Human Rights",
+            "Vienna 1993"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Conference on Population and Development",
+          "aliases": [
+            "ICPD",
+            "Cairo Population Conference",
+            "Cairo 1994"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fourth World Conference on Women",
+          "aliases": [
+            "Beijing Conference on Women",
+            "Beijing 1995",
+            "Beijing Women's Conference"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "World Conference against Racism",
+          "aliases": [
+            "Durban Conference",
+            "Durban 2001"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "COP27",
+          "aliases": [
+            "Sharm el-Sheikh climate conference",
+            "Sharm el-Sheikh COP27"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "COP28",
+          "aliases": [
+            "Dubai climate conference",
+            "Dubai COP28"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "COP29",
+          "aliases": [
+            "Baku climate conference",
+            "Baku COP29"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Messina Conference",
+          "aliases": [
+            "Messina Conference of 1955"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

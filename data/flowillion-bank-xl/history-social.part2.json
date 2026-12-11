@@ -1,0 +1,3761 @@
+{
+  "slice": "history-social",
+  "prompts": [
+    {
+      "id": "xl-history-social-revolutions",
+      "event": "ld",
+      "theme": "revolutions",
+      "text": "Name a revolution",
+      "answers": [
+        {
+          "text": "American Revolution",
+          "aliases": [
+            "American Revolutionary War",
+            "Revolutionary War"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "French Revolution",
+          "aliases": [
+            "Revolution of 1789"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russian Revolution",
+          "aliases": [
+            "Revolution of 1917",
+            "Russian Revolution of 1917"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Industrial Revolution",
+          "aliases": [
+            "First Industrial Revolution"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Haitian Revolution",
+          "aliases": [
+            "Saint-Domingue revolution",
+            "Haitian slave revolt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cuban Revolution",
+          "aliases": [
+            "Cuban Revolution of 1959"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Chinese Communist Revolution",
+          "aliases": [
+            "Chinese Revolution",
+            "Chinese Revolution of 1949",
+            "Communist Revolution in China"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iranian Revolution",
+          "aliases": [
+            "Islamic Revolution",
+            "1979 Iranian Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Glorious Revolution",
+          "aliases": [
+            "Bloodless Revolution",
+            "Revolution of 1688"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mexican Revolution",
+          "aliases": [
+            "Mexican Revolution of 1910"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bolshevik Revolution",
+          "aliases": [
+            "October Revolution",
+            "Great October Socialist Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "February Revolution",
+          "aliases": [
+            "Russian February Revolution",
+            "March Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Scientific Revolution",
+          "aliases": [
+            "Revolution in science"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cultural Revolution",
+          "aliases": [
+            "Great Proletarian Cultural Revolution",
+            "Chinese Cultural Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Green Revolution",
+          "aliases": [
+            "Agricultural Revolution of the 1960s"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Velvet Revolution",
+          "aliases": [
+            "Czechoslovak Velvet Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arab Spring revolutions",
+          "aliases": [
+            "Arab Spring"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neolithic Revolution",
+          "aliases": [
+            "Agricultural Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Digital Revolution",
+          "aliases": [
+            "Information Age",
+            "Third Industrial Revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Revolutions of 1848",
+          "aliases": [
+            "Spring of Nations",
+            "Springtime of the Peoples",
+            "1848 revolutions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "July Revolution",
+          "aliases": [
+            "Revolution of 1830",
+            "French July Revolution",
+            "July Revolution of 1830"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Xinhai Revolution",
+          "aliases": [
+            "Chinese Revolution of 1911",
+            "1911 Revolution",
+            "Wuchang Uprising"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Orange Revolution",
+          "aliases": [
+            "Ukrainian Orange Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rose Revolution",
+          "aliases": [
+            "Georgian Rose Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tulip Revolution",
+          "aliases": [
+            "Kyrgyz Tulip Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cedar Revolution",
+          "aliases": [
+            "Lebanese Cedar Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carnation Revolution",
+          "aliases": [
+            "Portuguese Carnation Revolution",
+            "25 April Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Singing Revolution",
+          "aliases": [
+            "Baltic Singing Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saffron Revolution",
+          "aliases": [
+            "Burmese Saffron Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "People Power Revolution",
+          "aliases": [
+            "EDSA Revolution",
+            "Yellow Revolution",
+            "Philippine People Power Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sandinista Revolution",
+          "aliases": [
+            "Nicaraguan Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Egyptian Revolution of 2011",
+          "aliases": [
+            "25 January Revolution",
+            "Egyptian Revolution",
+            "Egyptian uprising"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tunisian Revolution",
+          "aliases": [
+            "Jasmine Revolution",
+            "Dignity Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hungarian Revolution of 1956",
+          "aliases": [
+            "1956 Hungarian Revolution",
+            "Hungarian Uprising"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Texas Revolution",
+          "aliases": [
+            "Texas War of Independence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bolivarian Revolution",
+          "aliases": [
+            "Venezuelan Bolivarian Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "German Revolution of 1918–1919",
+          "aliases": [
+            "German Revolution",
+            "November Revolution",
+            "German Revolution of 1918"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Meiji Restoration",
+          "aliases": [
+            "Meiji Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Young Turk Revolution",
+          "aliases": [
+            "Young Turk Revolution of 1908"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commercial Revolution",
+          "aliases": [
+            "Commercial revolution of the Middle Ages"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Revolution of Dignity",
+          "aliases": [
+            "Euromaidan",
+            "Maidan Revolution",
+            "Ukrainian Revolution of 2014"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Egyptian Revolution of 1952",
+          "aliases": [
+            "Free Officers Movement revolution",
+            "1952 Egyptian Revolution",
+            "Free Officers coup"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bolivian National Revolution",
+          "aliases": [
+            "Bolivian Revolution of 1952",
+            "1952 Bolivian Revolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Belgian Revolution",
+          "aliases": [
+            "Belgian Revolution of 1830"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Greek Revolution",
+          "aliases": [
+            "Greek War of Independence",
+            "Greek Revolution of 1821"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dutch Revolt",
+          "aliases": [
+            "Eighty Years' War",
+            "Dutch Revolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethiopian Revolution",
+          "aliases": [
+            "1974 Ethiopian Revolution",
+            "Derg revolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Saur Revolution",
+          "aliases": [
+            "April Revolution",
+            "Afghan Saur Revolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bulldozer Revolution",
+          "aliases": [
+            "Serbian October 5 revolution",
+            "5 October 2000 overthrow",
+            "Overthrow of Milosevic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sudanese Revolution",
+          "aliases": [
+            "Sudanese Revolution of 2018",
+            "Sudan uprising of 2019"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vietnamese August Revolution",
+          "aliases": [
+            "August Revolution",
+            "August Revolution of 1945"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indonesian National Revolution",
+          "aliases": [
+            "Indonesian Revolution",
+            "Indonesian War of Independence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Irish Revolution",
+          "aliases": [
+            "Irish Revolutionary Period",
+            "Irish War of Independence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Algerian Revolution",
+          "aliases": [
+            "Algerian War of Independence",
+            "Algerian War"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zanzibar Revolution",
+          "aliases": [
+            "Revolution of 1964 in Zanzibar",
+            "Zanzibari Revolution"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-genocides-atrocities",
+      "event": "ld",
+      "theme": "atrocities",
+      "text": "Name a genocide or mass atrocity recognized by historians or international bodies",
+      "answers": [
+        {
+          "text": "The Holocaust",
+          "aliases": [
+            "Holocaust",
+            "Shoah",
+            "Nazi genocide of the Jews"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Armenian genocide",
+          "aliases": [
+            "Armenian Genocide",
+            "Medz Yeghern"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rwandan genocide",
+          "aliases": [
+            "Genocide against the Tutsi",
+            "Rwanda genocide"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cambodian genocide",
+          "aliases": [
+            "Khmer Rouge genocide",
+            "Killing Fields"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Srebrenica genocide",
+          "aliases": [
+            "Srebrenica massacre",
+            "Bosnian genocide",
+            "Srebrenica"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Darfur genocide",
+          "aliases": [
+            "Darfur",
+            "Darfur conflict"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Holodomor",
+          "aliases": [
+            "Ukrainian famine",
+            "Great Ukrainian Famine",
+            "Terror-Famine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nanjing Massacre",
+          "aliases": [
+            "Rape of Nanking",
+            "Nanking Massacre"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rohingya genocide",
+          "aliases": [
+            "Rohingya persecution",
+            "Rohingya crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Herero and Nama genocide",
+          "aliases": [
+            "Herero genocide",
+            "Namibian genocide",
+            "German genocide in Namibia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yazidi genocide",
+          "aliases": [
+            "Yazidi massacre",
+            "ISIS genocide of Yazidis",
+            "Sinjar massacre"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trail of Tears",
+          "aliases": [
+            "Indian removal",
+            "Cherokee removal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congo Free State atrocities",
+          "aliases": [
+            "Leopold's Congo",
+            "Congo Free State"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "My Lai massacre",
+          "aliases": [
+            "My Lai"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wounded Knee massacre",
+          "aliases": [
+            "Wounded Knee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Great Purge",
+          "aliases": [
+            "Great Terror",
+            "Stalin's purges",
+            "Stalinist repression"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Assyrian genocide",
+          "aliases": [
+            "Seyfo",
+            "Sayfo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Greek genocide",
+          "aliases": [
+            "Pontic genocide",
+            "Pontic Greek genocide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Porajmos",
+          "aliases": [
+            "Romani genocide",
+            "Roma Holocaust",
+            "Nazi genocide of the Roma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guatemalan genocide",
+          "aliases": [
+            "Ixil genocide",
+            "Maya genocide",
+            "Guatemalan civil war genocide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bangladesh genocide",
+          "aliases": [
+            "1971 Bangladesh genocide",
+            "Bangladesh Liberation War atrocities",
+            "Operation Searchlight"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anfal campaign",
+          "aliases": [
+            "Al-Anfal",
+            "Kurdish genocide",
+            "Anfal genocide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Halabja chemical attack",
+          "aliases": [
+            "Halabja massacre",
+            "Halabja"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Katyn massacre",
+          "aliases": [
+            "Katyn forest massacre",
+            "Katyn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Great Leap Forward famine",
+          "aliases": [
+            "Great Chinese Famine",
+            "Great Leap Forward"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sand Creek massacre",
+          "aliases": [
+            "Sand Creek"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sabra and Shatila massacre",
+          "aliases": [
+            "Sabra and Chatila massacre",
+            "Sabra and Shatila"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burundian genocide of 1972",
+          "aliases": [
+            "Ikiza",
+            "1972 Burundi massacres",
+            "Burundi genocide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Canadian Indian residential schools",
+          "aliases": [
+            "Residential school system",
+            "Canadian residential schools",
+            "Indian residential schools"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black War",
+          "aliases": [
+            "Tasmanian Black War",
+            "Tasmanian genocide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "California genocide",
+          "aliases": [
+            "California Indian genocide",
+            "California Gold Rush genocide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Armenian massacres of 1894–1896",
+          "aliases": [
+            "Hamidian massacres"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Massacre of Smyrna",
+          "aliases": [
+            "Great Fire of Smyrna",
+            "Burning of Smyrna"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dersim massacre",
+          "aliases": [
+            "Dersim rebellion",
+            "Dersim genocide",
+            "1937 Dersim massacre"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ustaše genocide of Serbs",
+          "aliases": [
+            "Jasenovac",
+            "Ustasha genocide",
+            "Genocide of Serbs in the Independent State of Croatia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nazi euthanasia program",
+          "aliases": [
+            "Aktion T4",
+            "T4 program",
+            "T4"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gukurahundi",
+          "aliases": [
+            "Matabeleland massacres",
+            "Gukurahundi massacres"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-refugee-crises",
+      "event": "pf",
+      "theme": "refugees",
+      "text": "Name a refugee or forced-displacement crisis",
+      "answers": [
+        {
+          "text": "Syrian refugee crisis",
+          "aliases": [
+            "Syrian civil war refugees",
+            "Syrian refugees"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rohingya refugee crisis",
+          "aliases": [
+            "Rohingya exodus",
+            "Rohingya refugees"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ukrainian refugee crisis",
+          "aliases": [
+            "Ukrainian refugees",
+            "Ukraine war refugees",
+            "2022 Ukrainian refugee crisis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "European migrant crisis",
+          "aliases": [
+            "2015 European refugee crisis",
+            "European refugee crisis",
+            "Mediterranean migrant crisis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Palestinian refugee crisis",
+          "aliases": [
+            "Nakba",
+            "Palestinian refugees",
+            "1948 Palestinian exodus"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Afghan refugee crisis",
+          "aliases": [
+            "Afghan refugees",
+            "Afghan exodus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Venezuelan migration crisis",
+          "aliases": [
+            "Venezuelan refugees",
+            "Venezuelan exodus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vietnamese boat people",
+          "aliases": [
+            "Indochinese refugee crisis",
+            "Vietnamese refugee crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mariel boatlift",
+          "aliases": [
+            "Mariel exodus",
+            "Cuban Mariel boatlift"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rwandan genocide refugees",
+          "aliases": [
+            "Rwandan refugee crisis",
+            "Great Lakes refugee crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Partition of India refugees",
+          "aliases": [
+            "Partition displacement",
+            "1947 Partition migration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bosnian war refugees",
+          "aliases": [
+            "Bosnian refugee crisis",
+            "Yugoslav wars refugees"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iraqi refugee crisis",
+          "aliases": [
+            "Iraqi refugees",
+            "Iraq war refugees"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Central American migrant crisis",
+          "aliases": [
+            "Northern Triangle migration",
+            "2014 child migrant crisis",
+            "Unaccompanied minors crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jewish refugees from Nazi Germany",
+          "aliases": [
+            "St. Louis refugees",
+            "MS St. Louis",
+            "Voyage of the St. Louis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "South Sudanese refugee crisis",
+          "aliases": [
+            "South Sudan refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Somali refugee crisis",
+          "aliases": [
+            "Somali refugees",
+            "Dadaab"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kosovo refugee crisis",
+          "aliases": [
+            "Kosovo refugees",
+            "Kosovo war refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hungarian refugee crisis of 1956",
+          "aliases": [
+            "Hungarian refugees",
+            "1956 Hungarian refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cambodian refugee crisis",
+          "aliases": [
+            "Cambodian refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bangladesh Liberation War refugees",
+          "aliases": [
+            "1971 Bangladesh refugee crisis",
+            "Bangladeshi refugees in India"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eritrean refugee crisis",
+          "aliases": [
+            "Eritrean refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sudan displacement crisis",
+          "aliases": [
+            "2023 Sudan refugee crisis",
+            "Sudanese refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yemeni displacement crisis",
+          "aliases": [
+            "Yemen refugees",
+            "Yemeni refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burundian refugee crisis",
+          "aliases": [
+            "Burundi refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congolese displacement",
+          "aliases": [
+            "DR Congo refugee crisis",
+            "Congolese refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Haitian refugee crisis",
+          "aliases": [
+            "Haitian boat people",
+            "Haitian migrants"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kurdish refugee crisis of 1991",
+          "aliases": [
+            "1991 Kurdish exodus",
+            "Kurdish refugees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tigray displacement crisis",
+          "aliases": [
+            "Tigray refugees",
+            "Ethiopian Tigray displacement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nagorno-Karabakh exodus",
+          "aliases": [
+            "2023 Nagorno-Karabakh exodus",
+            "Karabakh Armenian exodus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Exodus of pieds-noirs",
+          "aliases": [
+            "Pied-noir exodus",
+            "Algerian French exodus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jewish exodus from Arab countries",
+          "aliases": [
+            "Jewish exodus from Arab lands",
+            "Mizrahi exodus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lost Boys of Sudan",
+          "aliases": [
+            "Lost Boys"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Burmese refugee crisis",
+          "aliases": [
+            "Karen refugees",
+            "Burmese refugees in Thailand"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lebanese civil war displacement",
+          "aliases": [
+            "Lebanese refugees"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Greek–Turkish population exchange",
+          "aliases": [
+            "1923 population exchange",
+            "Population exchange between Greece and Turkey"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Displaced persons after World War II",
+          "aliases": [
+            "DP crisis",
+            "Post-WWII displaced persons",
+            "DP camps"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sahrawi refugee crisis",
+          "aliases": [
+            "Sahrawi refugees",
+            "Tindouf camps"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-immigration-terms",
+      "event": "pf",
+      "theme": "immigration",
+      "text": "Name an immigration policy, program or term",
+      "answers": [
+        {
+          "text": "DACA",
+          "aliases": [
+            "Deferred Action for Childhood Arrivals"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Asylum",
+          "aliases": [
+            "Asylum seeking",
+            "Political asylum"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Green card",
+          "aliases": [
+            "Permanent residency",
+            "Lawful permanent resident",
+            "LPR"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "H-1B visa",
+          "aliases": [
+            "H1B",
+            "H-1B"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Path to citizenship",
+          "aliases": [
+            "Pathway to citizenship"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Birthright citizenship",
+          "aliases": [
+            "Jus soli",
+            "14th Amendment citizenship clause"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Border wall",
+          "aliases": [
+            "Wall on the southern border",
+            "Southern border wall"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sanctuary cities",
+          "aliases": [
+            "Sanctuary city",
+            "Sanctuary jurisdictions"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Deportation",
+          "aliases": [
+            "Removal",
+            "Mass deportation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "DREAM Act",
+          "aliases": [
+            "Dream Act",
+            "Development, Relief, and Education for Alien Minors Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Amnesty",
+          "aliases": [
+            "Immigration amnesty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Family reunification",
+          "aliases": [
+            "Chain migration",
+            "Family-based immigration",
+            "Family sponsorship"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Diversity visa lottery",
+          "aliases": [
+            "Green card lottery",
+            "Diversity Visa Program",
+            "Diversity lottery"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Temporary Protected Status",
+          "aliases": [
+            "TPS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Title 42",
+          "aliases": [
+            "Title 42 expulsions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Remain in Mexico",
+          "aliases": [
+            "Migrant Protection Protocols",
+            "MPP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zero tolerance policy",
+          "aliases": [
+            "Family separation policy",
+            "Family separation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Public charge rule",
+          "aliases": [
+            "Public charge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Points-based immigration system",
+          "aliases": [
+            "Points system",
+            "Merit-based immigration",
+            "Merit-based system"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "E-Verify",
+          "aliases": [
+            "E Verify",
+            "Mandatory E-Verify"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Naturalization",
+          "aliases": [
+            "Citizenship naturalization",
+            "Becoming a citizen"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Guest worker program",
+          "aliases": [
+            "Temporary worker program",
+            "Bracero program",
+            "Guest workers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chinese Exclusion Act",
+          "aliases": [
+            "Chinese Exclusion Act of 1882"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non-refoulement",
+          "aliases": [
+            "Principle of non-refoulement",
+            "Nonrefoulement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Comprehensive immigration reform",
+          "aliases": [
+            "CIR",
+            "Immigration reform",
+            "Gang of Eight bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Origins Act",
+          "aliases": [
+            "Immigration Act of 1924",
+            "Johnson-Reed Act",
+            "Immigration Act of 1924 quotas",
+            "Quota Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immigration and Nationality Act of 1965",
+          "aliases": [
+            "Hart-Celler Act",
+            "Hart–Celler Act",
+            "1965 Immigration Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immigration Reform and Control Act",
+          "aliases": [
+            "IRCA",
+            "Simpson-Mazzoli Act",
+            "IRCA 1986"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Expedited removal",
+          "aliases": [
+            "Fast-track removal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Safe third country agreement",
+          "aliases": [
+            "Safe third country rule",
+            "Asylum cooperative agreements"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dublin Regulation",
+          "aliases": [
+            "Dublin Convention",
+            "Dublin system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Schengen Area",
+          "aliases": [
+            "Schengen Agreement",
+            "Schengen zone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Open borders",
+          "aliases": [
+            "Open border policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "287(g) agreements",
+          "aliases": [
+            "287(g)",
+            "287g program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alternatives to detention",
+          "aliases": [
+            "ATD",
+            "Ankle monitors",
+            "Electronic monitoring"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humanitarian parole",
+          "aliases": [
+            "Parole in place",
+            "Immigration parole"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "U visa",
+          "aliases": [
+            "U nonimmigrant status"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "T visa",
+          "aliases": [
+            "T nonimmigrant status",
+            "Trafficking victim visa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "H-2A visa",
+          "aliases": [
+            "H-2A",
+            "Agricultural guest worker visa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "H-2B visa",
+          "aliases": [
+            "H-2B",
+            "Seasonal non-agricultural worker visa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "F-1 student visa",
+          "aliases": [
+            "F-1 visa",
+            "F1 visa",
+            "Student visa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Optional Practical Training",
+          "aliases": [
+            "OPT",
+            "STEM OPT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Refugee admissions ceiling",
+          "aliases": [
+            "Refugee cap",
+            "Presidential determination on refugee admissions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Detention centers",
+          "aliases": [
+            "Immigration detention",
+            "ICE detention",
+            "Immigrant detention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Visa overstay",
+          "aliases": [
+            "Overstaying a visa",
+            "Visa overstays"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cancellation of removal",
+          "aliases": [
+            "Cancellation of removal for non-permanent residents"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "VAWA self-petition",
+          "aliases": [
+            "VAWA immigration relief"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Immigration court backlog",
+          "aliases": [
+            "Immigration court backlogs",
+            "Asylum backlog"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CBP One",
+          "aliases": [
+            "CBP One app"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Employment-based preference categories",
+          "aliases": [
+            "EB-1",
+            "EB-2",
+            "EB-3",
+            "EB-5 visa",
+            "EB-5"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention Against Torture protection",
+          "aliases": [
+            "CAT protection",
+            "Withholding of removal under CAT"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Registry (immigration)",
+          "aliases": [
+            "Registry date",
+            "Registry provision"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Special Immigrant Juvenile status",
+          "aliases": [
+            "SIJS",
+            "SIJ status"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-voting-systems",
+      "event": "congress",
+      "theme": "voting-systems",
+      "text": "Name a voting system or electoral method",
+      "answers": [
+        {
+          "text": "First-past-the-post",
+          "aliases": [
+            "FPTP",
+            "Plurality voting",
+            "Winner-take-all",
+            "Plurality system"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ranked-choice voting",
+          "aliases": [
+            "RCV",
+            "Instant-runoff voting",
+            "IRV",
+            "Instant runoff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Proportional representation",
+          "aliases": [
+            "PR",
+            "Proportional voting"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Electoral College",
+          "aliases": [
+            "Electoral college system"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Approval voting",
+          "aliases": [
+            "Approval"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Single transferable vote",
+          "aliases": [
+            "STV"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mixed-member proportional",
+          "aliases": [
+            "MMP",
+            "Additional member system",
+            "AMS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Two-round system",
+          "aliases": [
+            "Runoff voting",
+            "Top-two runoff",
+            "Two-round runoff",
+            "Runoff election"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Party-list proportional representation",
+          "aliases": [
+            "Party list PR",
+            "List PR",
+            "Closed list",
+            "Open list"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Borda count",
+          "aliases": [
+            "Borda method",
+            "Borda voting"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Condorcet method",
+          "aliases": [
+            "Condorcet voting",
+            "Condorcet criterion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Score voting",
+          "aliases": [
+            "Range voting",
+            "Cardinal voting"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cumulative voting",
+          "aliases": [
+            "Accumulation voting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Single non-transferable vote",
+          "aliases": [
+            "SNTV"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Block voting",
+          "aliases": [
+            "Plurality block voting",
+            "Multiple non-transferable vote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Party block voting",
+          "aliases": [
+            "Bloc voting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Limited voting",
+          "aliases": [
+            "Limited vote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Supplementary vote",
+          "aliases": [
+            "Supplementary voting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alternative vote",
+          "aliases": [
+            "Preferential voting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contingent vote",
+          "aliases": [
+            "Contingent voting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "STAR voting",
+          "aliases": [
+            "Score Then Automatic Runoff",
+            "STAR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Majority judgment",
+          "aliases": [
+            "Majority judgement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parallel voting",
+          "aliases": [
+            "Mixed-member majoritarian",
+            "MMM",
+            "Mixed member majoritarian"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "D'Hondt method",
+          "aliases": [
+            "D'Hondt",
+            "Jefferson method",
+            "d'Hondt highest averages"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sainte-Laguë method",
+          "aliases": [
+            "Sainte-Lague",
+            "Webster method",
+            "Sainte-Laguë"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hare quota",
+          "aliases": [
+            "Hare largest remainder",
+            "Largest remainder method"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Droop quota",
+          "aliases": [
+            "Droop"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Schulze method",
+          "aliases": [
+            "Schulze",
+            "Beatpath method"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coombs' method",
+          "aliases": [
+            "Coombs method",
+            "Coombs voting"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bucklin voting",
+          "aliases": [
+            "Bucklin",
+            "Grand Junction system"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ranked pairs",
+          "aliases": [
+            "Tideman method",
+            "Ranked pairs method"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Copeland's method",
+          "aliases": [
+            "Copeland method",
+            "Copeland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dowdall system",
+          "aliases": [
+            "Dowdall method",
+            "Nauru method"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quadratic voting",
+          "aliases": [
+            "Quadratic vote"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kemeny–Young method",
+          "aliases": [
+            "Kemeny-Young",
+            "Kemeny method"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-electoral-reforms",
+      "event": "congress",
+      "theme": "elections",
+      "text": "Name an electoral or voting reform proposal",
+      "answers": [
+        {
+          "text": "Ranked-choice voting",
+          "aliases": [
+            "RCV",
+            "Instant-runoff voting"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Automatic voter registration",
+          "aliases": [
+            "AVR"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Campaign finance reform",
+          "aliases": [
+            "Campaign finance regulation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Abolishing the Electoral College",
+          "aliases": [
+            "Eliminating the Electoral College",
+            "Ending the Electoral College"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Early voting",
+          "aliases": [
+            "Early in-person voting"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mail-in voting",
+          "aliases": [
+            "Vote by mail",
+            "Universal mail voting",
+            "Mail voting"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ending gerrymandering",
+          "aliases": [
+            "Gerrymandering reform",
+            "Banning partisan gerrymandering"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Independent redistricting commissions",
+          "aliases": [
+            "Redistricting commissions",
+            "Independent commissions for redistricting"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Same-day voter registration",
+          "aliases": [
+            "Election day registration",
+            "Same day registration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Overturning Citizens United",
+          "aliases": [
+            "Reversing Citizens United",
+            "Citizens United constitutional amendment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Public financing of elections",
+          "aliases": [
+            "Public campaign financing",
+            "Clean elections",
+            "Publicly funded elections"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Popular Vote Interstate Compact",
+          "aliases": [
+            "NPVIC",
+            "National Popular Vote",
+            "Popular vote compact"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congressional term limits",
+          "aliases": [
+            "Term limits",
+            "Term limits for Congress"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Compulsory voting",
+          "aliases": [
+            "Mandatory voting"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lowering the voting age to 16",
+          "aliases": [
+            "Voting at 16",
+            "Votes at 16",
+            "Lowering the voting age"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Election Day holiday",
+          "aliases": [
+            "Making Election Day a holiday",
+            "National holiday on Election Day"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Open primaries",
+          "aliases": [
+            "Open primary system"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Top-two primary",
+          "aliases": [
+            "Top two primary",
+            "Jungle primary",
+            "Nonpartisan blanket primary"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Restoring voting rights to felons",
+          "aliases": [
+            "Ending felony disenfranchisement",
+            "Felon re-enfranchisement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Voter ID laws",
+          "aliases": [
+            "Voter identification requirements",
+            "Photo ID requirements"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Small-donor matching",
+          "aliases": [
+            "Small donor public financing",
+            "Matching funds for small donations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proportional representation for Congress",
+          "aliases": [
+            "Fair Representation Act",
+            "Multi-member House districts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paper ballots",
+          "aliases": [
+            "Voter-verified paper ballots",
+            "Paper ballot backup"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Risk-limiting audits",
+          "aliases": [
+            "RLAs",
+            "Risk limiting audit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Online voter registration",
+          "aliases": [
+            "Online registration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ballot drop boxes",
+          "aliases": [
+            "Drop boxes",
+            "Ballot drop box"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "No-excuse absentee voting",
+          "aliases": [
+            "No-excuse absentee",
+            "Expanded absentee voting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pre-registration of 16- and 17-year-olds",
+          "aliases": [
+            "Preregistration",
+            "Youth pre-registration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "For the People Act",
+          "aliases": [
+            "H.R. 1",
+            "HR 1",
+            "For the People Act of 2019"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedom to Vote Act",
+          "aliases": [
+            "Freedom to Vote: John R. Lewis Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Lewis Voting Rights Advancement Act",
+          "aliases": [
+            "Voting Rights Advancement Act",
+            "John Lewis Voting Rights Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "DISCLOSE Act",
+          "aliases": [
+            "Disclose Act",
+            "Democracy Is Strengthened by Casting Light On Spending in Elections Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Banning super PACs",
+          "aliases": [
+            "Eliminating super PACs",
+            "Ending super PACs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multilingual ballots",
+          "aliases": [
+            "Bilingual ballots",
+            "Language assistance at the polls"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fusion voting",
+          "aliases": [
+            "Electoral fusion",
+            "Cross-endorsement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nonpartisan elections",
+          "aliases": [
+            "Nonpartisan municipal elections",
+            "Nonpartisan ballots"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ending the filibuster for voting rights",
+          "aliases": [
+            "Filibuster carve-out for voting rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federalizing election administration",
+          "aliases": [
+            "Federal election standards",
+            "Nationalizing election rules"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wyoming Rule",
+          "aliases": [
+            "Cube root rule",
+            "Wyoming Rule for House size"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-human-rights-treaties",
+      "event": "ld",
+      "theme": "human-rights",
+      "text": "Name an international human rights treaty, convention or declaration",
+      "answers": [
+        {
+          "text": "Universal Declaration of Human Rights",
+          "aliases": [
+            "UDHR"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Geneva Conventions",
+          "aliases": [
+            "Geneva Convention",
+            "Geneva Conventions of 1949"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Convention on the Rights of the Child",
+          "aliases": [
+            "CRC",
+            "UNCRC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Convention on the Elimination of All Forms of Discrimination against Women",
+          "aliases": [
+            "CEDAW"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Genocide Convention",
+          "aliases": [
+            "Convention on the Prevention and Punishment of the Crime of Genocide",
+            "UN Genocide Convention"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Covenant on Civil and Political Rights",
+          "aliases": [
+            "ICCPR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Covenant on Economic, Social and Cultural Rights",
+          "aliases": [
+            "ICESCR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Convention against Torture",
+          "aliases": [
+            "CAT",
+            "UN Convention Against Torture",
+            "UNCAT"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Refugee Convention",
+          "aliases": [
+            "1951 Refugee Convention",
+            "Convention Relating to the Status of Refugees"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "European Convention on Human Rights",
+          "aliases": [
+            "ECHR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rome Statute",
+          "aliases": [
+            "Rome Statute of the International Criminal Court",
+            "ICC statute"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Convention on the Rights of Persons with Disabilities",
+          "aliases": [
+            "CRPD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Convention on the Elimination of All Forms of Racial Discrimination",
+          "aliases": [
+            "ICERD",
+            "CERD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UN Declaration on the Rights of Indigenous Peoples",
+          "aliases": [
+            "UNDRIP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Convention on Human Rights",
+          "aliases": [
+            "Pact of San José",
+            "Pact of San Jose"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "African Charter on Human and Peoples' Rights",
+          "aliases": [
+            "Banjul Charter",
+            "African Charter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arab Charter on Human Rights",
+          "aliases": [
+            "Arab Charter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ASEAN Human Rights Declaration",
+          "aliases": [
+            "AHRD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Convention for the Protection of All Persons from Enforced Disappearance",
+          "aliases": [
+            "ICPPED",
+            "Enforced Disappearance Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Convention on the Protection of the Rights of All Migrant Workers and Members of Their Families",
+          "aliases": [
+            "ICRMW",
+            "Migrant Workers Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1967 Protocol Relating to the Status of Refugees",
+          "aliases": [
+            "1967 Protocol",
+            "Refugee Protocol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Istanbul Convention",
+          "aliases": [
+            "Convention on Preventing and Combating Violence against Women and Domestic Violence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maputo Protocol",
+          "aliases": [
+            "Protocol to the African Charter on the Rights of Women in Africa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helsinki Final Act",
+          "aliases": [
+            "Helsinki Accords",
+            "Helsinki Declaration of 1975"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vienna Declaration and Programme of Action",
+          "aliases": [
+            "Vienna Declaration",
+            "VDPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convention on the Political Rights of Women",
+          "aliases": [
+            "Political Rights of Women Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Declaration of the Rights of the Child",
+          "aliases": [
+            "1959 Declaration of the Rights of the Child"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Declaration on Human Rights Defenders",
+          "aliases": [
+            "UN Declaration on Human Rights Defenders"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ILO Convention 169",
+          "aliases": [
+            "Indigenous and Tribal Peoples Convention",
+            "C169"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convention on the Status of Stateless Persons",
+          "aliases": [
+            "1954 Statelessness Convention",
+            "Statelessness Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convention on the Reduction of Statelessness",
+          "aliases": [
+            "1961 Statelessness Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Palermo Protocol",
+          "aliases": [
+            "Trafficking Protocol",
+            "Protocol to Prevent, Suppress and Punish Trafficking in Persons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slavery Convention",
+          "aliases": [
+            "1926 Slavery Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Supplementary Convention on the Abolition of Slavery",
+          "aliases": [
+            "1956 Supplementary Slavery Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Second Optional Protocol to the ICCPR",
+          "aliases": [
+            "Second Optional Protocol on the death penalty",
+            "OP2-ICCPR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Optional Protocol to the Convention against Torture",
+          "aliases": [
+            "OPCAT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Convention on the Suppression and Punishment of the Crime of Apartheid",
+          "aliases": [
+            "Apartheid Convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "European Social Charter",
+          "aliases": [
+            "ESC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convention on Consent to Marriage",
+          "aliases": [
+            "Convention on Consent to Marriage, Minimum Age for Marriage and Registration of Marriages"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Minimum Age Convention",
+          "aliases": [
+            "ILO Convention 138",
+            "C138"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Worst Forms of Child Labour Convention",
+          "aliases": [
+            "ILO Convention 182",
+            "C182"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on the Non-Applicability of Statutory Limitations to War Crimes and Crimes Against Humanity",
+          "aliases": [
+            "Statutory Limitations Convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on the Nationality of Married Women",
+          "aliases": [
+            "1957 Nationality of Married Women Convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention against Discrimination in Education",
+          "aliases": [
+            "UNESCO Convention against Discrimination in Education"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inter-American Convention to Prevent and Punish Torture",
+          "aliases": [
+            "Inter-American Convention against Torture"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Belém do Pará Convention",
+          "aliases": [
+            "Convention of Belem do Para",
+            "Inter-American Convention on the Prevention, Punishment and Eradication of Violence against Women"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-udhr-rights",
+      "event": "ld",
+      "theme": "human-rights",
+      "text": "Name a right listed in the Universal Declaration of Human Rights",
+      "answers": [
+        {
+          "text": "Right to life",
+          "aliases": [
+            "Life",
+            "Right to life, liberty and security of person"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Right to liberty",
+          "aliases": [
+            "Liberty",
+            "Freedom"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freedom of expression",
+          "aliases": [
+            "Freedom of speech",
+            "Freedom of opinion and expression",
+            "Free speech"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freedom of religion",
+          "aliases": [
+            "Freedom of thought, conscience and religion",
+            "Freedom of conscience",
+            "Freedom of thought"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Right to education",
+          "aliases": [
+            "Education"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freedom from torture",
+          "aliases": [
+            "Prohibition of torture",
+            "No torture or cruel treatment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freedom from slavery",
+          "aliases": [
+            "Prohibition of slavery",
+            "Freedom from servitude"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Equality before the law",
+          "aliases": [
+            "Equal protection of the law",
+            "Right to equal protection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Right to a fair trial",
+          "aliases": [
+            "Right to a fair and public hearing",
+            "Fair hearing",
+            "Due process"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presumption of innocence",
+          "aliases": [
+            "Innocent until proven guilty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to privacy",
+          "aliases": [
+            "Privacy",
+            "Freedom from arbitrary interference with privacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Freedom of peaceful assembly",
+          "aliases": [
+            "Freedom of assembly",
+            "Right to assemble"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Freedom of association",
+          "aliases": [
+            "Right to associate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to asylum",
+          "aliases": [
+            "Right to seek asylum",
+            "Right to seek and enjoy asylum"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to a nationality",
+          "aliases": [
+            "Right to nationality",
+            "Right to citizenship"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to own property",
+          "aliases": [
+            "Right to property",
+            "Property rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to work",
+          "aliases": [
+            "Right to employment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to equal pay for equal work",
+          "aliases": [
+            "Equal pay",
+            "Equal pay for equal work"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to form and join trade unions",
+          "aliases": [
+            "Right to join a union",
+            "Right to unionize",
+            "Trade union rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to rest and leisure",
+          "aliases": [
+            "Right to leisure",
+            "Right to paid holidays",
+            "Paid holidays",
+            "Limited working hours"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to an adequate standard of living",
+          "aliases": [
+            "Adequate standard of living",
+            "Right to a standard of living"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to health care",
+          "aliases": [
+            "Right to medical care",
+            "Right to health"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to food",
+          "aliases": [
+            "Right to adequate food"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to housing",
+          "aliases": [
+            "Right to shelter",
+            "Right to adequate housing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to social security",
+          "aliases": [
+            "Social security",
+            "Right to social protection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to marry and found a family",
+          "aliases": [
+            "Right to marry",
+            "Right to found a family",
+            "Marriage rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Freedom of movement",
+          "aliases": [
+            "Freedom of movement within a state",
+            "Right to move freely"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to leave any country and return",
+          "aliases": [
+            "Right to leave and return",
+            "Right to emigrate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to take part in government",
+          "aliases": [
+            "Right to participate in government",
+            "Right to vote",
+            "Political participation",
+            "Right to participate in public affairs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to periodic and genuine elections",
+          "aliases": [
+            "Right to free elections",
+            "Right to a secret ballot",
+            "Universal suffrage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to equal access to public service",
+          "aliases": [
+            "Equal access to public service"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedom from arbitrary arrest and detention",
+          "aliases": [
+            "Freedom from arbitrary arrest",
+            "Freedom from arbitrary detention",
+            "Freedom from arbitrary exile"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to recognition as a person before the law",
+          "aliases": [
+            "Right to legal personality",
+            "Recognition before the law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to an effective remedy",
+          "aliases": [
+            "Effective remedy",
+            "Right to a remedy for violations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to protection from discrimination",
+          "aliases": [
+            "Freedom from discrimination",
+            "Non-discrimination",
+            "Right to non-discrimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to protection against unemployment",
+          "aliases": [
+            "Protection against unemployment",
+            "Unemployment protection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to free choice of employment",
+          "aliases": [
+            "Free choice of employment",
+            "Just and favourable conditions of work"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to special care for motherhood and childhood",
+          "aliases": [
+            "Protection of motherhood and childhood",
+            "Rights of mothers and children"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to participate in cultural life",
+          "aliases": [
+            "Right to cultural life",
+            "Right to share in scientific advancement",
+            "Right to enjoy the arts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedom from retroactive criminal laws",
+          "aliases": [
+            "No punishment without law",
+            "No retroactive penalties",
+            "Nullum crimen sine lege"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to a social and international order",
+          "aliases": [
+            "Right to a social and international order in which rights can be realized"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Duties to the community",
+          "aliases": [
+            "Duties to community",
+            "Community duties"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to clothing",
+          "aliases": [
+            "Adequate clothing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to free and compulsory elementary education",
+          "aliases": [
+            "Free elementary education",
+            "Compulsory elementary education"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to choose the kind of education for one's children",
+          "aliases": [
+            "Parents' prior right to choose education",
+            "Parental right to choose education"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to protection of moral and material interests of authorship",
+          "aliases": [
+            "Protection of authors' interests",
+            "Right to protection of intellectual creations",
+            "Intellectual property right"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-education-policy-terms",
+      "event": "pf",
+      "theme": "education",
+      "text": "Name an education policy, program or reform",
+      "answers": [
+        {
+          "text": "School vouchers",
+          "aliases": [
+            "Vouchers",
+            "Voucher programs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Charter schools",
+          "aliases": [
+            "Charters"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Common Core",
+          "aliases": [
+            "Common Core State Standards"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "No Child Left Behind",
+          "aliases": [
+            "NCLB"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Student loan forgiveness",
+          "aliases": [
+            "Student debt cancellation",
+            "Loan forgiveness",
+            "Student debt relief"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Standardized testing",
+          "aliases": [
+            "High-stakes testing",
+            "Standardized tests"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Affirmative action in admissions",
+          "aliases": [
+            "Race-conscious admissions",
+            "Affirmative action"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Free college",
+          "aliases": [
+            "Tuition-free college",
+            "Free public college",
+            "Debt-free college"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Universal pre-K",
+          "aliases": [
+            "Universal pre-kindergarten",
+            "Universal preschool",
+            "Universal Pre-K"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Every Student Succeeds Act",
+          "aliases": [
+            "ESSA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Race to the Top",
+          "aliases": [
+            "RTTT"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Head Start",
+          "aliases": [
+            "Project Head Start"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pell Grants",
+          "aliases": [
+            "Pell grant",
+            "Federal Pell Grant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Title I funding",
+          "aliases": [
+            "Title I",
+            "Title I schools"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Homeschooling",
+          "aliases": [
+            "Home schooling",
+            "Homeschool"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Magnet schools",
+          "aliases": [
+            "Magnet school programs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "School choice",
+          "aliases": [
+            "Open enrollment",
+            "School choice programs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Education savings accounts",
+          "aliases": [
+            "ESAs",
+            "Education savings account"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Teacher tenure reform",
+          "aliases": [
+            "Ending teacher tenure",
+            "Teacher tenure",
+            "Tenure reform"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Merit pay for teachers",
+          "aliases": [
+            "Performance pay",
+            "Teacher merit pay",
+            "Pay for performance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Universal free school meals",
+          "aliases": [
+            "Free school lunch",
+            "Free school lunches",
+            "Universal school meals"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "School desegregation busing",
+          "aliases": [
+            "Busing",
+            "Forced busing",
+            "Mandatory busing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Legacy admissions ban",
+          "aliases": [
+            "Ending legacy admissions",
+            "Banning legacy preferences"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Test-optional admissions",
+          "aliases": [
+            "Test-optional",
+            "Test optional policies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Free community college",
+          "aliases": [
+            "Tuition-free community college",
+            "America's College Promise"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Public Service Loan Forgiveness",
+          "aliases": [
+            "PSLF"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Income-driven repayment",
+          "aliases": [
+            "IDR",
+            "Income-based repayment",
+            "SAVE plan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Book bans",
+          "aliases": [
+            "Banning books in schools",
+            "School library book bans"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Critical race theory bans",
+          "aliases": [
+            "CRT bans",
+            "Divisive concepts bans"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "School-to-prison pipeline reform",
+          "aliases": [
+            "School-to-prison pipeline",
+            "Ending the school-to-prison pipeline"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zero-tolerance discipline",
+          "aliases": [
+            "Zero tolerance policies in schools",
+            "Zero-tolerance school policies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Restorative discipline",
+          "aliases": [
+            "Restorative practices in schools",
+            "Restorative justice in schools"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Class size reduction",
+          "aliases": [
+            "Smaller class sizes",
+            "Reducing class sizes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Property-tax school funding reform",
+          "aliases": [
+            "School finance equalization",
+            "Equalizing school funding",
+            "School funding formulas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Weighted student funding",
+          "aliases": [
+            "Student-based budgeting",
+            "Weighted funding formula"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bilingual education",
+          "aliases": [
+            "Dual language programs",
+            "Dual-language immersion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "English-only immersion",
+          "aliases": [
+            "Structured English immersion",
+            "English immersion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Advanced Placement",
+          "aliases": [
+            "AP courses",
+            "AP program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Baccalaureate",
+          "aliases": [
+            "IB program",
+            "IB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dual enrollment",
+          "aliases": [
+            "Concurrent enrollment",
+            "Dual credit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Career and technical education",
+          "aliases": [
+            "CTE",
+            "Vocational education",
+            "Vocational training"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Apprenticeships",
+          "aliases": [
+            "Youth apprenticeships",
+            "Registered apprenticeship programs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community schools",
+          "aliases": [
+            "Community school model",
+            "Wraparound services in schools"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social-emotional learning",
+          "aliases": [
+            "SEL",
+            "Social emotional learning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Science of reading",
+          "aliases": [
+            "Phonics instruction",
+            "Systematic phonics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cell phone bans in schools",
+          "aliases": [
+            "School phone bans",
+            "Phone-free schools"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "School start time delay",
+          "aliases": [
+            "Later school start times",
+            "Later start times"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Year-round schooling",
+          "aliases": [
+            "Year-round school calendar",
+            "Extended school year"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "School resource officers",
+          "aliases": [
+            "SROs",
+            "Police in schools"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Opt-out movement",
+          "aliases": [
+            "Test opt-out",
+            "Opt out of testing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Compulsory education laws",
+          "aliases": [
+            "Compulsory schooling",
+            "Mandatory school attendance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "TRIO programs",
+          "aliases": [
+            "TRIO",
+            "Federal TRIO Programs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "FAFSA simplification",
+          "aliases": [
+            "FAFSA",
+            "Free Application for Federal Student Aid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adequate Yearly Progress",
+          "aliases": [
+            "AYP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tracking",
+          "aliases": [
+            "Ability grouping",
+            "Academic tracking",
+            "Streaming"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Competency-based education",
+          "aliases": [
+            "Mastery learning",
+            "Mastery-based education"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "School report cards",
+          "aliases": [
+            "A-F school grades",
+            "School grading systems"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tax-credit scholarships",
+          "aliases": [
+            "Scholarship tax credits",
+            "Tax credit scholarship programs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Whole language",
+          "aliases": [
+            "Whole language approach"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Parents' bill of rights",
+          "aliases": [
+            "Parental rights bills",
+            "Parents' rights laws"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Early college high schools",
+          "aliases": [
+            "Early college",
+            "Early college programs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Value-added modeling",
+          "aliases": [
+            "Value-added models",
+            "VAM",
+            "Value-added teacher evaluation"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-housing-policy-terms",
+      "event": "pf",
+      "theme": "housing",
+      "text": "Name a housing policy, program or concept",
+      "answers": [
+        {
+          "text": "Rent control",
+          "aliases": [
+            "Rent caps",
+            "Rent regulation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Section 8",
+          "aliases": [
+            "Housing Choice Voucher Program",
+            "Housing vouchers",
+            "Housing Choice Vouchers",
+            "Section 8 vouchers"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Public housing",
+          "aliases": [
+            "Government housing",
+            "Housing projects"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Zoning reform",
+          "aliases": [
+            "Zoning liberalization",
+            "Zoning deregulation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gentrification",
+          "rarity": "common"
+        },
+        {
+          "text": "Redlining",
+          "aliases": [
+            "Housing redlining"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Housing First",
+          "aliases": [
+            "Housing First model"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inclusionary zoning",
+          "aliases": [
+            "Affordable housing mandates",
+            "Inclusionary housing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Exclusionary zoning",
+          "aliases": [
+            "Single-family zoning",
+            "Single family zoning",
+            "Exclusionary land use"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Upzoning",
+          "aliases": [
+            "Upzone",
+            "Allowing denser zoning"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "YIMBY",
+          "aliases": [
+            "Yes In My Back Yard",
+            "YIMBYism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NIMBY",
+          "aliases": [
+            "Not In My Back Yard",
+            "NIMBYism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Low-Income Housing Tax Credit",
+          "aliases": [
+            "LIHTC",
+            "Housing tax credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mortgage interest deduction",
+          "aliases": [
+            "Home mortgage interest deduction",
+            "MID"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fair Housing Act",
+          "aliases": [
+            "Title VIII",
+            "Civil Rights Act of 1968"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eviction moratorium",
+          "aliases": [
+            "Eviction moratoria",
+            "Eviction freeze"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Just cause eviction",
+          "aliases": [
+            "Good cause eviction",
+            "Just-cause eviction protections"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rent stabilization",
+          "aliases": [
+            "Rent stabilisation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Accessory dwelling units",
+          "aliases": [
+            "ADUs",
+            "Granny flats",
+            "Backyard cottages",
+            "In-law units"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Community land trusts",
+          "aliases": [
+            "CLTs",
+            "Community land trust"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Opportunity zones",
+          "aliases": [
+            "Qualified Opportunity Zones"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eminent domain",
+          "aliases": [
+            "Eminent domain for redevelopment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social housing",
+          "aliases": [
+            "Public developer model",
+            "Municipal housing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Down payment assistance",
+          "aliases": [
+            "Homebuyer assistance",
+            "First-time homebuyer credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "FHA loans",
+          "aliases": [
+            "Federal Housing Administration loans",
+            "FHA mortgage insurance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fannie Mae and Freddie Mac",
+          "aliases": [
+            "Fannie Mae",
+            "Freddie Mac",
+            "Government-sponsored enterprises",
+            "GSEs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community Reinvestment Act",
+          "aliases": [
+            "CRA 1977"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Project-based vouchers",
+          "aliases": [
+            "Project-based Section 8",
+            "Project-based rental assistance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HOME Investment Partnerships Program",
+          "aliases": [
+            "HOME program",
+            "HOME"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community Development Block Grants",
+          "aliases": [
+            "CDBG"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to counsel in eviction",
+          "aliases": [
+            "Right to counsel for tenants",
+            "Tenant right to counsel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Density bonus",
+          "aliases": [
+            "Density bonuses",
+            "Zoning density bonus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parking minimum elimination",
+          "aliases": [
+            "Ending parking minimums",
+            "Eliminating parking requirements"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transit-oriented development",
+          "aliases": [
+            "TOD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Short-term rental regulation",
+          "aliases": [
+            "Airbnb regulation",
+            "Short-term rental limits"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vacancy tax",
+          "aliases": [
+            "Empty homes tax",
+            "Vacant property tax"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign buyer tax",
+          "aliases": [
+            "Foreign buyer ban",
+            "Tax on foreign homebuyers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Housing trust funds",
+          "aliases": [
+            "Housing Trust Fund",
+            "National Housing Trust Fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mixed-income housing",
+          "aliases": [
+            "Mixed income development",
+            "Mixed-income developments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Urban growth boundaries",
+          "aliases": [
+            "UGB",
+            "Urban growth boundary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impact fees",
+          "aliases": [
+            "Development impact fees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moving to Opportunity",
+          "aliases": [
+            "MTO",
+            "Moving to Opportunity experiment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HOPE VI",
+          "aliases": [
+            "Hope VI",
+            "HOPE VI program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rental Assistance Demonstration",
+          "aliases": [
+            "RAD",
+            "RAD program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tenant opportunity to purchase act",
+          "aliases": [
+            "TOPA",
+            "Tenant Opportunity to Purchase Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cooperative housing",
+          "aliases": [
+            "Housing co-ops",
+            "Housing cooperatives",
+            "Limited-equity co-ops"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shared equity homeownership",
+          "aliases": [
+            "Shared equity",
+            "Shared-equity housing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mobile home park protections",
+          "aliases": [
+            "Manufactured housing protections",
+            "Manufactured home community protections"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tenant unions",
+          "aliases": [
+            "Tenants' unions",
+            "Tenant organizing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Height limits reform",
+          "aliases": [
+            "Height restriction reform",
+            "Easing height limits"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Land value tax",
+          "aliases": [
+            "LVT",
+            "Site value tax",
+            "Georgist land tax"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

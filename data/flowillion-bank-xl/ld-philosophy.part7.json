@@ -1,0 +1,3197 @@
+{
+  "slice": "ld-philosophy",
+  "prompts": [
+    {
+      "id": "xl-ld-philosophy-ld-round-parts",
+      "event": "ld",
+      "theme": "ld-format",
+      "text": "Name a part of a Lincoln-Douglas round or tournament",
+      "answers": [
+        {
+          "text": "Affirmative Constructive",
+          "aliases": [
+            "1ac",
+            "ac",
+            "first affirmative constructive",
+            "aff constructive"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Negative Constructive",
+          "aliases": [
+            "nc",
+            "1nc",
+            "neg constructive"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cross-examination",
+          "aliases": [
+            "cx",
+            "cross examination",
+            "cross-ex",
+            "crossfire",
+            "cross ex"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "First Affirmative Rebuttal",
+          "aliases": [
+            "1ar",
+            "aff rebuttal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Negative Rebuttal",
+          "aliases": [
+            "nr",
+            "2nr",
+            "neg rebuttal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second Affirmative Rebuttal",
+          "aliases": [
+            "2ar"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Prep time",
+          "aliases": [
+            "preparation time",
+            "prep"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Flow",
+          "aliases": [
+            "flowing",
+            "the flow",
+            "flow sheet"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Coin flip",
+          "aliases": [
+            "flip",
+            "the flip",
+            "side selection",
+            "side election"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ballot",
+          "aliases": [
+            "the ballot",
+            "judge ballot"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reason for decision",
+          "aliases": [
+            "rfd",
+            "decision",
+            "judge's decision"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speaker points",
+          "aliases": [
+            "speaks",
+            "speaker pts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judge paradigm",
+          "aliases": [
+            "paradigm",
+            "judge philosophy",
+            "paradigms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judge preferences",
+          "aliases": [
+            "prefs",
+            "pref sheet",
+            "mutual judge preference",
+            "mjp",
+            "judge prefs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strikes",
+          "aliases": [
+            "judge strikes",
+            "strike"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prelims",
+          "aliases": [
+            "preliminary rounds",
+            "prelim rounds",
+            "prelim"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elimination rounds",
+          "aliases": [
+            "elims",
+            "break rounds",
+            "out rounds",
+            "outrounds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bid",
+          "aliases": [
+            "tournament of champions bid",
+            "toc bid",
+            "qualifying bid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pairings",
+          "aliases": [
+            "pairing",
+            "round pairings",
+            "the pairings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Disclosure",
+          "aliases": [
+            "opensource",
+            "open source",
+            "wiki",
+            "debate wiki",
+            "opencaselist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oral critique",
+          "aliases": [
+            "oral feedback",
+            "post-round",
+            "post round",
+            "critique"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speech doc",
+          "aliases": [
+            "speech document",
+            "case doc",
+            "case file"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tabroom",
+          "aliases": [
+            "tab room",
+            "tabroom.com"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Round robin",
+          "aliases": [
+            "round-robin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Octafinals",
+          "aliases": [
+            "octos",
+            "octofinals",
+            "round of 16"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quarterfinals",
+          "aliases": [
+            "quarters",
+            "quarter finals",
+            "quarterfinal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Semifinals",
+          "aliases": [
+            "semis",
+            "semi finals",
+            "semifinal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Finals",
+          "aliases": [
+            "final round",
+            "the final"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Double octafinals",
+          "aliases": [
+            "double octos",
+            "double octafinals",
+            "doubles",
+            "round of 32"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Triple octafinals",
+          "aliases": [
+            "triples",
+            "triple octos",
+            "round of 64"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Preflow",
+          "aliases": [
+            "pre-flow",
+            "pre flow",
+            "preflowing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Flex prep",
+          "aliases": [
+            "flex-prep",
+            "flex"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lay judge",
+          "aliases": [
+            "parent judge",
+            "community judge",
+            "lay"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Flow judge",
+          "aliases": [
+            "tech judge",
+            "technical judge",
+            "circuit judge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bye",
+          "aliases": [
+            "forfeit",
+            "free win"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Speaker awards",
+          "aliases": [
+            "speaker rank",
+            "top speaker"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Time signals",
+          "aliases": [
+            "timekeeping",
+            "timekeeper",
+            "timing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Evidence exchange",
+          "aliases": [
+            "flashing",
+            "flash evidence",
+            "email chain",
+            "speech doc exchange"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution release",
+          "aliases": [
+            "topic release",
+            "the resolution",
+            "bimonthly resolution",
+            "topic announcement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seeds",
+          "aliases": [
+            "seeding",
+            "break seeding",
+            "seed"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sweepstakes",
+          "aliases": [
+            "sweeps",
+            "sweepstakes award"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dropping",
+          "aliases": [
+            "drop",
+            "dropped round"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Block",
+          "aliases": [
+            "blocks",
+            "pre-written block",
+            "answer block"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Underview",
+          "aliases": [
+            "under view"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Last chance qualifier",
+          "aliases": [
+            "lcq",
+            "last chance"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-ld-theory-shells",
+      "event": "ld",
+      "theme": "ld-theory",
+      "text": "Name an LD theory shell or procedural argument",
+      "answers": [
+        {
+          "text": "Disclosure theory",
+          "aliases": [
+            "disclosure",
+            "disclosure shell",
+            "must disclose",
+            "disclosure bad"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Topicality",
+          "aliases": [
+            "t",
+            "topicality shell",
+            "topical"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Conditionality bad",
+          "aliases": [
+            "condo bad",
+            "condo",
+            "conditionality",
+            "conditional advocacy bad"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Specification shell",
+          "aliases": [
+            "spec",
+            "spec shell",
+            "specs",
+            "specification"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Paraphrase theory",
+          "aliases": [
+            "paraphrasing bad",
+            "paraphrase bad",
+            "no paraphrasing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Open source theory",
+          "aliases": [
+            "open source",
+            "open source disclosure",
+            "open source bad",
+            "must open source"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "PICs bad",
+          "aliases": [
+            "pics",
+            "plan inclusive counterplans bad",
+            "pic bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Round reports theory",
+          "aliases": [
+            "round reports",
+            "round reports bad",
+            "must disclose round reports"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cites disclosure",
+          "aliases": [
+            "cites",
+            "disclose cites",
+            "cites theory",
+            "must disclose cites"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Full text disclosure",
+          "aliases": [
+            "full text",
+            "full-text disclosure",
+            "must disclose full text"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kritiks bad",
+          "aliases": [
+            "ks bad",
+            "k bad",
+            "kritik bad",
+            "ban the k"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tricks bad",
+          "aliases": [
+            "tricks theory",
+            "no tricks",
+            "trix bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Truth testing bad",
+          "aliases": [
+            "tt bad",
+            "no truth testing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Skepticism bad",
+          "aliases": [
+            "skep bad",
+            "skep triggers bad",
+            "no skep"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presumption bad",
+          "aliases": [
+            "presumption theory",
+            "no presumption"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spikes bad",
+          "aliases": [
+            "a prioris bad",
+            "a priori spikes bad",
+            "no spikes",
+            "no a prioris"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Theory spikes bad",
+          "aliases": [
+            "no theory spikes",
+            "ban theory spikes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Evidence ethics",
+          "aliases": [
+            "evidence ethics challenge",
+            "ethics challenge",
+            "evidence ethics violation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Content warnings theory",
+          "aliases": [
+            "content warning",
+            "cw theory",
+            "trigger warnings",
+            "content warnings"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vague alts bad",
+          "aliases": [
+            "vague alternatives bad",
+            "vague alt bad",
+            "alt spec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multiple conditional worlds bad",
+          "aliases": [
+            "multiple worlds bad",
+            "multiple condo worlds",
+            "multi-world condo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consult counterplans bad",
+          "aliases": [
+            "consult cps bad",
+            "consult bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Delay counterplans bad",
+          "aliases": [
+            "delay cps bad",
+            "delay bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Process counterplans bad",
+          "aliases": [
+            "process cps bad",
+            "process bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conditions counterplans bad",
+          "aliases": [
+            "conditions cps bad",
+            "conditions bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agent counterplans bad",
+          "aliases": [
+            "agent cps bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International fiat bad",
+          "aliases": [
+            "international actor fiat bad",
+            "ifiat bad",
+            "international fiat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fiat bad",
+          "aliases": [
+            "fiat is bad",
+            "fiat illusory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agent specification",
+          "aliases": [
+            "agent spec",
+            "spec agent",
+            "agent specs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Status specification",
+          "aliases": [
+            "status spec",
+            "spec status"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extra-topicality",
+          "aliases": [
+            "extra topicality",
+            "extra-t",
+            "extra t"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Effects topicality",
+          "aliases": [
+            "effects t",
+            "effects-t",
+            "effects topical"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Must defend the resolution",
+          "aliases": [
+            "framework t",
+            "framework topicality",
+            "t-fw",
+            "t fw",
+            "t-framework",
+            "resolutional focus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nebel T",
+          "aliases": [
+            "nebel topicality",
+            "t-nebel",
+            "nebel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan text bad",
+          "aliases": [
+            "plans bad",
+            "plan bad",
+            "no plans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New 1AR arguments bad",
+          "aliases": [
+            "new 1ar bad",
+            "new in the 1ar bad",
+            "no new 1ar arguments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1AR theory bad",
+          "aliases": [
+            "1ar theory",
+            "no 1ar theory",
+            "1ar theory is bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neg theory bad",
+          "aliases": [
+            "no neg theory",
+            "neg theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aff theory bad",
+          "aliases": [
+            "no aff theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spreading bad",
+          "aliases": [
+            "speed bad",
+            "spread bad",
+            "no spreading",
+            "speed theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speed good",
+          "aliases": [
+            "spreading good",
+            "spreading is good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neg flex",
+          "aliases": [
+            "neg flex theory",
+            "neg flexibility",
+            "neg flex good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aff flex",
+          "aliases": [
+            "aff flexibility",
+            "aff flex good",
+            "aff flex theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clipping",
+          "aliases": [
+            "clipping cards",
+            "clipping challenge",
+            "card clipping"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pronouns theory",
+          "aliases": [
+            "pronoun theory",
+            "misgendering theory",
+            "pronouns bad",
+            "pronoun shell"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Must disclose before the round",
+          "aliases": [
+            "pre-round disclosure",
+            "pre round disclosure",
+            "disclosure at 30 minutes",
+            "30-minute disclosure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Must disclose the 1AC",
+          "aliases": [
+            "1ac disclosure",
+            "must disclose the aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Must disclose the NC",
+          "aliases": [
+            "nc disclosure",
+            "must disclose the neg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Disclose new affs",
+          "aliases": [
+            "new affs disclosure",
+            "new aff disclosure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Contact information theory",
+          "aliases": [
+            "contact info",
+            "contact information",
+            "contact info disclosure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "No new 2NR arguments",
+          "aliases": [
+            "no new 2nr",
+            "new 2nr bad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "RVIs bad",
+          "aliases": [
+            "no rvis",
+            "rvi bad",
+            "reverse voting issues bad"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-ld-tricks",
+      "event": "ld",
+      "theme": "ld-tricks",
+      "text": "Name an LD tricks or philosophy-debate term",
+      "answers": [
+        {
+          "text": "A priori",
+          "aliases": [
+            "a prioris",
+            "a priori argument",
+            "apriori"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Truth testing",
+          "aliases": [
+            "tt",
+            "truth-testing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Skepticism",
+          "aliases": [
+            "skep",
+            "skep triggers",
+            "skeptic triggers",
+            "skepticism triggers"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Permissibility",
+          "aliases": [
+            "permissibility triggers",
+            "permissibility affirms",
+            "permissibility negates"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Presumption",
+          "aliases": [
+            "neg presumption",
+            "presumption flows neg",
+            "presumption flows aff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Spikes",
+          "aliases": [
+            "spike",
+            "theory spikes",
+            "case spikes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Burdens",
+          "aliases": [
+            "burden",
+            "burden of proof",
+            "burden of the aff",
+            "burden of the neg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indexicals",
+          "aliases": [
+            "indexical",
+            "indexicals trick"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paradoxes",
+          "aliases": [
+            "paradox",
+            "paradox trick"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Underview",
+          "aliases": [
+            "the underview",
+            "under view"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Evaluate the debate after the 1AR",
+          "aliases": [
+            "eval after the 1ar",
+            "evaluate after the 1ar",
+            "eval after 1ar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Evaluate the debate after the 1AC",
+          "aliases": [
+            "eval after the 1ac",
+            "evaluate after the 1ac",
+            "eval after 1ac"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drop the debater",
+          "aliases": [
+            "ddb",
+            "dtd",
+            "drop the debater remedy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drop the argument",
+          "aliases": [
+            "dta",
+            "drop the arg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reverse voting issue",
+          "aliases": [
+            "rvi",
+            "rvis",
+            "reverse voting issues"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Competing interpretations",
+          "aliases": [
+            "comp interps",
+            "competing interps",
+            "competing interpretations paradigm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reasonability",
+          "aliases": [
+            "reasonability paradigm",
+            "reasonability standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resolved a priori",
+          "aliases": [
+            "resolved a priori argument",
+            "resolved means"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comparative worlds",
+          "aliases": [
+            "comparative worlds paradigm",
+            "comp worlds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hijacks",
+          "aliases": [
+            "hijack",
+            "framework hijack",
+            "hijack trick"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Ought implies can",
+          "aliases": [
+            "oic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Triggers",
+          "aliases": [
+            "trigger",
+            "skep trigger",
+            "presumption trigger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Syllogism",
+          "aliases": [
+            "syllogisms",
+            "syllogistic argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epistemic confidence",
+          "aliases": [
+            "epistemic confidence framework",
+            "confidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epistemic modesty",
+          "aliases": [
+            "moral uncertainty",
+            "normative uncertainty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral skepticism",
+          "aliases": [
+            "moral skep"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Semantic skepticism",
+          "aliases": [
+            "semantic skep"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pragmatics",
+          "aliases": [
+            "pragmatic argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Metaethical bootstrapping",
+          "aliases": [
+            "bootstrapping",
+            "bootstrap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Constitutivism",
+          "aliases": [
+            "constitutivist framework",
+            "korsgaard framework"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kant framework",
+          "aliases": [
+            "kant",
+            "kantian framework",
+            "kant fw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hobbes framework",
+          "aliases": [
+            "hobbes",
+            "hobbesian framework",
+            "hobbes fw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contractualism framework",
+          "aliases": [
+            "contractualism",
+            "scanlon framework"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Util framework",
+          "aliases": [
+            "util",
+            "utilitarian framework",
+            "util fw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Virtue ethics framework",
+          "aliases": [
+            "virtue fw",
+            "virtue ethics fw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Particularism framework",
+          "aliases": [
+            "particularism",
+            "particularism fw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rule consequentialism framework",
+          "aliases": [
+            "rule cons",
+            "rule consequentialism fw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral realism framework",
+          "aliases": [
+            "moral realism",
+            "realism fw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Practical reason",
+          "aliases": [
+            "practical reason framework",
+            "practical reason fw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Normativity",
+          "aliases": [
+            "normativity argument",
+            "normativity ap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedom framework",
+          "aliases": [
+            "freedom fw",
+            "agency framework",
+            "agency fw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gen ind",
+          "aliases": [
+            "gen indicator",
+            "general indicator",
+            "generic indicators"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "AFC",
+          "aliases": [
+            "afc trick",
+            "aff flex calc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Collapsing",
+          "aliases": [
+            "collapse",
+            "collapsing to a world"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Preempts",
+          "aliases": [
+            "preempt",
+            "pre-empts",
+            "pre-empt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tricks",
+          "aliases": [
+            "trix"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Theory",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phil",
+          "aliases": [
+            "philosophy debate",
+            "phil debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Evaluate theory first",
+          "aliases": [
+            "theory comes first",
+            "theory first",
+            "theory before substance"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-ld-argument-types",
+      "event": "ld",
+      "theme": "ld-arguments",
+      "text": "Name a type of argument or structural piece in Lincoln-Douglas debate",
+      "answers": [
+        {
+          "text": "Value",
+          "aliases": [
+            "resolutional value",
+            "values"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Value criterion",
+          "aliases": [
+            "criterion",
+            "vc",
+            "criteria"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Contention",
+          "aliases": [
+            "contentions",
+            "argument"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Framework",
+          "aliases": [
+            "fw",
+            "framing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Definition",
+          "aliases": [
+            "definitions",
+            "defs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Observation",
+          "aliases": [
+            "observations",
+            "obs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kritik",
+          "aliases": [
+            "k",
+            "critique",
+            "the k"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Theory",
+          "aliases": [
+            "theory shell",
+            "theory argument"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Topicality",
+          "aliases": [
+            "t",
+            "topicality argument"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Counterplan",
+          "aliases": [
+            "cp",
+            "counter plan",
+            "counterplans"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disadvantage",
+          "aliases": [
+            "da",
+            "disad",
+            "disads"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Plan",
+          "aliases": [
+            "plan text",
+            "affirmative plan",
+            "plantext"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Advocacy",
+          "aliases": [
+            "advocacy statement",
+            "advocacy text"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact calculus",
+          "aliases": [
+            "impact calc",
+            "weighing",
+            "impact weighing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Turn",
+          "aliases": [
+            "turns",
+            "link turn",
+            "impact turn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link",
+          "aliases": [
+            "links",
+            "link chain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact",
+          "aliases": [
+            "impacts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Internal link",
+          "aliases": [
+            "internal links"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Uniqueness",
+          "aliases": [
+            "unique",
+            "uniqueness claim"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Solvency",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inherency",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Permutation",
+          "aliases": [
+            "perm",
+            "perms",
+            "permutations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the ballot",
+          "aliases": [
+            "rob",
+            "rotb",
+            "role of the judge",
+            "roj"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Weighing mechanism",
+          "aliases": [
+            "weighing criterion",
+            "weighing standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Overview",
+          "aliases": [
+            "overviews",
+            "ov"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Underview",
+          "aliases": [
+            "uv"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spikes",
+          "aliases": [
+            "spike"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Skepticism",
+          "aliases": [
+            "skep"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Permissibility",
+          "aliases": [
+            "permissibility and presumption"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presumption",
+          "aliases": [
+            "presumption argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tricks",
+          "aliases": [
+            "trix",
+            "tricks argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Phil",
+          "aliases": [
+            "philosophy",
+            "phil case",
+            "philosophical framework"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Util",
+          "aliases": [
+            "utilitarianism",
+            "util case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cap K",
+          "aliases": [
+            "capitalism kritik",
+            "capitalism k",
+            "cap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Security K",
+          "aliases": [
+            "security kritik",
+            "securitization k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Afropessimism",
+          "aliases": [
+            "afropess",
+            "afro-pessimism",
+            "afropess k"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Identity politics argument",
+          "aliases": [
+            "identity argument",
+            "identity k",
+            "identity case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Performance",
+          "aliases": [
+            "performance argument",
+            "performance debate",
+            "performative"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pre-fiat",
+          "aliases": [
+            "pre fiat",
+            "prefiat",
+            "pre-fiat argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Post-fiat",
+          "aliases": [
+            "post fiat",
+            "postfiat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alternative",
+          "aliases": [
+            "alt",
+            "the alt",
+            "kritik alternative"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Case turn",
+          "aliases": [
+            "case turns",
+            "turns case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense",
+          "aliases": [
+            "defence",
+            "defensive argument",
+            "defence argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Offense",
+          "aliases": [
+            "offence",
+            "offensive argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Preempt",
+          "aliases": [
+            "pre-empt",
+            "preempts",
+            "pre-emptive argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cross-application",
+          "aliases": [
+            "cross apply",
+            "cross-apply",
+            "xapp",
+            "x-app"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extension",
+          "aliases": [
+            "extend",
+            "extending",
+            "extensions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Voting issue",
+          "aliases": [
+            "voters",
+            "voting issues",
+            "vi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burden of proof",
+          "aliases": [
+            "burdens",
+            "burden"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truth testing",
+          "aliases": [
+            "tt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comparative worlds",
+          "aliases": [
+            "comp worlds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence",
+          "aliases": [
+            "card",
+            "cards",
+            "evidence card"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warrant",
+          "aliases": [
+            "warrants",
+            "warranting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Analytic",
+          "aliases": [
+            "analytics",
+            "analytic argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sandbagging",
+          "aliases": [
+            "sandbag"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Flowing",
+          "aliases": [
+            "the flow"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dropped argument",
+          "aliases": [
+            "drop",
+            "dropped arg",
+            "conceded argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Collapse",
+          "aliases": [
+            "collapsing",
+            "collapse the debate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kicking out",
+          "aliases": [
+            "kick the argument",
+            "kick out",
+            "kicking an argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Line-by-line",
+          "aliases": [
+            "lbl",
+            "line by line"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Off-case",
+          "aliases": [
+            "off case",
+            "off-case position",
+            "offcase"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "On-case",
+          "aliases": [
+            "on case",
+            "on-case argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Roadmap",
+          "aliases": [
+            "road map",
+            "signpost",
+            "signposting"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Interpretation",
+          "aliases": [
+            "interp",
+            "the interp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Case",
+          "aliases": [
+            "the case",
+            "aff case",
+            "neg case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strategic kick",
+          "aliases": [
+            "strategic kicking"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolutional analysis",
+          "aliases": [
+            "topic analysis",
+            "resolution analysis",
+            "resolutional interpretation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philosophical contention",
+          "aliases": [
+            "phil contention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Applied contention",
+          "aliases": [
+            "application contention",
+            "applied argument",
+            "empirical contention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Counter-framework",
+          "aliases": [
+            "counter framework",
+            "counterframework",
+            "competing framework"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-latin",
+      "event": "ld",
+      "theme": "latin-terms",
+      "text": "Name a Latin term or phrase used in philosophy, law or debate",
+      "answers": [
+        {
+          "text": "A priori",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "A posteriori",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Ad hominem",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Ad hoc",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "De facto",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "De jure",
+          "aliases": [
+            "de iure"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Prima facie",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Status quo",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Ceteris paribus",
+          "aliases": [
+            "all else equal",
+            "all other things being equal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Per se",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Quid pro quo",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non sequitur",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Modus ponens",
+          "aliases": [
+            "affirming the antecedent"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Modus tollens",
+          "aliases": [
+            "denying the consequent"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reductio ad absurdum",
+          "aliases": [
+            "reductio",
+            "reduction to absurdity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tabula rasa",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cogito ergo sum",
+          "aliases": [
+            "i think therefore i am"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Summum bonum",
+          "aliases": [
+            "highest good",
+            "the supreme good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Habeas corpus",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mens rea",
+          "aliases": [
+            "guilty mind"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Actus reus",
+          "aliases": [
+            "guilty act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sine qua non",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ex post facto",
+          "aliases": [
+            "ex post",
+            "retroactive"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ex ante",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "A fortiori",
+          "aliases": [
+            "all the more so"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ipso facto",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bona fide",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "In loco parentis",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Terra nullius",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carpe diem",
+          "aliases": [
+            "seize the day"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Memento mori",
+          "aliases": [
+            "remember you will die"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ad infinitum",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ad nauseam",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ex nihilo",
+          "aliases": [
+            "out of nothing",
+            "creatio ex nihilo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sui generis",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mutatis mutandis",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inter alia",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pro bono",
+          "aliases": [
+            "pro bono publico"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vice versa",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex officio",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex cathedra",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cui bono",
+          "aliases": [
+            "who benefits"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Res ipsa loquitur",
+          "aliases": [
+            "the thing speaks for itself"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lex talionis",
+          "aliases": [
+            "eye for an eye",
+            "law of retaliation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jus cogens",
+          "aliases": [
+            "peremptory norm",
+            "ius cogens"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jus ad bellum",
+          "aliases": [
+            "ius ad bellum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jus in bello",
+          "aliases": [
+            "ius in bello"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jus post bellum",
+          "aliases": [
+            "ius post bellum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pacta sunt servanda",
+          "aliases": [
+            "agreements must be kept"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amor fati",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sub specie aeternitatis",
+          "aliases": [
+            "under the aspect of eternity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Petitio principii",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argumentum ad populum",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argumentum ad verecundiam",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argumentum ad baculum",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argumentum ad misericordiam",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argumentum ad ignorantiam",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tu quoque",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Post hoc ergo propter hoc",
+          "aliases": [
+            "post hoc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cum hoc ergo propter hoc",
+          "aliases": [
+            "cum hoc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Caveat emptor",
+          "aliases": [
+            "buyer beware"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Volenti non fit injuria",
+          "aliases": [
+            "volenti",
+            "to a willing person no injury is done"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ultra vires",
+          "aliases": [
+            "beyond the powers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stare decisis",
+          "aliases": [
+            "let the decision stand"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vox populi",
+          "aliases": [
+            "voice of the people"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ultima ratio",
+          "aliases": [
+            "last resort"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex hypothesi",
+          "aliases": [
+            "by hypothesis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ab initio",
+          "aliases": [
+            "from the beginning"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "In toto",
+          "aliases": [
+            "in total"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "In situ",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "De novo",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ergo",
+          "aliases": [
+            "therefore"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quod erat demonstrandum",
+          "aliases": [
+            "qed"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ex falso quodlibet",
+          "aliases": [
+            "ex falso"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tertium non datur",
+          "aliases": [
+            "third is not given",
+            "excluded middle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argumentum ex silentio",
+          "aliases": [
+            "ex silentio"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ignoratio elenchi",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reductio ad hitlerum",
+          "aliases": [
+            "godwin's law",
+            "reductio ad hitlerum fallacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argumentum ad lapidem",
+          "aliases": [
+            "ad lapidem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argumentum ad crumenam",
+          "aliases": [
+            "ad crumenam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argumentum ad novitatem",
+          "aliases": [
+            "ad novitatem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argumentum ad antiquitatem",
+          "aliases": [
+            "ad antiquitatem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argumentum ad metum",
+          "aliases": [
+            "ad metum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non causa pro causa",
+          "aliases": [
+            "non causa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "A dicto simpliciter",
+          "aliases": [
+            "dicto simpliciter"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Secundum quid",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quaternio terminorum",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plurium interrogationum",
+          "aliases": [
+            "many questions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ipse dixit",
+          "aliases": [
+            "he himself said it"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lex non scripta",
+          "aliases": [
+            "unwritten law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jus naturale",
+          "aliases": [
+            "ius naturale",
+            "natural right",
+            "natural law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jus gentium",
+          "aliases": [
+            "ius gentium",
+            "law of nations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jus civile",
+          "aliases": [
+            "ius civile",
+            "civil law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bellum omnium contra omnes",
+          "aliases": [
+            "war of all against all"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Homo homini lupus",
+          "aliases": [
+            "man is a wolf to man"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Auctoritas non veritas facit legem",
+          "aliases": [
+            "authority not truth makes law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fiat justitia ruat caelum",
+          "aliases": [
+            "let justice be done though the heavens fall",
+            "fiat justitia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Salus populi suprema lex esto",
+          "aliases": [
+            "salus populi",
+            "the welfare of the people is the supreme law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Primum non nocere",
+          "aliases": [
+            "first do no harm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cogito",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Esse est percipi",
+          "aliases": [
+            "to be is to be perceived"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Credo ut intelligam",
+          "aliases": [
+            "i believe in order to understand"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Credo quia absurdum",
+          "aliases": [
+            "i believe because it is absurd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lex parsimoniae",
+          "aliases": [
+            "law of parsimony"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deus ex machina",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mea culpa",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Imperium in imperio",
+          "aliases": [
+            "state within a state"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quo warranto",
+          "aliases": [],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-greek",
+      "event": "ld",
+      "theme": "greek-terms",
+      "text": "Name a Greek term from philosophy",
+      "answers": [
+        {
+          "text": "Eudaimonia",
+          "aliases": [
+            "eudemonia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Arete",
+          "aliases": [
+            "areté",
+            "excellence",
+            "virtue"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Logos",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Telos",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Ethos",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Pathos",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Phronesis",
+          "aliases": [
+            "practical wisdom"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sophia",
+          "aliases": [
+            "wisdom"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Episteme",
+          "aliases": [
+            "epistêmê"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Techne",
+          "aliases": [
+            "technē"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nous",
+          "aliases": [
+            "noûs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polis",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Psyche",
+          "aliases": [
+            "psuche"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Doxa",
+          "aliases": [
+            "opinion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aporia",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elenchus",
+          "aliases": [
+            "elenchos",
+            "socratic method",
+            "socratic elenchus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dialectic",
+          "aliases": [
+            "dialektike"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ataraxia",
+          "aliases": [
+            "tranquility",
+            "tranquillity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Apatheia",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Akrasia",
+          "aliases": [
+            "weakness of will"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eros",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agape",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Philia",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hubris",
+          "aliases": [
+            "hybris"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Catharsis",
+          "aliases": [
+            "katharsis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mimesis",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Physis",
+          "aliases": [
+            "phusis",
+            "nature"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nomos",
+          "aliases": [
+            "law",
+            "convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eidos",
+          "aliases": [
+            "form",
+            "forms"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hyle",
+          "aliases": [
+            "hule",
+            "matter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ousia",
+          "aliases": [
+            "substance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kosmos",
+          "aliases": [
+            "cosmos"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aletheia",
+          "aliases": [
+            "truth",
+            "unconcealment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eleutheria",
+          "aliases": [
+            "freedom"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dike",
+          "aliases": [
+            "dikē",
+            "justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dikaiosyne",
+          "aliases": [
+            "dikaiosune",
+            "justice (virtue)"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sophrosyne",
+          "aliases": [
+            "moderation",
+            "temperance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Andreia",
+          "aliases": [
+            "courage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hexis",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theoria",
+          "aliases": [
+            "contemplation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Praxis",
+          "aliases": [
+            "action"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Poiesis",
+          "aliases": [
+            "production",
+            "making"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kairos",
+          "aliases": [
+            "opportune moment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parrhesia",
+          "aliases": [
+            "fearless speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dunamis",
+          "aliases": [
+            "dynamis",
+            "potentiality",
+            "potency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energeia",
+          "aliases": [
+            "actuality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Entelecheia",
+          "aliases": [
+            "entelechy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zoon politikon",
+          "aliases": [
+            "political animal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Autarkeia",
+          "aliases": [
+            "autarky",
+            "self-sufficiency",
+            "autarkia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ergon",
+          "aliases": [
+            "function"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prohairesis",
+          "aliases": [
+            "choice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hamartia",
+          "aliases": [
+            "tragic flaw"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peripeteia",
+          "aliases": [
+            "reversal of fortune"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anagnorisis",
+          "aliases": [
+            "recognition scene"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anamnesis",
+          "aliases": [
+            "recollection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aitia",
+          "aliases": [
+            "cause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Apeiron",
+          "aliases": [
+            "the boundless",
+            "the indefinite"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arche",
+          "aliases": [
+            "archê",
+            "first principle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Atomos",
+          "aliases": [
+            "atom",
+            "atomon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kenon",
+          "aliases": [
+            "void"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Metaxy",
+          "aliases": [
+            "the in-between"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Methexis",
+          "aliases": [
+            "participation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pleonexia",
+          "aliases": [
+            "greed",
+            "overreaching"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eunomia",
+          "aliases": [
+            "good order"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Isonomia",
+          "aliases": [
+            "equality before the law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Isegoria",
+          "aliases": [
+            "equal right to speak"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stasis",
+          "aliases": [
+            "civil strife"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Demos",
+          "aliases": [
+            "the people"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oikos",
+          "aliases": [
+            "household"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chrematistike",
+          "aliases": [
+            "chrematistics",
+            "chrematistic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thumos",
+          "aliases": [
+            "thymos",
+            "spirit",
+            "spiritedness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epithumia",
+          "aliases": [
+            "epithymia",
+            "appetite",
+            "desire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eikasia",
+          "aliases": [
+            "imagination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pistis",
+          "aliases": [
+            "belief",
+            "faith"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dianoia",
+          "aliases": [
+            "discursive thought"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Noesis",
+          "aliases": [
+            "intellection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anakyklosis",
+          "aliases": [
+            "cycle of constitutions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adiaphora",
+          "aliases": [
+            "indifferents"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oikeiosis",
+          "aliases": [
+            "oikeiôsis",
+            "appropriation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kataleptic impression",
+          "aliases": [
+            "katalepsis",
+            "cognitive impression"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epoche (Pyrrhonian)",
+          "aliases": [
+            "suspension of judgment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Acatalepsia",
+          "aliases": [
+            "akatalepsia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Isostheneia",
+          "aliases": [
+            "equipollence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pneuma",
+          "aliases": [
+            "breath",
+            "spirit (stoic)"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lekton",
+          "aliases": [
+            "sayable"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hormē",
+          "aliases": [
+            "horme",
+            "impulse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eupatheia",
+          "aliases": [
+            "good feelings"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

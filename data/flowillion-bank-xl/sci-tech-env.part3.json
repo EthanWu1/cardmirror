@@ -1,0 +1,4638 @@
+{
+  "slice": "sci-tech-env",
+  "prompts": [
+    {
+      "id": "xl-sci-tech-env-vaccine-types",
+      "event": "pf",
+      "theme": "vaccines",
+      "text": "Name a type or platform of vaccine",
+      "answers": [
+        {
+          "text": "mRNA vaccine",
+          "aliases": [
+            "mrna",
+            "messenger rna vaccine",
+            "rna vaccine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Live attenuated vaccine",
+          "aliases": [
+            "live vaccine",
+            "attenuated vaccine",
+            "live-attenuated"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inactivated vaccine",
+          "aliases": [
+            "killed vaccine",
+            "killed virus vaccine",
+            "inactivated virus vaccine",
+            "whole-virus vaccine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Viral vector vaccine",
+          "aliases": [
+            "adenovirus vector vaccine",
+            "vector vaccine",
+            "viral vector",
+            "adenoviral vector vaccine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Subunit vaccine",
+          "aliases": [
+            "protein subunit vaccine",
+            "protein vaccine",
+            "recombinant subunit vaccine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Toxoid vaccine",
+          "aliases": [
+            "toxoid",
+            "toxoids"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conjugate vaccine",
+          "aliases": [
+            "conjugate",
+            "polysaccharide conjugate vaccine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "DNA vaccine",
+          "aliases": [
+            "plasmid dna vaccine",
+            "dna-based vaccine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polysaccharide vaccine",
+          "aliases": [
+            "capsular polysaccharide vaccine",
+            "plain polysaccharide vaccine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Virus-like particle vaccine",
+          "aliases": [
+            "vlp vaccine",
+            "virus like particle vaccine",
+            "vlp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recombinant vaccine",
+          "aliases": [
+            "recombinant protein vaccine",
+            "recombinant dna vaccine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Combination vaccine",
+          "aliases": [
+            "combined vaccine",
+            "multivalent combination vaccine",
+            "dtap-ipv-hib"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adjuvanted vaccine",
+          "aliases": [
+            "adjuvant vaccine",
+            "adjuvant-containing vaccine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nasal spray vaccine",
+          "aliases": [
+            "intranasal vaccine",
+            "flumist",
+            "nasal vaccine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oral vaccine",
+          "aliases": [
+            "oral polio vaccine",
+            "opv",
+            "oral live vaccine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whole-cell vaccine",
+          "aliases": [
+            "whole cell vaccine",
+            "wp vaccine",
+            "whole-cell pertussis vaccine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Acellular vaccine",
+          "aliases": [
+            "acellular pertussis vaccine",
+            "subcomponent vaccine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peptide vaccine",
+          "aliases": [
+            "synthetic peptide vaccine",
+            "epitope vaccine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nanoparticle vaccine",
+          "aliases": [
+            "protein nanoparticle vaccine",
+            "nanoparticle-based vaccine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Therapeutic vaccine",
+          "aliases": [
+            "cancer vaccine",
+            "therapeutic cancer vaccine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reassortant vaccine",
+          "aliases": [
+            "reassortant virus vaccine",
+            "reassortment vaccine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cell-based vaccine",
+          "aliases": [
+            "cell culture-based vaccine",
+            "cell-culture vaccine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bivalent vaccine",
+          "aliases": [
+            "bivalent booster",
+            "bivalent"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Outer membrane vesicle vaccine",
+          "aliases": [
+            "omv vaccine",
+            "bexsero omv"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heterologous vaccine",
+          "aliases": [
+            "jennerian vaccine",
+            "bcg-like heterologous vaccine",
+            "cowpox vaccine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Self-amplifying RNA vaccine",
+          "aliases": [
+            "sa-rna vaccine",
+            "sarna vaccine",
+            "replicon rna vaccine",
+            "samrna vaccine"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-vaccine-diseases",
+      "event": "pf",
+      "theme": "vaccines",
+      "text": "Name a disease that has a licensed human vaccine",
+      "answers": [
+        {
+          "text": "Measles",
+          "aliases": [
+            "rubeola"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Polio",
+          "aliases": [
+            "poliomyelitis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Influenza",
+          "aliases": [
+            "flu",
+            "seasonal flu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "COVID-19",
+          "aliases": [
+            "covid",
+            "coronavirus"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Smallpox",
+          "aliases": [
+            "variola"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mumps",
+          "aliases": [
+            "epidemic parotitis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rubella",
+          "aliases": [
+            "german measles"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tetanus",
+          "aliases": [
+            "lockjaw"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Diphtheria",
+          "aliases": [
+            "diphtheria toxoid disease"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Whooping cough",
+          "aliases": [
+            "pertussis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chickenpox",
+          "aliases": [
+            "varicella",
+            "chicken pox"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "HPV",
+          "aliases": [
+            "human papillomavirus",
+            "cervical cancer virus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hepatitis B",
+          "aliases": [
+            "hbv",
+            "hep b"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hepatitis A",
+          "aliases": [
+            "hav",
+            "hep a"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rabies",
+          "aliases": [
+            "hydrophobia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tuberculosis",
+          "aliases": [
+            "tb",
+            "consumption"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shingles",
+          "aliases": [
+            "herpes zoster",
+            "zoster"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yellow fever",
+          "aliases": [
+            "yellow jack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Typhoid",
+          "aliases": [
+            "typhoid fever",
+            "enteric fever"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cholera",
+          "aliases": [
+            "vibrio cholerae infection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rotavirus",
+          "aliases": [
+            "rotavirus gastroenteritis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "RSV",
+          "aliases": [
+            "respiratory syncytial virus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Meningococcal disease",
+          "aliases": [
+            "meningococcal meningitis",
+            "neisseria meningitidis disease"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pneumococcal disease",
+          "aliases": [
+            "streptococcus pneumoniae infection",
+            "pneumococcus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Haemophilus influenzae type b",
+          "aliases": [
+            "hib",
+            "hib disease",
+            "haemophilus influenzae b"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Japanese encephalitis",
+          "aliases": [
+            "japanese b encephalitis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tick-borne encephalitis",
+          "aliases": [
+            "tbe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anthrax",
+          "aliases": [
+            "bacillus anthracis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ebola",
+          "aliases": [
+            "ebola virus disease",
+            "zaire ebolavirus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dengue",
+          "aliases": [
+            "dengue fever",
+            "breakbone fever"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Malaria",
+          "aliases": [
+            "plasmodium falciparum malaria",
+            "plasmodium infection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mpox",
+          "aliases": [
+            "monkeypox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chikungunya",
+          "aliases": [
+            "chikungunya fever"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Q fever",
+          "aliases": [
+            "q-fever",
+            "coxiella burnetii infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adenovirus",
+          "aliases": [
+            "adenovirus type 4 and 7",
+            "adenovirus infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Enterovirus 71",
+          "aliases": [
+            "ev71",
+            "ev-a71",
+            "hand foot and mouth disease"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hepatitis E",
+          "aliases": [
+            "hev",
+            "hep e"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-biotech-terms",
+      "event": "pf",
+      "theme": "biotech",
+      "text": "Name a biotechnology or genetic engineering term, tool or technique",
+      "answers": [
+        {
+          "text": "CRISPR",
+          "aliases": [
+            "crispr-cas9",
+            "gene editing",
+            "crispr cas9",
+            "cas9"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "DNA sequencing",
+          "aliases": [
+            "genome sequencing",
+            "sequencing",
+            "gene sequencing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "PCR",
+          "aliases": [
+            "polymerase chain reaction"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Genetically modified organism",
+          "aliases": [
+            "gmo",
+            "gmos",
+            "genetically engineered organism",
+            "transgenic organism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gene therapy",
+          "aliases": [
+            "genetic therapy",
+            "gene-therapy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cloning",
+          "aliases": [
+            "clone",
+            "somatic cell nuclear transfer",
+            "scnt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Stem cells",
+          "aliases": [
+            "stem cell",
+            "stem cell therapy",
+            "embryonic stem cells"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "mRNA",
+          "aliases": [
+            "messenger rna",
+            "mrna technology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Recombinant DNA",
+          "aliases": [
+            "rdna",
+            "dna recombination",
+            "recombinant dna technology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Monoclonal antibodies",
+          "aliases": [
+            "monoclonal antibody",
+            "mab",
+            "mabs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Genome",
+          "aliases": [
+            "human genome",
+            "genomics"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gene drive",
+          "aliases": [
+            "gene drives"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Synthetic biology",
+          "aliases": [
+            "synbio",
+            "synthetic biology engineering"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CAR-T cell therapy",
+          "aliases": [
+            "car-t",
+            "car t",
+            "chimeric antigen receptor t cell",
+            "cart"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Designer babies",
+          "aliases": [
+            "designer baby",
+            "germline editing",
+            "heritable genome editing",
+            "human germline editing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Human Genome Project",
+          "aliases": [
+            "hgp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "IVF",
+          "aliases": [
+            "in vitro fertilization",
+            "in vitro fertilisation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Xenotransplantation",
+          "aliases": [
+            "xenotransplant",
+            "pig organ transplant",
+            "animal-to-human transplant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Plasmid",
+          "aliases": [
+            "plasmids",
+            "plasmid vector"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Restriction enzyme",
+          "aliases": [
+            "restriction endonuclease",
+            "restriction enzymes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gel electrophoresis",
+          "aliases": [
+            "electrophoresis",
+            "dna electrophoresis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Base editing",
+          "aliases": [
+            "base editor",
+            "base editors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prime editing",
+          "aliases": [
+            "prime editor",
+            "prime editors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "TALEN",
+          "aliases": [
+            "talens",
+            "transcription activator-like effector nuclease"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zinc finger nuclease",
+          "aliases": [
+            "zfn",
+            "zinc finger nucleases",
+            "zinc fingers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Next-generation sequencing",
+          "aliases": [
+            "ngs",
+            "next generation sequencing",
+            "high-throughput sequencing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sanger sequencing",
+          "aliases": [
+            "chain termination sequencing",
+            "sanger method"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whole genome sequencing",
+          "aliases": [
+            "wgs",
+            "whole-genome sequencing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Genome-wide association study",
+          "aliases": [
+            "gwas",
+            "genome wide association study"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Induced pluripotent stem cells",
+          "aliases": [
+            "ipsc",
+            "ipscs",
+            "ips cells",
+            "yamanaka factors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Organoids",
+          "aliases": [
+            "organoid",
+            "mini-organs",
+            "lab-grown organoids"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tissue engineering",
+          "aliases": [
+            "regenerative medicine",
+            "bioprinting",
+            "3d bioprinting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "RNA interference",
+          "aliases": [
+            "rnai",
+            "sirna",
+            "small interfering rna"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antisense oligonucleotides",
+          "aliases": [
+            "aso",
+            "antisense therapy",
+            "antisense drugs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lipid nanoparticle",
+          "aliases": [
+            "lnp",
+            "lipid nanoparticles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adeno-associated virus",
+          "aliases": [
+            "aav",
+            "aav vector"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lentiviral vector",
+          "aliases": [
+            "lentivirus",
+            "lentiviral vectors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biosimilar",
+          "aliases": [
+            "biosimilars"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biologics",
+          "aliases": [
+            "biologic drugs",
+            "biologic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bioreactor",
+          "aliases": [
+            "fermenter",
+            "fermentor",
+            "bioreactors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cell culture",
+          "aliases": [
+            "tissue culture",
+            "cell lines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cultured meat",
+          "aliases": [
+            "lab-grown meat",
+            "cell-based meat",
+            "cultivated meat",
+            "clean meat",
+            "in vitro meat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Precision medicine",
+          "aliases": [
+            "personalized medicine",
+            "personalised medicine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pharmacogenomics",
+          "aliases": [
+            "pharmacogenetics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Microbiome",
+          "aliases": [
+            "gut microbiome",
+            "microbiota",
+            "human microbiome"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epigenetics",
+          "aliases": [
+            "epigenome",
+            "epigenetic modification",
+            "dna methylation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proteomics",
+          "aliases": [
+            "proteome"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bioinformatics",
+          "aliases": [
+            "computational biology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transgenic animals",
+          "aliases": [
+            "transgenic",
+            "transgenic organisms",
+            "knock-in mice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gene knockout",
+          "aliases": [
+            "knockout mouse",
+            "knockout mice",
+            "knockout"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biobank",
+          "aliases": [
+            "biobanking",
+            "uk biobank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biomarker",
+          "aliases": [
+            "biomarkers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mitochondrial replacement therapy",
+          "aliases": [
+            "three-parent baby",
+            "three parent baby",
+            "mitochondrial donation",
+            "mrt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bacteriophage therapy",
+          "aliases": [
+            "phage therapy",
+            "phage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fecal microbiota transplant",
+          "aliases": [
+            "fmt",
+            "fecal transplant",
+            "stool transplant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Preimplantation genetic testing",
+          "aliases": [
+            "pgt",
+            "pgd",
+            "preimplantation genetic diagnosis",
+            "embryo screening"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cas12",
+          "aliases": [
+            "cas12a",
+            "cpf1"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cas13",
+          "aliases": [
+            "cas13a",
+            "c2c2"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Directed evolution",
+          "aliases": [
+            "in vitro evolution",
+            "arnold directed evolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phage display",
+          "aliases": [
+            "phage display technology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Metabolic engineering",
+          "aliases": [
+            "pathway engineering"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Precision fermentation",
+          "aliases": [
+            "biomass fermentation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Single-cell sequencing",
+          "aliases": [
+            "single cell rna-seq",
+            "scrna-seq",
+            "single-cell rna sequencing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spatial transcriptomics",
+          "aliases": [
+            "spatial omics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Liquid biopsy",
+          "aliases": [
+            "cell-free dna testing",
+            "cfdna",
+            "circulating tumor dna"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nanopore sequencing",
+          "aliases": [
+            "oxford nanopore",
+            "long-read sequencing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transcriptomics",
+          "aliases": [
+            "transcriptome",
+            "rna-seq"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Metabolomics",
+          "aliases": [
+            "metabolome"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Companion diagnostic",
+          "aliases": [
+            "companion diagnostics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "AlphaFold",
+          "aliases": [
+            "protein structure prediction",
+            "alphafold2",
+            "alphafold 3"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Synthetic genome",
+          "aliases": [
+            "minimal genome",
+            "jcvi-syn3.0",
+            "synthetic cell",
+            "syn3.0",
+            "mycoplasma laboratorium"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "De-extinction",
+          "aliases": [
+            "deextinction",
+            "resurrection biology",
+            "woolly mammoth revival",
+            "dire wolf revival"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Xenobots",
+          "aliases": [
+            "xenobot",
+            "living robots"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gain-of-function research",
+          "aliases": [
+            "gain of function",
+            "gof research",
+            "gain-of-function"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biofoundry",
+          "aliases": [
+            "biofoundries",
+            "automated biofoundry"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BioBricks",
+          "aliases": [
+            "biobrick",
+            "biobricks standard",
+            "igem parts"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Optogenetics",
+          "aliases": [
+            "optogenetic",
+            "light-controlled neurons"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mirror life",
+          "aliases": [
+            "mirror bacteria",
+            "mirror-image life",
+            "mirror organisms",
+            "chiral life"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-endangered-species",
+      "event": "ld",
+      "theme": "endangered-species",
+      "text": "Name an endangered or threatened animal species or species group",
+      "answers": [
+        {
+          "text": "Giant panda",
+          "aliases": [
+            "panda",
+            "pandas",
+            "ailuropoda melanoleuca"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tiger",
+          "aliases": [
+            "tigers",
+            "bengal tiger",
+            "siberian tiger",
+            "amur tiger",
+            "sumatran tiger"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "African elephant",
+          "aliases": [
+            "elephant",
+            "elephants",
+            "forest elephant",
+            "savanna elephant"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Black rhino",
+          "aliases": [
+            "rhino",
+            "rhinoceros",
+            "black rhinoceros",
+            "rhinos"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mountain gorilla",
+          "aliases": [
+            "gorilla",
+            "gorillas",
+            "eastern gorilla"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Orangutan",
+          "aliases": [
+            "bornean orangutan",
+            "sumatran orangutan",
+            "tapanuli orangutan",
+            "orang-utan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Polar bear",
+          "aliases": [
+            "polar bears",
+            "ursus maritimus"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Blue whale",
+          "aliases": [
+            "blue whales"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sea turtle",
+          "aliases": [
+            "sea turtles",
+            "leatherback",
+            "hawksbill",
+            "green sea turtle",
+            "kemp's ridley",
+            "loggerhead"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Snow leopard",
+          "aliases": [
+            "snow leopards",
+            "panthera uncia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chimpanzee",
+          "aliases": [
+            "chimp",
+            "chimps",
+            "chimpanzees"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bonobo",
+          "aliases": [
+            "bonobos",
+            "pygmy chimpanzee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gray wolf",
+          "aliases": [
+            "grey wolf",
+            "wolf",
+            "wolves",
+            "mexican gray wolf"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "California condor",
+          "aliases": [
+            "condor",
+            "gymnogyps californianus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vaquita",
+          "aliases": [
+            "vaquitas",
+            "phocoena sinus",
+            "gulf of california porpoise"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "North Atlantic right whale",
+          "aliases": [
+            "right whale",
+            "right whales",
+            "north atlantic right whales"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pangolin",
+          "aliases": [
+            "pangolins",
+            "scaly anteater"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cheetah",
+          "aliases": [
+            "cheetahs",
+            "acinonyx jubatus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sumatran rhino",
+          "aliases": [
+            "sumatran rhinoceros"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Javan rhino",
+          "aliases": [
+            "javan rhinoceros"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Northern white rhino",
+          "aliases": [
+            "northern white rhinoceros"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "African lion",
+          "aliases": [
+            "lion",
+            "lions",
+            "panthera leo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Whooping crane",
+          "aliases": [
+            "whooping cranes",
+            "grus americana"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Northern spotted owl",
+          "aliases": [
+            "spotted owl",
+            "spotted owls"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Florida panther",
+          "aliases": [
+            "panther",
+            "florida cougar",
+            "puma concolor coryi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Monarch butterfly",
+          "aliases": [
+            "monarch",
+            "monarch butterflies",
+            "danaus plexippus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Black-footed ferret",
+          "aliases": [
+            "black footed ferret",
+            "ferret",
+            "mustela nigripes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Manatee",
+          "aliases": [
+            "west indian manatee",
+            "manatees",
+            "sea cow"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sea otter",
+          "aliases": [
+            "sea otters",
+            "enhydra lutris"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Grizzly bear",
+          "aliases": [
+            "grizzly",
+            "grizzlies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bald eagle",
+          "aliases": [
+            "bald eagles",
+            "haliaeetus leucocephalus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hawaiian monk seal",
+          "aliases": [
+            "monk seal",
+            "neomonachus schauinslandi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saola",
+          "aliases": [
+            "asian unicorn",
+            "pseudoryx nghetinhensis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amur leopard",
+          "aliases": [
+            "far eastern leopard",
+            "panthera pardus orientalis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "African wild dog",
+          "aliases": [
+            "painted dog",
+            "african painted dog",
+            "wild dog",
+            "lycaon pictus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Galapagos tortoise",
+          "aliases": [
+            "galapagos giant tortoise",
+            "giant tortoise",
+            "galapagos tortoises"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Komodo dragon",
+          "aliases": [
+            "komodo",
+            "varanus komodoensis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Axolotl",
+          "aliases": [
+            "axolotls",
+            "mexican walking fish",
+            "ambystoma mexicanum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kakapo",
+          "aliases": [
+            "owl parrot",
+            "strigops habroptilus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tasmanian devil",
+          "aliases": [
+            "tasmanian devils",
+            "sarcophilus harrisii"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iberian lynx",
+          "aliases": [
+            "spanish lynx",
+            "lynx pardinus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Przewalski's horse",
+          "aliases": [
+            "przewalskis horse",
+            "takhi",
+            "wild horse mongolia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philippine eagle",
+          "aliases": [
+            "monkey-eating eagle",
+            "pithecophaga jefferyi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lemurs",
+          "aliases": [
+            "lemur",
+            "ring-tailed lemur",
+            "madagascar lemurs",
+            "indri",
+            "aye-aye"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Giraffe",
+          "aliases": [
+            "giraffes",
+            "northern giraffe",
+            "reticulated giraffe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Koala",
+          "aliases": [
+            "koalas",
+            "phascolarctos cinereus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atlantic bluefin tuna",
+          "aliases": [
+            "bluefin tuna",
+            "bluefin",
+            "thunnus thynnus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Great white shark",
+          "aliases": [
+            "great white",
+            "carcharodon carcharias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hammerhead shark",
+          "aliases": [
+            "hammerhead",
+            "scalloped hammerhead",
+            "great hammerhead"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whale shark",
+          "aliases": [
+            "whale sharks",
+            "rhincodon typus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sturgeon",
+          "aliases": [
+            "beluga sturgeon",
+            "sturgeons",
+            "russian sturgeon",
+            "acipenser"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Staghorn coral",
+          "aliases": [
+            "elkhorn coral",
+            "acropora",
+            "staghorn and elkhorn coral",
+            "acropora palmata",
+            "acropora cervicornis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rusty patched bumble bee",
+          "aliases": [
+            "rusty-patched bumble bee",
+            "bombus affinis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humphead wrasse",
+          "aliases": [
+            "napoleon wrasse",
+            "cheilinus undulatus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Totoaba",
+          "aliases": [
+            "totoaba macdonaldi",
+            "totoaba fish"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yangtze finless porpoise",
+          "aliases": [
+            "finless porpoise",
+            "neophocaena asiaeorientalis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chinese giant salamander",
+          "aliases": [
+            "giant salamander",
+            "andrias davidianus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Red-crowned crane",
+          "aliases": [
+            "japanese crane",
+            "grus japonensis",
+            "manchurian crane"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ivory-billed woodpecker",
+          "aliases": [
+            "ivory billed woodpecker",
+            "campephilus principalis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sunda pangolin",
+          "aliases": [
+            "malayan pangolin",
+            "manis javanica"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gharial",
+          "aliases": [
+            "gavial",
+            "gavialis gangeticus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mountain pygmy possum",
+          "aliases": [
+            "burramys parvus",
+            "pygmy possum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sumatran elephant",
+          "aliases": [
+            "elephas maximus sumatranus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hirola",
+          "aliases": [
+            "hunter's hartebeest",
+            "beatragus hunteri"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Addax",
+          "aliases": [
+            "screwhorn antelope",
+            "addax nasomaculatus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethiopian wolf",
+          "aliases": [
+            "abyssinian wolf",
+            "simien jackal",
+            "canis simensis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wild Bactrian camel",
+          "aliases": [
+            "wild camel",
+            "camelus ferus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lord Howe stick insect",
+          "aliases": [
+            "tree lobster",
+            "dryococelus australis",
+            "lord howe island stick insect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Asian elephant",
+          "aliases": [
+            "elephas maximus",
+            "indian elephant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Western lowland gorilla",
+          "aliases": [
+            "gorilla gorilla gorilla",
+            "lowland gorilla"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Devils Hole pupfish",
+          "aliases": [
+            "devil's hole pupfish",
+            "cyprinodon diabolis"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-keystone-species",
+      "event": "ld",
+      "theme": "keystone-species",
+      "text": "Name a keystone species or ecosystem engineer",
+      "answers": [
+        {
+          "text": "Sea otter",
+          "aliases": [
+            "sea otters"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gray wolf",
+          "aliases": [
+            "grey wolf",
+            "wolf",
+            "wolves"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Beaver",
+          "aliases": [
+            "beavers",
+            "north american beaver",
+            "eurasian beaver"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Elephant",
+          "aliases": [
+            "african elephant",
+            "elephants",
+            "african forest elephant",
+            "asian elephant"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bees",
+          "aliases": [
+            "honeybee",
+            "bee",
+            "pollinators",
+            "honey bee",
+            "bumblebee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sea star",
+          "aliases": [
+            "starfish",
+            "ochre sea star",
+            "pisaster ochraceus",
+            "pisaster"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prairie dog",
+          "aliases": [
+            "prairie dogs",
+            "black-tailed prairie dog"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jaguar",
+          "aliases": [
+            "jaguars",
+            "panthera onca"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sharks",
+          "aliases": [
+            "shark",
+            "apex sharks",
+            "tiger shark",
+            "great white shark"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pacific salmon",
+          "aliases": [
+            "salmon",
+            "salmonids",
+            "pacific salmon runs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bison",
+          "aliases": [
+            "american bison",
+            "buffalo",
+            "plains bison"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fig tree",
+          "aliases": [
+            "figs",
+            "ficus",
+            "fig trees",
+            "strangler fig"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bats",
+          "aliases": [
+            "fruit bats",
+            "flying foxes",
+            "bat",
+            "pollinating bats"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gopher tortoise",
+          "aliases": [
+            "gopher tortoises",
+            "gopherus polyphemus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American alligator",
+          "aliases": [
+            "alligator",
+            "alligators"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coral",
+          "aliases": [
+            "coral reef",
+            "reef-building corals",
+            "stony corals"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kelp",
+          "aliases": [
+            "giant kelp",
+            "kelp forests",
+            "macrocystis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mangroves",
+          "aliases": [
+            "mangrove",
+            "mangrove trees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seagrass",
+          "aliases": [
+            "seagrass meadows",
+            "eelgrass"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antarctic krill",
+          "aliases": [
+            "krill",
+            "euphausia superba"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Termites",
+          "aliases": [
+            "termite",
+            "termite mounds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ants",
+          "aliases": [
+            "leafcutter ants",
+            "ant",
+            "army ants"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Grizzly bear",
+          "aliases": [
+            "grizzly",
+            "brown bear"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cougar",
+          "aliases": [
+            "mountain lion",
+            "puma",
+            "mountain lions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hippopotamus",
+          "aliases": [
+            "hippo",
+            "hippos",
+            "hippopotami"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parrotfish",
+          "aliases": [
+            "parrot fish"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dingo",
+          "aliases": [
+            "dingoes",
+            "australian dingo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lion",
+          "aliases": [
+            "african lion",
+            "lions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wildebeest",
+          "aliases": [
+            "gnu",
+            "blue wildebeest",
+            "wildebeests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Orca",
+          "aliases": [
+            "killer whale",
+            "orcas",
+            "killer whales"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cleaner wrasse",
+          "aliases": [
+            "bluestreak cleaner wrasse",
+            "cleaner fish"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sea urchin",
+          "aliases": [
+            "sea urchins",
+            "purple sea urchin",
+            "diadema"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Red-cockaded woodpecker",
+          "aliases": [
+            "red cockaded woodpecker",
+            "picoides borealis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eastern oyster",
+          "aliases": [
+            "oyster",
+            "oysters",
+            "oyster reefs",
+            "crassostrea virginica"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Acacia tree",
+          "aliases": [
+            "acacia",
+            "whistling thorn acacia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Woodpeckers",
+          "aliases": [
+            "woodpecker",
+            "pileated woodpecker"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sunflower sea star",
+          "aliases": [
+            "pycnopodia helianthoides",
+            "sunflower star"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-biodiversity-hotspots",
+      "event": "pf",
+      "theme": "biodiversity",
+      "text": "Name one of the 36 biodiversity hotspots recognised by Conservation International",
+      "answers": [
+        {
+          "text": "Madagascar and the Indian Ocean Islands",
+          "aliases": [
+            "madagascar",
+            "indian ocean islands"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mediterranean Basin",
+          "aliases": [
+            "mediterranean",
+            "mediterranean region"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Himalaya",
+          "aliases": [
+            "himalayas",
+            "the himalayas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Indo-Burma",
+          "aliases": [
+            "indo burma",
+            "indochina",
+            "southeast asian mainland"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Caribbean Islands",
+          "aliases": [
+            "caribbean",
+            "west indies"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "California Floristic Province",
+          "aliases": [
+            "california",
+            "california hotspot",
+            "california floristic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Philippines",
+          "aliases": [
+            "the philippines",
+            "philippine islands"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cerrado",
+          "aliases": [
+            "brazilian savanna",
+            "brazil cerrado"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Atlantic Forest",
+          "aliases": [
+            "mata atlantica",
+            "brazilian atlantic forest"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tropical Andes",
+          "aliases": [
+            "andes",
+            "the andes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mesoamerica",
+          "aliases": [
+            "central america hotspot",
+            "mesoamerican hotspot"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sundaland",
+          "aliases": [
+            "sunda",
+            "sunda shelf region"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cape Floristic Region",
+          "aliases": [
+            "cape floral kingdom",
+            "fynbos",
+            "cape floristic province"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wallacea",
+          "aliases": [
+            "wallacean islands"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Western Ghats and Sri Lanka",
+          "aliases": [
+            "western ghats",
+            "sri lanka",
+            "western ghats-sri lanka"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Guinean Forests of West Africa",
+          "aliases": [
+            "guinean forests",
+            "upper guinean forest",
+            "west african forests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eastern Afromontane",
+          "aliases": [
+            "eastern arc mountains",
+            "afromontane",
+            "albertine rift"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coastal Forests of Eastern Africa",
+          "aliases": [
+            "east african coastal forests",
+            "eastern african coastal forests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Horn of Africa",
+          "aliases": [
+            "horn of africa hotspot",
+            "somalia ethiopia hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Succulent Karoo",
+          "aliases": [
+            "karoo",
+            "succulent karoo hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maputaland-Pondoland-Albany",
+          "aliases": [
+            "maputaland pondoland albany",
+            "mpa hotspot",
+            "maputaland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Caucasus",
+          "aliases": [
+            "caucasus mountains",
+            "caucasus hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Irano-Anatolian",
+          "aliases": [
+            "irano anatolian",
+            "iran-anatolia",
+            "anatolian hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mountains of Central Asia",
+          "aliases": [
+            "central asian mountains",
+            "tian shan",
+            "pamir"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mountains of Southwest China",
+          "aliases": [
+            "southwest china mountains",
+            "sichuan mountains",
+            "hengduan mountains"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Japan",
+          "aliases": [
+            "japanese islands",
+            "japan hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Zealand",
+          "aliases": [
+            "aotearoa",
+            "new zealand hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Caledonia",
+          "aliases": [
+            "new caledonia hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "East Melanesian Islands",
+          "aliases": [
+            "east melanesia",
+            "solomon islands vanuatu hotspot",
+            "melanesian islands"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polynesia-Micronesia",
+          "aliases": [
+            "polynesia micronesia",
+            "polynesia and micronesia",
+            "pacific islands hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Southwest Australia",
+          "aliases": [
+            "southwest australian floristic region",
+            "south west australia",
+            "western australia hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Forests of East Australia",
+          "aliases": [
+            "east australian forests",
+            "eastern australia forests"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chilean Winter Rainfall-Valdivian Forests",
+          "aliases": [
+            "chilean winter rainfall valdivian forests",
+            "chilean forests",
+            "valdivian forests",
+            "chile hotspot"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tumbes-Chocó-Magdalena",
+          "aliases": [
+            "tumbes choco magdalena",
+            "choco",
+            "choco-darien",
+            "tumbes-choco-magdalena"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Madrean Pine-Oak Woodlands",
+          "aliases": [
+            "madrean pine oak woodlands",
+            "sierra madre pine-oak woodlands",
+            "madrean woodlands"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "North American Coastal Plain",
+          "aliases": [
+            "coastal plain hotspot",
+            "southeastern coastal plain",
+            "us coastal plain"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-water-conflicts",
+      "event": "policy",
+      "theme": "water-conflicts",
+      "text": "Name a river, lake, dam or aquifer at the centre of a water dispute",
+      "answers": [
+        {
+          "text": "Nile",
+          "aliases": [
+            "nile river",
+            "nile basin",
+            "nile waters"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Grand Ethiopian Renaissance Dam",
+          "aliases": [
+            "gerd",
+            "ethiopian renaissance dam",
+            "renaissance dam"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Colorado River",
+          "aliases": [
+            "colorado river compact",
+            "colorado"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jordan River",
+          "aliases": [
+            "jordan basin",
+            "jordan river basin"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Indus River",
+          "aliases": [
+            "indus",
+            "indus waters treaty",
+            "indus basin"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tigris and Euphrates",
+          "aliases": [
+            "euphrates",
+            "tigris",
+            "tigris-euphrates",
+            "euphrates river",
+            "tigris river"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mekong",
+          "aliases": [
+            "mekong river",
+            "mekong dams",
+            "mekong basin"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Brahmaputra",
+          "aliases": [
+            "yarlung tsangpo",
+            "brahmaputra river",
+            "yarlung zangbo",
+            "tsangpo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ganges",
+          "aliases": [
+            "ganga",
+            "ganges river",
+            "farakka barrage",
+            "farakka"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aral Sea",
+          "aliases": [
+            "aral",
+            "aral sea basin"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Amu Darya",
+          "aliases": [
+            "oxus",
+            "amu darya river"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Syr Darya",
+          "aliases": [
+            "syr darya river",
+            "jaxartes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rio Grande",
+          "aliases": [
+            "rio bravo",
+            "rio grande river",
+            "1944 water treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Three Gorges Dam",
+          "aliases": [
+            "three gorges",
+            "yangtze three gorges"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aswan High Dam",
+          "aliases": [
+            "aswan dam",
+            "high dam",
+            "lake nasser"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Danube",
+          "aliases": [
+            "danube river",
+            "gabcikovo-nagymaros",
+            "gabcikovo",
+            "gabcikovo nagymaros dam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Great Lakes",
+          "aliases": [
+            "great lakes compact",
+            "great lakes diversion",
+            "chicago diversion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Atatürk Dam",
+          "aliases": [
+            "ataturk dam",
+            "gap project",
+            "southeastern anatolia project",
+            "gap dams"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ilisu Dam",
+          "aliases": [
+            "ilisu",
+            "ilisu dam tigris"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zambezi",
+          "aliases": [
+            "zambezi river",
+            "kariba dam",
+            "kariba"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lake Chad",
+          "aliases": [
+            "chad basin",
+            "lake chad basin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lake Victoria",
+          "aliases": [
+            "victoria nyanza"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Teesta River",
+          "aliases": [
+            "teesta",
+            "teesta water sharing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helmand River",
+          "aliases": [
+            "helmand",
+            "helmand water treaty",
+            "helmand river dispute"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kishanganga Dam",
+          "aliases": [
+            "kishanganga",
+            "kishenganga",
+            "kishenganga dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baglihar Dam",
+          "aliases": [
+            "baglihar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tarbela Dam",
+          "aliases": [
+            "tarbela"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cauvery",
+          "aliases": [
+            "kaveri",
+            "cauvery river",
+            "cauvery water dispute"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sardar Sarovar Dam",
+          "aliases": [
+            "narmada dam",
+            "sardar sarovar",
+            "narmada river"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Xayaburi Dam",
+          "aliases": [
+            "xayaburi",
+            "xayaburi mekong dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Okavango",
+          "aliases": [
+            "okavango delta",
+            "okavango river",
+            "okavango basin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Orange River",
+          "aliases": [
+            "orange-senqu river",
+            "orange senqu",
+            "lesotho highlands water project"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Niger River",
+          "aliases": [
+            "niger basin",
+            "niger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Senegal River",
+          "aliases": [
+            "senegal river basin",
+            "omvs",
+            "manantali dam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Volta River",
+          "aliases": [
+            "akosombo dam",
+            "volta basin",
+            "volta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Columbia River",
+          "aliases": [
+            "columbia river treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Klamath River",
+          "aliases": [
+            "klamath",
+            "klamath basin",
+            "klamath dams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Snake River",
+          "aliases": [
+            "lower snake river dams",
+            "snake river dams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Itaipu Dam",
+          "aliases": [
+            "itaipu",
+            "parana river",
+            "itaipu binacional"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guarani Aquifer",
+          "aliases": [
+            "guarani aquifer system",
+            "acuifero guarani"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ogallala Aquifer",
+          "aliases": [
+            "high plains aquifer",
+            "ogallala"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nubian Sandstone Aquifer System",
+          "aliases": [
+            "nubian aquifer",
+            "nubian sandstone aquifer",
+            "nsas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mountain Aquifer",
+          "aliases": [
+            "west bank aquifer",
+            "mountain aquifer west bank",
+            "yarkon-taninim aquifer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Disi Aquifer",
+          "aliases": [
+            "disi-saq aquifer",
+            "saq aquifer",
+            "disi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shatt al-Arab",
+          "aliases": [
+            "shatt al arab",
+            "arvand rud",
+            "arvandrud"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yarmouk River",
+          "aliases": [
+            "yarmouk",
+            "wehdah dam",
+            "unity dam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hasbani River",
+          "aliases": [
+            "hasbani",
+            "wazzani springs",
+            "litani river",
+            "litani"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Orontes River",
+          "aliases": [
+            "asi river",
+            "orontes",
+            "al-assi river"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Salween River",
+          "aliases": [
+            "salween",
+            "nu river",
+            "thanlwin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Irtysh River",
+          "aliases": [
+            "irtysh",
+            "black irtysh",
+            "irtysh-karamay canal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ili River",
+          "aliases": [
+            "ili",
+            "lake balkhash",
+            "balkhash"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amur River",
+          "aliases": [
+            "amur",
+            "heilong jiang",
+            "amur basin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hari Rud",
+          "aliases": [
+            "harirud",
+            "salma dam",
+            "afghanistan india friendship dam",
+            "hari river"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kabul River",
+          "aliases": [
+            "kabul river basin",
+            "kabul river dams",
+            "shahtoot dam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sutlej Yamuna Link canal",
+          "aliases": [
+            "syl canal",
+            "syl",
+            "sutlej-yamuna link",
+            "sutlej yamuna link"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Krishna River",
+          "aliases": [
+            "krishna water dispute",
+            "krishna"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mahanadi",
+          "aliases": [
+            "mahanadi river",
+            "hirakud dam",
+            "mahanadi water dispute"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lake Titicaca",
+          "aliases": [
+            "desaguadero river",
+            "titicaca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mosul Dam",
+          "aliases": [
+            "saddam dam",
+            "mosul dam iraq"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tehri Dam",
+          "aliases": [
+            "tehri",
+            "bhagirathi tehri dam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rogun Dam",
+          "aliases": [
+            "rogun",
+            "rogun hydropower plant",
+            "rogun hydropower project"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-pollutants",
+      "event": "pf",
+      "theme": "pollutants",
+      "text": "Name an air, water or soil pollutant or contaminant",
+      "answers": [
+        {
+          "text": "Carbon monoxide",
+          "aliases": [
+            "carbon monoxide gas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lead",
+          "aliases": [
+            "lead contamination",
+            "lead poisoning",
+            "lead pipes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mercury",
+          "aliases": [
+            "methylmercury",
+            "mercury pollution"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Particulate matter",
+          "aliases": [
+            "pm2.5",
+            "pm10",
+            "pm 2.5",
+            "fine particulates",
+            "soot"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sulfur dioxide",
+          "aliases": [
+            "so2",
+            "sulphur dioxide"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nitrogen dioxide",
+          "aliases": [
+            "no2",
+            "nitrogen oxides",
+            "nox"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ground-level ozone",
+          "aliases": [
+            "ozone",
+            "smog",
+            "tropospheric ozone",
+            "ground level ozone"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "PFAS",
+          "aliases": [
+            "forever chemicals",
+            "perfluoroalkyl substances",
+            "pfoa",
+            "pfos",
+            "per- and polyfluoroalkyl substances"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Microplastics",
+          "aliases": [
+            "microplastic",
+            "nanoplastics",
+            "plastic particles"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Asbestos",
+          "aliases": [
+            "asbestos fibers",
+            "asbestos fibres"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pesticides",
+          "aliases": [
+            "pesticide",
+            "herbicides",
+            "insecticides"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "DDT",
+          "aliases": [
+            "dichlorodiphenyltrichloroethane"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Radon",
+          "aliases": [
+            "radon gas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arsenic",
+          "aliases": [
+            "arsenic in groundwater",
+            "arsenic contamination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nitrates",
+          "aliases": [
+            "nitrate",
+            "nitrate runoff",
+            "nitrate contamination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Phosphates",
+          "aliases": [
+            "phosphate",
+            "phosphorus runoff",
+            "phosphorus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Volatile organic compounds",
+          "aliases": [
+            "voc",
+            "vocs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Benzene",
+          "aliases": [
+            "benzene exposure"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dioxins",
+          "aliases": [
+            "dioxin",
+            "tcdd",
+            "2,3,7,8-tcdd"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polychlorinated biphenyls",
+          "aliases": [
+            "pcb",
+            "pcbs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crude oil",
+          "aliases": [
+            "oil spills",
+            "petroleum",
+            "oil"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Glyphosate",
+          "aliases": [
+            "roundup",
+            "roundup weedkiller"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Atrazine",
+          "aliases": [
+            "atrazine herbicide"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chlorpyrifos",
+          "aliases": [
+            "lorsban",
+            "chlorpyrifos pesticide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neonicotinoids",
+          "aliases": [
+            "neonics",
+            "neonicotinoid pesticides",
+            "imidacloprid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cadmium",
+          "aliases": [
+            "cadmium contamination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hexavalent chromium",
+          "aliases": [
+            "chromium-6",
+            "chromium vi",
+            "chromium 6",
+            "cr6"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Formaldehyde",
+          "aliases": [
+            "formaldehyde off-gassing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polycyclic aromatic hydrocarbons",
+          "aliases": [
+            "pah",
+            "pahs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Furans",
+          "aliases": [
+            "furan",
+            "polychlorinated dibenzofurans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ammonia",
+          "aliases": [
+            "ammonia emissions",
+            "agricultural ammonia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black carbon",
+          "aliases": [
+            "soot black carbon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coal ash",
+          "aliases": [
+            "fly ash",
+            "coal combustion residuals",
+            "bottom ash"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bisphenol A",
+          "aliases": [
+            "bpa",
+            "bisphenol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Phthalates",
+          "aliases": [
+            "phthalate",
+            "dehp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Flame retardants",
+          "aliases": [
+            "pbde",
+            "pbdes",
+            "polybrominated diphenyl ethers",
+            "brominated flame retardants"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trichloroethylene",
+          "aliases": [
+            "tce",
+            "trichloroethene"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perchloroethylene",
+          "aliases": [
+            "pce",
+            "tetrachloroethylene",
+            "perc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vinyl chloride",
+          "aliases": [
+            "vcm",
+            "vinyl chloride monomer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trihalomethanes",
+          "aliases": [
+            "thm",
+            "thms",
+            "disinfection byproducts",
+            "chloroform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Radioactive waste",
+          "aliases": [
+            "nuclear waste",
+            "radioactive contamination",
+            "cesium-137",
+            "strontium-90",
+            "iodine-131"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pharmaceuticals in water",
+          "aliases": [
+            "pharmaceutical pollution",
+            "antibiotics in water",
+            "drug residues in water",
+            "pharmaceutical contaminants"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Endocrine disruptors",
+          "aliases": [
+            "endocrine disrupting chemicals",
+            "edcs",
+            "hormone disruptors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sewage",
+          "aliases": [
+            "raw sewage",
+            "wastewater",
+            "sewage overflow"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Animal manure",
+          "aliases": [
+            "manure",
+            "livestock waste",
+            "cafo waste"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perchlorate",
+          "aliases": [
+            "perchlorate contamination",
+            "ammonium perchlorate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1,4-Dioxane",
+          "aliases": [
+            "dioxane",
+            "1 4 dioxane"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tetraethyl lead",
+          "aliases": [
+            "leaded gasoline",
+            "tel",
+            "leaded petrol"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "MTBE",
+          "aliases": [
+            "methyl tertiary-butyl ether",
+            "methyl tert-butyl ether"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Methylene chloride",
+          "aliases": [
+            "dichloromethane",
+            "dcm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethylene oxide",
+          "aliases": [
+            "eto",
+            "ethylene oxide emissions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carbon tetrachloride",
+          "aliases": [
+            "ccl4"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chlordane",
+          "aliases": [
+            "chlordane pesticide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dieldrin",
+          "aliases": [
+            "aldrin and dieldrin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Toxaphene",
+          "aliases": [
+            "camphechlor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lindane",
+          "aliases": [
+            "gamma-hch"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hexachlorobenzene",
+          "aliases": [
+            "hcb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mirex",
+          "aliases": [
+            "mirex pesticide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Triclosan",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Light pollution",
+          "aliases": [
+            "skyglow",
+            "artificial light at night"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Noise pollution",
+          "aliases": [
+            "noise",
+            "environmental noise"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thermal pollution",
+          "aliases": [
+            "heat pollution",
+            "thermal discharge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Acid mine drainage",
+          "aliases": [
+            "amd",
+            "mine drainage",
+            "acid rock drainage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cyanide",
+          "aliases": [
+            "cyanide spills",
+            "mining cyanide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Uranium mill tailings",
+          "aliases": [
+            "uranium tailings",
+            "mill tailings"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Selenium",
+          "aliases": [
+            "selenium pollution",
+            "selenium contamination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tire wear particles",
+          "aliases": [
+            "tire dust",
+            "tyre wear particles",
+            "tire particles",
+            "tyre dust"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Methane",
+          "aliases": [
+            "fugitive methane",
+            "methane leaks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Perfluorohexane sulfonic acid",
+          "aliases": [
+            "pfhxs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "GenX",
+          "aliases": [
+            "hfpo-da",
+            "gen x",
+            "genx chemicals"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Acrolein",
+          "aliases": [
+            "acrolein emissions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "6PPD-quinone",
+          "aliases": [
+            "6ppd quinone",
+            "6ppd-q",
+            "6ppdq",
+            "6ppd"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-emerging-tech",
+      "event": "pf",
+      "theme": "emerging-tech",
+      "text": "Name an emerging or frontier technology",
+      "answers": [
+        {
+          "text": "Artificial intelligence",
+          "aliases": [
+            "ai",
+            "machine learning",
+            "generative ai"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Quantum computing",
+          "aliases": [
+            "quantum computers",
+            "quantum computer"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Blockchain",
+          "aliases": [
+            "distributed ledger",
+            "dlt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Self-driving cars",
+          "aliases": [
+            "autonomous vehicles",
+            "driverless cars",
+            "robotaxis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Virtual reality",
+          "aliases": [
+            "vr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Augmented reality",
+          "aliases": [
+            "ar",
+            "mixed reality",
+            "spatial computing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "3D printing",
+          "aliases": [
+            "additive manufacturing",
+            "3d printers"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "CRISPR gene editing",
+          "aliases": [
+            "crispr",
+            "gene editing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nuclear fusion",
+          "aliases": [
+            "fusion power",
+            "fusion energy",
+            "fusion reactors"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Drones",
+          "aliases": [
+            "uavs",
+            "unmanned aerial vehicles",
+            "drone delivery"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Robotics",
+          "aliases": [
+            "humanoid robots",
+            "robots"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Internet of Things",
+          "aliases": [
+            "iot",
+            "smart devices"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "5G",
+          "aliases": [
+            "5g networks",
+            "fifth-generation wireless"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "6G",
+          "aliases": [
+            "6g networks",
+            "sixth-generation wireless"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brain-computer interfaces",
+          "aliases": [
+            "bci",
+            "neural interfaces",
+            "neuralink",
+            "brain computer interface"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nanotechnology",
+          "aliases": [
+            "nanotech",
+            "nanomaterials"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Synthetic biology",
+          "aliases": [
+            "synbio"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Solid-state batteries",
+          "aliases": [
+            "solid state batteries",
+            "next-gen batteries"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hydrogen fuel cells",
+          "aliases": [
+            "fuel cells",
+            "hydrogen vehicles"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carbon capture",
+          "aliases": [
+            "direct air capture",
+            "ccs",
+            "carbon removal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lab-grown meat",
+          "aliases": [
+            "cultured meat",
+            "cultivated meat",
+            "cell-based meat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Metaverse",
+          "aliases": [
+            "virtual worlds",
+            "the metaverse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Facial recognition",
+          "aliases": [
+            "biometrics",
+            "face recognition",
+            "biometric identification"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vertical farming",
+          "aliases": [
+            "indoor farming",
+            "hydroponic farms",
+            "vertical farms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reusable rockets",
+          "aliases": [
+            "reusable launch vehicles",
+            "starship",
+            "falcon 9 landing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Space tourism",
+          "aliases": [
+            "commercial spaceflight",
+            "suborbital tourism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hyperloop",
+          "aliases": [
+            "vacuum train",
+            "evacuated tube transport"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deepfakes",
+          "aliases": [
+            "synthetic media",
+            "deepfake technology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Smart grids",
+          "aliases": [
+            "smart grid",
+            "intelligent grid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Digital twins",
+          "aliases": [
+            "digital twin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edge computing",
+          "aliases": [
+            "fog computing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wearable technology",
+          "aliases": [
+            "wearables",
+            "smartwatches",
+            "smart glasses"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exoskeletons",
+          "aliases": [
+            "exosuits",
+            "powered exoskeleton",
+            "exoskeleton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gene therapy",
+          "aliases": [
+            "gene therapies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "mRNA therapeutics",
+          "aliases": [
+            "mrna vaccines",
+            "mrna medicine",
+            "mrna technology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Small modular reactors",
+          "aliases": [
+            "smr",
+            "smrs",
+            "advanced nuclear"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perovskite solar cells",
+          "aliases": [
+            "perovskite",
+            "perovskites",
+            "perovskite solar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Graphene",
+          "aliases": [
+            "graphene materials",
+            "2d materials"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Central bank digital currencies",
+          "aliases": [
+            "cbdc",
+            "cbdcs",
+            "digital dollar",
+            "digital yuan",
+            "e-cny"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decentralized finance",
+          "aliases": [
+            "defi",
+            "decentralised finance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-fungible tokens",
+          "aliases": [
+            "nft",
+            "nfts",
+            "non fungible tokens"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Autonomous weapons",
+          "aliases": [
+            "lethal autonomous weapons",
+            "killer robots",
+            "autonomous weapons systems"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hypersonic weapons",
+          "aliases": [
+            "hypersonic missiles",
+            "hypersonic glide vehicles",
+            "hypersonics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Directed energy weapons",
+          "aliases": [
+            "laser weapons",
+            "high-energy lasers",
+            "dew"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Electric vertical takeoff aircraft",
+          "aliases": [
+            "evtol",
+            "flying cars",
+            "air taxis",
+            "evtols"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Supersonic passenger flight",
+          "aliases": [
+            "supersonic jets",
+            "boom supersonic",
+            "supersonic travel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asteroid mining",
+          "aliases": [
+            "space mining",
+            "asteroid resource extraction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Satellite internet",
+          "aliases": [
+            "leo broadband",
+            "starlink",
+            "low earth orbit internet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Swarm robotics",
+          "aliases": [
+            "robot swarms",
+            "drone swarms"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Soft robotics",
+          "aliases": [
+            "soft robots"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Xenotransplantation",
+          "aliases": [
+            "pig organ transplants",
+            "xenotransplants"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Longevity biotech",
+          "aliases": [
+            "senolytics",
+            "anti-aging therapies",
+            "life extension",
+            "rejuvenation therapy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Telemedicine",
+          "aliases": [
+            "telehealth",
+            "remote healthcare",
+            "digital health"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Voice cloning",
+          "aliases": [
+            "synthetic voices",
+            "ai voice cloning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Geoengineering",
+          "aliases": [
+            "solar geoengineering",
+            "climate engineering"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wireless power transfer",
+          "aliases": [
+            "wireless charging",
+            "wireless power",
+            "resonant inductive charging"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Post-quantum cryptography",
+          "aliases": [
+            "pqc",
+            "quantum-resistant encryption",
+            "quantum safe cryptography"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quantum key distribution",
+          "aliases": [
+            "qkd",
+            "quantum cryptography",
+            "quantum communication"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zero-knowledge proofs",
+          "aliases": [
+            "zkp",
+            "zk-snarks",
+            "zero knowledge proof",
+            "zk proofs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Homomorphic encryption",
+          "aliases": [
+            "fully homomorphic encryption",
+            "fhe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Photonic computing",
+          "aliases": [
+            "optical computing",
+            "photonic chips",
+            "silicon photonics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Metamaterials",
+          "aliases": [
+            "metamaterial",
+            "invisibility cloak materials"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Self-healing materials",
+          "aliases": [
+            "self healing materials",
+            "self-healing concrete",
+            "self-healing polymers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aerogels",
+          "aliases": [
+            "aerogel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Optogenetics",
+          "aliases": [
+            "optogenetic therapy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear thermal propulsion",
+          "aliases": [
+            "ntp",
+            "nuclear rockets",
+            "nuclear thermal rockets",
+            "nuclear electric propulsion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Space-based solar power",
+          "aliases": [
+            "orbital solar",
+            "sbsp",
+            "space solar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Solar sails",
+          "aliases": [
+            "light sails",
+            "lightsail",
+            "solar sail"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Microreactors",
+          "aliases": [
+            "micro reactors",
+            "microreactor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Enhanced geothermal systems",
+          "aliases": [
+            "egs",
+            "superhot rock geothermal",
+            "closed-loop geothermal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Precision fermentation",
+          "aliases": [
+            "biomass fermentation",
+            "bioengineered dairy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Digital identity wallets",
+          "aliases": [
+            "digital ids",
+            "eidas wallet",
+            "self-sovereign identity",
+            "decentralized identity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Programmable matter",
+          "aliases": [
+            "claytronics",
+            "smart matter"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cybernetic implants",
+          "aliases": [
+            "bionic limbs",
+            "cybernetics",
+            "neuroprosthetics",
+            "bionics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gene drives",
+          "aliases": [
+            "gene drive mosquitoes",
+            "gene drive"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Neuromorphic computing",
+          "aliases": [
+            "neuromorphic chips",
+            "brain-inspired computing",
+            "neuromorphic hardware"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-us-env-laws",
+      "event": "policy",
+      "theme": "us-environmental-law",
+      "text": "Name a US federal environmental, conservation or energy statute",
+      "answers": [
+        {
+          "text": "Clean Air Act",
+          "aliases": [
+            "caa",
+            "clean air act of 1970"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Clean Water Act",
+          "aliases": [
+            "cwa",
+            "federal water pollution control act",
+            "fwpca"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Endangered Species Act",
+          "aliases": [
+            "esa",
+            "endangered species act of 1973"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "National Environmental Policy Act",
+          "aliases": [
+            "nepa",
+            "national environmental policy act of 1969"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Safe Drinking Water Act",
+          "aliases": [
+            "sdwa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Superfund",
+          "aliases": [
+            "cercla",
+            "comprehensive environmental response compensation and liability act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resource Conservation and Recovery Act",
+          "aliases": [
+            "rcra",
+            "solid waste disposal act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Toxic Substances Control Act",
+          "aliases": [
+            "tsca"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inflation Reduction Act",
+          "aliases": [
+            "ira",
+            "inflation reduction act of 2022"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wilderness Act",
+          "aliases": [
+            "wilderness act of 1964"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oil Pollution Act",
+          "aliases": [
+            "opa 90",
+            "opa",
+            "oil pollution act of 1990"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Marine Mammal Protection Act",
+          "aliases": [
+            "mmpa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antiquities Act",
+          "aliases": [
+            "antiquities act of 1906"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bipartisan Infrastructure Law",
+          "aliases": [
+            "infrastructure investment and jobs act",
+            "iija",
+            "bil"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Insecticide, Fungicide, and Rodenticide Act",
+          "aliases": [
+            "fifra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Migratory Bird Treaty Act",
+          "aliases": [
+            "mbta",
+            "migratory bird act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lacey Act",
+          "aliases": [
+            "lacey act of 1900"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wild and Scenic Rivers Act",
+          "aliases": [
+            "wild and scenic rivers act of 1968"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coastal Zone Management Act",
+          "aliases": [
+            "czma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Magnuson-Stevens Fishery Conservation and Management Act",
+          "aliases": [
+            "magnuson-stevens act",
+            "magnuson stevens act",
+            "msa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energy Policy Act of 2005",
+          "aliases": [
+            "epact 2005",
+            "energy policy act 2005"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energy Policy Act of 1992",
+          "aliases": [
+            "epact 1992",
+            "energy policy act 1992"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Land Policy and Management Act",
+          "aliases": [
+            "flpma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Forest Management Act",
+          "aliases": [
+            "nfma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surface Mining Control and Reclamation Act",
+          "aliases": [
+            "smcra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emergency Planning and Community Right-to-Know Act",
+          "aliases": [
+            "epcra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pollution Prevention Act",
+          "aliases": [
+            "ppa",
+            "pollution prevention act of 1990"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clean Air Act Amendments of 1990",
+          "aliases": [
+            "1990 clean air act amendments",
+            "caaa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alaska National Interest Lands Conservation Act",
+          "aliases": [
+            "anilca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atomic Energy Act",
+          "aliases": [
+            "atomic energy act of 1954",
+            "atomic energy act of 1946"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear Waste Policy Act",
+          "aliases": [
+            "nwpa",
+            "nuclear waste policy act of 1982"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energy Independence and Security Act",
+          "aliases": [
+            "eisa",
+            "energy independence and security act of 2007"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Noise Control Act",
+          "aliases": [
+            "noise control act of 1972"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Park Service Organic Act",
+          "aliases": [
+            "organic act of 1916",
+            "nps organic act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bald and Golden Eagle Protection Act",
+          "aliases": [
+            "bald eagle protection act",
+            "bgepa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Land and Water Conservation Fund Act",
+          "aliases": [
+            "lwcf",
+            "lwcf act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Great American Outdoors Act",
+          "aliases": [
+            "gaoa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marine Protection, Research, and Sanctuaries Act",
+          "aliases": [
+            "ocean dumping act",
+            "mprsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Utility Regulatory Policies Act",
+          "aliases": [
+            "purpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multiple-Use Sustained-Yield Act",
+          "aliases": [
+            "musya",
+            "multiple use sustained yield act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taylor Grazing Act",
+          "aliases": [
+            "taylor grazing act of 1934"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Weeks Act",
+          "aliases": [
+            "weeks act of 1911"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hazardous Materials Transportation Act",
+          "aliases": [
+            "hmta"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Low-Level Radioactive Waste Policy Act",
+          "aliases": [
+            "llrwpa",
+            "low level radioactive waste policy act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Frank R. Lautenberg Chemical Safety for the 21st Century Act",
+          "aliases": [
+            "lautenberg act",
+            "lautenberg chemical safety act",
+            "tsca reform act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Endangered Species Preservation Act",
+          "aliases": [
+            "endangered species preservation act of 1966",
+            "1966 endangered species act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fish and Wildlife Coordination Act",
+          "aliases": [
+            "fwca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Water Quality Act of 1987",
+          "aliases": [
+            "water quality act",
+            "1987 clean water act amendments"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Clarke-McNary Act",
+          "aliases": [
+            "clarke mcnary act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Refuse Act",
+          "aliases": [
+            "rivers and harbors act of 1899",
+            "rivers and harbors act",
+            "section 13 of the rivers and harbors act"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

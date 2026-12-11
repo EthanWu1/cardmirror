@@ -1,0 +1,3930 @@
+{
+  "slice": "history-social",
+  "prompts": [
+    {
+      "id": "xl-history-social-first-amendment-cases",
+      "event": "congress",
+      "theme": "scotus-first-amendment",
+      "text": "Name a Supreme Court case about the First Amendment",
+      "answers": [
+        {
+          "text": "Tinker v. Des Moines",
+          "aliases": [
+            "Tinker",
+            "Tinker v Des Moines Independent Community School District"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Citizens United v. FEC",
+          "aliases": [
+            "Citizens United",
+            "Citizens United v Federal Election Commission"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "New York Times v. Sullivan",
+          "aliases": [
+            "NYT v Sullivan",
+            "Sullivan",
+            "New York Times Co. v. Sullivan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Texas v. Johnson",
+          "aliases": [
+            "Texas v Johnson",
+            "Flag burning case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Schenck v. United States",
+          "aliases": [
+            "Schenck",
+            "Schenck v US",
+            "Clear and present danger case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Brandenburg v. Ohio",
+          "aliases": [
+            "Brandenburg",
+            "Brandenburg v Ohio"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Engel v. Vitale",
+          "aliases": [
+            "Engel",
+            "Engel v Vitale"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New York Times Co. v. United States",
+          "aliases": [
+            "Pentagon Papers case",
+            "Pentagon Papers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hazelwood School District v. Kuhlmeier",
+          "aliases": [
+            "Hazelwood",
+            "Hazelwood v Kuhlmeier"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "West Virginia State Board of Education v. Barnette",
+          "aliases": [
+            "Barnette",
+            "West Virginia v Barnette"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lemon v. Kurtzman",
+          "aliases": [
+            "Lemon",
+            "Lemon test case",
+            "Lemon v Kurtzman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wisconsin v. Yoder",
+          "aliases": [
+            "Yoder",
+            "Wisconsin v Yoder"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Employment Division v. Smith",
+          "aliases": [
+            "Smith",
+            "Employment Division v Smith"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Burwell v. Hobby Lobby Stores",
+          "aliases": [
+            "Hobby Lobby",
+            "Burwell v Hobby Lobby"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Buckley v. Valeo",
+          "aliases": [
+            "Buckley",
+            "Buckley v Valeo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Snyder v. Phelps",
+          "aliases": [
+            "Snyder",
+            "Westboro Baptist case",
+            "Snyder v Phelps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Morse v. Frederick",
+          "aliases": [
+            "Bong Hits 4 Jesus",
+            "Morse v Frederick"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mahanoy Area School District v. B.L.",
+          "aliases": [
+            "Mahanoy",
+            "Mahanoy v B.L.",
+            "Mahanoy Area School District v B.L."
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Abington School District v. Schempp",
+          "aliases": [
+            "Schempp",
+            "Abington v Schempp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Everson v. Board of Education",
+          "aliases": [
+            "Everson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Miller v. California",
+          "aliases": [
+            "Miller",
+            "Miller test case",
+            "Miller v California"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cohen v. California",
+          "aliases": [
+            "Cohen",
+            "Fuck the Draft case",
+            "Cohen v California"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kennedy v. Bremerton School District",
+          "aliases": [
+            "Kennedy v Bremerton",
+            "Bremerton",
+            "Coach Kennedy case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Masterpiece Cakeshop v. Colorado Civil Rights Commission",
+          "aliases": [
+            "Masterpiece Cakeshop",
+            "Masterpiece"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "303 Creative v. Elenis",
+          "aliases": [
+            "303 Creative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dennis v. United States",
+          "aliases": [
+            "Dennis",
+            "Dennis v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abrams v. United States",
+          "aliases": [
+            "Abrams",
+            "Abrams v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Debs v. United States",
+          "aliases": [
+            "Debs",
+            "Debs v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gitlow v. New York",
+          "aliases": [
+            "Gitlow",
+            "Gitlow v New York"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Near v. Minnesota",
+          "aliases": [
+            "Near",
+            "Near v Minnesota"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whitney v. California",
+          "aliases": [
+            "Whitney",
+            "Whitney v California"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Eichman",
+          "aliases": [
+            "Eichman",
+            "US v Eichman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "McCutcheon v. FEC",
+          "aliases": [
+            "McCutcheon",
+            "McCutcheon v FEC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bethel School District v. Fraser",
+          "aliases": [
+            "Fraser",
+            "Bethel v Fraser"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reynolds v. United States",
+          "aliases": [
+            "Reynolds",
+            "Reynolds v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sherbert v. Verner",
+          "aliases": [
+            "Sherbert",
+            "Sherbert v Verner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Church of the Lukumi Babalu Aye v. City of Hialeah",
+          "aliases": [
+            "Lukumi",
+            "Church of Lukumi Babalu Aye",
+            "Lukumi v Hialeah"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minersville School District v. Gobitis",
+          "aliases": [
+            "Gobitis",
+            "Minersville v Gobitis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "R.A.V. v. City of St. Paul",
+          "aliases": [
+            "R.A.V.",
+            "RAV v St. Paul",
+            "RAV"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Virginia v. Black",
+          "aliases": [
+            "Black",
+            "Virginia v Black"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chaplinsky v. New Hampshire",
+          "aliases": [
+            "Chaplinsky",
+            "Fighting words case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reno v. ACLU",
+          "aliases": [
+            "Reno v ACLU",
+            "Communications Decency Act case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ashcroft v. ACLU",
+          "aliases": [
+            "Ashcroft v ACLU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brown v. Entertainment Merchants Association",
+          "aliases": [
+            "Brown v EMA",
+            "Entertainment Merchants",
+            "Video game violence case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Stevens",
+          "aliases": [
+            "Stevens",
+            "US v Stevens",
+            "Animal cruelty videos case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Alvarez",
+          "aliases": [
+            "Alvarez",
+            "Stolen Valor case",
+            "US v Alvarez"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hustler Magazine v. Falwell",
+          "aliases": [
+            "Hustler v Falwell",
+            "Falwell"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Socialist Party of America v. Village of Skokie",
+          "aliases": [
+            "Skokie",
+            "Skokie case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counterman v. Colorado",
+          "aliases": [
+            "Counterman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moody v. NetChoice",
+          "aliases": [
+            "NetChoice",
+            "Moody v NetChoice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Matal v. Tam",
+          "aliases": [
+            "Tam",
+            "The Slants case",
+            "Matal v Tam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iancu v. Brunetti",
+          "aliases": [
+            "Brunetti",
+            "Iancu v Brunetti"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Town of Greece v. Galloway",
+          "aliases": [
+            "Greece v Galloway",
+            "Town of Greece"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zorach v. Clauson",
+          "aliases": [
+            "Zorach"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Roth v. United States",
+          "aliases": [
+            "Roth",
+            "Roth v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stanley v. Georgia",
+          "aliases": [
+            "Stanley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yates v. United States",
+          "aliases": [
+            "Yates",
+            "Yates v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Elonis v. United States",
+          "aliases": [
+            "Elonis",
+            "Elonis v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rosenberger v. Rector and Visitors of the University of Virginia",
+          "aliases": [
+            "Rosenberger",
+            "Rosenberger v University of Virginia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Santa Fe Independent School District v. Doe",
+          "aliases": [
+            "Santa Fe v Doe",
+            "Santa Fe ISD v Doe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Texas Monthly v. Bullock",
+          "aliases": [
+            "Texas Monthly"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sorrell v. IMS Health",
+          "aliases": [
+            "Sorrell",
+            "Sorrell v IMS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lamont v. Postmaster General",
+          "aliases": [
+            "Lamont",
+            "Lamont v Postmaster General"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-economic-crises",
+      "event": "pf",
+      "theme": "economic-history",
+      "text": "Name a financial crisis, panic, bubble or major recession",
+      "answers": [
+        {
+          "text": "Great Depression",
+          "aliases": [
+            "The Great Depression",
+            "Depression of the 1930s"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Great Recession",
+          "aliases": [
+            "2008 financial crisis",
+            "Global financial crisis",
+            "Financial crisis of 2007–2008",
+            "Subprime mortgage crisis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Wall Street Crash of 1929",
+          "aliases": [
+            "Stock market crash of 1929",
+            "Black Tuesday",
+            "1929 crash"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dot-com bubble",
+          "aliases": [
+            "Dotcom bubble",
+            "Dot-com crash",
+            "Tech bubble"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "COVID-19 recession",
+          "aliases": [
+            "2020 recession",
+            "Pandemic recession"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tulip mania",
+          "aliases": [
+            "Tulipmania",
+            "Dutch tulip bubble"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "South Sea Bubble",
+          "aliases": [
+            "South Sea Company bubble"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asian financial crisis",
+          "aliases": [
+            "1997 Asian financial crisis",
+            "Asian financial crisis of 1997"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Weimar hyperinflation",
+          "aliases": [
+            "German hyperinflation",
+            "Hyperinflation in Weimar Germany"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Savings and loan crisis",
+          "aliases": [
+            "S&L crisis",
+            "Savings and Loan crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stagflation",
+          "aliases": [
+            "1970s stagflation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "1973 oil crisis",
+          "aliases": [
+            "OPEC oil embargo",
+            "1973 oil embargo",
+            "Arab oil embargo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Panic of 1907",
+          "aliases": [
+            "1907 Banker's Panic",
+            "Knickerbocker Crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "European sovereign debt crisis",
+          "aliases": [
+            "Eurozone crisis",
+            "Euro crisis",
+            "Greek debt crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Black Monday",
+          "aliases": [
+            "Black Monday 1987",
+            "1987 stock market crash"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Panic of 1837",
+          "aliases": [
+            "1837 panic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1873",
+          "aliases": [
+            "Long Depression",
+            "1873 panic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1893",
+          "aliases": [
+            "1893 panic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1819",
+          "aliases": [
+            "1819 panic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1857",
+          "aliases": [
+            "1857 panic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mexican peso crisis",
+          "aliases": [
+            "Tequila Crisis",
+            "1994 peso crisis",
+            "Tequila crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Latin American debt crisis",
+          "aliases": [
+            "Debt crisis of the 1980s",
+            "Third World debt crisis",
+            "1980s debt crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Russian financial crisis of 1998",
+          "aliases": [
+            "1998 Russian default",
+            "Russian ruble crisis",
+            "1998 Russian financial crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argentine economic crisis",
+          "aliases": [
+            "Argentine default of 2001",
+            "Argentine great depression",
+            "2001 Argentine crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Japanese asset price bubble",
+          "aliases": [
+            "Japan's Lost Decade",
+            "Lost Decade",
+            "Japanese bubble economy",
+            "Japan's asset bubble"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mississippi Bubble",
+          "aliases": [
+            "Mississippi Company bubble",
+            "John Law's bubble"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nixon Shock",
+          "aliases": [
+            "Collapse of Bretton Woods",
+            "End of the gold standard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Icelandic financial crisis",
+          "aliases": [
+            "Icelandic banking collapse",
+            "2008 Iceland crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Long-Term Capital Management collapse",
+          "aliases": [
+            "LTCM",
+            "LTCM collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Flash Crash",
+          "aliases": [
+            "2010 Flash Crash",
+            "May 2010 Flash Crash"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Silicon Valley Bank collapse",
+          "aliases": [
+            "SVB collapse",
+            "2023 banking crisis",
+            "Collapse of Silicon Valley Bank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recession of 1937",
+          "aliases": [
+            "Roosevelt Recession",
+            "1937–38 recession"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zimbabwean hyperinflation",
+          "aliases": [
+            "Zimbabwe hyperinflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Venezuelan economic crisis",
+          "aliases": [
+            "Venezuelan hyperinflation",
+            "Venezuelan crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Early 1980s recession",
+          "aliases": [
+            "1981–82 recession",
+            "Volcker recession",
+            "1980s recession"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Early 1990s recession",
+          "aliases": [
+            "1990–91 recession",
+            "1991 recession"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black Thursday",
+          "aliases": [
+            "Black Thursday 1929",
+            "October 24, 1929"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bank holiday of 1933",
+          "aliases": [
+            "Banking panic of 1933",
+            "1933 bank holiday"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Credit-Anstalt collapse",
+          "aliases": [
+            "Creditanstalt failure",
+            "Credit-Anstalt crisis of 1931"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Panic of 1796–1797",
+          "aliases": [
+            "Panic of 1797",
+            "1797 panic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Railway Mania",
+          "aliases": [
+            "British railway mania",
+            "Railway mania of the 1840s"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black Wednesday",
+          "aliases": [
+            "1992 Black Wednesday",
+            "UK ERM crisis",
+            "Black Wednesday 1992",
+            "Sterling crisis"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-treaties-and-accords",
+      "event": "ld",
+      "theme": "treaties",
+      "text": "Name a historical treaty, peace settlement or accord",
+      "answers": [
+        {
+          "text": "Treaty of Versailles",
+          "aliases": [
+            "Versailles Treaty",
+            "Versailles"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Treaty of Paris of 1783",
+          "aliases": [
+            "Treaty of Paris",
+            "Treaty of Paris 1783"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Peace of Westphalia",
+          "aliases": [
+            "Treaty of Westphalia",
+            "Westphalia",
+            "Treaties of Westphalia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Camp David Accords",
+          "aliases": [
+            "Camp David"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Treaty of Tordesillas",
+          "aliases": [
+            "Tordesillas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Good Friday Agreement",
+          "aliases": [
+            "Belfast Agreement",
+            "Good Friday Accord"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oslo Accords",
+          "aliases": [
+            "Oslo",
+            "Oslo I Accord",
+            "Oslo Agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Ghent",
+          "aliases": [
+            "Ghent Treaty",
+            "Treaty of Ghent 1814"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Guadalupe Hidalgo",
+          "aliases": [
+            "Guadalupe Hidalgo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congress of Vienna",
+          "aliases": [
+            "Vienna Settlement",
+            "Final Act of the Congress of Vienna",
+            "Vienna Congress"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Munich Agreement",
+          "aliases": [
+            "Munich Pact",
+            "Munich Accord",
+            "Munich Conference"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Molotov–Ribbentrop Pact",
+          "aliases": [
+            "Molotov-Ribbentrop Pact",
+            "Nazi–Soviet Pact",
+            "Hitler-Stalin Pact",
+            "Nazi-Soviet Non-Aggression Pact"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Brest-Litovsk",
+          "aliases": [
+            "Brest-Litovsk",
+            "Treaty of Brest Litovsk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Rome",
+          "aliases": [
+            "Treaties of Rome",
+            "1957 Treaty of Rome"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Maastricht Treaty",
+          "aliases": [
+            "Treaty on European Union",
+            "Treaty of Maastricht"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dayton Agreement",
+          "aliases": [
+            "Dayton Accords",
+            "Dayton Peace Accords",
+            "Dayton Peace Agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paris Peace Accords",
+          "aliases": [
+            "Paris Peace Agreement 1973",
+            "Paris Agreement on Ending the War in Vietnam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Abraham Accords",
+          "aliases": [
+            "Abraham Accord"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Waitangi",
+          "aliases": [
+            "Waitangi Treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Nanking",
+          "aliases": [
+            "Treaty of Nanjing",
+            "Nanjing Treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Louisiana Purchase Treaty",
+          "aliases": [
+            "Louisiana Purchase",
+            "Treaty of Paris 1803"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kellogg–Briand Pact",
+          "aliases": [
+            "Kellogg-Briand Pact",
+            "Pact of Paris",
+            "Kellogg Briand Pact"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Trianon",
+          "aliases": [
+            "Trianon Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Sèvres",
+          "aliases": [
+            "Treaty of Sevres",
+            "Sèvres Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Lausanne",
+          "aliases": [
+            "Lausanne Treaty",
+            "Treaty of Lausanne 1923"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Utrecht",
+          "aliases": [
+            "Peace of Utrecht",
+            "Utrecht Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peace of Augsburg",
+          "aliases": [
+            "Augsburg Settlement",
+            "Peace of Augsburg 1555"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Portsmouth",
+          "aliases": [
+            "Portsmouth Treaty",
+            "Treaty of Portsmouth 1905"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Kanagawa",
+          "aliases": [
+            "Convention of Kanagawa",
+            "Kanagawa Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Tilsit",
+          "aliases": [
+            "Peace of Tilsit",
+            "Tilsit Treaties"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Locarno Treaties",
+          "aliases": [
+            "Locarno Pact",
+            "Locarno Agreements",
+            "Treaty of Locarno"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Saint-Germain",
+          "aliases": [
+            "Treaty of Saint-Germain-en-Laye",
+            "Treaty of St. Germain"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Neuilly",
+          "aliases": [
+            "Treaty of Neuilly-sur-Seine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Potsdam Agreement",
+          "aliases": [
+            "Potsdam Conference agreement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of San Francisco",
+          "aliases": [
+            "San Francisco Peace Treaty",
+            "Treaty of Peace with Japan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Korean Armistice Agreement",
+          "aliases": [
+            "Panmunjom Armistice",
+            "Korean War Armistice",
+            "Armistice of 1953"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Geneva Accords of 1954",
+          "aliases": [
+            "1954 Geneva Accords",
+            "Geneva Conference of 1954",
+            "Geneva Agreements"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evian Accords",
+          "aliases": [
+            "Évian Accords",
+            "Evian Agreements"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lancaster House Agreement",
+          "aliases": [
+            "Lancaster House Conference",
+            "Lancaster House"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Egypt–Israel peace treaty",
+          "aliases": [
+            "Egyptian-Israeli Peace Treaty",
+            "1979 Egypt–Israel Peace Treaty",
+            "Israel–Egypt Peace Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Israel–Jordan peace treaty",
+          "aliases": [
+            "Wadi Araba Treaty",
+            "1994 Israel–Jordan treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minsk agreements",
+          "aliases": [
+            "Minsk Protocol",
+            "Minsk II",
+            "Minsk I"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jay Treaty",
+          "aliases": [
+            "Jay's Treaty",
+            "Treaty of Amity, Commerce, and Navigation 1794"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pinckney's Treaty",
+          "aliases": [
+            "Treaty of San Lorenzo",
+            "Pinckney Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Greenville",
+          "aliases": [
+            "Greenville Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adams–Onís Treaty",
+          "aliases": [
+            "Adams-Onis Treaty",
+            "Transcontinental Treaty",
+            "Florida Purchase Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Webster–Ashburton Treaty",
+          "aliases": [
+            "Webster-Ashburton Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oregon Treaty",
+          "aliases": [
+            "Oregon Treaty of 1846"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Washington",
+          "aliases": [
+            "Treaty of Washington 1871",
+            "Alabama Claims treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Frankfurt",
+          "aliases": [
+            "Treaty of Frankfurt 1871",
+            "Frankfurt Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Rapallo",
+          "aliases": [
+            "Rapallo Treaty",
+            "1922 Treaty of Rapallo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Amiens",
+          "aliases": [
+            "Peace of Amiens"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Campo Formio",
+          "aliases": [
+            "Campo Formio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Verdun",
+          "aliases": [
+            "Verdun Treaty",
+            "Treaty of Verdun 843"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Lisbon",
+          "aliases": [
+            "Lisbon Treaty",
+            "Reform Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Fort Laramie",
+          "aliases": [
+            "Fort Laramie Treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Kadesh",
+          "aliases": [
+            "Egyptian–Hittite peace treaty",
+            "Egyptian-Hittite treaty",
+            "Eternal Treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peace of Lodi",
+          "aliases": [
+            "Treaty of Lodi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Nystad",
+          "aliases": [
+            "Peace of Nystad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Karlowitz",
+          "aliases": [
+            "Treaty of Karlovci",
+            "Peace of Karlowitz"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Adrianople",
+          "aliases": [
+            "Treaty of Edirne",
+            "Adrianople Treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Aix-la-Chapelle",
+          "aliases": [
+            "Treaty of Aachen",
+            "Aix-la-Chapelle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peace of Nicias",
+          "aliases": [
+            "Peace of Nikias",
+            "Treaty of Nicias"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Nerchinsk",
+          "aliases": [
+            "Nerchinsk Treaty"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-wwii-battles",
+      "event": "pf",
+      "theme": "world-war-ii",
+      "text": "Name a battle or campaign of World War II",
+      "answers": [
+        {
+          "text": "Battle of Stalingrad",
+          "aliases": [
+            "Stalingrad"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "D-Day",
+          "aliases": [
+            "Normandy landings",
+            "Battle of Normandy",
+            "Normandy invasion",
+            "Operation Overlord",
+            "Normandy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Britain",
+          "aliases": [
+            "The Battle of Britain"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pearl Harbor",
+          "aliases": [
+            "Attack on Pearl Harbor",
+            "Battle of Pearl Harbor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Midway",
+          "aliases": [
+            "Midway"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of the Bulge",
+          "aliases": [
+            "Ardennes Offensive",
+            "Bulge",
+            "Battle of the Ardennes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Iwo Jima",
+          "aliases": [
+            "Iwo Jima"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Okinawa",
+          "aliases": [
+            "Okinawa",
+            "Operation Iceberg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Kursk",
+          "aliases": [
+            "Kursk",
+            "Operation Citadel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Guadalcanal",
+          "aliases": [
+            "Guadalcanal",
+            "Guadalcanal campaign"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Berlin",
+          "aliases": [
+            "Fall of Berlin",
+            "Berlin Offensive",
+            "Berlin"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Second Battle of El Alamein",
+          "aliases": [
+            "El Alamein",
+            "Battle of El Alamein"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dunkirk evacuation",
+          "aliases": [
+            "Dunkirk",
+            "Operation Dynamo",
+            "Miracle of Dunkirk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Operation Barbarossa",
+          "aliases": [
+            "Barbarossa",
+            "German invasion of the Soviet Union"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Siege of Leningrad",
+          "aliases": [
+            "Leningrad",
+            "Blockade of Leningrad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Moscow",
+          "aliases": [
+            "Moscow",
+            "Battle for Moscow"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of the Coral Sea",
+          "aliases": [
+            "Coral Sea"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Leyte Gulf",
+          "aliases": [
+            "Leyte Gulf"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of the Atlantic",
+          "aliases": [
+            "Atlantic campaign"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Operation Market Garden",
+          "aliases": [
+            "Market Garden",
+            "Battle of Arnhem",
+            "Arnhem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Monte Cassino",
+          "aliases": [
+            "Monte Cassino",
+            "Cassino"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Anzio",
+          "aliases": [
+            "Anzio",
+            "Operation Shingle"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Tarawa",
+          "aliases": [
+            "Tarawa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Bataan",
+          "aliases": [
+            "Bataan",
+            "Fall of the Philippines"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fall of France",
+          "aliases": [
+            "Battle of France",
+            "Battle for France"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Singapore",
+          "aliases": [
+            "Fall of Singapore"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of the Philippine Sea",
+          "aliases": [
+            "Great Marianas Turkey Shoot",
+            "Philippine Sea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Saipan",
+          "aliases": [
+            "Saipan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Peleliu",
+          "aliases": [
+            "Peleliu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Corregidor",
+          "aliases": [
+            "Corregidor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Crete",
+          "aliases": [
+            "Crete",
+            "Operation Mercury"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Siege of Tobruk",
+          "aliases": [
+            "Tobruk",
+            "Battle of Tobruk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Kasserine Pass",
+          "aliases": [
+            "Kasserine Pass"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Invasion of Sicily",
+          "aliases": [
+            "Operation Husky",
+            "Sicily campaign",
+            "Allied invasion of Sicily"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Salerno",
+          "aliases": [
+            "Salerno",
+            "Operation Avalanche"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Hürtgen Forest",
+          "aliases": [
+            "Hurtgen Forest",
+            "Battle of Hurtgen Forest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Remagen",
+          "aliases": [
+            "Remagen Bridge",
+            "Ludendorff Bridge capture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warsaw Uprising",
+          "aliases": [
+            "Warsaw Uprising of 1944",
+            "Battle of Warsaw 1944"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Kharkov",
+          "aliases": [
+            "Kharkov",
+            "Battle of Kharkiv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Siege of Sevastopol",
+          "aliases": [
+            "Sevastopol",
+            "Battle of Sevastopol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of the River Plate",
+          "aliases": [
+            "River Plate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Narvik",
+          "aliases": [
+            "Narvik",
+            "Norwegian campaign"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dieppe Raid",
+          "aliases": [
+            "Dieppe",
+            "Operation Jubilee",
+            "Raid on Dieppe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Imphal",
+          "aliases": [
+            "Imphal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Kohima",
+          "aliases": [
+            "Kohima"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Burma campaign",
+          "aliases": [
+            "Burma Campaign",
+            "Battle of Burma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Wake Island",
+          "aliases": [
+            "Wake Island"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Manila",
+          "aliases": [
+            "Manila 1945",
+            "Liberation of Manila"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Nanjing",
+          "aliases": [
+            "Battle of Nanking",
+            "Nanjing 1937"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Shanghai",
+          "aliases": [
+            "Shanghai 1937",
+            "Battle of Shanghai 1937"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Taierzhuang",
+          "aliases": [
+            "Taierzhuang",
+            "Tai'erzhuang"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Siege of Bastogne",
+          "aliases": [
+            "Bastogne",
+            "Battle of Bastogne"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Aachen",
+          "aliases": [
+            "Aachen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Falaise Pocket",
+          "aliases": [
+            "Battle of the Falaise Pocket",
+            "Falaise"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Cherbourg",
+          "aliases": [
+            "Cherbourg",
+            "Liberation of Cherbourg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of the Seelow Heights",
+          "aliases": [
+            "Seelow Heights",
+            "Battle of Seelow"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Siege of Budapest",
+          "aliases": [
+            "Budapest",
+            "Battle of Budapest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Vienna",
+          "aliases": [
+            "Vienna Offensive",
+            "Vienna 1945"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Metz",
+          "aliases": [
+            "Metz",
+            "Lorraine campaign"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prague Offensive",
+          "aliases": [
+            "Battle of Prague",
+            "Prague 1945"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Raid on Saint-Nazaire",
+          "aliases": [
+            "St. Nazaire Raid",
+            "Operation Chariot",
+            "St Nazaire Raid"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Lingayen Gulf",
+          "aliases": [
+            "Lingayen Gulf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Khalkhin Gol",
+          "aliases": [
+            "Khalkhin Gol",
+            "Nomonhan",
+            "Battles of Khalkhin Gol",
+            "Nomonhan Incident"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-empires",
+      "event": "ld",
+      "theme": "empires",
+      "text": "Name an empire",
+      "answers": [
+        {
+          "text": "Roman Empire",
+          "aliases": [
+            "Rome",
+            "Ancient Rome"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "British Empire",
+          "aliases": [
+            "British Raj",
+            "Britain's empire"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ottoman Empire",
+          "aliases": [
+            "Ottomans",
+            "Ottoman Turkey"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mongol Empire",
+          "aliases": [
+            "Mongols",
+            "Genghis Khan's empire"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Persian Empire",
+          "aliases": [
+            "Achaemenid Empire",
+            "Achaemenid Persian Empire"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Byzantine Empire",
+          "aliases": [
+            "Eastern Roman Empire",
+            "Byzantium"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russian Empire",
+          "aliases": [
+            "Imperial Russia",
+            "Tsarist Russia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Spanish Empire",
+          "aliases": [
+            "Spain's empire"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Aztec Empire",
+          "aliases": [
+            "Aztecs",
+            "Triple Alliance"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inca Empire",
+          "aliases": [
+            "Incas",
+            "Tawantinsuyu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mughal Empire",
+          "aliases": [
+            "Mughals",
+            "Moghul Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Holy Roman Empire",
+          "aliases": [
+            "HRE"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Austro-Hungarian Empire",
+          "aliases": [
+            "Austria-Hungary",
+            "Habsburg Empire",
+            "Austro-Hungarian Monarchy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "French Empire",
+          "aliases": [
+            "French colonial empire",
+            "Napoleonic Empire",
+            "First French Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Portuguese Empire",
+          "aliases": [
+            "Portugal's empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "German Empire",
+          "aliases": [
+            "Second Reich",
+            "Imperial Germany",
+            "Kaiserreich"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Empire of Japan",
+          "aliases": [
+            "Japanese Empire",
+            "Imperial Japan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Qing Dynasty",
+          "aliases": [
+            "Qing Empire",
+            "Manchu Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Han Dynasty",
+          "aliases": [
+            "Han Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Macedonian Empire",
+          "aliases": [
+            "Alexander the Great's empire",
+            "Empire of Alexander the Great"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Babylonian Empire",
+          "aliases": [
+            "Neo-Babylonian Empire",
+            "Babylonia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Assyrian Empire",
+          "aliases": [
+            "Neo-Assyrian Empire",
+            "Assyria"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mali Empire",
+          "aliases": [
+            "Empire of Mali"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Songhai Empire",
+          "aliases": [
+            "Songhay Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Maurya Empire",
+          "aliases": [
+            "Mauryan Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gupta Empire",
+          "aliases": [
+            "Guptas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carolingian Empire",
+          "aliases": [
+            "Frankish Empire",
+            "Charlemagne's empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dutch Empire",
+          "aliases": [
+            "Dutch colonial empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Belgian colonial empire",
+          "aliases": [
+            "Belgian Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Italian colonial empire",
+          "aliases": [
+            "Italian Empire",
+            "Fascist Italian Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Qin Dynasty",
+          "aliases": [
+            "Qin Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ming Dynasty",
+          "aliases": [
+            "Ming Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tang Dynasty",
+          "aliases": [
+            "Tang Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yuan Dynasty",
+          "aliases": [
+            "Yuan Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Safavid Empire",
+          "aliases": [
+            "Safavid Persia",
+            "Safavids"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sasanian Empire",
+          "aliases": [
+            "Sassanid Empire",
+            "Sassanian Empire",
+            "Sasanians"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parthian Empire",
+          "aliases": [
+            "Parthia",
+            "Arsacid Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seleucid Empire",
+          "aliases": [
+            "Seleucids"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Umayyad Caliphate",
+          "aliases": [
+            "Umayyad Empire",
+            "Umayyads"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abbasid Caliphate",
+          "aliases": [
+            "Abbasid Empire",
+            "Abbasids"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fatimid Caliphate",
+          "aliases": [
+            "Fatimids"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timurid Empire",
+          "aliases": [
+            "Timurids",
+            "Timur's empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ghana Empire",
+          "aliases": [
+            "Wagadu Empire",
+            "Empire of Ghana"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethiopian Empire",
+          "aliases": [
+            "Abyssinia",
+            "Empire of Ethiopia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aksumite Empire",
+          "aliases": [
+            "Kingdom of Aksum",
+            "Axum",
+            "Aksum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ashanti Empire",
+          "aliases": [
+            "Asante Empire",
+            "Ashanti Confederacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Benin Empire",
+          "aliases": [
+            "Kingdom of Benin",
+            "Edo Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oyo Empire",
+          "aliases": [
+            "Old Oyo",
+            "Yoruba Oyo Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kanem–Bornu Empire",
+          "aliases": [
+            "Kanem-Bornu",
+            "Bornu Empire",
+            "Kanem Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sokoto Caliphate",
+          "aliases": [
+            "Fulani Empire",
+            "Sokoto Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zulu Kingdom",
+          "aliases": [
+            "Zulu Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Khmer Empire",
+          "aliases": [
+            "Angkor Empire",
+            "Angkorian Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Srivijaya Empire",
+          "aliases": [
+            "Srivijaya"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Majapahit Empire",
+          "aliases": [
+            "Majapahit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chola Empire",
+          "aliases": [
+            "Cholas",
+            "Chola dynasty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vijayanagara Empire",
+          "aliases": [
+            "Vijayanagar Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kushan Empire",
+          "aliases": [
+            "Kushans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hittite Empire",
+          "aliases": [
+            "Hittites",
+            "Hittite Kingdom"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Akkadian Empire",
+          "aliases": [
+            "Akkad",
+            "Sargon's empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Egyptian Empire",
+          "aliases": [
+            "New Kingdom of Egypt",
+            "Ancient Egyptian Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carthaginian Empire",
+          "aliases": [
+            "Carthage",
+            "Punic Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Athenian Empire",
+          "aliases": [
+            "Delian League empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Swedish Empire",
+          "aliases": [
+            "Swedish Empire of the 17th century"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Golden Horde",
+          "aliases": [
+            "Kipchak Khanate",
+            "Ulus of Jochi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ilkhanate",
+          "aliases": [
+            "Il-Khanate",
+            "Ilkhanid Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bulgarian Empire",
+          "aliases": [
+            "First Bulgarian Empire",
+            "Second Bulgarian Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Angevin Empire",
+          "aliases": [
+            "Plantagenet Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Second French Empire",
+          "aliases": [
+            "Napoleon III's empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Empire of Brazil",
+          "aliases": [
+            "Brazilian Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mexican Empire",
+          "aliases": [
+            "First Mexican Empire",
+            "Second Mexican Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Haitian Empire",
+          "aliases": [
+            "Empire of Haiti",
+            "First Empire of Haiti"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wari Empire",
+          "aliases": [
+            "Huari Empire",
+            "Wari"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Toltec Empire",
+          "aliases": [
+            "Toltecs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Latin Empire",
+          "aliases": [
+            "Empire of Romania"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Empire of Trebizond",
+          "aliases": [
+            "Trebizond Empire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Empire of Nicaea",
+          "aliases": [
+            "Nicaean Empire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maratha Empire",
+          "aliases": [
+            "Maratha Empire",
+            "Marathas",
+            "Maratha Confederacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Durrani Empire",
+          "aliases": [
+            "Afghan Empire",
+            "Durrani Afghanistan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tibetan Empire",
+          "aliases": [
+            "Tubo Empire",
+            "Yarlung Empire"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-healthcare-policies",
+      "event": "pf",
+      "theme": "healthcare",
+      "text": "Name a healthcare policy, financing model or reform proposal",
+      "answers": [
+        {
+          "text": "Single-payer healthcare",
+          "aliases": [
+            "Single payer",
+            "Medicare for All",
+            "Single-payer system"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Public option",
+          "aliases": [
+            "Government health plan option",
+            "Public health insurance option"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Affordable Care Act",
+          "aliases": [
+            "ACA",
+            "Obamacare",
+            "Patient Protection and Affordable Care Act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicaid expansion",
+          "aliases": [
+            "Expanding Medicaid"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Individual mandate",
+          "aliases": [
+            "Insurance mandate",
+            "ACA individual mandate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Employer-sponsored insurance",
+          "aliases": [
+            "Employer-provided insurance",
+            "Employer mandate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Health savings accounts",
+          "aliases": [
+            "HSAs",
+            "HSA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicare Advantage",
+          "aliases": [
+            "Medicare Part C"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicare Part D",
+          "aliases": [
+            "Part D",
+            "Medicare drug benefit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drug price negotiation",
+          "aliases": [
+            "Medicare drug price negotiation",
+            "Negotiating drug prices",
+            "Medicare price negotiation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Health Service",
+          "aliases": [
+            "NHS",
+            "Beveridge model"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bismarck model",
+          "aliases": [
+            "Social insurance model",
+            "Multi-payer social insurance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicare buy-in",
+          "aliases": [
+            "Medicare at 55",
+            "Medicare buy-in for 50-64",
+            "Lowering the Medicare age"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicaid block grants",
+          "aliases": [
+            "Block-granting Medicaid",
+            "Per capita caps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Price controls on drugs",
+          "aliases": [
+            "Drug price caps",
+            "Drug price controls",
+            "Insulin price cap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tort reform",
+          "aliases": [
+            "Medical malpractice reform",
+            "Malpractice caps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "High-deductible health plans",
+          "aliases": [
+            "HDHPs",
+            "High deductible plans"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Telehealth expansion",
+          "aliases": [
+            "Telemedicine expansion",
+            "Expanding telehealth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Price transparency",
+          "aliases": [
+            "Hospital price transparency",
+            "Health price transparency"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "No Surprises Act",
+          "aliases": [
+            "Surprise billing ban",
+            "Surprise medical billing protections"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Accountable care organizations",
+          "aliases": [
+            "ACOs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Value-based care",
+          "aliases": [
+            "Value-based payment",
+            "Pay for performance in healthcare"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fee-for-service",
+          "aliases": [
+            "FFS",
+            "Fee for service payment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capitation",
+          "aliases": [
+            "Capitated payment",
+            "Capitated payments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global budgets",
+          "aliases": [
+            "Global hospital budgets",
+            "Maryland all-payer model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Certificate of need laws",
+          "aliases": [
+            "Certificate of need",
+            "CON laws"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community health centers",
+          "aliases": [
+            "Federally Qualified Health Centers",
+            "FQHCs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "340B drug pricing program",
+          "aliases": [
+            "340B",
+            "340B program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biosimilar approval pathway",
+          "aliases": [
+            "Biosimilars",
+            "Generic biologics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Patent reform for drugs",
+          "aliases": [
+            "Drug patent reform",
+            "Ending evergreening",
+            "Pharmaceutical patent reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prior authorization reform",
+          "aliases": [
+            "Prior authorization limits",
+            "Ending prior authorization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Out-of-pocket maximums",
+          "aliases": [
+            "Out-of-pocket caps",
+            "Cost-sharing caps"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Catastrophic coverage",
+          "aliases": [
+            "Catastrophic health plans",
+            "Catastrophic insurance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicare Part A",
+          "aliases": [
+            "Hospital insurance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicare Part B",
+          "aliases": [
+            "Medical insurance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "COBRA",
+          "aliases": [
+            "COBRA continuation coverage",
+            "Consolidated Omnibus Budget Reconciliation Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Health insurance exchanges",
+          "aliases": [
+            "ACA marketplaces",
+            "Health insurance marketplaces",
+            "Exchanges"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Risk adjustment",
+          "aliases": [
+            "Risk corridors",
+            "Reinsurance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Health maintenance organizations",
+          "aliases": [
+            "HMOs",
+            "HMO",
+            "Managed care"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Canadian Medicare model",
+          "aliases": [
+            "Canadian single-payer",
+            "Canada Health Act",
+            "Canada's health system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sliding-scale clinics",
+          "aliases": [
+            "Free clinics",
+            "Safety-net clinics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Health care cooperatives",
+          "aliases": [
+            "Health co-ops",
+            "Consumer Operated and Oriented Plans",
+            "CO-OPs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medicare Savings Accounts",
+          "aliases": [
+            "Medical savings accounts",
+            "MSAs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reference pricing",
+          "aliases": [
+            "International reference pricing",
+            "Reference price"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-economic-indicators",
+      "event": "pf",
+      "theme": "indicators",
+      "text": "Name an economic or social indicator, index or measure",
+      "answers": [
+        {
+          "text": "GDP",
+          "aliases": [
+            "Gross domestic product"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Unemployment rate",
+          "aliases": [
+            "Jobless rate",
+            "Unemployment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inflation rate",
+          "aliases": [
+            "Inflation",
+            "CPI inflation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Consumer Price Index",
+          "aliases": [
+            "CPI"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gini coefficient",
+          "aliases": [
+            "Gini index",
+            "Gini"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Human Development Index",
+          "aliases": [
+            "HDI"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "GDP per capita",
+          "aliases": [
+            "Per capita GDP",
+            "Income per capita"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poverty rate",
+          "aliases": [
+            "Poverty line",
+            "Poverty headcount",
+            "Federal Poverty Level",
+            "FPL"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Median household income",
+          "aliases": [
+            "Median income"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Labor force participation rate",
+          "aliases": [
+            "LFPR",
+            "Labour force participation rate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gross national product",
+          "aliases": [
+            "GNP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gross national income",
+          "aliases": [
+            "GNI"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Producer Price Index",
+          "aliases": [
+            "PPI"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Real wages",
+          "aliases": [
+            "Real wage growth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wealth gap",
+          "aliases": [
+            "Wealth inequality",
+            "Wealth concentration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gender pay gap",
+          "aliases": [
+            "Wage gap",
+            "Gender wage gap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Purchasing power parity",
+          "aliases": [
+            "PPP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Life expectancy",
+          "aliases": [
+            "Life expectancy at birth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Infant mortality rate",
+          "aliases": [
+            "Infant mortality"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Literacy rate",
+          "aliases": [
+            "Adult literacy rate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Misery index",
+          "aliases": [
+            "Misery Index"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Multidimensional Poverty Index",
+          "aliases": [
+            "MPI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gender Inequality Index",
+          "aliases": [
+            "GII"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global Gender Gap Index",
+          "aliases": [
+            "Global Gender Gap Report"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global Hunger Index",
+          "aliases": [
+            "GHI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Happiness Report",
+          "aliases": [
+            "World Happiness Index",
+            "Happiness Index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Corruption Perceptions Index",
+          "aliases": [
+            "CPI corruption index",
+            "TI Corruption Perceptions Index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Democracy Index",
+          "aliases": [
+            "EIU Democracy Index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedom in the World",
+          "aliases": [
+            "Freedom House index",
+            "Freedom House score",
+            "Freedom House rating"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Press Freedom Index",
+          "aliases": [
+            "Press Freedom Index",
+            "RSF Press Freedom Index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global Peace Index",
+          "aliases": [
+            "GPI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fragile States Index",
+          "aliases": [
+            "Failed States Index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ease of Doing Business index",
+          "aliases": [
+            "Doing Business index",
+            "Ease of doing business"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Palma ratio",
+          "aliases": [
+            "Palma index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lorenz curve",
+          "aliases": [
+            "Lorenz Curve"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theil index",
+          "aliases": [
+            "Theil"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social Progress Index",
+          "aliases": [
+            "SPI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Supplemental Poverty Measure",
+          "aliases": [
+            "SPM"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "U-6 unemployment rate",
+          "aliases": [
+            "U-6",
+            "U6",
+            "Broad unemployment rate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gross National Happiness",
+          "aliases": [
+            "GNH",
+            "Bhutan's Gross National Happiness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Genuine Progress Indicator",
+          "aliases": [
+            "GPI genuine progress"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Human Poverty Index",
+          "aliases": [
+            "HPI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global Competitiveness Index",
+          "aliases": [
+            "GCI",
+            "World Economic Forum competitiveness index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global Innovation Index",
+          "aliases": [
+            "GII innovation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Environmental Performance Index",
+          "aliases": [
+            "EPI",
+            "Yale Environmental Performance Index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ecological footprint",
+          "aliases": [
+            "Footprint"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inequality-adjusted HDI",
+          "aliases": [
+            "IHDI",
+            "Inequality-adjusted Human Development Index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Okun's misery formula",
+          "aliases": [
+            "Okun misery index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inclusive Wealth Index",
+          "aliases": [
+            "IWI",
+            "Inclusive wealth"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-reconstruction-era",
+      "event": "congress",
+      "theme": "reconstruction",
+      "text": "Name a law, amendment, case, group or event of Reconstruction in the United States",
+      "answers": [
+        {
+          "text": "13th Amendment",
+          "aliases": [
+            "Thirteenth Amendment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "14th Amendment",
+          "aliases": [
+            "Fourteenth Amendment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "15th Amendment",
+          "aliases": [
+            "Fifteenth Amendment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freedmen's Bureau",
+          "aliases": [
+            "Bureau of Refugees, Freedmen, and Abandoned Lands",
+            "Freedmens Bureau"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ku Klux Klan",
+          "aliases": [
+            "KKK",
+            "Klan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Black Codes",
+          "aliases": [
+            "Southern Black Codes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Compromise of 1877",
+          "aliases": [
+            "Corrupt Bargain of 1877",
+            "Hayes-Tilden Compromise",
+            "Wormley Agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impeachment of Andrew Johnson",
+          "aliases": [
+            "Andrew Johnson impeachment",
+            "Johnson impeachment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reconstruction Acts",
+          "aliases": [
+            "Military Reconstruction Acts",
+            "Reconstruction Act of 1867"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Civil Rights Act of 1866",
+          "aliases": [
+            "1866 Civil Rights Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Radical Republicans",
+          "aliases": [
+            "Radical Reconstruction",
+            "Radical Republican faction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sharecropping",
+          "aliases": [
+            "Sharecropper system",
+            "Share cropping"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carpetbaggers",
+          "aliases": [
+            "Carpetbagger"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Scalawags",
+          "aliases": [
+            "Scalawag"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Enforcement Acts",
+          "aliases": [
+            "Ku Klux Klan Act",
+            "Force Acts",
+            "Enforcement Act of 1870"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Civil Rights Act of 1875",
+          "aliases": [
+            "1875 Civil Rights Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Redeemers",
+          "aliases": [
+            "Bourbon Democrats",
+            "Redeemer Democrats"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tenure of Office Act",
+          "aliases": [
+            "Tenure of Office Act of 1867"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ten Percent Plan",
+          "aliases": [
+            "Lincoln's Ten Percent Plan",
+            "10 Percent Plan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wade–Davis Bill",
+          "aliases": [
+            "Wade-Davis Bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Slaughter-House Cases",
+          "aliases": [
+            "Slaughterhouse Cases",
+            "Slaughter-House Cases of 1873"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Cruikshank",
+          "aliases": [
+            "Cruikshank",
+            "US v Cruikshank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Reese",
+          "aliases": [
+            "Reese",
+            "US v Reese"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Colfax massacre",
+          "aliases": [
+            "Colfax Massacre",
+            "Colfax riot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Special Field Order No. 15",
+          "aliases": [
+            "Forty acres and a mule",
+            "40 acres and a mule",
+            "Sherman's Field Order 15"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedman's Savings Bank",
+          "aliases": [
+            "Freedmen's Savings Bank",
+            "Freedman's Bank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hiram Revels's election",
+          "aliases": [
+            "Hiram Revels",
+            "First Black US Senator"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Texas v. White",
+          "aliases": [
+            "Texas v White"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presidential Reconstruction",
+          "aliases": [
+            "Johnson's Reconstruction plan",
+            "Johnsonian Reconstruction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convict leasing",
+          "aliases": [
+            "Convict lease system",
+            "Convict leasing system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Union League",
+          "aliases": [
+            "Loyal League",
+            "Loyal Leagues"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Memphis riot of 1866",
+          "aliases": [
+            "Memphis massacre",
+            "Memphis Riots of 1866"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Orleans riot of 1866",
+          "aliases": [
+            "New Orleans massacre of 1866",
+            "1866 New Orleans riot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Posse Comitatus Act",
+          "aliases": [
+            "Posse Comitatus Act of 1878"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Blanche K. Bruce's election",
+          "aliases": [
+            "Blanche Bruce",
+            "Blanche K. Bruce"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wilmington insurrection",
+          "aliases": [
+            "Wilmington massacre",
+            "Wilmington coup of 1898",
+            "1898 Wilmington insurrection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wormley Hotel conference",
+          "aliases": [
+            "Wormley House meeting"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hamburg massacre",
+          "aliases": [
+            "Hamburg riot",
+            "Hamburg Massacre of 1876"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-scotus-federal-power-cases",
+      "event": "congress",
+      "theme": "scotus-structure",
+      "text": "Name a Supreme Court case about federal power, federalism or separation of powers",
+      "answers": [
+        {
+          "text": "Marbury v. Madison",
+          "aliases": [
+            "Marbury",
+            "Marbury v Madison"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "McCulloch v. Maryland",
+          "aliases": [
+            "McCulloch",
+            "McCulloch v Maryland"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gibbons v. Ogden",
+          "aliases": [
+            "Gibbons",
+            "Gibbons v Ogden"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States v. Nixon",
+          "aliases": [
+            "US v Nixon",
+            "Nixon tapes case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wickard v. Filburn",
+          "aliases": [
+            "Wickard",
+            "Wickard v Filburn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States v. Lopez",
+          "aliases": [
+            "Lopez",
+            "US v Lopez"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NFIB v. Sebelius",
+          "aliases": [
+            "National Federation of Independent Business v. Sebelius",
+            "Sebelius",
+            "ACA case",
+            "NFIB"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Youngstown Sheet & Tube Co. v. Sawyer",
+          "aliases": [
+            "Youngstown",
+            "Steel Seizure Case",
+            "Youngstown v Sawyer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bush v. Gore",
+          "aliases": [
+            "Bush v Gore"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lochner v. New York",
+          "aliases": [
+            "Lochner",
+            "Lochner v New York"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trump v. United States",
+          "aliases": [
+            "Presidential immunity case",
+            "Trump v US",
+            "Trump immunity case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chevron v. NRDC",
+          "aliases": [
+            "Chevron",
+            "Chevron v Natural Resources Defense Council"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Loper Bright Enterprises v. Raimondo",
+          "aliases": [
+            "Loper Bright",
+            "Loper Bright v Raimondo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kelo v. City of New London",
+          "aliases": [
+            "Kelo",
+            "Kelo v New London"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gonzales v. Raich",
+          "aliases": [
+            "Raich",
+            "Gonzales v Raich"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Baker v. Carr",
+          "aliases": [
+            "Baker",
+            "Baker v Carr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reynolds v. Sims",
+          "aliases": [
+            "Reynolds v Sims"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "West Virginia v. EPA",
+          "aliases": [
+            "West Virginia v EPA",
+            "Clean Power Plan case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dartmouth College v. Woodward",
+          "aliases": [
+            "Dartmouth College case",
+            "Dartmouth v Woodward"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fletcher v. Peck",
+          "aliases": [
+            "Fletcher",
+            "Fletcher v Peck"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Martin v. Hunter's Lessee",
+          "aliases": [
+            "Martin v Hunter's Lessee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cohens v. Virginia",
+          "aliases": [
+            "Cohens",
+            "Cohens v Virginia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Morrison",
+          "aliases": [
+            "Morrison",
+            "US v Morrison"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humphrey's Executor v. United States",
+          "aliases": [
+            "Humphrey's Executor",
+            "Humphrey's Executor v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Myers v. United States",
+          "aliases": [
+            "Myers",
+            "Myers v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "A.L.A. Schechter Poultry Corp. v. United States",
+          "aliases": [
+            "Schechter Poultry",
+            "Sick Chicken case",
+            "Schechter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panama Refining Co. v. Ryan",
+          "aliases": [
+            "Panama Refining",
+            "Hot oil case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "West Coast Hotel Co. v. Parrish",
+          "aliases": [
+            "West Coast Hotel",
+            "Parrish",
+            "West Coast Hotel v Parrish"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Printz v. United States",
+          "aliases": [
+            "Printz",
+            "Printz v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New York v. United States",
+          "aliases": [
+            "New York v US",
+            "Low-level radioactive waste case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "South Dakota v. Dole",
+          "aliases": [
+            "Dole",
+            "South Dakota v Dole"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seminole Tribe v. Florida",
+          "aliases": [
+            "Seminole Tribe",
+            "Seminole Tribe v Florida"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wesberry v. Sanders",
+          "aliases": [
+            "Wesberry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rucho v. Common Cause",
+          "aliases": [
+            "Rucho",
+            "Rucho v Common Cause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medellín v. Texas",
+          "aliases": [
+            "Medellin v. Texas",
+            "Medellin",
+            "Medellin v Texas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zivotofsky v. Kerry",
+          "aliases": [
+            "Zivotofsky",
+            "Zivotofsky v Kerry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Curtiss-Wright Export Corp. v. United States",
+          "aliases": [
+            "Curtiss-Wright",
+            "United States v. Curtiss-Wright Export Corp."
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clinton v. City of New York",
+          "aliases": [
+            "Line Item Veto case",
+            "Clinton v New York"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "INS v. Chadha",
+          "aliases": [
+            "Chadha",
+            "INS v Chadha",
+            "Legislative veto case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Morrison v. Olson",
+          "aliases": [
+            "Morrison v Olson",
+            "Independent counsel case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seila Law v. CFPB",
+          "aliases": [
+            "Seila Law",
+            "Seila Law v Consumer Financial Protection Bureau"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bowsher v. Synar",
+          "aliases": [
+            "Bowsher",
+            "Bowsher v Synar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mistretta v. United States",
+          "aliases": [
+            "Mistretta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nebbia v. New York",
+          "aliases": [
+            "Nebbia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dames & Moore v. Regan",
+          "aliases": [
+            "Dames and Moore v. Regan",
+            "Dames and Moore v Regan",
+            "Dames & Moore"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

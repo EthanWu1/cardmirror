@@ -1,0 +1,1920 @@
+{
+  "slice": "debate-craft",
+  "prompts": [
+    {
+      "id": "xl-debate-craft-cx-purposes",
+      "event": "policy",
+      "theme": "cross-examination",
+      "text": "Name a purpose of a cross-examination or crossfire question",
+      "answers": [
+        {
+          "text": "Clarification",
+          "aliases": [
+            "clarify",
+            "clarifying an argument",
+            "clarifying a point"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Setting up an argument",
+          "aliases": [
+            "set up",
+            "setting up",
+            "setup"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Exposing a contradiction",
+          "aliases": [
+            "finding a contradiction",
+            "contradiction",
+            "inconsistency"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pinning down an opponent",
+          "aliases": [
+            "pin down",
+            "pinning",
+            "commitment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Getting a concession",
+          "aliases": [
+            "concession",
+            "conceding",
+            "getting a admission"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asking for evidence",
+          "aliases": [
+            "requesting a card",
+            "evidence request",
+            "asking for a card"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Checking what was read",
+          "aliases": [
+            "asking what was said",
+            "missed argument check",
+            "did you read"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Testing a warrant",
+          "aliases": [
+            "probing reasoning",
+            "why question",
+            "asking for the warrant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Exposing a weakness",
+          "aliases": [
+            "finding a weakness",
+            "revealing a flaw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clarifying the plan",
+          "aliases": [
+            "plan question",
+            "plan clarification",
+            "asking about the plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Establishing a link",
+          "aliases": [
+            "link question",
+            "getting a link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clarifying a perm",
+          "aliases": [
+            "perm question",
+            "asking about the perm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clarifying a counterplan",
+          "aliases": [
+            "counterplan question",
+            "asking about the CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Finding out which arguments are being kicked",
+          "aliases": [
+            "kicking question",
+            "asking what is conditional"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Establishing a fact",
+          "aliases": [
+            "factual question",
+            "fact question"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leading an opponent",
+          "aliases": [
+            "leading questions",
+            "leading question"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Opening a door",
+          "aliases": [
+            "opening a door for later",
+            "door opening"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Getting a source",
+          "aliases": [
+            "asking for the author",
+            "who wrote that",
+            "source question"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Testing qualifications",
+          "aliases": [
+            "quals question",
+            "asking about qualifications"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Checking the date",
+          "aliases": [
+            "date question",
+            "asking when it was published"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quick definitions",
+          "aliases": [
+            "definition question",
+            "asking for a definition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Establishing a timeframe",
+          "aliases": [
+            "timeframe question",
+            "asking how long"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Exposing a double standard",
+          "aliases": [
+            "double standard",
+            "hypocrisy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Buying time",
+          "aliases": [
+            "stalling",
+            "extra prep",
+            "using cross-ex as prep"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Establishing the burden",
+          "aliases": [
+            "burden question",
+            "burden of proof question"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Narrowing the debate",
+          "aliases": [
+            "narrowing",
+            "reducing the clash"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Binding the speaker",
+          "aliases": [
+            "binding",
+            "locking in"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-rebuttal-responses",
+      "event": "policy",
+      "theme": "rebuttal",
+      "text": "Name a type of response to an argument",
+      "answers": [
+        {
+          "text": "Turn",
+          "aliases": [
+            "turn the argument",
+            "turns",
+            "turning"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Non-unique",
+          "aliases": [
+            "non unique",
+            "NU",
+            "nonunique",
+            "uniqueness answer"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Link turn",
+          "aliases": [
+            "link-turn",
+            "turn the link"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Impact turn",
+          "aliases": [
+            "impact-turn",
+            "turn the impact"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Delink",
+          "aliases": [
+            "de-link",
+            "no link",
+            "link defense"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mitigation",
+          "aliases": [
+            "mitigate",
+            "mitigator",
+            "mitigating"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Outweigh",
+          "aliases": [
+            "outweighs",
+            "outweighing",
+            "we outweigh"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "No impact",
+          "aliases": [
+            "no impact argument",
+            "impact defense"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Empirical denial",
+          "aliases": [
+            "empirics",
+            "empirical proof",
+            "empirics deny"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Counter-example",
+          "aliases": [
+            "counterexample",
+            "counter example"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alternative cause",
+          "aliases": [
+            "alt cause",
+            "alternate cause",
+            "other cause",
+            "alt causes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Internal link answer",
+          "aliases": [
+            "no internal link",
+            "internal link defense",
+            "IL answer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Solvency answer",
+          "aliases": [
+            "solvency defense",
+            "no solvency",
+            "solvency takeout"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Takeout",
+          "aliases": [
+            "take out",
+            "take-out",
+            "card takeout"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Permutation",
+          "aliases": [
+            "perm",
+            "perms",
+            "perm do both"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross-apply",
+          "aliases": [
+            "cross apply",
+            "cross-application",
+            "cross applying"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reasonability",
+          "aliases": [
+            "be reasonable",
+            "reasonable standard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Uniqueness overwhelms the link",
+          "aliases": [
+            "UQ overwhelms link",
+            "uniqueness overwhelms",
+            "overwhelming uniqueness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link overwhelms uniqueness",
+          "aliases": [
+            "link overwhelms the NU",
+            "link overwhelms"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terminal defense",
+          "aliases": [
+            "terminal answer",
+            "terminal defence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence indict",
+          "aliases": [
+            "indict the evidence",
+            "indict",
+            "indicting a source",
+            "author indict"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Source indict",
+          "aliases": [
+            "source credibility",
+            "bias indict"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Analytic",
+          "aliases": [
+            "analytical argument",
+            "analytics",
+            "analytic response"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warrant comparison",
+          "aliases": [
+            "compare warrants",
+            "warrant weighing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence comparison",
+          "aliases": [
+            "compare evidence",
+            "card comparison",
+            "evidence weighing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Time frame answer",
+          "aliases": [
+            "timeframe answer",
+            "too slow",
+            "timeframe defense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Probability answer",
+          "aliases": [
+            "no probability",
+            "low probability",
+            "probability defense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Magnitude answer",
+          "aliases": [
+            "magnitude defense",
+            "low magnitude"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Threshold answer",
+          "aliases": [
+            "thresholds",
+            "threshold defense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Straight turn",
+          "aliases": [
+            "straight-turn",
+            "straight turns"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Double turn",
+          "aliases": [
+            "double-turn",
+            "double turned"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reductio ad absurdum",
+          "aliases": [
+            "reductio",
+            "reduce to absurdity",
+            "absurd consequences"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Concession",
+          "aliases": [
+            "conceding",
+            "concede",
+            "grant the argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grouping",
+          "aliases": [
+            "group arguments",
+            "grouped answer",
+            "grouping arguments"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Overview answer",
+          "aliases": [
+            "overview response",
+            "top-level answer",
+            "top level"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prove the opposite",
+          "aliases": [
+            "opposite proof",
+            "reverse argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sticky defense",
+          "aliases": [
+            "sticky",
+            "defence stays"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dropped argument",
+          "aliases": [
+            "drop",
+            "dropped",
+            "they dropped it",
+            "conceded by drop"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "New in the 2",
+          "aliases": [
+            "new in the two",
+            "new argument objection",
+            "1AR new",
+            "new in the final"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Solves case",
+          "aliases": [
+            "solves the case",
+            "solves the aff",
+            "CP solves"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Burden shift",
+          "aliases": [
+            "shifting the burden",
+            "burden-shift",
+            "burden shifting"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutual exclusivity",
+          "aliases": [
+            "mutually exclusive",
+            "not mutually exclusive",
+            "mutex"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Offense-defense framing",
+          "aliases": [
+            "flip the framing",
+            "reframe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bite the bullet",
+          "aliases": [
+            "bite the bullet response",
+            "embrace the implication"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-ballot-terms",
+      "event": "pf",
+      "theme": "ballot",
+      "text": "Name a term, box or element on a debate ballot",
+      "answers": [
+        {
+          "text": "Winner",
+          "aliases": [
+            "win",
+            "winning team",
+            "who won"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Speaker points",
+          "aliases": [
+            "speaks",
+            "points",
+            "speaker score"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Reason for decision",
+          "aliases": [
+            "RFD",
+            "rfd",
+            "reason for the decision"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Loser",
+          "aliases": [
+            "loss",
+            "losing team"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ranks",
+          "aliases": [
+            "rank",
+            "speaker rank",
+            "rankings",
+            "ranking"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Comments",
+          "aliases": [
+            "judge comments",
+            "written comments",
+            "feedback"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Side",
+          "aliases": [
+            "aff or neg",
+            "side assigned",
+            "pro or con"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Round number",
+          "aliases": [
+            "round",
+            "round info"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Room",
+          "aliases": [
+            "room number",
+            "location"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judge name",
+          "aliases": [
+            "judge",
+            "adjudicator"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Team code",
+          "aliases": [
+            "code",
+            "entry code",
+            "debater code"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speaker names",
+          "aliases": [
+            "debater names",
+            "names"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Event",
+          "aliases": [
+            "division",
+            "event name"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution",
+          "aliases": [
+            "topic",
+            "motion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speaker order",
+          "aliases": [
+            "speaking order",
+            "speaker position"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Time",
+          "aliases": [
+            "start time",
+            "round time"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Flight",
+          "aliases": [
+            "flight letter",
+            "flight a",
+            "flight b"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Opponent code",
+          "aliases": [
+            "opponent",
+            "opposing team"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bye",
+          "aliases": [
+            "bye round",
+            "automatic win"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Forfeit",
+          "aliases": [
+            "ff win",
+            "forfeit win",
+            "no show"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Double loss",
+          "aliases": [
+            "double-loss",
+            "both lose",
+            "double L"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Low-point win",
+          "aliases": [
+            "low point win",
+            "LPW",
+            "low points win"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tiebreaker",
+          "aliases": [
+            "tie breaker",
+            "tiebreak",
+            "tie-break"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decision",
+          "aliases": [
+            "ballot decision",
+            "result"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panel",
+          "aliases": [
+            "panel of judges",
+            "judging panel",
+            "three-judge panel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chair judge",
+          "aliases": [
+            "chair",
+            "head judge",
+            "presiding judge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Award",
+          "aliases": [
+            "speaker award",
+            "top speaker"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Point scale",
+          "aliases": [
+            "scale",
+            "speaker points scale",
+            "points range"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Split decision",
+          "aliases": [
+            "split",
+            "2-1",
+            "2-1 decision"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-judge-paradigms",
+      "event": "policy",
+      "theme": "judging",
+      "text": "Name a judging paradigm or type of judge",
+      "answers": [
+        {
+          "text": "Tabula rasa",
+          "aliases": [
+            "tab",
+            "tab judge",
+            "blank slate",
+            "tabula-rasa"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Policymaker",
+          "aliases": [
+            "policy maker",
+            "policy-maker",
+            "policymaker paradigm"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lay judge",
+          "aliases": [
+            "parent judge",
+            "lay",
+            "layperson",
+            "community judge"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Flow judge",
+          "aliases": [
+            "flow",
+            "flow-based judge"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Stock issues",
+          "aliases": [
+            "stock issues judge",
+            "stock issue paradigm",
+            "stock issues paradigm"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tech judge",
+          "aliases": [
+            "tech over truth",
+            "technical judge",
+            "tech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Truth over tech",
+          "aliases": [
+            "truth judge",
+            "truth over technicalities",
+            "truth > tech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hypothesis tester",
+          "aliases": [
+            "hypothesis testing",
+            "hypothesis-testing",
+            "hypo tester"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Games player",
+          "aliases": [
+            "gamesmanship",
+            "game theory judge",
+            "games theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Critic of argument",
+          "aliases": [
+            "argument critic",
+            "critic",
+            "critic paradigm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Skills judge",
+          "aliases": [
+            "skills paradigm",
+            "skills-based judge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speaker-focused judge",
+          "aliases": [
+            "speech-focused judge",
+            "delivery judge",
+            "speaker judge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reasonability judge",
+          "aliases": [
+            "reasonability paradigm",
+            "reasonable judge",
+            "reasonable person"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Competing interpretations judge",
+          "aliases": [
+            "competing interps",
+            "competing interpretations",
+            "competing interps judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ideal-world judge",
+          "aliases": [
+            "ideal world judge",
+            "ideal world",
+            "utopian judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kritik judge",
+          "aliases": [
+            "K judge",
+            "critical judge",
+            "critical-theory judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judge who votes on presumption",
+          "aliases": [
+            "presumption judge",
+            "default presumption",
+            "presumption paradigm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judge kick judge",
+          "aliases": [
+            "judge-kick judge",
+            "judge kick paradigm",
+            "judge kick"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence-heavy judge",
+          "aliases": [
+            "card-reading judge",
+            "evidence judge",
+            "reads cards",
+            "evidence-focused"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argument-neutral judge",
+          "aliases": [
+            "neutral judge",
+            "open judge",
+            "I'll vote on anything",
+            "any argument judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "No-spreading judge",
+          "aliases": [
+            "slow judge",
+            "speed-averse judge",
+            "no speed judge",
+            "no spreading"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Former debater judge",
+          "aliases": [
+            "ex-debater",
+            "former debater",
+            "alumni judge",
+            "alum judge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coach judge",
+          "aliases": [
+            "coach",
+            "debate coach judge",
+            "teacher judge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hired judge",
+          "aliases": [
+            "hired",
+            "paid judge",
+            "judge hired",
+            "college hired judge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Judge with a paradigm sheet",
+          "aliases": [
+            "paradigm sheet",
+            "philosophy sheet",
+            "judge philosophy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Judge who calls for cards",
+          "aliases": [
+            "card caller",
+            "calls for evidence",
+            "reads cards after round"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Framework judge",
+          "aliases": [
+            "framework-first judge",
+            "framework paradigm",
+            "framework preference"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Flay",
+          "aliases": [
+            "flay judge",
+            "flay-lay"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-speaker-points",
+      "event": "ld",
+      "theme": "speaker-points",
+      "text": "Name a speaker point value, term or concept",
+      "answers": [
+        {
+          "text": "30",
+          "aliases": [
+            "thirty",
+            "30 points",
+            "perfect score",
+            "30.0"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "29",
+          "aliases": [
+            "twenty-nine",
+            "29 points",
+            "29.0"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "28",
+          "aliases": [
+            "twenty-eight",
+            "28 points",
+            "28.0"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "29.5",
+          "aliases": [
+            "twenty-nine point five",
+            "29.5 points"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "28.5",
+          "aliases": [
+            "twenty-eight point five",
+            "28.5 points"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "27",
+          "aliases": [
+            "twenty-seven",
+            "27 points",
+            "27.0"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "29.9",
+          "aliases": [
+            "twenty-nine point nine",
+            "29.9 points"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Low-point win",
+          "aliases": [
+            "LPW",
+            "low point win",
+            "lpw"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speaker award",
+          "aliases": [
+            "top speaker",
+            "speaker awards",
+            "best speaker"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speaker rank",
+          "aliases": [
+            "ranks",
+            "ranking",
+            "rank"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speaks",
+          "aliases": [
+            "speaker points",
+            "points",
+            "speaker scores"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "26",
+          "aliases": [
+            "twenty-six",
+            "26 points",
+            "26.0"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "25",
+          "aliases": [
+            "twenty-five",
+            "25 points",
+            "25.0"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "29.7",
+          "aliases": [
+            "29.7 points",
+            "twenty-nine point seven"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "29.8",
+          "aliases": [
+            "29.8 points",
+            "twenty-nine point eight"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Point inflation",
+          "aliases": [
+            "speaker point inflation",
+            "inflation",
+            "inflated speaks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tied speaks",
+          "aliases": [
+            "tied speaker points",
+            "tie in speaks",
+            "speaker point ties"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speaker point scale",
+          "aliases": [
+            "speaks scale",
+            "points scale",
+            "scale"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Half point",
+          "aliases": [
+            "half points",
+            "0.5",
+            "half point increment",
+            ".5"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tenth of a point",
+          "aliases": [
+            "tenths",
+            "decimals",
+            "decimal speaks",
+            "0.1"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adjusted points",
+          "aliases": [
+            "adjusted speaks",
+            "adjusted speaker points",
+            "adjusted"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Drop high-low",
+          "aliases": [
+            "drop high low",
+            "drop-high-low",
+            "dropping high and low",
+            "high-low dropped"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Total speaker points",
+          "aliases": [
+            "total speaks",
+            "sum of speaks",
+            "points total"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Judge variance",
+          "aliases": [
+            "judge point variance",
+            "points variance",
+            "variance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Z-score",
+          "aliases": [
+            "z score",
+            "standardized points",
+            "judge-adjusted speaks",
+            "zscore"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Points tiebreaker",
+          "aliases": [
+            "speaks tiebreaker",
+            "speaks as tiebreak",
+            "points tiebreak"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-elim-rounds",
+      "event": "policy",
+      "theme": "tournaments",
+      "text": "Name a round of a debate tournament",
+      "answers": [
+        {
+          "text": "Finals",
+          "aliases": [
+            "final",
+            "final round",
+            "championship round"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Semifinals",
+          "aliases": [
+            "semis",
+            "semi-finals",
+            "semifinal",
+            "semi finals"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Quarterfinals",
+          "aliases": [
+            "quarters",
+            "quarter-finals",
+            "quarterfinal",
+            "quarter finals"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Octofinals",
+          "aliases": [
+            "octos",
+            "octo-finals",
+            "octofinal",
+            "octo finals"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Prelims",
+          "aliases": [
+            "preliminary rounds",
+            "prelim",
+            "preliminary round",
+            "preliminaries"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Double octofinals",
+          "aliases": [
+            "double octos",
+            "doubles",
+            "double-octos",
+            "double octofinal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Triple octofinals",
+          "aliases": [
+            "triple octos",
+            "triples",
+            "triple-octos",
+            "triple octofinal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Round 1",
+          "aliases": [
+            "first round",
+            "round one",
+            "r1"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Round 2",
+          "aliases": [
+            "second round",
+            "round two",
+            "r2"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Round 3",
+          "aliases": [
+            "third round",
+            "round three",
+            "r3"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Round 4",
+          "aliases": [
+            "fourth round",
+            "round four",
+            "r4"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Round 5",
+          "aliases": [
+            "fifth round",
+            "round five",
+            "r5"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Round 6",
+          "aliases": [
+            "sixth round",
+            "round six",
+            "r6"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Quadruple octofinals",
+          "aliases": [
+            "quad octos",
+            "quadruple octos",
+            "quads",
+            "quad-octos"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Elimination rounds",
+          "aliases": [
+            "elims",
+            "elim rounds",
+            "elimination round",
+            "elim"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Partial elimination rounds",
+          "aliases": [
+            "partial elims",
+            "partials",
+            "partial elim"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Double elimination rounds",
+          "aliases": [
+            "double elims",
+            "double-elimination",
+            "double elimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Round 7",
+          "aliases": [
+            "seventh round",
+            "round seven",
+            "r7"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Round 8",
+          "aliases": [
+            "eighth round",
+            "round eight",
+            "r8"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bracket",
+          "aliases": [
+            "bracket round",
+            "playoff bracket"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bid round",
+          "aliases": [
+            "bid rounds",
+            "bid-round",
+            "bid level round"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Break round",
+          "aliases": [
+            "break rounds",
+            "breaking round",
+            "break"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bubble round",
+          "aliases": [
+            "bubble",
+            "bubble rounds",
+            "clearing round"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power-matched round",
+          "aliases": [
+            "power match",
+            "power matched",
+            "power-match",
+            "power-matched"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Preset round",
+          "aliases": [
+            "preset",
+            "pre-set round",
+            "preset rounds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Round robin",
+          "aliases": [
+            "round-robin",
+            "robin",
+            "RR round"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Final four",
+          "aliases": [
+            "final 4",
+            "final-four"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Consolation round",
+          "aliases": [
+            "consolation",
+            "consolation bracket",
+            "third place round",
+            "third-place round"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-nsda-events",
+      "event": "pf",
+      "theme": "nsda-events",
+      "text": "Name a speech or debate event",
+      "answers": [
+        {
+          "text": "Policy debate",
+          "aliases": [
+            "policy",
+            "cross-examination debate",
+            "team policy",
+            "CX debate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lincoln-Douglas debate",
+          "aliases": [
+            "LD",
+            "LD debate",
+            "Lincoln Douglas",
+            "lincoln-douglas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Public Forum debate",
+          "aliases": [
+            "PF",
+            "public forum",
+            "PF debate"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Congressional debate",
+          "aliases": [
+            "congress",
+            "student congress",
+            "congressional"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Original oratory",
+          "aliases": [
+            "oratory",
+            "OO",
+            "original oratory"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Extemporaneous speaking",
+          "aliases": [
+            "extemp",
+            "extemporaneous",
+            "extemp speaking"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dramatic interpretation",
+          "aliases": [
+            "DI",
+            "dramatic interp",
+            "drama"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Humorous interpretation",
+          "aliases": [
+            "HI",
+            "humorous interp",
+            "humor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Duo interpretation",
+          "aliases": [
+            "duo",
+            "duo interp",
+            "duo interpretation",
+            "duet acting"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "World Schools debate",
+          "aliases": [
+            "world schools",
+            "WSDC",
+            "worlds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impromptu speaking",
+          "aliases": [
+            "impromptu",
+            "impromptu speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Informative speaking",
+          "aliases": [
+            "informative",
+            "info",
+            "oral interpretation informative",
+            "expository"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Declamation",
+          "aliases": [
+            "declamatory",
+            "declam",
+            "oratorical declamation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prose interpretation",
+          "aliases": [
+            "prose",
+            "prose interp",
+            "prose reading"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poetry interpretation",
+          "aliases": [
+            "poetry",
+            "poetry interp",
+            "poetry reading"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Program oral interpretation",
+          "aliases": [
+            "POI",
+            "program oral interp",
+            "oral interpretation program",
+            "program oral interp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Storytelling",
+          "aliases": [
+            "story telling",
+            "storytelling event"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Domestic extemporaneous speaking",
+          "aliases": [
+            "domestic extemp",
+            "domestic extemporaneous",
+            "USX",
+            "US extemp",
+            "extemp domestic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International extemporaneous speaking",
+          "aliases": [
+            "international extemp",
+            "IX",
+            "international extemporaneous",
+            "extemp international"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spontaneous argumentation",
+          "aliases": [
+            "SPAR",
+            "spar debate",
+            "spontaneous argument",
+            "spar"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Parliamentary debate",
+          "aliases": [
+            "parli",
+            "parliamentary",
+            "NPDA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Big Questions",
+          "aliases": [
+            "BQ",
+            "big questions debate",
+            "big question"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commentary",
+          "aliases": [
+            "commentary speaking",
+            "editorial commentary"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Radio speaking",
+          "aliases": [
+            "radio",
+            "radio announcing",
+            "broadcast speaking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "After-dinner speaking",
+          "aliases": [
+            "after dinner speaking",
+            "ADS",
+            "after dinner"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Persuasive speaking",
+          "aliases": [
+            "persuasion",
+            "persuasive",
+            "persuasive speech"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Communication analysis",
+          "aliases": [
+            "comm analysis",
+            "CA",
+            "rhetorical analysis"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    }
+  ]
+}

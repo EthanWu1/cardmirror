@@ -1,0 +1,4476 @@
+{
+  "slice": "sci-tech-env",
+  "prompts": [
+    {
+      "id": "xl-sci-tech-env-env-treaties",
+      "event": "pf",
+      "theme": "environmental-treaties",
+      "text": "Name an international environmental treaty or convention",
+      "answers": [
+        {
+          "text": "Paris Agreement",
+          "aliases": [
+            "paris accord",
+            "paris climate agreement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kyoto Protocol",
+          "aliases": [
+            "kyoto"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Montreal Protocol",
+          "aliases": [
+            "montreal protocol on substances that deplete the ozone layer"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Convention on Biological Diversity",
+          "aliases": [
+            "cbd",
+            "biodiversity convention"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "CITES",
+          "aliases": [
+            "convention on international trade in endangered species",
+            "washington convention",
+            "cites convention"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ramsar Convention",
+          "aliases": [
+            "ramsar",
+            "convention on wetlands",
+            "ramsar convention on wetlands"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Basel Convention",
+          "aliases": [
+            "basel convention on hazardous wastes",
+            "basel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNCLOS",
+          "aliases": [
+            "law of the sea convention",
+            "united nations convention on the law of the sea",
+            "law of the sea"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UNFCCC",
+          "aliases": [
+            "united nations framework convention on climate change",
+            "framework convention on climate change"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antarctic Treaty",
+          "aliases": [
+            "antarctic treaty system",
+            "antarctic treaty of 1959"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stockholm Convention",
+          "aliases": [
+            "stockholm convention on persistent organic pollutants",
+            "pops convention"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Minamata Convention",
+          "aliases": [
+            "minamata convention on mercury",
+            "mercury convention"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kigali Amendment",
+          "aliases": [
+            "kigali agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kunming-Montreal Global Biodiversity Framework",
+          "aliases": [
+            "gbf",
+            "global biodiversity framework",
+            "kunming montreal",
+            "kunming-montreal framework"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "High Seas Treaty",
+          "aliases": [
+            "bbnj",
+            "biodiversity beyond national jurisdiction",
+            "bbnj agreement",
+            "high seas agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "MARPOL",
+          "aliases": [
+            "marpol convention",
+            "international convention for the prevention of pollution from ships"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cartagena Protocol on Biosafety",
+          "aliases": [
+            "cartagena protocol",
+            "biosafety protocol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nagoya Protocol",
+          "aliases": [
+            "nagoya protocol on access and benefit sharing",
+            "abs protocol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rotterdam Convention",
+          "aliases": [
+            "rotterdam convention on prior informed consent",
+            "pic convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UN Convention to Combat Desertification",
+          "aliases": [
+            "unccd",
+            "desertification convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convention on Migratory Species",
+          "aliases": [
+            "cms",
+            "bonn convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Heritage Convention",
+          "aliases": [
+            "whc",
+            "unesco world heritage convention",
+            "convention concerning the protection of the world cultural and natural heritage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Convention for the Regulation of Whaling",
+          "aliases": [
+            "icrw",
+            "whaling convention",
+            "international whaling commission convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vienna Convention for the Protection of the Ozone Layer",
+          "aliases": [
+            "vienna convention",
+            "vienna ozone convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convention on Long-Range Transboundary Air Pollution",
+          "aliases": [
+            "clrtap",
+            "lrtap",
+            "geneva convention on air pollution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Madrid Protocol",
+          "aliases": [
+            "protocol on environmental protection to the antarctic treaty",
+            "antarctic environmental protocol",
+            "madrid protocol on antarctica"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CCAMLR",
+          "aliases": [
+            "convention on the conservation of antarctic marine living resources",
+            "ccamlr convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "London Convention",
+          "aliases": [
+            "london protocol",
+            "london convention on dumping",
+            "convention on the prevention of marine pollution by dumping of wastes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Espoo Convention",
+          "aliases": [
+            "convention on environmental impact assessment in a transboundary context",
+            "espoo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aarhus Convention",
+          "aliases": [
+            "aarhus",
+            "convention on access to information public participation and access to justice in environmental matters"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Escazu Agreement",
+          "aliases": [
+            "escazu",
+            "regional agreement on access to information in latin america and the caribbean"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bamako Convention",
+          "aliases": [
+            "bamako convention on hazardous waste in africa",
+            "bamako"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "OSPAR Convention",
+          "aliases": [
+            "ospar",
+            "convention for the protection of the marine environment of the north-east atlantic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helsinki Convention",
+          "aliases": [
+            "helcom",
+            "baltic marine environment convention",
+            "convention on the protection of the marine environment of the baltic sea area"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barcelona Convention",
+          "aliases": [
+            "mediterranean action plan convention",
+            "convention for the protection of the mediterranean sea against pollution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gothenburg Protocol",
+          "aliases": [
+            "protocol to abate acidification eutrophication and ground-level ozone",
+            "gothenburg protocol 1999"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Water Convention",
+          "aliases": [
+            "helsinki water convention",
+            "convention on the protection and use of transboundary watercourses and international lakes",
+            "unece water convention"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Treaty on Plant Genetic Resources for Food and Agriculture",
+          "aliases": [
+            "itpgrfa",
+            "seed treaty",
+            "plant treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Tropical Timber Agreement",
+          "aliases": [
+            "itta",
+            "tropical timber agreement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agreement on the Conservation of African-Eurasian Migratory Waterbirds",
+          "aliases": [
+            "aewa",
+            "waterbird agreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agreement on the Conservation of Albatrosses and Petrels",
+          "aliases": [
+            "acap",
+            "albatross agreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Great Lakes Water Quality Agreement",
+          "aliases": [
+            "glwqa",
+            "great lakes agreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pacific Salmon Treaty",
+          "aliases": [
+            "us-canada pacific salmon treaty",
+            "salmon treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on Nuclear Safety",
+          "aliases": [
+            "cns",
+            "nuclear safety convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on Early Notification of a Nuclear Accident",
+          "aliases": [
+            "early notification convention",
+            "nuclear accident notification convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vienna Convention on Civil Liability for Nuclear Damage",
+          "aliases": [
+            "nuclear liability convention",
+            "paris convention on nuclear third party liability"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nairobi Convention",
+          "aliases": [
+            "nairobi convention on the western indian ocean",
+            "convention for the protection of the marine and coastal environment of the western indian ocean"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Abidjan Convention",
+          "aliases": [
+            "abidjan convention on west africa marine environment",
+            "west and central africa convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cartagena Convention",
+          "aliases": [
+            "cartagena convention on the wider caribbean",
+            "convention for the protection and development of the marine environment of the wider caribbean region"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alpine Convention",
+          "aliases": [
+            "convention on the protection of the alps",
+            "alps convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carpathian Convention",
+          "aliases": [
+            "framework convention on the protection and sustainable development of the carpathians"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tehran Convention",
+          "aliases": [
+            "framework convention for the protection of the marine environment of the caspian sea",
+            "caspian sea convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Waigani Convention",
+          "aliases": [
+            "waigani",
+            "waigani convention on hazardous waste in the pacific"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Noumea Convention",
+          "aliases": [
+            "noumea",
+            "convention for the protection of natural resources and environment of the south pacific region"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ENMOD Convention",
+          "aliases": [
+            "enmod",
+            "environmental modification convention",
+            "convention on the prohibition of military or any other hostile use of environmental modification techniques"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention for the Conservation of Antarctic Seals",
+          "aliases": [
+            "antarctic seals convention",
+            "ccas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "North Pacific Fur Seal Convention",
+          "aliases": [
+            "fur seal convention",
+            "fur seal treaty of 1911",
+            "fur seal treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agreement on the Conservation of Polar Bears",
+          "aliases": [
+            "polar bear agreement",
+            "polar bear treaty",
+            "1973 polar bear agreement",
+            "oslo agreement on polar bears"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-env-disasters",
+      "event": "ld",
+      "theme": "environmental-disasters",
+      "text": "Name a major environmental disaster or pollution incident",
+      "answers": [
+        {
+          "text": "Chernobyl",
+          "aliases": [
+            "chernobyl disaster",
+            "chornobyl",
+            "chernobyl nuclear disaster"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fukushima",
+          "aliases": [
+            "fukushima daiichi",
+            "fukushima nuclear disaster",
+            "fukushima accident"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Exxon Valdez oil spill",
+          "aliases": [
+            "exxon valdez",
+            "valdez oil spill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Deepwater Horizon",
+          "aliases": [
+            "bp oil spill",
+            "gulf oil spill",
+            "macondo",
+            "deepwater horizon oil spill",
+            "gulf of mexico oil spill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bhopal disaster",
+          "aliases": [
+            "bhopal",
+            "bhopal gas tragedy",
+            "union carbide bhopal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Three Mile Island",
+          "aliases": [
+            "tmi",
+            "three mile island accident"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Love Canal",
+          "aliases": [
+            "love canal toxic waste"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flint water crisis",
+          "aliases": [
+            "flint",
+            "flint lead crisis",
+            "flint michigan water crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dust Bowl",
+          "aliases": [
+            "the dust bowl",
+            "dirty thirties"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Great Smog of London",
+          "aliases": [
+            "great smog",
+            "london smog of 1952",
+            "1952 london smog"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aral Sea disaster",
+          "aliases": [
+            "aral sea",
+            "aral sea shrinking",
+            "aral sea desiccation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Minamata disease",
+          "aliases": [
+            "minamata",
+            "minamata mercury poisoning",
+            "minamata bay"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Torrey Canyon oil spill",
+          "aliases": [
+            "torrey canyon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cuyahoga River fire",
+          "aliases": [
+            "cuyahoga river burning",
+            "cuyahoga river"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Santa Barbara oil spill",
+          "aliases": [
+            "1969 santa barbara oil spill",
+            "santa barbara blowout"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Amoco Cadiz oil spill",
+          "aliases": [
+            "amoco cadiz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prestige oil spill",
+          "aliases": [
+            "prestige tanker spill",
+            "prestige"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seveso disaster",
+          "aliases": [
+            "seveso",
+            "icmesa disaster",
+            "seveso dioxin release"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Donora smog",
+          "aliases": [
+            "donora fog",
+            "1948 donora smog",
+            "donora"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kingston coal ash spill",
+          "aliases": [
+            "tva kingston spill",
+            "kingston fossil plant spill",
+            "tennessee coal ash spill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brumadinho dam disaster",
+          "aliases": [
+            "brumadinho",
+            "brumadinho dam collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mariana dam disaster",
+          "aliases": [
+            "mariana",
+            "samarco dam failure",
+            "bento rodrigues",
+            "fundao dam",
+            "mariana dam collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ok Tedi mine disaster",
+          "aliases": [
+            "ok tedi",
+            "ok tedi mine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Niger Delta oil spills",
+          "aliases": [
+            "niger delta pollution",
+            "ogoniland oil spills",
+            "niger delta oil pollution",
+            "ogoniland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aliso Canyon gas leak",
+          "aliases": [
+            "aliso canyon",
+            "porter ranch gas leak",
+            "aliso canyon methane leak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "East Palestine train derailment",
+          "aliases": [
+            "east palestine",
+            "east palestine derailment",
+            "east palestine ohio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ixtoc I oil spill",
+          "aliases": [
+            "ixtoc",
+            "ixtoc 1"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kuwait oil fires",
+          "aliases": [
+            "gulf war oil fires",
+            "kuwait oil well fires",
+            "1991 kuwait oil fires"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Windscale fire",
+          "aliases": [
+            "windscale",
+            "sellafield windscale accident",
+            "windscale accident",
+            "windscale 1957"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Goiania accident",
+          "aliases": [
+            "goiania",
+            "goiania radiological accident",
+            "cesium-137 goiania"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kyshtym disaster",
+          "aliases": [
+            "kyshtym",
+            "mayak accident",
+            "mayak disaster",
+            "1957 kyshtym"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sandoz chemical spill",
+          "aliases": [
+            "schweizerhalle",
+            "sandoz spill",
+            "rhine chemical spill",
+            "1986 rhine spill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baia Mare cyanide spill",
+          "aliases": [
+            "baia mare",
+            "tisza cyanide spill",
+            "baia mare disaster"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aznalcollar mine spill",
+          "aliases": [
+            "aznalcollar",
+            "donana toxic spill",
+            "los frailes mine spill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Great Pacific Garbage Patch",
+          "aliases": [
+            "pacific garbage patch",
+            "pacific trash vortex",
+            "gpgp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gulf of Mexico dead zone",
+          "aliases": [
+            "dead zone",
+            "hypoxic zone",
+            "gulf dead zone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Australian Black Summer bushfires",
+          "aliases": [
+            "black summer",
+            "2019-20 australian bushfires",
+            "black summer fires"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amazon fires of 2019",
+          "aliases": [
+            "2019 amazon fires",
+            "amazon rainforest fires",
+            "amazon fires"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Walkerton E. coli outbreak",
+          "aliases": [
+            "walkerton",
+            "walkerton water tragedy",
+            "walkerton contamination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Camelford water pollution incident",
+          "aliases": [
+            "camelford",
+            "lowermoor incident",
+            "camelford poisoning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Times Beach dioxin contamination",
+          "aliases": [
+            "times beach",
+            "times beach missouri"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lake Peigneur drilling disaster",
+          "aliases": [
+            "lake peigneur",
+            "peigneur sinkhole",
+            "1980 lake peigneur"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chalk River accident",
+          "aliases": [
+            "chalk river 1952",
+            "nru accident",
+            "chalk river nuclear accident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tokaimura criticality accident",
+          "aliases": [
+            "tokaimura",
+            "tokaimura nuclear accident",
+            "jco criticality accident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lac-Megantic derailment",
+          "aliases": [
+            "lac-megantic",
+            "lac megantic",
+            "lac-megantic rail disaster"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hinkley groundwater contamination",
+          "aliases": [
+            "hinkley chromium",
+            "erin brockovich hinkley",
+            "hinkley california contamination",
+            "pg&e hinkley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lake Karachay contamination",
+          "aliases": [
+            "lake karachay",
+            "karachay",
+            "lake karachai"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Hanford tank leaks",
+          "aliases": [
+            "hanford",
+            "hanford site contamination",
+            "hanford nuclear site"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mayak plutonium plant contamination",
+          "aliases": [
+            "techa river contamination",
+            "techa river",
+            "mayak plant contamination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kolontar red sludge spill",
+          "aliases": [
+            "ajka alumina plant accident",
+            "hungarian red sludge spill",
+            "red sludge disaster",
+            "ajka"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cubatao pollution crisis",
+          "aliases": [
+            "cubatao",
+            "valley of death cubatao",
+            "cubatao brazil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jilin chemical plant explosion",
+          "aliases": [
+            "songhua river benzene spill",
+            "songhua river spill",
+            "2005 jilin explosion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gold King Mine spill",
+          "aliases": [
+            "gold king mine",
+            "animas river spill",
+            "animas river mine spill",
+            "gold king mine wastewater spill"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-climate-policies",
+      "event": "congress",
+      "theme": "climate-policy",
+      "text": "Name a climate or energy policy proposal or mechanism",
+      "answers": [
+        {
+          "text": "Carbon tax",
+          "aliases": [
+            "carbon pricing",
+            "tax on carbon",
+            "price on carbon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cap and trade",
+          "aliases": [
+            "cap-and-trade",
+            "emissions trading",
+            "emissions trading system",
+            "ets"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Green New Deal",
+          "aliases": [
+            "gnd"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Renewable portfolio standard",
+          "aliases": [
+            "rps",
+            "renewable portfolio standards",
+            "renewable energy standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Feed-in tariff",
+          "aliases": [
+            "feed in tariff",
+            "fit",
+            "feed-in tariffs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Net metering",
+          "aliases": [
+            "net energy metering",
+            "nem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Production tax credit",
+          "aliases": [
+            "ptc",
+            "wind production tax credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Investment tax credit",
+          "aliases": [
+            "itc",
+            "solar investment tax credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fuel economy standards",
+          "aliases": [
+            "cafe",
+            "cafe standards",
+            "corporate average fuel economy",
+            "fuel efficiency standards"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Electric vehicle mandate",
+          "aliases": [
+            "ev mandate",
+            "zev mandate",
+            "gas car ban",
+            "ice ban",
+            "ev tax credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carbon border adjustment",
+          "aliases": [
+            "cbam",
+            "carbon border tax",
+            "border carbon adjustment",
+            "carbon tariff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clean Power Plan",
+          "aliases": [
+            "cpp",
+            "obama clean power plan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fossil fuel subsidy removal",
+          "aliases": [
+            "end fossil fuel subsidies",
+            "subsidy phase-out",
+            "fossil subsidy reform"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carbon offsets",
+          "aliases": [
+            "carbon credits",
+            "offsetting",
+            "voluntary carbon market"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Net zero pledges",
+          "aliases": [
+            "net zero",
+            "net-zero targets",
+            "net zero by 2050"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nationally determined contributions",
+          "aliases": [
+            "ndc",
+            "ndcs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carbon dividend",
+          "aliases": [
+            "fee and dividend",
+            "carbon fee and dividend",
+            "citizens climate lobby plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clean energy standard",
+          "aliases": [
+            "ces",
+            "clean electricity standard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "REDD+",
+          "aliases": [
+            "redd",
+            "reducing emissions from deforestation and forest degradation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Loss and damage fund",
+          "aliases": [
+            "loss and damage",
+            "frld",
+            "fund for responding to loss and damage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Climate finance",
+          "aliases": [
+            "green climate fund",
+            "100 billion pledge",
+            "climate finance pledge",
+            "$100 billion goal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Just transition",
+          "aliases": [
+            "just transition fund",
+            "coal worker transition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coal phase-out",
+          "aliases": [
+            "coal phaseout",
+            "end coal",
+            "phase out coal",
+            "coal retirement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Divestment",
+          "aliases": [
+            "fossil fuel divestment",
+            "divest from fossil fuels"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Methane fee",
+          "aliases": [
+            "waste emissions charge",
+            "methane emissions charge",
+            "methane tax"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energy efficiency standards",
+          "aliases": [
+            "appliance standards",
+            "building codes",
+            "energy star standards"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Low-carbon fuel standard",
+          "aliases": [
+            "lcfs",
+            "low carbon fuel standard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Building electrification",
+          "aliases": [
+            "gas stove ban",
+            "heat pump mandates",
+            "natural gas ban in new buildings",
+            "electrify everything"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congestion pricing",
+          "aliases": [
+            "road pricing",
+            "congestion charge",
+            "cordon pricing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Green bonds",
+          "aliases": [
+            "climate bonds",
+            "green bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social cost of carbon",
+          "aliases": [
+            "scc",
+            "social cost of greenhouse gases"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fracking ban",
+          "aliases": [
+            "hydraulic fracturing ban",
+            "fracking moratorium"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Drilling moratorium",
+          "aliases": [
+            "ban on new oil and gas leases",
+            "leasing moratorium",
+            "arctic drilling ban"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pipeline cancellation",
+          "aliases": [
+            "keystone xl cancellation",
+            "keystone xl",
+            "pipeline permit revocation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear expansion",
+          "aliases": [
+            "nuclear power subsidies",
+            "advanced nuclear support",
+            "nuclear production tax credit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hydrogen hubs",
+          "aliases": [
+            "regional clean hydrogen hubs",
+            "h2hubs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "45Q carbon capture tax credit",
+          "aliases": [
+            "45q",
+            "section 45q",
+            "carbon sequestration credit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "45V clean hydrogen credit",
+          "aliases": [
+            "45v",
+            "hydrogen production tax credit",
+            "section 45v"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "45X advanced manufacturing credit",
+          "aliases": [
+            "45x",
+            "advanced manufacturing production credit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Managed retreat",
+          "aliases": [
+            "climate relocation",
+            "buyouts for floodplains",
+            "planned retreat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adaptation funding",
+          "aliases": [
+            "adaptation fund",
+            "resilience funding",
+            "climate adaptation finance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Climate reparations",
+          "aliases": [
+            "climate debt",
+            "reparations for climate change"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ecocide law",
+          "aliases": [
+            "ecocide",
+            "criminalize ecocide",
+            "ecocide as international crime"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rights of nature",
+          "aliases": [
+            "legal personhood for nature",
+            "rights of nature laws"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Weatherization Assistance Program",
+          "aliases": [
+            "wap",
+            "weatherization program",
+            "weatherization"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grid modernization",
+          "aliases": [
+            "transmission buildout",
+            "grid expansion",
+            "smart grid investment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Permitting reform",
+          "aliases": [
+            "nepa reform",
+            "transmission permitting reform",
+            "energy permitting reform"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public transit investment",
+          "aliases": [
+            "mass transit funding",
+            "high-speed rail",
+            "high speed rail funding"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cash for Clunkers",
+          "aliases": [
+            "car allowance rebate system",
+            "clunkers program",
+            "cars program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Article 6 carbon markets",
+          "aliases": [
+            "article 6",
+            "article 6.4",
+            "sectoral crediting mechanism",
+            "paris article 6 carbon markets",
+            "internationally transferred mitigation outcomes",
+            "itmos"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-climate-impacts",
+      "event": "pf",
+      "theme": "climate-impacts",
+      "text": "Name a projected or observed impact of climate change",
+      "answers": [
+        {
+          "text": "Sea level rise",
+          "aliases": [
+            "rising seas",
+            "rising sea levels",
+            "sea-level rise"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Heat waves",
+          "aliases": [
+            "heatwaves",
+            "extreme heat",
+            "heat wave"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Drought",
+          "aliases": [
+            "droughts",
+            "megadroughts"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Wildfires",
+          "aliases": [
+            "forest fires",
+            "wildfire",
+            "bushfires"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Melting ice caps",
+          "aliases": [
+            "glacier retreat",
+            "melting glaciers",
+            "ice melt",
+            "arctic ice loss",
+            "ice sheet loss"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Coral bleaching",
+          "aliases": [
+            "coral reef loss",
+            "coral reef die-off",
+            "bleached reefs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ocean acidification",
+          "aliases": [
+            "acidifying oceans",
+            "ocean ph decline"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Stronger hurricanes",
+          "aliases": [
+            "more intense hurricanes",
+            "tropical cyclone intensification",
+            "extreme storms",
+            "hurricane intensification",
+            "typhoons"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flooding",
+          "aliases": [
+            "floods",
+            "inland flooding",
+            "coastal flooding",
+            "flash floods"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Species extinction",
+          "aliases": [
+            "biodiversity loss",
+            "mass extinction",
+            "habitat loss",
+            "extinctions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crop failures",
+          "aliases": [
+            "food insecurity",
+            "reduced crop yields",
+            "agricultural losses",
+            "famine",
+            "lower yields"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Water scarcity",
+          "aliases": [
+            "water shortages",
+            "freshwater scarcity",
+            "water stress"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Climate migration",
+          "aliases": [
+            "climate refugees",
+            "displacement",
+            "forced migration",
+            "climate-induced migration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Permafrost thaw",
+          "aliases": [
+            "thawing permafrost",
+            "permafrost melt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spread of disease",
+          "aliases": [
+            "vector-borne disease expansion",
+            "malaria range expansion",
+            "disease spread",
+            "mosquito range expansion",
+            "dengue spread"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Heat-related deaths",
+          "aliases": [
+            "heat mortality",
+            "heat stroke deaths",
+            "excess heat deaths"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Coastal erosion",
+          "aliases": [
+            "shoreline retreat",
+            "beach erosion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saltwater intrusion",
+          "aliases": [
+            "salinization of groundwater",
+            "salt intrusion",
+            "aquifer salinization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Storm surge",
+          "aliases": [
+            "storm surges",
+            "surge flooding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marine heatwaves",
+          "aliases": [
+            "ocean heatwaves",
+            "marine heat waves",
+            "ocean heat waves"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shifting monsoons",
+          "aliases": [
+            "monsoon changes",
+            "changing monsoon patterns",
+            "erratic monsoons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Desertification",
+          "aliases": [
+            "land degradation",
+            "spreading deserts",
+            "sahel desertification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Loss of snowpack",
+          "aliases": [
+            "declining snowpack",
+            "snowpack decline",
+            "less snow",
+            "shrinking snowpack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Island nation inundation",
+          "aliases": [
+            "sinking islands",
+            "loss of island nations",
+            "tuvalu inundation",
+            "small island states loss",
+            "disappearing island nations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fisheries decline",
+          "aliases": [
+            "fish stock shifts",
+            "collapsing fisheries",
+            "fish migration poleward"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic losses",
+          "aliases": [
+            "gdp loss",
+            "damage costs",
+            "economic damage",
+            "economic costs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Insurance market retreat",
+          "aliases": [
+            "insurance crisis",
+            "uninsurable homes",
+            "insurers leaving",
+            "insurers pulling out"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conflict and instability",
+          "aliases": [
+            "climate conflict",
+            "resource wars",
+            "climate-driven conflict",
+            "conflict risk",
+            "climate security risk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Algal blooms",
+          "aliases": [
+            "harmful algal blooms",
+            "red tide",
+            "toxic algae",
+            "habs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tree mortality",
+          "aliases": [
+            "forest dieback",
+            "forest die-off",
+            "tree die-off"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bark beetle outbreaks",
+          "aliases": [
+            "pine beetle",
+            "mountain pine beetle",
+            "insect outbreaks",
+            "bark beetle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Power grid strain",
+          "aliases": [
+            "blackouts",
+            "grid failures",
+            "electricity demand spikes",
+            "infrastructure damage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eco-anxiety",
+          "aliases": [
+            "climate anxiety",
+            "mental health impacts",
+            "solastalgia",
+            "climate grief"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food price spikes",
+          "aliases": [
+            "higher food prices",
+            "food price volatility",
+            "commodity price shocks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Longer allergy seasons",
+          "aliases": [
+            "pollen season lengthening",
+            "allergy season",
+            "more pollen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jet stream disruption",
+          "aliases": [
+            "wavier jet stream",
+            "polar vortex disruption",
+            "jet stream changes",
+            "stalled weather patterns",
+            "weather whiplash"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lake drying",
+          "aliases": [
+            "shrinking lakes",
+            "lake level decline",
+            "drying lakes",
+            "lake shrinkage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tropical expansion",
+          "aliases": [
+            "hadley cell expansion",
+            "expanding tropics",
+            "subtropical dry zones expansion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Loss of cultural heritage sites",
+          "aliases": [
+            "heritage sites at risk",
+            "lost cultural heritage",
+            "threatened world heritage sites"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thermal expansion of oceans",
+          "aliases": [
+            "thermal expansion",
+            "ocean warming",
+            "ocean heat uptake"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Glacial lake outburst floods",
+          "aliases": [
+            "glofs",
+            "glof",
+            "glacier lake outburst",
+            "glacial outburst floods"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sea ice albedo loss",
+          "aliases": [
+            "arctic amplification",
+            "albedo feedback",
+            "ice-albedo feedback"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zoonotic spillover risk",
+          "aliases": [
+            "new zoonoses",
+            "pandemic risk from habitat change",
+            "zoonotic disease emergence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nutrient decline in crops",
+          "aliases": [
+            "lower protein in crops",
+            "crop nutrient decline",
+            "zinc and iron loss in crops",
+            "co2 nutrient dilution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ocean deoxygenation",
+          "aliases": [
+            "ocean oxygen loss",
+            "deoxygenation",
+            "oxygen minimum zone expansion",
+            "declining ocean oxygen",
+            "hypoxia"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-fossil-fuels",
+      "event": "pf",
+      "theme": "fossil-fuels",
+      "text": "Name a fossil fuel or petroleum product",
+      "answers": [
+        {
+          "text": "Coal",
+          "aliases": [
+            "coal energy",
+            "thermal coal",
+            "steam coal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Crude oil",
+          "aliases": [
+            "oil",
+            "petroleum",
+            "crude"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Natural gas",
+          "aliases": [
+            "gas",
+            "methane gas",
+            "fossil gas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gasoline",
+          "aliases": [
+            "petrol",
+            "gas for cars",
+            "motor gasoline"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Diesel",
+          "aliases": [
+            "diesel fuel",
+            "diesel oil"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Liquefied natural gas",
+          "aliases": [
+            "lng"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Propane",
+          "aliases": [
+            "lpg",
+            "liquefied petroleum gas",
+            "autogas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kerosene",
+          "aliases": [
+            "paraffin oil",
+            "lamp oil"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jet fuel",
+          "aliases": [
+            "aviation fuel",
+            "jet a",
+            "jet a-1"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shale oil",
+          "aliases": [
+            "tight oil",
+            "fracked oil",
+            "light tight oil"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shale gas",
+          "aliases": [
+            "fracked gas",
+            "tight gas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oil sands",
+          "aliases": [
+            "tar sands",
+            "bituminous sands",
+            "athabasca oil sands"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anthracite",
+          "aliases": [
+            "hard coal",
+            "anthracite coal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bituminous coal",
+          "aliases": [
+            "soft coal",
+            "bituminous"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lignite",
+          "aliases": [
+            "brown coal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sub-bituminous coal",
+          "aliases": [
+            "subbituminous coal",
+            "sub bituminous",
+            "subbituminous"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peat",
+          "aliases": [
+            "peat fuel",
+            "turf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heavy fuel oil",
+          "aliases": [
+            "bunker fuel",
+            "residual fuel oil",
+            "bunker c",
+            "fuel oil",
+            "marine fuel oil"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asphalt",
+          "aliases": [
+            "bitumen",
+            "asphalt cement",
+            "tarmac binder"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Petroleum coke",
+          "aliases": [
+            "petcoke",
+            "pet coke"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coking coal",
+          "aliases": [
+            "metallurgical coal",
+            "met coal",
+            "coke coal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coalbed methane",
+          "aliases": [
+            "coal seam gas",
+            "cbm",
+            "coal bed methane"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Methane hydrates",
+          "aliases": [
+            "methane clathrates",
+            "fire ice",
+            "gas hydrates"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural gas liquids",
+          "aliases": [
+            "ngl",
+            "ngls"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Naphtha",
+          "aliases": [
+            "petroleum naphtha",
+            "light naphtha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Butane",
+          "aliases": [
+            "lighter fuel",
+            "n-butane"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethane",
+          "aliases": [
+            "ethane gas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Condensate",
+          "aliases": [
+            "natural gas condensate",
+            "lease condensate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heavy crude",
+          "aliases": [
+            "heavy oil",
+            "extra-heavy oil",
+            "extra heavy oil",
+            "venezuelan heavy crude"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oil shale",
+          "aliases": [
+            "kerogen shale",
+            "kerogen",
+            "green river oil shale"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coke",
+          "aliases": [
+            "coal coke",
+            "metallurgical coke"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Synthetic crude",
+          "aliases": [
+            "syncrude",
+            "synthetic crude oil",
+            "upgraded bitumen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coal tar",
+          "aliases": [
+            "coal tar pitch"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lubricating oil",
+          "aliases": [
+            "motor oil",
+            "lube oil",
+            "engine oil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paraffin wax",
+          "aliases": [
+            "petroleum wax",
+            "candle wax",
+            "slack wax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brent crude",
+          "aliases": [
+            "brent",
+            "brent oil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "West Texas Intermediate",
+          "aliases": [
+            "wti",
+            "wti crude"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coal gas",
+          "aliases": [
+            "town gas",
+            "manufactured gas",
+            "coal-derived gas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gas-to-liquids",
+          "aliases": [
+            "gtl",
+            "gtl diesel",
+            "fischer-tropsch diesel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coal-to-liquids",
+          "aliases": [
+            "ctl",
+            "synthetic fuel from coal",
+            "sasol coal-to-liquids"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Orimulsion",
+          "aliases": [
+            "orimulsion fuel",
+            "bitumen emulsion fuel"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-nuclear-treaties",
+      "event": "policy",
+      "theme": "nuclear-arms-control",
+      "text": "Name a nuclear arms control, nonproliferation or test ban treaty or agreement",
+      "answers": [
+        {
+          "text": "Nuclear Non-Proliferation Treaty",
+          "aliases": [
+            "npt",
+            "non-proliferation treaty",
+            "nonproliferation treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "New START",
+          "aliases": [
+            "new start treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "INF Treaty",
+          "aliases": [
+            "inf",
+            "intermediate-range nuclear forces treaty",
+            "intermediate range nuclear forces treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "SALT I",
+          "aliases": [
+            "salt 1",
+            "strategic arms limitation talks",
+            "salt i interim agreement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Comprehensive Nuclear-Test-Ban Treaty",
+          "aliases": [
+            "ctbt",
+            "comprehensive test ban treaty",
+            "test ban treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "JCPOA",
+          "aliases": [
+            "iran nuclear deal",
+            "joint comprehensive plan of action",
+            "iran deal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "START I",
+          "aliases": [
+            "start 1",
+            "strategic arms reduction treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SALT II",
+          "aliases": [
+            "salt 2"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "ABM Treaty",
+          "aliases": [
+            "anti-ballistic missile treaty",
+            "abm",
+            "anti ballistic missile treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Partial Test Ban Treaty",
+          "aliases": [
+            "ptbt",
+            "limited test ban treaty",
+            "ltbt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty on the Prohibition of Nuclear Weapons",
+          "aliases": [
+            "tpnw",
+            "nuclear ban treaty",
+            "ban treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "START II",
+          "aliases": [
+            "start 2"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SORT",
+          "aliases": [
+            "moscow treaty",
+            "strategic offensive reductions treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Tlatelolco",
+          "aliases": [
+            "tlatelolco",
+            "tlatelolco treaty",
+            "latin american nuclear weapon free zone"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Rarotonga",
+          "aliases": [
+            "rarotonga",
+            "south pacific nuclear free zone treaty",
+            "rarotonga treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Pelindaba",
+          "aliases": [
+            "pelindaba",
+            "african nuclear weapon free zone treaty",
+            "pelindaba treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Bangkok",
+          "aliases": [
+            "bangkok treaty",
+            "seanwfz",
+            "southeast asia nuclear weapon-free zone treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Semipalatinsk",
+          "aliases": [
+            "semipalatinsk treaty",
+            "central asian nuclear weapon free zone",
+            "canwfz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Threshold Test Ban Treaty",
+          "aliases": [
+            "ttbt",
+            "ttb treaty",
+            "threshold test ban"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peaceful Nuclear Explosions Treaty",
+          "aliases": [
+            "pnet",
+            "pne treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Outer Space Treaty",
+          "aliases": [
+            "ost",
+            "outer space treaty 1967"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seabed Arms Control Treaty",
+          "aliases": [
+            "seabed treaty",
+            "sea-bed treaty",
+            "seabed arms control"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antarctic Treaty",
+          "aliases": [
+            "antarctic treaty 1959"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lisbon Protocol",
+          "aliases": [
+            "lisbon protocol to start",
+            "lisbon protocol 1992"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Budapest Memorandum",
+          "aliases": [
+            "budapest memorandum on security assurances",
+            "budapest memorandum 1994"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agreed Framework",
+          "aliases": [
+            "us-dprk agreed framework",
+            "agreed framework 1994",
+            "north korea agreed framework"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prevention of Nuclear War Agreement",
+          "aliases": [
+            "agreement on the prevention of nuclear war",
+            "1973 prevention of nuclear war agreement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hotline Agreement",
+          "aliases": [
+            "moscow-washington hotline agreement",
+            "hot line agreement",
+            "direct communications link agreement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear Risk Reduction Centers Agreement",
+          "aliases": [
+            "nrrc agreement",
+            "nuclear risk reduction centers",
+            "nrrc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Incidents at Sea Agreement",
+          "aliases": [
+            "incsea",
+            "us soviet incidents at sea agreement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty on Open Skies",
+          "aliases": [
+            "open skies treaty",
+            "open skies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nunn-Lugar Cooperative Threat Reduction",
+          "aliases": [
+            "nunn lugar",
+            "ctr",
+            "cooperative threat reduction",
+            "nunn-lugar program",
+            "nunn-lugar act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Presidential Nuclear Initiatives",
+          "aliases": [
+            "pni",
+            "pnis",
+            "1991 presidential nuclear initiatives"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trilateral Statement",
+          "aliases": [
+            "trilateral statement of 1994",
+            "moscow trilateral statement",
+            "us russia ukraine trilateral statement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Declaration on the Denuclearization of the Korean Peninsula",
+          "aliases": [
+            "korean peninsula denuclearization declaration",
+            "1992 joint declaration",
+            "north south denuclearization declaration"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argentina-Brazil Agreement on the Exclusively Peaceful Use of Nuclear Energy",
+          "aliases": [
+            "guadalajara agreement",
+            "abacc agreement",
+            "abacc"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Convention on the Physical Protection of Nuclear Material",
+          "aliases": [
+            "cppnm",
+            "physical protection convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Convention for the Suppression of Acts of Nuclear Terrorism",
+          "aliases": [
+            "nuclear terrorism convention",
+            "icsant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Additional Protocol",
+          "aliases": [
+            "iaea additional protocol",
+            "ap to safeguards agreements",
+            "iaea ap"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-nuclear-accidents",
+      "event": "pf",
+      "theme": "nuclear-accidents",
+      "text": "Name a nuclear or radiological accident or incident",
+      "answers": [
+        {
+          "text": "Chernobyl",
+          "aliases": [
+            "chernobyl disaster",
+            "chornobyl"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fukushima Daiichi",
+          "aliases": [
+            "fukushima",
+            "fukushima accident",
+            "fukushima disaster"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Three Mile Island",
+          "aliases": [
+            "tmi",
+            "three mile island accident"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kyshtym disaster",
+          "aliases": [
+            "kyshtym",
+            "mayak accident of 1957",
+            "mayak disaster"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Windscale fire",
+          "aliases": [
+            "windscale",
+            "windscale accident",
+            "windscale piles"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Goiania accident",
+          "aliases": [
+            "goiania",
+            "goiania radiological accident",
+            "goiania incident"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Castle Bravo",
+          "aliases": [
+            "castle bravo test",
+            "bikini bravo",
+            "castle bravo fallout"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Palomares incident",
+          "aliases": [
+            "palomares",
+            "palomares b-52 crash",
+            "1966 palomares"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chalk River accident",
+          "aliases": [
+            "chalk river",
+            "chalk river 1952",
+            "nru accident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SL-1 accident",
+          "aliases": [
+            "sl-1",
+            "sl1",
+            "stationary low-power reactor no. 1",
+            "idaho falls reactor accident"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Fermi 1 partial meltdown",
+          "aliases": [
+            "fermi 1",
+            "enrico fermi unit 1 accident",
+            "fermi 1 accident",
+            "we almost lost detroit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Browns Ferry fire",
+          "aliases": [
+            "browns ferry",
+            "browns ferry candle fire",
+            "1975 browns ferry fire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tokaimura accident",
+          "aliases": [
+            "tokaimura",
+            "jco accident",
+            "tokaimura criticality accident",
+            "tokai-mura"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thule accident",
+          "aliases": [
+            "thule b-52 crash",
+            "1968 thule crash",
+            "thule air base accident",
+            "operation crested ice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Church Rock uranium mill spill",
+          "aliases": [
+            "church rock",
+            "church rock spill",
+            "church rock uranium spill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Davis-Besse corrosion incident",
+          "aliases": [
+            "davis-besse",
+            "davis besse",
+            "davis-besse reactor head hole"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mayak Techa River contamination",
+          "aliases": [
+            "techa river",
+            "techa river contamination",
+            "mayak waste dumping"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lake Karachay",
+          "aliases": [
+            "karachay",
+            "lake karachai"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tomsk-7 accident",
+          "aliases": [
+            "tomsk-7",
+            "tomsk accident",
+            "tomsk-7 explosion",
+            "seversk accident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "K-19 accident",
+          "aliases": [
+            "k-19",
+            "k19",
+            "hiroshima submarine accident",
+            "soviet submarine k-19"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "K-431 accident",
+          "aliases": [
+            "k-431",
+            "chazhma bay accident",
+            "chazhma bay"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "USS Thresher",
+          "aliases": [
+            "thresher",
+            "uss thresher sinking",
+            "ssn-593"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "USS Scorpion",
+          "aliases": [
+            "scorpion sinking",
+            "uss scorpion ssn-589",
+            "ssn-589"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kursk submarine disaster",
+          "aliases": [
+            "kursk",
+            "k-141 kursk",
+            "kursk sinking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saint-Laurent des Eaux accident",
+          "aliases": [
+            "saint-laurent",
+            "saint laurent a2",
+            "saint laurent des eaux",
+            "saint-laurent-des-eaux"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lucens reactor accident",
+          "aliases": [
+            "lucens",
+            "lucens meltdown",
+            "lucens reactor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vandellos accident",
+          "aliases": [
+            "vandellos",
+            "vandellos i fire",
+            "vandellos 1957 fire",
+            "vandellos fire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Forsmark incident",
+          "aliases": [
+            "forsmark",
+            "forsmark 2006 incident",
+            "forsmark nuclear plant incident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mihama accident",
+          "aliases": [
+            "mihama",
+            "mihama steam explosion",
+            "mihama 2004 accident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Monju sodium leak",
+          "aliases": [
+            "monju",
+            "monju accident",
+            "monju fast breeder reactor accident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hanford tank leaks",
+          "aliases": [
+            "hanford",
+            "hanford contamination",
+            "hanford nuclear reservation leaks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zaporizhzhia nuclear plant crisis",
+          "aliases": [
+            "zaporizhzhia",
+            "zaporizhia",
+            "zaporizhzhia nuclear power plant",
+            "zaporizhzhia shelling"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rocky Flats fire",
+          "aliases": [
+            "rocky flats",
+            "rocky flats plant fire",
+            "rocky flats plutonium fire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sellafield accident",
+          "aliases": [
+            "sellafield",
+            "sellafield thorp leak",
+            "sellafield leak"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Acerinox accident",
+          "aliases": [
+            "acerinox",
+            "acerinox cesium incident",
+            "acerinox cs-137 incident",
+            "acerinox 1998 incident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mayapuri radiological accident",
+          "aliases": [
+            "mayapuri",
+            "mayapuri radiation incident",
+            "mayapuri cobalt-60 incident",
+            "mayapuri 2010"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Leningrad Nuclear Power Plant accident",
+          "aliases": [
+            "leningrad nuclear plant accident 1975",
+            "leningrad accident",
+            "lnpp accident 1975"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kramatorsk radiological accident",
+          "aliases": [
+            "kramatorsk",
+            "kramatorsk cesium-137 capsule",
+            "kramatorsk 1989 radiological accident"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-tech-companies",
+      "event": "pf",
+      "theme": "tech-industry",
+      "text": "Name a major technology company",
+      "answers": [
+        {
+          "text": "Apple",
+          "aliases": [
+            "apple inc",
+            "apple computer"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Microsoft",
+          "aliases": [
+            "msft",
+            "microsoft corporation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Google",
+          "aliases": [
+            "alphabet",
+            "alphabet inc",
+            "google llc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Amazon",
+          "aliases": [
+            "aws",
+            "amazon web services",
+            "amazon.com"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Meta",
+          "aliases": [
+            "facebook",
+            "meta platforms"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nvidia",
+          "aliases": [
+            "nvidia corporation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tesla",
+          "aliases": [
+            "tesla motors",
+            "tesla inc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Intel",
+          "aliases": [
+            "intel corporation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "IBM",
+          "aliases": [
+            "international business machines"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Samsung",
+          "aliases": [
+            "samsung electronics"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "OpenAI",
+          "aliases": [
+            "open ai"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Netflix",
+          "aliases": [
+            "netflix inc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oracle",
+          "aliases": [
+            "oracle corporation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cisco",
+          "aliases": [
+            "cisco systems"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "AMD",
+          "aliases": [
+            "advanced micro devices"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Qualcomm",
+          "aliases": [
+            "qualcomm incorporated"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Huawei",
+          "aliases": [
+            "huawei technologies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alibaba",
+          "aliases": [
+            "alibaba group",
+            "alibaba cloud"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tencent",
+          "aliases": [
+            "tencent holdings"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "ByteDance",
+          "aliases": [
+            "bytedance ltd"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sony",
+          "aliases": [
+            "sony corporation",
+            "sony group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "TSMC",
+          "aliases": [
+            "taiwan semiconductor manufacturing company",
+            "taiwan semiconductor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Uber",
+          "aliases": [
+            "uber technologies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "X",
+          "aliases": [
+            "twitter",
+            "x corp",
+            "x (twitter)"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anthropic",
+          "aliases": [
+            "anthropic pbc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Salesforce",
+          "aliases": [
+            "salesforce.com"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adobe",
+          "aliases": [
+            "adobe systems",
+            "adobe inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dell",
+          "aliases": [
+            "dell technologies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HP",
+          "aliases": [
+            "hewlett-packard",
+            "hewlett packard",
+            "hp inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hewlett Packard Enterprise",
+          "aliases": [
+            "hpe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Broadcom",
+          "aliases": [
+            "broadcom inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Micron",
+          "aliases": [
+            "micron technology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baidu",
+          "aliases": [
+            "baidu inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Xiaomi",
+          "aliases": [
+            "xiaomi corporation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lenovo",
+          "aliases": [
+            "lenovo group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foxconn",
+          "aliases": [
+            "hon hai",
+            "hon hai precision industry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SAP",
+          "aliases": [
+            "sap se"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nokia",
+          "aliases": [
+            "nokia corporation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ericsson",
+          "aliases": [
+            "telefonaktiebolaget lm ericsson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Airbnb",
+          "aliases": [
+            "airbnb inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Palantir",
+          "aliases": [
+            "palantir technologies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Snap",
+          "aliases": [
+            "snap inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spotify",
+          "aliases": [
+            "spotify technology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zoom",
+          "aliases": [
+            "zoom video communications"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "PayPal",
+          "aliases": [
+            "paypal holdings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stripe",
+          "aliases": [
+            "stripe inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shopify",
+          "aliases": [
+            "shopify inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pinterest",
+          "aliases": [
+            "pinterest inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reddit",
+          "aliases": [
+            "reddit inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dropbox",
+          "aliases": [
+            "dropbox inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intuit",
+          "aliases": [
+            "intuit inc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SK Hynix",
+          "aliases": [
+            "sk hynix inc",
+            "hynix"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arm",
+          "aliases": [
+            "arm holdings",
+            "arm ltd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rivian",
+          "aliases": [
+            "rivian automotive"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cloudflare",
+          "aliases": [
+            "cloudflare inc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Snowflake",
+          "aliases": [
+            "snowflake inc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CrowdStrike",
+          "aliases": [
+            "crowdstrike holdings"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Palo Alto Networks",
+          "aliases": [
+            "palo alto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fortinet",
+          "aliases": [
+            "fortinet inc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ServiceNow",
+          "aliases": [
+            "servicenow inc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Workday",
+          "aliases": [
+            "workday inc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Atlassian",
+          "aliases": [
+            "atlassian corporation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Twilio",
+          "aliases": [
+            "twilio inc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Databricks",
+          "aliases": [
+            "databricks inc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Applied Materials",
+          "aliases": [
+            "amat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lam Research",
+          "aliases": [
+            "lam research corporation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Texas Instruments",
+          "aliases": [
+            "ti inc",
+            "texas instruments inc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "GlobalFoundries",
+          "aliases": [
+            "global foundries"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SMIC",
+          "aliases": [
+            "semiconductor manufacturing international corporation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yandex",
+          "aliases": [
+            "yandex nv"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Naver",
+          "aliases": [
+            "naver corporation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rakuten",
+          "aliases": [
+            "rakuten group"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Infosys",
+          "aliases": [
+            "infosys ltd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tata Consultancy Services",
+          "aliases": [
+            "tcs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ASML",
+          "aliases": [
+            "asml holding"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-cryptography",
+      "event": "policy",
+      "theme": "cryptography",
+      "text": "Name an encryption algorithm, cryptographic protocol or hash function",
+      "answers": [
+        {
+          "text": "AES",
+          "aliases": [
+            "advanced encryption standard",
+            "rijndael"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "RSA",
+          "aliases": [
+            "rivest-shamir-adleman",
+            "rsa encryption"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "SHA-256",
+          "aliases": [
+            "sha256",
+            "sha-2",
+            "sha2"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "TLS",
+          "aliases": [
+            "transport layer security",
+            "tls/ssl"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "DES",
+          "aliases": [
+            "data encryption standard"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "MD5",
+          "aliases": [
+            "md5 hash",
+            "message digest 5"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SHA-1",
+          "aliases": [
+            "sha1"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Diffie-Hellman",
+          "aliases": [
+            "diffie hellman",
+            "dh key exchange",
+            "dhke",
+            "diffie-hellman key exchange"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elliptic curve cryptography",
+          "aliases": [
+            "ecc",
+            "elliptic curve",
+            "ecdsa",
+            "ecdh"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Triple DES",
+          "aliases": [
+            "3des",
+            "tdes",
+            "tdea"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "PGP",
+          "aliases": [
+            "pretty good privacy",
+            "openpgp",
+            "gpg",
+            "gnupg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SSH",
+          "aliases": [
+            "secure shell"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Blowfish",
+          "aliases": [
+            "blowfish cipher"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "One-time pad",
+          "aliases": [
+            "otp cipher",
+            "vernam cipher",
+            "one time pad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Caesar cipher",
+          "aliases": [
+            "caesar shift",
+            "shift cipher",
+            "rot13"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Twofish",
+          "aliases": [
+            "twofish cipher"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "RC4",
+          "aliases": [
+            "arcfour",
+            "rc4 stream cipher"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ChaCha20",
+          "aliases": [
+            "chacha",
+            "chacha20-poly1305",
+            "chacha20 poly1305"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SHA-3",
+          "aliases": [
+            "sha3",
+            "keccak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HMAC",
+          "aliases": [
+            "hash-based message authentication code",
+            "keyed-hash mac"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "bcrypt",
+          "aliases": [
+            "b-crypt",
+            "bcrypt hash"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "scrypt",
+          "aliases": [
+            "s-crypt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argon2",
+          "aliases": [
+            "argon2id",
+            "argon2i"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "PBKDF2",
+          "aliases": [
+            "pbkdf",
+            "pkcs 5 pbkdf2"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "IPsec",
+          "aliases": [
+            "ip security",
+            "ipsec vpn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kerberos",
+          "aliases": [
+            "kerberos protocol"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "DSA",
+          "aliases": [
+            "digital signature algorithm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ElGamal",
+          "aliases": [
+            "el gamal",
+            "elgamal encryption"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Curve25519",
+          "aliases": [
+            "x25519",
+            "ed25519",
+            "curve 25519"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "WPA2",
+          "aliases": [
+            "wpa",
+            "wi-fi protected access",
+            "wi-fi protected access 2"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Signal Protocol",
+          "aliases": [
+            "double ratchet",
+            "double ratchet algorithm",
+            "axolotl ratchet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vigenere cipher",
+          "aliases": [
+            "vigenere"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enigma",
+          "aliases": [
+            "enigma machine",
+            "enigma cipher"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Camellia",
+          "aliases": [
+            "camellia cipher"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Serpent",
+          "aliases": [
+            "serpent cipher"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "IDEA",
+          "aliases": [
+            "international data encryption algorithm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "CAST-128",
+          "aliases": [
+            "cast5",
+            "cast-5",
+            "cast128"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Skipjack",
+          "aliases": [
+            "skipjack cipher",
+            "clipper chip cipher"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Salsa20",
+          "aliases": [
+            "salsa 20",
+            "xsalsa20"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Poly1305",
+          "aliases": [
+            "poly 1305",
+            "poly1305 mac"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "RIPEMD-160",
+          "aliases": [
+            "ripemd",
+            "ripemd160"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Whirlpool",
+          "aliases": [
+            "whirlpool hash"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BLAKE2",
+          "aliases": [
+            "blake",
+            "blake-2"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Merkle tree",
+          "aliases": [
+            "merkle trees",
+            "hash tree"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shamir's Secret Sharing",
+          "aliases": [
+            "shamir secret sharing",
+            "secret sharing scheme",
+            "shamirs secret sharing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "zk-SNARK",
+          "aliases": [
+            "zksnark",
+            "zk-snarks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kyber",
+          "aliases": [
+            "crystals-kyber",
+            "ml-kem",
+            "ml kem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dilithium",
+          "aliases": [
+            "crystals-dilithium",
+            "ml-dsa",
+            "ml dsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Falcon",
+          "aliases": [
+            "falcon signature",
+            "fn-dsa",
+            "fn dsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "NTRU",
+          "aliases": [
+            "ntru encryption",
+            "ntruencrypt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "McEliece cryptosystem",
+          "aliases": [
+            "classic mceliece",
+            "mceliece",
+            "mc eliece"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lamport signature",
+          "aliases": [
+            "lamport one-time signature",
+            "lamport signatures"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "OAEP",
+          "aliases": [
+            "optimal asymmetric encryption padding",
+            "rsa-oaep"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Feistel network",
+          "aliases": [
+            "feistel cipher",
+            "feistel structure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Playfair cipher",
+          "aliases": [
+            "playfair"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hill cipher",
+          "aliases": [
+            "hill cipher matrix"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SPHINCS+",
+          "aliases": [
+            "sphincs",
+            "sphincs plus",
+            "slh-dsa",
+            "slh dsa"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-climate-science-terms",
+      "event": "pf",
+      "theme": "climate-science",
+      "text": "Name a climate science term or concept",
+      "answers": [
+        {
+          "text": "Greenhouse effect",
+          "aliases": [
+            "greenhouse gas effect",
+            "the greenhouse effect"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Carbon footprint",
+          "aliases": [
+            "personal carbon footprint"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Global warming potential",
+          "aliases": [
+            "gwp",
+            "co2 equivalent",
+            "co2e",
+            "carbon dioxide equivalent"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Albedo",
+          "aliases": [
+            "surface reflectivity",
+            "planetary albedo"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Feedback loop",
+          "aliases": [
+            "positive feedback",
+            "negative feedback",
+            "climate feedbacks",
+            "feedbacks",
+            "climate feedback"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Carbon sink",
+          "aliases": [
+            "carbon sinks",
+            "natural carbon sink"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tipping point",
+          "aliases": [
+            "tipping points",
+            "tipping element",
+            "climate tipping point"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carbon cycle",
+          "aliases": [
+            "global carbon cycle"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "El Nino",
+          "aliases": [
+            "enso",
+            "el nino southern oscillation",
+            "el niño"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Urban heat island",
+          "aliases": [
+            "uhi",
+            "urban heat island effect"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Radiative forcing",
+          "aliases": [
+            "climate forcing",
+            "forcing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Climate sensitivity",
+          "aliases": [
+            "equilibrium climate sensitivity",
+            "ecs",
+            "transient climate response",
+            "tcr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carbon budget",
+          "aliases": [
+            "remaining carbon budget",
+            "global carbon budget"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Net zero",
+          "aliases": [
+            "net-zero emissions",
+            "carbon neutrality",
+            "carbon neutral"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anthropocene",
+          "aliases": [
+            "anthropocene epoch"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Keeling Curve",
+          "aliases": [
+            "keeling curve co2",
+            "mauna loa curve",
+            "mauna loa record"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ice cores",
+          "aliases": [
+            "ice core",
+            "ice core records",
+            "ice core data"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hockey stick graph",
+          "aliases": [
+            "hockey stick",
+            "mann hockey stick",
+            "hockey stick curve"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Milankovitch cycles",
+          "aliases": [
+            "milankovitch",
+            "orbital forcing",
+            "orbital cycles",
+            "milankovitch theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jet stream",
+          "aliases": [
+            "polar jet stream",
+            "jet streams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atlantic Meridional Overturning Circulation",
+          "aliases": [
+            "amoc",
+            "thermohaline circulation",
+            "ocean conveyor belt",
+            "great ocean conveyor",
+            "meridional overturning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ocean heat content",
+          "aliases": [
+            "ohc",
+            "ocean heat uptake"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cryosphere",
+          "aliases": [
+            "the cryosphere"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aerosols",
+          "aliases": [
+            "sulfate aerosols",
+            "atmospheric aerosols",
+            "aerosol cooling",
+            "global dimming"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Representative Concentration Pathways",
+          "aliases": [
+            "rcp",
+            "rcps",
+            "rcp8.5",
+            "rcp 4.5",
+            "rcp 2.6"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shared Socioeconomic Pathways",
+          "aliases": [
+            "ssp",
+            "ssps",
+            "ssp2-4.5",
+            "ssp5-8.5"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "General circulation model",
+          "aliases": [
+            "gcm",
+            "climate model",
+            "earth system model",
+            "global climate model",
+            "cmip"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Attribution science",
+          "aliases": [
+            "extreme event attribution",
+            "climate attribution",
+            "event attribution",
+            "world weather attribution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paleoclimate",
+          "aliases": [
+            "paleoclimatology",
+            "paleoclimate proxies",
+            "palaeoclimate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proxy data",
+          "aliases": [
+            "climate proxies",
+            "tree rings",
+            "dendroclimatology",
+            "pollen records",
+            "sediment cores"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hadley cell",
+          "aliases": [
+            "hadley circulation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "North Atlantic Oscillation",
+          "aliases": [
+            "nao",
+            "arctic oscillation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pacific Decadal Oscillation",
+          "aliases": [
+            "pdo",
+            "interdecadal pacific oscillation",
+            "ipo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pre-industrial baseline",
+          "aliases": [
+            "preindustrial baseline",
+            "pre-industrial levels",
+            "1850-1900 baseline",
+            "preindustrial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overshoot",
+          "aliases": [
+            "temperature overshoot",
+            "overshoot scenario",
+            "1.5 overshoot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carbon intensity",
+          "aliases": [
+            "emissions intensity",
+            "carbon intensity of gdp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scope 1, 2 and 3 emissions",
+          "aliases": [
+            "scope 1",
+            "scope 2",
+            "scope 3",
+            "scope 3 emissions",
+            "scopes 1 2 and 3"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emissions gap",
+          "aliases": [
+            "emissions gap report",
+            "ambition gap",
+            "unep emissions gap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Little Ice Age",
+          "aliases": [
+            "lia",
+            "medieval warm period",
+            "medieval climate anomaly"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solar irradiance",
+          "aliases": [
+            "total solar irradiance",
+            "tsi",
+            "solar variability",
+            "sunspot cycle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Volcanic forcing",
+          "aliases": [
+            "volcanic cooling",
+            "pinatubo cooling",
+            "year without a summer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clausius-Clapeyron relation",
+          "aliases": [
+            "clausius clapeyron",
+            "7 percent per degree",
+            "clausius-clapeyron"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paleocene-Eocene Thermal Maximum",
+          "aliases": [
+            "petm",
+            "paleocene eocene thermal maximum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Snowball Earth",
+          "aliases": [
+            "snowball earth hypothesis",
+            "cryogenian glaciation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Faint young Sun paradox",
+          "aliases": [
+            "faint young sun",
+            "faint sun paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Committed warming",
+          "aliases": [
+            "warming in the pipeline",
+            "committed climate change",
+            "climate commitment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zero Emissions Commitment",
+          "aliases": [
+            "zec",
+            "zero emission commitment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cumulative emissions",
+          "aliases": [
+            "cumulative carbon emissions",
+            "cumulative co2 emissions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Earth's energy imbalance",
+          "aliases": [
+            "earth energy imbalance",
+            "eei",
+            "planetary energy imbalance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ice-albedo feedback",
+          "aliases": [
+            "ice albedo feedback",
+            "albedo feedback loop"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Water vapor feedback",
+          "aliases": [
+            "water vapour feedback"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lapse rate feedback",
+          "aliases": [
+            "lapse-rate feedback"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cloud feedback",
+          "aliases": [
+            "cloud radiative feedback",
+            "cloud feedbacks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heat dome",
+          "aliases": [
+            "heat domes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wet-bulb temperature",
+          "aliases": [
+            "wet bulb temperature",
+            "wet bulb",
+            "wbgt",
+            "wet-bulb globe temperature"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Degree days",
+          "aliases": [
+            "heating degree days",
+            "cooling degree days",
+            "hdd",
+            "cdd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sea level equivalent",
+          "aliases": [
+            "ice sheet sea level equivalent",
+            "sle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Glacial isostatic adjustment",
+          "aliases": [
+            "gia",
+            "isostatic rebound",
+            "post-glacial rebound"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marine ice cliff instability",
+          "aliases": [
+            "mici",
+            "ice cliff instability",
+            "marine ice sheet instability",
+            "misi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transient Climate Response to cumulative Emissions",
+          "aliases": [
+            "tcre",
+            "transient climate response to cumulative carbon emissions"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

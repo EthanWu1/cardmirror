@@ -1,0 +1,2140 @@
+{
+  "slice": "policy-args",
+  "prompts": [
+    {
+      "id": "xl-policy-args-ir-theory",
+      "event": "policy",
+      "theme": "ir-theory",
+      "text": "Name an international relations theory or school of thought",
+      "answers": [
+        {
+          "text": "Realism",
+          "aliases": [
+            "political realism",
+            "classical realism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Liberalism",
+          "aliases": [
+            "liberal internationalism",
+            "IR liberalism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Constructivism",
+          "aliases": [
+            "social constructivism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Neorealism",
+          "aliases": [
+            "structural realism",
+            "Waltzian realism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Offensive realism",
+          "aliases": [
+            "Mearsheimer realism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Defensive realism",
+          "aliases": [
+            "defensive structural realism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neoliberal institutionalism",
+          "aliases": [
+            "liberal institutionalism",
+            "institutionalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Marxism",
+          "aliases": [
+            "Marxist IR",
+            "Marxist international relations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Feminist IR",
+          "aliases": [
+            "feminist international relations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Democratic peace theory",
+          "aliases": [
+            "democratic peace",
+            "liberal peace"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hegemonic stability theory",
+          "aliases": [
+            "hegemonic stability",
+            "HST"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Balance of power theory",
+          "aliases": [
+            "balance of power",
+            "balancing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Security dilemma",
+          "aliases": [
+            "security dilemma theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power transition theory",
+          "aliases": [
+            "power transition",
+            "PTT"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Complex interdependence",
+          "aliases": [
+            "interdependence theory",
+            "economic interdependence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deterrence theory",
+          "aliases": [
+            "nuclear deterrence theory",
+            "deterrence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "English School",
+          "aliases": [
+            "international society",
+            "English school of IR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Postcolonialism",
+          "aliases": [
+            "postcolonial IR",
+            "post-colonial theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dependency theory",
+          "aliases": [
+            "dependencia",
+            "dependency school"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World-systems theory",
+          "aliases": [
+            "world systems theory",
+            "world-system theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critical theory",
+          "aliases": [
+            "critical IR theory",
+            "Frankfurt school IR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Poststructuralism",
+          "aliases": [
+            "postmodern IR",
+            "poststructuralist IR",
+            "postmodernism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neoclassical realism",
+          "aliases": [
+            "neo-classical realism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Balance of threat theory",
+          "aliases": [
+            "balance of threat",
+            "threat balancing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Securitization theory",
+          "aliases": [
+            "Copenhagen School",
+            "securitization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paris School",
+          "aliases": [
+            "Paris school of security studies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neo-Gramscianism",
+          "aliases": [
+            "neo-Gramscian IR",
+            "Gramscian IR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Green theory",
+          "aliases": [
+            "environmental IR",
+            "green IR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Idealism",
+          "aliases": [
+            "Wilsonianism",
+            "utopian idealism",
+            "Wilsonian idealism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Functionalism",
+          "aliases": [
+            "functionalist integration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neofunctionalism",
+          "aliases": [
+            "neo-functionalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regime theory",
+          "aliases": [
+            "international regimes",
+            "regime analysis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rational choice theory",
+          "aliases": [
+            "rational choice",
+            "rationalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Game theory",
+          "aliases": [
+            "strategic interaction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Two-level game theory",
+          "aliases": [
+            "two level games",
+            "two-level games",
+            "Putnam two-level"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureaucratic politics model",
+          "aliases": [
+            "bureaucratic politics",
+            "governmental politics model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Organizational process model",
+          "aliases": [
+            "organizational process",
+            "organizational behavior model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rational actor model",
+          "aliases": [
+            "rational actor",
+            "unitary actor model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cosmopolitanism",
+          "aliases": [
+            "cosmopolitan theory",
+            "global cosmopolitanism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Communitarianism",
+          "aliases": [
+            "communitarian IR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Just war theory",
+          "aliases": [
+            "just war",
+            "jus ad bellum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transnationalism",
+          "aliases": [
+            "transnational relations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberal intergovernmentalism",
+          "aliases": [
+            "intergovernmentalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Offshore balancing",
+          "aliases": [
+            "offshore balance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Behavioralism",
+          "aliases": [
+            "behavioral IR",
+            "behaviouralism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Long cycle theory",
+          "aliases": [
+            "long cycles",
+            "Modelski long cycles"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hegemonic war theory",
+          "aliases": [
+            "hegemonic war",
+            "Gilpin hegemonic war"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operational code analysis",
+          "aliases": [
+            "operational code"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Image theory",
+          "aliases": [
+            "enemy image theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prospect theory",
+          "aliases": [
+            "prospect theory in IR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Geopolitics",
+          "aliases": [
+            "classical geopolitics",
+            "geopolitical theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heartland theory",
+          "aliases": [
+            "Mackinder heartland",
+            "Mackinder heartland theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rimland theory",
+          "aliases": [
+            "Spykman rimland",
+            "rimland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sea power theory",
+          "aliases": [
+            "Mahan sea power",
+            "seapower theory",
+            "naval power theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Domino theory",
+          "aliases": [
+            "domino effect",
+            "dominoes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strategic culture theory",
+          "aliases": [
+            "strategic culture"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Polarity theory",
+          "aliases": [
+            "polarity",
+            "unipolarity theory",
+            "multipolarity theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Audience costs theory",
+          "aliases": [
+            "audience costs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bargaining model of war",
+          "aliases": [
+            "bargaining theory of war",
+            "bargaining model"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Commercial peace theory",
+          "aliases": [
+            "capitalist peace",
+            "commercial liberalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cooperative security",
+          "aliases": [
+            "common security"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Human security",
+          "aliases": [
+            "human security theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Responsibility to protect",
+          "aliases": [
+            "R2P",
+            "R2P doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "World society theory",
+          "aliases": [
+            "world polity theory",
+            "world society"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Neo-Marxism",
+          "aliases": [
+            "neo-Marxist IR",
+            "neomarxism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Second image reversed",
+          "aliases": [
+            "second image reversed theory",
+            "Gourevitch second image"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Three images of IR",
+          "aliases": [
+            "levels of analysis",
+            "Waltz three images",
+            "three images"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-war-flashpoint",
+      "event": "policy",
+      "theme": "nuclear-war",
+      "text": "Name a flashpoint or scenario cited as a trigger for nuclear war",
+      "answers": [
+        {
+          "text": "Taiwan Strait",
+          "aliases": [
+            "Taiwan",
+            "China-Taiwan",
+            "cross-strait conflict",
+            "Taiwan invasion"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "India-Pakistan",
+          "aliases": [
+            "Kashmir",
+            "India Pakistan war",
+            "Indo-Pak",
+            "India-Pakistan conflict"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Korean Peninsula",
+          "aliases": [
+            "North Korea",
+            "DPRK",
+            "Korea",
+            "North Korean nukes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russia-NATO",
+          "aliases": [
+            "NATO-Russia",
+            "Russia NATO war",
+            "NATO Russia conflict"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "South China Sea",
+          "aliases": [
+            "SCS",
+            "South China Sea conflict"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ukraine",
+          "aliases": [
+            "Russia-Ukraine",
+            "Ukraine war",
+            "Russia Ukraine escalation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Iran-Israel",
+          "aliases": [
+            "Iran nuclear program",
+            "Iranian nukes",
+            "Israel-Iran",
+            "Iran"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Baltic states",
+          "aliases": [
+            "Baltics",
+            "Baltic conflict",
+            "Estonia Latvia Lithuania"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Suwalki Gap",
+          "aliases": [
+            "Suwalki corridor",
+            "Suwalki"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kaliningrad",
+          "aliases": [
+            "Kaliningrad enclave"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Senkaku Islands",
+          "aliases": [
+            "Diaoyu Islands",
+            "Senkakus",
+            "Senkaku Diaoyu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sino-Indian border",
+          "aliases": [
+            "Himalayan border",
+            "India-China border",
+            "Sino-Indian conflict",
+            "Doklam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Persian Gulf",
+          "aliases": [
+            "Gulf conflict",
+            "Persian Gulf war"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strait of Hormuz",
+          "aliases": [
+            "Hormuz",
+            "Hormuz closure"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arctic",
+          "aliases": [
+            "Arctic conflict",
+            "Arctic militarization",
+            "Arctic race"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cuba",
+          "aliases": [
+            "Cuba crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Middle East",
+          "aliases": [
+            "Mideast",
+            "Middle East war",
+            "Middle East escalation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Saudi Arabia",
+          "aliases": [
+            "Saudi nuclear program",
+            "Saudi proliferation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Syria",
+          "aliases": [
+            "Syrian conflict",
+            "Syria civil war escalation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crimea",
+          "aliases": [
+            "Crimean Peninsula"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Black Sea",
+          "aliases": [
+            "Black Sea conflict"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poland",
+          "aliases": [
+            "Polish border",
+            "Poland conflict"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strait of Malacca",
+          "aliases": [
+            "Malacca Strait",
+            "Malacca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sea of Japan",
+          "aliases": [
+            "East Sea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kuril Islands",
+          "aliases": [
+            "Kurils",
+            "Northern Territories",
+            "Kuril dispute"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Korean DMZ",
+          "aliases": [
+            "DMZ",
+            "demilitarized zone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nagorno-Karabakh",
+          "aliases": [
+            "Karabakh",
+            "Armenia-Azerbaijan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cyprus",
+          "aliases": [
+            "Cyprus dispute",
+            "Greece-Turkey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turkey",
+          "aliases": [
+            "NATO-Turkey",
+            "Turkey conflict"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Libya",
+          "aliases": [
+            "Libya conflict"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yemen",
+          "aliases": [
+            "Yemen war",
+            "Houthis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Golan Heights",
+          "aliases": [
+            "Golan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lebanon",
+          "aliases": [
+            "Hezbollah war",
+            "Lebanon war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Horn of Africa",
+          "aliases": [
+            "Somalia",
+            "Ethiopia Eritrea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Venezuela",
+          "aliases": [
+            "Venezuelan crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Berlin",
+          "aliases": [
+            "Berlin crisis",
+            "Berlin Wall crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Space",
+          "aliases": [
+            "space war",
+            "anti-satellite attack",
+            "ASAT attack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cyber",
+          "aliases": [
+            "cyber attack on NC3",
+            "cyberattack on nuclear command",
+            "nuclear command and control hack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Accidental launch",
+          "aliases": [
+            "accidental nuclear war",
+            "false alarm",
+            "accident",
+            "inadvertent launch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Miscalculation",
+          "aliases": [
+            "miscalc",
+            "misperception",
+            "miscalculated escalation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear terrorism",
+          "aliases": [
+            "terrorist nuke",
+            "terrorist acquisition",
+            "loose nukes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Catalytic war",
+          "aliases": [
+            "catalytic nuclear war",
+            "third-party trigger"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Preemptive strike",
+          "aliases": [
+            "first strike",
+            "preemption",
+            "preventive war"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Launch on warning",
+          "aliases": [
+            "launch under attack",
+            "LOW posture"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Decapitation strike",
+          "aliases": [
+            "decapitation",
+            "leadership decapitation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tactical nuclear use",
+          "aliases": [
+            "tactical nukes",
+            "battlefield nukes",
+            "limited nuclear use"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear blackmail",
+          "aliases": [
+            "nuclear coercion",
+            "nuclear bluff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spratly Islands",
+          "aliases": [
+            "Spratlys"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Scarborough Shoal",
+          "aliases": [
+            "Scarborough"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paracel Islands",
+          "aliases": [
+            "Paracels"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pratas Island",
+          "aliases": [
+            "Pratas",
+            "Dongsha Islands"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kinmen",
+          "aliases": [
+            "Quemoy",
+            "Matsu",
+            "Kinmen and Matsu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ladakh",
+          "aliases": [
+            "Galwan",
+            "Line of Actual Control",
+            "LAC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Siachen Glacier",
+          "aliases": [
+            "Siachen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Line of Control",
+          "aliases": [
+            "LoC",
+            "LOC Kashmir"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transnistria",
+          "aliases": [
+            "Moldova",
+            "Transnistria conflict"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Able Archer",
+          "aliases": [
+            "Able Archer 83",
+            "Able Archer scare"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-xrisk",
+      "event": "policy",
+      "theme": "extinction",
+      "text": "Name an existential risk cited in debate rounds",
+      "answers": [
+        {
+          "text": "Nuclear war",
+          "aliases": [
+            "nuclear holocaust",
+            "nuclear exchange",
+            "nukes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Climate change",
+          "aliases": [
+            "global warming",
+            "runaway warming"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pandemic",
+          "aliases": [
+            "global pandemic",
+            "disease",
+            "engineered pandemic",
+            "superbug"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Artificial intelligence",
+          "aliases": [
+            "AI",
+            "AI takeover",
+            "misaligned AI",
+            "superintelligence",
+            "AGI risk"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Asteroid impact",
+          "aliases": [
+            "asteroid",
+            "meteor impact",
+            "asteroid strike",
+            "comet impact"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bioterrorism",
+          "aliases": [
+            "bioweapons",
+            "biological weapons",
+            "bioweapon attack",
+            "bio-terror"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nuclear winter",
+          "aliases": [
+            "nuclear famine",
+            "nuclear autumn"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Supervolcano",
+          "aliases": [
+            "supervolcanic eruption",
+            "Yellowstone eruption",
+            "volcanic winter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nanotechnology",
+          "aliases": [
+            "gray goo",
+            "grey goo",
+            "nanobots",
+            "molecular nanotechnology"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Cyberattack",
+          "aliases": [
+            "cyber attack",
+            "cyberwar",
+            "grid collapse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ecosystem collapse",
+          "aliases": [
+            "ecological collapse",
+            "biodiversity collapse",
+            "biosphere collapse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ocean acidification",
+          "aliases": [
+            "acidified oceans",
+            "ocean die-off"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Solar flare",
+          "aliases": [
+            "Carrington event",
+            "solar storm",
+            "geomagnetic storm",
+            "coronal mass ejection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Electromagnetic pulse",
+          "aliases": [
+            "EMP",
+            "EMP attack",
+            "nuclear EMP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gamma-ray burst",
+          "aliases": [
+            "gamma ray burst",
+            "GRB",
+            "nearby gamma-ray burst"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Methane release",
+          "aliases": [
+            "methane clathrates",
+            "methane hydrates",
+            "methane bomb",
+            "arctic methane"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antibiotic resistance",
+          "aliases": [
+            "antimicrobial resistance",
+            "AMR",
+            "post-antibiotic era"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Synthetic biology",
+          "aliases": [
+            "gain-of-function",
+            "gain of function research",
+            "designer pathogens",
+            "synbio"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Autonomous weapons",
+          "aliases": [
+            "killer robots",
+            "lethal autonomous weapons",
+            "LAWS",
+            "autonomous weapons systems"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Particle accelerator",
+          "aliases": [
+            "strangelets",
+            "strange matter",
+            "black hole creation",
+            "LHC disaster"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vacuum decay",
+          "aliases": [
+            "false vacuum decay",
+            "false vacuum",
+            "vacuum collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Supernova",
+          "aliases": [
+            "nearby supernova"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kessler syndrome",
+          "aliases": [
+            "space debris cascade",
+            "orbital debris cascade",
+            "Kessler cascade"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alien invasion",
+          "aliases": [
+            "extraterrestrial contact",
+            "aliens",
+            "alien contact",
+            "hostile aliens"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ozone depletion",
+          "aliases": [
+            "ozone hole",
+            "ozone layer destruction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overpopulation",
+          "aliases": [
+            "population bomb",
+            "population explosion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resource depletion",
+          "aliases": [
+            "peak resources",
+            "resource exhaustion",
+            "peak oil",
+            "resource collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food system collapse",
+          "aliases": [
+            "global famine",
+            "agricultural collapse",
+            "crop failure",
+            "breadbasket failure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Water crisis",
+          "aliases": [
+            "freshwater depletion",
+            "global water crisis",
+            "aquifer collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Geoengineering failure",
+          "aliases": [
+            "geoengineering",
+            "termination shock",
+            "solar geoengineering"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pollinator collapse",
+          "aliases": [
+            "bee collapse",
+            "colony collapse disorder",
+            "insect apocalypse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "AMOC collapse",
+          "aliases": [
+            "Atlantic circulation collapse",
+            "ocean circulation shutdown",
+            "thermohaline collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Runaway greenhouse effect",
+          "aliases": [
+            "runaway greenhouse",
+            "Venus effect",
+            "hothouse earth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ice sheet collapse",
+          "aliases": [
+            "West Antarctic collapse",
+            "ice sheet disintegration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Totalitarian lock-in",
+          "aliases": [
+            "permanent totalitarianism",
+            "global totalitarianism",
+            "stable totalitarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global financial collapse",
+          "aliases": [
+            "economic collapse",
+            "financial meltdown"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear power plant meltdown",
+          "aliases": [
+            "reactor meltdown",
+            "nuclear meltdown",
+            "nuclear accident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dirty bomb",
+          "aliases": [
+            "radiological weapon",
+            "radiological dispersal device",
+            "RDD"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Engineered pathogen",
+          "aliases": [
+            "mirror life",
+            "mirror bacteria",
+            "synthetic pathogen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ocean anoxia",
+          "aliases": [
+            "ocean deoxygenation",
+            "anoxic oceans"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Permafrost thaw",
+          "aliases": [
+            "permafrost melt",
+            "permafrost collapse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amazon dieback",
+          "aliases": [
+            "Amazon collapse",
+            "Amazon rainforest collapse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coral reef collapse",
+          "aliases": [
+            "coral bleaching",
+            "reef die-off"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Societal collapse",
+          "aliases": [
+            "civilizational collapse",
+            "collapse of civilization"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Space weaponization",
+          "aliases": [
+            "space weapons",
+            "kinetic bombardment",
+            "rods from god"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cobalt bomb",
+          "aliases": [
+            "doomsday device",
+            "salted bomb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Doomsday Machine",
+          "aliases": [
+            "Dead Hand",
+            "dead hand system",
+            "Perimeter system"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-link-type",
+      "event": "policy",
+      "theme": "link",
+      "text": "Name a type of link in a disadvantage or kritik",
+      "answers": [
+        {
+          "text": "Plan-specific link",
+          "aliases": [
+            "specific link",
+            "aff-specific link",
+            "case-specific link"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Generic link",
+          "aliases": [
+            "generic",
+            "generic links",
+            "topic link"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rhetoric link",
+          "aliases": [
+            "discourse link",
+            "rhetorical link",
+            "representation link"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Policy link",
+          "aliases": [
+            "policy-based link",
+            "plan link"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Political capital link",
+          "aliases": [
+            "PC link",
+            "capital link",
+            "political link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spending link",
+          "aliases": [
+            "fiscal link",
+            "budget link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link of omission",
+          "aliases": [
+            "omission link",
+            "omission"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link of commission",
+          "aliases": [
+            "commission link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Epistemology link",
+          "aliases": [
+            "epistemic link",
+            "epistemological link",
+            "knowledge production link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ontology link",
+          "aliases": [
+            "ontological link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fiat link",
+          "aliases": [
+            "fiat link of the aff",
+            "use of fiat link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Material link",
+          "aliases": [
+            "materialist link",
+            "material effects link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Internal link",
+          "aliases": [
+            "IL",
+            "internal link chain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link turn",
+          "aliases": [
+            "link turns",
+            "turn the link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thesis-level link",
+          "aliases": [
+            "thesis link",
+            "thesis of the aff link",
+            "assumption link"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Impact link",
+          "aliases": [
+            "link to the impact",
+            "impact-level link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pedagogy link",
+          "aliases": [
+            "pedagogical link",
+            "education link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Performance link",
+          "aliases": [
+            "performative link",
+            "performance-based link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Identity link",
+          "aliases": [
+            "identity-based link",
+            "positionality link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Role of the ballot link",
+          "aliases": [
+            "ROB link",
+            "ballot link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Framework link",
+          "aliases": [
+            "framework-based link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Methodology link",
+          "aliases": [
+            "method link",
+            "methodological link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence link",
+          "aliases": [
+            "card link",
+            "source link",
+            "author link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link magnitude",
+          "aliases": [
+            "strength of link",
+            "magnitude of the link",
+            "link strength"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link threshold",
+          "aliases": [
+            "threshold link",
+            "link threshold argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terminal link",
+          "aliases": [
+            "terminal link impact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Net link",
+          "aliases": [
+            "net-link",
+            "net link argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perception link",
+          "aliases": [
+            "perception-based link",
+            "signaling link",
+            "signal link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stylistic link",
+          "aliases": [
+            "style link",
+            "aesthetic link"
+          ],
+          "rarity": "rare"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-2nr",
+      "event": "policy",
+      "theme": "strategy",
+      "text": "Name a standard 2NR strategy",
+      "answers": [
+        {
+          "text": "Kritik",
+          "aliases": [
+            "K",
+            "go for the K",
+            "the K",
+            "kritik 2NR"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Disadvantage and case",
+          "aliases": [
+            "DA and case",
+            "DA plus case",
+            "disad and case",
+            "DA + case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Counterplan and disadvantage",
+          "aliases": [
+            "CP and DA",
+            "CP + DA",
+            "counterplan and DA",
+            "CP plus DA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Topicality",
+          "aliases": [
+            "T",
+            "go for T",
+            "topicality 2NR"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Case",
+          "aliases": [
+            "case 2NR",
+            "straight case",
+            "go for case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Framework",
+          "aliases": [
+            "FW",
+            "go for framework",
+            "framework 2NR",
+            "T-USFG"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Politics and counterplan",
+          "aliases": [
+            "politics and CP",
+            "politics + CP",
+            "ptx and CP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kritik and case",
+          "aliases": [
+            "K and case",
+            "K + case",
+            "K plus case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Counterplan and case",
+          "aliases": [
+            "CP and case",
+            "CP + case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact turn",
+          "aliases": [
+            "impact turns",
+            "impact turn strategy",
+            "go for impact turns"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Process counterplan",
+          "aliases": [
+            "process CP 2NR",
+            "go for process CP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Advantage counterplan",
+          "aliases": [
+            "advantage CP",
+            "adv CP 2NR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Consult counterplan",
+          "aliases": [
+            "consult CP 2NR",
+            "go for consult"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "PIC",
+          "aliases": [
+            "go for the PIC",
+            "PIC 2NR",
+            "plan inclusive counterplan 2NR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Theory",
+          "aliases": [
+            "go for theory",
+            "theory 2NR",
+            "condo 2NR",
+            "conditionality 2NR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Case turn",
+          "aliases": [
+            "case turns",
+            "go for case turns",
+            "turn the case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presumption",
+          "aliases": [
+            "go for presumption",
+            "presume neg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "One-off kritik",
+          "aliases": [
+            "1-off K",
+            "one off K",
+            "1 off K"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "One-off case",
+          "aliases": [
+            "1-off case",
+            "one off case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Two-off",
+          "aliases": [
+            "2-off",
+            "two off",
+            "DA and CP 2NR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disadvantage turns case",
+          "aliases": [
+            "DA turns case",
+            "DA turns the case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kritik with framework",
+          "aliases": [
+            "K with framework",
+            "framework and K",
+            "FW and K"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Topicality and case",
+          "aliases": [
+            "T and case",
+            "T + case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Topicality and disadvantage",
+          "aliases": [
+            "T and DA",
+            "T + DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kritik and counterplan",
+          "aliases": [
+            "K and CP",
+            "K + CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kick the counterplan",
+          "aliases": [
+            "kick the CP",
+            "kick CP and go for DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kick the alternative",
+          "aliases": [
+            "kick the alt",
+            "go for the link as a DA",
+            "K as a DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link turn the case",
+          "aliases": [
+            "link turn the aff",
+            "link turn strategy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capitalism kritik",
+          "aliases": [
+            "cap K 2NR",
+            "go for cap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Security kritik",
+          "aliases": [
+            "security K 2NR",
+            "go for security"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impact turn dump",
+          "aliases": [
+            "turns dump",
+            "go for turns"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wipeout",
+          "aliases": [
+            "wipeout strategy",
+            "go for wipeout"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spark",
+          "aliases": [
+            "spark strategy",
+            "go for spark"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heg good",
+          "aliases": [
+            "heg good 2NR",
+            "hegemony good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dedev",
+          "aliases": [
+            "dedev 2NR",
+            "degrowth strategy",
+            "go for dedev"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cap good",
+          "aliases": [
+            "capitalism good 2NR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warming good",
+          "aliases": [
+            "warming good 2NR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prolif good",
+          "aliases": [
+            "prolif good 2NR",
+            "proliferation good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Death good",
+          "aliases": [
+            "death good 2NR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Legal counterplan",
+          "aliases": [
+            "courts counterplan 2NR",
+            "courts CP 2NR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "States counterplan",
+          "aliases": [
+            "states CP 2NR",
+            "50 states CP 2NR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Delay counterplan",
+          "aliases": [
+            "delay CP 2NR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conditions counterplan",
+          "aliases": [
+            "conditions CP 2NR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spec",
+          "aliases": [
+            "go for spec",
+            "spec 2NR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vagueness",
+          "aliases": [
+            "go for vagueness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Disclosure",
+          "aliases": [
+            "go for disclosure",
+            "disclosure 2NR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Evidence ethics",
+          "aliases": [
+            "ethics 2NR",
+            "go for ethics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kritik as a disadvantage",
+          "aliases": [
+            "K as DA",
+            "link and impact only"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Unconditional counterplan",
+          "aliases": [
+            "uncondo CP",
+            "unconditional CP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Executive order counterplan",
+          "aliases": [
+            "EO CP 2NR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sunset counterplan",
+          "aliases": [
+            "sunset CP 2NR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Study counterplan",
+          "aliases": [
+            "study CP 2NR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multilateral counterplan",
+          "aliases": [
+            "multilat CP 2NR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Topicality and framework",
+          "aliases": [
+            "T and framework",
+            "T + FW"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

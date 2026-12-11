@@ -1,0 +1,1225 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-constitutional-clauses",
+      "event": "ld",
+      "theme": "constitution",
+      "text": "Name a named clause of the US Constitution",
+      "answers": [
+        {
+          "text": "Commerce Clause",
+          "aliases": [
+            "interstate commerce clause"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Establishment Clause",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Free Exercise Clause",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Equal Protection Clause",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Due Process Clause",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Supremacy Clause",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Necessary and Proper Clause",
+          "aliases": [
+            "elastic clause"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Takings Clause",
+          "aliases": [
+            "just compensation clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Privileges or Immunities Clause",
+          "aliases": [
+            "fourteenth amendment privileges or immunities clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Privileges and Immunities Clause",
+          "aliases": [
+            "article iv privileges and immunities clause",
+            "comity clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Full Faith and Credit Clause",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Citizenship Clause",
+          "aliases": [
+            "birthright citizenship clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Emoluments Clause",
+          "aliases": [
+            "foreign emoluments clause",
+            "domestic emoluments clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appointments Clause",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spending Clause",
+          "aliases": [
+            "general welfare clause",
+            "taxing and spending clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Take Care Clause",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty Clause",
+          "aliases": [
+            "treaty power clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Confrontation Clause",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Self-Incrimination Clause",
+          "aliases": [
+            "self incrimination clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Double Jeopardy Clause",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Excessive Fines Clause",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cruel and Unusual Punishments Clause",
+          "aliases": [
+            "cruel and unusual punishment clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contracts Clause",
+          "aliases": [
+            "contract clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex Post Facto Clause",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bill of Attainder Clause",
+          "aliases": [
+            "attainder clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Suspension Clause",
+          "aliases": [
+            "habeas corpus clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speech or Debate Clause",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presentment Clause",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Origination Clause",
+          "aliases": [
+            "revenue origination clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vesting Clause",
+          "aliases": [
+            "article i vesting clause",
+            "article ii vesting clause",
+            "article iii vesting clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recess Appointments Clause",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impeachment Clause",
+          "aliases": [
+            "impeachment powers clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guarantee Clause",
+          "aliases": [
+            "guaranty clause",
+            "republican form of government clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extradition Clause",
+          "aliases": [
+            "rendition clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Elections Clause",
+          "aliases": [
+            "times places and manner clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Electors Clause",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Qualifications Clause",
+          "aliases": [
+            "qualification clauses"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Title of Nobility Clause",
+          "aliases": [
+            "titles of nobility clause",
+            "nobility clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Compact Clause",
+          "aliases": [
+            "interstate compact clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Property Clause",
+          "aliases": [
+            "territory clause",
+            "territorial clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Admissions Clause",
+          "aliases": [
+            "new states clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oath Clause",
+          "aliases": [
+            "oath or affirmation clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "No Religious Test Clause",
+          "aliases": [
+            "religious test clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Three-Fifths Clause",
+          "aliases": [
+            "three fifths clause",
+            "three-fifths compromise"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fugitive Slave Clause",
+          "aliases": [
+            "slave rendition clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Migration or Importation Clause",
+          "aliases": [
+            "slave trade clause",
+            "importation clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural Born Citizen Clause",
+          "aliases": [
+            "presidential eligibility clause",
+            "natural-born citizen clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Militia Clauses",
+          "aliases": [
+            "militia clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Enclave Clause",
+          "aliases": [
+            "federal enclave clause",
+            "seat of government clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Copyright and Patent Clause",
+          "aliases": [
+            "intellectual property clause",
+            "progress clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coinage Clause",
+          "aliases": [
+            "money clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Postal Clause",
+          "aliases": [
+            "post office clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "War Powers Clause",
+          "aliases": [
+            "declare war clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Naturalization Clause",
+          "aliases": [
+            "uniform rule of naturalization clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bankruptcy Clause",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Letters of Marque Clause",
+          "aliases": [
+            "marque and reprisal clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Law of Nations Clause",
+          "aliases": [
+            "offenses clause",
+            "define and punish clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inferior Courts Clause",
+          "aliases": [
+            "ordain and establish clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Exceptions Clause",
+          "aliases": [
+            "exceptions and regulations clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Good Behavior Clause",
+          "aliases": [
+            "tenure clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Compensation Clause",
+          "aliases": [
+            "judicial compensation clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Incompatibility Clause",
+          "aliases": [
+            "ineligibility clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adjournment Clause",
+          "aliases": [
+            "adjournment clauses"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Opinion Clause",
+          "aliases": [
+            "opinions clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pardon Clause",
+          "aliases": [
+            "pardons clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Commander in Chief Clause",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Receive Ambassadors Clause",
+          "aliases": [
+            "reception clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treason Clause",
+          "aliases": [
+            "article iii treason clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Corruption of Blood Clause",
+          "aliases": [
+            "attainder of treason clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Acts Clause",
+          "aliases": [
+            "effects clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Import-Export Clause",
+          "aliases": [
+            "import export clause",
+            "imposts clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tonnage Clause",
+          "aliases": [
+            "tonnage duties clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Uniformity Clause",
+          "aliases": [
+            "uniformity of duties clause",
+            "tax uniformity clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Direct Tax Clause",
+          "aliases": [
+            "capitation clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Export Clause",
+          "aliases": [
+            "export tax clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Preference Clause",
+          "aliases": [
+            "port preference clause",
+            "no preference clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Appropriations Clause",
+          "aliases": [
+            "statement and account clause",
+            "public money clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Journal Clause",
+          "aliases": [
+            "yeas and nays clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prior Debts Clause",
+          "aliases": [
+            "debts clause",
+            "article vi debts clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ratification Clause",
+          "aliases": [
+            "article vii",
+            "ratification of the constitution clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amendment Clause",
+          "aliases": [
+            "article v",
+            "amendment provision"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Entrenchment Clause",
+          "aliases": [
+            "article v entrenchment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Enforcement Clause",
+          "aliases": [
+            "section 5 enforcement clause",
+            "enforcement clauses"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Disqualification Clause",
+          "aliases": [
+            "insurrection clause",
+            "section 3 of the fourteenth amendment",
+            "fourteenth amendment section 3"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Debt Clause",
+          "aliases": [
+            "validity of the public debt clause",
+            "section 4 of the fourteenth amendment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Apportionment Clause",
+          "aliases": [
+            "representation clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quartering Clause",
+          "aliases": [
+            "third amendment quartering clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Warrant Clause",
+          "aliases": [
+            "warrants clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grand Jury Clause",
+          "aliases": [
+            "indictment clause",
+            "presentment or indictment clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Speedy Trial Clause",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vicinage Clause",
+          "aliases": [
+            "district clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Assistance of Counsel Clause",
+          "aliases": [
+            "counsel clause",
+            "right to counsel clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Compulsory Process Clause",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seventh Amendment Reexamination Clause",
+          "aliases": [
+            "reexamination clause",
+            "common law suits clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Excessive Bail Clause",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Petition Clause",
+          "aliases": [
+            "right to petition clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Assembly Clause",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Press Clause",
+          "aliases": [
+            "free press clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Speech Clause",
+          "aliases": [
+            "free speech clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prefatory Clause",
+          "aliases": [
+            "second amendment prefatory clause",
+            "operative clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal Suffrage Clause",
+          "aliases": [
+            "senate equal suffrage clause"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-presidential-actions",
+      "event": "policy",
+      "theme": "executive-branch",
+      "text": "Name a type of formal action a US president can take",
+      "answers": [
+        {
+          "text": "Executive order",
+          "aliases": [
+            "executive orders"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Veto",
+          "aliases": [
+            "regular veto",
+            "return veto"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pardon",
+          "aliases": [
+            "presidential pardon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Signing a bill into law",
+          "aliases": [
+            "sign legislation",
+            "sign a bill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Proclamation",
+          "aliases": [
+            "presidential proclamation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presidential memorandum",
+          "aliases": [
+            "memorandum",
+            "presidential memoranda"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Executive agreement",
+          "aliases": [
+            "sole executive agreement",
+            "congressional-executive agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Signing statement",
+          "aliases": [
+            "presidential signing statement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pocket veto",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nomination",
+          "aliases": [
+            "nominate officials",
+            "nominations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Recess appointment",
+          "aliases": [
+            "recess appointments"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Commutation of sentence",
+          "aliases": [
+            "commutation",
+            "commute a sentence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Declaration of national emergency",
+          "aliases": [
+            "national emergency declaration",
+            "emergency declaration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "State of the Union address",
+          "aliases": [
+            "state of the union",
+            "sotu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty submission to the Senate",
+          "aliases": [
+            "submit a treaty",
+            "treaty transmission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National security presidential memorandum",
+          "aliases": [
+            "nspm",
+            "national security directive",
+            "nsd",
+            "national security decision directive",
+            "nsdd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presidential policy directive",
+          "aliases": [
+            "ppd",
+            "presidential decision directive",
+            "pdd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presidential determination",
+          "aliases": [
+            "presidential determinations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reprieve",
+          "aliases": [
+            "grant a reprieve"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amnesty",
+          "aliases": [
+            "grant amnesty",
+            "presidential amnesty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Special session call",
+          "aliases": [
+            "convene congress",
+            "call congress into special session"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Message to Congress",
+          "aliases": [
+            "special message",
+            "veto message",
+            "presidential message"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Budget submission",
+          "aliases": [
+            "presidential budget request",
+            "submit the budget"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Delegation of authority",
+          "aliases": [
+            "delegation order",
+            "memorandum of delegation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federalizing the National Guard",
+          "aliases": [
+            "invoking the insurrection act",
+            "insurrection act invocation",
+            "call forth the militia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Executive privilege assertion",
+          "aliases": [
+            "assert executive privilege"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presidential finding",
+          "aliases": [
+            "covert action finding"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rescission proposal",
+          "aliases": [
+            "special message proposing rescissions",
+            "rescission message"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reorganization plan",
+          "aliases": [
+            "presidential reorganization plan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Administrative removal of an officer",
+          "aliases": [
+            "firing an official",
+            "removal of an official"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pardon of a class of offenders",
+          "aliases": [
+            "blanket pardon",
+            "categorical pardon",
+            "mass pardon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Military order",
+          "aliases": [
+            "commander in chief order",
+            "military orders"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Directive to agency",
+          "aliases": [
+            "agency directive",
+            "presidential directive"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Letter of transmittal",
+          "aliases": [
+            "transmittal letter"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Presidential notice",
+          "aliases": [
+            "notice continuing a national emergency",
+            "notice of continuation of emergency"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-eop-offices",
+      "event": "policy",
+      "theme": "executive-branch",
+      "text": "Name an office or council within the Executive Office of the President",
+      "answers": [
+        {
+          "text": "Office of Management and Budget",
+          "aliases": [
+            "omb"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "National Security Council",
+          "aliases": [
+            "nsc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Council of Economic Advisers",
+          "aliases": [
+            "cea",
+            "council of economic advisors"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "White House Office",
+          "aliases": [
+            "who"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Office of the United States Trade Representative",
+          "aliases": [
+            "ustr",
+            "us trade representative",
+            "trade representative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Office of Science and Technology Policy",
+          "aliases": [
+            "ostp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Council on Environmental Quality",
+          "aliases": [
+            "ceq"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Domestic Policy Council",
+          "aliases": [
+            "dpc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Economic Council",
+          "aliases": [
+            "nec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Office of National Drug Control Policy",
+          "aliases": [
+            "ondcp",
+            "drug czar office"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of the Vice President",
+          "aliases": [
+            "ovp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Administration",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of the National Cyber Director",
+          "aliases": [
+            "oncd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Homeland Security Council",
+          "aliases": [
+            "hsc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Space Council",
+          "aliases": [
+            "nspc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Pandemic Preparedness and Response Policy",
+          "aliases": [
+            "opppr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "President's Intelligence Advisory Board",
+          "aliases": [
+            "piab",
+            "presidents intelligence advisory board",
+            "president's foreign intelligence advisory board",
+            "pfiab"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Information and Regulatory Affairs",
+          "aliases": [
+            "oira"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Federal Procurement Policy",
+          "aliases": [
+            "ofpp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Council on Wage and Price Stability",
+          "aliases": [
+            "cwps"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Faith-Based and Neighborhood Partnerships",
+          "aliases": [
+            "faith-based office",
+            "office of faith based initiatives"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Policy Development",
+          "aliases": [
+            "opd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Critical Materials Council",
+          "aliases": [
+            "ncmc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "President's Council of Advisors on Science and Technology",
+          "aliases": [
+            "pcast"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Environmental Quality",
+          "aliases": [
+            "oeq"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Council on Competitiveness",
+          "aliases": [
+            "president's council on competitiveness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Emergency Planning",
+          "aliases": [
+            "office of emergency preparedness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Special Representative for Trade Negotiations",
+          "aliases": [
+            "str",
+            "office of the special trade representative"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Council on International Economic Policy",
+          "aliases": [
+            "ciep"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Telecommunications Policy",
+          "aliases": [
+            "otp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Economic Opportunity",
+          "aliases": [
+            "oeo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Aeronautics and Space Council",
+          "aliases": [
+            "space council"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

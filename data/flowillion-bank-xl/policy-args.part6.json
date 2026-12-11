@@ -1,0 +1,3856 @@
+{
+  "slice": "policy-args",
+  "prompts": [
+    {
+      "id": "xl-policy-args-weighing",
+      "event": "policy",
+      "theme": "weighing",
+      "text": "Name a way to weigh or compare impacts",
+      "answers": [
+        {
+          "text": "Magnitude",
+          "aliases": [
+            "size of the impact",
+            "severity"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Probability",
+          "aliases": [
+            "likelihood",
+            "chance",
+            "prob"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Timeframe",
+          "aliases": [
+            "time frame",
+            "speed",
+            "immediacy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Reversibility",
+          "aliases": [
+            "irreversibility",
+            "irreversible harm",
+            "permanence"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Outweighs",
+          "aliases": [
+            "outweigh",
+            "outweighs on magnitude"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Systemic impacts",
+          "aliases": [
+            "systemic vs existential",
+            "structural impacts first"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Structural violence first",
+          "aliases": [
+            "structural violence outweighs",
+            "root cause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Existential risk framing",
+          "aliases": [
+            "extinction outweighs",
+            "extinction first",
+            "existential risk first"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Precautionary principle",
+          "aliases": [
+            "precaution",
+            "err on the side of caution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Try or die",
+          "aliases": [
+            "try-or-die",
+            "try or die framing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strength of link",
+          "aliases": [
+            "link strength",
+            "link magnitude",
+            "stronger link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link uniqueness",
+          "aliases": [
+            "unique link",
+            "uniqueness of the link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Uniqueness overwhelms the link",
+          "aliases": [
+            "UO",
+            "UO the link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link overwhelms uniqueness",
+          "aliases": [
+            "LO",
+            "link overwhelms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zero risk",
+          "aliases": [
+            "no risk",
+            "zero-risk",
+            "zero risk of the DA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Low-probability high-magnitude",
+          "aliases": [
+            "low probability high magnitude",
+            "small risk of extinction",
+            "1 percent risk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Risk calculus",
+          "aliases": [
+            "expected value",
+            "expected value calculus",
+            "risk analysis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Short circuits",
+          "aliases": [
+            "short circuit",
+            "short-circuits the impact"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prerequisite",
+          "aliases": [
+            "prereq",
+            "pre-req",
+            "prerequisite to the impact"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Internal link",
+          "aliases": [
+            "internal link strength",
+            "internal link magnitude"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ontology first",
+          "aliases": [
+            "ontology precedes",
+            "ontological priority"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epistemology first",
+          "aliases": [
+            "epistemology precedes",
+            "epistemic priority"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethics first",
+          "aliases": [
+            "ethics precedes",
+            "moral obligation first"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Discourse first",
+          "aliases": [
+            "representations first",
+            "representations precede"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pre-fiat impacts first",
+          "aliases": [
+            "pre-fiat first",
+            "prefiat impacts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Utilitarianism",
+          "aliases": [
+            "util",
+            "utilitarian calculus",
+            "consequentialism",
+            "greatest good for the greatest number"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deontology",
+          "aliases": [
+            "deontological constraints",
+            "side constraints",
+            "rights first"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scope",
+          "aliases": [
+            "scale",
+            "number of people affected",
+            "breadth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Certainty",
+          "aliases": [
+            "certain impacts",
+            "empirical certainty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Empirics",
+          "aliases": [
+            "empirics over predictions",
+            "empirical evidence",
+            "historical evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence quality",
+          "aliases": [
+            "author qualifications",
+            "source quality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recency",
+          "aliases": [
+            "recent evidence",
+            "newer evidence",
+            "date recency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Specificity",
+          "aliases": [
+            "specific evidence",
+            "specific over generic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comparative evidence",
+          "aliases": [
+            "evidence comparison",
+            "compare the cards"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cumulative impacts",
+          "aliases": [
+            "aggregation",
+            "impact aggregation",
+            "stacking impacts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turn the impact",
+          "aliases": [
+            "impact turn",
+            "turns their impact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impact comparison",
+          "aliases": [
+            "comparative impact analysis",
+            "impact calc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brightline",
+          "aliases": [
+            "threshold",
+            "bright line"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-linear impacts",
+          "aliases": [
+            "nonlinear impacts",
+            "tipping point",
+            "threshold impact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scenario realism",
+          "aliases": [
+            "scenario plausibility",
+            "plausibility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reversible harms",
+          "aliases": [
+            "recoverable harms",
+            "recoverability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cascading effects",
+          "aliases": [
+            "cascade",
+            "ripple effects",
+            "cascading impacts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Absolute risk",
+          "aliases": [
+            "absolute impacts"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marginal risk",
+          "aliases": [
+            "marginal impacts",
+            "marginal difference"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Distributional impacts",
+          "aliases": [
+            "who is affected",
+            "distribution of harm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Intergenerational impacts",
+          "aliases": [
+            "future generations",
+            "generational"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maximin",
+          "aliases": [
+            "maximin principle",
+            "Rawlsian maximin",
+            "worst off first"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Veil of ignorance",
+          "aliases": [
+            "original position",
+            "Rawls veil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pascal's wager",
+          "aliases": [
+            "Pascals wager",
+            "Pascal's mugging"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Moral uncertainty",
+          "aliases": [
+            "moral hedging"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Option value",
+          "aliases": [
+            "preserving options",
+            "keeping options open"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Turns case",
+          "aliases": [
+            "turns the case",
+            "turn case",
+            "impact turns case"
+          ],
+          "rarity": "common"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-card-part",
+      "event": "policy",
+      "theme": "evidence",
+      "text": "Name a part of a debate evidence card",
+      "answers": [
+        {
+          "text": "Tag",
+          "aliases": [
+            "tagline",
+            "card tag",
+            "claim line"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cite",
+          "aliases": [
+            "citation",
+            "card cite",
+            "source line"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Author",
+          "aliases": [
+            "author name",
+            "last name"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Date",
+          "aliases": [
+            "publication date",
+            "year",
+            "card date"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Highlighting",
+          "aliases": [
+            "highlight",
+            "highlighted text",
+            "highlights"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Underlining",
+          "aliases": [
+            "underline",
+            "underlined text",
+            "underlines"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Qualifications",
+          "aliases": [
+            "quals",
+            "author qualifications",
+            "credentials",
+            "author quals"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Source",
+          "aliases": [
+            "publication",
+            "journal",
+            "outlet",
+            "publisher"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Body",
+          "aliases": [
+            "card body",
+            "body text",
+            "full text"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Warrant",
+          "aliases": [
+            "warrant text",
+            "reasoning in the card"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bolding",
+          "aliases": [
+            "bold",
+            "bolded text"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ellipsis",
+          "aliases": [
+            "ellipses",
+            "dot dot dot"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brackets",
+          "aliases": [
+            "bracketed text",
+            "bracket"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Title",
+          "aliases": [
+            "article title",
+            "publication title"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "URL",
+          "aliases": [
+            "link",
+            "web address",
+            "hyperlink"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Page number",
+          "aliases": [
+            "page",
+            "pages"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Unread portion",
+          "aliases": [
+            "unhighlighted text",
+            "non-highlighted text",
+            "unread text"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Read portion",
+          "aliases": [
+            "highlighted portion",
+            "read text"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Footnotes",
+          "aliases": [
+            "footnote",
+            "endnotes",
+            "endnote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paragraph break",
+          "aliases": [
+            "paragraph",
+            "paragraph structure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Access date",
+          "aliases": [
+            "accessed date",
+            "date accessed",
+            "retrieved date"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Volume and issue",
+          "aliases": [
+            "volume",
+            "issue number"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "DOI",
+          "aliases": [
+            "digital object identifier"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Card cutter initials",
+          "aliases": [
+            "cut by",
+            "cutter initials",
+            "initials"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Author bio",
+          "aliases": [
+            "biography",
+            "author biography",
+            "author credentials line"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abstract",
+          "aliases": [
+            "article abstract",
+            "summary"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pinpoint cite",
+          "aliases": [
+            "pinpoint",
+            "pin cite"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Emphasis",
+          "aliases": [
+            "emphasized words",
+            "bold underline"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-spec",
+      "event": "policy",
+      "theme": "theory",
+      "text": "Name a type of specification argument",
+      "answers": [
+        {
+          "text": "Agent spec",
+          "aliases": [
+            "agent specification",
+            "actor spec",
+            "actor specification"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Funding spec",
+          "aliases": [
+            "funding specification",
+            "fund spec"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Enforcement spec",
+          "aliases": [
+            "enforcement specification",
+            "enforce spec"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Timeframe spec",
+          "aliases": [
+            "time frame spec",
+            "timeframe specification",
+            "time spec"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Extent spec",
+          "aliases": [
+            "extent specification",
+            "scope spec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mechanism spec",
+          "aliases": [
+            "mechanism specification",
+            "mechanism spec shell"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Normal means spec",
+          "aliases": [
+            "normal means specification",
+            "NM spec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Status spec",
+          "aliases": [
+            "status specification",
+            "status quo spec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Implementation spec",
+          "aliases": [
+            "implementation specification",
+            "implement spec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Plan spec",
+          "aliases": [
+            "plan specification",
+            "plan text spec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Counterplan spec",
+          "aliases": [
+            "CP spec",
+            "counterplan specification"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alternative spec",
+          "aliases": [
+            "alt spec",
+            "alternative specification",
+            "alt specification"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the ballot spec",
+          "aliases": [
+            "ROB spec",
+            "ROB specification"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Duration spec",
+          "aliases": [
+            "duration specification",
+            "length spec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mandate spec",
+          "aliases": [
+            "mandate specification",
+            "mandates spec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Beneficiary spec",
+          "aliases": [
+            "beneficiary specification",
+            "who benefits spec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Population spec",
+          "aliases": [
+            "population specification",
+            "target population spec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amount spec",
+          "aliases": [
+            "amount specification",
+            "quantity spec",
+            "size spec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Geographic spec",
+          "aliases": [
+            "geographic specification",
+            "location spec",
+            "country spec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Court spec",
+          "aliases": [
+            "court specification",
+            "courts spec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agency spec",
+          "aliases": [
+            "agency specification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link spec",
+          "aliases": [
+            "link specification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impact spec",
+          "aliases": [
+            "impact specification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Framework spec",
+          "aliases": [
+            "FW spec",
+            "framework specification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kritik spec",
+          "aliases": [
+            "K spec",
+            "kritik specification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fiat spec",
+          "aliases": [
+            "fiat specification",
+            "fiat power spec"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solvency advocate spec",
+          "aliases": [
+            "advocate spec",
+            "author spec",
+            "solvency advocate specification"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Process spec",
+          "aliases": [
+            "process specification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolutional spec",
+          "aliases": [
+            "resolution spec",
+            "topic spec"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Conditionality spec",
+          "aliases": [
+            "condo spec",
+            "conditionality specification"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-impact-turn",
+      "event": "policy",
+      "theme": "impact-turn",
+      "text": "Name an impact turn argument",
+      "answers": [
+        {
+          "text": "Warming good",
+          "aliases": [
+            "global warming good",
+            "climate change good",
+            "warming is good"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hegemony bad",
+          "aliases": [
+            "heg bad",
+            "primacy bad",
+            "US hegemony bad"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Capitalism bad",
+          "aliases": [
+            "cap bad",
+            "cap kills"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Capitalism good",
+          "aliases": [
+            "cap good",
+            "capitalism solves"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hegemony good",
+          "aliases": [
+            "heg good",
+            "primacy good",
+            "US hegemony good"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dedev",
+          "aliases": [
+            "degrowth good",
+            "de-development good"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Prolif good",
+          "aliases": [
+            "proliferation good",
+            "nuclear prolif good",
+            "nukes good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disease good",
+          "aliases": [
+            "pandemics good",
+            "disease is good",
+            "extinction by disease good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Death good",
+          "aliases": [
+            "death is good",
+            "life bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spark",
+          "aliases": [
+            "spark good",
+            "resource wars good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wipeout",
+          "aliases": [
+            "wipeout good",
+            "wipeout turns heg"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Economic decline good",
+          "aliases": [
+            "recession good",
+            "decline good",
+            "econ decline good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Growth bad",
+          "aliases": [
+            "economic growth bad",
+            "growth kills"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear power bad",
+          "aliases": [
+            "nuclear energy bad",
+            "nuke power bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Liberal order bad",
+          "aliases": [
+            "liberal international order bad",
+            "LIO bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Democracy promotion bad",
+          "aliases": [
+            "democracy promotion kills",
+            "democratization bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Free trade bad",
+          "aliases": [
+            "trade bad",
+            "trade liberalization bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Free trade good",
+          "aliases": [
+            "trade good",
+            "globalization good",
+            "trade liberalization good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Russia aggression good",
+          "aliases": [
+            "Russian expansionism good",
+            "Russia expansionism good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "China rise good",
+          "aliases": [
+            "Chinese rise good",
+            "China hegemony good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multipolarity good",
+          "aliases": [
+            "multipolarity stable",
+            "multipolar world good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Unipolarity bad",
+          "aliases": [
+            "unipolarity unstable",
+            "unipolar order bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arms racing good",
+          "aliases": [
+            "arms race good",
+            "arms racing stabilizes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terrorism good",
+          "aliases": [
+            "terror good",
+            "violence good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deterrence bad",
+          "aliases": [
+            "nuclear deterrence bad",
+            "MAD bad",
+            "deterrence fails"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Missile defense bad",
+          "aliases": [
+            "BMD bad",
+            "missile defense destabilizing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Space militarization good",
+          "aliases": [
+            "space weapons good",
+            "spaceweapons good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biodiversity bad",
+          "aliases": [
+            "biodiversity loss good",
+            "species extinction good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Renewables bad",
+          "aliases": [
+            "wind bad",
+            "solar bad",
+            "green energy bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fossil fuels good",
+          "aliases": [
+            "oil good",
+            "fossil fuel good",
+            "coal good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surveillance good",
+          "aliases": [
+            "surveillance state good",
+            "privacy bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural gas bad",
+          "aliases": [
+            "gas bad",
+            "LNG bad",
+            "fracking bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Innovation bad",
+          "aliases": [
+            "technology bad",
+            "tech bad",
+            "innovation kills"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Globalization bad",
+          "aliases": [
+            "global capitalism bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humanitarian intervention bad",
+          "aliases": [
+            "intervention bad",
+            "R2P bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sanctions bad",
+          "aliases": [
+            "sanctions kill",
+            "economic sanctions bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign aid bad",
+          "aliases": [
+            "aid bad",
+            "development aid bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Military bad",
+          "aliases": [
+            "military presence bad",
+            "troops bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rule of law bad",
+          "aliases": [
+            "law bad",
+            "legalism bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear winter good",
+          "aliases": [
+            "nuclear winter solves warming",
+            "nuke winter good"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Extinction good",
+          "aliases": [
+            "extinction is good",
+            "human extinction good"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-ethics",
+      "event": "policy",
+      "theme": "evidence",
+      "text": "Name an evidence ethics violation or round conduct issue",
+      "answers": [
+        {
+          "text": "Clipping",
+          "aliases": [
+            "card clipping",
+            "clipping cards",
+            "clipped"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Misrepresenting evidence",
+          "aliases": [
+            "evidence misrepresentation",
+            "miscut card",
+            "miscutting",
+            "miscut evidence"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fabricating evidence",
+          "aliases": [
+            "fabrication",
+            "made-up evidence",
+            "fake cards",
+            "fabricated card"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Power tagging",
+          "aliases": [
+            "powertagging",
+            "overtagging",
+            "over-tagging"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Stealing prep",
+          "aliases": [
+            "prep stealing",
+            "prep theft",
+            "stealing prep time"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cutting a card in the middle of a sentence",
+          "aliases": [
+            "cutting mid-sentence",
+            "miscutting a sentence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Omitting text",
+          "aliases": [
+            "omission",
+            "missing text",
+            "omitted paragraphs",
+            "deleting words"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Failing to disclose",
+          "aliases": [
+            "nondisclosure",
+            "non-disclosure",
+            "not disclosing",
+            "disclosure violation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lying about disclosure",
+          "aliases": [
+            "mis-disclosure",
+            "misdisclosure",
+            "disclosure lie"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reading evidence from a different source",
+          "aliases": [
+            "wrong source",
+            "misattributed card",
+            "miscited card"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Misciting",
+          "aliases": [
+            "wrong cite",
+            "miscitation",
+            "bad cite"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Not sending a doc",
+          "aliases": [
+            "refusing to send docs",
+            "not flashing",
+            "not sharing evidence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Misleading cross-examination",
+          "aliases": [
+            "lying in cross-ex",
+            "lying in CX",
+            "cross-ex lie"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Adding words to a card",
+          "aliases": [
+            "adding words",
+            "inserting words",
+            "altered evidence",
+            "editing the card text"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Changing evidence",
+          "aliases": [
+            "altering evidence",
+            "evidence tampering",
+            "doctoring a card"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reading a bracketed card without disclosure",
+          "aliases": [
+            "secret brackets",
+            "hidden brackets"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Using an unqualified source",
+          "aliases": [
+            "no qualifications",
+            "unqualified author",
+            "non-expert author"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reading a card from a blog",
+          "aliases": [
+            "blog card",
+            "fake source"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stealing evidence",
+          "aliases": [
+            "taking another team's cards",
+            "evidence theft"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cheating in the round",
+          "aliases": [
+            "cheating",
+            "dishonesty",
+            "academic dishonesty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Going over time",
+          "aliases": [
+            "time violation",
+            "speaking over time",
+            "talking past time"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prompting",
+          "aliases": [
+            "partner prompting",
+            "illegal prompting",
+            "coaching during a speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Outside coaching",
+          "aliases": [
+            "coaching in round",
+            "coaching during round",
+            "getting coached"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reading new arguments in the 2AR",
+          "aliases": [
+            "new 2AR arguments",
+            "new arguments in the last rebuttal",
+            "new in the 2"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence challenge",
+          "aliases": [
+            "ethics challenge",
+            "evidence ethics challenge"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-pres-power",
+      "event": "policy",
+      "theme": "politics",
+      "text": "Name a presidential power or tool",
+      "answers": [
+        {
+          "text": "Executive order",
+          "aliases": [
+            "EO",
+            "executive orders",
+            "executive action"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Veto",
+          "aliases": [
+            "presidential veto",
+            "regular veto",
+            "veto power"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pardon",
+          "aliases": [
+            "presidential pardon",
+            "clemency",
+            "pardon power"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Commander in Chief",
+          "aliases": [
+            "commander-in-chief power",
+            "commander in chief authority",
+            "war powers"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Treaty power",
+          "aliases": [
+            "treaty making power",
+            "make treaties",
+            "treaty-making power"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Appointment power",
+          "aliases": [
+            "appointments",
+            "appointing officials",
+            "nomination power",
+            "nominations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Executive agreement",
+          "aliases": [
+            "executive agreements",
+            "sole executive agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Signing statement",
+          "aliases": [
+            "signing statements",
+            "presidential signing statement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Emergency declaration",
+          "aliases": [
+            "national emergency",
+            "declare a national emergency",
+            "national emergencies act",
+            "emergency powers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Recess appointment",
+          "aliases": [
+            "recess appointments",
+            "recess appointment power"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Executive privilege",
+          "aliases": [
+            "privilege",
+            "executive immunity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presidential memorandum",
+          "aliases": [
+            "presidential memoranda",
+            "memorandum",
+            "memo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Proclamation",
+          "aliases": [
+            "presidential proclamation",
+            "proclamations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impoundment",
+          "aliases": [
+            "impound funds",
+            "impoundment power"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pocket veto",
+          "aliases": [
+            "pocket vetoes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Line-item veto",
+          "aliases": [
+            "line item veto"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bully pulpit",
+          "aliases": [
+            "the bully pulpit",
+            "public persuasion",
+            "going public"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unitary executive",
+          "aliases": [
+            "unitary executive theory",
+            "unitary executive power"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Removal power",
+          "aliases": [
+            "removal of officials",
+            "firing power",
+            "firing officials"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reorganization authority",
+          "aliases": [
+            "reorganization power",
+            "reorganizing agencies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Executive authority over foreign affairs",
+          "aliases": [
+            "foreign affairs power",
+            "foreign policy power",
+            "sole organ"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prosecutorial discretion",
+          "aliases": [
+            "enforcement discretion",
+            "discretion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deferred action",
+          "aliases": [
+            "DACA",
+            "deferred action power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Delegated authority",
+          "aliases": [
+            "delegation",
+            "statutory delegation",
+            "delegated power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Take Care clause",
+          "aliases": [
+            "take care",
+            "take care duty",
+            "faithful execution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Diplomatic recognition",
+          "aliases": [
+            "recognition power",
+            "recognize foreign governments",
+            "recognition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Receive ambassadors",
+          "aliases": [
+            "receiving ambassadors",
+            "ambassador reception"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Declare war request",
+          "aliases": [
+            "asking Congress for war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Military force authorization",
+          "aliases": [
+            "AUMF",
+            "authorization for use of military force",
+            "use of force authority"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tariff authority",
+          "aliases": [
+            "Section 232",
+            "section 232",
+            "trade authority",
+            "IEEPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Classification power",
+          "aliases": [
+            "classify information",
+            "classification authority",
+            "state secrets"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "State of the Union",
+          "aliases": [
+            "State of the Union address",
+            "SOTU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convening Congress",
+          "aliases": [
+            "call Congress into session",
+            "extraordinary sessions",
+            "special session"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adjourning Congress",
+          "aliases": [
+            "adjourn Congress",
+            "adjournment power"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reprieve",
+          "aliases": [
+            "reprieves",
+            "commutation",
+            "commute sentences"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federalizing the National Guard",
+          "aliases": [
+            "call up National Guard",
+            "federalize National Guard",
+            "Insurrection Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Waiver authority",
+          "aliases": [
+            "waivers",
+            "waive requirements"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fast track authority",
+          "aliases": [
+            "trade promotion authority",
+            "TPA",
+            "fast-track authority"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Defense Production Act",
+          "aliases": [
+            "DPA",
+            "Defense Production Act authority"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emergency economic powers",
+          "aliases": [
+            "emergency economic authority",
+            "International Emergency Economic Powers Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antiquities Act",
+          "aliases": [
+            "national monuments",
+            "national monument designation"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Presidential directive",
+          "aliases": [
+            "national security presidential directive",
+            "NSPD",
+            "presidential directives"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Findings and covert action",
+          "aliases": [
+            "covert action authority",
+            "covert action finding",
+            "presidential finding"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rulemaking oversight",
+          "aliases": [
+            "OIRA review",
+            "regulatory review",
+            "regulatory oversight"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Appointing judges",
+          "aliases": [
+            "judicial nominations",
+            "judicial appointments",
+            "appointing federal judges"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear launch authority",
+          "aliases": [
+            "sole authority to launch nuclear weapons",
+            "nuclear authority",
+            "sole authority"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-congress-procedure",
+      "event": "policy",
+      "theme": "politics",
+      "text": "Name a congressional procedure or legislative tool",
+      "answers": [
+        {
+          "text": "Filibuster",
+          "aliases": [
+            "filibusters",
+            "talking filibuster"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cloture",
+          "aliases": [
+            "cloture vote",
+            "invoke cloture"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Reconciliation",
+          "aliases": [
+            "budget reconciliation",
+            "reconciliation bill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Government shutdown",
+          "aliases": [
+            "shutdown",
+            "funding lapse"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Debt ceiling",
+          "aliases": [
+            "debt limit",
+            "debt ceiling vote"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Appropriations",
+          "aliases": [
+            "appropriations bill",
+            "approps",
+            "appropriations process"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Amendment",
+          "aliases": [
+            "amendments",
+            "floor amendment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Committee markup",
+          "aliases": [
+            "markup",
+            "mark-up",
+            "committee mark-up"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rules Committee",
+          "aliases": [
+            "House Rules Committee",
+            "rules committee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Discharge petition",
+          "aliases": [
+            "discharge",
+            "discharge a bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hold",
+          "aliases": [
+            "senatorial hold",
+            "hold on a nominee",
+            "secret hold"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conference committee",
+          "aliases": [
+            "conference",
+            "joint conference"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rider",
+          "aliases": [
+            "riders",
+            "policy rider",
+            "legislative rider"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Earmarks",
+          "aliases": [
+            "earmark",
+            "pork",
+            "pork barrel",
+            "congressionally directed spending"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Continuing resolution",
+          "aliases": [
+            "CR",
+            "stopgap funding",
+            "stopgap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Omnibus",
+          "aliases": [
+            "omnibus bill",
+            "omnibus spending bill",
+            "omnibus package"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Veto override",
+          "aliases": [
+            "override a veto",
+            "override vote",
+            "two-thirds override"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unanimous consent",
+          "aliases": [
+            "unanimous consent agreement",
+            "UC",
+            "consent agreement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congressional Review Act",
+          "aliases": [
+            "CRA",
+            "CRA resolution",
+            "disapproval resolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "War Powers Resolution",
+          "aliases": [
+            "WPR",
+            "war powers act",
+            "War Powers Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Authorization",
+          "aliases": [
+            "authorization bill",
+            "authorizing legislation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Budget resolution",
+          "aliases": [
+            "concurrent budget resolution",
+            "budget resolution vote"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear option",
+          "aliases": [
+            "the nuclear option",
+            "go nuclear",
+            "change Senate rules"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Blue slip",
+          "aliases": [
+            "blue slips",
+            "blue slip tradition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to recommit",
+          "aliases": [
+            "recommit",
+            "motion to recommit with instructions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Suspension of the rules",
+          "aliases": [
+            "suspension",
+            "suspend the rules",
+            "suspension calendar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quorum call",
+          "aliases": [
+            "quorum",
+            "suggest the absence of a quorum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Byrd rule",
+          "aliases": [
+            "Byrd Rule",
+            "Byrd bath",
+            "Byrd rule challenge"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Vote-a-rama",
+          "aliases": [
+            "vote a rama",
+            "vote-a-thon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parliamentarian ruling",
+          "aliases": [
+            "Senate parliamentarian",
+            "parliamentarian",
+            "parliamentarian rules"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Closed rule",
+          "aliases": [
+            "closed rules",
+            "modified closed rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Open rule",
+          "aliases": [
+            "open rules",
+            "structured rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Committee of the Whole",
+          "aliases": [
+            "committee of the whole house",
+            "COW"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pro forma session",
+          "aliases": [
+            "pro forma sessions",
+            "pro forma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whip count",
+          "aliases": [
+            "whipping votes",
+            "whip operation",
+            "vote whipping"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sunset provision",
+          "aliases": [
+            "sunset clause",
+            "sunset",
+            "sunsetting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pay-go",
+          "aliases": [
+            "PAYGO",
+            "pay as you go",
+            "paygo rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sequestration",
+          "aliases": [
+            "sequester",
+            "budget sequester",
+            "automatic cuts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rescission",
+          "aliases": [
+            "rescissions",
+            "rescission package",
+            "rescissions bill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impoundment Control Act",
+          "aliases": [
+            "ICA",
+            "Impoundment Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Advice and consent",
+          "aliases": [
+            "Senate confirmation",
+            "confirmation vote",
+            "consent of the Senate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty ratification",
+          "aliases": [
+            "two-thirds ratification",
+            "ratification vote",
+            "ratify a treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impeachment",
+          "aliases": [
+            "articles of impeachment",
+            "impeachment trial",
+            "impeach"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Subpoena",
+          "aliases": [
+            "congressional subpoena",
+            "subpoena power",
+            "subpoenas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oversight hearing",
+          "aliases": [
+            "hearings",
+            "congressional hearing",
+            "oversight"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Censure",
+          "aliases": [
+            "motion to censure",
+            "censure resolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lame duck session",
+          "aliases": [
+            "lame duck",
+            "lame-duck session"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congressional recess",
+          "aliases": [
+            "recess",
+            "August recess"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Motion to vacate",
+          "aliases": [
+            "motion to vacate the chair",
+            "vacate the chair"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Privileged resolution",
+          "aliases": [
+            "privileged motion",
+            "question of privilege"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Germaneness",
+          "aliases": [
+            "germane amendment",
+            "germaneness rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Point of order",
+          "aliases": [
+            "points of order"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Unfunded mandate",
+          "aliases": [
+            "unfunded mandates",
+            "UMRA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fast track",
+          "aliases": [
+            "fast-track procedures",
+            "expedited procedures",
+            "expedited consideration"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Holding the floor",
+          "aliases": [
+            "Rule XXII",
+            "rule 22",
+            "Rule 22"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legislative veto",
+          "aliases": [
+            "one-house veto",
+            "legislative vetoes"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-scotus",
+      "event": "policy",
+      "theme": "law",
+      "text": "Name a Supreme Court case cited in policy debate",
+      "answers": [
+        {
+          "text": "Marbury v. Madison",
+          "aliases": [
+            "Marbury",
+            "Marbury v Madison"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Brown v. Board of Education",
+          "aliases": [
+            "Brown v. Board",
+            "Brown v Board"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Roe v. Wade",
+          "aliases": [
+            "Roe",
+            "Roe v Wade"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Citizens United v. FEC",
+          "aliases": [
+            "Citizens United",
+            "Citizens United v FEC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dred Scott v. Sandford",
+          "aliases": [
+            "Dred Scott",
+            "Dred Scott v Sandford"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Plessy v. Ferguson",
+          "aliases": [
+            "Plessy",
+            "Plessy v Ferguson"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Korematsu v. United States",
+          "aliases": [
+            "Korematsu",
+            "Korematsu v US"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Miranda v. Arizona",
+          "aliases": [
+            "Miranda",
+            "Miranda rights case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "McCulloch v. Maryland",
+          "aliases": [
+            "McCulloch",
+            "McCulloch v Maryland"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gibbons v. Ogden",
+          "aliases": [
+            "Gibbons",
+            "Gibbons v Ogden"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Youngstown Sheet & Tube Co. v. Sawyer",
+          "aliases": [
+            "Youngstown",
+            "Youngstown Steel",
+            "Steel Seizure case",
+            "Youngstown v. Sawyer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chevron v. NRDC",
+          "aliases": [
+            "Chevron",
+            "Chevron deference",
+            "Chevron USA v NRDC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Loper Bright Enterprises v. Raimondo",
+          "aliases": [
+            "Loper Bright",
+            "Loper Bright v. Raimondo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lochner v. New York",
+          "aliases": [
+            "Lochner",
+            "Lochner v NY"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wickard v. Filburn",
+          "aliases": [
+            "Wickard",
+            "Wickard v Filburn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States v. Lopez",
+          "aliases": [
+            "Lopez",
+            "US v Lopez"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States v. Morrison",
+          "aliases": [
+            "Morrison",
+            "US v Morrison"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NFIB v. Sebelius",
+          "aliases": [
+            "NFIB",
+            "Sebelius",
+            "ACA case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Baker v. Carr",
+          "aliases": [
+            "Baker",
+            "Baker v Carr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States v. Curtiss-Wright Export Corp.",
+          "aliases": [
+            "Curtiss-Wright",
+            "Curtiss Wright",
+            "Curtiss-Wright Export"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Printz v. United States",
+          "aliases": [
+            "Printz",
+            "Printz v US"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New York v. United States",
+          "aliases": [
+            "New York v US",
+            "NY v US"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medellin v. Texas",
+          "aliases": [
+            "Medellin",
+            "Medellin v Texas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zivotofsky v. Kerry",
+          "aliases": [
+            "Zivotofsky",
+            "Zivotofsky v Kerry"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Missouri v. Holland",
+          "aliases": [
+            "Holland",
+            "Missouri v Holland"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hamdi v. Rumsfeld",
+          "aliases": [
+            "Hamdi",
+            "Hamdi v Rumsfeld"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Boumediene v. Bush",
+          "aliases": [
+            "Boumediene",
+            "Boumediene v Bush"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hamdan v. Rumsfeld",
+          "aliases": [
+            "Hamdan",
+            "Hamdan v Rumsfeld"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rasul v. Bush",
+          "aliases": [
+            "Rasul",
+            "Rasul v Bush"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clinton v. City of New York",
+          "aliases": [
+            "Clinton v NYC",
+            "line item veto case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nixon v. United States",
+          "aliases": [
+            "Nixon v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Nixon",
+          "aliases": [
+            "US v Nixon",
+            "United States v Nixon",
+            "Watergate tapes case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Goldwater v. Carter",
+          "aliases": [
+            "Goldwater",
+            "Goldwater v Carter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "INS v. Chadha",
+          "aliases": [
+            "Chadha",
+            "INS v Chadha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humphrey's Executor v. United States",
+          "aliases": [
+            "Humphrey's Executor",
+            "Humphreys Executor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Myers v. United States",
+          "aliases": [
+            "Myers",
+            "Myers v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seila Law v. CFPB",
+          "aliases": [
+            "Seila Law",
+            "Seila Law v CFPB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Free Enterprise Fund v. PCAOB",
+          "aliases": [
+            "Free Enterprise Fund",
+            "Free Enterprise Fund v PCAOB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Morrison v. Olson",
+          "aliases": [
+            "Olson",
+            "Morrison v Olson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mistretta v. United States",
+          "aliases": [
+            "Mistretta",
+            "Mistretta v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Schechter Poultry v. United States",
+          "aliases": [
+            "Schechter Poultry",
+            "Schechter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "West Virginia v. EPA",
+          "aliases": [
+            "West Virginia",
+            "West Virginia v EPA",
+            "major questions case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Massachusetts v. EPA",
+          "aliases": [
+            "Mass v EPA",
+            "Massachusetts v EPA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lujan v. Defenders of Wildlife",
+          "aliases": [
+            "Lujan",
+            "Lujan v Defenders of Wildlife"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shelby County v. Holder",
+          "aliases": [
+            "Shelby County",
+            "Shelby v Holder"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Obergefell v. Hodges",
+          "aliases": [
+            "Obergefell",
+            "Obergefell v Hodges"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dobbs v. Jackson Women's Health Organization",
+          "aliases": [
+            "Dobbs",
+            "Dobbs v Jackson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "District of Columbia v. Heller",
+          "aliases": [
+            "Heller",
+            "DC v Heller"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terry v. Ohio",
+          "aliases": [
+            "Terry",
+            "Terry stop",
+            "Terry v Ohio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mapp v. Ohio",
+          "aliases": [
+            "Mapp",
+            "Mapp v Ohio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gideon v. Wainwright",
+          "aliases": [
+            "Gideon",
+            "Gideon v Wainwright"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Katz v. United States",
+          "aliases": [
+            "Katz",
+            "Katz v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carpenter v. United States",
+          "aliases": [
+            "Carpenter",
+            "Carpenter v US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clapper v. Amnesty International",
+          "aliases": [
+            "Clapper",
+            "Clapper v Amnesty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New York Times v. United States",
+          "aliases": [
+            "Pentagon Papers",
+            "NYT v US",
+            "Pentagon Papers case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Griswold v. Connecticut",
+          "aliases": [
+            "Griswold",
+            "Griswold v Connecticut"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lawrence v. Texas",
+          "aliases": [
+            "Lawrence",
+            "Lawrence v Texas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Loving v. Virginia",
+          "aliases": [
+            "Loving",
+            "Loving v Virginia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Texas v. Johnson",
+          "aliases": [
+            "Johnson",
+            "flag burning case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Employment Division v. Smith",
+          "aliases": [
+            "Smith",
+            "Employment Division v Smith"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wisconsin v. Yoder",
+          "aliases": [
+            "Yoder",
+            "Wisconsin v Yoder"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kelo v. City of New London",
+          "aliases": [
+            "Kelo",
+            "Kelo v New London"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Penn Central Transportation Co. v. New York City",
+          "aliases": [
+            "Penn Central",
+            "Penn Central v NYC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lucas v. South Carolina Coastal Council",
+          "aliases": [
+            "Lucas",
+            "Lucas v SC Coastal Council"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "South Dakota v. Dole",
+          "aliases": [
+            "Dole",
+            "South Dakota v Dole"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Butler",
+          "aliases": [
+            "Butler",
+            "US v Butler"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Helvering v. Davis",
+          "aliases": [
+            "Helvering",
+            "Helvering v Davis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Garcia v. San Antonio Metropolitan Transit Authority",
+          "aliases": [
+            "Garcia",
+            "Garcia v SAMTA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National League of Cities v. Usery",
+          "aliases": [
+            "National League of Cities",
+            "Usery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Murphy v. NCAA",
+          "aliases": [
+            "Murphy v. National Collegiate Athletic Association",
+            "Murphy v NCAA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arizona v. United States",
+          "aliases": [
+            "Arizona v US",
+            "SB 1070 case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trump v. Hawaii",
+          "aliases": [
+            "Hawaii",
+            "travel ban case",
+            "Trump v. Hawaii travel ban"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Prize Cases",
+          "aliases": [
+            "Prize Cases",
+            "Prize cases"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Ex parte Milligan",
+          "aliases": [
+            "Milligan",
+            "Ex parte Milligan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ex parte Quirin",
+          "aliases": [
+            "Quirin",
+            "Ex parte Quirin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Little v. Barreme",
+          "aliases": [
+            "Barreme",
+            "Little v Barreme"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dames & Moore v. Regan",
+          "aliases": [
+            "Dames and Moore",
+            "Dames & Moore",
+            "Dames and Moore v Regan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Holder v. Humanitarian Law Project",
+          "aliases": [
+            "Humanitarian Law Project",
+            "HLP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trump v. United States",
+          "aliases": [
+            "presidential immunity case",
+            "Trump immunity case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medtronic v. Lohr",
+          "aliases": [
+            "Lohr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gonzales v. Raich",
+          "aliases": [
+            "Raich",
+            "Gonzales v Raich"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Darby",
+          "aliases": [
+            "Darby",
+            "US v Darby"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heart of Atlanta Motel v. United States",
+          "aliases": [
+            "Heart of Atlanta",
+            "Heart of Atlanta Motel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Katzenbach v. McClung",
+          "aliases": [
+            "McClung",
+            "Katzenbach v McClung"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reynolds v. Sims",
+          "aliases": [
+            "Reynolds",
+            "Reynolds v Sims"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bush v. Gore",
+          "aliases": [
+            "Bush v Gore",
+            "2000 election case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bowers v. Hardwick",
+          "aliases": [
+            "Bowers",
+            "Bowers v Hardwick"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Buck v. Bell",
+          "aliases": [
+            "Buck",
+            "Buck v Bell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Worcester v. Georgia",
+          "aliases": [
+            "Worcester",
+            "Worcester v Georgia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cherokee Nation v. Georgia",
+          "aliases": [
+            "Cherokee Nation",
+            "Cherokee Nation v Georgia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Johnson v. M'Intosh",
+          "aliases": [
+            "Johnson v McIntosh",
+            "M'Intosh",
+            "McIntosh"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rucho v. Common Cause",
+          "aliases": [
+            "Rucho",
+            "Rucho v Common Cause"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-const-clause",
+      "event": "policy",
+      "theme": "law",
+      "text": "Name a constitutional clause or legal doctrine used in policy debate",
+      "answers": [
+        {
+          "text": "Commerce Clause",
+          "aliases": [
+            "commerce power",
+            "interstate commerce clause",
+            "commerce clause authority"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Necessary and Proper Clause",
+          "aliases": [
+            "necessary and proper",
+            "elastic clause"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Supremacy Clause",
+          "aliases": [
+            "supremacy",
+            "supremacy of federal law"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Separation of powers",
+          "aliases": [
+            "SOP",
+            "separation-of-powers doctrine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federalism",
+          "aliases": [
+            "federalism doctrine",
+            "dual federalism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Judicial review",
+          "aliases": [
+            "power of judicial review"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Due process",
+          "aliases": [
+            "Due Process Clause",
+            "due process clause",
+            "substantive due process"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Equal Protection Clause",
+          "aliases": [
+            "equal protection",
+            "14th Amendment equal protection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tenth Amendment",
+          "aliases": [
+            "10th Amendment",
+            "reserved powers",
+            "reserved powers clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spending Clause",
+          "aliases": [
+            "spending power",
+            "taxing and spending",
+            "general welfare clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Take Care Clause",
+          "aliases": [
+            "take care",
+            "faithful execution clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Commander in Chief Clause",
+          "aliases": [
+            "commander in chief",
+            "commander-in-chief clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "War Powers Clause",
+          "aliases": [
+            "declare war clause",
+            "war powers",
+            "declaration of war clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty Clause",
+          "aliases": [
+            "treaties clause",
+            "treaty power clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Appointments Clause",
+          "aliases": [
+            "appointments power",
+            "appointments"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Establishment Clause",
+          "aliases": [
+            "establishment of religion",
+            "separation of church and state"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Free Exercise Clause",
+          "aliases": [
+            "free exercise",
+            "free exercise of religion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Takings Clause",
+          "aliases": [
+            "takings",
+            "regulatory takings",
+            "eminent domain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Political question doctrine",
+          "aliases": [
+            "political question",
+            "nonjusticiable political question"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Standing",
+          "aliases": [
+            "Article III standing",
+            "standing doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stare decisis",
+          "aliases": [
+            "precedent",
+            "respect for precedent"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nondelegation doctrine",
+          "aliases": [
+            "non-delegation doctrine",
+            "delegation doctrine",
+            "nondelegation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chevron deference",
+          "aliases": [
+            "agency deference",
+            "Chevron"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unitary executive theory",
+          "aliases": [
+            "unitary executive",
+            "unitary executive doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Executive privilege",
+          "aliases": [
+            "privilege doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anti-commandeering doctrine",
+          "aliases": [
+            "anticommandeering",
+            "anti-commandeering",
+            "commandeering"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Preemption",
+          "aliases": [
+            "federal preemption",
+            "preemption doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sovereign immunity",
+          "aliases": [
+            "Eleventh Amendment",
+            "11th Amendment",
+            "state sovereign immunity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "First Amendment",
+          "aliases": [
+            "free speech",
+            "free speech clause",
+            "1st Amendment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fourth Amendment",
+          "aliases": [
+            "4th Amendment",
+            "search and seizure",
+            "unreasonable searches"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fifth Amendment",
+          "aliases": [
+            "5th Amendment",
+            "self-incrimination clause"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eighth Amendment",
+          "aliases": [
+            "8th Amendment",
+            "cruel and unusual punishment",
+            "excessive bail"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Second Amendment",
+          "aliases": [
+            "2nd Amendment",
+            "right to bear arms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Privileges and Immunities Clause",
+          "aliases": [
+            "privileges or immunities",
+            "P&I clause",
+            "privileges and immunities"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Full Faith and Credit Clause",
+          "aliases": [
+            "full faith and credit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dormant Commerce Clause",
+          "aliases": [
+            "dormant commerce",
+            "negative commerce clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guarantee Clause",
+          "aliases": [
+            "republican form of government clause",
+            "guarantee of republican government"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Property Clause",
+          "aliases": [
+            "public lands clause",
+            "territory clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Compact Clause",
+          "aliases": [
+            "interstate compacts",
+            "interstate compact clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presentment Clause",
+          "aliases": [
+            "presentment",
+            "bicameralism and presentment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Origination Clause",
+          "aliases": [
+            "revenue origination clause",
+            "origination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emoluments Clause",
+          "aliases": [
+            "foreign emoluments clause",
+            "emoluments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recess Appointments Clause",
+          "aliases": [
+            "recess appointments clause",
+            "recess clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Suspension Clause",
+          "aliases": [
+            "habeas suspension clause",
+            "habeas corpus clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex Post Facto Clause",
+          "aliases": [
+            "ex post facto",
+            "ex post facto laws"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contracts Clause",
+          "aliases": [
+            "contract clause",
+            "impairment of contracts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Supremacy of treaties",
+          "aliases": [
+            "treaty supremacy",
+            "treaties as supreme law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vesting Clause",
+          "aliases": [
+            "executive vesting clause",
+            "Article II vesting clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Opinions Clause",
+          "aliases": [
+            "opinion clause",
+            "opinion of principal officers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impeachment Clause",
+          "aliases": [
+            "impeachment power",
+            "high crimes and misdemeanors"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Speech or Debate Clause",
+          "aliases": [
+            "speech or debate",
+            "legislative immunity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Elections Clause",
+          "aliases": [
+            "times places and manner clause",
+            "time place and manner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Citizenship Clause",
+          "aliases": [
+            "birthright citizenship clause",
+            "14th Amendment citizenship"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thirteenth Amendment",
+          "aliases": [
+            "13th Amendment",
+            "abolition of slavery amendment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fifteenth Amendment",
+          "aliases": [
+            "15th Amendment",
+            "voting rights amendment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ninth Amendment",
+          "aliases": [
+            "9th Amendment",
+            "unenumerated rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Third Amendment",
+          "aliases": [
+            "3rd Amendment",
+            "quartering clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sixth Amendment",
+          "aliases": [
+            "6th Amendment",
+            "right to counsel",
+            "confrontation clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seventh Amendment",
+          "aliases": [
+            "7th Amendment",
+            "civil jury trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mootness",
+          "aliases": [
+            "moot doctrine",
+            "mootness doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ripeness",
+          "aliases": [
+            "ripeness doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Void for vagueness",
+          "aliases": [
+            "vagueness doctrine",
+            "vagueness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Overbreadth doctrine",
+          "aliases": [
+            "overbreadth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strict scrutiny",
+          "aliases": [
+            "heightened scrutiny"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rational basis review",
+          "aliases": [
+            "rational basis test"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Major questions doctrine",
+          "aliases": [
+            "major questions",
+            "MQD"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Skidmore deference",
+          "aliases": [
+            "Skidmore",
+            "Skidmore respect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Auer deference",
+          "aliases": [
+            "Auer",
+            "Seminole Rock deference",
+            "Kisor deference"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non-self-executing treaty doctrine",
+          "aliases": [
+            "non-self-executing treaties",
+            "self-executing treaty doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Last-in-time rule",
+          "aliases": [
+            "last in time rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charming Betsy canon",
+          "aliases": [
+            "Charming Betsy",
+            "Charming Betsy doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Act of state doctrine",
+          "aliases": [
+            "act of state"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Foreign affairs preemption",
+          "aliases": [
+            "dormant foreign affairs power",
+            "foreign affairs doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Youngstown framework",
+          "aliases": [
+            "Jackson's three categories",
+            "Jackson concurrence",
+            "Youngstown tripartite test"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Constitutional avoidance",
+          "aliases": [
+            "avoidance canon",
+            "canon of constitutional avoidance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Severability",
+          "aliases": [
+            "severability doctrine",
+            "severability clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Qualified immunity",
+          "aliases": [
+            "qualified immunity doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Exclusionary rule",
+          "aliases": [
+            "fruit of the poisonous tree",
+            "exclusionary doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Third-party doctrine",
+          "aliases": [
+            "third party doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "State secrets privilege",
+          "aliases": [
+            "state secrets doctrine",
+            "state secrets"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plenary power doctrine",
+          "aliases": [
+            "plenary power",
+            "plenary power over immigration"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal common law",
+          "aliases": [
+            "Erie doctrine",
+            "federal common law doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rule of lenity",
+          "aliases": [
+            "lenity canon",
+            "lenity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Clear statement rule",
+          "aliases": [
+            "clear statement doctrine",
+            "clear statement canon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal sovereignty doctrine",
+          "aliases": [
+            "equal sovereignty of states",
+            "equal footing doctrine"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

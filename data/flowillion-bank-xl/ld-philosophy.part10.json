@@ -1,0 +1,2089 @@
+{
+  "slice": "ld-philosophy",
+  "prompts": [
+    {
+      "id": "xl-ld-philosophy-free-will",
+      "event": "ld",
+      "theme": "free-will",
+      "text": "Name a position, argument or concept in the free will debate",
+      "answers": [
+        {
+          "text": "Determinism",
+          "aliases": [
+            "causal determinism",
+            "hard determinism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Compatibilism",
+          "aliases": [
+            "soft determinism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Libertarianism",
+          "aliases": [
+            "metaphysical libertarianism",
+            "libertarian free will"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Incompatibilism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Fatalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Moral responsibility",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Predestination",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Principle of alternate possibilities",
+          "aliases": [
+            "pap",
+            "alternative possibilities"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Frankfurt cases",
+          "aliases": [
+            "frankfurt-style cases",
+            "frankfurt examples"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hard incompatibilism",
+          "aliases": [
+            "free will skepticism",
+            "free will scepticism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Semicompatibilism",
+          "aliases": [
+            "semi-compatibilism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agent causation",
+          "aliases": [
+            "agent-causal libertarianism",
+            "agent causal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Event-causal libertarianism",
+          "aliases": [
+            "event causal libertarianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consequence argument",
+          "aliases": [
+            "van inwagen's consequence argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Manipulation argument",
+          "aliases": [
+            "four-case argument",
+            "pereboom's four-case argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Luck objection",
+          "aliases": [
+            "problem of luck",
+            "luck argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Basic argument",
+          "aliases": [
+            "strawson's basic argument",
+            "galen strawson's basic argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reactive attitudes",
+          "aliases": [
+            "strawsonian reactive attitudes",
+            "participant reactive attitudes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reasons-responsiveness",
+          "aliases": [
+            "reasons responsiveness",
+            "guidance control"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hierarchical model",
+          "aliases": [
+            "hierarchical theory of free will",
+            "frankfurt's hierarchical model",
+            "second-order desires"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Source incompatibilism",
+          "aliases": [
+            "sourcehood",
+            "source compatibilism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leeway incompatibilism",
+          "aliases": [
+            "leeway",
+            "leeway compatibilism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Molinism",
+          "aliases": [
+            "middle knowledge",
+            "scientia media"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theological determinism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Divine foreknowledge problem",
+          "aliases": [
+            "foreknowledge and free will",
+            "problem of divine foreknowledge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Revisionism",
+          "aliases": [
+            "revisionist",
+            "revisionism about free will"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illusionism about free will",
+          "aliases": [
+            "free will illusionism",
+            "illusionism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Libet experiments",
+          "aliases": [
+            "libet's experiments",
+            "readiness potential",
+            "benjamin libet"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Open theism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ultimate responsibility",
+          "aliases": [
+            "ultimate sourcehood",
+            "self-forming actions",
+            "sfas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Laplace's demon",
+          "aliases": [
+            "laplaces demon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Buridan's ass",
+          "aliases": [
+            "buridans ass"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resultant moral luck",
+          "aliases": [
+            "moral luck"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rollback argument",
+          "aliases": [
+            "replay argument",
+            "rollback"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mind argument",
+          "aliases": [
+            "the mind argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zygote argument",
+          "aliases": [
+            "mele's zygote argument"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tracing",
+          "aliases": [
+            "tracing conditions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ought implies can",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Compatibilism about ability",
+          "aliases": [
+            "conditional analysis of ability",
+            "conditional analysis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epicurean swerve",
+          "aliases": [
+            "clinamen",
+            "the swerve",
+            "atomic swerve"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-wellbeing",
+      "event": "ld",
+      "theme": "well-being",
+      "text": "Name a theory of well-being or the good life",
+      "answers": [
+        {
+          "text": "Hedonism",
+          "aliases": [
+            "hedonist theory",
+            "ethical hedonism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Desire satisfaction theory",
+          "aliases": [
+            "desire theory",
+            "preference satisfaction",
+            "preference theory",
+            "desire-fulfillment theory"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Objective list theory",
+          "aliases": [
+            "objective list",
+            "objective goods theory"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Eudaimonism",
+          "aliases": [
+            "flourishing theory",
+            "eudaimonia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Informed desire theory",
+          "aliases": [
+            "informed desire",
+            "ideal desire theory",
+            "full-information theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Capabilities approach",
+          "aliases": [
+            "capability approach"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Life satisfaction theory",
+          "aliases": [
+            "life satisfaction view",
+            "satisfaction theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mental state theory",
+          "aliases": [
+            "mental state theories",
+            "experientialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Attitudinal hedonism",
+          "aliases": [
+            "feldman's hedonism"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Sensory hedonism",
+          "aliases": [
+            "sensory pleasure theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hybrid theory",
+          "aliases": [
+            "hybrid theories of well-being",
+            "hybrid view"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perfectionism",
+          "aliases": [
+            "perfectionist theory",
+            "perfectionist view"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Happiness theory",
+          "aliases": [
+            "emotional state theory",
+            "happiness theory of well-being"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Higher and lower pleasures",
+          "aliases": [
+            "qualitative hedonism",
+            "mill's hedonism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Authentic happiness",
+          "aliases": [
+            "authentic happiness theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nature-fulfillment theory",
+          "aliases": [
+            "nature fulfilment theory",
+            "nature-fulfilment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Subjective well-being",
+          "aliases": [
+            "subjective wellbeing",
+            "swb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Experience requirement",
+          "aliases": [
+            "experience requirement for well-being"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Experience machine objection",
+          "aliases": [
+            "experience machine",
+            "nozick's experience machine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pluralism about the good",
+          "aliases": [
+            "value pluralism about welfare",
+            "pluralist theory of well-being"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eudaimonic well-being",
+          "aliases": [
+            "psychological well-being",
+            "self-determination theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Narrative theory of the good life",
+          "aliases": [
+            "narrative view",
+            "life as a story"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sufficiency view",
+          "aliases": [
+            "sufficiency of well-being"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capabilities and functionings",
+          "aliases": [
+            "functionings",
+            "central capabilities"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hedonic treadmill",
+          "aliases": [
+            "hedonic adaptation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paradox of hedonism",
+          "aliases": [
+            "hedonistic paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adaptive preferences",
+          "aliases": [
+            "adaptive preference formation",
+            "sour grapes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prudential value",
+          "aliases": [
+            "welfare goods",
+            "prudential good"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cyrenaic hedonism",
+          "aliases": [
+            "cyrenaicism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epicurean hedonism",
+          "aliases": [
+            "epicurean pleasure",
+            "katastematic pleasure"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-justice-kinds",
+      "event": "ld",
+      "theme": "justice",
+      "text": "Name a kind or theory of justice",
+      "answers": [
+        {
+          "text": "Distributive justice",
+          "aliases": [
+            "distributional justice"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Retributive justice",
+          "aliases": [
+            "retribution",
+            "retributivism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Restorative justice",
+          "aliases": [
+            "restorative practices"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Social justice",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Procedural justice",
+          "aliases": [
+            "fair process",
+            "procedural fairness"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Justice as fairness",
+          "aliases": [
+            "rawlsian justice"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Corrective justice",
+          "aliases": [
+            "rectificatory justice"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Global justice",
+          "aliases": [
+            "cosmopolitan justice"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Environmental justice",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transitional justice",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reparative justice",
+          "aliases": [
+            "reparations",
+            "reparative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intergenerational justice",
+          "aliases": [
+            "justice between generations",
+            "generational justice"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Criminal justice",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Racial justice",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Climate justice",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Entitlement theory",
+          "aliases": [
+            "nozick's entitlement theory",
+            "historical entitlement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Luck egalitarianism",
+          "aliases": [
+            "luck egalitarian justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capabilities justice",
+          "aliases": [
+            "capabilities approach to justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Desert-based justice",
+          "aliases": [
+            "justice as desert",
+            "desert theory",
+            "desert"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Meritocratic justice",
+          "aliases": [
+            "meritocracy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commutative justice",
+          "aliases": [
+            "exchange justice",
+            "justice in exchange"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "General justice",
+          "aliases": [
+            "legal justice",
+            "universal justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reproductive justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Disability justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epistemic justice",
+          "aliases": [
+            "epistemic injustice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transformative justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Utilitarian justice",
+          "aliases": [
+            "justice as utility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Communitarian justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Feminist justice",
+          "aliases": [
+            "gender justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Egalitarian justice",
+          "aliases": [
+            "justice as equality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Poetic justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Divine justice",
+          "aliases": [
+            "theodicy of justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Participatory parity",
+          "aliases": [
+            "fraser's participatory parity",
+            "parity of participation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Recognition justice",
+          "aliases": [
+            "justice as recognition",
+            "politics of recognition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prioritarian justice",
+          "aliases": [
+            "priority view of justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sufficientarian justice",
+          "aliases": [
+            "justice as sufficiency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Relational egalitarianism",
+          "aliases": [
+            "democratic equality",
+            "relational equality"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Justice as impartiality",
+          "aliases": [
+            "barry's justice as impartiality"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Justice as mutual advantage",
+          "aliases": [
+            "gauthier's justice",
+            "mutual advantage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Justice as reciprocity",
+          "aliases": [
+            "reciprocal justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spheres of justice",
+          "aliases": [
+            "walzer's spheres of justice",
+            "complex equality"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Structural injustice",
+          "aliases": [
+            "justice as structural",
+            "responsibility for justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Realizations-focused justice",
+          "aliases": [
+            "comparative justice",
+            "sen's comparative approach",
+            "niti and nyaya",
+            "nyaya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ideal justice",
+          "aliases": [
+            "ideal theory of justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Non-ideal justice",
+          "aliases": [
+            "nonideal justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Just war theory",
+          "aliases": [
+            "justice in war",
+            "jus ad bellum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Housing justice",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Educational justice",
+          "aliases": [
+            "justice in education"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Labor justice",
+          "aliases": [
+            "justice at work",
+            "workplace justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tax justice",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Migration justice",
+          "aliases": [
+            "immigration justice",
+            "justice for migrants"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indigenous justice",
+          "aliases": [
+            "indigenous rights justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Justice as virtue",
+          "aliases": [
+            "dikaiosyne",
+            "dikaiosune",
+            "platonic justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Justice as harmony",
+          "aliases": [
+            "platonic harmony",
+            "justice in the soul"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-rights",
+      "event": "ld",
+      "theme": "rights",
+      "text": "Name a type, theory or concept of rights",
+      "answers": [
+        {
+          "text": "Natural rights",
+          "aliases": [
+            "natural right",
+            "lockean rights"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Human rights",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Civil rights",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Property rights",
+          "aliases": [
+            "right to property"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Positive rights",
+          "aliases": [
+            "positive right",
+            "rights to goods and services"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Negative rights",
+          "aliases": [
+            "negative right",
+            "rights of non-interference"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Legal rights",
+          "aliases": [
+            "statutory rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Moral rights",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Political rights",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to life",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to liberty",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to privacy",
+          "aliases": [
+            "privacy rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Freedom of speech",
+          "aliases": [
+            "free speech",
+            "right to free speech",
+            "freedom of expression"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Freedom of religion",
+          "aliases": [
+            "religious freedom",
+            "freedom of conscience"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to a fair trial",
+          "aliases": [
+            "due process",
+            "right to due process",
+            "fair trial"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to vote",
+          "aliases": [
+            "suffrage",
+            "voting rights"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Group rights",
+          "aliases": [
+            "collective rights",
+            "rights of groups"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Animal rights",
+          "aliases": [
+            "rights of animals"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social and economic rights",
+          "aliases": [
+            "economic and social rights",
+            "welfare rights",
+            "socioeconomic rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to education",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to health",
+          "aliases": [
+            "right to healthcare",
+            "right to health care"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to work",
+          "aliases": [
+            "right to employment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to asylum",
+          "aliases": [
+            "refugee rights",
+            "right to seek asylum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to self-determination",
+          "aliases": [
+            "self-determination",
+            "peoples' right to self-determination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bodily autonomy",
+          "aliases": [
+            "bodily integrity",
+            "right to bodily autonomy",
+            "right to bodily integrity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Children's rights",
+          "aliases": [
+            "rights of the child",
+            "childrens rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rights of nature",
+          "aliases": [
+            "environmental rights",
+            "rights of the environment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cultural rights",
+          "aliases": [
+            "right to culture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Claim rights",
+          "aliases": [
+            "claim-rights",
+            "claims"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberty rights",
+          "aliases": [
+            "privileges",
+            "liberties"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Powers",
+          "aliases": [
+            "hohfeldian powers",
+            "power rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immunities",
+          "aliases": [
+            "hohfeldian immunities",
+            "immunity rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inalienable rights",
+          "aliases": [
+            "unalienable rights",
+            "inalienability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Will theory of rights",
+          "aliases": [
+            "will theory",
+            "choice theory of rights",
+            "choice theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Interest theory of rights",
+          "aliases": [
+            "interest theory",
+            "benefit theory of rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rights as trumps",
+          "aliases": [
+            "trump rights",
+            "dworkin's trumps",
+            "rights trump utility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Third-generation rights",
+          "aliases": [
+            "solidarity rights",
+            "third generation rights",
+            "collective solidarity rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intellectual property rights",
+          "aliases": [
+            "ip rights",
+            "copyright"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to be forgotten",
+          "aliases": [
+            "right to erasure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to security",
+          "aliases": [
+            "right to security of the person",
+            "security of person"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to equality",
+          "aliases": [
+            "equal protection",
+            "right to equal treatment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to development",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to peace",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to a healthy environment",
+          "aliases": [
+            "environmental right",
+            "right to a clean environment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to food",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to water",
+          "aliases": [
+            "human right to water"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to housing",
+          "aliases": [
+            "right to shelter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to resist",
+          "aliases": [
+            "right of resistance",
+            "right to revolution",
+            "right of revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to assembly",
+          "aliases": [
+            "freedom of assembly",
+            "freedom of association",
+            "right to protest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to a nationality",
+          "aliases": [
+            "right to citizenship"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to exit",
+          "aliases": [
+            "freedom of movement",
+            "right to leave a country",
+            "right of exit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to a remedy",
+          "aliases": [
+            "right to an effective remedy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right not to be tortured",
+          "aliases": [
+            "freedom from torture"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to refuse treatment",
+          "aliases": [
+            "right to refuse medical treatment",
+            "informed consent"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to die",
+          "aliases": [
+            "right to die with dignity",
+            "right to assisted death"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to conscientious objection",
+          "aliases": [
+            "conscientious objection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to internet access",
+          "aliases": [
+            "digital rights",
+            "right to the internet"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to truth",
+          "aliases": [
+            "right to know the truth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to the city",
+          "aliases": [
+            "lefebvre's right to the city"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to have rights",
+          "aliases": [
+            "arendt's right to have rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fundamental rights",
+          "aliases": [
+            "basic rights",
+            "constitutional rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prima facie rights",
+          "aliases": [
+            "prima facie right",
+            "rights as defeasible"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Conflicting rights",
+          "aliases": [
+            "rights conflicts",
+            "collision of rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rights of the unborn",
+          "aliases": [
+            "fetal rights",
+            "fetal personhood"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rights of future generations",
+          "aliases": [
+            "future generations' rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indigenous rights",
+          "aliases": [
+            "rights of indigenous peoples"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Minority rights",
+          "aliases": [
+            "rights of minorities"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Language rights",
+          "aliases": [
+            "linguistic rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Labor rights",
+          "aliases": [
+            "workers' rights",
+            "right to organize",
+            "right to strike"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rights of persons with disabilities",
+          "aliases": [
+            "disability rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reproductive rights",
+          "aliases": [
+            "reproductive freedom"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gender rights",
+          "aliases": [
+            "women's rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "LGBTQ rights",
+          "aliases": [
+            "lgbt rights",
+            "gay rights",
+            "queer rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hohfeldian incidents",
+          "aliases": [
+            "hohfeld's jural relations",
+            "hohfeldian analysis",
+            "jural correlatives"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-mind",
+      "event": "ld",
+      "theme": "philosophy-of-mind",
+      "text": "Name a theory or concept in philosophy of mind",
+      "answers": [
+        {
+          "text": "Dualism",
+          "aliases": [
+            "mind-body dualism",
+            "cartesian dualism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Physicalism",
+          "aliases": [
+            "materialism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Functionalism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Behaviorism",
+          "aliases": [
+            "behaviourism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Consciousness",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Qualia",
+          "aliases": [
+            "quale"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The hard problem of consciousness",
+          "aliases": [
+            "hard problem",
+            "hard problem of consciousness"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mind-body problem",
+          "aliases": [
+            "mind body problem"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Substance dualism",
+          "aliases": [
+            "cartesian substance dualism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Property dualism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Identity theory",
+          "aliases": [
+            "mind-brain identity theory",
+            "type identity theory",
+            "type identity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Token identity theory",
+          "aliases": [
+            "token identity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eliminative materialism",
+          "aliases": [
+            "eliminativism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Panpsychism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Epiphenomenalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Idealism",
+          "aliases": [
+            "mind-first idealism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intentionality",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Other minds problem",
+          "aliases": [
+            "problem of other minds",
+            "other minds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Computational theory of mind",
+          "aliases": [
+            "ctm",
+            "computationalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Emergentism",
+          "aliases": [
+            "emergence",
+            "strong emergence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Interactionism",
+          "aliases": [
+            "interactionist dualism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Occasionalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Psychophysical parallelism",
+          "aliases": [
+            "parallelism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anomalous monism",
+          "aliases": [
+            "davidson's anomalous monism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neutral monism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Representationalism",
+          "aliases": [
+            "representational theory of mind",
+            "intentionalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Higher-order theories",
+          "aliases": [
+            "higher order thought theory",
+            "hot theory",
+            "higher-order thought"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global workspace theory",
+          "aliases": [
+            "global workspace",
+            "gwt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Integrated information theory",
+          "aliases": [
+            "iit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Predictive processing",
+          "aliases": [
+            "predictive coding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enactivism",
+          "aliases": [
+            "enactive cognition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Embodied cognition",
+          "aliases": [
+            "embodied mind"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extended mind",
+          "aliases": [
+            "extended mind thesis",
+            "extended cognition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illusionism",
+          "aliases": [
+            "illusionism about consciousness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mysterianism",
+          "aliases": [
+            "new mysterianism",
+            "cognitive closure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mental causation",
+          "aliases": [
+            "problem of mental causation",
+            "exclusion problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multiple realizability",
+          "aliases": [
+            "multiple realisability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Supervenience",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Explanatory gap",
+          "aliases": [
+            "levine's explanatory gap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Knowledge argument",
+          "aliases": [
+            "jackson's knowledge argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zombie argument",
+          "aliases": [
+            "conceivability argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chinese room argument",
+          "aliases": [
+            "chinese room"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turing test",
+          "aliases": [
+            "imitation game"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strong AI",
+          "aliases": [
+            "strong artificial intelligence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Personal identity",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Psychological continuity",
+          "aliases": [
+            "psychological continuity theory",
+            "lockean memory theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bundle theory of the self",
+          "aliases": [
+            "bundle theory",
+            "no-self view"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cartesian ego",
+          "aliases": [
+            "cartesian self",
+            "thinking substance",
+            "res cogitans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cartesian theater",
+          "aliases": [
+            "cartesian theatre"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multiple drafts model",
+          "aliases": [
+            "multiple drafts"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phenomenal consciousness",
+          "aliases": [
+            "p-consciousness",
+            "phenomenal concept"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Access consciousness",
+          "aliases": [
+            "a-consciousness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Folk psychology",
+          "aliases": [
+            "theory of mind",
+            "theory-theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Simulation theory",
+          "aliases": [
+            "simulation theory of mind"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Language of thought",
+          "aliases": [
+            "lot hypothesis",
+            "mentalese"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Connectionism",
+          "aliases": [
+            "neural networks",
+            "parallel distributed processing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Type physicalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Russellian monism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cosmopsychism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dual-aspect theory",
+          "aliases": [
+            "dual aspect monism",
+            "dual-aspect monism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inverted spectrum",
+          "aliases": [
+            "inverted qualia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Absent qualia",
+          "aliases": [
+            "absent qualia argument",
+            "fading qualia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Blindsight",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Split-brain cases",
+          "aliases": [
+            "split brain",
+            "split-brain patients"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mind uploading",
+          "aliases": [
+            "whole brain emulation",
+            "brain emulation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mental state",
+          "aliases": [
+            "propositional attitude",
+            "propositional attitudes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transparency of experience",
+          "aliases": [
+            "phenomenal transparency",
+            "diaphanousness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ryle's ghost in the machine",
+          "aliases": [
+            "ghost in the machine",
+            "category mistake",
+            "the ghost in the machine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Teleosemantics",
+          "aliases": [
+            "teleological semantics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Externalism about content",
+          "aliases": [
+            "semantic externalism",
+            "content externalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Narrow content",
+          "aliases": [
+            "narrow content internalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mental imagery debate",
+          "aliases": [
+            "imagery debate",
+            "pictorialism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Conceptual role semantics",
+          "aliases": [
+            "functional role semantics",
+            "inferential role semantics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Orchestrated objective reduction",
+          "aliases": [
+            "orch or",
+            "orch-or",
+            "quantum mind"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mind as Turing machine",
+          "aliases": [
+            "machine functionalism",
+            "turing machine functionalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anti-individualism",
+          "aliases": [
+            "burge's anti-individualism",
+            "social externalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sense-datum theory",
+          "aliases": [
+            "sense data",
+            "sense datum theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adverbialism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Disjunctivism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Naive realism about perception",
+          "aliases": [
+            "direct realism about perception"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Combination problem",
+          "aliases": [
+            "the combination problem",
+            "palpable combination problem"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

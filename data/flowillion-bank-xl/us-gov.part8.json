@@ -1,0 +1,913 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-statutes-environment",
+      "event": "policy",
+      "theme": "statutes-environment",
+      "text": "Name a US federal environmental, energy or public lands statute",
+      "answers": [
+        {
+          "text": "Clean Air Act",
+          "aliases": [
+            "caa"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Clean Water Act",
+          "aliases": [
+            "cwa",
+            "federal water pollution control act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Endangered Species Act",
+          "aliases": [
+            "esa"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "National Environmental Policy Act",
+          "aliases": [
+            "nepa"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inflation Reduction Act",
+          "aliases": [
+            "ira"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Safe Drinking Water Act",
+          "aliases": [
+            "sdwa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Comprehensive Environmental Response, Compensation, and Liability Act",
+          "aliases": [
+            "cercla",
+            "superfund",
+            "superfund act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resource Conservation and Recovery Act",
+          "aliases": [
+            "rcra"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Toxic Substances Control Act",
+          "aliases": [
+            "tsca"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antiquities Act",
+          "aliases": [
+            "antiquities act of 1906"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wilderness Act",
+          "aliases": [
+            "wilderness act of 1964"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Energy Policy Act",
+          "aliases": [
+            "epact",
+            "energy policy act of 2005",
+            "energy policy act of 1992"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oil Pollution Act",
+          "aliases": [
+            "opa",
+            "oil pollution act of 1990"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marine Mammal Protection Act",
+          "aliases": [
+            "mmpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Magnuson-Stevens Fishery Conservation and Management Act",
+          "aliases": [
+            "magnuson-stevens act",
+            "magnuson stevens",
+            "magnuson-stevens"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wild and Scenic Rivers Act",
+          "aliases": [
+            "wild and scenic rivers act of 1968"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Park Service Organic Act",
+          "aliases": [
+            "organic act",
+            "organic act of 1916"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lacey Act",
+          "aliases": [
+            "lacey act of 1900"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Migratory Bird Treaty Act",
+          "aliases": [
+            "mbta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Land Policy and Management Act",
+          "aliases": [
+            "flpma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Forest Management Act",
+          "aliases": [
+            "nfma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surface Mining Control and Reclamation Act",
+          "aliases": [
+            "smcra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energy Independence and Security Act",
+          "aliases": [
+            "eisa",
+            "energy independence and security act of 2007"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pollution Prevention Act",
+          "aliases": [
+            "ppa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coastal Zone Management Act",
+          "aliases": [
+            "czma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atomic Energy Act",
+          "aliases": [
+            "aea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear Waste Policy Act",
+          "aliases": [
+            "nwpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Insecticide, Fungicide, and Rodenticide Act",
+          "aliases": [
+            "fifra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alaska National Interest Lands Conservation Act",
+          "aliases": [
+            "anilca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emergency Planning and Community Right-to-Know Act",
+          "aliases": [
+            "epcra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Power Act",
+          "aliases": [
+            "fpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Natural Gas Act",
+          "aliases": [
+            "natural gas act of 1938"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public Utility Regulatory Policies Act",
+          "aliases": [
+            "purpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taylor Grazing Act",
+          "aliases": [
+            "taylor grazing act of 1934"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "General Mining Act of 1872",
+          "aliases": [
+            "mining law of 1872",
+            "mining act of 1872",
+            "general mining law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Weeks Act",
+          "aliases": [
+            "weeks act of 1911"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bald and Golden Eagle Protection Act",
+          "aliases": [
+            "bald eagle protection act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Land and Water Conservation Fund Act",
+          "aliases": [
+            "lwcf act",
+            "land and water conservation fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Great American Outdoors Act",
+          "aliases": [
+            "gaoa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Outer Continental Shelf Lands Act",
+          "aliases": [
+            "ocsla"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mineral Leasing Act",
+          "aliases": [
+            "mineral leasing act of 1920"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marine Protection, Research, and Sanctuaries Act",
+          "aliases": [
+            "ocean dumping act",
+            "mprsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Food Quality Protection Act",
+          "aliases": [
+            "fqpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Price-Anderson Nuclear Industries Indemnity Act",
+          "aliases": [
+            "price-anderson act",
+            "price anderson act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Clean Air Act Amendments of 1990",
+          "aliases": [
+            "1990 clean air act amendments",
+            "caaa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sikes Act",
+          "aliases": [
+            "sikes act of 1960"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Noxious Weed Act",
+          "aliases": [
+            "noxious weed act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Northwest Power Act",
+          "aliases": [
+            "pacific northwest electric power planning and conservation act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multiple-Use Sustained-Yield Act",
+          "aliases": [
+            "multiple use sustained yield act",
+            "muysa"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-statutes-civil-rights-labor",
+      "event": "ld",
+      "theme": "statutes-rights",
+      "text": "Name a US federal civil rights, labor or immigration statute",
+      "answers": [
+        {
+          "text": "Civil Rights Act of 1964",
+          "aliases": [
+            "civil rights act",
+            "1964 civil rights act",
+            "title vii"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Voting Rights Act of 1965",
+          "aliases": [
+            "voting rights act",
+            "vra"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Americans with Disabilities Act",
+          "aliases": [
+            "ada"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Immigration and Nationality Act",
+          "aliases": [
+            "ina",
+            "mccarran-walter act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fair Labor Standards Act",
+          "aliases": [
+            "flsa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Labor Relations Act",
+          "aliases": [
+            "nlra",
+            "wagner act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Taft-Hartley Act",
+          "aliases": [
+            "labor management relations act",
+            "taft hartley"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Education Amendments of 1972",
+          "aliases": [
+            "title ix"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fair Housing Act",
+          "aliases": [
+            "civil rights act of 1968",
+            "title viii"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chinese Exclusion Act",
+          "aliases": [
+            "chinese exclusion act of 1882"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Equal Pay Act",
+          "aliases": [
+            "equal pay act of 1963"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Family and Medical Leave Act",
+          "aliases": [
+            "fmla"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Civil Rights Act of 1866",
+          "aliases": [
+            "1866 civil rights act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ku Klux Klan Act",
+          "aliases": [
+            "civil rights act of 1871",
+            "enforcement act of 1871",
+            "section 1983"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enforcement Acts",
+          "aliases": [
+            "force acts",
+            "enforcement acts of 1870"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Rights Act of 1875",
+          "aliases": [
+            "1875 civil rights act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Rights Act of 1957",
+          "aliases": [
+            "1957 civil rights act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Rights Act of 1991",
+          "aliases": [
+            "1991 civil rights act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Age Discrimination in Employment Act",
+          "aliases": [
+            "adea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pregnancy Discrimination Act",
+          "aliases": [
+            "pda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rehabilitation Act of 1973",
+          "aliases": [
+            "rehabilitation act",
+            "section 504"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Individuals with Disabilities Education Act",
+          "aliases": [
+            "idea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Occupational Safety and Health Act",
+          "aliases": [
+            "osh act",
+            "osha act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employee Retirement Income Security Act",
+          "aliases": [
+            "erisa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immigration Reform and Control Act",
+          "aliases": [
+            "irca",
+            "simpson-mazzoli act",
+            "1986 immigration act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immigration and Nationality Act of 1965",
+          "aliases": [
+            "hart-celler act",
+            "hart celler act",
+            "hart-celler"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immigration Act of 1924",
+          "aliases": [
+            "johnson-reed act",
+            "national origins act",
+            "johnson reed act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Refugee Act of 1980",
+          "aliases": [
+            "refugee act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illegal Immigration Reform and Immigrant Responsibility Act",
+          "aliases": [
+            "iirira"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Removal Act",
+          "aliases": [
+            "indian removal act of 1830"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dawes Act",
+          "aliases": [
+            "general allotment act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Reorganization Act",
+          "aliases": [
+            "wheeler-howard act",
+            "ira indian"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Child Welfare Act",
+          "aliases": [
+            "icwa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Civil Rights Act",
+          "aliases": [
+            "icra",
+            "indian civil rights act of 1968"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lilly Ledbetter Fair Pay Act",
+          "aliases": [
+            "ledbetter act",
+            "lilly ledbetter act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Violence Against Women Act",
+          "aliases": [
+            "vawa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Religious Freedom Restoration Act",
+          "aliases": [
+            "rfra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Respect for Marriage Act",
+          "aliases": [
+            "respect for marriage act of 2022"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense of Marriage Act",
+          "aliases": [
+            "doma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Voter Registration Act",
+          "aliases": [
+            "nvra",
+            "motor voter act",
+            "motor voter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Help America Vote Act",
+          "aliases": [
+            "hava"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Genetic Information Nondiscrimination Act",
+          "aliases": [
+            "gina"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Page Act of 1875",
+          "aliases": [
+            "page act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Norris-LaGuardia Act",
+          "aliases": [
+            "norris laguardia act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Landrum-Griffin Act",
+          "aliases": [
+            "labor-management reporting and disclosure act",
+            "lmrda",
+            "landrum griffin act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Davis-Bacon Act",
+          "aliases": [
+            "davis bacon act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Railway Labor Act",
+          "aliases": [
+            "rla"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights Act of 1960",
+          "aliases": [
+            "1960 civil rights act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Uniformed and Overseas Citizens Absentee Voting Act",
+          "aliases": [
+            "uocava"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Immigration Act of 1990",
+          "aliases": [
+            "1990 immigration act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Immigration Act of 1917",
+          "aliases": [
+            "literacy test act",
+            "asiatic barred zone act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emergency Quota Act",
+          "aliases": [
+            "emergency quota act of 1921"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cable Act of 1922",
+          "aliases": [
+            "cable act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indian Citizenship Act",
+          "aliases": [
+            "snyder act",
+            "indian citizenship act of 1924"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Magnuson Act",
+          "aliases": [
+            "chinese exclusion repeal act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal Employment Opportunity Act of 1972",
+          "aliases": [
+            "eeo act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lloyd-La Follette Act",
+          "aliases": [
+            "lloyd la follette act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fugitive Slave Act of 1850",
+          "aliases": [
+            "fugitive slave act",
+            "fugitive slave act of 1793"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights Restoration Act",
+          "aliases": [
+            "civil rights restoration act of 1987"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal Educational Opportunities Act",
+          "aliases": [
+            "eeoa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Voting Rights Act Reauthorization of 2006",
+          "aliases": [
+            "vra reauthorization",
+            "2006 vra reauthorization"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pendleton Civil Service Reform Act",
+          "aliases": [
+            "pendleton act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alien Contract Labor Law",
+          "aliases": [
+            "foran act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pregnant Workers Fairness Act",
+          "aliases": [
+            "pwfa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Native American Graves Protection and Repatriation Act",
+          "aliases": [
+            "nagpra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "American Indian Religious Freedom Act",
+          "aliases": [
+            "airfa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Immigration Act of 1891",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "McCarran Internal Security Act",
+          "aliases": [
+            "internal security act of 1950",
+            "mccarran act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal Credit Opportunity Act",
+          "aliases": [
+            "ecoa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Walsh-Healey Act",
+          "aliases": [
+            "walsh healey act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Employees Pay Comparability Act",
+          "aliases": [
+            "fepca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Employees Compensation Act",
+          "aliases": [
+            "feca"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4201 @@
+{
+  "slice": "econ",
+  "prompts": [
+    {
+      "id": "xl-econ-laws-effects",
+      "event": "ld",
+      "theme": "econ-laws",
+      "text": "Name an economic law, theorem, curve or named effect",
+      "answers": [
+        {
+          "text": "Law of supply and demand",
+          "aliases": [
+            "supply and demand",
+            "law of demand",
+            "law of supply"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Laffer curve",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Phillips curve",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Invisible hand",
+          "aliases": [
+            "adam smith's invisible hand"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Law of diminishing returns",
+          "aliases": [
+            "diminishing returns",
+            "law of diminishing marginal returns"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Law of diminishing marginal utility",
+          "aliases": [
+            "diminishing marginal utility"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pareto principle",
+          "aliases": [
+            "80/20 rule",
+            "pareto 80-20 rule"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pareto efficiency",
+          "aliases": [
+            "pareto optimality",
+            "pareto optimal",
+            "pareto improvement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gresham's law",
+          "aliases": [
+            "greshams law",
+            "bad money drives out good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Okun's law",
+          "aliases": [
+            "okuns law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Say's law",
+          "aliases": [
+            "says law",
+            "supply creates its own demand"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Coase theorem",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tragedy of the commons",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paradox of thrift",
+          "aliases": [
+            "keynes paradox of thrift"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Goodhart's law",
+          "aliases": [
+            "goodharts law",
+            "goodhart law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lucas critique",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ricardian equivalence",
+          "aliases": [
+            "barro-ricardo equivalence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baumol's cost disease",
+          "aliases": [
+            "baumol cost disease",
+            "baumol effect",
+            "cost disease"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Engel's law",
+          "aliases": [
+            "engels law",
+            "engel curve"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Walras's law",
+          "aliases": [
+            "walras law",
+            "walrasian equilibrium"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Law of one price",
+          "aliases": [
+            "purchasing power parity",
+            "ppp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arrow's impossibility theorem",
+          "aliases": [
+            "arrows impossibility theorem",
+            "arrow impossibility theorem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heckscher-Ohlin theorem",
+          "aliases": [
+            "heckscher ohlin theorem",
+            "heckscher-ohlin model",
+            "heckscher ohlin model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stolper-Samuelson theorem",
+          "aliases": [
+            "stolper samuelson theorem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rybczynski theorem",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Balassa-Samuelson effect",
+          "aliases": [
+            "balassa samuelson effect",
+            "harrod-balassa-samuelson effect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fisher effect",
+          "aliases": [
+            "fisher equation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mundell-Fleming model",
+          "aliases": [
+            "mundell fleming model",
+            "impossible trinity",
+            "trilemma",
+            "mundellian trilemma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kuznets curve",
+          "aliases": [
+            "environmental kuznets curve"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lorenz curve",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Beveridge curve",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marshall-Lerner condition",
+          "aliases": [
+            "marshall lerner condition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "J-curve effect",
+          "aliases": [
+            "j curve effect",
+            "j-curve"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Veblen effect",
+          "aliases": [
+            "veblen goods",
+            "conspicuous consumption"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Giffen paradox",
+          "aliases": [
+            "giffen goods",
+            "giffen good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pigou effect",
+          "aliases": [
+            "real balance effect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wealth effect",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Accelerator effect",
+          "aliases": [
+            "accelerator principle",
+            "accelerator model"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multiplier effect",
+          "aliases": [
+            "keynesian multiplier"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crowding-out effect",
+          "aliases": [
+            "crowding out"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hotelling's rule",
+          "aliases": [
+            "hotellings rule",
+            "hotelling rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tiebout model",
+          "aliases": [
+            "tiebout sorting",
+            "vote with your feet"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Median voter theorem",
+          "aliases": [
+            "median voter model"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harberger triangle",
+          "aliases": [
+            "deadweight loss triangle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jevons paradox",
+          "aliases": [
+            "rebound effect",
+            "jevons effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cobweb model",
+          "aliases": [
+            "cobweb theorem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hicks-Kaldor compensation criterion",
+          "aliases": [
+            "kaldor-hicks efficiency",
+            "kaldor hicks efficiency",
+            "kaldor-hicks criterion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edgeworth box",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samuelson condition",
+          "aliases": [
+            "samuelson rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nash equilibrium",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prisoner's dilemma",
+          "aliases": [
+            "prisoners dilemma"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ricardian rent",
+          "aliases": [
+            "law of rent",
+            "ricardo's law of rent"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Iron law of wages",
+          "aliases": [
+            "brazen law of wages",
+            "lassalle iron law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Malthusian trap",
+          "aliases": [
+            "malthusian catastrophe",
+            "malthusian theory",
+            "malthus population principle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Easterlin paradox",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Leontief paradox",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Productivity paradox",
+          "aliases": [
+            "solow paradox",
+            "solow computer paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Feldstein-Horioka puzzle",
+          "aliases": [
+            "feldstein horioka puzzle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equity premium puzzle",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kaldor's facts",
+          "aliases": [
+            "kaldor facts",
+            "kaldor's growth laws"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Verdoorn's law",
+          "aliases": [
+            "verdoorns law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thirlwall's law",
+          "aliases": [
+            "thirlwalls law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hotelling's law",
+          "aliases": [
+            "hotellings law",
+            "principle of minimum differentiation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Campbell's law",
+          "aliases": [
+            "campbells law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wagner's law",
+          "aliases": [
+            "wagners law",
+            "law of increasing state activity"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-market-structures",
+      "event": "pf",
+      "theme": "market-structure",
+      "text": "Name a market structure or model of firm competition",
+      "answers": [
+        {
+          "text": "Monopoly",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Perfect competition",
+          "aliases": [
+            "pure competition",
+            "perfectly competitive market"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Oligopoly",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Monopolistic competition",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Duopoly",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Monopsony",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Natural monopoly",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cartel",
+          "aliases": [
+            "price-fixing cartel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oligopsony",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cournot competition",
+          "aliases": [
+            "cournot model",
+            "cournot duopoly"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bertrand competition",
+          "aliases": [
+            "bertrand model",
+            "bertrand paradox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stackelberg competition",
+          "aliases": [
+            "stackelberg model",
+            "stackelberg leadership"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kinked demand curve",
+          "aliases": [
+            "sweezy model",
+            "kinked demand model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contestable market",
+          "aliases": [
+            "contestable markets",
+            "contestability"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Price leadership",
+          "aliases": [
+            "dominant firm model",
+            "dominant firm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bilateral monopoly",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Collusive oligopoly",
+          "aliases": [
+            "tacit collusion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hotelling competition",
+          "aliases": [
+            "hotelling model",
+            "spatial competition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chamberlin model",
+          "aliases": [
+            "chamberlinian competition",
+            "differentiated product competition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edgeworth cycle",
+          "aliases": [
+            "edgeworth model",
+            "edgeworth paradox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trust",
+          "aliases": [
+            "industrial trust"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Two-sided market",
+          "aliases": [
+            "platform market",
+            "two sided market",
+            "multi-sided platform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Winner-take-all market",
+          "aliases": [
+            "winner take all market",
+            "superstar market"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Duopsony",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-systems",
+      "event": "ld",
+      "theme": "econ-systems",
+      "text": "Name an economic system or model of political economy",
+      "answers": [
+        {
+          "text": "Capitalism",
+          "aliases": [
+            "free market capitalism",
+            "free-market capitalism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Socialism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Communism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Mixed economy",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Command economy",
+          "aliases": [
+            "planned economy",
+            "centrally planned economy",
+            "centralized economy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Market economy",
+          "aliases": [
+            "free market economy",
+            "free market"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Traditional economy",
+          "aliases": [
+            "subsistence economy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Feudalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mercantilism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social democracy",
+          "aliases": [
+            "democratic socialism",
+            "social democratic model"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Laissez-faire capitalism",
+          "aliases": [
+            "laissez faire",
+            "laissez-faire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "State capitalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nordic model",
+          "aliases": [
+            "nordic capitalism",
+            "scandinavian model"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Welfare state",
+          "aliases": [
+            "welfare capitalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crony capitalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Market socialism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social market economy",
+          "aliases": [
+            "soziale marktwirtschaft",
+            "rhine capitalism",
+            "ordoliberalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anarcho-capitalism",
+          "aliases": [
+            "anarchocapitalism",
+            "ancap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Syndicalism",
+          "aliases": [
+            "anarcho-syndicalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Corporatism",
+          "aliases": [
+            "fascist corporatism",
+            "state corporatism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stakeholder capitalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shareholder capitalism",
+          "aliases": [
+            "shareholder primacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Distributism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Georgism",
+          "aliases": [
+            "georgist economy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barter economy",
+          "aliases": [
+            "barter system",
+            "barter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gift economy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Participatory economics",
+          "aliases": [
+            "parecon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cooperative economy",
+          "aliases": [
+            "cooperativism",
+            "cooperative economics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guild socialism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Islamic economics",
+          "aliases": [
+            "islamic finance system",
+            "islamic economic system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Circular economy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sharing economy",
+          "aliases": [
+            "collaborative economy",
+            "peer-to-peer economy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Green economy",
+          "aliases": [
+            "green new deal economy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Degrowth economy",
+          "aliases": [
+            "degrowth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Steady-state economy",
+          "aliases": [
+            "steady state economy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dirigisme",
+          "aliases": [
+            "dirigiste",
+            "indicative planning"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Autarky",
+          "aliases": [
+            "economic self-sufficiency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Manorialism",
+          "aliases": [
+            "manorial system",
+            "seignorialism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Slave economy",
+          "aliases": [
+            "slavery-based economy",
+            "plantation economy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "War communism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "New Economic Policy",
+          "aliases": [
+            "nep",
+            "soviet nep"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Socialism with Chinese characteristics",
+          "aliases": [
+            "chinese socialist market economy",
+            "socialist market economy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Juche economy",
+          "aliases": [
+            "juche"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Developmental state",
+          "aliases": [
+            "developmental state model"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Neoliberalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Keynesian welfare state",
+          "aliases": [
+            "embedded liberalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutualism",
+          "aliases": [
+            "proudhonian mutualism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Technocracy",
+          "aliases": [
+            "technate",
+            "technocratic economy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fully automated luxury communism",
+          "aliases": [
+            "falc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resource-based economy",
+          "aliases": [
+            "venus project economy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rentier state",
+          "aliases": [
+            "rentier economy",
+            "rentier capitalism"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-market-interventions",
+      "event": "pf",
+      "theme": "interventions",
+      "text": "Name a government policy that intervenes in a market",
+      "answers": [
+        {
+          "text": "Minimum wage",
+          "aliases": [
+            "wage floor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Price ceiling",
+          "aliases": [
+            "price cap",
+            "price controls",
+            "price control",
+            "maximum price"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Price floor",
+          "aliases": [
+            "minimum price",
+            "price support"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rent control",
+          "aliases": [
+            "rent stabilization",
+            "rent regulation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Subsidies",
+          "aliases": [
+            "subsidy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Taxes",
+          "aliases": [
+            "tax"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tariffs",
+          "aliases": [
+            "tariff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Quotas",
+          "aliases": [
+            "quota",
+            "import quota",
+            "production quota"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Price gouging laws",
+          "aliases": [
+            "anti-price gouging laws",
+            "price gouging law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antitrust enforcement",
+          "aliases": [
+            "antitrust",
+            "trust busting",
+            "antitrust law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Regulation",
+          "aliases": [
+            "regulations",
+            "government regulation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deregulation",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Privatization",
+          "aliases": [
+            "privatisation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nationalization",
+          "aliases": [
+            "nationalisation",
+            "public ownership"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bailout",
+          "aliases": [
+            "bailouts",
+            "government bailout"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cap and trade",
+          "aliases": [
+            "cap-and-trade",
+            "emissions trading",
+            "tradable permits",
+            "emissions trading scheme"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carbon tax",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Usury laws",
+          "aliases": [
+            "usury law",
+            "interest rate cap",
+            "interest rate caps"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wage controls",
+          "aliases": [
+            "wage freeze",
+            "wage and price controls",
+            "wage control"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Price freeze",
+          "aliases": [
+            "price freezes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rationing",
+          "aliases": [
+            "ration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Licensing requirements",
+          "aliases": [
+            "occupational licensing",
+            "licensing",
+            "licensure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zoning laws",
+          "aliases": [
+            "zoning",
+            "land use regulation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Embargo",
+          "aliases": [
+            "import ban"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sanctions",
+          "aliases": [
+            "economic sanctions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Government procurement",
+          "aliases": [
+            "buy american policy",
+            "public procurement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agricultural price supports",
+          "aliases": [
+            "farm price supports",
+            "crop subsidies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategic reserves",
+          "aliases": [
+            "strategic petroleum reserve",
+            "spr",
+            "buffer stocks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congestion pricing",
+          "aliases": [
+            "road pricing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emissions standards",
+          "aliases": [
+            "fuel economy standards",
+            "cafe standards",
+            "command and control regulation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Industrial policy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capital controls",
+          "aliases": [
+            "capital control"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exchange rate controls",
+          "aliases": [
+            "currency controls",
+            "exchange controls"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tax incentives",
+          "aliases": [
+            "tax breaks",
+            "tax holiday"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public provision",
+          "aliases": [
+            "public goods provision",
+            "public option"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Windfall profits tax",
+          "aliases": [
+            "windfall tax"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mandates",
+          "aliases": [
+            "individual mandate",
+            "employer mandate",
+            "mandate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Price stabilization boards",
+          "aliases": [
+            "marketing boards",
+            "commodity boards"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Acreage allotments",
+          "aliases": [
+            "acreage reduction",
+            "set-aside programs",
+            "set aside programs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edict on Maximum Prices",
+          "aliases": [
+            "diocletian's edict",
+            "edictum de pretiis",
+            "edict of diocletian",
+            "diocletian edict on prices"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-financial-instruments",
+      "event": "pf",
+      "theme": "finance",
+      "text": "Name a type of financial instrument or investment product",
+      "answers": [
+        {
+          "text": "Stocks",
+          "aliases": [
+            "stock",
+            "shares",
+            "equities",
+            "common stock",
+            "equity"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bonds",
+          "aliases": [
+            "bond"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mutual funds",
+          "aliases": [
+            "mutual fund"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Exchange-traded funds",
+          "aliases": [
+            "etf",
+            "etfs",
+            "exchange traded fund"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Options",
+          "aliases": [
+            "stock options",
+            "call option",
+            "put option",
+            "call options",
+            "put options"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Futures",
+          "aliases": [
+            "futures contracts",
+            "futures contract"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Derivatives",
+          "aliases": [
+            "derivative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Swaps",
+          "aliases": [
+            "swap",
+            "interest rate swap",
+            "interest rate swaps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Credit default swap",
+          "aliases": [
+            "cds",
+            "credit default swaps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mortgage-backed securities",
+          "aliases": [
+            "mbs",
+            "mortgage backed securities",
+            "mortgage-backed security"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Collateralized debt obligation",
+          "aliases": [
+            "cdo",
+            "cdos",
+            "collateralized debt obligations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Index fund",
+          "aliases": [
+            "index funds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treasury bills",
+          "aliases": [
+            "t-bills",
+            "treasury bill",
+            "t bills"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Certificate of deposit",
+          "aliases": [
+            "cd",
+            "certificates of deposit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Real estate investment trust",
+          "aliases": [
+            "reit",
+            "reits"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Preferred stock",
+          "aliases": [
+            "preferred shares",
+            "preferred equity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convertible bond",
+          "aliases": [
+            "convertible bonds",
+            "convertibles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commercial paper",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Money market fund",
+          "aliases": [
+            "money market funds",
+            "money market"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Forward contract",
+          "aliases": [
+            "forwards",
+            "forward contracts",
+            "forward"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asset-backed securities",
+          "aliases": [
+            "abs",
+            "asset backed securities",
+            "asset-backed security"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Repurchase agreement",
+          "aliases": [
+            "repo",
+            "repos",
+            "repurchase agreements"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warrants",
+          "aliases": [
+            "warrant",
+            "stock warrants"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hedge fund",
+          "aliases": [
+            "hedge funds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Private equity fund",
+          "aliases": [
+            "private equity",
+            "pe fund",
+            "buyout fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Venture capital",
+          "aliases": [
+            "vc fund",
+            "venture capital fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Annuity",
+          "aliases": [
+            "annuities"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Municipal bonds",
+          "aliases": [
+            "muni bonds",
+            "munis",
+            "municipal bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Junk bonds",
+          "aliases": [
+            "high-yield bonds",
+            "junk bond",
+            "high yield bonds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treasury bonds",
+          "aliases": [
+            "t-bonds",
+            "treasury bond",
+            "treasuries"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "TIPS",
+          "aliases": [
+            "treasury inflation-protected securities",
+            "treasury inflation protected securities"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exchange-traded notes",
+          "aliases": [
+            "etn",
+            "etns",
+            "exchange traded notes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Contingent convertible bond",
+          "aliases": [
+            "coco",
+            "cocos",
+            "contingent convertibles",
+            "additional tier 1 bonds",
+            "at1 bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "American depositary receipt",
+          "aliases": [
+            "adr",
+            "adrs",
+            "american depository receipt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Contract for difference",
+          "aliases": [
+            "cfd",
+            "cfds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bankers' acceptance",
+          "aliases": [
+            "bankers acceptance",
+            "banker's acceptance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eurodollar deposits",
+          "aliases": [
+            "eurodollars",
+            "eurodollar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Structured note",
+          "aliases": [
+            "structured notes",
+            "structured product",
+            "structured products"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Credit-linked note",
+          "aliases": [
+            "credit linked note",
+            "cln"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Catastrophe bond",
+          "aliases": [
+            "cat bond",
+            "cat bonds",
+            "catastrophe bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Total return swap",
+          "aliases": [
+            "trs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Collateralized loan obligation",
+          "aliases": [
+            "clo",
+            "clos"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Synthetic CDO",
+          "aliases": [
+            "synthetic collateralized debt obligation",
+            "synthetic cdos"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Credit default swap index",
+          "aliases": [
+            "cdx",
+            "itraxx"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Variance swap",
+          "aliases": [
+            "variance swaps"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Covered call",
+          "aliases": [
+            "covered calls"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Closed-end fund",
+          "aliases": [
+            "closed end fund",
+            "closed-end funds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Unit investment trust",
+          "aliases": [
+            "uit",
+            "unit trust"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stable value fund",
+          "aliases": [
+            "stable value funds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rights offering",
+          "aliases": [
+            "rights issue",
+            "subscription rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Letter of credit",
+          "aliases": [
+            "letters of credit",
+            "standby letter of credit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Participation note",
+          "aliases": [
+            "p-notes",
+            "p-note",
+            "participatory notes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Master limited partnership",
+          "aliases": [
+            "mlp",
+            "mlps"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Special purpose acquisition company",
+          "aliases": [
+            "spac",
+            "spacs",
+            "blank check company"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trust-preferred securities",
+          "aliases": [
+            "trups",
+            "trust preferred securities"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Auction rate securities",
+          "aliases": [
+            "ars",
+            "auction-rate securities"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Credit union share certificate",
+          "aliases": [
+            "share certificate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tracking stock",
+          "aliases": [
+            "targeted stock"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Depositary receipt",
+          "aliases": [
+            "global depositary receipt",
+            "gdr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Futures option",
+          "aliases": [
+            "options on futures"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Binary option",
+          "aliases": [
+            "binary options",
+            "digital option"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Leveraged ETF",
+          "aliases": [
+            "leveraged etf",
+            "inverse etf",
+            "leveraged exchange traded fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Interval fund",
+          "aliases": [
+            "interval funds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Business development company",
+          "aliases": [
+            "bdc",
+            "bdcs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Real estate mortgage investment conduit",
+          "aliases": [
+            "remic",
+            "remics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strips",
+          "aliases": [
+            "stripped treasury securities",
+            "treasury strips",
+            "separate trading of registered interest and principal of securities"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Negotiable certificate of deposit",
+          "aliases": [
+            "jumbo cd",
+            "jumbo certificate of deposit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal funds",
+          "aliases": [
+            "fed funds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Foreign exchange swap",
+          "aliases": [
+            "fx swap",
+            "currency swap",
+            "fx swaps"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gilt-edged security",
+          "aliases": [
+            "gilt-edged securities"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-bond-types",
+      "event": "pf",
+      "theme": "bonds",
+      "text": "Name a type of bond or debt security",
+      "answers": [
+        {
+          "text": "Treasury bond",
+          "aliases": [
+            "t-bond",
+            "treasury bonds",
+            "us treasury"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Municipal bond",
+          "aliases": [
+            "muni",
+            "munis",
+            "municipal bonds",
+            "muni bond"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Corporate bond",
+          "aliases": [
+            "corporate bonds",
+            "corporate debt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Treasury bill",
+          "aliases": [
+            "t-bill",
+            "treasury bills",
+            "t-bills"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Junk bond",
+          "aliases": [
+            "high-yield bond",
+            "junk bonds",
+            "high yield bond",
+            "speculative-grade bond"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treasury note",
+          "aliases": [
+            "t-note",
+            "treasury notes",
+            "t-notes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Savings bond",
+          "aliases": [
+            "series ee bond",
+            "ee bond",
+            "savings bonds",
+            "series e bond"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zero-coupon bond",
+          "aliases": [
+            "zero coupon bond",
+            "zeros",
+            "zero-coupon bonds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Convertible bond",
+          "aliases": [
+            "convertibles"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Investment-grade bond",
+          "aliases": [
+            "investment grade bond",
+            "investment grade"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sovereign bond",
+          "aliases": [
+            "government bond",
+            "sovereign debt",
+            "government bonds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "TIPS",
+          "aliases": [
+            "treasury inflation-protected securities",
+            "inflation-protected bond",
+            "treasury inflation protected securities"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "I bond",
+          "aliases": [
+            "series i bond",
+            "i bonds",
+            "series i savings bond"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "General obligation bond",
+          "aliases": [
+            "go bond",
+            "general obligation bonds",
+            "go bonds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Revenue bond",
+          "aliases": [
+            "revenue bonds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Callable bond",
+          "aliases": [
+            "callable bonds",
+            "redeemable bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Puttable bond",
+          "aliases": [
+            "putable bond",
+            "put bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Floating-rate note",
+          "aliases": [
+            "floating rate note",
+            "frn",
+            "floating-rate bond",
+            "floater",
+            "floating rate bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Green bond",
+          "aliases": [
+            "green bonds",
+            "climate bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Catastrophe bond",
+          "aliases": [
+            "cat bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agency bond",
+          "aliases": [
+            "agency securities",
+            "agency bonds",
+            "government-sponsored enterprise bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eurobond",
+          "aliases": [
+            "eurobonds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perpetual bond",
+          "aliases": [
+            "perpetuity",
+            "perpetual bonds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "War bond",
+          "aliases": [
+            "war bonds",
+            "liberty bond",
+            "liberty bonds",
+            "victory bond",
+            "liberty loan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Debenture",
+          "aliases": [
+            "debentures",
+            "unsecured bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Covered bond",
+          "aliases": [
+            "covered bonds",
+            "pfandbrief"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sukuk",
+          "aliases": [
+            "islamic bond",
+            "sukuk bonds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brady bond",
+          "aliases": [
+            "brady bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yankee bond",
+          "aliases": [
+            "yankee bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samurai bond",
+          "aliases": [
+            "samurai bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Panda bond",
+          "aliases": [
+            "panda bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kangaroo bond",
+          "aliases": [
+            "kangaroo bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Matilda bond",
+          "aliases": [
+            "matilda bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maple bond",
+          "aliases": [
+            "maple bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bulldog bond",
+          "aliases": [
+            "bulldog bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dim sum bond",
+          "aliases": [
+            "dim sum bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social impact bond",
+          "aliases": [
+            "pay for success bond",
+            "social impact bonds",
+            "pay-for-success bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sustainability-linked bond",
+          "aliases": [
+            "sustainability linked bond",
+            "sustainability-linked bonds",
+            "sllb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bearer bond",
+          "aliases": [
+            "bearer bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Serial bond",
+          "aliases": [
+            "serial bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gilt",
+          "aliases": [
+            "gilts",
+            "uk government bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bund",
+          "aliases": [
+            "bunds",
+            "german bund",
+            "german government bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Japanese government bond",
+          "aliases": [
+            "jgb",
+            "jgbs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Obligation assimilable du Tresor",
+          "aliases": [
+            "oat",
+            "oats",
+            "french government bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Buoni del Tesoro Poliennali",
+          "aliases": [
+            "btp",
+            "btps",
+            "italian government bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mortgage bond",
+          "aliases": [
+            "secured bond",
+            "mortgage bonds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inflation-linked bond",
+          "aliases": [
+            "inflation linked bond",
+            "index-linked bond",
+            "index-linked gilt",
+            "linker"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contingent convertible bond",
+          "aliases": [
+            "coco bond",
+            "cocos",
+            "coco"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Subordinated debt",
+          "aliases": [
+            "subordinated bond",
+            "junior debt",
+            "sub debt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senior secured bond",
+          "aliases": [
+            "secured debt",
+            "senior secured debt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tax-exempt bond",
+          "aliases": [
+            "tax exempt bond",
+            "tax-exempt bonds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Build America Bonds",
+          "aliases": [
+            "bab",
+            "babs",
+            "build america bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Private activity bond",
+          "aliases": [
+            "private activity bonds",
+            "pab bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Industrial revenue bond",
+          "aliases": [
+            "industrial development bond",
+            "irb",
+            "industrial revenue bonds"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Housing bond",
+          "aliases": [
+            "mortgage revenue bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Premium bond",
+          "aliases": [
+            "premium bonds",
+            "uk premium bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Retail bond",
+          "aliases": [
+            "mini-bond",
+            "minibond",
+            "mini bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reverse convertible",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Extendible bond",
+          "aliases": [
+            "extendable bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Step-up bond",
+          "aliases": [
+            "step-up coupon bond",
+            "step up bond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Consolidated annuities",
+          "aliases": [
+            "british consols",
+            "2.5 percent consolidated annuities"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-regulators",
+      "event": "pf",
+      "theme": "agencies",
+      "text": "Name a US federal agency or body involved in economic or financial regulation or data",
+      "answers": [
+        {
+          "text": "Federal Reserve",
+          "aliases": [
+            "the fed",
+            "fed",
+            "federal reserve board",
+            "board of governors of the federal reserve system"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Securities and Exchange Commission",
+          "aliases": [
+            "sec"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Trade Commission",
+          "aliases": [
+            "ftc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Internal Revenue Service",
+          "aliases": [
+            "irs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Department of the Treasury",
+          "aliases": [
+            "treasury",
+            "us treasury",
+            "treasury department"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Deposit Insurance Corporation",
+          "aliases": [
+            "fdic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Consumer Financial Protection Bureau",
+          "aliases": [
+            "cfpb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Commodity Futures Trading Commission",
+          "aliases": [
+            "cftc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Office of the Comptroller of the Currency",
+          "aliases": [
+            "occ"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bureau of Labor Statistics",
+          "aliases": [
+            "bls"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bureau of Economic Analysis",
+          "aliases": [
+            "bea"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congressional Budget Office",
+          "aliases": [
+            "cbo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Office of Management and Budget",
+          "aliases": [
+            "omb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Council of Economic Advisers",
+          "aliases": [
+            "cea",
+            "council of economic advisors"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Justice Antitrust Division",
+          "aliases": [
+            "antitrust division",
+            "doj antitrust division",
+            "doj antitrust"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Commerce",
+          "aliases": [
+            "commerce department",
+            "doc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Labor",
+          "aliases": [
+            "dol",
+            "labor department"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Small Business Administration",
+          "aliases": [
+            "sba"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Office of the United States Trade Representative",
+          "aliases": [
+            "ustr",
+            "us trade representative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Economic Council",
+          "aliases": [
+            "nec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Housing Finance Agency",
+          "aliases": [
+            "fhfa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Credit Union Administration",
+          "aliases": [
+            "ncua"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Financial Stability Oversight Council",
+          "aliases": [
+            "fsoc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Financial Crimes Enforcement Network",
+          "aliases": [
+            "fincen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Foreign Assets Control",
+          "aliases": [
+            "ofac"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public Company Accounting Oversight Board",
+          "aliases": [
+            "pcaob"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Energy Regulatory Commission",
+          "aliases": [
+            "ferc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Communications Commission",
+          "aliases": [
+            "fcc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US International Trade Commission",
+          "aliases": [
+            "usitc",
+            "itc",
+            "international trade commission"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Industry and Security",
+          "aliases": [
+            "bis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Census Bureau",
+          "aliases": [
+            "us census bureau"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Government Accountability Office",
+          "aliases": [
+            "gao"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Occupational Safety and Health Administration",
+          "aliases": [
+            "osha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Labor Relations Board",
+          "aliases": [
+            "nlrb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equal Employment Opportunity Commission",
+          "aliases": [
+            "eeoc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environmental Protection Agency",
+          "aliases": [
+            "epa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Export-Import Bank of the United States",
+          "aliases": [
+            "exim bank",
+            "ex-im bank",
+            "exim"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pension Benefit Guaranty Corporation",
+          "aliases": [
+            "pbgc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Government National Mortgage Association",
+          "aliases": [
+            "ginnie mae",
+            "gnma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US International Development Finance Corporation",
+          "aliases": [
+            "dfc",
+            "international development finance corporation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Home Loan Banks",
+          "aliases": [
+            "fhlb",
+            "federal home loan bank system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Farm Credit Administration",
+          "aliases": [
+            "fca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surface Transportation Board",
+          "aliases": [
+            "stb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Consumer Product Safety Commission",
+          "aliases": [
+            "cpsc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Highway Traffic Safety Administration",
+          "aliases": [
+            "nhtsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Department of Agriculture",
+          "aliases": [
+            "usda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Financial Research",
+          "aliases": [
+            "ofr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joint Committee on Taxation",
+          "aliases": [
+            "jct"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congressional Research Service",
+          "aliases": [
+            "crs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Open Market Committee",
+          "aliases": [
+            "fomc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Reserve Banks",
+          "aliases": [
+            "regional federal reserve banks",
+            "reserve banks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Thrift Supervision",
+          "aliases": [
+            "ots"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Housing Administration",
+          "aliases": [
+            "fha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Mediation and Conciliation Service",
+          "aliases": [
+            "fmcs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social Security Administration",
+          "aliases": [
+            "ssa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Centers for Medicare and Medicaid Services",
+          "aliases": [
+            "cms"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Housing and Urban Development",
+          "aliases": [
+            "hud"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Engraving and Printing",
+          "aliases": [
+            "bep"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States Mint",
+          "aliases": [
+            "us mint",
+            "the mint"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of the Fiscal Service",
+          "aliases": [
+            "fiscal service",
+            "financial management service"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alcohol and Tobacco Tax and Trade Bureau",
+          "aliases": [
+            "ttb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Customs and Border Protection",
+          "aliases": [
+            "cbp",
+            "us customs service"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Maritime Commission",
+          "aliases": [
+            "fmc"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-us-laws",
+      "event": "pf",
+      "theme": "econ-laws-us",
+      "text": "Name a major US economic, financial or budget law",
+      "answers": [
+        {
+          "text": "Dodd-Frank Act",
+          "aliases": [
+            "dodd frank",
+            "dodd-frank wall street reform and consumer protection act",
+            "dodd-frank"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Glass-Steagall Act",
+          "aliases": [
+            "glass steagall",
+            "banking act of 1933"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tax Cuts and Jobs Act",
+          "aliases": [
+            "tcja",
+            "2017 tax cuts",
+            "trump tax cuts"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "CARES Act",
+          "aliases": [
+            "coronavirus aid, relief, and economic security act",
+            "cares act of 2020"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "American Recovery and Reinvestment Act",
+          "aliases": [
+            "arra",
+            "recovery act",
+            "obama stimulus"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inflation Reduction Act",
+          "aliases": [
+            "ira"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sarbanes-Oxley Act",
+          "aliases": [
+            "sarbanes oxley",
+            "sox",
+            "sarbox"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Reserve Act",
+          "aliases": [
+            "federal reserve act of 1913"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sherman Antitrust Act",
+          "aliases": [
+            "sherman act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Smoot-Hawley Tariff Act",
+          "aliases": [
+            "smoot hawley",
+            "smoot-hawley",
+            "tariff act of 1930"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social Security Act",
+          "aliases": [
+            "social security act of 1935"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Rescue Plan Act",
+          "aliases": [
+            "arpa",
+            "american rescue plan",
+            "covid relief act of 2021"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Infrastructure Investment and Jobs Act",
+          "aliases": [
+            "iija",
+            "bipartisan infrastructure law",
+            "bipartisan infrastructure bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CHIPS and Science Act",
+          "aliases": [
+            "chips act",
+            "chips and science act of 2022"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Affordable Care Act",
+          "aliases": [
+            "aca",
+            "obamacare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "One Big Beautiful Bill Act",
+          "aliases": [
+            "obbba",
+            "big beautiful bill",
+            "one big beautiful bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Emergency Economic Stabilization Act",
+          "aliases": [
+            "eesa",
+            "tarp",
+            "troubled asset relief program",
+            "bank bailout of 2008"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gramm-Leach-Bliley Act",
+          "aliases": [
+            "gramm leach bliley",
+            "financial services modernization act",
+            "glba"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Economic Recovery Tax Act of 1981",
+          "aliases": [
+            "erta",
+            "reagan tax cuts",
+            "kemp-roth tax cut"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tax Reform Act of 1986",
+          "aliases": [
+            "tra86",
+            "tax reform act 1986",
+            "1986 tax reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employment Act of 1946",
+          "aliases": [
+            "employment act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humphrey-Hawkins Act",
+          "aliases": [
+            "full employment and balanced growth act",
+            "humphrey hawkins act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community Reinvestment Act",
+          "aliases": [
+            "cra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truth in Lending Act",
+          "aliases": [
+            "tila",
+            "truth in lending"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair Credit Reporting Act",
+          "aliases": [
+            "fcra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equal Credit Opportunity Act",
+          "aliases": [
+            "ecoa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bank Holding Company Act",
+          "aliases": [
+            "bhca",
+            "bank holding company act of 1956"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Bank Act",
+          "aliases": [
+            "national banking act",
+            "national currency act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Securities Act of 1933",
+          "aliases": [
+            "securities act",
+            "truth in securities act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Securities Exchange Act of 1934",
+          "aliases": [
+            "exchange act",
+            "securities exchange act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Investment Company Act of 1940",
+          "aliases": [
+            "investment company act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Investment Advisers Act of 1940",
+          "aliases": [
+            "investment advisers act",
+            "investment advisors act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foreign Corrupt Practices Act",
+          "aliases": [
+            "fcpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commodity Futures Modernization Act",
+          "aliases": [
+            "cfma",
+            "commodity futures modernization act of 2000"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Depository Institutions Deregulation and Monetary Control Act",
+          "aliases": [
+            "dida",
+            "dimca",
+            "monetary control act of 1980"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Garn-St Germain Depository Institutions Act",
+          "aliases": [
+            "garn-st germain",
+            "garn st germain"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Financial Institutions Reform, Recovery, and Enforcement Act",
+          "aliases": [
+            "firrea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Riegle-Neal Interstate Banking and Branching Efficiency Act",
+          "aliases": [
+            "riegle-neal",
+            "riegle neal act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Housing and Economic Recovery Act",
+          "aliases": [
+            "hera",
+            "housing and economic recovery act of 2008"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic Stimulus Act of 2008",
+          "aliases": [
+            "2008 stimulus checks",
+            "economic stimulus act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "JOBS Act",
+          "aliases": [
+            "jumpstart our business startups act",
+            "jobs act of 2012"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congressional Budget and Impoundment Control Act",
+          "aliases": [
+            "congressional budget act of 1974",
+            "congressional budget act",
+            "budget act of 1974"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gramm-Rudman-Hollings Act",
+          "aliases": [
+            "gramm rudman hollings",
+            "balanced budget and emergency deficit control act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Budget Control Act of 2011",
+          "aliases": [
+            "budget control act",
+            "bca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Omnibus Budget Reconciliation Act of 1993",
+          "aliases": [
+            "obra 1993",
+            "clinton budget"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Balanced Budget Act of 1997",
+          "aliases": [
+            "bba 1997"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fiscal Responsibility Act of 2023",
+          "aliases": [
+            "fra",
+            "2023 debt ceiling deal",
+            "fiscal responsibility act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Taxpayer Relief Act of 2012",
+          "aliases": [
+            "atra",
+            "fiscal cliff deal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bipartisan Budget Act",
+          "aliases": [
+            "bipartisan budget act of 2013",
+            "bipartisan budget act of 2018"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trade Expansion Act of 1962",
+          "aliases": [
+            "trade expansion act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trade Act of 1974",
+          "aliases": [
+            "section 301 origin act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Omnibus Trade and Competitiveness Act of 1988",
+          "aliases": [
+            "super 301 act",
+            "omnibus trade act of 1988"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jones Act",
+          "aliases": [
+            "merchant marine act of 1920"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Homestead Act",
+          "aliases": [
+            "homestead act of 1862"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Morrill Act",
+          "aliases": [
+            "morrill land-grant act",
+            "land-grant college act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pacific Railway Acts",
+          "aliases": [
+            "pacific railroad act",
+            "pacific railway act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Interstate Commerce Act",
+          "aliases": [
+            "interstate commerce act of 1887"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hepburn Act",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pure Food and Drug Act",
+          "aliases": [
+            "pure food and drugs act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Revenue Act of 1913",
+          "aliases": [
+            "underwood tariff",
+            "underwood-simmons act",
+            "underwood-simmons tariff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Revenue Act of 1964",
+          "aliases": [
+            "kennedy-johnson tax cut",
+            "kennedy tax cut"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Revenue Act of 1942",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Current Tax Payment Act of 1943",
+          "aliases": [
+            "withholding act of 1943",
+            "pay-as-you-go tax act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bretton Woods Agreements Act",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gold Reserve Act",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coinage Act of 1873",
+          "aliases": [
+            "crime of 1873",
+            "coinage act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sherman Silver Purchase Act",
+          "aliases": [
+            "silver purchase act of 1890"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gold Standard Act",
+          "aliases": [
+            "gold standard act of 1900"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Specie Resumption Act",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Legal Tender Acts",
+          "aliases": [
+            "legal tender act",
+            "greenbacks act",
+            "legal tender act of 1862"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fordney-McCumber Tariff",
+          "aliases": [
+            "fordney mccumber tariff",
+            "tariff act of 1922"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Payne-Aldrich Tariff Act",
+          "aliases": [
+            "payne aldrich tariff",
+            "tariff act of 1909"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "McKinley Tariff",
+          "aliases": [
+            "tariff act of 1890"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tariff of Abominations",
+          "aliases": [
+            "tariff of 1828"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wilson-Gorman Tariff",
+          "aliases": [
+            "wilson gorman tariff",
+            "tariff act of 1894"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dingley Tariff",
+          "aliases": [
+            "dingley act",
+            "tariff act of 1897"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Morrill Tariff",
+          "aliases": [
+            "tariff of 1861"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tariff of 1816",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Compromise Tariff of 1833",
+          "aliases": [
+            "compromise tariff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Walker Tariff",
+          "aliases": [
+            "tariff of 1846"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tariff Act of 1789",
+          "aliases": [
+            "hamilton tariff",
+            "tariff of 1789"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bland-Allison Act",
+          "aliases": [
+            "bland allison act"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-nobel",
+      "event": "pf",
+      "theme": "nobel-econ",
+      "text": "Name a winner of the Nobel Memorial Prize in Economic Sciences (through 2024)",
+      "answers": [
+        {
+          "text": "Milton Friedman",
+          "aliases": [
+            "friedman"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Paul Krugman",
+          "aliases": [
+            "krugman"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Daniel Kahneman",
+          "aliases": [
+            "kahneman"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Friedrich Hayek",
+          "aliases": [
+            "hayek",
+            "friedrich von hayek"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Richard Thaler",
+          "aliases": [
+            "thaler"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Joseph Stiglitz",
+          "aliases": [
+            "stiglitz"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Amartya Sen",
+          "aliases": [
+            "sen"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ben Bernanke",
+          "aliases": [
+            "bernanke"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paul Samuelson",
+          "aliases": [
+            "samuelson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "John Nash",
+          "aliases": [
+            "nash"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Robert Solow",
+          "aliases": [
+            "solow"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gary Becker",
+          "aliases": [
+            "becker"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ronald Coase",
+          "aliases": [
+            "coase"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elinor Ostrom",
+          "aliases": [
+            "ostrom"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Esther Duflo",
+          "aliases": [
+            "duflo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kenneth Arrow",
+          "aliases": [
+            "arrow"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Robert Lucas",
+          "aliases": [
+            "lucas",
+            "robert e lucas jr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Robert Shiller",
+          "aliases": [
+            "shiller"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Claudia Goldin",
+          "aliases": [
+            "goldin"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eugene Fama",
+          "aliases": [
+            "fama"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George Akerlof",
+          "aliases": [
+            "akerlof"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michael Spence",
+          "aliases": [
+            "spence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Angus Deaton",
+          "aliases": [
+            "deaton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abhijit Banerjee",
+          "aliases": [
+            "banerjee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michael Kremer",
+          "aliases": [
+            "kremer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "David Card",
+          "aliases": [
+            "card"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joshua Angrist",
+          "aliases": [
+            "angrist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guido Imbens",
+          "aliases": [
+            "imbens"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Nordhaus",
+          "aliases": [
+            "nordhaus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paul Romer",
+          "aliases": [
+            "romer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Daron Acemoglu",
+          "aliases": [
+            "acemoglu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Simon Johnson",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Robinson",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Douglas Diamond",
+          "aliases": [
+            "diamond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philip Dybvig",
+          "aliases": [
+            "dybvig"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Buchanan",
+          "aliases": [
+            "buchanan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Franco Modigliani",
+          "aliases": [
+            "modigliani"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Tobin",
+          "aliases": [
+            "tobin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harry Markowitz",
+          "aliases": [
+            "markowitz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Sharpe",
+          "aliases": [
+            "sharpe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Merton Miller",
+          "aliases": [
+            "miller"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Merton",
+          "aliases": [
+            "merton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Myron Scholes",
+          "aliases": [
+            "scholes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Mundell",
+          "aliases": [
+            "mundell"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Schelling",
+          "aliases": [
+            "schelling"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Aumann",
+          "aliases": [
+            "aumann"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Herbert Simon",
+          "aliases": [
+            "simon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vernon Smith",
+          "aliases": [
+            "smith"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edmund Phelps",
+          "aliases": [
+            "phelps"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Finn Kydland",
+          "aliases": [
+            "kydland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edward Prescott",
+          "aliases": [
+            "prescott"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Sargent",
+          "aliases": [
+            "sargent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Christopher Sims",
+          "aliases": [
+            "sims"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alvin Roth",
+          "aliases": [
+            "roth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lloyd Shapley",
+          "aliases": [
+            "shapley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jean Tirole",
+          "aliases": [
+            "tirole"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oliver Hart",
+          "aliases": [
+            "hart"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bengt Holmstrom",
+          "aliases": [
+            "holmstrom"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oliver Williamson",
+          "aliases": [
+            "williamson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paul Milgrom",
+          "aliases": [
+            "milgrom"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Wilson",
+          "aliases": [
+            "wilson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peter Diamond",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dale Mortensen",
+          "aliases": [
+            "mortensen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Christopher Pissarides",
+          "aliases": [
+            "pissarides"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lars Peter Hansen",
+          "aliases": [
+            "hansen",
+            "lars hansen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eric Maskin",
+          "aliases": [
+            "maskin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Roger Myerson",
+          "aliases": [
+            "myerson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leonid Hurwicz",
+          "aliases": [
+            "hurwicz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clive Granger",
+          "aliases": [
+            "granger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Engle",
+          "aliases": [
+            "engle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Heckman",
+          "aliases": [
+            "heckman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Daniel McFadden",
+          "aliases": [
+            "mcfadden"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Mirrlees",
+          "aliases": [
+            "mirrlees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Vickrey",
+          "aliases": [
+            "vickrey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Harsanyi",
+          "aliases": [
+            "harsanyi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reinhard Selten",
+          "aliases": [
+            "selten"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Fogel",
+          "aliases": [
+            "fogel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Douglass North",
+          "aliases": [
+            "north"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maurice Allais",
+          "aliases": [
+            "allais"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trygve Haavelmo",
+          "aliases": [
+            "haavelmo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gerard Debreu",
+          "aliases": [
+            "debreu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Richard Stone",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "George Stigler",
+          "aliases": [
+            "stigler"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lawrence Klein",
+          "aliases": [
+            "klein"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arthur Lewis",
+          "aliases": [
+            "w arthur lewis",
+            "sir arthur lewis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theodore Schultz",
+          "aliases": [
+            "schultz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bertil Ohlin",
+          "aliases": [
+            "ohlin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Meade",
+          "aliases": [
+            "meade"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leonid Kantorovich",
+          "aliases": [
+            "kantorovich"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tjalling Koopmans",
+          "aliases": [
+            "koopmans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gunnar Myrdal",
+          "aliases": [
+            "myrdal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Hicks",
+          "aliases": [
+            "hicks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Simon Kuznets",
+          "aliases": [
+            "kuznets"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wassily Leontief",
+          "aliases": [
+            "leontief"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ragnar Frisch",
+          "aliases": [
+            "frisch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jan Tinbergen",
+          "aliases": [
+            "tinbergen"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

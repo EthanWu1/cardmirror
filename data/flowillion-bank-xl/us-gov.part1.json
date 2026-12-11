@@ -1,0 +1,2446 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-states",
+      "event": "congress",
+      "theme": "us-states",
+      "text": "Name a US state",
+      "answers": [
+        {
+          "text": "California",
+          "aliases": [
+            "cali",
+            "ca"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Texas",
+          "aliases": [
+            "tx"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "New York",
+          "aliases": [
+            "ny"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Florida",
+          "aliases": [
+            "fl"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Alaska",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Hawaii",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Ohio",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Georgia",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Virginia",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Michigan",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Illinois",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arizona",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nevada",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Colorado",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oregon",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Montana",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Utah",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pennsylvania",
+          "aliases": [
+            "penn",
+            "penna"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Massachusetts",
+          "aliases": [
+            "mass"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Washington",
+          "aliases": [
+            "washington state"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wisconsin",
+          "aliases": [
+            "wisc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minnesota",
+          "aliases": [
+            "minn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iowa",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kansas",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nebraska",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oklahoma",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Louisiana",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maine",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Idaho",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wyoming",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tennessee",
+          "aliases": [
+            "tenn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Mexico",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Jersey",
+          "aliases": [
+            "nj"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maryland",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Delaware",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Connecticut",
+          "aliases": [
+            "conn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vermont",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "New Hampshire",
+          "aliases": [
+            "nh"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "North Carolina",
+          "aliases": [
+            "nc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "South Carolina",
+          "aliases": [
+            "sc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alabama",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mississippi",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arkansas",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Missouri",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kentucky",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indiana",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "West Virginia",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "North Dakota",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "South Dakota",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rhode Island",
+          "aliases": [
+            "ri"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-state-capitals",
+      "event": "congress",
+      "theme": "us-states",
+      "text": "Name a US state capital",
+      "answers": [
+        {
+          "text": "Sacramento",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Austin",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Boston",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Denver",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Atlanta",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Phoenix",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Albany",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Nashville",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Columbus",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Honolulu",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Richmond",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Salt Lake City",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indianapolis",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oklahoma City",
+          "aliases": [
+            "okc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Saint Paul",
+          "aliases": [
+            "st paul",
+            "st. paul"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Madison",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Springfield",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tallahassee",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Raleigh",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Juneau",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lincoln",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Santa Fe",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Olympia",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Salem",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harrisburg",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trenton",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Providence",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hartford",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Annapolis",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baton Rouge",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jackson",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Montgomery",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lansing",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Des Moines",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Topeka",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Little Rock",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Boise",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Helena",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cheyenne",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carson City",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Concord",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Montpelier",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Augusta",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dover",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Columbia",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charleston",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Frankfort",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jefferson City",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pierre",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bismarck",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-amendments",
+      "event": "congress",
+      "theme": "constitution",
+      "text": "Name a constitutional amendment",
+      "answers": [
+        {
+          "text": "First Amendment",
+          "aliases": [
+            "1st amendment",
+            "amendment 1",
+            "1st",
+            "first"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second Amendment",
+          "aliases": [
+            "2nd amendment",
+            "amendment 2",
+            "2nd",
+            "second"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fourth Amendment",
+          "aliases": [
+            "4th amendment",
+            "amendment 4",
+            "4th",
+            "fourth"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fifth Amendment",
+          "aliases": [
+            "5th amendment",
+            "amendment 5",
+            "5th",
+            "fifth"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sixth Amendment",
+          "aliases": [
+            "6th amendment",
+            "amendment 6",
+            "6th",
+            "sixth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eighth Amendment",
+          "aliases": [
+            "8th amendment",
+            "amendment 8",
+            "8th",
+            "eighth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tenth Amendment",
+          "aliases": [
+            "10th amendment",
+            "amendment 10",
+            "10th",
+            "tenth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thirteenth Amendment",
+          "aliases": [
+            "13th amendment",
+            "amendment 13",
+            "13th",
+            "thirteenth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fourteenth Amendment",
+          "aliases": [
+            "14th amendment",
+            "amendment 14",
+            "14th",
+            "fourteenth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nineteenth Amendment",
+          "aliases": [
+            "19th amendment",
+            "amendment 19",
+            "19th",
+            "nineteenth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Third Amendment",
+          "aliases": [
+            "3rd amendment",
+            "amendment 3",
+            "3rd",
+            "third"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seventh Amendment",
+          "aliases": [
+            "7th amendment",
+            "amendment 7",
+            "7th",
+            "seventh"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ninth Amendment",
+          "aliases": [
+            "9th amendment",
+            "amendment 9",
+            "9th",
+            "ninth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fifteenth Amendment",
+          "aliases": [
+            "15th amendment",
+            "amendment 15",
+            "15th",
+            "fifteenth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sixteenth Amendment",
+          "aliases": [
+            "16th amendment",
+            "amendment 16",
+            "16th",
+            "sixteenth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seventeenth Amendment",
+          "aliases": [
+            "17th amendment",
+            "amendment 17",
+            "17th",
+            "seventeenth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eighteenth Amendment",
+          "aliases": [
+            "18th amendment",
+            "amendment 18",
+            "18th",
+            "eighteenth",
+            "prohibition amendment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Twenty-First Amendment",
+          "aliases": [
+            "21st amendment",
+            "amendment 21",
+            "21st",
+            "twenty first",
+            "twenty-first"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Twenty-Second Amendment",
+          "aliases": [
+            "22nd amendment",
+            "amendment 22",
+            "22nd",
+            "twenty second",
+            "twenty-second"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eleventh Amendment",
+          "aliases": [
+            "11th amendment",
+            "amendment 11",
+            "11th",
+            "eleventh"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Twelfth Amendment",
+          "aliases": [
+            "12th amendment",
+            "amendment 12",
+            "12th",
+            "twelfth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Twentieth Amendment",
+          "aliases": [
+            "20th amendment",
+            "amendment 20",
+            "20th",
+            "twentieth",
+            "lame duck amendment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Twenty-Third Amendment",
+          "aliases": [
+            "23rd amendment",
+            "amendment 23",
+            "23rd",
+            "twenty third",
+            "twenty-third"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Twenty-Fourth Amendment",
+          "aliases": [
+            "24th amendment",
+            "amendment 24",
+            "24th",
+            "twenty fourth",
+            "twenty-fourth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Twenty-Fifth Amendment",
+          "aliases": [
+            "25th amendment",
+            "amendment 25",
+            "25th",
+            "twenty fifth",
+            "twenty-fifth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Twenty-Sixth Amendment",
+          "aliases": [
+            "26th amendment",
+            "amendment 26",
+            "26th",
+            "twenty sixth",
+            "twenty-sixth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Twenty-Seventh Amendment",
+          "aliases": [
+            "27th amendment",
+            "amendment 27",
+            "27th",
+            "twenty seventh",
+            "twenty-seventh",
+            "congressional pay amendment"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-bill-of-rights-rights",
+      "event": "congress",
+      "theme": "bill-of-rights",
+      "text": "Name a right or protection in the Bill of Rights",
+      "answers": [
+        {
+          "text": "Freedom of speech",
+          "aliases": [
+            "free speech"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freedom of religion",
+          "aliases": [
+            "free exercise of religion",
+            "free exercise",
+            "religious freedom"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freedom of the press",
+          "aliases": [
+            "free press",
+            "freedom of press"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Right to bear arms",
+          "aliases": [
+            "right to keep and bear arms",
+            "gun rights",
+            "bear arms"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Right to counsel",
+          "aliases": [
+            "right to an attorney",
+            "right to a lawyer",
+            "right to legal counsel"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Right against self-incrimination",
+          "aliases": [
+            "self incrimination",
+            "plead the fifth",
+            "right to remain silent",
+            "privilege against self-incrimination"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freedom of assembly",
+          "aliases": [
+            "right to assemble",
+            "peaceable assembly",
+            "freedom to assemble"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to petition the government",
+          "aliases": [
+            "freedom of petition",
+            "right to petition",
+            "petition for redress of grievances"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Protection from unreasonable searches and seizures",
+          "aliases": [
+            "unreasonable search and seizure",
+            "search and seizure",
+            "protection against unreasonable searches"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Protection against double jeopardy",
+          "aliases": [
+            "double jeopardy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Due process of law",
+          "aliases": [
+            "due process"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to a speedy trial",
+          "aliases": [
+            "speedy trial"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Right to an impartial jury",
+          "aliases": [
+            "impartial jury",
+            "jury trial",
+            "right to a jury trial",
+            "trial by jury"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Protection against cruel and unusual punishment",
+          "aliases": [
+            "cruel and unusual punishment",
+            "no cruel and unusual punishment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prohibition on establishment of religion",
+          "aliases": [
+            "establishment clause",
+            "no state religion",
+            "separation of church and state",
+            "non-establishment of religion",
+            "establishment of religion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Protection from quartering of soldiers",
+          "aliases": [
+            "no quartering of soldiers",
+            "quartering of troops",
+            "third amendment protection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warrant requirement based on probable cause",
+          "aliases": [
+            "probable cause",
+            "warrant requirement",
+            "warrants require probable cause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Grand jury indictment for serious crimes",
+          "aliases": [
+            "grand jury",
+            "right to grand jury indictment",
+            "indictment by grand jury"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Just compensation for takings",
+          "aliases": [
+            "takings clause",
+            "eminent domain",
+            "just compensation",
+            "property cannot be taken without compensation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to a public trial",
+          "aliases": [
+            "public trial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to confront witnesses",
+          "aliases": [
+            "confrontation clause",
+            "confront accusers",
+            "right to confront accusers",
+            "confront adverse witnesses"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Protection against excessive bail",
+          "aliases": [
+            "no excessive bail",
+            "excessive bail"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Protection against excessive fines",
+          "aliases": [
+            "no excessive fines",
+            "excessive fines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right to be informed of the charges",
+          "aliases": [
+            "notice of accusation",
+            "right to know charges",
+            "right to be informed of the accusation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to compulsory process for obtaining witnesses",
+          "aliases": [
+            "compulsory process",
+            "right to call witnesses",
+            "subpoena power for defendant",
+            "compulsory process clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Right to a jury trial in civil cases",
+          "aliases": [
+            "civil jury trial",
+            "civil jury right",
+            "seventh amendment jury right"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Unenumerated rights retained by the people",
+          "aliases": [
+            "unenumerated rights",
+            "rights retained by the people",
+            "ninth amendment rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Powers reserved to the states",
+          "aliases": [
+            "reserved powers",
+            "reserved powers of the states",
+            "states rights",
+            "reserved powers clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vicinage",
+          "aliases": [
+            "trial in the district where the crime occurred",
+            "trial in the state and district of the crime",
+            "venue where crime committed"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-exec-departments",
+      "event": "congress",
+      "theme": "executive-branch",
+      "text": "Name a federal executive department",
+      "answers": [
+        {
+          "text": "Department of State",
+          "aliases": [
+            "state department",
+            "state",
+            "dos",
+            "us state department"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Department of Defense",
+          "aliases": [
+            "defense",
+            "dod",
+            "defense department",
+            "department of war",
+            "war department",
+            "pentagon"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Department of Justice",
+          "aliases": [
+            "justice",
+            "doj",
+            "justice department"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of the Treasury",
+          "aliases": [
+            "treasury",
+            "treasury department",
+            "department of treasury"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Education",
+          "aliases": [
+            "education",
+            "education department"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Department of Energy",
+          "aliases": [
+            "energy",
+            "doe",
+            "energy department"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Homeland Security",
+          "aliases": [
+            "homeland security",
+            "dhs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Veterans Affairs",
+          "aliases": [
+            "veterans affairs",
+            "va",
+            "veterans department"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Health and Human Services",
+          "aliases": [
+            "health and human services",
+            "hhs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Agriculture",
+          "aliases": [
+            "agriculture",
+            "usda",
+            "agriculture department"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Department of Commerce",
+          "aliases": [
+            "commerce",
+            "commerce department",
+            "doc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Department of Labor",
+          "aliases": [
+            "labor",
+            "labor department",
+            "dol"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Department of Transportation",
+          "aliases": [
+            "transportation",
+            "dot",
+            "transportation department"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Department of the Interior",
+          "aliases": [
+            "interior",
+            "interior department",
+            "doi",
+            "department of interior"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Department of Housing and Urban Development",
+          "aliases": [
+            "housing and urban development",
+            "hud",
+            "housing department"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-independent-agencies",
+      "event": "policy",
+      "theme": "agencies",
+      "text": "Name an independent federal agency or commission",
+      "answers": [
+        {
+          "text": "Environmental Protection Agency",
+          "aliases": [
+            "epa"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Communications Commission",
+          "aliases": [
+            "fcc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Trade Commission",
+          "aliases": [
+            "ftc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Securities and Exchange Commission",
+          "aliases": [
+            "sec"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NASA",
+          "aliases": [
+            "national aeronautics and space administration"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Central Intelligence Agency",
+          "aliases": [
+            "cia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Reserve",
+          "aliases": [
+            "fed",
+            "federal reserve system",
+            "federal reserve board",
+            "the fed"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Deposit Insurance Corporation",
+          "aliases": [
+            "fdic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States Postal Service",
+          "aliases": [
+            "usps",
+            "postal service",
+            "us postal service"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social Security Administration",
+          "aliases": [
+            "ssa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Labor Relations Board",
+          "aliases": [
+            "nlrb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Election Commission",
+          "aliases": [
+            "fec"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Equal Employment Opportunity Commission",
+          "aliases": [
+            "eeoc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear Regulatory Commission",
+          "aliases": [
+            "nrc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Energy Regulatory Commission",
+          "aliases": [
+            "ferc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Consumer Financial Protection Bureau",
+          "aliases": [
+            "cfpb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Small Business Administration",
+          "aliases": [
+            "sba"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Agency for International Development",
+          "aliases": [
+            "usaid",
+            "united states agency for international development"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peace Corps",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Amtrak",
+          "aliases": [
+            "national railroad passenger corporation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Consumer Product Safety Commission",
+          "aliases": [
+            "cpsc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Personnel Management",
+          "aliases": [
+            "opm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "General Services Administration",
+          "aliases": [
+            "gsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Transportation Safety Board",
+          "aliases": [
+            "ntsb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Science Foundation",
+          "aliases": [
+            "nsf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Endowment for the Arts",
+          "aliases": [
+            "nea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Endowment for the Humanities",
+          "aliases": [
+            "neh"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Smithsonian Institution",
+          "aliases": [
+            "smithsonian"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US International Trade Commission",
+          "aliases": [
+            "usitc",
+            "international trade commission",
+            "itc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commodity Futures Trading Commission",
+          "aliases": [
+            "cftc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Archives and Records Administration",
+          "aliases": [
+            "nara",
+            "national archives"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tennessee Valley Authority",
+          "aliases": [
+            "tva"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Export-Import Bank of the United States",
+          "aliases": [
+            "exim",
+            "export import bank",
+            "ex-im bank",
+            "exim bank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of the Director of National Intelligence",
+          "aliases": [
+            "odni",
+            "director of national intelligence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Housing Finance Agency",
+          "aliases": [
+            "fhfa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "AmeriCorps",
+          "aliases": [
+            "corporation for national and community service",
+            "cncs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Selective Service System",
+          "aliases": [
+            "selective service",
+            "sss"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Merit Systems Protection Board",
+          "aliases": [
+            "mspb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Labor Relations Authority",
+          "aliases": [
+            "flra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Special Counsel",
+          "aliases": [
+            "osc",
+            "us office of special counsel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Government Ethics",
+          "aliases": [
+            "oge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Credit Union Administration",
+          "aliases": [
+            "ncua"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Farm Credit Administration",
+          "aliases": [
+            "fca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Maritime Commission",
+          "aliases": [
+            "fmc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Surface Transportation Board",
+          "aliases": [
+            "stb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Commission on Civil Rights",
+          "aliases": [
+            "commission on civil rights",
+            "usccr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Occupational Safety and Health Review Commission",
+          "aliases": [
+            "oshrc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Mine Safety and Health Review Commission",
+          "aliases": [
+            "fmshrc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Election Assistance Commission",
+          "aliases": [
+            "eac"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Privacy and Civil Liberties Oversight Board",
+          "aliases": [
+            "pclob"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Mediation and Conciliation Service",
+          "aliases": [
+            "fmcs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Mediation Board",
+          "aliases": [
+            "nmb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Railroad Retirement Board",
+          "aliases": [
+            "rrb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pension Benefit Guaranty Corporation",
+          "aliases": [
+            "pbgc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Millennium Challenge Corporation",
+          "aliases": [
+            "mcc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US International Development Finance Corporation",
+          "aliases": [
+            "dfc",
+            "development finance corporation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US African Development Foundation",
+          "aliases": [
+            "usadf",
+            "african development foundation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inter-American Foundation",
+          "aliases": [
+            "iaf",
+            "inter american foundation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Institute of Museum and Library Services",
+          "aliases": [
+            "imls"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Defense Nuclear Facilities Safety Board",
+          "aliases": [
+            "dnfsb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Retirement Thrift Investment Board",
+          "aliases": [
+            "frtib",
+            "thrift savings plan board"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Trade and Development Agency",
+          "aliases": [
+            "ustda"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Postal Regulatory Commission",
+          "aliases": [
+            "prc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Council on Disability",
+          "aliases": [
+            "ncd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Administrative Conference of the United States",
+          "aliases": [
+            "acus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Capital Planning Commission",
+          "aliases": [
+            "ncpc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Chemical Safety Board",
+          "aliases": [
+            "chemical safety board",
+            "csb",
+            "chemical safety and hazard investigation board"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-subagencies",
+      "event": "policy",
+      "theme": "agencies",
+      "text": "Name a federal agency or bureau housed inside a cabinet department",
+      "answers": [
+        {
+          "text": "Federal Bureau of Investigation",
+          "aliases": [
+            "fbi"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Internal Revenue Service",
+          "aliases": [
+            "irs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Food and Drug Administration",
+          "aliases": [
+            "fda"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Centers for Disease Control and Prevention",
+          "aliases": [
+            "cdc",
+            "centers for disease control"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Federal Emergency Management Agency",
+          "aliases": [
+            "fema"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Immigration and Customs Enforcement",
+          "aliases": [
+            "ice"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Transportation Security Administration",
+          "aliases": [
+            "tsa"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "National Institutes of Health",
+          "aliases": [
+            "nih"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Drug Enforcement Administration",
+          "aliases": [
+            "dea"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bureau of Alcohol, Tobacco, Firearms and Explosives",
+          "aliases": [
+            "atf",
+            "bureau of alcohol tobacco firearms and explosives"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Customs and Border Protection",
+          "aliases": [
+            "cbp",
+            "us customs and border protection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Secret Service",
+          "aliases": [
+            "secret service",
+            "usss"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Coast Guard",
+          "aliases": [
+            "coast guard",
+            "uscg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Citizenship and Immigration Services",
+          "aliases": [
+            "uscis",
+            "citizenship and immigration services"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Centers for Medicare and Medicaid Services",
+          "aliases": [
+            "cms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal Aviation Administration",
+          "aliases": [
+            "faa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Oceanic and Atmospheric Administration",
+          "aliases": [
+            "noaa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Park Service",
+          "aliases": [
+            "nps",
+            "park service"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Forest Service",
+          "aliases": [
+            "forest service",
+            "usfs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Census Bureau",
+          "aliases": [
+            "census bureau",
+            "census"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Occupational Safety and Health Administration",
+          "aliases": [
+            "osha"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Security Agency",
+          "aliases": [
+            "nsa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "US Fish and Wildlife Service",
+          "aliases": [
+            "fish and wildlife service",
+            "fws",
+            "usfws"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Land Management",
+          "aliases": [
+            "blm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Geological Survey",
+          "aliases": [
+            "usgs",
+            "geological survey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Patent and Trademark Office",
+          "aliases": [
+            "uspto",
+            "patent office",
+            "patent and trademark office"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Weather Service",
+          "aliases": [
+            "nws"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Institute of Standards and Technology",
+          "aliases": [
+            "nist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Marshals Service",
+          "aliases": [
+            "us marshals",
+            "marshals service",
+            "usms"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Prisons",
+          "aliases": [
+            "bop",
+            "federal bureau of prisons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Labor Statistics",
+          "aliases": [
+            "bls"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Highway Traffic Safety Administration",
+          "aliases": [
+            "nhtsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Highway Administration",
+          "aliases": [
+            "fhwa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Army Corps of Engineers",
+          "aliases": [
+            "us army corps of engineers",
+            "usace",
+            "corps of engineers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense Advanced Research Projects Agency",
+          "aliases": [
+            "darpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense Intelligence Agency",
+          "aliases": [
+            "dia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Indian Affairs",
+          "aliases": [
+            "bia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Reclamation",
+          "aliases": [
+            "usbr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Food Safety and Inspection Service",
+          "aliases": [
+            "fsis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Animal and Plant Health Inspection Service",
+          "aliases": [
+            "aphis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Health Service",
+          "aliases": [
+            "ihs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Financial Crimes Enforcement Network",
+          "aliases": [
+            "fincen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of Foreign Assets Control",
+          "aliases": [
+            "ofac"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Office of the Comptroller of the Currency",
+          "aliases": [
+            "occ",
+            "comptroller of the currency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US Mint",
+          "aliases": [
+            "united states mint",
+            "the mint"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bureau of Engraving and Printing",
+          "aliases": [
+            "bep"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Geospatial-Intelligence Agency",
+          "aliases": [
+            "nga",
+            "national geospatial intelligence agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Reconnaissance Office",
+          "aliases": [
+            "nro"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Railroad Administration",
+          "aliases": [
+            "fra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Transit Administration",
+          "aliases": [
+            "fta"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pipeline and Hazardous Materials Safety Administration",
+          "aliases": [
+            "phmsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Motor Carrier Safety Administration",
+          "aliases": [
+            "fmcsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maritime Administration",
+          "aliases": [
+            "marad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Economic Analysis",
+          "aliases": [
+            "bea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Ocean Energy Management",
+          "aliases": [
+            "boem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Safety and Environmental Enforcement",
+          "aliases": [
+            "bsee"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Industry and Security",
+          "aliases": [
+            "bis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alcohol and Tobacco Tax and Trade Bureau",
+          "aliases": [
+            "ttb"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of the Fiscal Service",
+          "aliases": [
+            "fiscal service"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agricultural Marketing Service",
+          "aliases": [
+            "ams"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agricultural Research Service",
+          "aliases": [
+            "ars"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Farm Service Agency",
+          "aliases": [
+            "fsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Natural Resources Conservation Service",
+          "aliases": [
+            "nrcs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rural Development",
+          "aliases": [
+            "usda rural development"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Health Resources and Services Administration",
+          "aliases": [
+            "hrsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Substance Abuse and Mental Health Services Administration",
+          "aliases": [
+            "samhsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agency for Healthcare Research and Quality",
+          "aliases": [
+            "ahrq"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Administration for Children and Families",
+          "aliases": [
+            "acf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agency for Toxic Substances and Disease Registry",
+          "aliases": [
+            "atsdr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wage and Hour Division",
+          "aliases": [
+            "whd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Employee Benefits Security Administration",
+          "aliases": [
+            "ebsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mine Safety and Health Administration",
+          "aliases": [
+            "msha"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Missile Defense Agency",
+          "aliases": [
+            "mda"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Defense Logistics Agency",
+          "aliases": [
+            "dla"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Defense Threat Reduction Agency",
+          "aliases": [
+            "dtra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Nuclear Security Administration",
+          "aliases": [
+            "nnsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bonneville Power Administration",
+          "aliases": [
+            "bpa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Consular Affairs",
+          "aliases": [
+            "consular affairs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Diplomatic Security Service",
+          "aliases": [
+            "dss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Veterans Health Administration",
+          "aliases": [
+            "vha"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Veterans Benefits Administration",
+          "aliases": [
+            "vba"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Cemetery Administration",
+          "aliases": [
+            "nca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Housing Administration",
+          "aliases": [
+            "fha"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Government National Mortgage Association",
+          "aliases": [
+            "ginnie mae",
+            "gnma"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Office of Federal Student Aid",
+          "aliases": [
+            "federal student aid",
+            "fsa office"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Institute of Education Sciences",
+          "aliases": [
+            "ies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cybersecurity and Infrastructure Security Agency",
+          "aliases": [
+            "cisa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Law Enforcement Training Centers",
+          "aliases": [
+            "fletc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Telecommunications and Information Administration",
+          "aliases": [
+            "ntia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bureau of Justice Statistics",
+          "aliases": [
+            "bjs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Executive Office for Immigration Review",
+          "aliases": [
+            "eoir",
+            "immigration courts"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pardon Attorney",
+          "aliases": [
+            "office of the pardon attorney"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Community Oriented Policing Services",
+          "aliases": [
+            "cops office",
+            "cops"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US Parole Commission",
+          "aliases": [
+            "parole commission"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

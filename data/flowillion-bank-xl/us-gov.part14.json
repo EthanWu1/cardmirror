@@ -1,0 +1,1644 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-treaties-acquisitions",
+      "event": "policy",
+      "theme": "us-history-foreign",
+      "text": "Name a US treaty, purchase or territorial acquisition",
+      "answers": [
+        {
+          "text": "Louisiana Purchase",
+          "aliases": [
+            "louisiana purchase treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Alaska Purchase",
+          "aliases": [
+            "purchase of alaska",
+            "seward's folly"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Treaty of Versailles",
+          "aliases": [
+            "versailles treaty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "North Atlantic Treaty",
+          "aliases": [
+            "nato treaty",
+            "washington treaty",
+            "north atlantic treaty organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Paris (1783)",
+          "aliases": [
+            "treaty of paris 1783",
+            "treaty of paris"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Guadalupe Hidalgo",
+          "aliases": [
+            "mexican cession",
+            "guadalupe hidalgo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gadsden Purchase",
+          "aliases": [
+            "gadsden treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Annexation of Texas",
+          "aliases": [
+            "texas annexation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Annexation of Hawaii",
+          "aliases": [
+            "hawaii annexation",
+            "newlands resolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Paris (1898)",
+          "aliases": [
+            "treaty of paris 1898",
+            "spanish-american war treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jay Treaty",
+          "aliases": [
+            "jay's treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Treaty of Ghent",
+          "aliases": [
+            "ghent treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oregon Treaty",
+          "aliases": [
+            "oregon treaty of 1846",
+            "oregon boundary treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Adams-Onis Treaty",
+          "aliases": [
+            "adams onis treaty",
+            "transcontinental treaty",
+            "florida purchase treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Panama Canal Treaties",
+          "aliases": [
+            "torrijos-carter treaties",
+            "torrijos carter treaties",
+            "carter-torrijos treaties"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear Non-Proliferation Treaty",
+          "aliases": [
+            "npt",
+            "non-proliferation treaty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pinckney's Treaty",
+          "aliases": [
+            "treaty of san lorenzo",
+            "pinckneys treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rush-Bagot Agreement",
+          "aliases": [
+            "rush bagot agreement",
+            "rush-bagot treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convention of 1818",
+          "aliases": [
+            "anglo-american convention of 1818"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Webster-Ashburton Treaty",
+          "aliases": [
+            "webster ashburton treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Wanghia",
+          "aliases": [
+            "wanghia treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Kanagawa",
+          "aliases": [
+            "convention of kanagawa",
+            "kanagawa treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Washington (1871)",
+          "aliases": [
+            "treaty of washington 1871",
+            "alabama claims treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hay-Pauncefote Treaty",
+          "aliases": [
+            "hay pauncefote treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hay-Bunau-Varilla Treaty",
+          "aliases": [
+            "hay bunau-varilla treaty",
+            "hay bunau varilla treaty",
+            "panama canal zone treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of the Danish West Indies",
+          "aliases": [
+            "danish west indies purchase",
+            "virgin islands purchase",
+            "purchase of the virgin islands"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kellogg-Briand Pact",
+          "aliases": [
+            "kellogg briand pact",
+            "pact of paris"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Washington Naval Treaty",
+          "aliases": [
+            "five-power treaty",
+            "naval limitation treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Nations Charter",
+          "aliases": [
+            "un charter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inter-American Treaty of Reciprocal Assistance",
+          "aliases": [
+            "rio treaty",
+            "rio pact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ANZUS Treaty",
+          "aliases": [
+            "anzus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Southeast Asia Collective Defense Treaty",
+          "aliases": [
+            "seato treaty",
+            "manila pact",
+            "seato"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "US-Japan Security Treaty",
+          "aliases": [
+            "us japan security treaty",
+            "treaty of mutual cooperation and security with japan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Limited Test Ban Treaty",
+          "aliases": [
+            "partial test ban treaty",
+            "ltbt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-Ballistic Missile Treaty",
+          "aliases": [
+            "abm treaty",
+            "salt i abm treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intermediate-Range Nuclear Forces Treaty",
+          "aliases": [
+            "inf treaty",
+            "inf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategic Arms Reduction Treaty",
+          "aliases": [
+            "start",
+            "start i",
+            "start treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New START",
+          "aliases": [
+            "new start treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SALT II",
+          "aliases": [
+            "salt ii treaty",
+            "salt 2"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chemical Weapons Convention",
+          "aliases": [
+            "cwc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comprehensive Nuclear-Test-Ban Treaty",
+          "aliases": [
+            "ctbt",
+            "comprehensive test ban treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antarctic Treaty",
+          "aliases": [
+            "antarctic treaty of 1959"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Outer Space Treaty",
+          "aliases": [
+            "outer space treaty of 1967"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "North American Free Trade Agreement",
+          "aliases": [
+            "nafta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States-Mexico-Canada Agreement",
+          "aliases": [
+            "usmca",
+            "new nafta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paris Agreement",
+          "aliases": [
+            "paris climate agreement",
+            "paris accord"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty of Greenville",
+          "aliases": [
+            "greenville treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Fort Laramie",
+          "aliases": [
+            "fort laramie treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of New Echota",
+          "aliases": [
+            "new echota treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Medicine Lodge",
+          "aliases": [
+            "medicine lodge treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Fort Stanwix",
+          "aliases": [
+            "fort stanwix treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Hopewell",
+          "aliases": [
+            "hopewell treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Fort Jackson",
+          "aliases": [
+            "fort jackson treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Dancing Rabbit Creek",
+          "aliases": [
+            "dancing rabbit creek treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Point Elliott",
+          "aliases": [
+            "point elliott treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Medicine Creek",
+          "aliases": [
+            "medicine creek treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Amity and Commerce with France",
+          "aliases": [
+            "treaty of amity and commerce 1778",
+            "franco-american treaty of amity and commerce"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Alliance with France",
+          "aliases": [
+            "treaty of alliance 1778",
+            "franco-american alliance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Tripoli",
+          "aliases": [
+            "treaty of tripoli 1797"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention of 1800",
+          "aliases": [
+            "treaty of mortefontaine",
+            "convention of mortefontaine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Portsmouth",
+          "aliases": [
+            "portsmouth treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Platt Amendment treaty with Cuba",
+          "aliases": [
+            "treaty of relations with cuba",
+            "permanent treaty with cuba"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bryan-Chamorro Treaty",
+          "aliases": [
+            "bryan chamorro treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Guano Islands Act",
+          "aliases": [
+            "guano islands act of 1856"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Compact of Free Association",
+          "aliases": [
+            "cofa",
+            "compacts of free association"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutual Defense Treaty with the Philippines",
+          "aliases": [
+            "mutual defense treaty with the philippines",
+            "us-philippines mutual defense treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "US-South Korea Mutual Defense Treaty",
+          "aliases": [
+            "korea mutual defense treaty",
+            "us rok mutual defense treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taiwan Mutual Defense Treaty",
+          "aliases": [
+            "sino-american mutual defense treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Amity with Japan",
+          "aliases": [
+            "harris treaty",
+            "treaty of amity and commerce with japan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Geneva Conventions",
+          "aliases": [
+            "geneva convention",
+            "geneva conventions of 1949"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Genocide Convention",
+          "aliases": [
+            "convention on the prevention and punishment of the crime of genocide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention Against Torture",
+          "aliases": [
+            "cat convention",
+            "un convention against torture"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "International Covenant on Civil and Political Rights",
+          "aliases": [
+            "iccpr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Law of the Sea Convention",
+          "aliases": [
+            "unclos",
+            "law of the sea treaty",
+            "united nations convention on the law of the sea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rome Statute",
+          "aliases": [
+            "icc statute",
+            "international criminal court treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kyoto Protocol",
+          "aliases": [
+            "kyoto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Montreal Protocol",
+          "aliases": [
+            "montreal protocol on substances that deplete the ozone layer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on the Rights of the Child",
+          "aliases": [
+            "crc",
+            "un convention on the rights of the child"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on the Elimination of All Forms of Discrimination Against Women",
+          "aliases": [
+            "cedaw"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on the Rights of Persons with Disabilities",
+          "aliases": [
+            "crpd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Open Skies Treaty",
+          "aliases": [
+            "open skies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty on Conventional Armed Forces in Europe",
+          "aliases": [
+            "cfe treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strategic Offensive Reductions Treaty",
+          "aliases": [
+            "sort",
+            "moscow treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Treaty of Berlin (1921)",
+          "aliases": [
+            "us-german peace treaty",
+            "treaty of berlin 1921"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-territories",
+      "event": "congress",
+      "theme": "us-territories",
+      "text": "Name a US territory or insular area, including claimed uninhabited ones (as of 2025)",
+      "answers": [
+        {
+          "text": "Puerto Rico",
+          "aliases": [
+            "pr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Guam",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "US Virgin Islands",
+          "aliases": [
+            "usvi",
+            "virgin islands",
+            "united states virgin islands"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "American Samoa",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Northern Mariana Islands",
+          "aliases": [
+            "cnmi",
+            "commonwealth of the northern mariana islands",
+            "northern marianas",
+            "saipan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wake Island",
+          "aliases": [
+            "wake atoll"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Midway Atoll",
+          "aliases": [
+            "midway islands",
+            "midway"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Johnston Atoll",
+          "aliases": [
+            "johnston island"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Palmyra Atoll",
+          "aliases": [
+            "palmyra island"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Howland Island",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Baker Island",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jarvis Island",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kingman Reef",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Navassa Island",
+          "aliases": [
+            "navassa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Swains Island",
+          "aliases": [
+            "swains",
+            "olohega"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Serranilla Bank",
+          "aliases": [
+            "serranilla"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bajo Nuevo Bank",
+          "aliases": [
+            "bajo nuevo",
+            "petrel islands"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-federal-programs",
+      "event": "policy",
+      "theme": "federal-programs",
+      "text": "Name a major US federal benefit or assistance program",
+      "answers": [
+        {
+          "text": "Social Security",
+          "aliases": [
+            "oasdi",
+            "old-age survivors and disability insurance",
+            "social security retirement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicare",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicaid",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "SNAP",
+          "aliases": [
+            "food stamps",
+            "supplemental nutrition assistance program"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Unemployment insurance",
+          "aliases": [
+            "unemployment benefits"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pell Grants",
+          "aliases": [
+            "pell grant",
+            "pell"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Earned Income Tax Credit",
+          "aliases": [
+            "eitc",
+            "earned income credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Child Tax Credit",
+          "aliases": [
+            "ctc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Supplemental Security Income",
+          "aliases": [
+            "ssi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social Security Disability Insurance",
+          "aliases": [
+            "ssdi",
+            "disability insurance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "WIC",
+          "aliases": [
+            "women infants and children",
+            "special supplemental nutrition program for women infants and children"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Head Start",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Temporary Assistance for Needy Families",
+          "aliases": [
+            "tanf",
+            "welfare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Section 8 housing vouchers",
+          "aliases": [
+            "section 8",
+            "housing choice vouchers",
+            "housing vouchers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Children's Health Insurance Program",
+          "aliases": [
+            "chip",
+            "schip"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "GI Bill",
+          "aliases": [
+            "post-9/11 gi bill",
+            "g.i. bill",
+            "montgomery gi bill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Veterans disability compensation",
+          "aliases": [
+            "va disability",
+            "va compensation",
+            "veterans compensation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "TRICARE",
+          "aliases": [
+            "tricare health program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "VA health care",
+          "aliases": [
+            "veterans health administration care",
+            "va healthcare"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National School Lunch Program",
+          "aliases": [
+            "school lunch",
+            "free and reduced price lunch",
+            "school lunch program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "School Breakfast Program",
+          "aliases": [
+            "school breakfast"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Low Income Home Energy Assistance Program",
+          "aliases": [
+            "liheap",
+            "heating assistance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public housing",
+          "aliases": [
+            "public housing program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Direct Student Loans",
+          "aliases": [
+            "direct loans",
+            "federal student loans",
+            "stafford loans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Work-Study",
+          "aliases": [
+            "work-study",
+            "federal work study"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Title I funding",
+          "aliases": [
+            "title i",
+            "title i grants"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Individuals with Disabilities Education Act grants",
+          "aliases": [
+            "idea grants",
+            "special education funding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Affordable Care Act marketplace subsidies",
+          "aliases": [
+            "aca subsidies",
+            "premium tax credits",
+            "obamacare subsidies",
+            "aca marketplace"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicare Part D",
+          "aliases": [
+            "part d",
+            "medicare prescription drug benefit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicare Advantage",
+          "aliases": [
+            "medicare part c",
+            "part c"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lifeline program",
+          "aliases": [
+            "lifeline",
+            "lifeline phone program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Job Corps",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Workforce Innovation and Opportunity Act programs",
+          "aliases": [
+            "wioa",
+            "wia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community Development Block Grants",
+          "aliases": [
+            "cdbg",
+            "community development block grant"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HOME Investment Partnerships",
+          "aliases": [
+            "home program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Emergency Management disaster assistance",
+          "aliases": [
+            "fema disaster assistance",
+            "stafford act assistance",
+            "disaster relief fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pandemic Unemployment Assistance",
+          "aliases": [
+            "pua",
+            "pandemic unemployment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paycheck Protection Program",
+          "aliases": [
+            "ppp",
+            "ppp loans"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Economic Impact Payments",
+          "aliases": [
+            "stimulus checks",
+            "stimulus payments",
+            "recovery rebates"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Child and Adult Care Food Program",
+          "aliases": [
+            "cacfp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Summer Food Service Program",
+          "aliases": [
+            "sfsp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Commodity Supplemental Food Program",
+          "aliases": [
+            "csfp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emergency Food Assistance Program",
+          "aliases": [
+            "tefap",
+            "efap"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Farm subsidies",
+          "aliases": [
+            "crop insurance",
+            "commodity programs",
+            "agricultural subsidies",
+            "arc plc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Conservation Reserve Program",
+          "aliases": [
+            "crp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Employees Health Benefits Program",
+          "aliases": [
+            "fehb",
+            "fehbp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Employees Retirement System",
+          "aliases": [
+            "fers",
+            "civil service retirement system",
+            "csrs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thrift Savings Plan",
+          "aliases": [
+            "tsp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black Lung Benefits Program",
+          "aliases": [
+            "black lung benefits",
+            "black lung program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Radiation Exposure Compensation Program",
+          "aliases": [
+            "reca",
+            "radiation exposure compensation act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "September 11th Victim Compensation Fund",
+          "aliases": [
+            "vcf",
+            "9/11 victim compensation fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Energy Employees Occupational Illness Compensation Program",
+          "aliases": [
+            "eeoicpa",
+            "eeoicp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Employees' Compensation Program",
+          "aliases": [
+            "feca program",
+            "federal workers compensation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Longshore and Harbor Workers' Compensation",
+          "aliases": [
+            "longshore act",
+            "lhwca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trade Adjustment Assistance",
+          "aliases": [
+            "taa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senior Community Service Employment Program",
+          "aliases": [
+            "scsep"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Older Americans Act nutrition programs",
+          "aliases": [
+            "meals on wheels",
+            "title iii nutrition",
+            "congregate meals"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Low-Income Household Water Assistance Program",
+          "aliases": [
+            "lihwap"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Affordable Connectivity Program",
+          "aliases": [
+            "acp",
+            "emergency broadband benefit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Perkins Loan Program",
+          "aliases": [
+            "perkins loans"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public Service Loan Forgiveness",
+          "aliases": [
+            "pslf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Income-driven repayment plans",
+          "aliases": [
+            "idr",
+            "save plan",
+            "paye",
+            "repaye"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "TRIO programs",
+          "aliases": [
+            "trio",
+            "upward bound",
+            "talent search"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "WIC Farmers' Market Nutrition Program",
+          "aliases": [
+            "fmnp",
+            "farmers market nutrition program"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-federal-taxes",
+      "event": "policy",
+      "theme": "federal-revenue",
+      "text": "Name a source of US federal revenue or a federal tax",
+      "answers": [
+        {
+          "text": "Individual income tax",
+          "aliases": [
+            "personal income tax",
+            "income tax"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Corporate income tax",
+          "aliases": [
+            "corporate tax"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Payroll tax",
+          "aliases": [
+            "fica",
+            "payroll taxes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tariffs",
+          "aliases": [
+            "customs duties",
+            "import duties",
+            "tariff revenue"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Capital gains tax",
+          "aliases": [
+            "capital gains"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Estate tax",
+          "aliases": [
+            "death tax",
+            "inheritance tax federal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Excise taxes",
+          "aliases": [
+            "excise tax",
+            "federal excise taxes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social Security tax",
+          "aliases": [
+            "oasdi tax",
+            "social security payroll tax"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicare tax",
+          "aliases": [
+            "hi tax",
+            "medicare payroll tax"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal gasoline tax",
+          "aliases": [
+            "gas tax",
+            "fuel tax",
+            "federal fuel tax"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gift tax",
+          "aliases": [
+            "federal gift tax"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alternative minimum tax",
+          "aliases": [
+            "amt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Self-employment tax",
+          "aliases": [
+            "seca tax",
+            "seca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Net investment income tax",
+          "aliases": [
+            "niit",
+            "medicare surtax on investment income"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Additional Medicare tax",
+          "aliases": [
+            "medicare surtax",
+            "additional medicare tax on high earners"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal unemployment tax",
+          "aliases": [
+            "futa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tobacco excise tax",
+          "aliases": [
+            "cigarette tax",
+            "federal tobacco tax"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alcohol excise tax",
+          "aliases": [
+            "federal alcohol tax",
+            "liquor tax"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Airline ticket tax",
+          "aliases": [
+            "air passenger ticket tax",
+            "federal air transportation tax"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Reserve remittances",
+          "aliases": [
+            "federal reserve earnings",
+            "federal reserve profits",
+            "fed remittances"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Generation-skipping transfer tax",
+          "aliases": [
+            "gst tax",
+            "generation skipping tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tax on tanning services",
+          "aliases": [
+            "indoor tanning tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medical device excise tax",
+          "aliases": [
+            "device tax",
+            "medical device tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Health insurance provider fee",
+          "aliases": [
+            "health insurer fee",
+            "aca insurer tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cadillac tax",
+          "aliases": [
+            "excise tax on high-cost employer-sponsored health coverage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heavy truck excise tax",
+          "aliases": [
+            "heavy vehicle use tax",
+            "hvut"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tire tax",
+          "aliases": [
+            "federal tire excise tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black lung excise tax",
+          "aliases": [
+            "coal excise tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harbor maintenance tax",
+          "aliases": [
+            "hmt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oil spill liability trust fund tax",
+          "aliases": [
+            "oil spill tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Superfund chemical excise taxes",
+          "aliases": [
+            "superfund excise tax",
+            "chemical excise tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spectrum auction proceeds",
+          "aliases": [
+            "fcc auction proceeds",
+            "spectrum auctions",
+            "spectrum license sales"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deposit insurance premiums",
+          "aliases": [
+            "fdic premiums",
+            "fdic assessments"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fees and fines",
+          "aliases": [
+            "federal fines and penalties",
+            "user fees",
+            "federal user fees"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal lands royalties",
+          "aliases": [
+            "oil and gas royalties",
+            "mineral royalties",
+            "royalties from federal lands"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Visa and immigration fees",
+          "aliases": [
+            "uscis fees",
+            "immigration fees"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Postal revenue",
+          "aliases": [
+            "postage revenue"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal wagering excise tax",
+          "aliases": [
+            "sports betting excise tax",
+            "wagering tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Telephone excise tax",
+          "aliases": [
+            "federal telephone excise tax",
+            "communications excise tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Windfall profit tax",
+          "aliases": [
+            "crude oil windfall profit tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Excess profits tax",
+          "aliases": [
+            "war profits tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Corporate alternative minimum tax",
+          "aliases": [
+            "cami",
+            "book minimum tax",
+            "15 percent corporate minimum tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stock buyback excise tax",
+          "aliases": [
+            "buyback tax",
+            "1 percent buyback tax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global intangible low-taxed income tax",
+          "aliases": [
+            "gilti"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Base erosion and anti-abuse tax",
+          "aliases": [
+            "beat",
+            "beat tax"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

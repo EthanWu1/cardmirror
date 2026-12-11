@@ -1,0 +1,4972 @@
+{
+  "slice": "debate-craft",
+  "prompts": [
+    {
+      "id": "xl-debate-craft-debate-organizations",
+      "event": "policy",
+      "theme": "organizations",
+      "text": "Name an organization in competitive speech and debate",
+      "answers": [
+        {
+          "text": "National Speech and Debate Association",
+          "aliases": [
+            "NSDA",
+            "nsda",
+            "National Forensic League",
+            "NFL"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "National Catholic Forensic League",
+          "aliases": [
+            "NCFL",
+            "ncfl"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "National Debate Tournament",
+          "aliases": [
+            "NDT",
+            "ndt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cross Examination Debate Association",
+          "aliases": [
+            "CEDA",
+            "ceda"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Debate Coaches Association",
+          "aliases": [
+            "NDCA",
+            "ndca"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Forensic Association",
+          "aliases": [
+            "NFA",
+            "nfa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Christian Forensics and Communications Association",
+          "aliases": [
+            "NCFCA",
+            "ncfca"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stoa",
+          "aliases": [
+            "Stoa Christian Homeschool Speech and Debate",
+            "Stoa USA",
+            "Stoa Speech and Debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "American Parliamentary Debate Association",
+          "aliases": [
+            "APDA",
+            "apda"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Parliamentary Debate Association",
+          "aliases": [
+            "NPDA",
+            "npda"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International Public Debate Association",
+          "aliases": [
+            "IPDA",
+            "ipda"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Urban Debate League",
+          "aliases": [
+            "UDL",
+            "urban debate leagues",
+            "Urban Debate Leagues"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Association for Urban Debate Leagues",
+          "aliases": [
+            "NAUDL",
+            "naudl"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pi Kappa Delta",
+          "aliases": [
+            "PKD",
+            "pi kappa delta forensic honor society"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Forensic Association",
+          "aliases": [
+            "AFA",
+            "afa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Debate Association",
+          "aliases": [
+            "ADA",
+            "ada debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Educational Debate Association",
+          "aliases": [
+            "NEDA",
+            "neda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Phi Rho Pi",
+          "aliases": [
+            "PRP",
+            "phi rho pi forensics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tau Kappa Alpha",
+          "aliases": [
+            "TKA",
+            "tau kappa alpha honor society"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Delta Sigma Rho-Tau Kappa Alpha",
+          "aliases": [
+            "DSR-TKA",
+            "Delta Sigma Rho",
+            "DSR",
+            "dsr tka"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "International Debate Education Association",
+          "aliases": [
+            "IDEA",
+            "idea debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Schools Debating Championships",
+          "aliases": [
+            "WSDC",
+            "wsdc",
+            "world schools"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Universities Debating Council",
+          "aliases": [
+            "WUDC council",
+            "worlds council",
+            "wudc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "English-Speaking Union",
+          "aliases": [
+            "ESU",
+            "esu debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Junior State of America",
+          "aliases": [
+            "JSA",
+            "jsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Catholic Forensic League",
+          "aliases": [
+            "CFL",
+            "Catholic Forensic League of Chicago"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Parliamentary Tournament of Excellence",
+          "aliases": [
+            "NPTE",
+            "npte"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "State high school league",
+          "aliases": [
+            "state forensic league",
+            "state speech league",
+            "state association",
+            "state activities association"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Federation of State High School Associations",
+          "aliases": [
+            "NFHS",
+            "nfhs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stanford National Forensic Institute",
+          "aliases": [
+            "SNFI",
+            "snfi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Monash Debating Association",
+          "aliases": [
+            "Monash debating",
+            "MDA Monash"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oxford Union",
+          "aliases": [
+            "Oxford Union Society",
+            "the Oxford Union"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cambridge Union",
+          "aliases": [
+            "Cambridge Union Society",
+            "the Cambridge Union"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Durham Union",
+          "aliases": [
+            "Durham Union Society",
+            "the Durham Union"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philosophical Society",
+          "aliases": [
+            "The Phil",
+            "Trinity College Dublin Philosophical Society",
+            "Phil Soc",
+            "Dublin Phil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Literary and Historical Society",
+          "aliases": [
+            "L&H",
+            "UCD Literary and Historical Society",
+            "Lit and Hist"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-major-tournaments",
+      "event": "policy",
+      "theme": "tournaments",
+      "text": "Name a well-known debate or speech tournament",
+      "answers": [
+        {
+          "text": "Tournament of Champions",
+          "aliases": [
+            "TOC",
+            "the TOC",
+            "toc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NSDA National Tournament",
+          "aliases": [
+            "Nationals",
+            "NSDA Nationals",
+            "nats",
+            "Nats",
+            "National Tournament"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Harvard",
+          "aliases": [
+            "Harvard Invitational",
+            "Harvard Debate Tournament",
+            "Harvard tournament",
+            "Harvard Westlake Invitational"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Glenbrooks",
+          "aliases": [
+            "The Glenbrooks",
+            "Glenbrook Invitational",
+            "Glenbrooks tournament",
+            "GBN"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Berkeley",
+          "aliases": [
+            "Berkeley Invitational",
+            "Berkeley tournament",
+            "Cal Berkeley Invitational"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Apple Valley",
+          "aliases": [
+            "Apple Valley Invitational",
+            "Apple Valley tournament",
+            "AV Invitational"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bronx Science",
+          "aliases": [
+            "Bronx Invitational",
+            "Bronx Science Invitational",
+            "Bronx Science tournament"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Emory",
+          "aliases": [
+            "Barkley Forum",
+            "Emory tournament",
+            "Barkley Forum for High Schools",
+            "Emory Barkley Forum"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NCFL Grand National Tournament",
+          "aliases": [
+            "NCFL Nationals",
+            "Grand Nationals",
+            "Grand National Tournament",
+            "NCFL Grands"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Debate Tournament",
+          "aliases": [
+            "NDT",
+            "college NDT",
+            "ndt tournament"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CEDA Nationals",
+          "aliases": [
+            "CEDA national tournament",
+            "CEDA championship",
+            "ceda nats"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Blue Key",
+          "aliases": [
+            "Blue Key Invitational",
+            "Blue Key tournament",
+            "UF Blue Key"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stanford Invitational",
+          "aliases": [
+            "Stanford tournament",
+            "Stanford Invitational Tournament",
+            "Stanford Debate tournament"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yale",
+          "aliases": [
+            "Yale Invitational",
+            "Yale tournament",
+            "Yale Debate tournament"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Princeton",
+          "aliases": [
+            "Princeton Invitational",
+            "Princeton tournament",
+            "Princeton Classic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Greenhill",
+          "aliases": [
+            "Greenhill Invitational",
+            "Greenhill tournament",
+            "Greenhill Round Robin",
+            "Greenhill Fall Classic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dowling Catholic",
+          "aliases": [
+            "Dowling Invitational",
+            "Dowling tournament",
+            "Dowling Catholic Invitational"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sunvitational",
+          "aliases": [
+            "Sunvitational tournament",
+            "ASU Sunvitational",
+            "Sun Devil Invitational"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Blake",
+          "aliases": [
+            "Blake Invitational",
+            "Blake tournament",
+            "Blake Classic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pi Kappa Delta National Tournament",
+          "aliases": [
+            "PKD Nationals",
+            "PKD national tournament",
+            "Pi Kappa Delta Nationals"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Forensic Association tournament",
+          "aliases": [
+            "NFA nationals",
+            "NFA National Tournament",
+            "NFA Nationals"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "AFA-NIET",
+          "aliases": [
+            "NIET",
+            "National Individual Events Tournament",
+            "AFA NIET",
+            "AFA National Individual Events Tournament"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "NPTE",
+          "aliases": [
+            "National Parliamentary Tournament of Excellence",
+            "npte tournament"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NPDA Nationals",
+          "aliases": [
+            "NPDA national tournament",
+            "NPDA championship",
+            "NPDA Championship Tournament"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Christian Forensics and Communication Association national tournament",
+          "aliases": [
+            "NCFCA nationals",
+            "NCFCA National Tournament",
+            "NCFCA Nationals"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stoa National Tournament",
+          "aliases": [
+            "Stoa nationals",
+            "Stoa Nationals",
+            "Stoa Championship"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Schools Debating Championships",
+          "aliases": [
+            "WSDC",
+            "World Schools Championship",
+            "WSDC tournament",
+            "Worlds Schools Championship"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Universities Debating Championship",
+          "aliases": [
+            "WUDC",
+            "Worlds",
+            "wudc tournament",
+            "Worlds championship"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Australs",
+          "aliases": [
+            "Australasian Intervarsity Debating Championships",
+            "Australs tournament",
+            "Australasian Championships"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Asians",
+          "aliases": [
+            "Asian Parliamentary Championships",
+            "Asian Debating Championships",
+            "Asians tournament",
+            "Asian Parliamentary Debating Championships"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "European Universities Debating Championship",
+          "aliases": [
+            "EUDC",
+            "euros",
+            "Euros",
+            "EUDC tournament"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wake Forest",
+          "aliases": [
+            "Wake Forest tournament",
+            "Wake Forest Invitational",
+            "Wake Forest Debate Tournament"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-practice-activities",
+      "event": "pf",
+      "theme": "practice",
+      "text": "Name a way debaters practice or prepare",
+      "answers": [
+        {
+          "text": "Practice round",
+          "aliases": [
+            "practice rounds",
+            "mock round",
+            "mock debate",
+            "scrimmage",
+            "scrim"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Research",
+          "aliases": [
+            "researching",
+            "topic research"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Case writing",
+          "aliases": [
+            "writing cases",
+            "writing a case",
+            "writing your case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Flowing practice",
+          "aliases": [
+            "flow practice",
+            "practice flowing",
+            "flowing drills",
+            "flow drill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Drills",
+          "aliases": [
+            "debate drills",
+            "speaking drills",
+            "practice drills"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speed drills",
+          "aliases": [
+            "speed drill",
+            "spreading drills",
+            "spreading practice",
+            "speed practice"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pen drills",
+          "aliases": [
+            "pen drill",
+            "pen in mouth drill",
+            "pencil drill",
+            "pen-in-mouth drills"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mirror practice",
+          "aliases": [
+            "practicing in a mirror",
+            "mirror speech practice",
+            "mirror"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Recording yourself",
+          "aliases": [
+            "recording speeches",
+            "video review",
+            "reviewing recordings",
+            "audio recording"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Card cutting",
+          "aliases": [
+            "cutting cards",
+            "cutting evidence",
+            "cut cards practice"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Blocking",
+          "aliases": [
+            "writing blocks",
+            "block writing",
+            "making blocks",
+            "block files"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Frontlining",
+          "aliases": [
+            "writing frontlines",
+            "frontline practice",
+            "frontline files"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Topic analysis",
+          "aliases": [
+            "topic brainstorming",
+            "topic analysis session",
+            "analyzing the resolution",
+            "resolution analysis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crossfire practice",
+          "aliases": [
+            "cross-ex practice",
+            "cross examination practice",
+            "cross-examination practice",
+            "crossfire drills"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rebuttal drills",
+          "aliases": [
+            "rebuttal drill",
+            "rebuttal practice",
+            "practice rebuttals",
+            "answering arguments drill"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Weighing drills",
+          "aliases": [
+            "weighing drill",
+            "weighing practice",
+            "impact weighing practice",
+            "impact calculus drills"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impromptu speaking",
+          "aliases": [
+            "impromptu practice",
+            "impromptu speeches",
+            "impromptu drills",
+            "impromptu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tongue twisters",
+          "aliases": [
+            "tongue twister drills",
+            "tongue twister practice",
+            "articulation drills",
+            "warm-up tongue twisters"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judge feedback",
+          "aliases": [
+            "reading ballots",
+            "ballot review",
+            "reviewing ballots",
+            "feedback review"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Practice with a timer",
+          "aliases": [
+            "timed speeches",
+            "timed practice",
+            "timing yourself",
+            "using a timer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Partner practice",
+          "aliases": [
+            "practicing with a partner",
+            "partner drills",
+            "partner work",
+            "partner rounds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Debate camp",
+          "aliases": [
+            "summer camp",
+            "debate institute",
+            "summer institute",
+            "debate lab",
+            "summer debate camp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Watching rounds",
+          "aliases": [
+            "watching debate videos",
+            "observing rounds",
+            "round videos",
+            "watching debates",
+            "watching elim rounds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reading case wikis",
+          "aliases": [
+            "opencaselist research",
+            "wiki research",
+            "reading wikis",
+            "case wiki study",
+            "wiki scouting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scouting opponents",
+          "aliases": [
+            "scouting",
+            "opponent scouting",
+            "scout opponents",
+            "researching opponents"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategy meeting",
+          "aliases": [
+            "team meeting",
+            "team strategy session",
+            "coaches meeting",
+            "strategy session"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extemporaneous practice",
+          "aliases": [
+            "extemp practice",
+            "extemp drills",
+            "extemp speeches",
+            "extemporaneous drills"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rate-of-speech drills",
+          "aliases": [
+            "rate drills",
+            "words per minute drills",
+            "WPM drills",
+            "pace drills"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Breathing exercises",
+          "aliases": [
+            "breath drills",
+            "breathing drills",
+            "breath control practice",
+            "diaphragm exercises"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Switch-side practice",
+          "aliases": [
+            "switch side debating",
+            "switching sides",
+            "practicing both sides",
+            "switch-side debate"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Speech drafting",
+          "aliases": [
+            "speechwriting",
+            "drafting speeches",
+            "writing speeches",
+            "speech writing"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-equipment-tools",
+      "event": "policy",
+      "theme": "gear",
+      "text": "Name a tool, website or piece of gear debaters use",
+      "answers": [
+        {
+          "text": "Laptop",
+          "aliases": [
+            "computer",
+            "notebook computer",
+            "chromebook",
+            "macbook"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tabroom",
+          "aliases": [
+            "Tabroom.com",
+            "tabroom.com",
+            "Tabroom website"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Verbatim",
+          "aliases": [
+            "Verbatim template",
+            "Verbatim for Word",
+            "verbatim"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Microsoft Word",
+          "aliases": [
+            "Word",
+            "MS Word",
+            "word document"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Timer",
+          "aliases": [
+            "stopwatch",
+            "timer app",
+            "phone timer",
+            "speech timer"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Highlighter",
+          "aliases": [
+            "highlighters",
+            "highlighting pen",
+            "highlighter pen"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flow paper",
+          "aliases": [
+            "flow pad",
+            "flowing paper",
+            "legal pad",
+            "legal pads",
+            "paper flow"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pens",
+          "aliases": [
+            "pen",
+            "colored pens",
+            "flowing pens",
+            "markers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Printer",
+          "aliases": [
+            "portable printer",
+            "tournament printer",
+            "printing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tub",
+          "aliases": [
+            "file tub",
+            "tub of files",
+            "rolling tub",
+            "plastic tub",
+            "debate tub"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Email chain",
+          "aliases": [
+            "email thread",
+            "speech chain",
+            "evidence chain",
+            "email"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OpenCaselist",
+          "aliases": [
+            "Open Caselist",
+            "Caselist",
+            "debate wiki",
+            "wiki",
+            "open caselist"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Open Evidence",
+          "aliases": [
+            "OpenEv",
+            "open ev",
+            "openev",
+            "Open Evidence project",
+            "Open Ev"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Google Docs",
+          "aliases": [
+            "gdocs",
+            "G Docs",
+            "Google Doc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Binder",
+          "aliases": [
+            "binders",
+            "evidence binder",
+            "case binder"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Expando file",
+          "aliases": [
+            "expando",
+            "accordion file",
+            "expandable folder",
+            "expando folder"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SpeechDrop",
+          "aliases": [
+            "Speechdrop",
+            "speechdrop.net",
+            "Speech Drop",
+            "speech drop"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charger",
+          "aliases": [
+            "laptop charger",
+            "chargers",
+            "power cord",
+            "charging cable"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extension cord",
+          "aliases": [
+            "power strip",
+            "outlet strip",
+            "power extender",
+            "surge protector"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Flash drive",
+          "aliases": [
+            "USB drive",
+            "thumb drive",
+            "USB stick",
+            "usb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mouse",
+          "aliases": [
+            "computer mouse",
+            "wireless mouse",
+            "mice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Headphones",
+          "aliases": [
+            "earbuds",
+            "noise-cancelling headphones",
+            "headset",
+            "airpods"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hotspot",
+          "aliases": [
+            "phone hotspot",
+            "wifi hotspot",
+            "mobile hotspot",
+            "internet hotspot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zoom",
+          "aliases": [
+            "Zoom meeting",
+            "online round",
+            "Zoom rooms",
+            "virtual round platform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NSDA Campus",
+          "aliases": [
+            "NSDA Campus platform",
+            "Campus",
+            "NSDA Campus online",
+            "Campus tournaments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SpeechWire",
+          "aliases": [
+            "Speechwire",
+            "Speech Wire",
+            "speechwire.com"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joy of Tournaments",
+          "aliases": [
+            "JOT",
+            "joy of tournaments",
+            "JoT",
+            "Joy Of Tournaments"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Flowing app",
+          "aliases": [
+            "flow app",
+            "digital flow",
+            "tablet flow",
+            "ipad flow",
+            "iPad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Google Scholar",
+          "aliases": [
+            "scholar.google.com",
+            "scholar",
+            "Scholar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Discord",
+          "aliases": [
+            "debate Discord",
+            "team Discord",
+            "Discord server",
+            "discord server"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-tournament-roles",
+      "event": "policy",
+      "theme": "tournament-people",
+      "text": "Name a person or role at a debate tournament",
+      "answers": [
+        {
+          "text": "Judge",
+          "aliases": [
+            "adjudicator",
+            "judges",
+            "critic",
+            "adjudicators"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Debater",
+          "aliases": [
+            "competitor",
+            "debaters",
+            "contestant",
+            "speaker"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Coach",
+          "aliases": [
+            "coaches",
+            "head coach",
+            "team coach",
+            "debate coach"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tournament director",
+          "aliases": [
+            "TD",
+            "tournament manager",
+            "tournament organizer",
+            "director"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tab staff",
+          "aliases": [
+            "tab room",
+            "tab",
+            "tabulation staff",
+            "tab director",
+            "tabbers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Parent judge",
+          "aliases": [
+            "parent",
+            "parents",
+            "lay judge",
+            "volunteer parent judge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hired judge",
+          "aliases": [
+            "paid judge",
+            "hired adjudicator",
+            "judge hired by school",
+            "judge for hire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Team captain",
+          "aliases": [
+            "captain",
+            "co-captain",
+            "debate captain",
+            "co-captains"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Runner",
+          "aliases": [
+            "ballot runner",
+            "ballot collector",
+            "runners",
+            "ballot courier"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judge coordinator",
+          "aliases": [
+            "judge pool coordinator",
+            "judge assigner",
+            "judge pool manager",
+            "judging coordinator"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timekeeper",
+          "aliases": [
+            "timer",
+            "time keeper",
+            "timekeepers",
+            "round timer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Registrar",
+          "aliases": [
+            "registration desk",
+            "registration staff",
+            "tournament registrar",
+            "check-in staff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alumni judge",
+          "aliases": [
+            "alum",
+            "former debater judge",
+            "alumnus judge",
+            "alum judge",
+            "alumni"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Student judge",
+          "aliases": [
+            "college judge",
+            "college student judge",
+            "student adjudicator",
+            "senior judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Host school",
+          "aliases": [
+            "hosting school",
+            "hosting team",
+            "host team",
+            "host"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chaperone",
+          "aliases": [
+            "chaperones",
+            "team chaperone",
+            "chaperone parent",
+            "adult chaperone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spectator",
+          "aliases": [
+            "observer",
+            "audience member",
+            "spectators",
+            "audience"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Room monitor",
+          "aliases": [
+            "hall monitor",
+            "room supervisor",
+            "hall monitors",
+            "round monitor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chief adjudicator",
+          "aliases": [
+            "CA",
+            "chief adj",
+            "chief judge",
+            "head adjudicator"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Equity officer",
+          "aliases": [
+            "equity team",
+            "equity adjudicator",
+            "equity",
+            "equity contact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Novice debater",
+          "aliases": [
+            "novice",
+            "novices",
+            "first-year debater",
+            "first year debater"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Varsity debater",
+          "aliases": [
+            "varsity",
+            "varsity competitor",
+            "varsity team",
+            "varsity speaker"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Junior varsity debater",
+          "aliases": [
+            "JV",
+            "JV debater",
+            "junior varsity",
+            "jv"
+          ],
+          "rarity": "rare"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-tournament-logistics",
+      "event": "pf",
+      "theme": "tournament-logistics",
+      "text": "Name a term about how a debate tournament is run",
+      "answers": [
+        {
+          "text": "Pairings",
+          "aliases": [
+            "pairing",
+            "postings",
+            "the draw",
+            "round pairings",
+            "posting"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Prelims",
+          "aliases": [
+            "preliminary rounds",
+            "prelim rounds",
+            "prelim",
+            "preliminary round"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bid",
+          "aliases": [
+            "bids",
+            "TOC bid",
+            "qualifying bid",
+            "bid to the TOC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Break",
+          "aliases": [
+            "breaking",
+            "the break",
+            "break to elims",
+            "breaking to elims"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bye",
+          "aliases": [
+            "byes",
+            "bye round",
+            "a bye",
+            "automatic bye"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Forfeit",
+          "aliases": [
+            "forfeits",
+            "forfeiting",
+            "forfeit win",
+            "no-show"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Power-matching",
+          "aliases": [
+            "power match",
+            "power matched",
+            "power-matched",
+            "power matching",
+            "powermatching"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "High-high",
+          "aliases": [
+            "high high",
+            "high-high pairing",
+            "high vs high",
+            "H-H"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "High-low",
+          "aliases": [
+            "high low",
+            "high-low pairing",
+            "high vs low",
+            "H-L"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Seeds",
+          "aliases": [
+            "seeding",
+            "seed",
+            "seeded",
+            "elimination seeds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flight",
+          "aliases": [
+            "flights",
+            "flight A",
+            "flight B",
+            "flighted rounds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strikes",
+          "aliases": [
+            "strike",
+            "judge strikes",
+            "strike judges",
+            "striking judges"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judge preferences",
+          "aliases": [
+            "prefs",
+            "judge prefs",
+            "pref",
+            "preference sheet",
+            "judge ranking"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mutual preference judging",
+          "aliases": [
+            "MPJ",
+            "mpj",
+            "mutually preferred judging",
+            "mutual judge preferences"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Entries",
+          "aliases": [
+            "entry",
+            "entry list",
+            "registration",
+            "registering entries"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Entry fee",
+          "aliases": [
+            "entry fees",
+            "tournament fee",
+            "registration fee",
+            "fees"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drops",
+          "aliases": [
+            "drop",
+            "dropping",
+            "dropped entries",
+            "tournament drops"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judge obligation",
+          "aliases": [
+            "judging obligation",
+            "judge requirement",
+            "judge commitment",
+            "judge burden"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judge hire",
+          "aliases": [
+            "hired judging",
+            "buying judging",
+            "judge buyout",
+            "hiring judges"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sweepstakes",
+          "aliases": [
+            "sweeps",
+            "school sweepstakes",
+            "team sweepstakes",
+            "sweepstakes award"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tiebreakers",
+          "aliases": [
+            "tiebreak",
+            "tie breakers",
+            "tie-break",
+            "tiebreaker rules"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Opp wins",
+          "aliases": [
+            "opponent wins",
+            "opposition strength",
+            "opp strength",
+            "OPP W"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Partial bid",
+          "aliases": [
+            "partial TOC bid",
+            "double-octos bid",
+            "half bid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Full bid",
+          "aliases": [
+            "full TOC bid",
+            "full-bid",
+            "automatic bid",
+            "gold bid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judge conflict",
+          "aliases": [
+            "conflict",
+            "judge conflicts",
+            "conflicts",
+            "conflict of interest",
+            "judge conflict list"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Late scratch",
+          "aliases": [
+            "late drop",
+            "scratch",
+            "late scratches",
+            "last-minute drop"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Schematic",
+          "aliases": [
+            "schem",
+            "schematics",
+            "pairings schematic",
+            "round schematic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Open division",
+          "aliases": [
+            "open",
+            "varsity division",
+            "open bracket",
+            "open competition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Novice division",
+          "aliases": [
+            "novice bracket",
+            "novice competition",
+            "novice",
+            "novice rounds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Junior varsity division",
+          "aliases": [
+            "JV division",
+            "JV bracket",
+            "jv",
+            "junior varsity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Round robin",
+          "aliases": [
+            "round-robin",
+            "RR",
+            "round robin format",
+            "robin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Judge pool",
+          "aliases": [
+            "pool of judges",
+            "judging pool",
+            "judge list",
+            "available judges"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pull-up",
+          "aliases": [
+            "pull up",
+            "pullup",
+            "pulled up",
+            "pulling up"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Tabulation",
+          "aliases": [
+            "tabbing",
+            "tabulating",
+            "tab room software",
+            "tab software"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-bp-parli-terms",
+      "event": "policy",
+      "theme": "parli-bp",
+      "text": "Name a term from British Parliamentary or parliamentary debate",
+      "answers": [
+        {
+          "text": "Prime Minister",
+          "aliases": [
+            "PM",
+            "pm",
+            "first proposition",
+            "first government speaker"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Leader of the Opposition",
+          "aliases": [
+            "LO",
+            "lo",
+            "first opposition speaker",
+            "leader of opposition"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Point of Information",
+          "aliases": [
+            "POI",
+            "poi",
+            "points of information",
+            "POIs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Whip",
+          "aliases": [
+            "whip speech",
+            "whips"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Deputy Prime Minister",
+          "aliases": [
+            "DPM",
+            "dpm",
+            "second government speaker",
+            "deputy PM"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deputy Leader of the Opposition",
+          "aliases": [
+            "DLO",
+            "dlo",
+            "second opposition speaker",
+            "deputy leader of opposition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Member of Government",
+          "aliases": [
+            "MG",
+            "mg",
+            "third government speaker",
+            "member of the government"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Member of Opposition",
+          "aliases": [
+            "MO",
+            "mo",
+            "third opposition speaker",
+            "member of the opposition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Government Whip",
+          "aliases": [
+            "GW",
+            "gw",
+            "fourth government speaker",
+            "government whip speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Opposition Whip",
+          "aliases": [
+            "OW",
+            "ow",
+            "fourth opposition speaker",
+            "opposition whip speech"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Opening Government",
+          "aliases": [
+            "OG",
+            "og",
+            "opening gov",
+            "opening proposition",
+            "OP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Opening Opposition",
+          "aliases": [
+            "OO",
+            "oo",
+            "opening opp",
+            "opening opposition bench"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Closing Government",
+          "aliases": [
+            "CG",
+            "cg",
+            "closing gov",
+            "closing proposition",
+            "CP bench"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Closing Opposition",
+          "aliases": [
+            "CO",
+            "co",
+            "closing opp",
+            "closing opposition bench"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Extension",
+          "aliases": [
+            "extensions",
+            "closing extension",
+            "closing half extension",
+            "extend the debate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Motion",
+          "aliases": [
+            "motions",
+            "the motion",
+            "debate motion",
+            "resolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Infoslide",
+          "aliases": [
+            "info slide",
+            "info-slide",
+            "information slide",
+            "motion info slide"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Protected time",
+          "aliases": [
+            "protected minutes",
+            "no POI time",
+            "protected period",
+            "first and last minute"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Knife",
+          "aliases": [
+            "the knife",
+            "knifing",
+            "knifed",
+            "knife argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Point of Order",
+          "aliases": [
+            "POO",
+            "points of order",
+            "point of order call",
+            "poo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Definition",
+          "aliases": [
+            "definitional debate",
+            "definition of the motion",
+            "motion definition",
+            "definitions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Model",
+          "aliases": [
+            "policy model",
+            "the model",
+            "government model",
+            "proposition model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counter-model",
+          "aliases": [
+            "counter model",
+            "counter-proposal",
+            "counter proposal",
+            "opposition model",
+            "counterproposal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Status quo",
+          "aliases": [
+            "the status quo",
+            "SQ",
+            "status quo opposition",
+            "current world"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counterfactual",
+          "aliases": [
+            "counterfactuals",
+            "the counterfactual",
+            "counter-factual",
+            "CF world"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mechanism",
+          "aliases": [
+            "mechanisms",
+            "causal mechanism",
+            "mechanism of the argument",
+            "mechanism analysis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stakeholder analysis",
+          "aliases": [
+            "stakeholders",
+            "stakeholder",
+            "stakeholder impacts",
+            "stakeholder breakdown"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Characterization",
+          "aliases": [
+            "characterisation",
+            "characterize the debate",
+            "debate characterization",
+            "framing the debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clash",
+          "aliases": [
+            "clashes",
+            "clash analysis",
+            "clashing",
+            "areas of clash"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reply speech",
+          "aliases": [
+            "reply",
+            "replies",
+            "reply speeches",
+            "WSDC reply speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adjudicator",
+          "aliases": [
+            "adj",
+            "adjs",
+            "adjudicators",
+            "ADJ"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chair",
+          "aliases": [
+            "chair adjudicator",
+            "panel chair",
+            "chair adj",
+            "chairing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wing",
+          "aliases": [
+            "wings",
+            "wing adjudicator",
+            "wing adj",
+            "wing judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trainee",
+          "aliases": [
+            "trainee adjudicator",
+            "trainee adj",
+            "trainees",
+            "trainee judge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ironman",
+          "aliases": [
+            "iron man",
+            "ironmen",
+            "iron-man",
+            "ironman speech",
+            "ironman team"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Swing team",
+          "aliases": [
+            "swing",
+            "swings",
+            "swing speaker",
+            "swing teams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adjudication core",
+          "aliases": [
+            "adj core",
+            "adjudication panel",
+            "adjudication committee",
+            "AdjCore",
+            "adj-core"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equity",
+          "aliases": [
+            "equity policy",
+            "equity officer",
+            "equity complaint",
+            "equity team"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ESL break",
+          "aliases": [
+            "EFL break",
+            "ESL category",
+            "EFL category",
+            "English as a second language break"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Novice break",
+          "aliases": [
+            "novice category",
+            "novice finals",
+            "novice final",
+            "novice bracket break"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Open break",
+          "aliases": [
+            "main break",
+            "open category",
+            "open finals",
+            "open elimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Actor motion",
+          "aliases": [
+            "actor motions",
+            "TH as motion",
+            "this house as motion",
+            "as-actor motion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Value motion",
+          "aliases": [
+            "value motions",
+            "values motion",
+            "philosophy motion",
+            "THR motion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Policy motion",
+          "aliases": [
+            "policy motions",
+            "THW motion",
+            "THW ban motion",
+            "pragmatic motion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Comparative motion",
+          "aliases": [
+            "comparative motions",
+            "THP motion",
+            "this house prefers motion",
+            "THP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Counterfactual motion",
+          "aliases": [
+            "counterfactual motions",
+            "THBT would have motion",
+            "hypothetical motion",
+            "hindsight motion"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-research-databases",
+      "event": "policy",
+      "theme": "research-sources",
+      "text": "Name a database or website debaters use for research",
+      "answers": [
+        {
+          "text": "Google Scholar",
+          "aliases": [
+            "scholar.google.com",
+            "Scholar",
+            "google scholar"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "JSTOR",
+          "aliases": [
+            "jstor.org",
+            "jstor",
+            "Jstor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "LexisNexis",
+          "aliases": [
+            "Lexis",
+            "Lexis Nexis",
+            "Nexis Uni",
+            "Lexis Advance",
+            "lexis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Westlaw",
+          "aliases": [
+            "West law",
+            "westlaw",
+            "Westlaw Edge",
+            "Westlaw Next"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "ProQuest",
+          "aliases": [
+            "proquest",
+            "ProQuest Central",
+            "pro quest",
+            "Proquest"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "EBSCO",
+          "aliases": [
+            "EBSCOhost",
+            "ebsco",
+            "Ebsco",
+            "Academic Search Complete"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "HeinOnline",
+          "aliases": [
+            "Hein",
+            "hein online",
+            "Hein Online",
+            "heinonline"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SSRN",
+          "aliases": [
+            "Social Science Research Network",
+            "ssrn",
+            "ssrn.com"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Project MUSE",
+          "aliases": [
+            "MUSE",
+            "muse.jhu.edu",
+            "project muse",
+            "Johns Hopkins Project MUSE"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congress.gov",
+          "aliases": [
+            "congress gov",
+            "Congress dot gov",
+            "congress.gov"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "GovInfo",
+          "aliases": [
+            "govinfo.gov",
+            "gov info",
+            "Gov Info",
+            "govinfo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Open Evidence Project",
+          "aliases": [
+            "OpenEv",
+            "Open Ev",
+            "Open Evidence",
+            "openev",
+            "openev.debatecoaches.org"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OpenCaselist",
+          "aliases": [
+            "Caselist",
+            "Open Caselist",
+            "debate wiki",
+            "wiki",
+            "opencaselist.com"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "PubMed",
+          "aliases": [
+            "pubmed.gov",
+            "pubmed",
+            "Pub Med",
+            "PubMed Central",
+            "PMC"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "arXiv",
+          "aliases": [
+            "arxiv.org",
+            "Arxiv",
+            "arxiv",
+            "ar xiv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ScienceDirect",
+          "aliases": [
+            "Science Direct",
+            "sciencedirect.com",
+            "sciencedirect",
+            "Elsevier ScienceDirect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Taylor and Francis Online",
+          "aliases": [
+            "Taylor & Francis",
+            "tandfonline",
+            "tandfonline.com",
+            "T&F Online"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wiley Online Library",
+          "aliases": [
+            "Wiley",
+            "onlinelibrary.wiley.com",
+            "wiley online",
+            "Wiley Online"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SpringerLink",
+          "aliases": [
+            "Springer",
+            "link.springer.com",
+            "Springer Link",
+            "springerlink"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cambridge Core",
+          "aliases": [
+            "Cambridge University Press online",
+            "cambridge.org core",
+            "Cambridge Journals",
+            "cambridge core"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oxford Academic",
+          "aliases": [
+            "Oxford Journals",
+            "academic.oup.com",
+            "Oxford University Press online",
+            "oxford academic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Register",
+          "aliases": [
+            "federalregister.gov",
+            "federal register",
+            "the Federal Register",
+            "FR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congressional Research Service",
+          "aliases": [
+            "CRS",
+            "CRS reports",
+            "crs.gov",
+            "everycrsreport.com",
+            "Every CRS Report"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Government Accountability Office",
+          "aliases": [
+            "GAO",
+            "gao.gov",
+            "GAO reports",
+            "GAO report"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Congressional Budget Office",
+          "aliases": [
+            "CBO",
+            "cbo.gov",
+            "CBO reports",
+            "CBO report"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Factiva",
+          "aliases": [
+            "Dow Jones Factiva",
+            "factiva.com",
+            "factiva",
+            "Factiva database"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NewsBank",
+          "aliases": [
+            "News Bank",
+            "newsbank",
+            "Newsbank",
+            "NewsBank database"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CQ Researcher",
+          "aliases": [
+            "CQ Press",
+            "cq researcher",
+            "CQ database"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bloomberg Law",
+          "aliases": [
+            "Bloomberg",
+            "bloomberglaw.com",
+            "Bloomberg Law database",
+            "bloomberg law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ResearchGate",
+          "aliases": [
+            "researchgate.net",
+            "research gate",
+            "researchgate",
+            "Research Gate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Academia.edu",
+          "aliases": [
+            "academia",
+            "academia dot edu",
+            "Academia",
+            "academia.edu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wayback Machine",
+          "aliases": [
+            "Internet Archive",
+            "archive.org",
+            "web archive",
+            "Way Back Machine",
+            "wayback"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NBER",
+          "aliases": [
+            "National Bureau of Economic Research",
+            "nber.org",
+            "NBER working papers",
+            "nber"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Google Books",
+          "aliases": [
+            "books.google.com",
+            "google books",
+            "Google Book Search",
+            "Google Books search"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Library of Congress",
+          "aliases": [
+            "loc.gov",
+            "LoC",
+            "LOC",
+            "library of congress"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Britannica",
+          "aliases": [
+            "Encyclopaedia Britannica",
+            "Encyclopedia Britannica",
+            "britannica.com",
+            "britannica"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ProQuest Dissertations and Theses",
+          "aliases": [
+            "ProQuest Dissertations",
+            "dissertations database",
+            "ProQuest theses",
+            "PQDT"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "RePEc",
+          "aliases": [
+            "Research Papers in Economics",
+            "repec.org",
+            "IDEAS RePEc",
+            "ideas.repec.org"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Annual Reviews",
+          "aliases": [
+            "annualreviews.org",
+            "annual reviews",
+            "Annual Review of",
+            "Annual Review journals"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Semantic Scholar",
+          "aliases": [
+            "semanticscholar.org",
+            "semantic scholar",
+            "Semantic Scholar AI",
+            "SemanticScholar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hathitrust",
+          "aliases": [
+            "HathiTrust",
+            "hathitrust.org",
+            "Hathi Trust",
+            "Hathi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gale",
+          "aliases": [
+            "Gale databases",
+            "Gale Group",
+            "Gale Cengage",
+            "Gale in Context"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Statista",
+          "aliases": [
+            "statista.com",
+            "statista",
+            "Statista database"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Our World in Data",
+          "aliases": [
+            "ourworldindata.org",
+            "OWID",
+            "our world in data",
+            "Our World In Data"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pew Research Center",
+          "aliases": [
+            "Pew",
+            "pewresearch.org",
+            "Pew Research",
+            "pew"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gallup",
+          "aliases": [
+            "Gallup Poll",
+            "gallup.com",
+            "Gallup polls",
+            "gallup"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-law-reviews",
+      "event": "policy",
+      "theme": "research-sources",
+      "text": "Name a law review or legal journal that debaters cite",
+      "answers": [
+        {
+          "text": "Harvard Law Review",
+          "aliases": [
+            "HLR",
+            "Harvard L. Rev.",
+            "harvard law review",
+            "Harv. L. Rev."
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Yale Law Journal",
+          "aliases": [
+            "YLJ",
+            "Yale L.J.",
+            "yale law journal",
+            "Yale Law Review"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Stanford Law Review",
+          "aliases": [
+            "Stan. L. Rev.",
+            "stanford law review",
+            "Stanford L. Rev.",
+            "SLR"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Columbia Law Review",
+          "aliases": [
+            "Colum. L. Rev.",
+            "columbia law review",
+            "Columbia L. Rev.",
+            "CLR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "University of Chicago Law Review",
+          "aliases": [
+            "Chicago Law Review",
+            "U. Chi. L. Rev.",
+            "Chicago L. Rev.",
+            "chicago law review"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Michigan Law Review",
+          "aliases": [
+            "Mich. L. Rev.",
+            "michigan law review",
+            "Michigan L. Rev.",
+            "MLR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New York University Law Review",
+          "aliases": [
+            "NYU Law Review",
+            "N.Y.U. L. Rev.",
+            "NYU L. Rev.",
+            "nyu law review"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Virginia Law Review",
+          "aliases": [
+            "Va. L. Rev.",
+            "virginia law review",
+            "Virginia L. Rev.",
+            "VLR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "University of Pennsylvania Law Review",
+          "aliases": [
+            "Penn Law Review",
+            "U. Pa. L. Rev.",
+            "Penn L. Rev.",
+            "penn law review"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "California Law Review",
+          "aliases": [
+            "Cal. L. Rev.",
+            "california law review",
+            "California L. Rev.",
+            "CLR Cal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Georgetown Law Journal",
+          "aliases": [
+            "Geo. L.J.",
+            "georgetown law journal",
+            "Georgetown L.J.",
+            "GLJ"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Duke Law Journal",
+          "aliases": [
+            "Duke L.J.",
+            "duke law journal",
+            "DLJ"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cornell Law Review",
+          "aliases": [
+            "Cornell L. Rev.",
+            "cornell law review",
+            "CLR Cornell"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Northwestern University Law Review",
+          "aliases": [
+            "Northwestern Law Review",
+            "Nw. U. L. Rev.",
+            "Northwestern L. Rev.",
+            "northwestern law review"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Texas Law Review",
+          "aliases": [
+            "Tex. L. Rev.",
+            "texas law review",
+            "Texas L. Rev.",
+            "TLR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UCLA Law Review",
+          "aliases": [
+            "UCLA L. Rev.",
+            "ucla law review",
+            "UCLA Law",
+            "ULR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vanderbilt Law Review",
+          "aliases": [
+            "Vand. L. Rev.",
+            "vanderbilt law review",
+            "Vanderbilt L. Rev.",
+            "VLR Vanderbilt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minnesota Law Review",
+          "aliases": [
+            "Minn. L. Rev.",
+            "minnesota law review",
+            "Minnesota L. Rev."
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boston University Law Review",
+          "aliases": [
+            "B.U. L. Rev.",
+            "BU Law Review",
+            "BU L. Rev.",
+            "boston university law review"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Notre Dame Law Review",
+          "aliases": [
+            "Notre Dame L. Rev.",
+            "notre dame law review",
+            "NDLR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iowa Law Review",
+          "aliases": [
+            "Iowa L. Rev.",
+            "iowa law review",
+            "ILR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wisconsin Law Review",
+          "aliases": [
+            "Wis. L. Rev.",
+            "wisconsin law review",
+            "Wisconsin L. Rev.",
+            "WLR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Washington University Law Review",
+          "aliases": [
+            "Wash. U. L. Rev.",
+            "WashU Law Review",
+            "wash u law review",
+            "Washington U. Law Review"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Southern California Law Review",
+          "aliases": [
+            "S. Cal. L. Rev.",
+            "USC Law Review",
+            "southern california law review",
+            "SCLR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fordham Law Review",
+          "aliases": [
+            "Fordham L. Rev.",
+            "fordham law review",
+            "FLR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boston College Law Review",
+          "aliases": [
+            "B.C. L. Rev.",
+            "BC Law Review",
+            "boston college law review"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ohio State Law Journal",
+          "aliases": [
+            "Ohio St. L.J.",
+            "OSU Law Journal",
+            "ohio state law journal",
+            "OSLJ"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William and Mary Law Review",
+          "aliases": [
+            "Wm. & Mary L. Rev.",
+            "william & mary law review",
+            "W&M Law Review",
+            "William & Mary Law Review"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harvard International Law Journal",
+          "aliases": [
+            "Harv. Int'l L.J.",
+            "HILJ",
+            "harvard international law journal",
+            "Harvard Int'l Law Journal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yale Journal of International Law",
+          "aliases": [
+            "Yale J. Int'l L.",
+            "YJIL",
+            "yale journal of international law",
+            "Yale Int'l Law Journal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Journal of International Law",
+          "aliases": [
+            "AJIL",
+            "Am. J. Int'l L.",
+            "ajil",
+            "american journal of international law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harvard Civil Rights-Civil Liberties Law Review",
+          "aliases": [
+            "CR-CL",
+            "CRCL",
+            "Harvard CR-CL",
+            "Harvard Civil Rights Civil Liberties Law Review"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harvard Journal of Law and Technology",
+          "aliases": [
+            "Harvard JOLT",
+            "JOLT",
+            "Harv. J.L. & Tech.",
+            "harvard jolt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stanford Technology Law Review",
+          "aliases": [
+            "STLR",
+            "Stan. Tech. L. Rev.",
+            "stanford tech law review",
+            "Stanford Tech Law Review"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Columbia Journal of Transnational Law",
+          "aliases": [
+            "Colum. J. Transnat'l L.",
+            "CJTL",
+            "columbia journal of transnational law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Virginia Journal of International Law",
+          "aliases": [
+            "Va. J. Int'l L.",
+            "VJIL",
+            "virginia journal of international law",
+            "Virginia Journal of Int'l Law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Michigan Journal of International Law",
+          "aliases": [
+            "Mich. J. Int'l L.",
+            "MJIL",
+            "michigan journal of international law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Journal of Legal Studies",
+          "aliases": [
+            "J. Legal Stud.",
+            "JLS",
+            "journal of legal studies",
+            "University of Chicago Journal of Legal Studies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Journal of Law and Economics",
+          "aliases": [
+            "J.L. & Econ.",
+            "JLE",
+            "journal of law and economics",
+            "Journal of Law & Economics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Journal of Criminal Law and Criminology",
+          "aliases": [
+            "J. Crim. L. & Criminology",
+            "JCLC",
+            "journal of criminal law and criminology",
+            "Northwestern Journal of Criminal Law and Criminology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ecology Law Quarterly",
+          "aliases": [
+            "Ecology L.Q.",
+            "ELQ",
+            "ecology law quarterly",
+            "Berkeley Ecology Law Quarterly"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harvard Environmental Law Review",
+          "aliases": [
+            "Harv. Envtl. L. Rev.",
+            "HELR",
+            "harvard environmental law review"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yale Law and Policy Review",
+          "aliases": [
+            "Yale L. & Pol'y Rev.",
+            "YLPR",
+            "yale law and policy review",
+            "Yale Law & Policy Review"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Supreme Court Review",
+          "aliases": [
+            "Sup. Ct. Rev.",
+            "The Supreme Court Review",
+            "supreme court review",
+            "SCR Chicago"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Georgetown Journal of International Law",
+          "aliases": [
+            "Geo. J. Int'l L.",
+            "GJIL",
+            "georgetown journal of international law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cardozo Law Review",
+          "aliases": [
+            "Cardozo L. Rev.",
+            "cardozo law review",
+            "CLR Cardozo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emory Law Journal",
+          "aliases": [
+            "Emory L.J.",
+            "emory law journal",
+            "ELJ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hastings Law Journal",
+          "aliases": [
+            "Hastings L.J.",
+            "hastings law journal",
+            "HLJ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indiana Law Journal",
+          "aliases": [
+            "Ind. L.J.",
+            "indiana law journal",
+            "ILJ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Florida Law Review",
+          "aliases": [
+            "Fla. L. Rev.",
+            "florida law review",
+            "FLR Florida"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "North Carolina Law Review",
+          "aliases": [
+            "N.C. L. Rev.",
+            "NC Law Review",
+            "north carolina law review",
+            "NCLR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wake Forest Law Review",
+          "aliases": [
+            "Wake Forest L. Rev.",
+            "wake forest law review",
+            "WFLR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alabama Law Review",
+          "aliases": [
+            "Ala. L. Rev.",
+            "alabama law review",
+            "ALR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Georgia Law Review",
+          "aliases": [
+            "Ga. L. Rev.",
+            "georgia law review",
+            "GLR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Utah Law Review",
+          "aliases": [
+            "Utah L. Rev.",
+            "utah law review",
+            "ULR Utah"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brigham Young University Law Review",
+          "aliases": [
+            "BYU Law Review",
+            "BYU L. Rev.",
+            "byu law review"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lewis & Clark Law Review",
+          "aliases": [
+            "Lewis and Clark Law Review",
+            "Lewis & Clark L. Rev.",
+            "lewis & clark law review",
+            "L&C Law Review"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-news-publications",
+      "event": "pf",
+      "theme": "research-sources",
+      "text": "Name a publication or news outlet commonly cited in debate evidence",
+      "answers": [
+        {
+          "text": "The New York Times",
+          "aliases": [
+            "New York Times",
+            "NYT",
+            "NY Times",
+            "nytimes",
+            "NYTimes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Washington Post",
+          "aliases": [
+            "Washington Post",
+            "WaPo",
+            "washington post",
+            "WP"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Wall Street Journal",
+          "aliases": [
+            "Wall Street Journal",
+            "WSJ",
+            "wall street journal",
+            "the Journal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Economist",
+          "aliases": [
+            "Economist",
+            "economist",
+            "The Economist magazine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Foreign Affairs",
+          "aliases": [
+            "foreign affairs",
+            "Foreign Affairs magazine",
+            "Foreign Affairs journal",
+            "FA"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Foreign Policy",
+          "aliases": [
+            "foreign policy",
+            "FP",
+            "Foreign Policy magazine",
+            "foreignpolicy.com"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Reuters",
+          "aliases": [
+            "reuters",
+            "Reuters news",
+            "Reuters news agency",
+            "reuters.com"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Associated Press",
+          "aliases": [
+            "AP",
+            "ap news",
+            "AP News",
+            "apnews.com"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "BBC",
+          "aliases": [
+            "BBC News",
+            "British Broadcasting Corporation",
+            "bbc",
+            "bbc.com"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Guardian",
+          "aliases": [
+            "Guardian",
+            "the guardian",
+            "theguardian.com",
+            "Guardian UK"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Financial Times",
+          "aliases": [
+            "FT",
+            "the Financial Times",
+            "ft.com",
+            "financial times"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Atlantic",
+          "aliases": [
+            "Atlantic",
+            "the atlantic",
+            "The Atlantic Monthly",
+            "theatlantic.com"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Politico",
+          "aliases": [
+            "POLITICO",
+            "politico.com",
+            "politico",
+            "Politico Magazine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Hill",
+          "aliases": [
+            "thehill.com",
+            "the hill",
+            "Hill",
+            "The Hill newspaper"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bloomberg",
+          "aliases": [
+            "Bloomberg News",
+            "bloomberg.com",
+            "Bloomberg Businessweek",
+            "bloomberg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NPR",
+          "aliases": [
+            "National Public Radio",
+            "npr.org",
+            "npr",
+            "NPR News"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CNN",
+          "aliases": [
+            "cnn.com",
+            "Cable News Network",
+            "cnn",
+            "CNN News"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Time",
+          "aliases": [
+            "TIME",
+            "Time magazine",
+            "time.com",
+            "TIME magazine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Newsweek",
+          "aliases": [
+            "newsweek.com",
+            "newsweek",
+            "Newsweek magazine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Forbes",
+          "aliases": [
+            "forbes.com",
+            "forbes",
+            "Forbes magazine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Los Angeles Times",
+          "aliases": [
+            "LA Times",
+            "LAT",
+            "latimes.com",
+            "los angeles times"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "USA Today",
+          "aliases": [
+            "usatoday.com",
+            "usa today",
+            "USAToday",
+            "USA TODAY"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The New Yorker",
+          "aliases": [
+            "New Yorker",
+            "newyorker.com",
+            "new yorker",
+            "the new yorker"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vox",
+          "aliases": [
+            "vox.com",
+            "vox",
+            "Vox Media"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Axios",
+          "aliases": [
+            "axios.com",
+            "axios",
+            "Axios news"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slate",
+          "aliases": [
+            "slate.com",
+            "slate",
+            "Slate magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Nation",
+          "aliases": [
+            "thenation.com",
+            "the nation",
+            "Nation magazine",
+            "The Nation magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Review",
+          "aliases": [
+            "nationalreview.com",
+            "national review",
+            "NR",
+            "National Review magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mother Jones",
+          "aliases": [
+            "motherjones.com",
+            "mother jones",
+            "MoJo",
+            "Mother Jones magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wired",
+          "aliases": [
+            "wired.com",
+            "wired",
+            "WIRED",
+            "Wired magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scientific American",
+          "aliases": [
+            "scientificamerican.com",
+            "SciAm",
+            "scientific american",
+            "Sci Am"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nature",
+          "aliases": [
+            "nature.com",
+            "nature",
+            "Nature journal",
+            "Nature magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Science",
+          "aliases": [
+            "science.org",
+            "Science magazine",
+            "Science journal",
+            "AAAS Science"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harvard Business Review",
+          "aliases": [
+            "HBR",
+            "hbr.org",
+            "harvard business review",
+            "HBR magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Conversation",
+          "aliases": [
+            "theconversation.com",
+            "the conversation",
+            "Conversation",
+            "Conversation US"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ProPublica",
+          "aliases": [
+            "propublica.org",
+            "propublica",
+            "Pro Publica",
+            "Propublica"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Christian Science Monitor",
+          "aliases": [
+            "CSM",
+            "csmonitor.com",
+            "christian science monitor",
+            "The Christian Science Monitor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Independent",
+          "aliases": [
+            "independent.co.uk",
+            "Independent",
+            "the independent",
+            "The Independent UK"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Telegraph",
+          "aliases": [
+            "Daily Telegraph",
+            "telegraph.co.uk",
+            "the telegraph",
+            "Telegraph UK"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Al Jazeera",
+          "aliases": [
+            "aljazeera.com",
+            "al jazeera",
+            "AJ",
+            "Al Jazeera English"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "South China Morning Post",
+          "aliases": [
+            "SCMP",
+            "scmp.com",
+            "south china morning post",
+            "Morning Post"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Diplomat",
+          "aliases": [
+            "thediplomat.com",
+            "the diplomat",
+            "Diplomat",
+            "Diplomat magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defense One",
+          "aliases": [
+            "defenseone.com",
+            "defense one",
+            "DefenseOne",
+            "Defense One news"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "War on the Rocks",
+          "aliases": [
+            "warontherocks.com",
+            "war on the rocks",
+            "WOTR",
+            "War on The Rocks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The National Interest",
+          "aliases": [
+            "nationalinterest.org",
+            "national interest",
+            "TNI",
+            "the national interest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The American Prospect",
+          "aliases": [
+            "prospect.org",
+            "american prospect",
+            "the american prospect",
+            "Prospect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reason",
+          "aliases": [
+            "reason.com",
+            "Reason magazine",
+            "reason",
+            "Reason Magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jacobin",
+          "aliases": [
+            "jacobin.com",
+            "jacobin",
+            "Jacobin magazine",
+            "Jacobin Magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Der Spiegel",
+          "aliases": [
+            "spiegel.de",
+            "Spiegel",
+            "der spiegel",
+            "Der Spiegel magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Le Monde",
+          "aliases": [
+            "lemonde.fr",
+            "le monde",
+            "Le Monde newspaper",
+            "Le Monde diplomatique"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Times of India",
+          "aliases": [
+            "Times of India",
+            "timesofindia.com",
+            "TOI",
+            "times of india"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Hindu",
+          "aliases": [
+            "thehindu.com",
+            "the hindu",
+            "Hindu newspaper",
+            "The Hindu newspaper"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fox News",
+          "aliases": [
+            "foxnews.com",
+            "fox news",
+            "Fox",
+            "FoxNews"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MSNBC",
+          "aliases": [
+            "msnbc.com",
+            "msnbc",
+            "MS NBC",
+            "MSNBC News"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ABC News",
+          "aliases": [
+            "abcnews.go.com",
+            "abc news",
+            "ABC",
+            "ABC News network"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CBS News",
+          "aliases": [
+            "cbsnews.com",
+            "cbs news",
+            "CBS",
+            "CBS News network"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NBC News",
+          "aliases": [
+            "nbcnews.com",
+            "nbc news",
+            "NBC",
+            "NBC News network"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Business Insider",
+          "aliases": [
+            "businessinsider.com",
+            "business insider",
+            "BI",
+            "Insider"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fortune",
+          "aliases": [
+            "fortune.com",
+            "fortune",
+            "Fortune magazine",
+            "Fortune Magazine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barron's",
+          "aliases": [
+            "barrons.com",
+            "barrons",
+            "Barron's magazine",
+            "Barrons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Intercept",
+          "aliases": [
+            "theintercept.com",
+            "the intercept",
+            "Intercept",
+            "The Intercept news"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Bulletin of the Atomic Scientists",
+          "aliases": [
+            "thebulletin.org",
+            "Bulletin of the Atomic Scientists",
+            "Atomic Scientists Bulletin",
+            "the Bulletin of Atomic Scientists"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Globe and Mail",
+          "aliases": [
+            "theglobeandmail.com",
+            "Globe and Mail",
+            "globe and mail",
+            "The Globe & Mail"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Sydney Morning Herald",
+          "aliases": [
+            "smh.com.au",
+            "Sydney Morning Herald",
+            "SMH",
+            "sydney morning herald"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Japan Times",
+          "aliases": [
+            "japantimes.co.jp",
+            "japan times",
+            "Japan Times",
+            "the japan times"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Haaretz",
+          "aliases": [
+            "haaretz.com",
+            "Ha'aretz",
+            "haaretz",
+            "Haaretz newspaper"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Jerusalem Post",
+          "aliases": [
+            "jpost.com",
+            "Jerusalem Post",
+            "jerusalem post",
+            "JPost"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dawn",
+          "aliases": [
+            "dawn.com",
+            "Dawn newspaper",
+            "dawn",
+            "Dawn Pakistan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Straits Times",
+          "aliases": [
+            "straitstimes.com",
+            "Straits Times",
+            "straits times",
+            "the straits times"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deutsche Welle",
+          "aliases": [
+            "DW",
+            "dw.com",
+            "deutsche welle",
+            "DW News"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "France 24",
+          "aliases": [
+            "france24.com",
+            "france 24",
+            "France24",
+            "France 24 news"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Agence France-Presse",
+          "aliases": [
+            "AFP",
+            "afp.com",
+            "agence france presse",
+            "AFP news"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chronicle of Higher Education",
+          "aliases": [
+            "Chronicle",
+            "chronicle.com",
+            "The Chronicle of Higher Education",
+            "Chronicle of Higher Ed"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Inside Higher Ed",
+          "aliases": [
+            "insidehighered.com",
+            "inside higher ed",
+            "IHE",
+            "Inside Higher Education"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Christianity Today",
+          "aliases": [
+            "christianitytoday.com",
+            "christianity today",
+            "CT magazine",
+            "Christianity Today magazine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Lancet",
+          "aliases": [
+            "thelancet.com",
+            "the lancet",
+            "Lancet",
+            "Lancet journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "New England Journal of Medicine",
+          "aliases": [
+            "NEJM",
+            "nejm.org",
+            "new england journal of medicine",
+            "NEJM journal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Journal of the American Medical Association",
+          "aliases": [
+            "JAMA",
+            "jamanetwork.com",
+            "journal of the american medical association",
+            "JAMA Network"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Proceedings of the National Academy of Sciences",
+          "aliases": [
+            "PNAS",
+            "pnas.org",
+            "proceedings of the national academy of sciences",
+            "PNAS journal"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-congress-speech-parts",
+      "event": "congress",
+      "theme": "congress-speeches",
+      "text": "Name a part of a Congressional debate speech",
+      "answers": [
+        {
+          "text": "Introduction",
+          "aliases": [
+            "intro",
+            "opening",
+            "speech introduction",
+            "opening statement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Conclusion",
+          "aliases": [
+            "closing",
+            "closing statement",
+            "ending",
+            "speech conclusion"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Attention getter",
+          "aliases": [
+            "hook",
+            "attention-getter",
+            "opening hook",
+            "AGD",
+            "attention grabber"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thesis",
+          "aliases": [
+            "thesis statement",
+            "central claim",
+            "main claim",
+            "speech thesis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Roadmap",
+          "aliases": [
+            "road map",
+            "preview",
+            "speech preview",
+            "overview of points",
+            "signposts preview"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Body points",
+          "aliases": [
+            "main points",
+            "points",
+            "body",
+            "point one",
+            "arguments"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Evidence",
+          "aliases": [
+            "sources",
+            "cited evidence",
+            "citations",
+            "supporting evidence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact",
+          "aliases": [
+            "impacts",
+            "so what",
+            "significance",
+            "impact statement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Warrant",
+          "aliases": [
+            "warrants",
+            "reasoning",
+            "analysis",
+            "explanation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transition",
+          "aliases": [
+            "transitions",
+            "transition statement",
+            "signpost",
+            "bridge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rebuttal",
+          "aliases": [
+            "refutation",
+            "rebuttals",
+            "refuting prior speakers",
+            "answering opponents"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Address to the chair",
+          "aliases": [
+            "Madam Chair",
+            "Mr. Chair",
+            "Mister Chair",
+            "greeting the chair",
+            "address the presiding officer",
+            "Madam President"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Background",
+          "aliases": [
+            "context",
+            "problem statement",
+            "status quo background",
+            "background section"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Call to action",
+          "aliases": [
+            "closing call to action",
+            "final appeal",
+            "ask"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clincher",
+          "aliases": [
+            "closing line",
+            "last line",
+            "final line",
+            "kicker"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crystallization",
+          "aliases": [
+            "crystallizing",
+            "crystal speech",
+            "crystallization speech",
+            "crystallize the debate"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Yielding to questions",
+          "aliases": [
+            "yield for questions",
+            "yielding",
+            "yielding time",
+            "yield to questioning",
+            "yield to cross-examination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Authorship statement",
+          "aliases": [
+            "authorship speech",
+            "author's introduction",
+            "authorship",
+            "sponsor speech"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clash",
+          "aliases": [
+            "clashing",
+            "direct clash",
+            "clash with previous speaker",
+            "clash section"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anecdote",
+          "aliases": [
+            "story",
+            "personal story",
+            "narrative opening",
+            "personal anecdote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Statistics",
+          "aliases": [
+            "stats",
+            "data",
+            "numbers",
+            "statistical evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cross-references",
+          "aliases": [
+            "cross-referencing",
+            "cross referencing",
+            "cross-ref",
+            "cross-refs",
+            "referring to prior speakers"
+          ],
+          "rarity": "rare"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-debate-files",
+      "event": "policy",
+      "theme": "files",
+      "text": "Name a kind of file or document debaters keep",
+      "answers": [
+        {
+          "text": "Speech doc",
+          "aliases": [
+            "speech document",
+            "speech",
+            "the doc",
+            "doc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Case file",
+          "aliases": [
+            "case",
+            "case doc",
+            "case document",
+            "the case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Block file",
+          "aliases": [
+            "blocks",
+            "blockfile",
+            "block files",
+            "blocks file"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Aff file",
+          "aliases": [
+            "affirmative file",
+            "aff doc",
+            "aff files",
+            "affirmative files"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neg file",
+          "aliases": [
+            "negative file",
+            "neg doc",
+            "neg files",
+            "negative files"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Backfile",
+          "aliases": [
+            "back file",
+            "backfiles",
+            "back files",
+            "back-file"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Evidence packet",
+          "aliases": [
+            "evidence packets",
+            "packet",
+            "ev packet",
+            "evidence pack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Frontline file",
+          "aliases": [
+            "frontlines",
+            "frontlines file",
+            "frontline doc",
+            "frontline files"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Answers to file",
+          "aliases": [
+            "A2 file",
+            "answers to",
+            "A2",
+            "a2 file",
+            "answers files"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disad file",
+          "aliases": [
+            "DA file",
+            "disadvantage file",
+            "disads file",
+            "da files"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Counterplan file",
+          "aliases": [
+            "CP file",
+            "counterplans file",
+            "counterplan files",
+            "cp files"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kritik file",
+          "aliases": [
+            "K file",
+            "critique file",
+            "kritiks file",
+            "k files"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Topicality file",
+          "aliases": [
+            "T file",
+            "topicality files",
+            "t files",
+            "topicality doc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Case negative file",
+          "aliases": [
+            "case neg",
+            "case negs",
+            "case neg file",
+            "case negatives",
+            "case neg files"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Camp file",
+          "aliases": [
+            "camp files",
+            "camp evidence",
+            "camp file set",
+            "camp doc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cite sheet",
+          "aliases": [
+            "cite page",
+            "cite list",
+            "cite doc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Flow",
+          "aliases": [
+            "flows",
+            "round flow",
+            "flow sheet",
+            "debate flow"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wiki page",
+          "aliases": [
+            "wiki",
+            "wiki entry",
+            "caselist page",
+            "opencaselist page",
+            "debate wiki page"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Round report",
+          "aliases": [
+            "round reports",
+            "round-report",
+            "wiki round report",
+            "tabroom round report"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Cites page",
+          "aliases": [
+            "cites tab",
+            "cite tab",
+            "cites section",
+            "wiki cites"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Topic file",
+          "aliases": [
+            "topic doc",
+            "topic files",
+            "topic packet",
+            "topic evidence file"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Core file",
+          "aliases": [
+            "core files",
+            "core doc",
+            "core evidence file",
+            "core evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theory file",
+          "aliases": [
+            "theory files",
+            "theory doc",
+            "theory blocks",
+            "theory block file"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Politics file",
+          "aliases": [
+            "politics files",
+            "politics DA file",
+            "politics doc",
+            "politics disad file"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Impact turn file",
+          "aliases": [
+            "impact turns file",
+            "turn file",
+            "impact turns",
+            "turns file"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-debate-slang",
+      "event": "policy",
+      "theme": "slang",
+      "text": "Name a piece of debate slang",
+      "answers": [
+        {
+          "text": "Spreading",
+          "aliases": [
+            "spread",
+            "to spread",
+            "speed reading",
+            "spreads"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Flow",
+          "aliases": [
+            "flowing",
+            "to flow",
+            "flowed",
+            "flows"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Speaks",
+          "aliases": [
+            "speaker points",
+            "speaker pts",
+            "points",
+            "speaker score"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Card",
+          "aliases": [
+            "cards",
+            "evidence",
+            "ev",
+            "a card"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Turn",
+          "aliases": [
+            "turns",
+            "to turn",
+            "turned",
+            "turning"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Perm",
+          "aliases": [
+            "permutation",
+            "perms",
+            "permutations",
+            "to perm"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Drop",
+          "aliases": [
+            "dropped",
+            "to drop",
+            "dropping",
+            "drops"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tag",
+          "aliases": [
+            "tags",
+            "taglines",
+            "tagline",
+            "tagging"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cut",
+          "aliases": [
+            "cutting",
+            "cut a card",
+            "cut cards",
+            "to cut"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bid",
+          "aliases": [
+            "bids",
+            "TOC bid",
+            "get a bid",
+            "bid round"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Break",
+          "aliases": [
+            "breaking",
+            "to break",
+            "broke",
+            "the break"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pref",
+          "aliases": [
+            "prefs",
+            "prefing",
+            "judge prefs",
+            "judge pref"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strike",
+          "aliases": [
+            "strikes",
+            "to strike",
+            "striking",
+            "struck"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kick",
+          "aliases": [
+            "kicks",
+            "to kick",
+            "kicking",
+            "kicked"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Extend",
+          "aliases": [
+            "extends",
+            "extension",
+            "extended",
+            "extending"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link",
+          "aliases": [
+            "links",
+            "to link",
+            "linking",
+            "linked"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact",
+          "aliases": [
+            "impacts",
+            "to impact",
+            "impacting",
+            "impacted"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dump",
+          "aliases": [
+            "dumping",
+            "dumped",
+            "to dump",
+            "dumps",
+            "dump on"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tub",
+          "aliases": [
+            "tubs",
+            "tub of files",
+            "the tub",
+            "file tub"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wiki",
+          "aliases": [
+            "the wiki",
+            "debate wiki",
+            "wikis",
+            "caselist"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prep",
+          "aliases": [
+            "prep time",
+            "prepping",
+            "to prep",
+            "preps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paradigm",
+          "aliases": [
+            "paradigms",
+            "judge paradigm",
+            "paradigm page",
+            "judge philosophy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lay judge",
+          "aliases": [
+            "lay judges",
+            "layperson judge",
+            "lay",
+            "lay-judge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flay",
+          "aliases": [
+            "flay judge",
+            "flay judges",
+            "flow lay",
+            "flay-judge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tech judge",
+          "aliases": [
+            "tech",
+            "tech judges",
+            "tech-judge",
+            "technical judge"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disclosure",
+          "aliases": [
+            "disclose",
+            "disclosing",
+            "disclosed",
+            "disclo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Squirrel",
+          "aliases": [
+            "squirrely",
+            "squirreling",
+            "squirrel case",
+            "squirrelly argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clip",
+          "aliases": [
+            "clipping",
+            "clipped",
+            "clipped card",
+            "to clip"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hack",
+          "aliases": [
+            "hacks",
+            "hacking",
+            "debate hack",
+            "hack for"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuke",
+          "aliases": [
+            "nuking",
+            "nuked",
+            "nukes",
+            "to nuke"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pen time",
+          "aliases": [
+            "pen-time",
+            "pen time trade",
+            "pen time while flowing",
+            "give me pen time"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clear",
+          "aliases": [
+            "clear please",
+            "say clear",
+            "calling clear",
+            "clearing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slow",
+          "aliases": [
+            "slow down",
+            "calling slow",
+            "say slow",
+            "slow please"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bubble",
+          "aliases": [
+            "on the bubble",
+            "bubble round",
+            "bubble team",
+            "bubble out"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sandbag",
+          "aliases": [
+            "sandbagging",
+            "sandbagged",
+            "sandbag an argument",
+            "sandbags"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

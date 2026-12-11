@@ -1,0 +1,2876 @@
+{
+  "slice": "ld-philosophy",
+  "prompts": [
+    {
+      "id": "xl-ld-philosophy-philosopher",
+      "event": "ld",
+      "theme": "philosophers",
+      "text": "Name a philosopher",
+      "answers": [
+        {
+          "text": "Immanuel Kant",
+          "aliases": [
+            "kant"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Stuart Mill",
+          "aliases": [
+            "mill",
+            "j.s. mill",
+            "js mill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Rawls",
+          "aliases": [
+            "rawls"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Locke",
+          "aliases": [
+            "locke"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thomas Hobbes",
+          "aliases": [
+            "hobbes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Aristotle",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Plato",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Friedrich Nietzsche",
+          "aliases": [
+            "nietzsche"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jean-Jacques Rousseau",
+          "aliases": [
+            "rousseau"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "David Hume",
+          "aliases": [
+            "hume"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jeremy Bentham",
+          "aliases": [
+            "bentham"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Michel Foucault",
+          "aliases": [
+            "foucault"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Karl Marx",
+          "aliases": [
+            "marx"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Socrates",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Rene Descartes",
+          "aliases": [
+            "descartes",
+            "rené descartes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jean-Paul Sartre",
+          "aliases": [
+            "sartre"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Robert Nozick",
+          "aliases": [
+            "nozick"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peter Singer",
+          "aliases": [
+            "singer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "G. W. F. Hegel",
+          "aliases": [
+            "hegel",
+            "georg hegel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Baruch Spinoza",
+          "aliases": [
+            "spinoza"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Soren Kierkegaard",
+          "aliases": [
+            "kierkegaard",
+            "søren kierkegaard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Simone de Beauvoir",
+          "aliases": [
+            "beauvoir",
+            "de beauvoir"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hannah Arendt",
+          "aliases": [
+            "arendt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judith Butler",
+          "aliases": [
+            "butler"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jacques Derrida",
+          "aliases": [
+            "derrida"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thomas Aquinas",
+          "aliases": [
+            "aquinas",
+            "st thomas aquinas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Augustine of Hippo",
+          "aliases": [
+            "augustine",
+            "st augustine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Confucius",
+          "aliases": [
+            "kongzi",
+            "kong fuzi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ludwig Wittgenstein",
+          "aliases": [
+            "wittgenstein"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bertrand Russell",
+          "aliases": [
+            "russell"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arthur Schopenhauer",
+          "aliases": [
+            "schopenhauer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Albert Camus",
+          "aliases": [
+            "camus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Martin Heidegger",
+          "aliases": [
+            "heidegger"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "John Dewey",
+          "aliases": [
+            "dewey"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Epicurus",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Niccolo Machiavelli",
+          "aliases": [
+            "machiavelli",
+            "niccolò machiavelli"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Adam Smith",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Frantz Fanon",
+          "aliases": [
+            "fanon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gottfried Leibniz",
+          "aliases": [
+            "leibniz"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Martha Nussbaum",
+          "aliases": [
+            "nussbaum"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alasdair MacIntyre",
+          "aliases": [
+            "macintyre"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Elizabeth Anscombe",
+          "aliases": [
+            "anscombe",
+            "g.e.m. anscombe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philippa Foot",
+          "aliases": [
+            "foot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Derek Parfit",
+          "aliases": [
+            "parfit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bernard Williams",
+          "aliases": [
+            "williams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iris Murdoch",
+          "aliases": [
+            "murdoch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Taylor",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michael Sandel",
+          "aliases": [
+            "sandel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jurgen Habermas",
+          "aliases": [
+            "habermas",
+            "jürgen habermas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Max Horkheimer",
+          "aliases": [
+            "horkheimer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theodor Adorno",
+          "aliases": [
+            "adorno"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Herbert Marcuse",
+          "aliases": [
+            "marcuse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Walter Benjamin",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antonio Gramsci",
+          "aliases": [
+            "gramsci"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Louis Althusser",
+          "aliases": [
+            "althusser"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gilles Deleuze",
+          "aliases": [
+            "deleuze"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jean Baudrillard",
+          "aliases": [
+            "baudrillard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jean-Francois Lyotard",
+          "aliases": [
+            "lyotard",
+            "jean-françois lyotard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emmanuel Levinas",
+          "aliases": [
+            "levinas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edmund Husserl",
+          "aliases": [
+            "husserl"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maurice Merleau-Ponty",
+          "aliases": [
+            "merleau-ponty",
+            "merleau ponty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gayatri Spivak",
+          "aliases": [
+            "spivak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edward Said",
+          "aliases": [
+            "said"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "bell hooks",
+          "aliases": [
+            "hooks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Angela Davis",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "W. E. B. Du Bois",
+          "aliases": [
+            "du bois",
+            "dubois",
+            "web du bois"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kwame Anthony Appiah",
+          "aliases": [
+            "appiah"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Mills",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carol Gilligan",
+          "aliases": [
+            "gilligan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nel Noddings",
+          "aliases": [
+            "noddings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Donna Haraway",
+          "aliases": [
+            "haraway"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slavoj Zizek",
+          "aliases": [
+            "zizek",
+            "žižek",
+            "slavoj žižek"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Giorgio Agamben",
+          "aliases": [
+            "agamben"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Achille Mbembe",
+          "aliases": [
+            "mbembe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saul Kripke",
+          "aliases": [
+            "kripke"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "W. V. O. Quine",
+          "aliases": [
+            "quine",
+            "willard quine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Karl Popper",
+          "aliases": [
+            "popper"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Kuhn",
+          "aliases": [
+            "kuhn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Richard Rorty",
+          "aliases": [
+            "rorty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Sanders Peirce",
+          "aliases": [
+            "peirce",
+            "c.s. peirce"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William James",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "G. E. Moore",
+          "aliases": [
+            "moore",
+            "g.e. moore",
+            "ge moore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Henry Sidgwick",
+          "aliases": [
+            "sidgwick"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Reid",
+          "aliases": [
+            "reid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cicero",
+          "aliases": [
+            "marcus tullius cicero"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seneca",
+          "aliases": [
+            "seneca the younger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marcus Aurelius",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epictetus",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mary Wollstonecraft",
+          "aliases": [
+            "wollstonecraft"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Voltaire",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edmund Burke",
+          "aliases": [
+            "burke"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Paine",
+          "aliases": [
+            "paine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alexis de Tocqueville",
+          "aliases": [
+            "tocqueville"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ayn Rand",
+          "aliases": [
+            "rand"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Isaiah Berlin",
+          "aliases": [
+            "berlin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ronald Dworkin",
+          "aliases": [
+            "dworkin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "H. L. A. Hart",
+          "aliases": [
+            "hart",
+            "hla hart"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joseph Raz",
+          "aliases": [
+            "raz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Scanlon",
+          "aliases": [
+            "scanlon",
+            "t.m. scanlon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Christine Korsgaard",
+          "aliases": [
+            "korsgaard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Onora O'Neill",
+          "aliases": [
+            "o'neill",
+            "oneill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Nagel",
+          "aliases": [
+            "nagel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pythagoras",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heraclitus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Parmenides",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zeno of Elea",
+          "aliases": [
+            "zeno"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zeno of Citium",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Democritus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thales",
+          "aliases": [
+            "thales of miletus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anaximander",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Protagoras",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Diogenes of Sinope",
+          "aliases": [
+            "diogenes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pyrrho",
+          "aliases": [
+            "pyrrho of elis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sextus Empiricus",
+          "aliases": [
+            "sextus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plotinus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Boethius",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anselm of Canterbury",
+          "aliases": [
+            "anselm",
+            "st anselm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maimonides",
+          "aliases": [
+            "moses maimonides",
+            "rambam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Avicenna",
+          "aliases": [
+            "ibn sina"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Averroes",
+          "aliases": [
+            "ibn rushd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Al-Ghazali",
+          "aliases": [
+            "ghazali",
+            "al ghazali"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William of Ockham",
+          "aliases": [
+            "ockham",
+            "occam",
+            "william of occam"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Blaise Pascal",
+          "aliases": [
+            "pascal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "George Berkeley",
+          "aliases": [
+            "berkeley",
+            "bishop berkeley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nicolas Malebranche",
+          "aliases": [
+            "malebranche"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marquis de Condorcet",
+          "aliases": [
+            "condorcet"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Henry David Thoreau",
+          "aliases": [
+            "thoreau"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ralph Waldo Emerson",
+          "aliases": [
+            "emerson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joel Feinberg",
+          "aliases": [
+            "feinberg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lon Fuller",
+          "aliases": [
+            "fuller"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Susan Wolf",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chrysippus",
+          "aliases": [
+            "chrysippus of soli"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-utilitarian",
+      "event": "ld",
+      "theme": "utilitarianism",
+      "text": "Name a utilitarian or consequentialist thinker",
+      "answers": [
+        {
+          "text": "Jeremy Bentham",
+          "aliases": [
+            "bentham"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Stuart Mill",
+          "aliases": [
+            "mill",
+            "js mill",
+            "j.s. mill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Peter Singer",
+          "aliases": [
+            "singer"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Henry Sidgwick",
+          "aliases": [
+            "sidgwick"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "R. M. Hare",
+          "aliases": [
+            "hare",
+            "rm hare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Derek Parfit",
+          "aliases": [
+            "parfit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "J. J. C. Smart",
+          "aliases": [
+            "smart",
+            "jjc smart"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "James Mill",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Godwin",
+          "aliases": [
+            "godwin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Francis Hutcheson",
+          "aliases": [
+            "hutcheson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "David Hume",
+          "aliases": [
+            "hume"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Paley",
+          "aliases": [
+            "paley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helvetius",
+          "aliases": [
+            "claude adrien helvetius",
+            "helvétius"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cesare Beccaria",
+          "aliases": [
+            "beccaria"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "G. E. Moore",
+          "aliases": [
+            "moore",
+            "ge moore",
+            "g.e. moore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peter Railton",
+          "aliases": [
+            "railton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shelly Kagan",
+          "aliases": [
+            "kagan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Torbjorn Tannsjo",
+          "aliases": [
+            "tannsjo",
+            "tännsjö"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Will MacAskill",
+          "aliases": [
+            "macaskill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Toby Ord",
+          "aliases": [
+            "ord"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Richard Brandt",
+          "aliases": [
+            "brandt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Harsanyi",
+          "aliases": [
+            "harsanyi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Frank Jackson",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philip Pettit",
+          "aliases": [
+            "pettit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brad Hooker",
+          "aliases": [
+            "hooker"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jonathan Glover",
+          "aliases": [
+            "glover"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Julia Driver",
+          "aliases": [
+            "driver"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Katarzyna de Lazari-Radek",
+          "aliases": [
+            "de lazari-radek",
+            "lazari-radek"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joshua Greene",
+          "aliases": [
+            "greene"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Richard Cumberland",
+          "aliases": [
+            "cumberland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Gay",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Abraham Tucker",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harriet Taylor Mill",
+          "aliases": [
+            "harriet taylor",
+            "harriet mill"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epicurus",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-contractarian",
+      "event": "ld",
+      "theme": "social-contract",
+      "text": "Name a social contract thinker or contractarian",
+      "answers": [
+        {
+          "text": "John Locke",
+          "aliases": [
+            "locke"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thomas Hobbes",
+          "aliases": [
+            "hobbes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jean-Jacques Rousseau",
+          "aliases": [
+            "rousseau"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Rawls",
+          "aliases": [
+            "rawls"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Immanuel Kant",
+          "aliases": [
+            "kant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "T. M. Scanlon",
+          "aliases": [
+            "scanlon",
+            "thomas scanlon",
+            "tm scanlon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "David Gauthier",
+          "aliases": [
+            "gauthier"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Robert Nozick",
+          "aliases": [
+            "nozick"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hugo Grotius",
+          "aliases": [
+            "grotius"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Samuel Pufendorf",
+          "aliases": [
+            "pufendorf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Baruch Spinoza",
+          "aliases": [
+            "spinoza"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "David Hume",
+          "aliases": [
+            "hume"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Buchanan",
+          "aliases": [
+            "buchanan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Mills",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carole Pateman",
+          "aliases": [
+            "pateman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gregory Kavka",
+          "aliases": [
+            "kavka"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jean Hampton",
+          "aliases": [
+            "hampton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Paine",
+          "aliases": [
+            "paine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Algernon Sidney",
+          "aliases": [
+            "sidney"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Richard Hooker",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Johannes Althusius",
+          "aliases": [
+            "althusius"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Francisco Suarez",
+          "aliases": [
+            "suarez",
+            "suárez"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epicurus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Christine Korsgaard",
+          "aliases": [
+            "korsgaard"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brian Skyrms",
+          "aliases": [
+            "skyrms"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ken Binmore",
+          "aliases": [
+            "binmore"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stephen Darwall",
+          "aliases": [
+            "darwall"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph Priestley",
+          "aliases": [
+            "priestley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean Barbeyrac",
+          "aliases": [
+            "barbeyrac"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lycophron",
+          "aliases": [
+            "lycophron the sophist"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-virtue",
+      "event": "ld",
+      "theme": "virtue-ethics",
+      "text": "Name a virtue ethicist or philosopher associated with virtue ethics",
+      "answers": [
+        {
+          "text": "Aristotle",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Plato",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Socrates",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Alasdair MacIntyre",
+          "aliases": [
+            "macintyre"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Philippa Foot",
+          "aliases": [
+            "foot"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elizabeth Anscombe",
+          "aliases": [
+            "anscombe"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Martha Nussbaum",
+          "aliases": [
+            "nussbaum"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rosalind Hursthouse",
+          "aliases": [
+            "hursthouse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Confucius",
+          "aliases": [
+            "kongzi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thomas Aquinas",
+          "aliases": [
+            "aquinas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epictetus",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marcus Aurelius",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seneca",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cicero",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mencius",
+          "aliases": [
+            "mengzi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Xunzi",
+          "aliases": [
+            "hsun tzu",
+            "hsun-tzu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iris Murdoch",
+          "aliases": [
+            "murdoch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Julia Annas",
+          "aliases": [
+            "annas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michael Slote",
+          "aliases": [
+            "slote"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Christine Swanton",
+          "aliases": [
+            "swanton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bernard Williams",
+          "aliases": [
+            "williams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zeno of Citium",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chrysippus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cleanthes",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Musonius Rufus",
+          "aliases": [
+            "musonius"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hierocles",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epicurus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Immanuel Kant",
+          "aliases": [
+            "kant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "David Hume",
+          "aliases": [
+            "hume"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adam Smith",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Friedrich Nietzsche",
+          "aliases": [
+            "nietzsche"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peter Geach",
+          "aliases": [
+            "geach"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Linda Zagzebski",
+          "aliases": [
+            "zagzebski"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robert Adams",
+          "aliases": [
+            "robert merrihew adams"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Daniel Russell",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thomas Hurka",
+          "aliases": [
+            "hurka"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wang Yangming",
+          "aliases": [
+            "wang yang-ming"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zhu Xi",
+          "aliases": [
+            "chu hsi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Laozi",
+          "aliases": [
+            "lao tzu",
+            "lao-tzu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zhuangzi",
+          "aliases": [
+            "chuang tzu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Theophrastus",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-existentialist",
+      "event": "ld",
+      "theme": "existentialism",
+      "text": "Name an existentialist or phenomenologist",
+      "answers": [
+        {
+          "text": "Jean-Paul Sartre",
+          "aliases": [
+            "sartre"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Friedrich Nietzsche",
+          "aliases": [
+            "nietzsche"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Soren Kierkegaard",
+          "aliases": [
+            "kierkegaard",
+            "søren kierkegaard"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Albert Camus",
+          "aliases": [
+            "camus"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Simone de Beauvoir",
+          "aliases": [
+            "beauvoir",
+            "de beauvoir"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Martin Heidegger",
+          "aliases": [
+            "heidegger"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Edmund Husserl",
+          "aliases": [
+            "husserl"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Maurice Merleau-Ponty",
+          "aliases": [
+            "merleau-ponty",
+            "merleau ponty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Karl Jaspers",
+          "aliases": [
+            "jaspers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fyodor Dostoevsky",
+          "aliases": [
+            "dostoevsky",
+            "dostoyevsky"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gabriel Marcel",
+          "aliases": [
+            "marcel"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Martin Buber",
+          "aliases": [
+            "buber"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paul Tillich",
+          "aliases": [
+            "tillich"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Miguel de Unamuno",
+          "aliases": [
+            "unamuno"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jose Ortega y Gasset",
+          "aliases": [
+            "ortega y gasset",
+            "ortega"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emmanuel Levinas",
+          "aliases": [
+            "levinas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hannah Arendt",
+          "aliases": [
+            "arendt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frantz Fanon",
+          "aliases": [
+            "fanon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Franz Kafka",
+          "aliases": [
+            "kafka"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arthur Schopenhauer",
+          "aliases": [
+            "schopenhauer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lev Shestov",
+          "aliases": [
+            "shestov",
+            "leo chestov"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nikolai Berdyaev",
+          "aliases": [
+            "berdyaev"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edith Stein",
+          "aliases": [
+            "stein"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Max Scheler",
+          "aliases": [
+            "scheler"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paul Ricoeur",
+          "aliases": [
+            "ricoeur",
+            "ricœur"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hans-Georg Gadamer",
+          "aliases": [
+            "gadamer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eugen Fink",
+          "aliases": [
+            "fink"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ludwig Binswanger",
+          "aliases": [
+            "binswanger"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Viktor Frankl",
+          "aliases": [
+            "frankl"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rollo May",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jean Wahl",
+          "aliases": [
+            "wahl"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emil Cioran",
+          "aliases": [
+            "cioran"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Simone Weil",
+          "aliases": [
+            "weil"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lewis Gordon",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Franz Rosenzweig",
+          "aliases": [
+            "rosenzweig"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-pragmatist",
+      "event": "ld",
+      "theme": "pragmatism",
+      "text": "Name a pragmatist or neo-pragmatist philosopher",
+      "answers": [
+        {
+          "text": "John Dewey",
+          "aliases": [
+            "dewey"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "William James",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Charles Sanders Peirce",
+          "aliases": [
+            "peirce",
+            "cs peirce",
+            "c.s. peirce"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Richard Rorty",
+          "aliases": [
+            "rorty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hilary Putnam",
+          "aliases": [
+            "putnam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "W. V. O. Quine",
+          "aliases": [
+            "quine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "George Herbert Mead",
+          "aliases": [
+            "mead",
+            "g.h. mead"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "C. I. Lewis",
+          "aliases": [
+            "clarence irving lewis",
+            "ci lewis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Josiah Royce",
+          "aliases": [
+            "royce"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chauncey Wright",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "F. C. S. Schiller",
+          "aliases": [
+            "schiller",
+            "ferdinand schiller"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jane Addams",
+          "aliases": [
+            "addams"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alain Locke",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cornel West",
+          "aliases": [
+            "west"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Brandom",
+          "aliases": [
+            "brandom"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Susan Haack",
+          "aliases": [
+            "haack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wilfrid Sellars",
+          "aliases": [
+            "sellars"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nelson Goodman",
+          "aliases": [
+            "goodman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sidney Hook",
+          "aliases": [
+            "hook"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oliver Wendell Holmes Jr.",
+          "aliases": [
+            "holmes",
+            "oliver wendell holmes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Giovanni Papini",
+          "aliases": [
+            "papini"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph Margolis",
+          "aliases": [
+            "margolis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Richard Shusterman",
+          "aliases": [
+            "shusterman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philip Kitcher",
+          "aliases": [
+            "kitcher"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cheryl Misak",
+          "aliases": [
+            "misak"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elizabeth Anderson",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kwame Anthony Appiah",
+          "aliases": [
+            "appiah"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jurgen Habermas",
+          "aliases": [
+            "habermas",
+            "jürgen habermas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nicholas St. John Green",
+          "aliases": [
+            "nicholas green"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-postmodern",
+      "event": "ld",
+      "theme": "postmodernism",
+      "text": "Name a postmodern or poststructuralist thinker",
+      "answers": [
+        {
+          "text": "Michel Foucault",
+          "aliases": [
+            "foucault"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jacques Derrida",
+          "aliases": [
+            "derrida"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Judith Butler",
+          "aliases": [
+            "butler"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gilles Deleuze",
+          "aliases": [
+            "deleuze"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jean Baudrillard",
+          "aliases": [
+            "baudrillard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jean-Francois Lyotard",
+          "aliases": [
+            "lyotard",
+            "jean-françois lyotard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Felix Guattari",
+          "aliases": [
+            "guattari",
+            "félix guattari"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roland Barthes",
+          "aliases": [
+            "barthes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Julia Kristeva",
+          "aliases": [
+            "kristeva"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Luce Irigaray",
+          "aliases": [
+            "irigaray"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helene Cixous",
+          "aliases": [
+            "cixous",
+            "hélène cixous"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jacques Lacan",
+          "aliases": [
+            "lacan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gayatri Spivak",
+          "aliases": [
+            "spivak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Homi Bhabha",
+          "aliases": [
+            "bhabha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edward Said",
+          "aliases": [
+            "said"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Richard Rorty",
+          "aliases": [
+            "rorty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fredric Jameson",
+          "aliases": [
+            "jameson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Donna Haraway",
+          "aliases": [
+            "haraway"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Giorgio Agamben",
+          "aliases": [
+            "agamben"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paul Virilio",
+          "aliases": [
+            "virilio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jean-Luc Nancy",
+          "aliases": [
+            "nancy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maurice Blanchot",
+          "aliases": [
+            "blanchot"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Georges Bataille",
+          "aliases": [
+            "bataille"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Michel de Certeau",
+          "aliases": [
+            "de certeau",
+            "certeau"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jacques Ranciere",
+          "aliases": [
+            "ranciere",
+            "rancière",
+            "jacques rancière"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alain Badiou",
+          "aliases": [
+            "badiou"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Slavoj Zizek",
+          "aliases": [
+            "zizek",
+            "žižek"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ernesto Laclau",
+          "aliases": [
+            "laclau"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chantal Mouffe",
+          "aliases": [
+            "mouffe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eve Kosofsky Sedgwick",
+          "aliases": [
+            "sedgwick"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lee Edelman",
+          "aliases": [
+            "edelman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jose Esteban Munoz",
+          "aliases": [
+            "munoz",
+            "muñoz"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gloria Anzaldua",
+          "aliases": [
+            "anzaldua",
+            "anzaldúa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trinh T. Minh-ha",
+          "aliases": [
+            "trinh minh-ha",
+            "minh-ha"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Michel Serres",
+          "aliases": [
+            "serres"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bruno Latour",
+          "aliases": [
+            "latour"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Guy Debord",
+          "aliases": [
+            "debord"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gianni Vattimo",
+          "aliases": [
+            "vattimo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philippe Lacoue-Labarthe",
+          "aliases": [
+            "lacoue-labarthe"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-feminist",
+      "event": "ld",
+      "theme": "feminism",
+      "text": "Name a feminist philosopher or theorist",
+      "answers": [
+        {
+          "text": "Simone de Beauvoir",
+          "aliases": [
+            "beauvoir",
+            "de beauvoir"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Judith Butler",
+          "aliases": [
+            "butler"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mary Wollstonecraft",
+          "aliases": [
+            "wollstonecraft"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "bell hooks",
+          "aliases": [
+            "hooks"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kimberle Crenshaw",
+          "aliases": [
+            "crenshaw",
+            "kimberlé crenshaw"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Catharine MacKinnon",
+          "aliases": [
+            "mackinnon",
+            "catherine mackinnon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Martha Nussbaum",
+          "aliases": [
+            "nussbaum"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carol Gilligan",
+          "aliases": [
+            "gilligan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nel Noddings",
+          "aliases": [
+            "noddings"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Audre Lorde",
+          "aliases": [
+            "lorde"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Angela Davis",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Susan Moller Okin",
+          "aliases": [
+            "okin",
+            "susan okin"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Carole Pateman",
+          "aliases": [
+            "pateman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Virginia Held",
+          "aliases": [
+            "held"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eva Feder Kittay",
+          "aliases": [
+            "kittay"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sara Ruddick",
+          "aliases": [
+            "ruddick"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Luce Irigaray",
+          "aliases": [
+            "irigaray"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Julia Kristeva",
+          "aliases": [
+            "kristeva"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helene Cixous",
+          "aliases": [
+            "cixous",
+            "hélène cixous"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Donna Haraway",
+          "aliases": [
+            "haraway"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gayatri Spivak",
+          "aliases": [
+            "spivak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Patricia Hill Collins",
+          "aliases": [
+            "hill collins",
+            "collins"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sandra Harding",
+          "aliases": [
+            "harding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nancy Fraser",
+          "aliases": [
+            "fraser"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iris Marion Young",
+          "aliases": [
+            "young",
+            "iris young"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Betty Friedan",
+          "aliases": [
+            "friedan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gloria Steinem",
+          "aliases": [
+            "steinem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kate Millett",
+          "aliases": [
+            "millett"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shulamith Firestone",
+          "aliases": [
+            "firestone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Andrea Dworkin",
+          "aliases": [
+            "dworkin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adrienne Rich",
+          "aliases": [
+            "rich"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mary Daly",
+          "aliases": [
+            "daly"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sylvia Federici",
+          "aliases": [
+            "federici",
+            "silvia federici"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alison Jaggar",
+          "aliases": [
+            "jaggar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Annette Baier",
+          "aliases": [
+            "baier"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marilyn Frye",
+          "aliases": [
+            "frye"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sally Haslanger",
+          "aliases": [
+            "haslanger"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Miranda Fricker",
+          "aliases": [
+            "fricker"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gloria Anzaldua",
+          "aliases": [
+            "anzaldua",
+            "anzaldúa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chandra Talpade Mohanty",
+          "aliases": [
+            "mohanty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sojourner Truth",
+          "aliases": [
+            "truth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anna Julia Cooper",
+          "aliases": [
+            "cooper"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harriet Taylor Mill",
+          "aliases": [
+            "harriet taylor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Christine de Pizan",
+          "aliases": [
+            "de pizan",
+            "christine de pisan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Olympe de Gouges",
+          "aliases": [
+            "de gouges"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Margaret Cavendish",
+          "aliases": [
+            "cavendish"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mary Astell",
+          "aliases": [
+            "astell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elizabeth Cady Stanton",
+          "aliases": [
+            "stanton",
+            "cady stanton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Margaret Fuller",
+          "aliases": [
+            "fuller"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cynthia Enloe",
+          "aliases": [
+            "enloe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anne Fausto-Sterling",
+          "aliases": [
+            "fausto-sterling"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seyla Benhabib",
+          "aliases": [
+            "benhabib"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elizabeth Anderson",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maria Lugones",
+          "aliases": [
+            "lugones",
+            "maría lugones"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lois McNay",
+          "aliases": [
+            "mcnay"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cheshire Calhoun",
+          "aliases": [
+            "calhoun"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elizabeth Grosz",
+          "aliases": [
+            "grosz"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anne Phillips",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Diana Tietjens Meyers",
+          "aliases": [
+            "tietjens meyers",
+            "diana meyers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marilyn Waring",
+          "aliases": [
+            "waring"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maria Mies",
+          "aliases": [
+            "mies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vandana Shiva",
+          "aliases": [
+            "shiva"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ynestra King",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Judith Jarvis Thomson",
+          "aliases": [
+            "thomson",
+            "judith thomson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hypatia of Alexandria",
+          "aliases": [
+            "hypatia"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    }
+  ]
+}

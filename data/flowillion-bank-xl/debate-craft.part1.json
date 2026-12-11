@@ -1,0 +1,1272 @@
+{
+  "slice": "debate-craft",
+  "prompts": [
+    {
+      "id": "xl-debate-craft-pf-round-parts",
+      "event": "pf",
+      "theme": "pf-structure",
+      "text": "Name a part of a Public Forum round",
+      "answers": [
+        {
+          "text": "Constructive",
+          "aliases": [
+            "case",
+            "first constructive"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rebuttal",
+          "aliases": [
+            "rebuttal speech"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Summary",
+          "aliases": [
+            "summary speech"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Final focus",
+          "aliases": [
+            "FF"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Crossfire",
+          "aliases": [
+            "cross",
+            "cf"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Grand crossfire",
+          "aliases": [
+            "grand cross",
+            "grand cf"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Coin flip",
+          "aliases": [
+            "flip",
+            "coin toss"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prep time",
+          "aliases": [
+            "prep",
+            "preparation time"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Side selection",
+          "aliases": [
+            "side or speaker choice",
+            "pick a side"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speaker order",
+          "aliases": [
+            "speaking order",
+            "first or second speaking"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Evidence exchange",
+          "aliases": [
+            "card exchange",
+            "exchanging evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frontlining",
+          "aliases": [
+            "frontline",
+            "second rebuttal frontline"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Weighing",
+          "aliases": [
+            "weigh",
+            "impact calculus"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Collapse",
+          "aliases": [
+            "collapsing",
+            "narrowing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extension",
+          "aliases": [
+            "extend",
+            "extending"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "First crossfire",
+          "aliases": [
+            "first cross"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Second crossfire",
+          "aliases": [
+            "second cross"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contention",
+          "aliases": [
+            "contentions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Framework",
+          "aliases": [
+            "fw",
+            "framework debate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Voters",
+          "aliases": [
+            "voting issues",
+            "voter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decision",
+          "aliases": [
+            "ballot",
+            "result"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reason for decision",
+          "aliases": [
+            "RFD",
+            "rfd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oral critique",
+          "aliases": [
+            "critique",
+            "oral"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Speaker points",
+          "aliases": [
+            "speaks",
+            "points"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Time signals",
+          "aliases": [
+            "timing",
+            "timekeeping"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Resolution announcement",
+          "aliases": [
+            "topic release",
+            "monthly topic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Second rebuttal",
+          "aliases": [
+            "2nd rebuttal",
+            "second speaker rebuttal"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-aff-case-parts",
+      "event": "policy",
+      "theme": "case-structure",
+      "text": "Name a part of a policy affirmative case",
+      "answers": [
+        {
+          "text": "Plan text",
+          "aliases": [
+            "plan",
+            "the plan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Advantage",
+          "aliases": [
+            "advantages",
+            "adv",
+            "adv 1"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Solvency",
+          "aliases": [
+            "solvency advocate",
+            "solvency contention"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inherency",
+          "aliases": [
+            "inherent",
+            "status quo problem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Harms",
+          "aliases": [
+            "harm",
+            "significance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Observation",
+          "aliases": [
+            "observations",
+            "obs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Definitions",
+          "aliases": [
+            "definition",
+            "topicality definitions",
+            "defs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Contention",
+          "aliases": [
+            "contentions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tag lines",
+          "aliases": [
+            "tags",
+            "taglines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Underview",
+          "aliases": [
+            "under view",
+            "underview section"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overview",
+          "aliases": [
+            "over view",
+            "case overview"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Framework",
+          "aliases": [
+            "fw",
+            "affirmative framework",
+            "role of the ballot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan flaw",
+          "aliases": [
+            "plan flaws"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mandates",
+          "aliases": [
+            "mandate",
+            "plan mandates"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agent",
+          "aliases": [
+            "actor",
+            "plan agent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enforcement",
+          "aliases": [
+            "plan enforcement",
+            "enforcement mechanism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Funding",
+          "aliases": [
+            "plan funding",
+            "financing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timeframe",
+          "aliases": [
+            "plan timeframe",
+            "time frame"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spec",
+          "aliases": [
+            "plan specification",
+            "plan spec"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Internal link",
+          "aliases": [
+            "link",
+            "internal links"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Impact",
+          "aliases": [
+            "impacts",
+            "terminal impact"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Uniqueness",
+          "aliases": [
+            "uq",
+            "unique"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Topical counterinterpretation",
+          "aliases": [
+            "counter interpretation",
+            "we meet",
+            "we meet and counter-interpretation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fiat",
+          "aliases": [
+            "fiat statement",
+            "plan fiat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Advocacy statement",
+          "aliases": [
+            "advocacy text",
+            "advocacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Roadmap",
+          "aliases": [
+            "road map",
+            "off-time roadmap"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plan severability statement",
+          "aliases": [
+            "severability",
+            "severance statement",
+            "plan inclusive of"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-neg-argument-types",
+      "event": "policy",
+      "theme": "neg-positions",
+      "text": "Name a type of negative argument",
+      "answers": [
+        {
+          "text": "Disadvantage",
+          "aliases": [
+            "DA",
+            "disad",
+            "disads"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Counterplan",
+          "aliases": [
+            "CP",
+            "counterplans"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kritik",
+          "aliases": [
+            "K",
+            "critique",
+            "kritiks"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Topicality",
+          "aliases": [
+            "T",
+            "t violation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Case turn",
+          "aliases": [
+            "case turns",
+            "turn the case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Theory",
+          "aliases": [
+            "theory argument",
+            "theory shell"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Solvency deficit",
+          "aliases": [
+            "solvency attack",
+            "solvency press"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inherency attack",
+          "aliases": [
+            "inherency argument",
+            "inherency"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact turn",
+          "aliases": [
+            "impact turns",
+            "turn the impact"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Framework",
+          "aliases": [
+            "fw",
+            "framework argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Politics disadvantage",
+          "aliases": [
+            "politics DA",
+            "politics",
+            "politics disad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spending disadvantage",
+          "aliases": [
+            "spending DA",
+            "spending disad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Condition counterplan",
+          "aliases": [
+            "conditions CP",
+            "conditions counterplan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Process counterplan",
+          "aliases": [
+            "process CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agent counterplan",
+          "aliases": [
+            "agent CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "PIC",
+          "aliases": [
+            "plan inclusive counterplan",
+            "plan-inclusive counterplan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Advantage counterplan",
+          "aliases": [
+            "advantage CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consult counterplan",
+          "aliases": [
+            "consult CP",
+            "consultation counterplan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Delay counterplan",
+          "aliases": [
+            "delay CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Study counterplan",
+          "aliases": [
+            "study CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Specification argument",
+          "aliases": [
+            "spec",
+            "spec argument"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vagueness",
+          "aliases": [
+            "vagueness argument",
+            "vague"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Permutation test",
+          "aliases": [
+            "perm test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extra-topicality",
+          "aliases": [
+            "extra T",
+            "extra topicality"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Effects topicality",
+          "aliases": [
+            "effects T"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Counterplan competition",
+          "aliases": [
+            "competition",
+            "CP competition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cheaty counterplan",
+          "aliases": [
+            "cheater counterplan",
+            "cheaty CP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alternative",
+          "aliases": [
+            "alt",
+            "kritik alternative"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Linear disadvantage",
+          "aliases": [
+            "linear DA",
+            "non-unique linear"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Threshold disadvantage",
+          "aliases": [
+            "thresholds DA",
+            "brink DA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Straight turn",
+          "aliases": [
+            "straight-turn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Presumption",
+          "aliases": [
+            "presumption argument",
+            "neg presumption"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Counterplan theory",
+          "aliases": [
+            "CP theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Judge kick",
+          "aliases": [
+            "judge kicks",
+            "judge-kick"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Conditionality",
+          "aliases": [
+            "condo",
+            "conditional advocacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dispositionality",
+          "aliases": [
+            "dispo",
+            "dispositional"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Word PIC",
+          "aliases": [
+            "word pic",
+            "language PIC"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Floating PIK",
+          "aliases": [
+            "floating PIK",
+            "PIK"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-cite-elements",
+      "event": "policy",
+      "theme": "evidence",
+      "text": "Name an element of a full evidence citation",
+      "answers": [
+        {
+          "text": "Author last name",
+          "aliases": [
+            "last name",
+            "author",
+            "surname"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Year",
+          "aliases": [
+            "publication year",
+            "date"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Qualifications",
+          "aliases": [
+            "quals",
+            "author qualifications"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Publication",
+          "aliases": [
+            "source",
+            "journal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Title",
+          "aliases": [
+            "article title",
+            "title of piece"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "URL",
+          "aliases": [
+            "web address",
+            "link",
+            "hyperlink"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Full date",
+          "aliases": [
+            "publication date",
+            "day month year"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Author first name",
+          "aliases": [
+            "first name",
+            "given name",
+            "full author name"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Page numbers",
+          "aliases": [
+            "page",
+            "pages",
+            "pg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Date accessed",
+          "aliases": [
+            "DOA",
+            "access date",
+            "date of access"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Volume",
+          "aliases": [
+            "vol",
+            "journal volume"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Issue number",
+          "aliases": [
+            "issue",
+            "no.",
+            "number"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Publisher",
+          "aliases": [
+            "publishing house",
+            "press"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "DOI",
+          "aliases": [
+            "digital object identifier",
+            "doi link"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Institutional affiliation",
+          "aliases": [
+            "affiliation",
+            "university",
+            "employer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Editor",
+          "aliases": [
+            "editors",
+            "ed."
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edition",
+          "aliases": [
+            "edition number"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Translator",
+          "aliases": [
+            "translated by",
+            "trans."
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Place of publication",
+          "aliases": [
+            "city of publication",
+            "publication place"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ISBN",
+          "aliases": [
+            "isbn number",
+            "book number"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Section",
+          "aliases": [
+            "newspaper section",
+            "section letter"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-debate-craft-flow-shorthand",
+      "event": "policy",
+      "theme": "flowing",
+      "text": "Name a flowing abbreviation or symbol",
+      "answers": [
+        {
+          "text": "w/",
+          "aliases": [
+            "with",
+            "w slash"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "w/o",
+          "aliases": [
+            "without",
+            "w slash o"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "b/c",
+          "aliases": [
+            "because",
+            "bc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "DA",
+          "aliases": [
+            "disad",
+            "disadvantage"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "CP",
+          "aliases": [
+            "counterplan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "T",
+          "aliases": [
+            "topicality"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "K",
+          "aliases": [
+            "kritik",
+            "critique"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Arrow",
+          "aliases": [
+            "right arrow",
+            "->",
+            "leads to",
+            "implies",
+            "causes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Up arrow",
+          "aliases": [
+            "increase",
+            "uparrow",
+            "rises",
+            "increases"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Down arrow",
+          "aliases": [
+            "decrease",
+            "downarrow",
+            "falls",
+            "decreases"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Delta",
+          "aliases": [
+            "change",
+            "triangle",
+            "Δ"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Therefore sign",
+          "aliases": [
+            "therefore",
+            "three dots",
+            "∴"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm",
+          "aliases": [
+            "permutation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Imp",
+          "aliases": [
+            "impact"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aff",
+          "aliases": [
+            "affirmative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neg",
+          "aliases": [
+            "negative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NU",
+          "aliases": [
+            "non-unique",
+            "non unique"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UQ",
+          "aliases": [
+            "uniqueness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "IL",
+          "aliases": [
+            "internal link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "FW",
+          "aliases": [
+            "framework"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ev",
+          "aliases": [
+            "evidence",
+            "card"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Circle",
+          "aliases": [
+            "circled",
+            "drop circle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Star",
+          "aliases": [
+            "asterisk",
+            "starred",
+            "key argument star"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Squiggle",
+          "aliases": [
+            "wavy line",
+            "tilde",
+            "~"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "X",
+          "aliases": [
+            "cross out",
+            "crossed out",
+            "no"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Check mark",
+          "aliases": [
+            "checkmark",
+            "check",
+            "answered",
+            "✓"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Equals sign",
+          "aliases": [
+            "=",
+            "equals",
+            "is"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Not equal sign",
+          "aliases": [
+            "!=",
+            "does not equal",
+            "≠"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Greater than sign",
+          "aliases": [
+            ">",
+            "outweighs",
+            "more than"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Less than sign",
+          "aliases": [
+            "<",
+            "less than"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plus sign",
+          "aliases": [
+            "+",
+            "and",
+            "adds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Question mark",
+          "aliases": [
+            "?",
+            "unclear",
+            "questioned"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exclamation mark",
+          "aliases": [
+            "!",
+            "big",
+            "emphasis point"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Drop mark",
+          "aliases": [
+            "D",
+            "dropped",
+            "drop",
+            "dropped argument mark"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Box",
+          "aliases": [
+            "boxed",
+            "rectangle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Underline",
+          "aliases": [
+            "underlined on flow",
+            "underlined"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Backslash",
+          "aliases": [
+            "\\",
+            "slash through"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SQ",
+          "aliases": [
+            "status quo",
+            "sq"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "XT",
+          "aliases": [
+            "extension",
+            "xtend",
+            "extend"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

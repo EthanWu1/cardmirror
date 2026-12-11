@@ -1,0 +1,2600 @@
+{
+  "slice": "policy-args",
+  "prompts": [
+    {
+      "id": "xl-policy-args-climate-impact",
+      "event": "policy",
+      "theme": "environment",
+      "text": "Name a climate tipping point, feedback or consequence cited in debate",
+      "answers": [
+        {
+          "text": "Sea level rise",
+          "aliases": [
+            "rising seas",
+            "coastal flooding"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Melting ice caps",
+          "aliases": [
+            "ice cap melt",
+            "polar ice melt",
+            "ice melt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Extreme weather",
+          "aliases": [
+            "extreme weather events",
+            "superstorms",
+            "severe weather"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Droughts",
+          "aliases": [
+            "drought",
+            "megadrought"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ocean acidification",
+          "aliases": [
+            "acidifying oceans"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Coral reef bleaching",
+          "aliases": [
+            "coral bleaching",
+            "coral reef die-off",
+            "reef collapse"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Species extinction",
+          "aliases": [
+            "biodiversity loss",
+            "mass extinction",
+            "sixth extinction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Heat waves",
+          "aliases": [
+            "heatwaves",
+            "extreme heat",
+            "deadly heat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wildfires",
+          "aliases": [
+            "wildfire",
+            "forest fires"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hurricanes",
+          "aliases": [
+            "stronger hurricanes",
+            "tropical cyclones",
+            "typhoons"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Floods",
+          "aliases": [
+            "flooding",
+            "river flooding"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crop failure",
+          "aliases": [
+            "crop failures",
+            "food insecurity",
+            "food shortages",
+            "agricultural collapse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Climate refugees",
+          "aliases": [
+            "climate migration",
+            "climate migrants",
+            "environmental refugees"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Water scarcity",
+          "aliases": [
+            "water shortages",
+            "water wars",
+            "freshwater scarcity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Permafrost thaw",
+          "aliases": [
+            "permafrost melt",
+            "permafrost thawing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Methane release",
+          "aliases": [
+            "arctic methane",
+            "methane clathrates",
+            "methane hydrates",
+            "methane feedback"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Albedo effect",
+          "aliases": [
+            "ice-albedo feedback",
+            "albedo feedback",
+            "loss of albedo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tipping point",
+          "aliases": [
+            "climate tipping points",
+            "tipping points",
+            "irreversible tipping point"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Positive feedback loops",
+          "aliases": [
+            "feedback loops",
+            "runaway feedback",
+            "positive feedback loop"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Runaway warming",
+          "aliases": [
+            "runaway climate change",
+            "runaway greenhouse effect",
+            "hothouse earth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "AMOC collapse",
+          "aliases": [
+            "Atlantic meridional overturning circulation collapse",
+            "Gulf Stream collapse",
+            "thermohaline circulation collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amazon dieback",
+          "aliases": [
+            "Amazon rainforest dieback",
+            "Amazon collapse",
+            "Amazon savannization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Greenland ice sheet collapse",
+          "aliases": [
+            "Greenland melt",
+            "Greenland ice sheet melt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "West Antarctic Ice Sheet collapse",
+          "aliases": [
+            "WAIS collapse",
+            "Antarctic ice sheet collapse",
+            "Thwaites Glacier collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arctic sea ice loss",
+          "aliases": [
+            "ice-free Arctic",
+            "Arctic ice melt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Boreal forest dieback",
+          "aliases": [
+            "boreal forest shift",
+            "taiga dieback"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Monsoon disruption",
+          "aliases": [
+            "monsoon failure",
+            "Indian monsoon shift",
+            "monsoon collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sahel drought",
+          "aliases": [
+            "Sahel desertification",
+            "African drought"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Desertification",
+          "aliases": [
+            "land degradation",
+            "spreading deserts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Glacier retreat",
+          "aliases": [
+            "glacier melt",
+            "mountain glacier loss",
+            "Himalayan glacier melt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ocean deoxygenation",
+          "aliases": [
+            "ocean anoxia",
+            "ocean dead zones",
+            "dead zones"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ocean heat content rise",
+          "aliases": [
+            "marine heatwaves",
+            "ocean warming"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saltwater intrusion",
+          "aliases": [
+            "salt intrusion",
+            "saltwater contamination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wet-bulb temperature",
+          "aliases": [
+            "wet bulb temperature",
+            "wet-bulb threshold",
+            "uninhabitable heat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vector-borne disease spread",
+          "aliases": [
+            "malaria spread",
+            "dengue spread",
+            "tropical diseases spreading"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pollinator decline",
+          "aliases": [
+            "bee decline",
+            "insect decline"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fisheries collapse",
+          "aliases": [
+            "fish stock collapse",
+            "fishery collapse",
+            "overfishing collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resource wars",
+          "aliases": [
+            "climate conflict",
+            "climate wars",
+            "climate-induced conflict"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Small island nation loss",
+          "aliases": [
+            "island states sinking",
+            "disappearing island nations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coastal city flooding",
+          "aliases": [
+            "coastal city loss",
+            "Miami flooding",
+            "coastal megacity flooding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carbon sink collapse",
+          "aliases": [
+            "land sink saturation",
+            "carbon sink saturation",
+            "ocean sink saturation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peatland burning",
+          "aliases": [
+            "peat fires",
+            "peatland feedback"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cloud feedback",
+          "aliases": [
+            "stratocumulus loss",
+            "cloud tipping point"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seagrass loss",
+          "aliases": [
+            "mangrove loss",
+            "blue carbon loss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tropical forest collapse",
+          "aliases": [
+            "rainforest collapse",
+            "tropical rainforest loss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kelp forest collapse",
+          "aliases": [
+            "kelp loss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phytoplankton decline",
+          "aliases": [
+            "plankton collapse",
+            "phytoplankton loss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jet stream disruption",
+          "aliases": [
+            "polar vortex disruption",
+            "weaker jet stream"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ENSO intensification",
+          "aliases": [
+            "El Nino intensification",
+            "stronger El Ninos",
+            "ENSO shift"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ice sheet instability",
+          "aliases": [
+            "marine ice sheet instability",
+            "MISI"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heat-related mortality",
+          "aliases": [
+            "heat deaths",
+            "heat mortality"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stranded assets",
+          "aliases": [
+            "stranded fossil assets",
+            "carbon bubble"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Termination shock",
+          "aliases": [
+            "geoengineering termination shock",
+            "solar geoengineering termination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antarctic Circumpolar Current shift",
+          "aliases": [
+            "Southern Ocean overturning collapse",
+            "Southern Ocean circulation collapse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tropical cyclone intensification",
+          "aliases": [
+            "rapid intensification",
+            "stronger tropical storms"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Glacial lake outburst floods",
+          "aliases": [
+            "GLOFs",
+            "glacial outburst floods"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Clathrate gun hypothesis",
+          "aliases": [
+            "clathrate gun",
+            "methane gun hypothesis"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-disease",
+      "event": "policy",
+      "theme": "pandemic",
+      "text": "Name a disease, pathogen or toxin cited in pandemic or bioterror impacts",
+      "answers": [
+        {
+          "text": "COVID-19",
+          "aliases": [
+            "coronavirus",
+            "Covid",
+            "SARS-CoV-2",
+            "covid 19"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ebola",
+          "aliases": [
+            "Ebola virus",
+            "Ebola hemorrhagic fever",
+            "EVD"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Smallpox",
+          "aliases": [
+            "variola",
+            "variola virus",
+            "variola major"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anthrax",
+          "aliases": [
+            "Bacillus anthracis",
+            "weaponized anthrax"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Avian influenza",
+          "aliases": [
+            "bird flu",
+            "H5N1",
+            "avian flu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "1918 influenza",
+          "aliases": [
+            "Spanish flu",
+            "1918 flu",
+            "1918 influenza pandemic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bubonic plague",
+          "aliases": [
+            "plague",
+            "Black Death",
+            "Yersinia pestis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "SARS",
+          "aliases": [
+            "severe acute respiratory syndrome",
+            "SARS-CoV"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "MERS",
+          "aliases": [
+            "Middle East respiratory syndrome",
+            "MERS-CoV"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "HIV/AIDS",
+          "aliases": [
+            "HIV",
+            "AIDS",
+            "HIV AIDS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Swine flu",
+          "aliases": [
+            "H1N1",
+            "2009 influenza pandemic",
+            "H1N1 pandemic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zika virus",
+          "aliases": [
+            "Zika"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cholera",
+          "aliases": [
+            "Vibrio cholerae"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Malaria",
+          "aliases": [
+            "Plasmodium"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tuberculosis",
+          "aliases": [
+            "TB",
+            "drug-resistant TB",
+            "MDR-TB",
+            "XDR-TB"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antibiotic-resistant bacteria",
+          "aliases": [
+            "superbugs",
+            "MRSA",
+            "antimicrobial resistance",
+            "AMR"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polio",
+          "aliases": [
+            "poliomyelitis",
+            "poliovirus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Measles",
+          "aliases": [
+            "rubeola",
+            "measles outbreak"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dengue fever",
+          "aliases": [
+            "dengue",
+            "dengue virus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Marburg virus",
+          "aliases": [
+            "Marburg",
+            "Marburg hemorrhagic fever"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lassa fever",
+          "aliases": [
+            "Lassa virus",
+            "Lassa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nipah virus",
+          "aliases": [
+            "Nipah"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hantavirus",
+          "aliases": [
+            "hanta",
+            "Sin Nombre virus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rift Valley fever",
+          "aliases": [
+            "RVF"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crimean-Congo hemorrhagic fever",
+          "aliases": [
+            "CCHF",
+            "Crimean Congo fever"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Botulinum toxin",
+          "aliases": [
+            "botulism",
+            "botox toxin",
+            "botulinum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tularemia",
+          "aliases": [
+            "rabbit fever",
+            "Francisella tularensis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ricin",
+          "aliases": [
+            "ricin toxin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brucellosis",
+          "aliases": [
+            "Brucella",
+            "undulant fever"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Q fever",
+          "aliases": [
+            "Coxiella burnetii"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Glanders",
+          "aliases": [
+            "Burkholderia mallei"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Melioidosis",
+          "aliases": [
+            "Burkholderia pseudomallei"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Typhus",
+          "aliases": [
+            "epidemic typhus",
+            "louse-borne typhus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yellow fever",
+          "aliases": [
+            "yellow jack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "West Nile virus",
+          "aliases": [
+            "West Nile",
+            "WNV"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chikungunya",
+          "aliases": [
+            "chik",
+            "chikungunya virus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mpox",
+          "aliases": [
+            "monkeypox",
+            "monkey pox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rabies",
+          "aliases": [
+            "rabies virus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Syphilis",
+          "aliases": [
+            "Treponema pallidum"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prion disease",
+          "aliases": [
+            "mad cow disease",
+            "BSE",
+            "Creutzfeldt-Jakob",
+            "CJD"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chronic wasting disease",
+          "aliases": [
+            "CWD",
+            "zombie deer disease"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Candida auris",
+          "aliases": [
+            "C. auris",
+            "drug-resistant fungus",
+            "Candida auris fungus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Engineered pathogen",
+          "aliases": [
+            "synthetic pathogen",
+            "designer virus",
+            "engineered virus",
+            "gain-of-function virus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mirror life",
+          "aliases": [
+            "mirror bacteria",
+            "mirror-image life"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mousepox",
+          "aliases": [
+            "engineered mousepox",
+            "ectromelia virus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Horsepox",
+          "aliases": [
+            "synthetic horsepox"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "H7N9",
+          "aliases": [
+            "H7N9 avian flu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Leprosy",
+          "aliases": [
+            "Hansen's disease"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Justinian plague",
+          "aliases": [
+            "Plague of Justinian"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Athenian plague",
+          "aliases": [
+            "Plague of Athens"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antonine Plague",
+          "aliases": [
+            "Plague of Galen",
+            "Antonine plague"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Russian flu",
+          "aliases": [
+            "1889 flu",
+            "1889 influenza pandemic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Asian flu",
+          "aliases": [
+            "1957 pandemic",
+            "H2N2",
+            "1957 influenza pandemic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hong Kong flu",
+          "aliases": [
+            "1968 pandemic",
+            "H3N2",
+            "1968 influenza pandemic"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-nuke-site",
+      "event": "policy",
+      "theme": "nuclear-war",
+      "text": "Name a nuclear test, incident or accident site cited in nuclear debate",
+      "answers": [
+        {
+          "text": "Hiroshima",
+          "aliases": [
+            "Hiroshima bombing",
+            "Little Boy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nagasaki",
+          "aliases": [
+            "Nagasaki bombing",
+            "Fat Man"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Chernobyl",
+          "aliases": [
+            "Chernobyl disaster",
+            "Chornobyl",
+            "Chernobyl accident"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fukushima",
+          "aliases": [
+            "Fukushima Daiichi",
+            "Fukushima disaster",
+            "Fukushima accident"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Three Mile Island",
+          "aliases": [
+            "TMI",
+            "Three Mile Island accident"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Trinity test",
+          "aliases": [
+            "Trinity",
+            "Trinity site",
+            "Alamogordo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bikini Atoll",
+          "aliases": [
+            "Bikini",
+            "Operation Crossroads",
+            "Bikini tests"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Castle Bravo",
+          "aliases": [
+            "Bravo test",
+            "Castle Bravo test",
+            "Operation Castle"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tsar Bomba",
+          "aliases": [
+            "Tsar Bomba test",
+            "RDS-220"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nevada Test Site",
+          "aliases": [
+            "Nevada tests",
+            "Nevada Proving Grounds",
+            "NTS"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Semipalatinsk",
+          "aliases": [
+            "Semipalatinsk Test Site",
+            "Kazakhstan test site",
+            "Polygon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Novaya Zemlya",
+          "aliases": [
+            "Novaya Zemlya test site"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lop Nur",
+          "aliases": [
+            "Lop Nor",
+            "Lop Nur test site"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pokhran",
+          "aliases": [
+            "Pokhran tests",
+            "Operation Smiling Buddha",
+            "Pokhran-II"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chagai Hills",
+          "aliases": [
+            "Chagai",
+            "Chagai-I",
+            "Pakistan 1998 tests"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Punggye-ri",
+          "aliases": [
+            "Punggye-ri test site",
+            "North Korean test site"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mururoa",
+          "aliases": [
+            "Moruroa",
+            "Mururoa Atoll"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Maralinga",
+          "aliases": [
+            "Maralinga tests",
+            "Emu Field"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Christmas Island",
+          "aliases": [
+            "Kiritimati tests",
+            "Operation Grapple"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Johnston Atoll",
+          "aliases": [
+            "Johnston Island",
+            "Operation Fishbowl"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kyshtym disaster",
+          "aliases": [
+            "Kyshtym",
+            "Mayak accident",
+            "Mayak"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Windscale fire",
+          "aliases": [
+            "Windscale",
+            "Windscale accident",
+            "Sellafield fire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Palomares incident",
+          "aliases": [
+            "Palomares",
+            "1966 Palomares",
+            "Palomares accident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thule B-52 crash",
+          "aliases": [
+            "Thule accident",
+            "1968 Thule crash",
+            "Thule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Goldsboro incident",
+          "aliases": [
+            "Goldsboro B-52 crash",
+            "1961 Goldsboro"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Damascus Titan II explosion",
+          "aliases": [
+            "Damascus incident",
+            "Damascus Arkansas accident",
+            "Titan II explosion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Savannah River Site",
+          "aliases": [
+            "Savannah River",
+            "SRS"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hanford Site",
+          "aliases": [
+            "Hanford",
+            "Hanford nuclear site"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rocky Flats",
+          "aliases": [
+            "Rocky Flats Plant",
+            "Rocky Flats fire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Los Alamos",
+          "aliases": [
+            "Los Alamos National Laboratory",
+            "LANL",
+            "Los Alamos lab"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oak Ridge",
+          "aliases": [
+            "Oak Ridge National Laboratory",
+            "Y-12",
+            "Oak Ridge site"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yucca Mountain",
+          "aliases": [
+            "Yucca Mountain repository",
+            "Yucca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Waste Isolation Pilot Plant",
+          "aliases": [
+            "WIPP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rongelap Atoll",
+          "aliases": [
+            "Rongelap",
+            "Marshall Islands fallout"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enewetak Atoll",
+          "aliases": [
+            "Eniwetok",
+            "Enewetak",
+            "Eniwetok Atoll"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Runit Dome",
+          "aliases": [
+            "Runit Island",
+            "Cactus Dome",
+            "Runit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lucky Dragon incident",
+          "aliases": [
+            "Daigo Fukuryu Maru",
+            "Lucky Dragon No. 5",
+            "Lucky Dragon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Goiania accident",
+          "aliases": [
+            "Goiania",
+            "Goiânia accident",
+            "Goiania radiological accident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tokaimura accident",
+          "aliases": [
+            "Tokaimura",
+            "Tokaimura criticality accident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kyshtym Lake Karachay",
+          "aliases": [
+            "Lake Karachay",
+            "Karachay"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mailuu-Suu",
+          "aliases": [
+            "Mailuu Suu tailings",
+            "Kyrgyz uranium tailings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reggane",
+          "aliases": [
+            "Reggane test site",
+            "French Sahara tests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "In Ekker",
+          "aliases": [
+            "In Eker",
+            "Ekker tests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Norwegian rocket incident",
+          "aliases": [
+            "Black Brant scare",
+            "1995 Norwegian rocket incident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1983 Soviet nuclear false alarm",
+          "aliases": [
+            "Petrov incident",
+            "Serpukhov-15 false alarm",
+            "Stanislav Petrov incident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cuban Missile Crisis submarine B-59",
+          "aliases": [
+            "B-59",
+            "Vasili Arkhipov incident",
+            "Arkhipov"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1980 NORAD false alarm",
+          "aliases": [
+            "NORAD false alarm",
+            "Brzezinski false alarm",
+            "1979 NORAD false alarm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Plumbbob",
+          "aliases": [
+            "Plumbbob",
+            "Plumbbob tests"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Upshot-Knothole",
+          "aliases": [
+            "Upshot-Knothole",
+            "Upshot Knothole"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Hardtack",
+          "aliases": [
+            "Hardtack",
+            "Hardtack I"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Ivy",
+          "aliases": [
+            "Ivy Mike",
+            "Ivy Mike test",
+            "first hydrogen bomb test"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Dominic",
+          "aliases": [
+            "Dominic",
+            "Operation Dominic tests"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Starfish Prime",
+          "aliases": [
+            "Starfish Prime test",
+            "Starfish"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Project Gnome",
+          "aliases": [
+            "Gnome test",
+            "Gnome nuclear test"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Project Plowshare",
+          "aliases": [
+            "Plowshare",
+            "Plowshare program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sedan crater",
+          "aliases": [
+            "Sedan test",
+            "Sedan Plowshare shot"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lake Chagan",
+          "aliases": [
+            "Chagan test",
+            "Atomic Lake",
+            "Chagan nuclear test"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kola Peninsula",
+          "aliases": [
+            "Kola submarine accidents",
+            "Kola nuclear waste"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "K-19 accident",
+          "aliases": [
+            "K-19",
+            "Hiroshima submarine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kursk submarine",
+          "aliases": [
+            "K-141 Kursk",
+            "Kursk sinking"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "USS Thresher",
+          "aliases": [
+            "Thresher",
+            "Thresher loss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "USS Scorpion",
+          "aliases": [
+            "Scorpion",
+            "Scorpion loss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Church Rock spill",
+          "aliases": [
+            "Church Rock uranium spill",
+            "Church Rock"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Santa Susana",
+          "aliases": [
+            "Santa Susana Field Laboratory",
+            "SSFL",
+            "Santa Susana meltdown"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SL-1 accident",
+          "aliases": [
+            "SL-1",
+            "Idaho reactor accident",
+            "Stationary Low-Power Reactor No. 1"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fermi 1 partial meltdown",
+          "aliases": [
+            "Fermi 1",
+            "Fermi 1 accident",
+            "Enrico Fermi Unit 1"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Browns Ferry fire",
+          "aliases": [
+            "Browns Ferry",
+            "Browns Ferry accident"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Davis-Besse near miss",
+          "aliases": [
+            "Davis-Besse",
+            "Davis-Besse head corrosion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zaporizhzhia plant",
+          "aliases": [
+            "Zaporizhzhia nuclear plant",
+            "ZNPP",
+            "Zaporizhia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Natanz",
+          "aliases": [
+            "Natanz enrichment facility",
+            "Natanz plant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fordow",
+          "aliases": [
+            "Fordow enrichment facility",
+            "Fordo",
+            "Fordow plant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yongbyon",
+          "aliases": [
+            "Yongbyon nuclear complex",
+            "Yongbyon reactor",
+            "Yongbyon site"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Osirak",
+          "aliases": [
+            "Osirak reactor",
+            "Operation Opera",
+            "Tammuz reactor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Al Kibar",
+          "aliases": [
+            "Deir ez-Zor reactor",
+            "Operation Orchard",
+            "Al-Kibar reactor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dimona",
+          "aliases": [
+            "Negev Nuclear Research Center",
+            "Dimona reactor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kahuta",
+          "aliases": [
+            "Khan Research Laboratories",
+            "A.Q. Khan Research Laboratories",
+            "KRL"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bushehr",
+          "aliases": [
+            "Bushehr plant",
+            "Bushehr nuclear plant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arak",
+          "aliases": [
+            "Arak reactor",
+            "Khondab"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Parchin",
+          "aliases": [
+            "Parchin military complex",
+            "Parchin site"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tarapur",
+          "aliases": [
+            "Tarapur Atomic Power Station",
+            "Tarapur reactor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kaiga",
+          "aliases": [
+            "Kaiga reactor",
+            "Kaiga Generating Station"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rokkasho",
+          "aliases": [
+            "Rokkasho reprocessing plant",
+            "Rokkasho Village"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "La Hague",
+          "aliases": [
+            "La Hague reprocessing plant",
+            "La Hague site"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sellafield",
+          "aliases": [
+            "Sellafield site",
+            "Sellafield reprocessing"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-answer-da",
+      "event": "policy",
+      "theme": "answering",
+      "text": "Name a way to answer a disadvantage",
+      "answers": [
+        {
+          "text": "No link",
+          "aliases": [
+            "not linked",
+            "non-link",
+            "delink",
+            "de-link"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Non-unique",
+          "aliases": [
+            "nonunique",
+            "non unique",
+            "no uniqueness",
+            "uniqueness defense"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Link turn",
+          "aliases": [
+            "turn the link",
+            "link turns"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Impact turn",
+          "aliases": [
+            "impact turns",
+            "turn the impact"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Internal link defense",
+          "aliases": [
+            "no internal link",
+            "internal link takeout",
+            "IL defense"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Impact defense",
+          "aliases": [
+            "no impact",
+            "impact takeout",
+            "impact mitigation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thumper",
+          "aliases": [
+            "thumpers",
+            "thumps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link threshold",
+          "aliases": [
+            "threshold",
+            "link is below the threshold",
+            "non-linear link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brink",
+          "aliases": [
+            "brink defense",
+            "not at the brink",
+            "no brink"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Uniqueness overwhelms the link",
+          "aliases": [
+            "UO",
+            "UO the link"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Link overwhelms uniqueness",
+          "aliases": [
+            "LO"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm",
+          "aliases": [
+            "permutation",
+            "perm do both",
+            "perm shields the link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Case outweighs",
+          "aliases": [
+            "case outweighs the DA",
+            "aff outweighs",
+            "impact outweighs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "DA turns case",
+          "aliases": [
+            "turns case",
+            "disad turns the case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fiat solves the link",
+          "aliases": [
+            "fiat answer",
+            "fiat takes out the link",
+            "plan fiat solves"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Counterplan solves the DA",
+          "aliases": [
+            "CP solves the DA",
+            "CP solves",
+            "counterplan solves the link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link defense",
+          "aliases": [
+            "link mitigation",
+            "no link evidence",
+            "link takeout"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact calculus",
+          "aliases": [
+            "impact comparison",
+            "impact calc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zero risk",
+          "aliases": [
+            "no risk of the DA",
+            "zero-risk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Timeframe",
+          "aliases": [
+            "timeframe defense",
+            "impact too slow"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Probability",
+          "aliases": [
+            "low probability",
+            "probability defense",
+            "improbable"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Evidence indict",
+          "aliases": [
+            "card indict",
+            "author indict",
+            "evidence comparison"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link is not unique",
+          "aliases": [
+            "link non-unique",
+            "link already happening"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Inevitability",
+          "aliases": [
+            "inevitable",
+            "impact inevitable",
+            "will happen anyway"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alternate causality",
+          "aliases": [
+            "alt cause",
+            "alt causes",
+            "alternative cause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resiliency",
+          "aliases": [
+            "system is resilient",
+            "resilience",
+            "resilient"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impact already happening",
+          "aliases": [
+            "already past the impact",
+            "impact has occurred",
+            "impact is non-unique"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link to the status quo",
+          "aliases": [
+            "status quo link",
+            "squo link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aff-specific evidence",
+          "aliases": [
+            "specific evidence",
+            "specificity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sequencing",
+          "aliases": [
+            "sequencing argument",
+            "order of events"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Preemption",
+          "aliases": [
+            "pre-empt",
+            "preempt the DA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cross-apply case",
+          "aliases": [
+            "cross apply case",
+            "cross-apply the advantage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link spin",
+          "aliases": [
+            "spin the link",
+            "link spin card"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan text clarification",
+          "aliases": [
+            "CX clarification",
+            "plan clarification",
+            "clarify the plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reverse causal",
+          "aliases": [
+            "reverse causality",
+            "reverse causation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Empirics",
+          "aliases": [
+            "empirical denial",
+            "history disproves",
+            "empirical examples"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overstated impact",
+          "aliases": [
+            "exaggerated impact",
+            "impact is exaggerated"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link is topical",
+          "aliases": [
+            "topical link",
+            "link only if topical"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link-specific counterplan",
+          "aliases": [
+            "link CP",
+            "counterplan to avoid the link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link cards are old",
+          "aliases": [
+            "old evidence",
+            "outdated link cards",
+            "dated link evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link is about the process",
+          "aliases": [
+            "process link",
+            "process vs substance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan is popular",
+          "aliases": [
+            "plan popularity",
+            "bipartisan support",
+            "plan is bipartisan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capital is not finite",
+          "aliases": [
+            "no finite political capital",
+            "political capital is not finite"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Winners win",
+          "aliases": [
+            "winners win theory",
+            "momentum",
+            "plan builds capital"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Policy is not zero-sum",
+          "aliases": [
+            "agenda not zero-sum",
+            "no tradeoff",
+            "tradeoff defense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Executive can multitask",
+          "aliases": [
+            "president can do both",
+            "multitasking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link is hidden",
+          "aliases": [
+            "unobserved link",
+            "low-salience link",
+            "low salience"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link calibrates to salience",
+          "aliases": [
+            "salience",
+            "public attention",
+            "issue salience"
+          ],
+          "rarity": "rare"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-answer-k",
+      "event": "policy",
+      "theme": "answering",
+      "text": "Name a way to answer a kritik",
+      "answers": [
+        {
+          "text": "Permutation",
+          "aliases": [
+            "perm",
+            "perm do both",
+            "perm do the plan and the alt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Framework",
+          "aliases": [
+            "FW",
+            "fiat framework",
+            "framework args",
+            "weigh the aff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "No link",
+          "aliases": [
+            "link defense",
+            "not linked",
+            "delink"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Link turn",
+          "aliases": [
+            "turn the link",
+            "link turns"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Impact turn",
+          "aliases": [
+            "impact turns",
+            "turn the impact"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Alternative fails",
+          "aliases": [
+            "alt fails",
+            "no alt solvency",
+            "alt doesn't solve",
+            "alt cannot solve"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Case outweighs",
+          "aliases": [
+            "case outweighs the K",
+            "aff outweighs",
+            "magnitude outweighs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fiat good",
+          "aliases": [
+            "fiat is good",
+            "fiat is legitimate",
+            "fiat is real"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Util good",
+          "aliases": [
+            "utilitarianism good",
+            "consequentialism good",
+            "utilitarianism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cede the political",
+          "aliases": [
+            "ceding the political",
+            "cede the political bad",
+            "alt cedes the political"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the ballot",
+          "aliases": [
+            "ROB",
+            "competing role of the ballot",
+            "ROB counter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the judge",
+          "aliases": [
+            "ROJ",
+            "judge as policymaker"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reps don't matter",
+          "aliases": [
+            "representations do not matter",
+            "discourse does not matter",
+            "rhetoric doesn't matter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Root cause is wrong",
+          "aliases": [
+            "no root cause",
+            "root cause defense",
+            "root cause disproved"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vague alt",
+          "aliases": [
+            "vague alternative",
+            "alt is vague",
+            "alt vagueness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Floating PIK",
+          "aliases": [
+            "floating PIKs bad",
+            "PIK bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conditionality bad",
+          "aliases": [
+            "condo bad",
+            "K is conditional",
+            "conditional K bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link of omission",
+          "aliases": [
+            "omission link",
+            "link of omission defense"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Empirics",
+          "aliases": [
+            "empirical denial",
+            "history denies the K",
+            "empirics disprove"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Critical education",
+          "aliases": [
+            "critical education is good",
+            "K debate education"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Link is non-unique",
+          "aliases": [
+            "link non-unique",
+            "non-unique link",
+            "status quo link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Capitalism good",
+          "aliases": [
+            "cap good",
+            "capitalism is good"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Essentialism",
+          "aliases": [
+            "essentializes",
+            "essentialist",
+            "K essentializes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "K is a DA to itself",
+          "aliases": [
+            "alternative links to the K",
+            "alt links to its own criticism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm do the plan and the non-mutually exclusive parts of the alt",
+          "aliases": [
+            "perm do the plan and all non-mutually exclusive parts of the alternative",
+            "perm NME parts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm shields the link",
+          "aliases": [
+            "shield the link",
+            "perm: shield the link"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Realism good",
+          "aliases": [
+            "realism is accurate",
+            "realism is true",
+            "IR realism good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Weigh the aff against the K",
+          "aliases": [
+            "weigh the case against the K",
+            "weighing the aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pragmatism",
+          "aliases": [
+            "pragmatism good",
+            "pragmatic approach",
+            "pragmatic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reformism",
+          "aliases": [
+            "reformism good",
+            "incrementalism",
+            "incremental change"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perm do both and shield",
+          "aliases": [
+            "perm both and shield"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prior question",
+          "aliases": [
+            "PQ",
+            "pre-requisite",
+            "the K is a prior question"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Aff is a prerequisite to the alt",
+          "aliases": [
+            "aff precedes the alt",
+            "plan precedes the alt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alternative causes",
+          "aliases": [
+            "alt causes",
+            "alt causality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Method debate",
+          "aliases": [
+            "method vs method",
+            "methodology comparison"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Method trumps",
+          "aliases": [
+            "aff method outweighs",
+            "method first"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Truth testing",
+          "aliases": [
+            "hypothesis testing",
+            "truth test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "K is not comparative",
+          "aliases": [
+            "non-comparative",
+            "not comparative"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presumption flips aff",
+          "aliases": [
+            "presume aff",
+            "presumption aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turns case",
+          "aliases": [
+            "K turns case",
+            "kritik turns the case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cross-ex concession",
+          "aliases": [
+            "CX concession",
+            "concession from cross-ex"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Specificity",
+          "aliases": [
+            "specificity of the link",
+            "plan-specific link demands"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence indict",
+          "aliases": [
+            "author indict",
+            "card indict",
+            "evidence quality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Author is not reliable",
+          "aliases": [
+            "author bias",
+            "author disagrees with the K",
+            "author is wrong"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Policy education",
+          "aliases": [
+            "policy education is good",
+            "policymaking education"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rights good",
+          "aliases": [
+            "rights are good",
+            "rights talk good",
+            "rights discourse good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberalism good",
+          "aliases": [
+            "liberalism is good",
+            "liberal order good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enlightenment good",
+          "aliases": [
+            "reason is good",
+            "rationality good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Technology good",
+          "aliases": [
+            "tech is good",
+            "technology solves"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "State good",
+          "aliases": [
+            "state engagement good",
+            "state can reform",
+            "statism good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Security good",
+          "aliases": [
+            "securitization good",
+            "threat construction good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heg good",
+          "aliases": [
+            "hegemony good",
+            "primacy good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anthropocentrism good",
+          "aliases": [
+            "human focus good",
+            "anthro good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Death bad",
+          "aliases": [
+            "life is good",
+            "extinction bad",
+            "death is bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cross-apply the case",
+          "aliases": [
+            "cross-apply case",
+            "use the case as an alternative"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Case-specific link turn",
+          "aliases": [
+            "case-specific turn",
+            "specific link turn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alt is a utopian fantasy",
+          "aliases": [
+            "utopian alt",
+            "alt is utopian",
+            "alt is unrealistic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pre-fiat is unfair",
+          "aliases": [
+            "pre-fiat bad",
+            "pre fiat bad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ontology is flawed",
+          "aliases": [
+            "ontology is wrong",
+            "ontology arguments bad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistemology is flawed",
+          "aliases": [
+            "epistemology is wrong"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Contradictory advocacies",
+          "aliases": [
+            "contradictions",
+            "contradictory positions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fairness impact",
+          "aliases": [
+            "fairness is an impact",
+            "procedural fairness"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2211 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-scotus-federalism",
+      "event": "policy",
+      "theme": "scotus-federalism",
+      "text": "Name a Supreme Court case about federalism, the Commerce Clause or the reach of federal power",
+      "answers": [
+        {
+          "text": "McCulloch v. Maryland",
+          "aliases": [
+            "mcculloch"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gibbons v. Ogden",
+          "aliases": [
+            "gibbons"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Wickard v. Filburn",
+          "aliases": [
+            "wickard"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United States v. Lopez",
+          "aliases": [
+            "lopez",
+            "us v lopez"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NFIB v. Sebelius",
+          "aliases": [
+            "nfib",
+            "aca case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United States v. Morrison",
+          "aliases": [
+            "us v morrison",
+            "morrison"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gonzales v. Raich",
+          "aliases": [
+            "raich"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Printz v. United States",
+          "aliases": [
+            "printz"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New York v. United States",
+          "aliases": [
+            "new york v us"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "South Dakota v. Dole",
+          "aliases": [
+            "dole"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Heart of Atlanta Motel v. United States",
+          "aliases": [
+            "heart of atlanta"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Katzenbach v. McClung",
+          "aliases": [
+            "mcclung"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shelby County v. Holder",
+          "aliases": [
+            "shelby county"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arizona v. United States",
+          "aliases": [
+            "arizona v us",
+            "sb 1070 case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Murphy v. NCAA",
+          "aliases": [
+            "murphy v ncaa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Erie Railroad v. Tompkins",
+          "aliases": [
+            "erie"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Marbury v. Madison",
+          "aliases": [
+            "marbury"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dred Scott v. Sandford",
+          "aliases": [
+            "dred scott"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Texas v. White",
+          "aliases": [
+            "texas v white"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Martin v. Hunter's Lessee",
+          "aliases": [
+            "martin v hunters lessee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cohens v. Virginia",
+          "aliases": [
+            "cohens"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barron v. Baltimore",
+          "aliases": [
+            "barron"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fletcher v. Peck",
+          "aliases": [
+            "fletcher"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chisholm v. Georgia",
+          "aliases": [
+            "chisholm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Worcester v. Georgia",
+          "aliases": [
+            "worcester"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prigg v. Pennsylvania",
+          "aliases": [
+            "prigg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ableman v. Booth",
+          "aliases": [
+            "ableman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hammer v. Dagenhart",
+          "aliases": [
+            "hammer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. E. C. Knight Co.",
+          "aliases": [
+            "ec knight",
+            "e c knight",
+            "sugar trust case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Champion v. Ames",
+          "aliases": [
+            "lottery case",
+            "champion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shreveport Rate Cases",
+          "aliases": [
+            "houston east and west texas railway v united states",
+            "shreveport"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "A.L.A. Schechter Poultry Corp. v. United States",
+          "aliases": [
+            "schechter",
+            "schechter poultry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carter v. Carter Coal Co.",
+          "aliases": [
+            "carter coal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NLRB v. Jones & Laughlin Steel Corp.",
+          "aliases": [
+            "jones and laughlin",
+            "jones & laughlin steel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Darby",
+          "aliases": [
+            "darby"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Butler",
+          "aliases": [
+            "butler"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Steward Machine Co. v. Davis",
+          "aliases": [
+            "steward machine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National League of Cities v. Usery",
+          "aliases": [
+            "usery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Garcia v. San Antonio Metropolitan Transit Authority",
+          "aliases": [
+            "garcia v samta",
+            "garcia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gregory v. Ashcroft",
+          "aliases": [
+            "gregory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seminole Tribe v. Florida",
+          "aliases": [
+            "seminole tribe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alden v. Maine",
+          "aliases": [
+            "alden"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "City of Boerne v. Flores",
+          "aliases": [
+            "boerne"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kimel v. Florida Board of Regents",
+          "aliases": [
+            "kimel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Board of Trustees of the University of Alabama v. Garrett",
+          "aliases": [
+            "garrett"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tennessee v. Lane",
+          "aliases": [
+            "tennessee v lane"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Comstock",
+          "aliases": [
+            "comstock"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bond v. United States",
+          "aliases": [
+            "bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Missouri v. Holland",
+          "aliases": [
+            "missouri v holland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medellín v. Texas",
+          "aliases": [
+            "medellin",
+            "medellin v texas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pennsylvania v. Nelson",
+          "aliases": [
+            "nelson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hines v. Davidowitz",
+          "aliases": [
+            "hines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wyeth v. Levine",
+          "aliases": [
+            "wyeth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cipollone v. Liggett Group",
+          "aliases": [
+            "cipollone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Southern Pacific Co. v. Arizona",
+          "aliases": [
+            "southern pacific v arizona"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pike v. Bruce Church",
+          "aliases": [
+            "pike v bruce church",
+            "pike balancing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philadelphia v. New Jersey",
+          "aliases": [
+            "city of philadelphia v new jersey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "South Dakota v. Wayfair",
+          "aliases": [
+            "wayfair"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quill Corp. v. North Dakota",
+          "aliases": [
+            "quill"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Granholm v. Heald",
+          "aliases": [
+            "granholm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tennessee Wine and Spirits Retailers Association v. Thomas",
+          "aliases": [
+            "tennessee wine v thomas",
+            "tennessee wine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Pork Producers Council v. Ross",
+          "aliases": [
+            "pork producers",
+            "national pork producers v ross"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "C & A Carbone v. Clarkstown",
+          "aliases": [
+            "carbone",
+            "carbone v clarkstown"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dean Milk Co. v. City of Madison",
+          "aliases": [
+            "dean milk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edwards v. California",
+          "aliases": [
+            "edwards v california"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saenz v. Roe",
+          "aliases": [
+            "saenz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "West Virginia v. EPA",
+          "aliases": [
+            "west virginia v epa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biden v. Nebraska",
+          "aliases": [
+            "student loan forgiveness case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NFIB v. OSHA",
+          "aliases": [
+            "nfib v osha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alabama Association of Realtors v. HHS",
+          "aliases": [
+            "alabama realtors",
+            "eviction moratorium case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gundy v. United States",
+          "aliases": [
+            "gundy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whitman v. American Trucking Associations",
+          "aliases": [
+            "whitman v american trucking",
+            "american trucking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panama Refining Co. v. Ryan",
+          "aliases": [
+            "panama refining"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mistretta v. United States",
+          "aliases": [
+            "mistretta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chevron v. NRDC",
+          "aliases": [
+            "chevron"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Loper Bright Enterprises v. Raimondo",
+          "aliases": [
+            "loper bright"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Skidmore v. Swift & Co.",
+          "aliases": [
+            "skidmore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kisor v. Wilkie",
+          "aliases": [
+            "kisor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sackett v. EPA",
+          "aliases": [
+            "sackett"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rapanos v. United States",
+          "aliases": [
+            "rapanos"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Massachusetts v. EPA",
+          "aliases": [
+            "massachusetts v epa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Electric Power v. Connecticut",
+          "aliases": [
+            "aep v connecticut"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dartmouth College v. Woodward",
+          "aliases": [
+            "dartmouth college case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cherokee Nation v. Georgia",
+          "aliases": [
+            "cherokee nation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Slaughter-House Cases",
+          "aliases": [
+            "slaughterhouse cases"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights Cases",
+          "aliases": [
+            "civil rights cases of 1883"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pollock v. Farmers' Loan & Trust Co.",
+          "aliases": [
+            "pollock",
+            "income tax case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brushaber v. Union Pacific Railroad",
+          "aliases": [
+            "brushaber"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bailey v. Drexel Furniture",
+          "aliases": [
+            "child labor tax case",
+            "bailey v drexel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Helvering v. Davis",
+          "aliases": [
+            "helvering"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sabri v. United States",
+          "aliases": [
+            "sabri"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jones v. United States (arson)",
+          "aliases": [
+            "jones v us arson",
+            "arson case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coyle v. Smith",
+          "aliases": [
+            "coyle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lane County v. Oregon",
+          "aliases": [
+            "lane county"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Federal Maritime Commission v. South Carolina State Ports Authority",
+          "aliases": [
+            "fmc v south carolina ports",
+            "south carolina state ports authority"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reno v. Condon",
+          "aliases": [
+            "condon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ex parte Young",
+          "aliases": [
+            "young"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-scotus-executive-power",
+      "event": "ld",
+      "theme": "scotus-executive",
+      "text": "Name a Supreme Court case about presidential power, war powers or separation of powers",
+      "answers": [
+        {
+          "text": "Youngstown Sheet & Tube Co. v. Sawyer",
+          "aliases": [
+            "youngstown",
+            "steel seizure case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United States v. Nixon",
+          "aliases": [
+            "us v nixon",
+            "nixon tapes case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Trump v. United States",
+          "aliases": [
+            "trump v us",
+            "trump immunity case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Marbury v. Madison",
+          "aliases": [
+            "marbury"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Korematsu v. United States",
+          "aliases": [
+            "korematsu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Humphrey's Executor v. United States",
+          "aliases": [
+            "humphreys executor",
+            "humphrey's executor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Myers v. United States",
+          "aliases": [
+            "myers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Morrison v. Olson",
+          "aliases": [
+            "morrison v olson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "INS v. Chadha",
+          "aliases": [
+            "chadha"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clinton v. Jones",
+          "aliases": [
+            "clinton v jones"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trump v. Hawaii",
+          "aliases": [
+            "travel ban case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hamdi v. Rumsfeld",
+          "aliases": [
+            "hamdi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Boumediene v. Bush",
+          "aliases": [
+            "boumediene"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hamdan v. Rumsfeld",
+          "aliases": [
+            "hamdan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rasul v. Bush",
+          "aliases": [
+            "rasul"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ex parte Milligan",
+          "aliases": [
+            "milligan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prize Cases",
+          "aliases": [
+            "the prize cases"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Seila Law v. CFPB",
+          "aliases": [
+            "seila law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trump v. Vance",
+          "aliases": [
+            "vance case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trump v. Mazars USA",
+          "aliases": [
+            "mazars",
+            "trump v mazars"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trump v. CASA",
+          "aliases": [
+            "casa case",
+            "trump v casa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nixon v. Fitzgerald",
+          "aliases": [
+            "fitzgerald"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clinton v. City of New York",
+          "aliases": [
+            "line item veto case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bowsher v. Synar",
+          "aliases": [
+            "bowsher"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mistretta v. United States",
+          "aliases": [
+            "mistretta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Buckley v. Valeo",
+          "aliases": [
+            "buckley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NLRB v. Noel Canning",
+          "aliases": [
+            "noel canning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lucia v. SEC",
+          "aliases": [
+            "lucia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Free Enterprise Fund v. PCAOB",
+          "aliases": [
+            "free enterprise fund",
+            "pcaob case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Collins v. Yellen",
+          "aliases": [
+            "collins v yellen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wiener v. United States",
+          "aliases": [
+            "wiener"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dames & Moore v. Regan",
+          "aliases": [
+            "dames and moore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Curtiss-Wright Export Corp.",
+          "aliases": [
+            "curtiss-wright",
+            "curtiss wright"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex parte Quirin",
+          "aliases": [
+            "quirin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex parte Merryman",
+          "aliases": [
+            "merryman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Little v. Barreme",
+          "aliases": [
+            "barreme"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zivotofsky v. Kerry",
+          "aliases": [
+            "zivotofsky ii",
+            "zivotofsky v kerry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zivotofsky v. Clinton",
+          "aliases": [
+            "zivotofsky i",
+            "zivotofsky v clinton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Goldwater v. Carter",
+          "aliases": [
+            "goldwater"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medellín v. Texas",
+          "aliases": [
+            "medellin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mississippi v. Johnson",
+          "aliases": [
+            "mississippi v johnson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Commerce v. New York",
+          "aliases": [
+            "census citizenship question case",
+            "commerce v new york"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Department of Homeland Security v. Regents of the University of California",
+          "aliases": [
+            "dhs v regents",
+            "daca case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Texas (2023)",
+          "aliases": [
+            "us v texas 2023",
+            "immigration enforcement priorities case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biden v. Nebraska",
+          "aliases": [
+            "student loan forgiveness case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Learning Resources v. Trump",
+          "aliases": [
+            "tariff case",
+            "ieepa tariff case"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mitchell v. Laird",
+          "aliases": [
+            "mitchell v laird"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Haig v. Agee",
+          "aliases": [
+            "agee"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zemel v. Rusk",
+          "aliases": [
+            "zemel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Totten v. United States",
+          "aliases": [
+            "totten"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Reynolds",
+          "aliases": [
+            "reynolds state secrets case",
+            "state secrets case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cooper v. Aaron",
+          "aliases": [
+            "cooper v aaron"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "In re Neagle",
+          "aliases": [
+            "neagle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "In re Debs",
+          "aliases": [
+            "debs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ex parte Endo",
+          "aliases": [
+            "endo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hirabayashi v. United States",
+          "aliases": [
+            "hirabayashi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kendall v. United States ex rel. Stokes",
+          "aliases": [
+            "kendall v stokes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Georgia v. Stanton",
+          "aliases": [
+            "georgia v stanton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kilbourn v. Thompson",
+          "aliases": [
+            "kilbourn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "McGrain v. Daugherty",
+          "aliases": [
+            "mcgrain"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Watkins v. United States",
+          "aliases": [
+            "watkins"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Barenblatt v. United States",
+          "aliases": [
+            "barenblatt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Powell v. McCormack",
+          "aliases": [
+            "powell v mccormack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nixon v. United States (impeachment)",
+          "aliases": [
+            "walter nixon case",
+            "nixon v us 1993"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ex parte Bollman",
+          "aliases": [
+            "bollman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wayman v. Southard",
+          "aliases": [
+            "wayman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Field v. Clark",
+          "aliases": [
+            "field v clark"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "J. W. Hampton Jr. & Co. v. United States",
+          "aliases": [
+            "hampton",
+            "intelligible principle case",
+            "jw hampton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dalton v. Specter",
+          "aliases": [
+            "dalton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Franklin v. Massachusetts",
+          "aliases": [
+            "franklin v massachusetts"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Loving v. United States",
+          "aliases": [
+            "loving v us"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-chief-justices",
+      "event": "congress",
+      "theme": "supreme-court",
+      "text": "Name a Chief Justice of the United States",
+      "answers": [
+        {
+          "text": "John Marshall",
+          "aliases": [
+            "marshall"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Earl Warren",
+          "aliases": [
+            "warren"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Roberts",
+          "aliases": [
+            "roberts",
+            "john g. roberts"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "William Rehnquist",
+          "aliases": [
+            "rehnquist"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Warren Burger",
+          "aliases": [
+            "burger"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "John Jay",
+          "aliases": [
+            "jay"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roger Taney",
+          "aliases": [
+            "taney",
+            "roger b. taney"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "William Howard Taft",
+          "aliases": [
+            "taft"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Charles Evans Hughes",
+          "aliases": [
+            "hughes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Salmon P. Chase",
+          "aliases": [
+            "salmon chase",
+            "chase"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fred Vinson",
+          "aliases": [
+            "vinson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harlan Fiske Stone",
+          "aliases": [
+            "harlan stone",
+            "stone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oliver Ellsworth",
+          "aliases": [
+            "ellsworth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Melville Fuller",
+          "aliases": [
+            "fuller"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Morrison Waite",
+          "aliases": [
+            "waite"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edward Douglass White",
+          "aliases": [
+            "edward white",
+            "edward d. white"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Rutledge",
+          "aliases": [
+            "rutledge"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-justices",
+      "event": "congress",
+      "theme": "supreme-court",
+      "text": "Name a person who has served as a Supreme Court justice",
+      "answers": [
+        {
+          "text": "John Marshall",
+          "aliases": [
+            "chief justice marshall"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thurgood Marshall",
+          "aliases": [
+            "thurgood"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ruth Bader Ginsburg",
+          "aliases": [
+            "rbg",
+            "ginsburg"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Antonin Scalia",
+          "aliases": [
+            "scalia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Clarence Thomas",
+          "aliases": [
+            "thomas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sonia Sotomayor",
+          "aliases": [
+            "sotomayor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Earl Warren",
+          "aliases": [
+            "warren"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Roberts",
+          "aliases": [
+            "roberts"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sandra Day O'Connor",
+          "aliases": [
+            "oconnor",
+            "o'connor",
+            "sandra day oconnor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Oliver Wendell Holmes Jr.",
+          "aliases": [
+            "holmes",
+            "oliver wendell holmes",
+            "oliver holmes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Louis Brandeis",
+          "aliases": [
+            "brandeis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elena Kagan",
+          "aliases": [
+            "kagan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Samuel Alito",
+          "aliases": [
+            "alito"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neil Gorsuch",
+          "aliases": [
+            "gorsuch"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brett Kavanaugh",
+          "aliases": [
+            "kavanaugh"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Amy Coney Barrett",
+          "aliases": [
+            "barrett"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ketanji Brown Jackson",
+          "aliases": [
+            "ketanji jackson",
+            "kbj"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anthony Kennedy",
+          "aliases": [
+            "kennedy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stephen Breyer",
+          "aliases": [
+            "breyer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "William Rehnquist",
+          "aliases": [
+            "rehnquist"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "William Brennan",
+          "aliases": [
+            "brennan",
+            "william j. brennan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "William O. Douglas",
+          "aliases": [
+            "douglas",
+            "william douglas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hugo Black",
+          "aliases": [
+            "black"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Felix Frankfurter",
+          "aliases": [
+            "frankfurter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Benjamin Cardozo",
+          "aliases": [
+            "cardozo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "John Paul Stevens",
+          "aliases": [
+            "stevens"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "David Souter",
+          "aliases": [
+            "souter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Harry Blackmun",
+          "aliases": [
+            "blackmun"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Warren Burger",
+          "aliases": [
+            "burger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lewis Powell",
+          "aliases": [
+            "powell",
+            "lewis f. powell"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Byron White",
+          "aliases": [
+            "byron r. white",
+            "whizzer white"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Potter Stewart",
+          "aliases": [
+            "stewart"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abe Fortas",
+          "aliases": [
+            "fortas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arthur Goldberg",
+          "aliases": [
+            "goldberg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tom Clark",
+          "aliases": [
+            "tom c. clark"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert H. Jackson",
+          "aliases": [
+            "robert jackson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frank Murphy",
+          "aliases": [
+            "murphy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harold Burton",
+          "aliases": [
+            "burton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stanley Reed",
+          "aliases": [
+            "reed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sherman Minton",
+          "aliases": [
+            "minton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fred Vinson",
+          "aliases": [
+            "vinson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Marshall Harlan",
+          "aliases": [
+            "harlan the elder",
+            "john marshall harlan i",
+            "first justice harlan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Marshall Harlan II",
+          "aliases": [
+            "john harlan ii",
+            "harlan ii",
+            "second justice harlan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Howard Taft",
+          "aliases": [
+            "taft"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Evans Hughes",
+          "aliases": [
+            "hughes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harlan Fiske Stone",
+          "aliases": [
+            "harlan stone",
+            "stone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Owen Roberts",
+          "aliases": [
+            "owen j. roberts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George Sutherland",
+          "aliases": [
+            "sutherland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pierce Butler",
+          "aliases": [
+            "butler"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James McReynolds",
+          "aliases": [
+            "mcreynolds"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Willis Van Devanter",
+          "aliases": [
+            "van devanter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joseph Story",
+          "aliases": [
+            "story"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Roger Taney",
+          "aliases": [
+            "taney"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Jay",
+          "aliases": [
+            "jay"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stephen Field",
+          "aliases": [
+            "stephen j. field",
+            "field"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Samuel Chase",
+          "aliases": [
+            "justice samuel chase"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Salmon P. Chase",
+          "aliases": [
+            "salmon chase"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Henry Billings Brown",
+          "aliases": [
+            "henry brown"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Strong",
+          "aliases": [
+            "strong"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph Bradley",
+          "aliases": [
+            "bradley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ward Hunt",
+          "aliases": [
+            "hunt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Morrison Waite",
+          "aliases": [
+            "waite"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Stanley Matthews",
+          "aliases": [
+            "matthews"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Horace Gray",
+          "aliases": [
+            "gray"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samuel Blatchford",
+          "aliases": [
+            "blatchford"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lucius Q. C. Lamar",
+          "aliases": [
+            "lq lamar",
+            "lamar the elder",
+            "lucius lamar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Melville Fuller",
+          "aliases": [
+            "fuller"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "David Brewer",
+          "aliases": [
+            "brewer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "George Shiras",
+          "aliases": [
+            "shiras"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Howell Jackson",
+          "aliases": [
+            "howell e. jackson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edward Douglass White",
+          "aliases": [
+            "edward white"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rufus Peckham",
+          "aliases": [
+            "peckham"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph McKenna",
+          "aliases": [
+            "mckenna"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Day",
+          "aliases": [
+            "william r. day"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Moody",
+          "aliases": [
+            "moody"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Horace Lurton",
+          "aliases": [
+            "lurton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph Rucker Lamar",
+          "aliases": [
+            "joseph lamar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mahlon Pitney",
+          "aliases": [
+            "pitney"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Hessin Clarke",
+          "aliases": [
+            "john clarke",
+            "clarke"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edward Terry Sanford",
+          "aliases": [
+            "sanford",
+            "edward sanford"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "James Byrnes",
+          "aliases": [
+            "james f. byrnes",
+            "byrnes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wiley Rutledge",
+          "aliases": [
+            "wiley blount rutledge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charles Whittaker",
+          "aliases": [
+            "whittaker"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Cushing",
+          "aliases": [
+            "cushing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "James Wilson",
+          "aliases": [
+            "justice james wilson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Blair",
+          "aliases": [
+            "john blair jr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "James Iredell",
+          "aliases": [
+            "iredell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thomas Johnson",
+          "aliases": [
+            "justice thomas johnson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Paterson",
+          "aliases": [
+            "paterson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oliver Ellsworth",
+          "aliases": [
+            "ellsworth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bushrod Washington",
+          "aliases": [
+            "bushrod"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alfred Moore",
+          "aliases": [
+            "justice alfred moore"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Johnson",
+          "aliases": [
+            "justice william johnson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brockholst Livingston",
+          "aliases": [
+            "livingston"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thomas Todd",
+          "aliases": [
+            "todd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gabriel Duvall",
+          "aliases": [
+            "duvall"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Smith Thompson",
+          "aliases": [
+            "thompson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robert Trimble",
+          "aliases": [
+            "trimble"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John McLean",
+          "aliases": [
+            "mclean"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Henry Baldwin",
+          "aliases": [
+            "baldwin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "James Moore Wayne",
+          "aliases": [
+            "wayne",
+            "james wayne"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philip Barbour",
+          "aliases": [
+            "barbour"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Catron",
+          "aliases": [
+            "catron"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John McKinley",
+          "aliases": [
+            "mckinley justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peter Daniel",
+          "aliases": [
+            "peter vivian daniel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samuel Nelson",
+          "aliases": [
+            "justice samuel nelson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Levi Woodbury",
+          "aliases": [
+            "woodbury"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robert Grier",
+          "aliases": [
+            "grier"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Benjamin Curtis",
+          "aliases": [
+            "benjamin robbins curtis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Campbell",
+          "aliases": [
+            "john archibald campbell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nathan Clifford",
+          "aliases": [
+            "clifford"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Noah Swayne",
+          "aliases": [
+            "swayne"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samuel Miller",
+          "aliases": [
+            "samuel freeman miller"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "David Davis",
+          "aliases": [
+            "justice david davis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Woods",
+          "aliases": [
+            "william burnham woods"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Rutledge",
+          "aliases": [
+            "justice john rutledge"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

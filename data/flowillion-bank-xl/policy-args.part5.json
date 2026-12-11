@@ -1,0 +1,2808 @@
+{
+  "slice": "policy-args",
+  "prompts": [
+    {
+      "id": "xl-policy-args-aff-type",
+      "event": "policy",
+      "theme": "affirmative",
+      "text": "Name a type of affirmative case",
+      "answers": [
+        {
+          "text": "Policy affirmative",
+          "aliases": [
+            "policy aff",
+            "plan-based affirmative",
+            "plan aff",
+            "traditional aff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kritikal affirmative",
+          "aliases": [
+            "K aff",
+            "critical affirmative",
+            "critical aff",
+            "kritik aff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Performance affirmative",
+          "aliases": [
+            "performance aff",
+            "performative aff",
+            "performance case"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Planless affirmative",
+          "aliases": [
+            "planless aff",
+            "non-plan aff",
+            "no plan aff",
+            "nonplan aff"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Soft left affirmative",
+          "aliases": [
+            "soft left aff",
+            "soft-left aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hard right affirmative",
+          "aliases": [
+            "hard right aff",
+            "hard-right aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Identity affirmative",
+          "aliases": [
+            "identity aff",
+            "identity-based aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Narrative affirmative",
+          "aliases": [
+            "narrative aff",
+            "storytelling aff",
+            "story aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poetry affirmative",
+          "aliases": [
+            "poetry aff",
+            "spoken word aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Project affirmative",
+          "aliases": [
+            "project aff",
+            "advocacy project aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Counter-framework affirmative",
+          "aliases": [
+            "counter-framework aff",
+            "counterframework aff",
+            "framework aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact turn affirmative",
+          "aliases": [
+            "impact turn aff",
+            "turn aff",
+            "dedev aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Topical affirmative",
+          "aliases": [
+            "topical aff",
+            "resolutional aff",
+            "topical case"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non-topical affirmative",
+          "aliases": [
+            "nontopical aff",
+            "non-topical aff",
+            "untopical aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "One-advantage affirmative",
+          "aliases": [
+            "one advantage aff",
+            "1 advantage aff",
+            "one-adv aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Two-advantage affirmative",
+          "aliases": [
+            "two advantage aff",
+            "2 advantage aff",
+            "two-adv aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Multi-advantage affirmative",
+          "aliases": [
+            "multiple advantage aff",
+            "multi-advantage aff",
+            "many advantage aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Heg affirmative",
+          "aliases": [
+            "hegemony aff",
+            "heg aff",
+            "primacy aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Extinction affirmative",
+          "aliases": [
+            "extinction aff",
+            "big stick aff",
+            "big-stick aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Structural violence affirmative",
+          "aliases": [
+            "structural violence aff",
+            "systemic violence aff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Methodology affirmative",
+          "aliases": [
+            "methodology aff",
+            "method aff",
+            "methods aff"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Pedagogy affirmative",
+          "aliases": [
+            "pedagogy aff",
+            "pedagogical aff",
+            "education aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Afro-pessimist affirmative",
+          "aliases": [
+            "afropess aff",
+            "afro-pessimism aff",
+            "afropessimism aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Feminist affirmative",
+          "aliases": [
+            "feminism aff",
+            "feminist aff",
+            "fem aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Queer affirmative",
+          "aliases": [
+            "queer aff",
+            "queerness aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decolonial affirmative",
+          "aliases": [
+            "decolonial aff",
+            "decol aff",
+            "decolonization aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Settler colonial affirmative",
+          "aliases": [
+            "setcol aff",
+            "settler colonialism aff",
+            "native aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Disability affirmative",
+          "aliases": [
+            "disability aff",
+            "crip aff",
+            "ableism aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abolition affirmative",
+          "aliases": [
+            "abolition aff",
+            "abolitionist aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environmental affirmative",
+          "aliases": [
+            "enviro aff",
+            "environment aff",
+            "climate aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whole resolution affirmative",
+          "aliases": [
+            "whole res aff",
+            "whole resolution aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hybrid affirmative",
+          "aliases": [
+            "hybrid aff",
+            "plan and K aff",
+            "K aff with a plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Advocacy statement affirmative",
+          "aliases": [
+            "advocacy statement aff",
+            "advocacy aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Small affirmative",
+          "aliases": [
+            "small aff",
+            "narrow aff",
+            "tiny aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Core affirmative",
+          "aliases": [
+            "core aff",
+            "core topic aff",
+            "core of the topic aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cheater affirmative",
+          "aliases": [
+            "cheater aff",
+            "cheating aff",
+            "cheaty aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Process affirmative",
+          "aliases": [
+            "process aff",
+            "process-based aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trick affirmative",
+          "aliases": [
+            "trick aff",
+            "tricky aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Death affirmative",
+          "aliases": [
+            "death aff",
+            "death good aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Counter-advocacy affirmative",
+          "aliases": [
+            "counter-advocacy aff",
+            "counteradvocacy aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Music affirmative",
+          "aliases": [
+            "music aff",
+            "song aff",
+            "rap aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hip-hop affirmative",
+          "aliases": [
+            "hip hop aff",
+            "rap case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anarchist affirmative",
+          "aliases": [
+            "anarchism aff",
+            "anarchy aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Communist affirmative",
+          "aliases": [
+            "communism aff",
+            "marxist aff",
+            "communist aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rights affirmative",
+          "aliases": [
+            "rights aff",
+            "civil rights aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multi-plank affirmative",
+          "aliases": [
+            "multi-plank aff",
+            "multiple plank aff",
+            "multi-plan aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black feminist affirmative",
+          "aliases": [
+            "black feminist aff",
+            "black feminism aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Debate pedagogy affirmative",
+          "aliases": [
+            "debate pedagogy aff",
+            "debate reform aff"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ontological affirmative",
+          "aliases": [
+            "ontology aff",
+            "ontological aff"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-case-structure",
+      "event": "policy",
+      "theme": "structure",
+      "text": "Name a part of an affirmative case or a disadvantage",
+      "answers": [
+        {
+          "text": "Plan text",
+          "aliases": [
+            "plan",
+            "the plan",
+            "plantext"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Advantage",
+          "aliases": [
+            "advantages",
+            "adv",
+            "adv 1"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Solvency",
+          "aliases": [
+            "solvency contention",
+            "solvency page"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inherency",
+          "aliases": [
+            "inherent barrier",
+            "inherency contention"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Link",
+          "aliases": [
+            "the link",
+            "links"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Impact",
+          "aliases": [
+            "impacts",
+            "the impact"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Uniqueness",
+          "aliases": [
+            "unique",
+            "uniqueness claim"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Internal link",
+          "aliases": [
+            "internal links",
+            "IL"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Harms",
+          "aliases": [
+            "harm",
+            "significance",
+            "harms contention"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brink",
+          "aliases": [
+            "brink of the DA",
+            "brink question"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Threshold",
+          "aliases": [
+            "thresholds",
+            "threshold question"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Contention",
+          "aliases": [
+            "contentions",
+            "contention one"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Observation",
+          "aliases": [
+            "observations",
+            "obs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Overview",
+          "aliases": [
+            "case overview",
+            "overviews"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Underview",
+          "aliases": [
+            "case underview"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Definitions",
+          "aliases": [
+            "definition",
+            "defs",
+            "definitions page"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mandate",
+          "aliases": [
+            "plan mandate",
+            "mandates"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agent",
+          "aliases": [
+            "agent of action",
+            "actor",
+            "plan agent"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Funding",
+          "aliases": [
+            "funding plank",
+            "plan funding"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Enforcement",
+          "aliases": [
+            "enforcement plank",
+            "plan enforcement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Timeframe",
+          "aliases": [
+            "time frame",
+            "plan timeframe"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fiat",
+          "aliases": [
+            "fiat statement",
+            "fiat power",
+            "plan fiat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Advocacy statement",
+          "aliases": [
+            "advocacy",
+            "advocacy text"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Role of the ballot",
+          "aliases": [
+            "ROB",
+            "ballot role"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Framework",
+          "aliases": [
+            "framework page",
+            "case framework"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Impact calculus",
+          "aliases": [
+            "impact calc",
+            "impact framing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Scenario",
+          "aliases": [
+            "scenarios",
+            "impact scenario"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Link story",
+          "aliases": [
+            "DA story",
+            "story"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solvency advocate",
+          "aliases": [
+            "advocate",
+            "solvency author"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Preemption",
+          "aliases": [
+            "pre-empt",
+            "preempt",
+            "preemption"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spec",
+          "aliases": [
+            "specification",
+            "spec answers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Case pages",
+          "aliases": [
+            "case page",
+            "1AC pages"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stock issues",
+          "aliases": [
+            "stock issue",
+            "stock issues structure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Impact module",
+          "aliases": [
+            "module",
+            "DA impact module"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thumper",
+          "aliases": [
+            "thumpers",
+            "thumper evidence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Net benefit",
+          "aliases": [
+            "net benefit page",
+            "NB"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sunset",
+          "aliases": [
+            "plan sunset",
+            "sunset clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Status quo",
+          "aliases": [
+            "squo",
+            "the status quo",
+            "status quo section"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-alt",
+      "event": "policy",
+      "theme": "kritik",
+      "text": "Name an alternative that a kritik might advocate",
+      "answers": [
+        {
+          "text": "Rejection alternative",
+          "aliases": [
+            "reject the aff",
+            "rejection alt",
+            "reject",
+            "vote negative",
+            "rejection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Abolition",
+          "aliases": [
+            "abolition alt",
+            "abolitionism",
+            "prison abolition",
+            "abolish"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Degrowth",
+          "aliases": [
+            "degrowth alt",
+            "dedev",
+            "de-development"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Decolonization",
+          "aliases": [
+            "decolonize",
+            "decol",
+            "decolonial alt",
+            "land back"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Communism",
+          "aliases": [
+            "communism alt",
+            "socialist alt",
+            "communist revolution"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anarchism",
+          "aliases": [
+            "anarchism alt",
+            "anarchy",
+            "anarchist alt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Withdrawal",
+          "aliases": [
+            "disengagement",
+            "withdraw",
+            "disengage",
+            "non-engagement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Refusal",
+          "aliases": [
+            "refuse",
+            "refusal alt",
+            "politics of refusal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fugitivity",
+          "aliases": [
+            "fugitivity alt",
+            "fugitive planning",
+            "black fugitivity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Revolution",
+          "aliases": [
+            "revolutionary alt",
+            "revolutionary politics",
+            "global revolution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ethical commitment",
+          "aliases": [
+            "ethic",
+            "ethical alt",
+            "ethics alternative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Embrace",
+          "aliases": [
+            "embrace the alt",
+            "embrace alt",
+            "affirmation alt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Care ethics",
+          "aliases": [
+            "ethic of care",
+            "care alt",
+            "ethics of care"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Solidarity",
+          "aliases": [
+            "solidarity alt",
+            "coalition building",
+            "coalitional politics"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pessimism",
+          "aliases": [
+            "embrace pessimism",
+            "pessimism alt",
+            "queer pessimism alt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Radical imagination",
+          "aliases": [
+            "utopian imagination",
+            "imagination alt",
+            "utopianism",
+            "utopian alt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Critical pedagogy",
+          "aliases": [
+            "pedagogy alt",
+            "pedagogical alt",
+            "critical education"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hospitality",
+          "aliases": [
+            "radical hospitality",
+            "hospitality alt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Humility",
+          "aliases": [
+            "epistemic humility",
+            "humility alt",
+            "intellectual humility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resistance",
+          "aliases": [
+            "resistance alt",
+            "politics of resistance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reclaiming",
+          "aliases": [
+            "reclamation",
+            "reclaim",
+            "reappropriation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Queer failure",
+          "aliases": [
+            "failure alt",
+            "failure as an alternative",
+            "embrace failure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black radical tradition",
+          "aliases": [
+            "black radicalism",
+            "black radical alt",
+            "black study"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indigenous sovereignty",
+          "aliases": [
+            "tribal sovereignty alt",
+            "indigenous resurgence",
+            "resurgence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slow politics",
+          "aliases": [
+            "slowness",
+            "slow alt",
+            "slowing down"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Noncompliance",
+          "aliases": [
+            "civil disobedience",
+            "non-compliance alt",
+            "resistance to law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mutual aid",
+          "aliases": [
+            "mutual aid alt",
+            "community care",
+            "community organizing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deconstruction",
+          "aliases": [
+            "deconstructive alt",
+            "deconstruct",
+            "deconstructing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decentralization",
+          "aliases": [
+            "localism",
+            "local politics",
+            "decentralize"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rewilding",
+          "aliases": [
+            "wilderness alt",
+            "rewild",
+            "nature alt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Veganism",
+          "aliases": [
+            "vegan alt",
+            "veganism alt",
+            "plant-based alt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rethinking",
+          "aliases": [
+            "rethink",
+            "rethink the aff",
+            "rethinking alt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ontological shift",
+          "aliases": [
+            "ontological alt",
+            "new ontology",
+            "shift in ontology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cap alternative",
+          "aliases": [
+            "alternative to capitalism",
+            "anti-capitalist alt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zero-growth",
+          "aliases": [
+            "steady-state economy",
+            "steady state alt",
+            "zero growth economy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nonviolence",
+          "aliases": [
+            "nonviolent resistance",
+            "pacifism",
+            "pacifist alt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rights of nature",
+          "aliases": [
+            "nature rights",
+            "legal personhood for nature"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-alternative",
+          "aliases": [
+            "no alt",
+            "no alternative",
+            "kritik without an alt",
+            "K without an alt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reparations",
+          "aliases": [
+            "reparations alt",
+            "reparative justice",
+            "repair"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Truth and reconciliation",
+          "aliases": [
+            "restorative justice",
+            "transformative justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Queer futurity",
+          "aliases": [
+            "queer utopia",
+            "queer optimism alt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black optimism",
+          "aliases": [
+            "afro-optimism alt",
+            "black optimism alt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Negative dialectics",
+          "aliases": [
+            "negative dialectic",
+            "non-identity thinking",
+            "negative dialectics alt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fidelity to the event",
+          "aliases": [
+            "event alt",
+            "militant fidelity",
+            "truth procedure"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-k-concept",
+      "event": "policy",
+      "theme": "kritik",
+      "text": "Name a concept or term from critical theory used in kritik debates",
+      "answers": [
+        {
+          "text": "Biopower",
+          "aliases": [
+            "biopolitics",
+            "bio-power",
+            "biopolitical"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hegemony",
+          "aliases": [
+            "cultural hegemony",
+            "hegemonic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ideology",
+          "aliases": [
+            "false consciousness",
+            "ideological state apparatus"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Intersectionality",
+          "aliases": [
+            "intersectional",
+            "intersectional analysis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Orientalism",
+          "aliases": [
+            "orientalist discourse",
+            "orientalizing"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Antiblackness",
+          "aliases": [
+            "anti-blackness",
+            "anti-black",
+            "antiblack"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Social death",
+          "aliases": [
+            "social death thesis",
+            "natal alienation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Heteronormativity",
+          "aliases": [
+            "heteronormative",
+            "compulsory heterosexuality"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Governmentality",
+          "aliases": [
+            "governmental rationality",
+            "governmentality theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Necropolitics",
+          "aliases": [
+            "necropower",
+            "necropolitical"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "State of exception",
+          "aliases": [
+            "exception",
+            "state of emergency",
+            "permanent exception"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bare life",
+          "aliases": [
+            "homo sacer",
+            "zoe",
+            "sacred life"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Panopticon",
+          "aliases": [
+            "panopticism",
+            "panoptic",
+            "panopticon surveillance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Discipline",
+          "aliases": [
+            "disciplinary power",
+            "discipline and punish"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Commodity fetishism",
+          "aliases": [
+            "fetishism of commodities",
+            "commodity fetish"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alienation",
+          "aliases": [
+            "alienated labor",
+            "estrangement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Surplus value",
+          "aliases": [
+            "exploitation",
+            "extraction of surplus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reification",
+          "aliases": [
+            "reify",
+            "reified"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Simulacra",
+          "aliases": [
+            "simulacrum",
+            "simulation",
+            "simulacra and simulation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hyperreality",
+          "aliases": [
+            "hyperreal",
+            "the hyperreal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Interpellation",
+          "aliases": [
+            "hailing",
+            "interpellate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Subaltern",
+          "aliases": [
+            "the subaltern",
+            "subaltern studies"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Racialization",
+          "aliases": [
+            "racialisation",
+            "racial formation",
+            "racialized"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fungibility",
+          "aliases": [
+            "captive flesh",
+            "fungible"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Settler colonialism",
+          "aliases": [
+            "settler colonial",
+            "settler colonial structure"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Logic of elimination",
+          "aliases": [
+            "elimination of the native",
+            "settler logic of elimination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cruel optimism",
+          "aliases": [
+            "attachment to fantasy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rhizome",
+          "aliases": [
+            "rhizomatic",
+            "rhizomatics"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Assemblage",
+          "aliases": [
+            "agencement",
+            "assemblages"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deterritorialization",
+          "aliases": [
+            "territorialization",
+            "reterritorialization",
+            "deterritorialisation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Body without organs",
+          "aliases": [
+            "BwO",
+            "body without organs concept"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Line of flight",
+          "aliases": [
+            "lines of flight"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "War machine",
+          "aliases": [
+            "nomad war machine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Enframing",
+          "aliases": [
+            "gestell",
+            "technological enframing",
+            "standing-reserve",
+            "standing reserve"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dasein",
+          "aliases": [
+            "being-there",
+            "being-in-the-world"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Will to power",
+          "aliases": [
+            "wille zur macht"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ressentiment",
+          "aliases": [
+            "slave morality",
+            "master-slave morality"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eternal return",
+          "aliases": [
+            "eternal recurrence",
+            "eternal recurrence of the same"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Real",
+          "aliases": [
+            "Lacanian real",
+            "the real"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Symbolic order",
+          "aliases": [
+            "the symbolic",
+            "big Other",
+            "big other"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Death drive",
+          "aliases": [
+            "thanatos",
+            "drive to death",
+            "the death drive"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jouissance",
+          "aliases": [
+            "enjoyment",
+            "surplus enjoyment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Objet petit a",
+          "aliases": [
+            "object petit a",
+            "object a",
+            "objet a"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fantasy",
+          "aliases": [
+            "ideological fantasy",
+            "fantasy structure"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reproductive futurism",
+          "aliases": [
+            "the Child",
+            "figural child",
+            "child as figure"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Homonormativity",
+          "aliases": [
+            "homonormative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Homonationalism",
+          "aliases": [
+            "homonationalist",
+            "pinkwashing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gender performativity",
+          "aliases": [
+            "performativity",
+            "gender performance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Male gaze",
+          "aliases": [
+            "the gaze",
+            "gaze",
+            "the male gaze"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Standpoint epistemology",
+          "aliases": [
+            "standpoint theory",
+            "feminist standpoint"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Situated knowledges",
+          "aliases": [
+            "situated knowledge",
+            "god trick"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anthropocene",
+          "aliases": [
+            "the anthropocene",
+            "anthropocene thesis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Capitalocene",
+          "aliases": [
+            "capitalocene thesis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Human exceptionalism",
+          "aliases": [
+            "anthropocentric exceptionalism",
+            "human supremacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Speciesism",
+          "aliases": [
+            "speciesist",
+            "species hierarchy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Compulsory able-bodiedness",
+          "aliases": [
+            "compulsory able-bodiedness theory"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Primitive accumulation",
+          "aliases": [
+            "so-called primitive accumulation",
+            "original accumulation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Accumulation by dispossession",
+          "aliases": [
+            "dispossession",
+            "ABD"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Racial contract",
+          "aliases": [
+            "the racial contract",
+            "white contract"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whiteness as property",
+          "aliases": [
+            "property in whiteness",
+            "white property"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Colorblindness",
+          "aliases": [
+            "colorblind racism",
+            "color-blind ideology",
+            "color blindness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Double consciousness",
+          "aliases": [
+            "the veil",
+            "double-consciousness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black radical tradition",
+          "aliases": [
+            "radical black tradition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slavery's afterlife",
+          "aliases": [
+            "afterlife of slavery",
+            "afterlives of slavery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zone of nonbeing",
+          "aliases": [
+            "zone of non-being",
+            "nonbeing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wretched of the earth",
+          "aliases": [
+            "the wretched",
+            "les damnes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Doctrine of discovery",
+          "aliases": [
+            "discovery doctrine",
+            "terra nullius"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Settler moves to innocence",
+          "aliases": [
+            "moves to innocence",
+            "settler innocence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coloniality of power",
+          "aliases": [
+            "coloniality",
+            "colonial matrix of power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epistemic violence",
+          "aliases": [
+            "epistemic violence concept",
+            "epistemicide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strategic essentialism",
+          "aliases": [
+            "essentialism strategic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Third space",
+          "aliases": [
+            "hybridity",
+            "the third space"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mimicry",
+          "aliases": [
+            "colonial mimicry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Opacity",
+          "aliases": [
+            "right to opacity",
+            "poetics of relation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Libidinal economy",
+          "aliases": [
+            "libidinal economy of antiblackness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Society of the spectacle",
+          "aliases": [
+            "the spectacle",
+            "spectacle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Culture industry",
+          "aliases": [
+            "culture-industry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Instrumental reason",
+          "aliases": [
+            "instrumental rationality",
+            "instrumentalization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dialectic of enlightenment",
+          "aliases": [
+            "enlightenment dialectic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "One-dimensional man",
+          "aliases": [
+            "one-dimensionality",
+            "one dimensional man"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Repressive tolerance",
+          "aliases": [
+            "repressive desublimation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abjection",
+          "aliases": [
+            "the abject",
+            "abject"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Phallocentrism",
+          "aliases": [
+            "phallogocentrism",
+            "phallus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Differance",
+          "aliases": [
+            "différance",
+            "trace"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Logocentrism",
+          "aliases": [
+            "logocentric",
+            "logocentrism critique"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aporia",
+          "aliases": [
+            "aporias",
+            "aporetic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hyperobjects",
+          "aliases": [
+            "hyperobject"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vital materialism",
+          "aliases": [
+            "vibrant matter",
+            "new materialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dark ecology",
+          "aliases": [
+            "dark ecology concept"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plantationocene",
+          "aliases": [
+            "plantation capitalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cripistemology",
+          "aliases": [
+            "crip epistemology",
+            "crip time"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prison-industrial complex",
+          "aliases": [
+            "PIC",
+            "prison industrial complex"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abolition democracy",
+          "aliases": [
+            "abolitionist democracy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Symbolic violence",
+          "aliases": [
+            "symbolic domination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counter-hegemony",
+          "aliases": [
+            "counterhegemony",
+            "counter hegemony"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "War of position",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Passive revolution",
+          "aliases": [
+            "passive revolution theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Organic intellectuals",
+          "aliases": [
+            "organic intellectual"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Homo economicus",
+          "aliases": [
+            "economic man",
+            "rational economic man"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neoliberal rationality",
+          "aliases": [
+            "neoliberal reason",
+            "neoliberal governmentality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Schizoanalysis",
+          "aliases": [
+            "schizoanalytic",
+            "anti-Oedipus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Being-toward-death",
+          "aliases": [
+            "being toward death",
+            "Sein-zum-Tode"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Apparatus of capture",
+          "aliases": [
+            "capture apparatus",
+            "apparatus of capture concept"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Striated space",
+          "aliases": [
+            "smooth space",
+            "smooth and striated space"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nomos",
+          "aliases": [
+            "nomos of the earth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Friend and enemy",
+          "aliases": [
+            "friend-enemy distinction",
+            "the political"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sovereign exception",
+          "aliases": [
+            "decisionism",
+            "sovereign decision"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biopolitical production",
+          "aliases": [
+            "biopolitical labor",
+            "immaterial labor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Empire",
+          "aliases": [
+            "empire thesis",
+            "Hardt and Negri Empire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Multitude",
+          "aliases": [
+            "the multitude"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Precarity",
+          "aliases": [
+            "precariousness",
+            "precarious life"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Grievable life",
+          "aliases": [
+            "grievability",
+            "ungrievable life"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Slow violence",
+          "aliases": [
+            "slow violence concept"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Risk society",
+          "aliases": [
+            "the risk society"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Liquid modernity",
+          "aliases": [
+            "liquid modernity concept",
+            "liquid life"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "McDonaldization",
+          "aliases": [
+            "mcdonaldization thesis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Habitus",
+          "aliases": [
+            "cultural capital",
+            "habitus concept"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heterotopia",
+          "aliases": [
+            "heterotopias",
+            "other spaces"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Episteme",
+          "aliases": [
+            "epistemic regime",
+            "regime of truth"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Genealogy",
+          "aliases": [
+            "genealogical method",
+            "archaeology of knowledge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Parrhesia",
+          "aliases": [
+            "fearless speech"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Technologies of the self",
+          "aliases": [
+            "care of the self",
+            "self-fashioning"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Metaphysics of presence",
+          "aliases": [
+            "onto-theology",
+            "ontotheology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Other",
+          "aliases": [
+            "alterity",
+            "otherness",
+            "othering"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Face of the Other",
+          "aliases": [
+            "the face",
+            "face-to-face"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Totality and infinity",
+          "aliases": [
+            "totality",
+            "infinity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bad faith",
+          "aliases": [
+            "mauvaise foi",
+            "self-deception"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sinthome",
+          "aliases": [
+            "sinthome concept"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Parallax view",
+          "aliases": [
+            "parallax",
+            "parallax gap"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mirror stage",
+          "aliases": [
+            "the mirror stage",
+            "specular image"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Organic crisis",
+          "aliases": [
+            "conjuncture",
+            "hegemonic crisis"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-nuclear-term",
+      "event": "policy",
+      "theme": "nuclear-war",
+      "text": "Name a term from nuclear strategy and arms control",
+      "answers": [
+        {
+          "text": "Mutually assured destruction",
+          "aliases": [
+            "MAD",
+            "mutual assured destruction"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Deterrence",
+          "aliases": [
+            "nuclear deterrence",
+            "deterrent"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "First strike",
+          "aliases": [
+            "first-strike capability",
+            "preemptive strike"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second strike",
+          "aliases": [
+            "second-strike capability",
+            "retaliatory strike"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nuclear triad",
+          "aliases": [
+            "triad",
+            "strategic triad"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nuclear winter",
+          "aliases": [
+            "nuclear famine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Proliferation",
+          "aliases": [
+            "nuclear proliferation",
+            "prolif"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Arms race",
+          "aliases": [
+            "nuclear arms race"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Launch on warning",
+          "aliases": [
+            "launch under attack",
+            "LOW",
+            "launch on warning posture"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "No first use",
+          "aliases": [
+            "NFU",
+            "no-first-use policy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear umbrella",
+          "aliases": [
+            "extended deterrence",
+            "nuclear guarantee"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Escalation dominance",
+          "aliases": [
+            "escalation control",
+            "escalation ladder"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brinkmanship",
+          "aliases": [
+            "brinksmanship"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Massive retaliation",
+          "aliases": [
+            "massive retaliation doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flexible response",
+          "aliases": [
+            "flexible response doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Counterforce",
+          "aliases": [
+            "counterforce targeting"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Countervalue",
+          "aliases": [
+            "countervalue targeting",
+            "city targeting"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tactical nuclear weapons",
+          "aliases": [
+            "tactical nukes",
+            "nonstrategic nuclear weapons",
+            "battlefield nukes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strategic nuclear weapons",
+          "aliases": [
+            "strategic nukes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intercontinental ballistic missile",
+          "aliases": [
+            "ICBM",
+            "ICBMs",
+            "intercontinental missile"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Submarine-launched ballistic missile",
+          "aliases": [
+            "SLBM",
+            "SLBMs",
+            "sub-launched missile"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Missile defense",
+          "aliases": [
+            "BMD",
+            "ballistic missile defense",
+            "anti-missile defense"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nonproliferation",
+          "aliases": [
+            "non-proliferation",
+            "nuclear nonproliferation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fissile material",
+          "aliases": [
+            "weapons-grade material",
+            "bomb material"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Enrichment",
+          "aliases": [
+            "uranium enrichment",
+            "enrichment capacity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Highly enriched uranium",
+          "aliases": [
+            "HEU",
+            "weapons-grade uranium"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Plutonium",
+          "aliases": [
+            "weapons-grade plutonium"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reprocessing",
+          "aliases": [
+            "spent fuel reprocessing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Breakout time",
+          "aliases": [
+            "breakout capacity",
+            "nuclear breakout"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Safeguards",
+          "aliases": [
+            "IAEA safeguards",
+            "nuclear safeguards"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear taboo",
+          "aliases": [
+            "nonuse norm",
+            "nuclear nonuse norm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stability-instability paradox",
+          "aliases": [
+            "stability instability paradox"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Credible commitment",
+          "aliases": [
+            "credibility",
+            "commitment problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Minimum deterrence",
+          "aliases": [
+            "minimal deterrence",
+            "minimum credible deterrent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Assured retaliation",
+          "aliases": [
+            "assured second strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hair-trigger alert",
+          "aliases": [
+            "hair trigger",
+            "high alert status",
+            "alert posture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear command and control",
+          "aliases": [
+            "NC3",
+            "nuclear C3",
+            "command and control"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear football",
+          "aliases": [
+            "the football",
+            "presidential emergency satchel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Permissive action link",
+          "aliases": [
+            "PAL",
+            "PALs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Broken Arrow",
+          "aliases": [
+            "broken arrow incident",
+            "nuclear weapons accident"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear sharing",
+          "aliases": [
+            "NATO nuclear sharing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear latency",
+          "aliases": [
+            "latent capability",
+            "threshold state",
+            "nuclear hedging"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Horizontal proliferation",
+          "aliases": [
+            "horizontal spread"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vertical proliferation",
+          "aliases": [
+            "vertical spread",
+            "vertical arms race"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multiple independently targetable reentry vehicle",
+          "aliases": [
+            "MIRV",
+            "MIRVs",
+            "MIRVed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hypersonic glide vehicle",
+          "aliases": [
+            "HGV",
+            "hypersonic weapons",
+            "hypersonic missiles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cruise missile",
+          "aliases": [
+            "nuclear cruise missile",
+            "SLCM"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear posture review",
+          "aliases": [
+            "NPR",
+            "posture review"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Modernization",
+          "aliases": [
+            "nuclear modernization",
+            "triad modernization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mutual vulnerability",
+          "aliases": [
+            "strategic stability",
+            "mutual hostage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Doomsday Clock",
+          "aliases": [
+            "doomsday clock",
+            "bulletin clock"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dead Hand",
+          "aliases": [
+            "Perimeter",
+            "dead hand system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prompt global strike",
+          "aliases": [
+            "conventional prompt strike",
+            "CPGS"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "De-alerting",
+          "aliases": [
+            "dealerting",
+            "taking off alert"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Decoupling",
+          "aliases": [
+            "alliance decoupling",
+            "extended deterrence decoupling"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fractional orbital bombardment",
+          "aliases": [
+            "FOBS",
+            "FOB system"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Damage limitation",
+          "aliases": [
+            "damage-limiting strategy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear zero",
+          "aliases": [
+            "global zero",
+            "abolition of nuclear weapons"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strategic ambiguity",
+          "aliases": [
+            "nuclear ambiguity",
+            "opacity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear fratricide",
+          "aliases": [
+            "fratricide effect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Use it or lose it",
+          "aliases": [
+            "use them or lose them",
+            "use-or-lose"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Windows of vulnerability",
+          "aliases": [
+            "window of vulnerability",
+            "missile gap"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear free zone",
+          "aliases": [
+            "nuclear-weapon-free zone",
+            "NWFZ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Madman theory",
+          "aliases": [
+            "madman strategy",
+            "madman diplomacy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear coercion",
+          "aliases": [
+            "nuclear blackmail",
+            "nuclear compellence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Compellence",
+          "aliases": [
+            "compellence strategy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Extended nuclear deterrence",
+          "aliases": [
+            "extended deterrence commitments"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Countermeasures",
+          "aliases": [
+            "penetration aids",
+            "penaids",
+            "decoys"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Throw weight",
+          "aliases": [
+            "missile throw-weight"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Single integrated operational plan",
+          "aliases": [
+            "SIOP"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nuclear Suppliers Group",
+          "aliases": [
+            "NSG"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Negative security assurances",
+          "aliases": [
+            "negative security assurance",
+            "NSAs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Positive security assurances",
+          "aliases": [
+            "positive security assurance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cooperative Threat Reduction",
+          "aliases": [
+            "Nunn-Lugar",
+            "CTR program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Limited nuclear war",
+          "aliases": [
+            "limited nuclear exchange",
+            "limited war doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rationality of irrationality",
+          "aliases": [
+            "threat that leaves something to chance",
+            "leaving something to chance"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

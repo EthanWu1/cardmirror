@@ -1,0 +1,2150 @@
+{
+  "slice": "ld-philosophy",
+  "prompts": [
+    {
+      "id": "xl-ld-philosophy-works-ancient",
+      "event": "ld",
+      "theme": "works",
+      "text": "Name a work of ancient, medieval or non-Western philosophy",
+      "answers": [
+        {
+          "text": "The Republic",
+          "aliases": [
+            "republic",
+            "plato's republic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nicomachean Ethics",
+          "aliases": [
+            "aristotle's ethics"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Apology",
+          "aliases": [
+            "the apology",
+            "plato's apology"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Politics",
+          "aliases": [
+            "aristotle's politics",
+            "the politics"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Meditations",
+          "aliases": [
+            "marcus aurelius meditations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Analects",
+          "aliases": [
+            "the analects",
+            "lunyu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tao Te Ching",
+          "aliases": [
+            "dao de jing",
+            "daodejing",
+            "tao te king"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Summa Theologica",
+          "aliases": [
+            "summa theologiae",
+            "summa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Confessions",
+          "aliases": [
+            "augustine's confessions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Crito",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Phaedo",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Symposium",
+          "aliases": [
+            "plato's symposium"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Meno",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bhagavad Gita",
+          "aliases": [
+            "gita",
+            "the gita"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "City of God",
+          "aliases": [
+            "de civitate dei"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Consolation of Philosophy",
+          "aliases": [
+            "the consolation of philosophy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gorgias",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Phaedrus",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timaeus",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Laws",
+          "aliases": [
+            "plato's laws"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theaetetus",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Euthyphro",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Protagoras",
+          "aliases": [
+            "protagoras dialogue"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sophist",
+          "aliases": [
+            "the sophist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Statesman",
+          "aliases": [
+            "the statesman",
+            "politicus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Metaphysics",
+          "aliases": [
+            "aristotle's metaphysics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Poetics",
+          "aliases": [
+            "aristotle's poetics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rhetoric",
+          "aliases": [
+            "aristotle's rhetoric"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "De Anima",
+          "aliases": [
+            "on the soul"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enchiridion",
+          "aliases": [
+            "handbook of epictetus",
+            "the handbook"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "On the Nature of Things",
+          "aliases": [
+            "de rerum natura"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "On Duties",
+          "aliases": [
+            "de officiis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Letters from a Stoic",
+          "aliases": [
+            "moral letters to lucilius",
+            "epistulae morales"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Summa contra Gentiles",
+          "aliases": [
+            "summa contra gentiles"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proslogion",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guide for the Perplexed",
+          "aliases": [
+            "guide of the perplexed",
+            "the guide for the perplexed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mencius",
+          "aliases": [
+            "mengzi",
+            "the mencius"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zhuangzi",
+          "aliases": [
+            "chuang tzu",
+            "the zhuangzi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mozi",
+          "aliases": [
+            "the mozi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Xunzi",
+          "aliases": [
+            "the xunzi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Han Feizi",
+          "aliases": [
+            "hanfeizi",
+            "han fei tzu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dhammapada",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Great Learning",
+          "aliases": [
+            "great learning",
+            "daxue"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Doctrine of the Mean",
+          "aliases": [
+            "zhongyong"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eudemian Ethics",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Organon",
+          "aliases": [
+            "aristotle's organon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Physics",
+          "aliases": [
+            "aristotle's physics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Parmenides",
+          "aliases": [
+            "plato's parmenides"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Discourses",
+          "aliases": [
+            "epictetus discourses",
+            "the discourses"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Letter to Menoeceus",
+          "aliases": [
+            "letter to menoikeus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Principal Doctrines",
+          "aliases": [
+            "kyriai doxai"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Monologion",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sic et Non",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Incoherence of the Philosophers",
+          "aliases": [
+            "tahafut al-falasifa",
+            "incoherence of the philosophers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Book of Healing",
+          "aliases": [
+            "kitab al-shifa",
+            "al-shifa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Decisive Treatise",
+          "aliases": [
+            "decisive treatise",
+            "fasl al-maqal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Muqaddimah",
+          "aliases": [
+            "the muqaddimah",
+            "prolegomena of ibn khaldun"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Opinions of the Citizens of the Virtuous City",
+          "aliases": [
+            "the virtuous city",
+            "al-madina al-fadila",
+            "the perfect state"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yijing",
+          "aliases": [
+            "i ching",
+            "book of changes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yoga Sutras",
+          "aliases": [
+            "yoga sutras of patanjali"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Upanishads",
+          "aliases": [
+            "the upanishads"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arthashastra",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Euthydemus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lysis",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Laches",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charmides",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philebus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Magna Moralia",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mulamadhyamakakarika",
+          "aliases": [
+            "fundamental verses on the middle way",
+            "root verses on the middle way"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-works-modern",
+      "event": "ld",
+      "theme": "works",
+      "text": "Name a work of early modern, Enlightenment or 19th-century philosophy",
+      "answers": [
+        {
+          "text": "Leviathan",
+          "aliases": [
+            "hobbes leviathan"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Two Treatises of Government",
+          "aliases": [
+            "second treatise of government",
+            "second treatise",
+            "two treatises",
+            "first treatise"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Social Contract",
+          "aliases": [
+            "social contract",
+            "du contrat social",
+            "the social contract"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Groundwork of the Metaphysics of Morals",
+          "aliases": [
+            "groundwork",
+            "grounding for the metaphysics of morals",
+            "foundations of the metaphysics of morals"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Utilitarianism",
+          "aliases": [
+            "mill's utilitarianism"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "On Liberty",
+          "aliases": [
+            "mill's on liberty"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Critique of Pure Reason",
+          "aliases": [
+            "first critique"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Meditations on First Philosophy",
+          "aliases": [
+            "descartes meditations",
+            "the meditations"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Beyond Good and Evil",
+          "aliases": [
+            "bge"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "The Communist Manifesto",
+          "aliases": [
+            "communist manifesto",
+            "manifesto of the communist party"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Critique of Practical Reason",
+          "aliases": [
+            "second critique"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Critique of Judgment",
+          "aliases": [
+            "critique of the power of judgment",
+            "third critique",
+            "critique of judgement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Metaphysics of Morals",
+          "aliases": [
+            "metaphysics of morals"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perpetual Peace",
+          "aliases": [
+            "toward perpetual peace",
+            "to perpetual peace"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "An Introduction to the Principles of Morals and Legislation",
+          "aliases": [
+            "principles of morals and legislation",
+            "introduction to the principles of morals and legislation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "A Treatise of Human Nature",
+          "aliases": [
+            "treatise of human nature",
+            "treatise"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Capital",
+          "aliases": [
+            "das kapital"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thus Spoke Zarathustra",
+          "aliases": [
+            "zarathustra",
+            "also sprach zarathustra"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "On the Genealogy of Morality",
+          "aliases": [
+            "genealogy of morals",
+            "genealogy of morality",
+            "the genealogy of morals"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fear and Trembling",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Prince",
+          "aliases": [
+            "il principe",
+            "prince"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Wealth of Nations",
+          "aliases": [
+            "wealth of nations",
+            "an inquiry into the nature and causes of the wealth of nations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Discourse on Method",
+          "aliases": [
+            "discourse on the method"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Phenomenology of Spirit",
+          "aliases": [
+            "phenomenology of mind"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Civil Disobedience",
+          "aliases": [
+            "resistance to civil government",
+            "on the duty of civil disobedience"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "A Vindication of the Rights of Woman",
+          "aliases": [
+            "vindication of the rights of woman",
+            "vindication of the rights of women"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Subjection of Women",
+          "aliases": [
+            "subjection of women"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Discourse on Inequality",
+          "aliases": [
+            "discourse on the origin of inequality",
+            "second discourse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Essay Concerning Human Understanding",
+          "aliases": [
+            "an essay concerning human understanding",
+            "human understanding essay"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ethics",
+          "aliases": [
+            "spinoza's ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theological-Political Treatise",
+          "aliases": [
+            "tractatus theologico-politicus",
+            "theological political treatise"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Monadology",
+          "aliases": [
+            "the monadology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theodicy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Novum Organum",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Utopia",
+          "aliases": [
+            "more's utopia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pensees",
+          "aliases": [
+            "pensées"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Theory of Moral Sentiments",
+          "aliases": [
+            "theory of moral sentiments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Spirit of the Laws",
+          "aliases": [
+            "spirit of the laws",
+            "de l'esprit des lois"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Candide",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reflections on the Revolution in France",
+          "aliases": [
+            "reflections on the revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rights of Man",
+          "aliases": [
+            "the rights of man"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Common Sense",
+          "aliases": [
+            "paine's common sense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Democracy in America",
+          "aliases": [
+            "de la democratie en amerique"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philosophy of Right",
+          "aliases": [
+            "elements of the philosophy of right",
+            "grundlinien der philosophie des rechts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Science of Logic",
+          "aliases": [
+            "hegel's logic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The World as Will and Representation",
+          "aliases": [
+            "world as will and representation",
+            "world as will and idea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Either/Or",
+          "aliases": [
+            "either or",
+            "enten-eller"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Sickness Unto Death",
+          "aliases": [
+            "sickness unto death"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Concept of Anxiety",
+          "aliases": [
+            "concept of dread"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Gay Science",
+          "aliases": [
+            "the joyful wisdom",
+            "joyful science",
+            "gay science"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Twilight of the Idols",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Birth of Tragedy",
+          "aliases": [
+            "birth of tragedy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Human, All Too Human",
+          "aliases": [
+            "human all too human"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ecce Homo",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Antichrist",
+          "aliases": [
+            "antichrist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The German Ideology",
+          "aliases": [
+            "german ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic and Philosophic Manuscripts of 1844",
+          "aliases": [
+            "1844 manuscripts",
+            "paris manuscripts",
+            "economic and philosophical manuscripts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theses on Feuerbach",
+          "aliases": [
+            "thesis on feuerbach"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Grundrisse",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "On the Jewish Question",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critique of the Gotha Programme",
+          "aliases": [
+            "critique of the gotha program",
+            "gotha program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Walden",
+          "aliases": [
+            "life in the woods"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Self-Reliance",
+          "aliases": [
+            "self reliance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Will to Believe",
+          "aliases": [
+            "will to believe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "A Letter Concerning Toleration",
+          "aliases": [
+            "letter concerning toleration",
+            "letter on toleration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emile",
+          "aliases": [
+            "emile, or on education",
+            "emile or on education"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "What Is Enlightenment?",
+          "aliases": [
+            "an answer to the question what is enlightenment",
+            "what is enlightenment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Religion within the Boundaries of Mere Reason",
+          "aliases": [
+            "religion within the limits of reason alone",
+            "religion within the bounds of bare reason"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "An Enquiry Concerning Human Understanding",
+          "aliases": [
+            "enquiry concerning human understanding",
+            "inquiry concerning human understanding",
+            "first enquiry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "An Enquiry Concerning the Principles of Morals",
+          "aliases": [
+            "enquiry concerning the principles of morals",
+            "second enquiry"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dialogues Concerning Natural Religion",
+          "aliases": [
+            "dialogues on natural religion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Considerations on Representative Government",
+          "aliases": [
+            "representative government"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Principles of Political Economy",
+          "aliases": [
+            "mill principles of political economy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "A System of Logic",
+          "aliases": [
+            "system of logic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Discourses on Livy",
+          "aliases": [
+            "discorsi",
+            "discourses on the first decade of titus livy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Passions of the Soul",
+          "aliases": [
+            "passions of the soul"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Principles of Philosophy",
+          "aliases": [
+            "descartes principles of philosophy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Discourse on the Arts and Sciences",
+          "aliases": [
+            "first discourse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "A Fragment on Government",
+          "aliases": [
+            "fragment on government"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Panopticon",
+          "aliases": [
+            "the panopticon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Persian Letters",
+          "aliases": [
+            "lettres persanes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philosophical Dictionary",
+          "aliases": [
+            "dictionnaire philosophique"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The New Atlantis",
+          "aliases": [
+            "new atlantis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Fable of the Bees",
+          "aliases": [
+            "fable of the bees"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Principles of Human Knowledge",
+          "aliases": [
+            "treatise concerning the principles of human knowledge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Three Dialogues between Hylas and Philonous",
+          "aliases": [
+            "three dialogues",
+            "hylas and philonous"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sermons",
+          "aliases": [
+            "butler's sermons",
+            "fifteen sermons"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Methods of Ethics",
+          "aliases": [
+            "methods of ethics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Concluding Unscientific Postscript",
+          "aliases": [
+            "unscientific postscript",
+            "postscript"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-works-contemporary",
+      "event": "ld",
+      "theme": "works",
+      "text": "Name a book of 20th- or 21st-century philosophy",
+      "answers": [
+        {
+          "text": "A Theory of Justice",
+          "aliases": [
+            "theory of justice"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Being and Nothingness",
+          "aliases": [
+            "l'etre et le neant"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anarchy, State, and Utopia",
+          "aliases": [
+            "anarchy state and utopia",
+            "asu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Animal Liberation",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "The Second Sex",
+          "aliases": [
+            "second sex"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Discipline and Punish",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "The Wretched of the Earth",
+          "aliases": [
+            "wretched of the earth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Black Skin, White Masks",
+          "aliases": [
+            "black skin white masks"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gender Trouble",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Political Liberalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Law of Peoples",
+          "aliases": [
+            "law of peoples"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Justice as Fairness: A Restatement",
+          "aliases": [
+            "justice as fairness a restatement",
+            "restatement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Practical Ethics",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "After Virtue",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Human Condition",
+          "aliases": [
+            "human condition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Origins of Totalitarianism",
+          "aliases": [
+            "origins of totalitarianism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eichmann in Jerusalem",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Myth of Sisyphus",
+          "aliases": [
+            "myth of sisyphus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Being and Time",
+          "aliases": [
+            "sein und zeit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Existentialism Is a Humanism",
+          "aliases": [
+            "existentialism is a humanism",
+            "existentialism and humanism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Orientalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "The Souls of Black Folk",
+          "aliases": [
+            "souls of black folk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reasons and Persons",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "On What Matters",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "What We Owe to Each Other",
+          "aliases": [
+            "wwoeo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spheres of Justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberalism and the Limits of Justice",
+          "aliases": [
+            "limits of justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Justice: What's the Right Thing to Do?",
+          "aliases": [
+            "justice whats the right thing to do",
+            "sandel justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Taking Rights Seriously",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Law's Empire",
+          "aliases": [
+            "laws empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Concept of Law",
+          "aliases": [
+            "concept of law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Morality of Law",
+          "aliases": [
+            "morality of law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whose Justice? Which Rationality?",
+          "aliases": [
+            "whose justice which rationality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dependent Rational Animals",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sources of the Self",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethics and the Limits of Philosophy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral Luck",
+          "aliases": [
+            "williams moral luck"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Utilitarianism: For and Against",
+          "aliases": [
+            "utilitarianism for and against"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Expanding Circle",
+          "aliases": [
+            "expanding circle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Life You Can Save",
+          "aliases": [
+            "life you can save"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moral Thinking",
+          "aliases": [
+            "hare moral thinking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Freedom and Reason",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Sources of Normativity",
+          "aliases": [
+            "sources of normativity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Creating Capabilities",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frontiers of Justice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Development as Freedom",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Idea of Justice",
+          "aliases": [
+            "idea of justice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inequality Reexamined",
+          "aliases": [
+            "inequality re-examined"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "In a Different Voice",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Caring",
+          "aliases": [
+            "noddings caring"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maternal Thinking",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ain't I a Woman",
+          "aliases": [
+            "aint i a woman",
+            "ain't i a woman?"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Feminine Mystique",
+          "aliases": [
+            "feminine mystique"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sexual Politics",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bodies That Matter",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Precarious Life",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The History of Sexuality",
+          "aliases": [
+            "history of sexuality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Madness and Civilization",
+          "aliases": [
+            "history of madness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Order of Things",
+          "aliases": [
+            "order of things",
+            "les mots et les choses"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Archaeology of Knowledge",
+          "aliases": [
+            "archaeology of knowledge"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Of Grammatology",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Writing and Difference",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Postmodern Condition",
+          "aliases": [
+            "postmodern condition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Simulacra and Simulation",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Society of the Spectacle",
+          "aliases": [
+            "society of the spectacle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dialectic of Enlightenment",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "One-Dimensional Man",
+          "aliases": [
+            "one dimensional man"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eros and Civilization",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Negative Dialectics",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Theory of Communicative Action",
+          "aliases": [
+            "theory of communicative action"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Between Facts and Norms",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Totality and Infinity",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Otherwise than Being",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "I and Thou",
+          "aliases": [
+            "ich und du"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Ethics of Ambiguity",
+          "aliases": [
+            "ethics of ambiguity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nausea",
+          "aliases": [
+            "la nausee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Rebel",
+          "aliases": [
+            "the rebel camus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tractatus Logico-Philosophicus",
+          "aliases": [
+            "tractatus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philosophical Investigations",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Naming and Necessity",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Word and Object",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Language, Truth and Logic",
+          "aliases": [
+            "language truth and logic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philosophy and the Mirror of Nature",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Contingency, Irony, and Solidarity",
+          "aliases": [
+            "contingency irony and solidarity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Structure of Scientific Revolutions",
+          "aliases": [
+            "structure of scientific revolutions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Logic of Scientific Discovery",
+          "aliases": [
+            "logic of scientific discovery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Open Society and Its Enemies",
+          "aliases": [
+            "open society and its enemies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Road to Serfdom",
+          "aliases": [
+            "road to serfdom"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Constitution of Liberty",
+          "aliases": [
+            "constitution of liberty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capitalism and Freedom",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atlas Shrugged",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "The Fountainhead",
+          "aliases": [
+            "fountainhead"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Democracy and Education",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Experience and Nature",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Art as Experience",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reconstruction in Philosophy",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Public and Its Problems",
+          "aliases": [
+            "public and its problems"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Principia Mathematica",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Between Past and Future",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "On Revolution",
+          "aliases": [
+            "arendt on revolution"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "On Violence",
+          "aliases": [
+            "arendt on violence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Four Essays on Liberty",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Crooked Timber of Humanity",
+          "aliases": [
+            "crooked timber of humanity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shame and Necessity",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mind and World",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Consciousness Explained",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Conscious Mind",
+          "aliases": [
+            "conscious mind"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The View from Nowhere",
+          "aliases": [
+            "view from nowhere"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mortal Questions",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Fragility of Goodness",
+          "aliases": [
+            "fragility of goodness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Natural Goodness",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Intention",
+          "aliases": [
+            "anscombe intention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Republicanism: A Theory of Freedom and Government",
+          "aliases": [
+            "republicanism",
+            "pettit republicanism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Imperative of Responsibility",
+          "aliases": [
+            "imperative of responsibility"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Justice, Gender, and the Family",
+          "aliases": [
+            "justice gender and the family"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Sexual Contract",
+          "aliases": [
+            "sexual contract"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Racial Contract",
+          "aliases": [
+            "racial contract"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Justice and the Politics of Difference",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The New Jim Crow",
+          "aliases": [
+            "new jim crow"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Between the World and Me",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Faces at the Bottom of the Well",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Critical Race Theory: An Introduction",
+          "aliases": [
+            "critical race theory an introduction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "In the Break",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Scenes of Subjection",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Red, White, and Black",
+          "aliases": [
+            "red white and black"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Afropessimism",
+          "aliases": [
+            "afro-pessimism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Specters of Marx",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anti-Oedipus",
+          "aliases": [
+            "anti oedipus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "A Thousand Plateaus",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Difference and Repetition",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Homo Sacer",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Empire",
+          "aliases": [
+            "hardt and negri empire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "A Cyborg Manifesto",
+          "aliases": [
+            "cyborg manifesto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Ethics of Authenticity",
+          "aliases": [
+            "ethics of authenticity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Fatal Conceit",
+          "aliases": [
+            "fatal conceit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Doing Good Better",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Precipice",
+          "aliases": [
+            "precipice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "What We Owe the Future",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philosophical Explanations",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Examined Life",
+          "aliases": [
+            "examined life"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Truth and Method",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Phenomenology of Perception",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ideas",
+          "aliases": [
+            "ideas pertaining to a pure phenomenology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Logical Investigations",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Crisis of the European Sciences",
+          "aliases": [
+            "crisis of the european sciences"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Critique of Dialectical Reason",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Stranger",
+          "aliases": [
+            "the outsider",
+            "l'etranger"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Plague",
+          "aliases": [
+            "la peste"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Women, Race, and Class",
+          "aliases": [
+            "women race and class"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sister Outsider",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Feminist Theory: From Margin to Center",
+          "aliases": [
+            "from margin to center",
+            "feminist theory from margin to center"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Can the Subaltern Speak?",
+          "aliases": [
+            "can the subaltern speak"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Location of Culture",
+          "aliases": [
+            "location of culture"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Culture and Imperialism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Black Atlantic",
+          "aliases": [
+            "black atlantic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black Marxism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "How Europe Underdeveloped Africa",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Discourse on Colonialism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Dialectic of Sex",
+          "aliases": [
+            "dialectic of sex"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Right and the Good",
+          "aliases": [
+            "right and the good"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethics: Inventing Right and Wrong",
+          "aliases": [
+            "inventing right and wrong"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equality and Partiality",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Possibility of Altruism",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

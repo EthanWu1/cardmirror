@@ -1,0 +1,2144 @@
+{
+  "slice": "ld-philosophy",
+  "prompts": [
+    {
+      "id": "xl-ld-philosophy-american",
+      "event": "ld",
+      "theme": "national-philosophers",
+      "text": "Name an American philosopher",
+      "answers": [
+        {
+          "text": "John Dewey",
+          "aliases": [
+            "dewey"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Rawls",
+          "aliases": [
+            "rawls"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "William James",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Ralph Waldo Emerson",
+          "aliases": [
+            "emerson"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Henry David Thoreau",
+          "aliases": [
+            "thoreau"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Robert Nozick",
+          "aliases": [
+            "nozick"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Charles Sanders Peirce",
+          "aliases": [
+            "peirce"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Richard Rorty",
+          "aliases": [
+            "rorty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "W. V. O. Quine",
+          "aliases": [
+            "quine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Martha Nussbaum",
+          "aliases": [
+            "nussbaum"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judith Butler",
+          "aliases": [
+            "butler"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ayn Rand",
+          "aliases": [
+            "rand"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cornel West",
+          "aliases": [
+            "west"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Josiah Royce",
+          "aliases": [
+            "royce"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George Santayana",
+          "aliases": [
+            "santayana"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George Herbert Mead",
+          "aliases": [
+            "mead"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alfred North Whitehead",
+          "aliases": [
+            "whitehead"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hilary Putnam",
+          "aliases": [
+            "putnam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saul Kripke",
+          "aliases": [
+            "kripke"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "David Lewis",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Donald Davidson",
+          "aliases": [
+            "davidson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wilfrid Sellars",
+          "aliases": [
+            "sellars"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nelson Goodman",
+          "aliases": [
+            "goodman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Searle",
+          "aliases": [
+            "searle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Daniel Dennett",
+          "aliases": [
+            "dennett"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Nagel",
+          "aliases": [
+            "nagel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ronald Dworkin",
+          "aliases": [
+            "dworkin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Kuhn",
+          "aliases": [
+            "kuhn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michael Sandel",
+          "aliases": [
+            "sandel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michael Walzer",
+          "aliases": [
+            "walzer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Christine Korsgaard",
+          "aliases": [
+            "korsgaard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "T. M. Scanlon",
+          "aliases": [
+            "scanlon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harry Frankfurt",
+          "aliases": [
+            "frankfurt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judith Jarvis Thomson",
+          "aliases": [
+            "thomson",
+            "judith thomson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stanley Cavell",
+          "aliases": [
+            "cavell"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Brandom",
+          "aliases": [
+            "brandom"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jerry Fodor",
+          "aliases": [
+            "fodor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ned Block",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jaegwon Kim",
+          "aliases": [
+            "kim"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alvin Plantinga",
+          "aliases": [
+            "plantinga"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Edmund Gettier",
+          "aliases": [
+            "gettier"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Roderick Chisholm",
+          "aliases": [
+            "chisholm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Catharine MacKinnon",
+          "aliases": [
+            "mackinnon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Susan Moller Okin",
+          "aliases": [
+            "okin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Donna Haraway",
+          "aliases": [
+            "haraway"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "bell hooks",
+          "aliases": [
+            "hooks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Angela Davis",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alain Locke",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "W. E. B. Du Bois",
+          "aliases": [
+            "du bois",
+            "dubois"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Noam Chomsky",
+          "aliases": [
+            "chomsky"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Murray Rothbard",
+          "aliases": [
+            "rothbard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chauncey Wright",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jonathan Edwards",
+          "aliases": [
+            "edwards"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Benjamin Franklin",
+          "aliases": [
+            "franklin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Orestes Brownson",
+          "aliases": [
+            "brownson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Margaret Fuller",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bronson Alcott",
+          "aliases": [
+            "alcott"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Fiske",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Francis Ellingwood Abbot",
+          "aliases": [
+            "abbot"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "C. I. Lewis",
+          "aliases": [
+            "clarence irving lewis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Susanne Langer",
+          "aliases": [
+            "langer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sidney Hook",
+          "aliases": [
+            "hook"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paul Weiss",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charles Hartshorne",
+          "aliases": [
+            "hartshorne"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arthur Danto",
+          "aliases": [
+            "danto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Susan Haack",
+          "aliases": [
+            "haack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cheshire Calhoun",
+          "aliases": [
+            "calhoun"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Annette Baier",
+          "aliases": [
+            "baier"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Virginia Held",
+          "aliases": [
+            "held"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elizabeth Anderson",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peter Unger",
+          "aliases": [
+            "unger"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shelly Kagan",
+          "aliases": [
+            "kagan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Frances Kamm",
+          "aliases": [
+            "kamm",
+            "f. m. kamm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joshua Greene",
+          "aliases": [
+            "greene"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brand Blanshard",
+          "aliases": [
+            "blanshard"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-eastern",
+      "event": "ld",
+      "theme": "eastern-philosophy",
+      "text": "Name an Asian or Eastern philosopher or sage",
+      "answers": [
+        {
+          "text": "Confucius",
+          "aliases": [
+            "kongzi",
+            "kong fuzi"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Laozi",
+          "aliases": [
+            "lao tzu",
+            "lao-tzu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Buddha",
+          "aliases": [
+            "siddhartha gautama",
+            "gautama buddha",
+            "the buddha",
+            "shakyamuni"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mencius",
+          "aliases": [
+            "mengzi",
+            "meng tzu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zhuangzi",
+          "aliases": [
+            "chuang tzu",
+            "zhuang zhou"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sun Tzu",
+          "aliases": [
+            "sunzi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mahatma Gandhi",
+          "aliases": [
+            "gandhi",
+            "mohandas gandhi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Xunzi",
+          "aliases": [
+            "hsun tzu",
+            "hsun-tzu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mozi",
+          "aliases": [
+            "mo tzu",
+            "mo di"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Han Feizi",
+          "aliases": [
+            "han fei",
+            "han fei tzu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nagarjuna",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Adi Shankara",
+          "aliases": [
+            "shankara",
+            "shankaracharya",
+            "adi shankaracharya"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zhu Xi",
+          "aliases": [
+            "chu hsi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wang Yangming",
+          "aliases": [
+            "wang yang-ming",
+            "wang shouren"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dogen",
+          "aliases": [
+            "eihei dogen",
+            "dogen zenji"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nichiren",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shang Yang",
+          "aliases": [
+            "lord shang"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dong Zhongshu",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rabindranath Tagore",
+          "aliases": [
+            "tagore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Swami Vivekananda",
+          "aliases": [
+            "vivekananda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sri Aurobindo",
+          "aliases": [
+            "aurobindo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sarvepalli Radhakrishnan",
+          "aliases": [
+            "radhakrishnan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "B. R. Ambedkar",
+          "aliases": [
+            "ambedkar",
+            "br ambedkar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kautilya",
+          "aliases": [
+            "chanakya"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vasubandhu",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dignaga",
+          "aliases": [
+            "dinnaga"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dharmakirti",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shantideva",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bodhidharma",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Huineng",
+          "aliases": [
+            "hui-neng"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nishida Kitaro",
+          "aliases": [
+            "nishida"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Watsuji Tetsuro",
+          "aliases": [
+            "watsuji"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mahavira",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ramanuja",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Madhva",
+          "aliases": [
+            "madhvacharya"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Patanjali",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kukai",
+          "aliases": [
+            "kobo daishi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shinran",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Honen",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zhou Dunyi",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zhang Zai",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cheng Yi",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cheng Hao",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gongsun Long",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hui Shi",
+          "aliases": [
+            "huizi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Liezi",
+          "aliases": [
+            "lie yukou"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wang Chong",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kang Youwei",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Liang Qichao",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Asanga",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Candrakirti",
+          "aliases": [
+            "chandrakirti"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tsongkhapa",
+          "aliases": [
+            "je tsongkhapa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gautama Akshapada",
+          "aliases": [
+            "akshapada gautama",
+            "gotama"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kanada",
+          "aliases": [
+            "kanada the sage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kapila",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jaimini",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gangesa",
+          "aliases": [
+            "gangesha upadhyaya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jiddu Krishnamurti",
+          "aliases": [
+            "krishnamurti"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Motoori Norinaga",
+          "aliases": [
+            "norinaga"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ogyu Sorai",
+          "aliases": [
+            "sorai"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fukuzawa Yukichi",
+          "aliases": [
+            "fukuzawa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nishitani Keiji",
+          "aliases": [
+            "nishitani"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wonhyo",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yi Hwang",
+          "aliases": [
+            "toegye"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yi I",
+          "aliases": [
+            "yulgok"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chinul",
+          "aliases": [
+            "jinul"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-medieval",
+      "event": "ld",
+      "theme": "medieval-philosophy",
+      "text": "Name a medieval philosopher or theologian (Christian, Islamic or Jewish)",
+      "answers": [
+        {
+          "text": "Thomas Aquinas",
+          "aliases": [
+            "aquinas",
+            "st thomas aquinas"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Augustine of Hippo",
+          "aliases": [
+            "augustine",
+            "st augustine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Maimonides",
+          "aliases": [
+            "moses maimonides",
+            "rambam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Avicenna",
+          "aliases": [
+            "ibn sina"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Averroes",
+          "aliases": [
+            "ibn rushd"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anselm of Canterbury",
+          "aliases": [
+            "anselm",
+            "st anselm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "William of Ockham",
+          "aliases": [
+            "ockham",
+            "occam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Boethius",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Peter Abelard",
+          "aliases": [
+            "abelard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Al-Ghazali",
+          "aliases": [
+            "ghazali",
+            "al ghazali"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Duns Scotus",
+          "aliases": [
+            "john duns scotus",
+            "scotus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bonaventure",
+          "aliases": [
+            "st bonaventure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Albertus Magnus",
+          "aliases": [
+            "albert the great",
+            "st albert"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Al-Farabi",
+          "aliases": [
+            "alfarabi",
+            "farabi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Al-Kindi",
+          "aliases": [
+            "alkindi",
+            "kindi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ibn Khaldun",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ibn Tufayl",
+          "aliases": [
+            "abubacer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ibn Bajja",
+          "aliases": [
+            "avempace"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ibn Arabi",
+          "aliases": [
+            "ibn al-arabi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Suhrawardi",
+          "aliases": [
+            "al-suhrawardi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mulla Sadra",
+          "aliases": [
+            "sadr al-din shirazi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Roger Bacon",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peter Lombard",
+          "aliases": [
+            "lombard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Scotus Eriugena",
+          "aliases": [
+            "eriugena",
+            "scotus eriugena"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Meister Eckhart",
+          "aliases": [
+            "eckhart"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nicholas of Cusa",
+          "aliases": [
+            "cusanus",
+            "nicolaus cusanus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jean Buridan",
+          "aliases": [
+            "buridan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marsilius of Padua",
+          "aliases": [
+            "marsilius"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hildegard of Bingen",
+          "aliases": [
+            "hildegard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Robert Grosseteste",
+          "aliases": [
+            "grosseteste"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gersonides",
+          "aliases": [
+            "levi ben gershon",
+            "ralbag"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saadia Gaon",
+          "aliases": [
+            "saadia",
+            "saadiah gaon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Judah Halevi",
+          "aliases": [
+            "yehuda halevi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solomon ibn Gabirol",
+          "aliases": [
+            "ibn gabirol",
+            "avicebron"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pseudo-Dionysius",
+          "aliases": [
+            "pseudo dionysius",
+            "dionysius the areopagite"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John of Damascus",
+          "aliases": [
+            "john damascene"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maximus the Confessor",
+          "aliases": [
+            "maximus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gregory of Nyssa",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ambrose of Milan",
+          "aliases": [
+            "ambrose",
+            "st ambrose"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jerome",
+          "aliases": [
+            "st jerome"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alcuin",
+          "aliases": [
+            "alcuin of york"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John of Salisbury",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Siger of Brabant",
+          "aliases": [
+            "siger"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Henry of Ghent",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Giles of Rome",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nicole Oresme",
+          "aliases": [
+            "oresme"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heloise",
+          "aliases": [
+            "heloise d'argenteuil",
+            "héloïse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Catherine of Siena",
+          "aliases": [
+            "st catherine of siena"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Julian of Norwich",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marguerite Porete",
+          "aliases": [
+            "porete"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dante Alighieri",
+          "aliases": [
+            "dante"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Walter Burley",
+          "aliases": [
+            "burley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gilbert of Poitiers",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bernard of Clairvaux",
+          "aliases": [
+            "bernard"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peter Damian",
+          "aliases": [
+            "damian"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anselm of Laon",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "William of Auvergne",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ramon Llull",
+          "aliases": [
+            "raymond lull",
+            "llull",
+            "lull"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thierry of Chartres",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dietrich of Freiberg",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Henry Suso",
+          "aliases": [
+            "suso"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Johannes Tauler",
+          "aliases": [
+            "tauler"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ibn Hazm",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ibn Taymiyya",
+          "aliases": [
+            "ibn taymiyyah",
+            "taymiyyah"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Al-Razi",
+          "aliases": [
+            "abu bakr al-razi",
+            "rhazes"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Miskawayh",
+          "aliases": [
+            "ibn miskawayh"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Al-Ash'ari",
+          "aliases": [
+            "ashari",
+            "al-ashari"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Al-Maturidi",
+          "aliases": [
+            "maturidi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Al-Shahrastani",
+          "aliases": [
+            "shahrastani"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fakhr al-Din al-Razi",
+          "aliases": [
+            "fakhr al-din razi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nasir al-Din al-Tusi",
+          "aliases": [
+            "tusi",
+            "al-tusi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moses of Narbonne",
+          "aliases": [
+            "narboni"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Abraham ibn Daud",
+          "aliases": [
+            "ibn daud"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph Albo",
+          "aliases": [
+            "albo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Isaac Israeli",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bahya ibn Paquda",
+          "aliases": [
+            "bahya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hasdai Crescas",
+          "aliases": [
+            "crescas"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-ld-philosophy-schools",
+      "event": "ld",
+      "theme": "philosophical-schools",
+      "text": "Name a philosophical school, movement or -ism",
+      "answers": [
+        {
+          "text": "Stoicism",
+          "aliases": [
+            "stoic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Existentialism",
+          "aliases": [
+            "existentialist"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Utilitarianism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Pragmatism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Empiricism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Rationalism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Idealism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Postmodernism",
+          "aliases": [
+            "postmodern"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Marxism",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Epicureanism",
+          "aliases": [
+            "epicurean"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Skepticism",
+          "aliases": [
+            "scepticism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cynicism",
+          "aliases": [
+            "cynics",
+            "cynic school"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Platonism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neoplatonism",
+          "aliases": [
+            "neo-platonism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Scholasticism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Humanism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Romanticism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transcendentalism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Positivism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Logical positivism",
+          "aliases": [
+            "logical empiricism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Phenomenology",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Structuralism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poststructuralism",
+          "aliases": [
+            "post-structuralism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Critical theory",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Analytic philosophy",
+          "aliases": [
+            "analytic tradition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Continental philosophy",
+          "aliases": [
+            "continental tradition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Materialism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nihilism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Absurdism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deconstruction",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Confucianism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Daoism",
+          "aliases": [
+            "taoism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Buddhism",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aristotelianism",
+          "aliases": [
+            "peripatetic school",
+            "peripatetics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "German idealism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hermeneutics",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ordinary language philosophy",
+          "aliases": [
+            "oxford philosophy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Process philosophy",
+          "aliases": [
+            "process thought"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Personalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Naturalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Realism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nominalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conceptualism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Queer theory",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critical race theory",
+          "aliases": [
+            "crt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Postcolonialism",
+          "aliases": [
+            "postcolonial theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Afropessimism",
+          "aliases": [
+            "afro-pessimism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mohism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Legalism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vedanta",
+          "aliases": [
+            "advaita vedanta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zen",
+          "aliases": [
+            "zen buddhism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jainism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pre-Socratic philosophy",
+          "aliases": [
+            "presocratics",
+            "pre-socratics",
+            "presocratic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atomism",
+          "aliases": [
+            "atomists"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sophism",
+          "aliases": [
+            "sophists",
+            "the sophists"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cartesianism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kantianism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hegelianism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neo-Kantianism",
+          "aliases": [
+            "neokantianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frankfurt School",
+          "aliases": [
+            "the frankfurt school"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vienna Circle",
+          "aliases": [
+            "wiener kreis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scottish Common Sense philosophy",
+          "aliases": [
+            "common sense realism",
+            "scottish common sense"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Objectivism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mysticism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kyoto School",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pythagoreanism",
+          "aliases": [
+            "pythagoreans"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eleatic school",
+          "aliases": [
+            "eleatics",
+            "eleaticism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Milesian school",
+          "aliases": [
+            "milesians",
+            "ionian school"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cyrenaicism",
+          "aliases": [
+            "cyrenaics",
+            "cyrenaic school"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Megarian school",
+          "aliases": [
+            "megarians",
+            "megarics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Academic skepticism",
+          "aliases": [
+            "academics",
+            "new academy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pyrrhonism",
+          "aliases": [
+            "pyrrhonian skepticism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spinozism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Occasionalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vitalism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Young Hegelians",
+          "aliases": [
+            "left hegelians",
+            "young hegelian"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "British idealism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cambridge Platonists",
+          "aliases": [
+            "cambridge platonism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Neo-pragmatism",
+          "aliases": [
+            "neopragmatism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Averroism",
+          "aliases": [
+            "latin averroism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gnosticism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sufism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samkhya",
+          "aliases": [
+            "sankhya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nyaya",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mimamsa",
+          "aliases": [
+            "purva mimamsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charvaka",
+          "aliases": [
+            "carvaka",
+            "lokayata"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Madhyamaka",
+          "aliases": [
+            "middle way school"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yogacara",
+          "aliases": [
+            "consciousness-only school"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Neo-Confucianism",
+          "aliases": [
+            "neoconfucianism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "School of Names",
+          "aliases": [
+            "logicians",
+            "mingjia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yin-Yang school",
+          "aliases": [
+            "school of yin and yang",
+            "naturalists"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Effective altruism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transhumanism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Speculative realism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Object-oriented ontology",
+          "aliases": [
+            "ooo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "New materialism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eliminativism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Situationism",
+          "aliases": [
+            "situationist international"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fideism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutazilism",
+          "aliases": [
+            "mutazila",
+            "mu'tazila"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ash'arism",
+          "aliases": [
+            "asharism",
+            "ashari school"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Illuminationism",
+          "aliases": [
+            "ishraqi",
+            "ishraq"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

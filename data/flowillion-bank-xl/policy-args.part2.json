@@ -1,0 +1,2022 @@
+{
+  "slice": "policy-args",
+  "prompts": [
+    {
+      "id": "xl-policy-args-impact",
+      "event": "policy",
+      "theme": "impact",
+      "text": "Name an impact claimed in a policy debate round",
+      "answers": [
+        {
+          "text": "Extinction",
+          "aliases": [
+            "human extinction",
+            "omnicide"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nuclear war",
+          "aliases": [
+            "nuke war",
+            "nuclear holocaust",
+            "nuclear exchange",
+            "WWIII",
+            "World War III"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Climate change",
+          "aliases": [
+            "global warming",
+            "warming"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Great power war",
+          "aliases": [
+            "great-power war",
+            "war between great powers"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Economic collapse",
+          "aliases": [
+            "economic decline",
+            "depression",
+            "recession",
+            "econ collapse"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Pandemic",
+          "aliases": [
+            "disease",
+            "disease spread"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Genocide",
+          "aliases": [
+            "mass atrocity"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Structural violence",
+          "aliases": [
+            "systemic violence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Terrorism",
+          "aliases": [
+            "terrorist attack",
+            "terror attack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear terrorism",
+          "aliases": [
+            "nuclear terror",
+            "dirty bomb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Biodiversity loss",
+          "aliases": [
+            "species extinction",
+            "loss of biodiversity",
+            "sixth mass extinction"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bioterrorism",
+          "aliases": [
+            "bioterror",
+            "biological attack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poverty",
+          "aliases": [
+            "global poverty",
+            "extreme poverty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Famine",
+          "aliases": [
+            "starvation",
+            "food insecurity",
+            "hunger"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nuclear winter",
+          "aliases": [
+            "nuclear famine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cyberwar",
+          "aliases": [
+            "cyber attack",
+            "cyberattack",
+            "cyber war"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Proliferation",
+          "aliases": [
+            "nuclear proliferation",
+            "prolif"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Racism",
+          "aliases": [
+            "systemic racism",
+            "anti-blackness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ocean acidification",
+          "aliases": [
+            "ocean acid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Water scarcity",
+          "aliases": [
+            "water wars",
+            "water shortages",
+            "water conflict"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resource wars",
+          "aliases": [
+            "resource conflict",
+            "resource scarcity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethnic conflict",
+          "aliases": [
+            "ethnic violence",
+            "sectarian violence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil war",
+          "aliases": [
+            "intrastate war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Authoritarianism",
+          "aliases": [
+            "dictatorship",
+            "democratic backsliding",
+            "autocracy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fascism",
+          "aliases": [
+            "fascist takeover"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Patriarchy",
+          "aliases": [
+            "sexism",
+            "gender violence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Imperialism",
+          "aliases": [
+            "empire",
+            "neo-imperialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Colonialism",
+          "aliases": [
+            "settler colonialism",
+            "colonial violence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environmental degradation",
+          "aliases": [
+            "ecological collapse",
+            "ecosystem collapse",
+            "environmental collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Refugee crisis",
+          "aliases": [
+            "mass migration",
+            "refugees",
+            "migration crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Human rights violations",
+          "aliases": [
+            "human rights abuses",
+            "atrocities"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Slavery",
+          "aliases": [
+            "human trafficking",
+            "trafficking",
+            "modern slavery"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ecocide",
+          "aliases": [
+            "environmental destruction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regional war",
+          "aliases": [
+            "regional conflict",
+            "limited war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Great Depression",
+          "aliases": [
+            "global depression",
+            "second great depression"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hyperinflation",
+          "aliases": [
+            "currency collapse",
+            "dollar collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inequality",
+          "aliases": [
+            "wealth inequality",
+            "income inequality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social death",
+          "aliases": [
+            "natal alienation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ontological violence",
+          "aliases": [
+            "ontological death"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dehumanization",
+          "aliases": [
+            "othering",
+            "dehumanisation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nuclear accident",
+          "aliases": [
+            "accidental launch",
+            "accidental nuclear war",
+            "nuclear meltdown"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global recession",
+          "aliases": [
+            "global economic crisis",
+            "financial crisis",
+            "economic crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Total war",
+          "aliases": [
+            "world war",
+            "global war"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Loss of democracy",
+          "aliases": [
+            "democratic collapse",
+            "democracy collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mass incarceration",
+          "aliases": [
+            "incarceration",
+            "prison violence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Police violence",
+          "aliases": [
+            "police brutality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "State failure",
+          "aliases": [
+            "failed states",
+            "failed state"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arms race",
+          "aliases": [
+            "arms races",
+            "nuclear arms race"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deforestation",
+          "aliases": [
+            "rainforest destruction",
+            "forest loss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Air pollution",
+          "aliases": [
+            "pollution",
+            "smog"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Antibiotic resistance",
+          "aliases": [
+            "superbugs",
+            "AMR",
+            "antimicrobial resistance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Soil degradation",
+          "aliases": [
+            "topsoil loss",
+            "soil erosion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Overpopulation",
+          "aliases": [
+            "population explosion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ozone depletion",
+          "aliases": [
+            "ozone hole"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sea level rise",
+          "aliases": [
+            "rising seas",
+            "coastal flooding"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mass extinction",
+          "aliases": [
+            "ecosystem extinction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Surveillance state",
+          "aliases": [
+            "totalitarianism",
+            "police state"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cultural genocide",
+          "aliases": [
+            "ethnocide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistemic violence",
+          "aliases": [
+            "epistemicide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heteronormativity",
+          "aliases": [
+            "homophobia",
+            "queer violence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ableist violence",
+          "aliases": [
+            "ableism",
+            "eugenics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gendercide",
+          "aliases": [
+            "femicide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Revolution",
+          "aliases": [
+            "political instability"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Banking collapse",
+          "aliases": [
+            "bank runs",
+            "financial contagion",
+            "bank failures"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Space war",
+          "aliases": [
+            "space conflict",
+            "weaponization of space"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Societal collapse",
+          "aliases": [
+            "civilizational collapse",
+            "collapse of civilization"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-theory-shell",
+      "event": "policy",
+      "theme": "theory",
+      "text": "Name a theory argument or shell",
+      "answers": [
+        {
+          "text": "Conditionality bad",
+          "aliases": [
+            "condo bad",
+            "condo",
+            "conditionality"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dispositionality bad",
+          "aliases": [
+            "dispo bad",
+            "dispo",
+            "dispositionality"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "PICs bad",
+          "aliases": [
+            "PIC bad",
+            "plan inclusive counterplans bad"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Process counterplans bad",
+          "aliases": [
+            "process CPs bad",
+            "process bad"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Consult counterplans bad",
+          "aliases": [
+            "consult bad",
+            "consult CPs bad",
+            "consultation bad"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Delay counterplans bad",
+          "aliases": [
+            "delay bad",
+            "delay CPs bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Condition counterplans bad",
+          "aliases": [
+            "conditions bad",
+            "conditions CPs bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Agent counterplans bad",
+          "aliases": [
+            "agent CPs bad",
+            "agent bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "International fiat bad",
+          "aliases": [
+            "international counterplans bad",
+            "intl fiat bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Multiple actor fiat bad",
+          "aliases": [
+            "multi-actor fiat bad",
+            "multi-actor fiat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Word PICs bad",
+          "aliases": [
+            "word PIC bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Multi-plank counterplans bad",
+          "aliases": [
+            "multi-plank bad",
+            "multi plank bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Severance perms bad",
+          "aliases": [
+            "severance bad",
+            "severance perms are a voter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intrinsic perms bad",
+          "aliases": [
+            "intrinsicness bad",
+            "intrinsic perms"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vague alternatives bad",
+          "aliases": [
+            "vague alts bad",
+            "vague alt bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "PIKs bad",
+          "aliases": [
+            "PIK bad",
+            "plan inclusive kritiks bad",
+            "plan inclusive K bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Floating PIKs bad",
+          "aliases": [
+            "floating PIK bad",
+            "floating PIKs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alternative fiat bad",
+          "aliases": [
+            "alt fiat bad",
+            "utopian fiat bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Judge kick bad",
+          "aliases": [
+            "judge kick",
+            "judge kicking bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Contradictory arguments bad",
+          "aliases": [
+            "contradictions bad",
+            "contradictory advocacies bad",
+            "contradictory positions bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Specification bad",
+          "aliases": [
+            "spec bad",
+            "spec arguments bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disclosure theory",
+          "aliases": [
+            "disclosure bad",
+            "disclosure",
+            "disclosure shell",
+            "open source"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kritiks bad",
+          "aliases": [
+            "K bad",
+            "Ks bad",
+            "kritik bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kritikal affirmatives bad",
+          "aliases": [
+            "K affs bad",
+            "K aff bad",
+            "critical affs bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Politics disadvantages bad",
+          "aliases": [
+            "politics bad",
+            "ptx bad",
+            "politics DA bad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Generic disadvantages bad",
+          "aliases": [
+            "generics bad",
+            "generic DA bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fiat bad",
+          "aliases": [
+            "no fiat",
+            "fiat is illusory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Negation fiat bad",
+          "aliases": [
+            "neg fiat bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan vagueness",
+          "aliases": [
+            "vague plan bad",
+            "plan vague",
+            "vague plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan flaw",
+          "aliases": [
+            "plan flaws",
+            "plan text flaw",
+            "plan flaw is a voter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cites theory",
+          "aliases": [
+            "cites bad",
+            "citation theory",
+            "misciting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Round reports theory",
+          "aliases": [
+            "round reports",
+            "round reports bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New affs bad",
+          "aliases": [
+            "new aff bad",
+            "new affirmatives bad",
+            "new aff"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Performative contradiction",
+          "aliases": [
+            "perf con",
+            "perf con bad",
+            "performative contradictions"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Advocacy skills",
+          "aliases": [
+            "advocacy shell",
+            "advocacy bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counterplan must be textually competitive",
+          "aliases": [
+            "text comp",
+            "textual competition",
+            "text competition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counterplan must be functionally competitive",
+          "aliases": [
+            "functional competition",
+            "functional comp",
+            "func comp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Permutations are a test of competition",
+          "aliases": [
+            "perms are a test of competition",
+            "perm theory",
+            "perms a test of competition"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan text in a vacuum",
+          "aliases": [
+            "plan in a vacuum",
+            "PTIV",
+            "plan text vacuum"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Aff gets to defend the status quo",
+          "aliases": [
+            "status quo bad",
+            "status quo CP bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neg flex",
+          "aliases": [
+            "neg flexibility",
+            "negative flexibility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aff flex",
+          "aliases": [
+            "aff flexibility",
+            "affirmative flexibility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Evidence ethics",
+          "aliases": [
+            "evidence ethics challenge",
+            "ethics challenge",
+            "ethics violation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clipping",
+          "aliases": [
+            "clipping cards",
+            "cross-reading clipping"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brackets bad",
+          "aliases": [
+            "brackets",
+            "bracketing",
+            "bracketed evidence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paraphrasing bad",
+          "aliases": [
+            "paraphrasing",
+            "paraphrase theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spreading bad",
+          "aliases": [
+            "speed bad",
+            "spread bad",
+            "speed theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ad hominem",
+          "aliases": [
+            "ad hom",
+            "ad homs bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Private actor fiat bad",
+          "aliases": [
+            "private actors fiat bad",
+            "private fiat bad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Object fiat bad",
+          "aliases": [
+            "object fiat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dual fiat bad",
+          "aliases": [
+            "dual fiat",
+            "dual-fiat bad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reasonability good",
+          "aliases": [
+            "reasonability",
+            "reasonability on theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Competing interpretations good",
+          "aliases": [
+            "competing interps",
+            "competing interpretations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Drop the debater",
+          "aliases": [
+            "DTD",
+            "drop the debater on theory"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Drop the argument",
+          "aliases": [
+            "DTA",
+            "drop the arg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plan must have a solvency advocate",
+          "aliases": [
+            "solvency advocate theory",
+            "advocate spec",
+            "author spec"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Counterplan must have a solvency advocate",
+          "aliases": [
+            "CP advocate theory",
+            "counterplan advocate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Topical counterplans bad",
+          "aliases": [
+            "topical CP bad",
+            "resolutional CP bad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prep theory",
+          "aliases": [
+            "prep stealing",
+            "stealing prep",
+            "prep time violation"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-theory-standard",
+      "event": "policy",
+      "theme": "theory",
+      "text": "Name a standard, voter or paradigm issue used in theory and topicality debates",
+      "answers": [
+        {
+          "text": "Fairness",
+          "aliases": [
+            "procedural fairness",
+            "fairness voter",
+            "fair"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Education",
+          "aliases": [
+            "education voter",
+            "educational value",
+            "edu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Limits",
+          "aliases": [
+            "limits standard",
+            "limiting",
+            "limit the topic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ground",
+          "aliases": [
+            "ground standard",
+            "neg ground",
+            "aff ground"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Predictability",
+          "aliases": [
+            "predictable limits",
+            "predictability standard"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Reciprocity",
+          "aliases": [
+            "reciprocal",
+            "reciprocity standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Precision",
+          "aliases": [
+            "precision standard",
+            "precise definitions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brightline",
+          "aliases": [
+            "bright line",
+            "bright-line"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reasonability",
+          "aliases": [
+            "reasonability standard",
+            "reasonable interpretation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Competing interpretations",
+          "aliases": [
+            "competing interps",
+            "comp interps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drop the debater",
+          "aliases": [
+            "DTD"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drop the argument",
+          "aliases": [
+            "DTA",
+            "drop the arg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clash",
+          "aliases": [
+            "clash standard",
+            "argument clash"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Topic education",
+          "aliases": [
+            "topical education",
+            "topic ed",
+            "topic literature"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Research burden",
+          "aliases": [
+            "research",
+            "research skills",
+            "research standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strategy skew",
+          "aliases": [
+            "strat skew",
+            "strategic skew"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Time skew",
+          "aliases": [
+            "time-skew"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Potential abuse",
+          "aliases": [
+            "potential abuse standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "In-round abuse",
+          "aliases": [
+            "actual abuse",
+            "in round abuse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Skills",
+          "aliases": [
+            "debate skills",
+            "skills standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aff flexibility",
+          "aliases": [
+            "affirmative flexibility",
+            "aff flex"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neg flexibility",
+          "aliases": [
+            "negative flexibility",
+            "neg flex"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Depth",
+          "aliases": [
+            "depth over breadth",
+            "depth of research"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Breadth",
+          "aliases": [
+            "breadth of education"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Real world",
+          "aliases": [
+            "real-world education",
+            "real world relevance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Portability",
+          "aliases": [
+            "portable skills"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jurisdiction",
+          "aliases": [
+            "jurisdictional",
+            "judge jurisdiction"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolvability",
+          "aliases": [
+            "resolvable"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair division of ground",
+          "aliases": [
+            "division of ground",
+            "ground division"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Competitive equity",
+          "aliases": [
+            "competitive equity standard"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Norm setting",
+          "aliases": [
+            "norms",
+            "norm-setting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Accessibility",
+          "aliases": [
+            "access",
+            "inclusion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Participation",
+          "aliases": [
+            "participation standard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mutual ground",
+          "aliases": [
+            "shared ground"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Switch-side debate",
+          "aliases": [
+            "SSD",
+            "switch side",
+            "switch-side"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decision-making",
+          "aliases": [
+            "decision making",
+            "decisionmaking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Deliberation",
+          "aliases": [
+            "deliberative skills",
+            "deliberative"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agency",
+          "aliases": [
+            "agency standard",
+            "advocacy skills"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Critical thinking",
+          "aliases": [
+            "critical thinking skills"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dialogue",
+          "aliases": [
+            "dialogue standard",
+            "communication skills"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iterative testing",
+          "aliases": [
+            "testing",
+            "hypothesis testing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Topicality is a voter",
+          "aliases": [
+            "T is a voter",
+            "topicality voter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overlimiting",
+          "aliases": [
+            "overlimit",
+            "over limit",
+            "overlimited"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Underlimiting",
+          "aliases": [
+            "underlimit",
+            "under limit",
+            "unlimited topic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethics",
+          "aliases": [
+            "ethics voter",
+            "debate ethics"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strength of link",
+          "aliases": [
+            "strength of link to the topic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Truth testing",
+          "aliases": [
+            "truth-testing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Evidence quality",
+          "aliases": [
+            "quality evidence",
+            "evidence comparison"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reciprocal burdens",
+          "aliases": [
+            "burden parity",
+            "burden symmetry"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-perm",
+      "event": "policy",
+      "theme": "permutation",
+      "text": "Name a type of permutation",
+      "answers": [
+        {
+          "text": "Perm do both",
+          "aliases": [
+            "do both",
+            "perm: do both",
+            "do both perm"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Perm do the counterplan",
+          "aliases": [
+            "do the counterplan",
+            "perm do the CP",
+            "do the CP"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Perm do the alternative",
+          "aliases": [
+            "do the alternative",
+            "perm do the alt",
+            "do the alt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Perm do the plan and non-competitive parts of the counterplan",
+          "aliases": [
+            "perm do the plan and non-competitive parts of the CP",
+            "do the plan and non-competitive parts of the counterplan",
+            "perm do the plan and the rest of the CP"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm do the plan and the rest of the alternative",
+          "aliases": [
+            "perm do the plan and the rest of the alt",
+            "do the plan and the rest of the alternative"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm do the plan then the alternative",
+          "aliases": [
+            "plan then alt perm",
+            "perm plan then alt",
+            "perm do the plan, then the alt"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm do the alternative then the plan",
+          "aliases": [
+            "alt then plan perm",
+            "perm alt then plan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm do the plan then the counterplan",
+          "aliases": [
+            "perm plan then CP",
+            "plan then counterplan perm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm do the counterplan then the plan",
+          "aliases": [
+            "perm CP then plan",
+            "counterplan then plan perm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Severance perm",
+          "aliases": [
+            "severance",
+            "sever perm",
+            "perm severance",
+            "severing perm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intrinsic perm",
+          "aliases": [
+            "intrinsicness",
+            "intrinsic permutation",
+            "perm intrinsicness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Test of competition perm",
+          "aliases": [
+            "perm as a test of competition",
+            "test of competition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Perm do the plan in the world of the alternative",
+          "aliases": [
+            "perm world of the alt",
+            "perm in the world of the alt",
+            "do the plan in the world of the alt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perm do the plan and shield the link",
+          "aliases": [
+            "perm shield the link",
+            "shield the link perm",
+            "perm: shield the link"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perm do the counterplan and the plan",
+          "aliases": [
+            "perm CP and plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perm do the plan and all non-mutually exclusive parts of the alt",
+          "aliases": [
+            "perm do the plan and all non-mutually exclusive parts of the alternative",
+            "perm non-mutually exclusive parts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perm cut the kritik",
+          "aliases": [
+            "cut the K perm",
+            "perm cut the K"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Perm cut the counterplan",
+          "aliases": [
+            "cut the CP",
+            "perm cut the CP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timeframe perm",
+          "aliases": [
+            "time-frame perm",
+            "perm timeframe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sequencing perm",
+          "aliases": [
+            "perm sequencing",
+            "sequence perm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multiple perms",
+          "aliases": [
+            "multiple perm",
+            "perm bundle",
+            "perm bundles",
+            "multiple permutations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Perm: part of the plan",
+          "aliases": [
+            "perm part of the plan",
+            "partial perm"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-policy-args-topicality-term",
+      "event": "policy",
+      "theme": "topicality",
+      "text": "Name a term or concept used in topicality debates",
+      "answers": [
+        {
+          "text": "Interpretation",
+          "aliases": [
+            "interp",
+            "T interp"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Violation",
+          "aliases": [
+            "T violation",
+            "vio"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Standards",
+          "aliases": [
+            "T standards"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Voters",
+          "aliases": [
+            "voting issues",
+            "voter"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "We meet",
+          "aliases": [
+            "we meet argument",
+            "we-meet"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Counter-interpretation",
+          "aliases": [
+            "counter interp",
+            "counterinterpretation",
+            "CI"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Reasonability",
+          "aliases": [
+            "reasonability on T"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Competing interpretations",
+          "aliases": [
+            "competing interps"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Limits",
+          "aliases": [
+            "limits DA",
+            "limits standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ground",
+          "aliases": [
+            "ground standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Precision",
+          "aliases": [
+            "precision standard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Predictability",
+          "aliases": [
+            "predictable limits"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Overlimiting",
+          "aliases": [
+            "overlimit",
+            "overlimited"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Underlimiting",
+          "aliases": [
+            "underlimit",
+            "underlimited"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Extra-topicality",
+          "aliases": [
+            "extra T",
+            "extra-T",
+            "extra topicality"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Effects topicality",
+          "aliases": [
+            "effects T",
+            "effects-T",
+            "effects topical"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Topical version of the affirmative",
+          "aliases": [
+            "TVA",
+            "topical version of the aff",
+            "topical version"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Case list",
+          "aliases": [
+            "caselist",
+            "case lists",
+            "caselist argument"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brightline",
+          "aliases": [
+            "bright line",
+            "bright-line"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dictionary definition",
+          "aliases": [
+            "dictionary",
+            "dictionary definitions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Legal definition",
+          "aliases": [
+            "legal definitions",
+            "law definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Contextual evidence",
+          "aliases": [
+            "contextual definition",
+            "definition in context",
+            "context evidence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Field context",
+          "aliases": [
+            "field-specific definition",
+            "field context definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Grammar",
+          "aliases": [
+            "grammatical argument",
+            "grammatical context"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Common usage",
+          "aliases": [
+            "ordinary meaning",
+            "common meaning",
+            "plain meaning"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Potential abuse",
+          "aliases": [
+            "potential abuse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "In-round abuse",
+          "aliases": [
+            "actual abuse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan text",
+          "aliases": [
+            "plan text violation",
+            "the plan text"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Resolution",
+          "aliases": [
+            "the resolution",
+            "topic wording"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Semantics",
+          "aliases": [
+            "semantic arguments",
+            "semantics standard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intent to define",
+          "aliases": [
+            "intent to define in context",
+            "intent to exclude",
+            "intent to define good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Neg ground",
+          "aliases": [
+            "negative ground"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aff ground",
+          "aliases": [
+            "affirmative ground"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Limits disadvantage",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fairness impact",
+          "aliases": [
+            "fairness is an impact",
+            "fairness is a terminal impact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Education impact",
+          "aliases": [
+            "education is an impact",
+            "education is a terminal impact"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Topic literature",
+          "aliases": [
+            "topic lit",
+            "core of the literature",
+            "literature base"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Core generics",
+          "aliases": [
+            "core topic generics",
+            "generics",
+            "stable generic ground"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plan plus",
+          "aliases": [
+            "plan-plus",
+            "T plan plus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nexus",
+          "aliases": [
+            "nexus argument",
+            "nexus topicality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Should means",
+          "aliases": [
+            "should vs would",
+            "should T"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aff bidirectionality",
+          "aliases": [
+            "bidirectional",
+            "bidirectional resolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mandates",
+          "aliases": [
+            "mandates T",
+            "mandate",
+            "T mandate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rule of construction",
+          "aliases": [
+            "statutory construction",
+            "canon of construction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Noscitur a sociis",
+          "aliases": [
+            "noscitur"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ejusdem generis",
+          "aliases": [
+            "ejusdem"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Expressio unius",
+          "aliases": [
+            "expressio unius est exclusio alterius",
+            "expressio"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Surplusage",
+          "aliases": [
+            "surplusage canon",
+            "no surplusage"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    }
+  ]
+}

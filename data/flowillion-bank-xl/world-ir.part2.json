@@ -1,0 +1,1264 @@
+{
+  "slice": "world-ir",
+  "prompts": [
+    {
+      "id": "xl-world-ir-nato-member",
+      "event": "pf",
+      "theme": "alliances",
+      "text": "Name a NATO member (as of 2025)",
+      "answers": [
+        {
+          "text": "United States",
+          "aliases": [
+            "US",
+            "USA",
+            "America"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United Kingdom",
+          "aliases": [
+            "UK",
+            "Britain",
+            "Great Britain"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Canada",
+          "rarity": "common"
+        },
+        {
+          "text": "France",
+          "rarity": "common"
+        },
+        {
+          "text": "Germany",
+          "rarity": "common"
+        },
+        {
+          "text": "Italy",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spain",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Poland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Turkey",
+          "aliases": [
+            "Türkiye",
+            "Turkiye"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Netherlands",
+          "aliases": [
+            "Holland"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Norway",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Belgium",
+          "rarity": "rare"
+        },
+        {
+          "text": "Denmark",
+          "rarity": "rare"
+        },
+        {
+          "text": "Greece",
+          "rarity": "rare"
+        },
+        {
+          "text": "Portugal",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sweden",
+          "rarity": "rare"
+        },
+        {
+          "text": "Finland",
+          "rarity": "rare"
+        },
+        {
+          "text": "Romania",
+          "rarity": "rare"
+        },
+        {
+          "text": "Hungary",
+          "rarity": "rare"
+        },
+        {
+          "text": "Czechia",
+          "aliases": [
+            "Czech Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Estonia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Iceland",
+          "rarity": "deep"
+        },
+        {
+          "text": "Luxembourg",
+          "rarity": "deep"
+        },
+        {
+          "text": "Albania",
+          "rarity": "deep"
+        },
+        {
+          "text": "Bulgaria",
+          "rarity": "deep"
+        },
+        {
+          "text": "Croatia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Latvia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithuania",
+          "rarity": "deep"
+        },
+        {
+          "text": "Slovakia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Slovenia",
+          "rarity": "deep"
+        },
+        {
+          "text": "North Macedonia",
+          "aliases": [
+            "Macedonia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Montenegro",
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-eu-member",
+      "event": "pf",
+      "theme": "alliances",
+      "text": "Name a European Union member state (as of 2025)",
+      "answers": [
+        {
+          "text": "France",
+          "rarity": "common"
+        },
+        {
+          "text": "Germany",
+          "rarity": "common"
+        },
+        {
+          "text": "Italy",
+          "rarity": "common"
+        },
+        {
+          "text": "Spain",
+          "rarity": "common"
+        },
+        {
+          "text": "Poland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Netherlands",
+          "aliases": [
+            "Holland"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Belgium",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sweden",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ireland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Austria",
+          "rarity": "rare"
+        },
+        {
+          "text": "Greece",
+          "rarity": "rare"
+        },
+        {
+          "text": "Denmark",
+          "rarity": "rare"
+        },
+        {
+          "text": "Portugal",
+          "rarity": "rare"
+        },
+        {
+          "text": "Finland",
+          "rarity": "rare"
+        },
+        {
+          "text": "Hungary",
+          "rarity": "rare"
+        },
+        {
+          "text": "Czechia",
+          "aliases": [
+            "Czech Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Romania",
+          "rarity": "rare"
+        },
+        {
+          "text": "Bulgaria",
+          "rarity": "deep"
+        },
+        {
+          "text": "Croatia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Estonia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Latvia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Lithuania",
+          "rarity": "deep"
+        },
+        {
+          "text": "Luxembourg",
+          "rarity": "deep"
+        },
+        {
+          "text": "Slovakia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Slovenia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Cyprus",
+          "rarity": "deep"
+        },
+        {
+          "text": "Malta",
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-g20-member",
+      "event": "pf",
+      "theme": "alliances",
+      "text": "Name a G20 member (as of 2025, including the EU and African Union)",
+      "answers": [
+        {
+          "text": "United States",
+          "aliases": [
+            "US",
+            "USA",
+            "America"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "China",
+          "aliases": [
+            "PRC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russia",
+          "rarity": "common"
+        },
+        {
+          "text": "India",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Japan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Germany",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Kingdom",
+          "aliases": [
+            "UK",
+            "Britain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "France",
+          "rarity": "rare"
+        },
+        {
+          "text": "Brazil",
+          "rarity": "rare"
+        },
+        {
+          "text": "Canada",
+          "rarity": "rare"
+        },
+        {
+          "text": "Australia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Mexico",
+          "rarity": "rare"
+        },
+        {
+          "text": "South Korea",
+          "aliases": [
+            "Republic of Korea",
+            "ROK"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Italy",
+          "rarity": "deep"
+        },
+        {
+          "text": "Argentina",
+          "rarity": "deep"
+        },
+        {
+          "text": "Saudi Arabia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Turkey",
+          "aliases": [
+            "Türkiye",
+            "Turkiye"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indonesia",
+          "rarity": "deep"
+        },
+        {
+          "text": "South Africa",
+          "rarity": "deep"
+        },
+        {
+          "text": "European Union",
+          "aliases": [
+            "EU"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "African Union",
+          "aliases": [
+            "AU"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-african-union-member",
+      "event": "pf",
+      "theme": "alliances",
+      "text": "Name an African Union member state (as of 2025; suspended members still count)",
+      "answers": [
+        {
+          "text": "Nigeria",
+          "rarity": "common"
+        },
+        {
+          "text": "Egypt",
+          "rarity": "common"
+        },
+        {
+          "text": "South Africa",
+          "rarity": "common"
+        },
+        {
+          "text": "Kenya",
+          "rarity": "common"
+        },
+        {
+          "text": "Ethiopia",
+          "rarity": "common"
+        },
+        {
+          "text": "Ghana",
+          "rarity": "common"
+        },
+        {
+          "text": "Algeria",
+          "rarity": "common"
+        },
+        {
+          "text": "Tanzania",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Uganda",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Senegal",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Libya",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tunisia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sudan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zimbabwe",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rwanda",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Somalia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Democratic Republic of the Congo",
+          "aliases": [
+            "DRC",
+            "DR Congo",
+            "Congo-Kinshasa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Angola",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cameroon",
+          "rarity": "rare"
+        },
+        {
+          "text": "Mozambique",
+          "rarity": "rare"
+        },
+        {
+          "text": "Zambia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Mali",
+          "rarity": "rare"
+        },
+        {
+          "text": "Namibia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Botswana",
+          "rarity": "rare"
+        },
+        {
+          "text": "Madagascar",
+          "rarity": "rare"
+        },
+        {
+          "text": "Côte d'Ivoire",
+          "aliases": [
+            "Ivory Coast",
+            "Cote d'Ivoire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Niger",
+          "rarity": "rare"
+        },
+        {
+          "text": "Chad",
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Sierra Leone",
+          "rarity": "rare"
+        },
+        {
+          "text": "South Sudan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Malawi",
+          "rarity": "rare"
+        },
+        {
+          "text": "Burkina Faso",
+          "rarity": "rare"
+        },
+        {
+          "text": "Mauritius",
+          "rarity": "rare"
+        },
+        {
+          "text": "Benin",
+          "rarity": "deep"
+        },
+        {
+          "text": "Burundi",
+          "rarity": "deep"
+        },
+        {
+          "text": "Cabo Verde",
+          "aliases": [
+            "Cape Verde"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Central African Republic",
+          "aliases": [
+            "CAR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Comoros",
+          "rarity": "deep"
+        },
+        {
+          "text": "Republic of the Congo",
+          "aliases": [
+            "Congo",
+            "Congo-Brazzaville"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Djibouti",
+          "rarity": "deep"
+        },
+        {
+          "text": "Equatorial Guinea",
+          "rarity": "deep"
+        },
+        {
+          "text": "Eritrea",
+          "rarity": "deep"
+        },
+        {
+          "text": "Eswatini",
+          "aliases": [
+            "Swaziland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gabon",
+          "rarity": "deep"
+        },
+        {
+          "text": "Gambia",
+          "aliases": [
+            "The Gambia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Guinea",
+          "rarity": "deep"
+        },
+        {
+          "text": "Guinea-Bissau",
+          "aliases": [
+            "Guinea Bissau"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lesotho",
+          "rarity": "deep"
+        },
+        {
+          "text": "Mauritania",
+          "rarity": "deep"
+        },
+        {
+          "text": "São Tomé and Príncipe",
+          "aliases": [
+            "Sao Tome and Principe",
+            "Sao Tome"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seychelles",
+          "rarity": "deep"
+        },
+        {
+          "text": "Togo",
+          "rarity": "deep"
+        },
+        {
+          "text": "Sahrawi Arab Democratic Republic",
+          "aliases": [
+            "SADR",
+            "Sahrawi Republic"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Morocco",
+          "aliases": [
+            "Kingdom of Morocco"
+          ],
+          "rarity": "uncommon"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-opec-members",
+      "event": "pf",
+      "theme": "energy",
+      "text": "Name a current or former OPEC member (as of 2025)",
+      "answers": [
+        {
+          "text": "Saudi Arabia",
+          "rarity": "common"
+        },
+        {
+          "text": "Iran",
+          "rarity": "common"
+        },
+        {
+          "text": "Iraq",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Venezuela",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Arab Emirates",
+          "aliases": [
+            "UAE",
+            "Emirates"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kuwait",
+          "rarity": "rare"
+        },
+        {
+          "text": "Nigeria",
+          "rarity": "rare"
+        },
+        {
+          "text": "Libya",
+          "rarity": "rare"
+        },
+        {
+          "text": "Algeria",
+          "rarity": "rare"
+        },
+        {
+          "text": "Qatar",
+          "rarity": "rare"
+        },
+        {
+          "text": "Angola",
+          "rarity": "deep"
+        },
+        {
+          "text": "Ecuador",
+          "rarity": "deep"
+        },
+        {
+          "text": "Indonesia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Gabon",
+          "rarity": "deep"
+        },
+        {
+          "text": "Republic of the Congo",
+          "aliases": [
+            "Congo",
+            "Congo-Brazzaville"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equatorial Guinea",
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-landlocked",
+      "event": "pf",
+      "theme": "geography",
+      "text": "Name a landlocked country (Caspian states counted as landlocked)",
+      "answers": [
+        {
+          "text": "Switzerland",
+          "rarity": "common"
+        },
+        {
+          "text": "Austria",
+          "rarity": "common"
+        },
+        {
+          "text": "Mongolia",
+          "rarity": "common"
+        },
+        {
+          "text": "Nepal",
+          "rarity": "common"
+        },
+        {
+          "text": "Bolivia",
+          "rarity": "common"
+        },
+        {
+          "text": "Ethiopia",
+          "rarity": "common"
+        },
+        {
+          "text": "Afghanistan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hungary",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Czechia",
+          "aliases": [
+            "Czech Republic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kazakhstan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Uganda",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zambia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zimbabwe",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paraguay",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Serbia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Slovakia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Luxembourg",
+          "rarity": "rare"
+        },
+        {
+          "text": "Belarus",
+          "rarity": "rare"
+        },
+        {
+          "text": "Armenia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Azerbaijan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Uzbekistan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Turkmenistan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Kyrgyzstan",
+          "aliases": [
+            "Kyrgyz Republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tajikistan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Laos",
+          "aliases": [
+            "Lao PDR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rwanda",
+          "rarity": "rare"
+        },
+        {
+          "text": "Botswana",
+          "rarity": "rare"
+        },
+        {
+          "text": "Malawi",
+          "rarity": "rare"
+        },
+        {
+          "text": "Andorra",
+          "rarity": "deep"
+        },
+        {
+          "text": "Bhutan",
+          "rarity": "deep"
+        },
+        {
+          "text": "Burkina Faso",
+          "rarity": "deep"
+        },
+        {
+          "text": "Burundi",
+          "rarity": "deep"
+        },
+        {
+          "text": "Central African Republic",
+          "aliases": [
+            "CAR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chad",
+          "rarity": "deep"
+        },
+        {
+          "text": "Eswatini",
+          "aliases": [
+            "Swaziland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lesotho",
+          "rarity": "deep"
+        },
+        {
+          "text": "Liechtenstein",
+          "rarity": "deep"
+        },
+        {
+          "text": "Mali",
+          "rarity": "deep"
+        },
+        {
+          "text": "Moldova",
+          "rarity": "deep"
+        },
+        {
+          "text": "Niger",
+          "rarity": "deep"
+        },
+        {
+          "text": "North Macedonia",
+          "aliases": [
+            "Macedonia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "San Marino",
+          "rarity": "deep"
+        },
+        {
+          "text": "South Sudan",
+          "rarity": "deep"
+        },
+        {
+          "text": "Vatican City",
+          "aliases": [
+            "Vatican",
+            "Holy See"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-borders-russia",
+      "event": "pf",
+      "theme": "geography",
+      "text": "Name a country that shares a land or maritime border with Russia",
+      "answers": [
+        {
+          "text": "Ukraine",
+          "rarity": "common"
+        },
+        {
+          "text": "China",
+          "aliases": [
+            "PRC"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Poland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Finland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kazakhstan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Belarus",
+          "rarity": "rare"
+        },
+        {
+          "text": "Norway",
+          "rarity": "rare"
+        },
+        {
+          "text": "Estonia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Latvia",
+          "rarity": "rare"
+        },
+        {
+          "text": "Lithuania",
+          "rarity": "rare"
+        },
+        {
+          "text": "Georgia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Azerbaijan",
+          "rarity": "deep"
+        },
+        {
+          "text": "Mongolia",
+          "rarity": "deep"
+        },
+        {
+          "text": "North Korea",
+          "aliases": [
+            "DPRK"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Japan",
+          "rarity": "deep"
+        },
+        {
+          "text": "United States",
+          "aliases": [
+            "US",
+            "USA",
+            "America"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-borders-china",
+      "event": "pf",
+      "theme": "geography",
+      "text": "Name a country that shares a land or maritime border with China",
+      "answers": [
+        {
+          "text": "Russia",
+          "rarity": "common"
+        },
+        {
+          "text": "India",
+          "rarity": "common"
+        },
+        {
+          "text": "North Korea",
+          "aliases": [
+            "DPRK"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mongolia",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vietnam",
+          "aliases": [
+            "Viet Nam"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pakistan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kazakhstan",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nepal",
+          "rarity": "rare"
+        },
+        {
+          "text": "Myanmar",
+          "aliases": [
+            "Burma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bhutan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Japan",
+          "rarity": "rare"
+        },
+        {
+          "text": "Philippines",
+          "aliases": [
+            "The Philippines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "South Korea",
+          "aliases": [
+            "Republic of Korea",
+            "ROK"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Laos",
+          "aliases": [
+            "Lao PDR"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Afghanistan",
+          "rarity": "deep"
+        },
+        {
+          "text": "Kyrgyzstan",
+          "aliases": [
+            "Kyrgyz Republic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tajikistan",
+          "rarity": "deep"
+        },
+        {
+          "text": "Malaysia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Indonesia",
+          "rarity": "deep"
+        },
+        {
+          "text": "Brunei",
+          "aliases": [
+            "Brunei Darussalam"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-arctic-council",
+      "event": "pf",
+      "theme": "geography",
+      "text": "Name a member or observer state of the Arctic Council (as of 2025)",
+      "answers": [
+        {
+          "text": "Russia",
+          "rarity": "common"
+        },
+        {
+          "text": "United States",
+          "aliases": [
+            "US",
+            "USA",
+            "America"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Canada",
+          "rarity": "common"
+        },
+        {
+          "text": "Norway",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Denmark",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sweden",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Finland",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iceland",
+          "rarity": "rare"
+        },
+        {
+          "text": "China",
+          "aliases": [
+            "PRC"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United Kingdom",
+          "aliases": [
+            "UK",
+            "Britain"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Germany",
+          "rarity": "rare"
+        },
+        {
+          "text": "France",
+          "rarity": "rare"
+        },
+        {
+          "text": "Japan",
+          "rarity": "rare"
+        },
+        {
+          "text": "India",
+          "rarity": "deep"
+        },
+        {
+          "text": "Italy",
+          "rarity": "deep"
+        },
+        {
+          "text": "Netherlands",
+          "aliases": [
+            "Holland"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Poland",
+          "rarity": "deep"
+        },
+        {
+          "text": "Singapore",
+          "rarity": "deep"
+        },
+        {
+          "text": "South Korea",
+          "aliases": [
+            "Republic of Korea",
+            "ROK"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spain",
+          "rarity": "deep"
+        },
+        {
+          "text": "Switzerland",
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

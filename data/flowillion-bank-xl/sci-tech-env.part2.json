@@ -1,0 +1,4873 @@
+{
+  "slice": "sci-tech-env",
+  "prompts": [
+    {
+      "id": "xl-sci-tech-env-famous-cyberattacks",
+      "event": "policy",
+      "theme": "famous-cyberattacks",
+      "text": "Name a famous cyberattack, data breach or piece of malware",
+      "answers": [
+        {
+          "text": "Stuxnet",
+          "aliases": [
+            "stuxnet worm"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "WannaCry",
+          "aliases": [
+            "wannacry ransomware",
+            "wanna cry",
+            "wannacrypt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "SolarWinds",
+          "aliases": [
+            "solarwinds hack",
+            "sunburst",
+            "solarwinds breach"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "NotPetya",
+          "aliases": [
+            "not petya",
+            "petya"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Colonial Pipeline",
+          "aliases": [
+            "colonial pipeline attack",
+            "colonial pipeline ransomware"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Equifax breach",
+          "aliases": [
+            "equifax",
+            "equifax hack"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sony Pictures hack",
+          "aliases": [
+            "sony hack",
+            "sony pictures breach",
+            "sony pictures"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Target breach",
+          "aliases": [
+            "target data breach",
+            "target hack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yahoo data breaches",
+          "aliases": [
+            "yahoo breach",
+            "yahoo hack",
+            "yahoo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OPM breach",
+          "aliases": [
+            "office of personnel management hack",
+            "opm hack",
+            "opm data breach"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mirai botnet",
+          "aliases": [
+            "mirai",
+            "dyn attack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Morris worm",
+          "aliases": [
+            "morris internet worm",
+            "the morris worm"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "ILOVEYOU virus",
+          "aliases": [
+            "iloveyou",
+            "love bug",
+            "love letter virus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Heartbleed",
+          "aliases": [
+            "heartbleed bug",
+            "heartbleed vulnerability"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Log4Shell",
+          "aliases": [
+            "log4j",
+            "log4j vulnerability",
+            "log4shell vulnerability"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kaseya ransomware attack",
+          "aliases": [
+            "kaseya",
+            "kaseya vsa attack",
+            "revil kaseya"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Capital One breach",
+          "aliases": [
+            "capital one hack",
+            "capital one data breach"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "DNC hack",
+          "aliases": [
+            "democratic national committee hack",
+            "dnc email hack",
+            "2016 dnc hack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Marriott breach",
+          "aliases": [
+            "marriott data breach",
+            "starwood breach",
+            "marriott hack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anthem breach",
+          "aliases": [
+            "anthem data breach",
+            "anthem hack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Home Depot breach",
+          "aliases": [
+            "home depot data breach",
+            "home depot hack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "JPMorgan Chase breach",
+          "aliases": [
+            "jpmorgan hack",
+            "jp morgan breach",
+            "jpmorgan data breach"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ashley Madison breach",
+          "aliases": [
+            "ashley madison hack",
+            "ashley madison"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Estonia 2007 cyberattacks",
+          "aliases": [
+            "estonia cyberattack",
+            "estonian cyber attacks",
+            "estonia ddos",
+            "estonia cyber attack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ukraine power grid attack",
+          "aliases": [
+            "ukraine power grid hack",
+            "2015 ukraine blackout",
+            "ukrainian power grid cyberattack",
+            "ukraine grid hack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bangladesh Bank heist",
+          "aliases": [
+            "bangladesh bank hack",
+            "bangladesh bank cyber heist",
+            "swift bank heist"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "EternalBlue",
+          "aliases": [
+            "eternalblue exploit",
+            "ms17-010"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shamoon",
+          "aliases": [
+            "shamoon virus",
+            "disttrack",
+            "saudi aramco attack",
+            "aramco hack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Flame malware",
+          "aliases": [
+            "flame",
+            "flamer",
+            "skywiper"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Duqu",
+          "aliases": [
+            "duqu worm",
+            "duqu malware"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Code Red",
+          "aliases": [
+            "code red worm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nimda",
+          "aliases": [
+            "nimda worm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Melissa virus",
+          "aliases": [
+            "melissa",
+            "melissa worm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SQL Slammer",
+          "aliases": [
+            "slammer",
+            "sql slammer worm",
+            "sapphire worm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conficker",
+          "aliases": [
+            "conficker worm",
+            "downadup"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Blaster worm",
+          "aliases": [
+            "blaster",
+            "msblast",
+            "lovsan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sasser worm",
+          "aliases": [
+            "sasser"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zeus malware",
+          "aliases": [
+            "zeus",
+            "zbot",
+            "zeus trojan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emotet",
+          "aliases": [
+            "emotet malware",
+            "emotet botnet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "TrickBot",
+          "aliases": [
+            "trickbot trojan",
+            "trick bot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ryuk",
+          "aliases": [
+            "ryuk ransomware"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "REvil",
+          "aliases": [
+            "sodinokibi",
+            "revil ransomware"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "DarkSide",
+          "aliases": [
+            "darkside ransomware",
+            "dark side"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "LockBit",
+          "aliases": [
+            "lockbit ransomware",
+            "lockbit 3.0"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conti ransomware",
+          "aliases": [
+            "conti",
+            "conti group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MOVEit breach",
+          "aliases": [
+            "moveit",
+            "moveit hack",
+            "moveit transfer breach",
+            "clop moveit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Change Healthcare attack",
+          "aliases": [
+            "change healthcare ransomware",
+            "change healthcare breach",
+            "change healthcare hack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MGM Resorts attack",
+          "aliases": [
+            "mgm hack",
+            "mgm cyberattack",
+            "mgm ransomware"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Twitter bitcoin hack",
+          "aliases": [
+            "twitter hack 2020",
+            "2020 twitter hack",
+            "twitter bitcoin scam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Uber breach",
+          "aliases": [
+            "uber hack",
+            "uber 2016 breach",
+            "uber data breach"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dyn DDoS attack",
+          "aliases": [
+            "dyn attack 2016",
+            "dyn ddos",
+            "dyn cyberattack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Georgia 2008 cyberattacks",
+          "aliases": [
+            "georgia cyber attack",
+            "russo-georgian war cyberattack",
+            "georgia 2008 ddos"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Operation Aurora",
+          "aliases": [
+            "aurora attacks",
+            "google china hack 2010",
+            "google aurora hack"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Titan Rain",
+          "aliases": [
+            "titan rain attacks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cryptolocker",
+          "aliases": [
+            "crypto locker",
+            "cryptolocker ransomware"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shellshock",
+          "aliases": [
+            "bashdoor",
+            "shellshock bug",
+            "bash bug"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Okta breach",
+          "aliases": [
+            "okta hack",
+            "okta support breach"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "LastPass breach",
+          "aliases": [
+            "lastpass hack",
+            "lastpass data breach"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Triton malware",
+          "aliases": [
+            "trisis",
+            "triton",
+            "trisis malware"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Industroyer",
+          "aliases": [
+            "crashoverride",
+            "industroyer malware",
+            "crash override"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BlackEnergy",
+          "aliases": [
+            "blackenergy malware",
+            "black energy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Regin",
+          "aliases": [
+            "regin malware"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moonlight Maze",
+          "aliases": [
+            "moonlight maze attacks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "GhostNet",
+          "aliases": [
+            "ghostnet espionage",
+            "ghost net"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Red October",
+          "aliases": [
+            "rocra",
+            "red october malware",
+            "red october campaign"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shadow Brokers leak",
+          "aliases": [
+            "shadow brokers",
+            "nsa tools leak",
+            "the shadow brokers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Exchange Server ProxyLogon",
+          "aliases": [
+            "proxylogon",
+            "microsoft exchange hack",
+            "hafnium exchange attack",
+            "exchange server hack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dridex",
+          "aliases": [
+            "dridex banking trojan",
+            "dridex malware"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Locky",
+          "aliases": [
+            "locky ransomware"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "GandCrab",
+          "aliases": [
+            "gandcrab ransomware",
+            "gand crab"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BlackCat ransomware",
+          "aliases": [
+            "alphv",
+            "blackcat",
+            "alphv blackcat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Optus data breach",
+          "aliases": [
+            "optus breach",
+            "optus hack",
+            "optus cyberattack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medibank breach",
+          "aliases": [
+            "medibank hack",
+            "medibank data breach",
+            "medibank cyberattack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Salt Typhoon telecom hack",
+          "aliases": [
+            "salt typhoon",
+            "salt typhoon breach",
+            "salt typhoon telecommunications"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cambridge Analytica scandal",
+          "aliases": [
+            "cambridge analytica",
+            "facebook cambridge analytica"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mt. Gox hack",
+          "aliases": [
+            "mt gox",
+            "mt. gox",
+            "mt gox collapse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ronin Bridge hack",
+          "aliases": [
+            "ronin bridge",
+            "axie infinity hack",
+            "ronin network hack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Poly Network hack",
+          "aliases": [
+            "poly network",
+            "poly network exploit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sunburst backdoor",
+          "aliases": [
+            "solorigate",
+            "sunburst malware"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maze ransomware",
+          "aliases": [
+            "maze",
+            "maze gang"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pegasus spyware",
+          "aliases": [
+            "pegasus",
+            "nso group pegasus",
+            "nso pegasus"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Predator spyware",
+          "aliases": [
+            "intellexa predator",
+            "predator"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cloud Hopper",
+          "aliases": [
+            "operation cloud hopper",
+            "apt10 cloud hopper"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-hacker-groups",
+      "event": "policy",
+      "theme": "hacking-groups",
+      "text": "Name a named hacking group, threat actor or ransomware gang",
+      "answers": [
+        {
+          "text": "Anonymous",
+          "aliases": [
+            "anon",
+            "anonymous collective"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fancy Bear",
+          "aliases": [
+            "apt28",
+            "sofacy",
+            "strontium",
+            "forest blizzard",
+            "sednit"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cozy Bear",
+          "aliases": [
+            "apt29",
+            "nobelium",
+            "midnight blizzard",
+            "the dukes"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lazarus Group",
+          "aliases": [
+            "lazarus",
+            "hidden cobra",
+            "apt38"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "LulzSec",
+          "aliases": [
+            "lulz security"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sandworm",
+          "aliases": [
+            "apt44",
+            "voodoo bear",
+            "seashell blizzard",
+            "telebots"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Equation Group",
+          "aliases": [
+            "equation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "LockBit",
+          "aliases": [
+            "lockbit gang",
+            "lockbit group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "REvil",
+          "aliases": [
+            "sodinokibi gang",
+            "revil gang"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "DarkSide",
+          "aliases": [
+            "darkside gang",
+            "darkside group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Volt Typhoon",
+          "aliases": [
+            "bronze silhouette",
+            "vanguard panda",
+            "volt typhoon group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shadow Brokers",
+          "aliases": [
+            "the shadow brokers group"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Scattered Spider",
+          "aliases": [
+            "unc3944",
+            "octo tempest",
+            "0ktapus",
+            "muddled libra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conti",
+          "aliases": [
+            "conti gang",
+            "conti group",
+            "wizard spider"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Salt Typhoon",
+          "aliases": [
+            "ghostemperor",
+            "famoussparrow",
+            "salt typhoon group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "APT1",
+          "aliases": [
+            "comment crew",
+            "comment panda",
+            "unit 61398"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "APT10",
+          "aliases": [
+            "stone panda",
+            "menupass",
+            "cloud hopper group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "APT41",
+          "aliases": [
+            "winnti",
+            "barium",
+            "double dragon",
+            "brass typhoon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turla",
+          "aliases": [
+            "snake group",
+            "venomous bear",
+            "uroburos",
+            "secret blizzard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kimsuky",
+          "aliases": [
+            "velvet chollima",
+            "thallium",
+            "black banshee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charming Kitten",
+          "aliases": [
+            "apt35",
+            "phosphorus",
+            "mint sandstorm",
+            "newscaster"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "OilRig",
+          "aliases": [
+            "apt34",
+            "helix kitten",
+            "europium group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MuddyWater",
+          "aliases": [
+            "seedworm",
+            "mercury group",
+            "static kitten"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Energetic Bear",
+          "aliases": [
+            "dragonfly",
+            "berserk bear",
+            "crouching yeti"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gamaredon",
+          "aliases": [
+            "primitive bear",
+            "armageddon group",
+            "shuckworm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Andariel",
+          "aliases": [
+            "silent chollima",
+            "onyx sleet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Killnet",
+          "aliases": [
+            "killnet group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hafnium",
+          "aliases": [
+            "silk typhoon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "FIN7",
+          "aliases": [
+            "carbanak group",
+            "carbon spider",
+            "carbanak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "BlackCat",
+          "aliases": [
+            "alphv group",
+            "alphv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cl0p",
+          "aliases": [
+            "clop",
+            "clop gang",
+            "cl0p ransomware"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lapsus$",
+          "aliases": [
+            "lapsus",
+            "lapsus group"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Darkhotel",
+          "aliases": [
+            "dark hotel",
+            "tapaoux"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cobalt Group",
+          "aliases": [
+            "cobalt gang",
+            "gold kingswood"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "APT33",
+          "aliases": [
+            "elfin",
+            "refined kitten",
+            "holmium"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Star Blizzard",
+          "aliases": [
+            "callisto",
+            "coldriver",
+            "seaborgium"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ghostwriter",
+          "aliases": [
+            "unc1151",
+            "ghostwriter group"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Syrian Electronic Army",
+          "aliases": [
+            "sea hackers",
+            "syrian electronic army group"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cyber Berkut",
+          "aliases": [
+            "cyberberkut"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chaos Computer Club",
+          "aliases": [
+            "ccc"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cult of the Dead Cow",
+          "aliases": [
+            "cdc hacker group",
+            "cult of the dead cow hackers"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Legion of Doom",
+          "aliases": [
+            "lod hackers",
+            "legion of doom hackers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Masters of Deception",
+          "aliases": [
+            "mod hackers",
+            "masters of deception hackers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lizard Squad",
+          "aliases": [
+            "lizardsquad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cyber Av3ngers",
+          "aliases": [
+            "cyberav3ngers",
+            "cyber avengers"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Predatory Sparrow",
+          "aliases": [
+            "gonjeshke darande",
+            "predatory sparrow group"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bronze Butler",
+          "aliases": [
+            "tick group",
+            "redbaldknight"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tropic Trooper",
+          "aliases": [
+            "pirate panda",
+            "keyboy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fox Kitten",
+          "aliases": [
+            "pioneer kitten",
+            "parisite"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hive ransomware",
+          "aliases": [
+            "hive gang",
+            "hive"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BlackBasta",
+          "aliases": [
+            "black basta",
+            "black basta gang"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Akira ransomware",
+          "aliases": [
+            "akira",
+            "akira gang"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Play ransomware",
+          "aliases": [
+            "play gang",
+            "playcrypt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Evil Corp",
+          "aliases": [
+            "indrik spider",
+            "dridex gang"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-ai-terms",
+      "event": "pf",
+      "theme": "ai-terms",
+      "text": "Name an artificial intelligence or machine learning term",
+      "answers": [
+        {
+          "text": "Machine learning",
+          "aliases": [
+            "ml"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Neural network",
+          "aliases": [
+            "neural net",
+            "neural networks",
+            "ann"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Deep learning",
+          "aliases": [
+            "dl"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Large language model",
+          "aliases": [
+            "llm",
+            "llms"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Generative AI",
+          "aliases": [
+            "genai",
+            "gen ai",
+            "generative artificial intelligence"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Algorithm",
+          "aliases": [
+            "algorithms"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Training data",
+          "aliases": [
+            "training set",
+            "dataset"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Chatbot",
+          "aliases": [
+            "chat bot",
+            "chatbots"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Artificial general intelligence",
+          "aliases": [
+            "agi",
+            "general ai",
+            "strong ai"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Hallucination",
+          "aliases": [
+            "hallucinations",
+            "ai hallucination",
+            "confabulation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transformer",
+          "aliases": [
+            "transformer architecture",
+            "transformers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prompt",
+          "aliases": [
+            "prompting",
+            "prompts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Token",
+          "aliases": [
+            "tokens",
+            "tokenization",
+            "tokenisation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Reinforcement learning",
+          "aliases": [
+            "rl"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Supervised learning",
+          "aliases": [
+            "supervised"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unsupervised learning",
+          "aliases": [
+            "unsupervised"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fine-tuning",
+          "aliases": [
+            "fine tuning",
+            "finetuning"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alignment",
+          "aliases": [
+            "ai alignment",
+            "value alignment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Superintelligence",
+          "aliases": [
+            "asi",
+            "artificial superintelligence",
+            "super intelligence"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Turing test",
+          "aliases": [
+            "imitation game"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Natural language processing",
+          "aliases": [
+            "nlp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Computer vision",
+          "aliases": [
+            "machine vision"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Algorithmic bias",
+          "aliases": [
+            "ai bias",
+            "bias",
+            "machine bias"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Deepfake",
+          "aliases": [
+            "deepfakes",
+            "deep fake"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Overfitting",
+          "aliases": [
+            "over-fitting",
+            "overfit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Underfitting",
+          "aliases": [
+            "under-fitting",
+            "underfit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gradient descent",
+          "aliases": [
+            "stochastic gradient descent",
+            "sgd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Backpropagation",
+          "aliases": [
+            "backprop",
+            "back propagation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Loss function",
+          "aliases": [
+            "cost function",
+            "objective function"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parameters",
+          "aliases": [
+            "model parameters",
+            "weights",
+            "model weights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Embedding",
+          "aliases": [
+            "embeddings",
+            "word embeddings",
+            "vector embedding"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Diffusion model",
+          "aliases": [
+            "diffusion models",
+            "stable diffusion",
+            "denoising diffusion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Generative adversarial network",
+          "aliases": [
+            "gan",
+            "gans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convolutional neural network",
+          "aliases": [
+            "cnn",
+            "cnns",
+            "convnet"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recurrent neural network",
+          "aliases": [
+            "rnn",
+            "rnns"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Long short-term memory",
+          "aliases": [
+            "lstm",
+            "lstms"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reinforcement learning from human feedback",
+          "aliases": [
+            "rlhf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Retrieval-augmented generation",
+          "aliases": [
+            "rag",
+            "retrieval augmented generation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foundation model",
+          "aliases": [
+            "foundation models",
+            "base model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multimodal",
+          "aliases": [
+            "multimodal model",
+            "multi-modal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inference",
+          "aliases": [
+            "model inference"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prompt engineering",
+          "aliases": [
+            "prompt design"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prompt injection",
+          "aliases": [
+            "prompt hijacking",
+            "indirect prompt injection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jailbreak",
+          "aliases": [
+            "jailbreaking",
+            "llm jailbreak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Red teaming",
+          "aliases": [
+            "red team",
+            "ai red teaming"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Explainability",
+          "aliases": [
+            "explainable ai",
+            "xai"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black box",
+          "aliases": [
+            "black box model",
+            "black-box"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hyperparameter",
+          "aliases": [
+            "hyperparameters",
+            "hyperparameter tuning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Learning rate",
+          "aliases": [
+            "step size"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Epoch",
+          "aliases": [
+            "epochs",
+            "training epoch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decision tree",
+          "aliases": [
+            "decision trees"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Random forest",
+          "aliases": [
+            "random forests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Support vector machine",
+          "aliases": [
+            "svm",
+            "support vector machines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "K-means clustering",
+          "aliases": [
+            "k means",
+            "kmeans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regression",
+          "aliases": [
+            "linear regression",
+            "logistic regression"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zero-shot learning",
+          "aliases": [
+            "zero shot",
+            "zero-shot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Few-shot learning",
+          "aliases": [
+            "few shot",
+            "few-shot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chain of thought",
+          "aliases": [
+            "chain-of-thought",
+            "cot prompting",
+            "cot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Context window",
+          "aliases": [
+            "context length"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transfer learning",
+          "aliases": [
+            "transfer-learning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Narrow AI",
+          "aliases": [
+            "weak ai",
+            "narrow artificial intelligence",
+            "artificial narrow intelligence",
+            "ani"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federated learning",
+          "aliases": [
+            "federated machine learning"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Synthetic data",
+          "aliases": [
+            "artificial data",
+            "generated training data"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Data poisoning",
+          "aliases": [
+            "training data poisoning",
+            "poisoning attack"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Model collapse",
+          "aliases": [
+            "ai inbreeding",
+            "model autophagy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Quantization",
+          "aliases": [
+            "quantisation",
+            "model quantization"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Knowledge distillation",
+          "aliases": [
+            "distillation",
+            "model distillation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mixture of experts",
+          "aliases": [
+            "moe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Attention mechanism",
+          "aliases": [
+            "self-attention",
+            "attention",
+            "attention is all you need"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Autoencoder",
+          "aliases": [
+            "autoencoders",
+            "variational autoencoder",
+            "vae"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Perceptron",
+          "aliases": [
+            "multilayer perceptron",
+            "mlp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Activation function",
+          "aliases": [
+            "relu",
+            "sigmoid",
+            "softmax"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dropout",
+          "aliases": [
+            "dropout regularization"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Batch size",
+          "aliases": [
+            "mini-batch",
+            "minibatch"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Scaling laws",
+          "aliases": [
+            "neural scaling laws",
+            "chinchilla scaling"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reward hacking",
+          "aliases": [
+            "specification gaming",
+            "reward gaming"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sycophancy",
+          "aliases": [
+            "ai sycophancy",
+            "model sycophancy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Constitutional AI",
+          "aliases": [
+            "constitutional ai method"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mechanistic interpretability",
+          "aliases": [
+            "mech interp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "AI agent",
+          "aliases": [
+            "agentic ai",
+            "autonomous agent",
+            "ai agents"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Edge AI",
+          "aliases": [
+            "on-device ai",
+            "edge computing ai"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Open-weight model",
+          "aliases": [
+            "open weights",
+            "open-weights",
+            "open source model"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Temperature",
+          "aliases": [
+            "sampling temperature"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Technological singularity",
+          "aliases": [
+            "singularity",
+            "the singularity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paperclip maximizer",
+          "aliases": [
+            "paperclip maximiser",
+            "paperclip problem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Instrumental convergence",
+          "aliases": [
+            "convergent instrumental goals"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Control problem",
+          "aliases": [
+            "ai control problem",
+            "containment problem"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Superalignment",
+          "aliases": [
+            "super alignment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vector database",
+          "aliases": [
+            "vector store",
+            "vector db"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Orthogonality thesis",
+          "aliases": [
+            "intelligence orthogonality thesis"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-ai-risks",
+      "event": "ld",
+      "theme": "ai-risks",
+      "text": "Name a risk, harm or ethical concern raised about artificial intelligence",
+      "answers": [
+        {
+          "text": "Job displacement",
+          "aliases": [
+            "job loss",
+            "unemployment",
+            "automation of jobs",
+            "mass unemployment",
+            "technological unemployment"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Algorithmic bias",
+          "aliases": [
+            "bias",
+            "discrimination",
+            "ai bias"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Deepfakes",
+          "aliases": [
+            "deepfake",
+            "synthetic media"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Misinformation",
+          "aliases": [
+            "disinformation",
+            "fake news",
+            "propaganda"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Privacy violations",
+          "aliases": [
+            "privacy",
+            "data privacy",
+            "surveillance"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Existential risk",
+          "aliases": [
+            "x-risk",
+            "human extinction",
+            "extinction risk",
+            "existential threat"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Autonomous weapons",
+          "aliases": [
+            "killer robots",
+            "lethal autonomous weapons",
+            "autonomous weapons systems"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Misalignment",
+          "aliases": [
+            "alignment problem",
+            "value misalignment",
+            "ai misalignment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Copyright infringement",
+          "aliases": [
+            "copyright",
+            "intellectual property theft",
+            "training on copyrighted data"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Energy consumption",
+          "aliases": [
+            "energy use",
+            "electricity demand",
+            "carbon footprint",
+            "data center energy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Facial recognition abuse",
+          "aliases": [
+            "facial recognition",
+            "biometric surveillance",
+            "mass surveillance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Concentration of power",
+          "aliases": [
+            "monopoly",
+            "power concentration",
+            "big tech monopoly",
+            "market concentration"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hallucinations",
+          "aliases": [
+            "hallucination",
+            "false information",
+            "confabulation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Loss of human control",
+          "aliases": [
+            "loss of control",
+            "control problem",
+            "uncontrollable ai"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cyberattacks",
+          "aliases": [
+            "ai-enabled hacking",
+            "automated hacking",
+            "ai cybercrime"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Scams and fraud",
+          "aliases": [
+            "voice cloning scams",
+            "ai scams",
+            "impersonation fraud",
+            "fraud"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Election interference",
+          "aliases": [
+            "political manipulation",
+            "election manipulation",
+            "election misinformation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bioweapons uplift",
+          "aliases": [
+            "biological weapons",
+            "bioweapon design",
+            "biorisk",
+            "bioterrorism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Predictive policing",
+          "aliases": [
+            "biased policing",
+            "algorithmic policing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hiring discrimination",
+          "aliases": [
+            "biased hiring",
+            "resume screening bias",
+            "automated hiring bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social scoring",
+          "aliases": [
+            "social credit",
+            "social credit system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Water consumption",
+          "aliases": [
+            "water use",
+            "data center water use",
+            "cooling water"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Non-consensual intimate imagery",
+          "aliases": [
+            "deepfake porn",
+            "nudify apps",
+            "revenge porn deepfakes",
+            "ncii"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Child safety",
+          "aliases": [
+            "csam",
+            "child exploitation",
+            "child sexual abuse material"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mental health harms",
+          "aliases": [
+            "ai companions harm",
+            "chatbot addiction",
+            "emotional dependence",
+            "chatbot suicide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Skill atrophy",
+          "aliases": [
+            "deskilling",
+            "cognitive offloading",
+            "overreliance",
+            "over-reliance",
+            "loss of critical thinking"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Academic dishonesty",
+          "aliases": [
+            "cheating",
+            "plagiarism",
+            "academic cheating"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lack of transparency",
+          "aliases": [
+            "opacity",
+            "black box problem",
+            "inexplicability",
+            "explainability problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Accountability gap",
+          "aliases": [
+            "liability gap",
+            "responsibility gap",
+            "who is liable"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inequality",
+          "aliases": [
+            "wealth inequality",
+            "digital divide",
+            "economic inequality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Arms race",
+          "aliases": [
+            "ai arms race",
+            "race dynamics",
+            "geopolitical race"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Military escalation",
+          "aliases": [
+            "flash war",
+            "accidental war",
+            "automated escalation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Data labeler exploitation",
+          "aliases": [
+            "exploited data workers",
+            "data labeling labor",
+            "ghost work",
+            "clickworkers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Model collapse",
+          "aliases": [
+            "data pollution",
+            "training on synthetic data"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Data poisoning",
+          "aliases": [
+            "training data poisoning",
+            "backdoor attacks"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jailbreaking",
+          "aliases": [
+            "jailbreaks",
+            "safety bypass",
+            "prompt injection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reward hacking",
+          "aliases": [
+            "specification gaming",
+            "goodhart effect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Deceptive alignment",
+          "aliases": [
+            "deception",
+            "ai deception",
+            "scheming",
+            "sandbagging"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Power-seeking behavior",
+          "aliases": [
+            "power seeking",
+            "instrumental convergence",
+            "power-seeking ai"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sycophancy",
+          "aliases": [
+            "ai sycophancy",
+            "flattery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Surveillance capitalism",
+          "aliases": [
+            "behavioral manipulation",
+            "attention economy",
+            "targeted manipulation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Erosion of human agency",
+          "aliases": [
+            "loss of autonomy",
+            "loss of agency",
+            "human enfeeblement",
+            "enfeeblement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Environmental impact of chip manufacturing",
+          "aliases": [
+            "chip supply chain harm",
+            "e-waste",
+            "mineral extraction for chips"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gradual disempowerment",
+          "aliases": [
+            "gradual loss of human influence",
+            "slow disempowerment"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Value lock-in",
+          "aliases": [
+            "lock-in",
+            "locked-in values",
+            "permanent entrenchment"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-tech-laws",
+      "event": "pf",
+      "theme": "tech-policy",
+      "text": "Name a law, regulation or policy framework governing technology, data or AI",
+      "answers": [
+        {
+          "text": "General Data Protection Regulation",
+          "aliases": [
+            "gdpr",
+            "eu data protection regulation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Section 230",
+          "aliases": [
+            "communications decency act section 230",
+            "section 230 of the communications decency act",
+            "cda 230"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "EU AI Act",
+          "aliases": [
+            "artificial intelligence act",
+            "european ai act",
+            "eu artificial intelligence act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "California Consumer Privacy Act",
+          "aliases": [
+            "ccpa",
+            "california privacy law"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Digital Millennium Copyright Act",
+          "aliases": [
+            "dmca"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Children's Online Privacy Protection Act",
+          "aliases": [
+            "coppa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "HIPAA",
+          "aliases": [
+            "health insurance portability and accountability act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Digital Services Act",
+          "aliases": [
+            "dsa",
+            "eu digital services act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Digital Markets Act",
+          "aliases": [
+            "dma",
+            "eu digital markets act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CHIPS and Science Act",
+          "aliases": [
+            "chips act",
+            "chips and science act of 2022"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Computer Fraud and Abuse Act",
+          "aliases": [
+            "cfaa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Patriot Act",
+          "aliases": [
+            "usa patriot act",
+            "uniting and strengthening america act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Foreign Intelligence Surveillance Act",
+          "aliases": [
+            "fisa",
+            "fisa section 702",
+            "section 702"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NIST AI Risk Management Framework",
+          "aliases": [
+            "nist ai rmf",
+            "ai rmf",
+            "nist framework"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Blueprint for an AI Bill of Rights",
+          "aliases": [
+            "ai bill of rights"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Executive Order 14110",
+          "aliases": [
+            "biden ai executive order",
+            "ai executive order",
+            "eo 14110"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "California Privacy Rights Act",
+          "aliases": [
+            "cpra",
+            "proposition 24"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bletchley Declaration",
+          "aliases": [
+            "bletchley park declaration",
+            "ai safety summit declaration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "OECD AI Principles",
+          "aliases": [
+            "oecd principles on ai",
+            "oecd ai recommendation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNESCO Recommendation on the Ethics of Artificial Intelligence",
+          "aliases": [
+            "unesco ai ethics recommendation",
+            "unesco ai ethics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kids Online Safety Act",
+          "aliases": [
+            "kosa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "TAKE IT DOWN Act",
+          "aliases": [
+            "take it down",
+            "take it down act 2025"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CAN-SPAM Act",
+          "aliases": [
+            "can spam",
+            "can-spam",
+            "can spam act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Electronic Communications Privacy Act",
+          "aliases": [
+            "ecpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Stored Communications Act",
+          "aliases": [
+            "sca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CLOUD Act",
+          "aliases": [
+            "clarifying lawful overseas use of data act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Family Educational Rights and Privacy Act",
+          "aliases": [
+            "ferpa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gramm-Leach-Bliley Act",
+          "aliases": [
+            "glba",
+            "gramm leach bliley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NIS2 Directive",
+          "aliases": [
+            "nis2",
+            "nis 2",
+            "network and information security directive"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cyber Resilience Act",
+          "aliases": [
+            "eu cyber resilience act",
+            "cra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Online Safety Act",
+          "aliases": [
+            "uk online safety act",
+            "online safety act 2023"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Computer Misuse Act",
+          "aliases": [
+            "uk computer misuse act",
+            "computer misuse act 1990"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Colorado AI Act",
+          "aliases": [
+            "colorado artificial intelligence act",
+            "sb 24-205"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Council of Europe Framework Convention on Artificial Intelligence",
+          "aliases": [
+            "council of europe ai convention",
+            "ai convention",
+            "coe ai treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hiroshima AI Process",
+          "aliases": [
+            "g7 hiroshima ai process",
+            "hiroshima process"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seoul AI Safety Summit commitments",
+          "aliases": [
+            "seoul declaration",
+            "seoul ai summit",
+            "frontier ai safety commitments"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paris AI Action Summit",
+          "aliases": [
+            "ai action summit",
+            "paris ai summit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "China Generative AI Measures",
+          "aliases": [
+            "interim measures for generative ai services",
+            "china generative ai regulation",
+            "china ai rules"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "New York City Local Law 144",
+          "aliases": [
+            "nyc local law 144",
+            "automated employment decision tools law",
+            "aedt law",
+            "nyc ai hiring law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cybersecurity Information Sharing Act",
+          "aliases": [
+            "cisa 2015",
+            "cisa law",
+            "cybersecurity information sharing act of 2015"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Communications Assistance for Law Enforcement Act",
+          "aliases": [
+            "calea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Video Privacy Protection Act",
+          "aliases": [
+            "vppa",
+            "bork bill"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wiretap Act",
+          "aliases": [
+            "title iii wiretap act",
+            "omnibus crime control wiretap"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Telecommunications Act of 1996",
+          "aliases": [
+            "telecommunications act",
+            "telecom act 1996"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Protecting Americans from Foreign Adversary Controlled Applications Act",
+          "aliases": [
+            "tiktok ban law",
+            "papfaca",
+            "tiktok divestiture law"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Biometric Information Privacy Act",
+          "aliases": [
+            "bipa",
+            "illinois biometric privacy act",
+            "illinois bipa"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-space-treaties",
+      "event": "policy",
+      "theme": "space-law",
+      "text": "Name a space treaty, agreement or piece of space law",
+      "answers": [
+        {
+          "text": "Outer Space Treaty",
+          "aliases": [
+            "ost",
+            "outer space treaty of 1967",
+            "1967 outer space treaty",
+            "treaty on principles governing the activities of states in the exploration and use of outer space"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Artemis Accords",
+          "aliases": [
+            "artemis agreement",
+            "the artemis accords"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Moon Agreement",
+          "aliases": [
+            "moon treaty",
+            "moon agreement of 1979"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Partial Test Ban Treaty",
+          "aliases": [
+            "ptbt",
+            "limited test ban treaty",
+            "ltbt",
+            "nuclear test ban treaty 1963"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Liability Convention",
+          "aliases": [
+            "space liability convention",
+            "convention on international liability for damage caused by space objects"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Registration Convention",
+          "aliases": [
+            "space registration convention",
+            "convention on registration of objects launched into outer space"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rescue Agreement",
+          "aliases": [
+            "astronaut rescue agreement",
+            "agreement on the rescue of astronauts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "ISS Intergovernmental Agreement",
+          "aliases": [
+            "iss iga",
+            "intergovernmental agreement on the iss",
+            "space station intergovernmental agreement",
+            "iga 1998"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commercial Space Launch Competitiveness Act",
+          "aliases": [
+            "us space resource exploration and utilization act",
+            "spurs act",
+            "csl competitiveness act",
+            "space act of 2015"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Luxembourg space resources law",
+          "aliases": [
+            "luxembourg space law",
+            "luxembourg space resources act",
+            "luxembourg asteroid mining law"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Comprehensive Nuclear-Test-Ban Treaty",
+          "aliases": [
+            "ctbt",
+            "comprehensive test ban treaty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ITU Radio Regulations",
+          "aliases": [
+            "itu regulations",
+            "itu radio rules",
+            "itu orbital slot rules"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Long-Term Sustainability Guidelines",
+          "aliases": [
+            "lts guidelines",
+            "copuos lts guidelines",
+            "un space sustainability guidelines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Space Debris Mitigation Guidelines",
+          "aliases": [
+            "un space debris guidelines",
+            "iadc guidelines",
+            "copuos debris guidelines"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Treaty on the Prevention of the Placement of Weapons in Outer Space",
+          "aliases": [
+            "ppwt",
+            "paros treaty draft",
+            "russia china space weapons treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hague Space Resources Governance Working Group building blocks",
+          "aliases": [
+            "hague building blocks",
+            "hague international space resources governance working group",
+            "hague space resources"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Convention on the Establishment of a European Space Agency",
+          "aliases": [
+            "esa convention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Intelsat Agreement",
+          "aliases": [
+            "intelsat definitive arrangements",
+            "intelsat treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Space Assets Protocol to the Cape Town Convention",
+          "aliases": [
+            "space assets protocol",
+            "cape town space protocol",
+            "cape town convention space protocol"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-space-agencies",
+      "event": "pf",
+      "theme": "space-agencies",
+      "text": "Name a national or international space agency",
+      "answers": [
+        {
+          "text": "NASA",
+          "aliases": [
+            "national aeronautics and space administration"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "ESA",
+          "aliases": [
+            "european space agency"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Roscosmos",
+          "aliases": [
+            "russian space agency",
+            "roscosmos state corporation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "CNSA",
+          "aliases": [
+            "china national space administration",
+            "chinese space agency"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "ISRO",
+          "aliases": [
+            "indian space research organisation",
+            "indian space research organization",
+            "indian space agency"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "JAXA",
+          "aliases": [
+            "japan aerospace exploration agency",
+            "japanese space agency"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CNES",
+          "aliases": [
+            "centre national d'etudes spatiales",
+            "french space agency",
+            "cnes france"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Canadian Space Agency",
+          "aliases": [
+            "csa",
+            "asc",
+            "csa-asc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "DLR",
+          "aliases": [
+            "german aerospace center",
+            "deutsches zentrum fur luft- und raumfahrt",
+            "german space agency"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Italian Space Agency",
+          "aliases": [
+            "asi",
+            "agenzia spaziale italiana"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UK Space Agency",
+          "aliases": [
+            "uksa",
+            "united kingdom space agency",
+            "british space agency"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "UAE Space Agency",
+          "aliases": [
+            "emirates space agency",
+            "uaesa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "KARI",
+          "aliases": [
+            "korea aerospace research institute",
+            "south korean space agency"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "KASA",
+          "aliases": [
+            "korea aerospace administration",
+            "korea aerospace administration (kasa)"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Australian Space Agency",
+          "aliases": [
+            "asa",
+            "australia space agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Israel Space Agency",
+          "aliases": [
+            "isa israel",
+            "israeli space agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brazilian Space Agency",
+          "aliases": [
+            "aeb",
+            "agencia espacial brasileira"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CONAE",
+          "aliases": [
+            "comision nacional de actividades espaciales",
+            "argentine space agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NASRDA",
+          "aliases": [
+            "national space research and development agency",
+            "nigerian space agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SANSA",
+          "aliases": [
+            "south african national space agency",
+            "south african space agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Egyptian Space Agency",
+          "aliases": [
+            "esa egypt",
+            "egsa",
+            "egyptian space agency egsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turkish Space Agency",
+          "aliases": [
+            "tua",
+            "turkiye uzay ajansi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iranian Space Agency",
+          "aliases": [
+            "isa iran",
+            "irsa",
+            "iran space agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SUPARCO",
+          "aliases": [
+            "space and upper atmosphere research commission",
+            "pakistan space agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Saudi Space Agency",
+          "aliases": [
+            "saudi space commission",
+            "ssa saudi",
+            "saudi space authority"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Luxembourg Space Agency",
+          "aliases": [
+            "lsa",
+            "luxembourg space agency lsa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polish Space Agency",
+          "aliases": [
+            "polsa",
+            "polska agencja kosmiczna"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Spanish Space Agency",
+          "aliases": [
+            "aee",
+            "agencia espacial espanola"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mexican Space Agency",
+          "aliases": [
+            "aem",
+            "agencia espacial mexicana"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ukrainian State Space Agency",
+          "aliases": [
+            "ssau",
+            "ukrainian space agency",
+            "dkau"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Swedish National Space Agency",
+          "aliases": [
+            "snsa",
+            "swedish space agency",
+            "rymdstyrelsen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Norwegian Space Agency",
+          "aliases": [
+            "nsa norway",
+            "norsk romsenter",
+            "norwegian space centre"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Portugal Space",
+          "aliases": [
+            "portuguese space agency",
+            "agencia espacial portuguesa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Belgian Federal Science Policy Office space",
+          "aliases": [
+            "belspo",
+            "belgian space agency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Netherlands Space Office",
+          "aliases": [
+            "nso",
+            "dutch space agency",
+            "netherlands space agency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Austrian Space Agency",
+          "aliases": [
+            "asa austria",
+            "austrian aeronautics and space agency",
+            "ffg space"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Swiss Space Office",
+          "aliases": [
+            "sso",
+            "swiss space agency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bolivian Space Agency",
+          "aliases": [
+            "abe",
+            "agencia boliviana espacial"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Paraguayan Space Agency",
+          "aliases": [
+            "aep",
+            "agencia espacial del paraguay"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Algerian Space Agency",
+          "aliases": [
+            "asal",
+            "agence spatiale algerienne"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thai space agency GISTDA",
+          "aliases": [
+            "gistda",
+            "geo-informatics and space technology development agency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Aerospace Development Administration",
+          "aliases": [
+            "nada north korea",
+            "north korean space agency",
+            "nata",
+            "national aerospace development administration of north korea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indonesian National Research and Innovation Agency",
+          "aliases": [
+            "brin",
+            "lapan",
+            "indonesian space agency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "NASDA",
+          "aliases": [
+            "national space development agency of japan",
+            "national space development agency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rwanda Space Agency",
+          "aliases": [
+            "rsa rwanda",
+            "rwandan space agency"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-satellite-systems",
+      "event": "pf",
+      "theme": "satellites",
+      "text": "Name a satellite constellation, navigation system or satellite program",
+      "answers": [
+        {
+          "text": "GPS",
+          "aliases": [
+            "navstar",
+            "global positioning system",
+            "navstar gps"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Starlink",
+          "aliases": [
+            "spacex starlink",
+            "starlink constellation"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Galileo",
+          "aliases": [
+            "galileo gnss",
+            "european galileo",
+            "galileo navigation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "GLONASS",
+          "aliases": [
+            "glonass system",
+            "russian gnss"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "BeiDou",
+          "aliases": [
+            "beidou navigation",
+            "compass navigation",
+            "bds"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OneWeb",
+          "aliases": [
+            "eutelsat oneweb",
+            "one web"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Project Kuiper",
+          "aliases": [
+            "amazon kuiper",
+            "kuiper",
+            "amazon leo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Iridium",
+          "aliases": [
+            "iridium next",
+            "iridium constellation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Landsat",
+          "aliases": [
+            "landsat program"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Globalstar",
+          "aliases": [
+            "globalstar constellation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "NavIC",
+          "aliases": [
+            "irnss",
+            "indian regional navigation satellite system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "QZSS",
+          "aliases": [
+            "quasi-zenith satellite system",
+            "michibiki"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sentinel",
+          "aliases": [
+            "copernicus sentinel",
+            "sentinel satellites",
+            "copernicus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "GOES",
+          "aliases": [
+            "geostationary operational environmental satellite",
+            "goes-r"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Meteosat",
+          "aliases": [
+            "meteosat third generation",
+            "mtg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Himawari",
+          "aliases": [
+            "himawari weather satellite"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Planet Labs",
+          "aliases": [
+            "planet dove",
+            "skysat",
+            "planetscope",
+            "planet dove constellation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Telesat Lightspeed",
+          "aliases": [
+            "telesat",
+            "telesat lightspeed constellation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "O3b mPOWER",
+          "aliases": [
+            "o3b",
+            "ses o3b",
+            "o3b mpower constellation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Intelsat",
+          "aliases": [
+            "intelsat satellites"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inmarsat",
+          "aliases": [
+            "inmarsat satellites"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Viasat",
+          "aliases": [
+            "viasat-3",
+            "viasat satellites"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Orbcomm",
+          "aliases": [
+            "orbcomm constellation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terra and Aqua",
+          "aliases": [
+            "eos terra",
+            "eos aqua",
+            "terra",
+            "aqua"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "GRACE",
+          "aliases": [
+            "grace-fo",
+            "gravity recovery and climate experiment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Qianfan",
+          "aliases": [
+            "thousand sails",
+            "spacesail",
+            "spacesail constellation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guowang",
+          "aliases": [
+            "china sat net",
+            "chinasatnet",
+            "guowang constellation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Starshield",
+          "aliases": [
+            "spacex starshield"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Proliferated Warfighter Space Architecture",
+          "aliases": [
+            "pwsa",
+            "space development agency tranche",
+            "sda transport layer",
+            "sda tranche"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Space-Based Infrared System",
+          "aliases": [
+            "sbirs",
+            "next-gen opir",
+            "opir"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wideband Global SATCOM",
+          "aliases": [
+            "wgs",
+            "wgs satellites"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mobile User Objective System",
+          "aliases": [
+            "muos"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Advanced Extremely High Frequency",
+          "aliases": [
+            "aehf",
+            "milstar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Skynet",
+          "aliases": [
+            "skynet military satellites",
+            "uk skynet"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yaogan",
+          "aliases": [
+            "yaogan satellites",
+            "yaogan weixing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "AST SpaceMobile",
+          "aliases": [
+            "bluebird",
+            "ast bluebird",
+            "ast spacemobile bluebird"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "ICEYE",
+          "aliases": [
+            "iceye sar",
+            "iceye satellites"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capella Space",
+          "aliases": [
+            "capella sar",
+            "capella constellation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spire Global",
+          "aliases": [
+            "spire lemur",
+            "lemur",
+            "spire constellation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "BlackSky",
+          "aliases": [
+            "blacksky gen-3",
+            "blacksky global"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "WorldView",
+          "aliases": [
+            "maxar worldview",
+            "worldview legion",
+            "worldview satellites"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "NOAA JPSS",
+          "aliases": [
+            "jpss",
+            "suomi npp",
+            "joint polar satellite system",
+            "noaa polar satellites"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sirius XM satellites",
+          "aliases": [
+            "sirius xm",
+            "siriusxm",
+            "xm radio satellites"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hughes Jupiter",
+          "aliases": [
+            "hughesnet",
+            "hughesnet jupiter"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eutelsat",
+          "aliases": [
+            "eutelsat satellites"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "SES Astra",
+          "aliases": [
+            "astra satellites",
+            "ses astra satellites"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Argos",
+          "aliases": [
+            "argos system",
+            "argos satellite tracking"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-pandemics",
+      "event": "pf",
+      "theme": "pandemics",
+      "text": "Name a historical pandemic or major epidemic",
+      "answers": [
+        {
+          "text": "COVID-19",
+          "aliases": [
+            "covid",
+            "coronavirus",
+            "covid-19 pandemic",
+            "sars-cov-2",
+            "coronavirus pandemic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Black Death",
+          "aliases": [
+            "bubonic plague",
+            "the black death",
+            "plague of 1347",
+            "great mortality"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Spanish flu",
+          "aliases": [
+            "1918 flu",
+            "1918 influenza",
+            "1918 influenza pandemic",
+            "spanish influenza"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "HIV/AIDS pandemic",
+          "aliases": [
+            "hiv",
+            "aids",
+            "aids epidemic",
+            "hiv/aids",
+            "aids pandemic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ebola",
+          "aliases": [
+            "ebola epidemic",
+            "2014 ebola outbreak",
+            "west african ebola",
+            "ebola outbreak"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SARS",
+          "aliases": [
+            "sars outbreak",
+            "sars 2003",
+            "severe acute respiratory syndrome"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Swine flu",
+          "aliases": [
+            "h1n1",
+            "2009 flu pandemic",
+            "h1n1 pandemic",
+            "2009 h1n1"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Plague of Justinian",
+          "aliases": [
+            "justinianic plague",
+            "justinian plague",
+            "plague of 541"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Smallpox in the Americas",
+          "aliases": [
+            "smallpox epidemics",
+            "native american smallpox epidemics",
+            "columbian exchange epidemics"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cholera pandemics",
+          "aliases": [
+            "cholera",
+            "cholera outbreaks",
+            "seven cholera pandemics",
+            "19th century cholera"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "MERS",
+          "aliases": [
+            "mers outbreak",
+            "middle east respiratory syndrome",
+            "mers-cov"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asian flu",
+          "aliases": [
+            "1957 flu",
+            "1957 influenza pandemic",
+            "h2n2 pandemic",
+            "1957 asian flu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hong Kong flu",
+          "aliases": [
+            "1968 flu",
+            "1968 influenza pandemic",
+            "h3n2 pandemic",
+            "1968 hong kong flu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Russian flu",
+          "aliases": [
+            "1889 flu",
+            "1889 influenza pandemic",
+            "russian influenza"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Great Plague of London",
+          "aliases": [
+            "1665 plague",
+            "plague of london",
+            "london plague",
+            "great plague"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plague of Athens",
+          "aliases": [
+            "athenian plague",
+            "plague of pericles",
+            "plague of 430 bc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Antonine Plague",
+          "aliases": [
+            "plague of galen",
+            "plague of antoninus",
+            "antonine pandemic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Third plague pandemic",
+          "aliases": [
+            "third pandemic",
+            "modern plague pandemic",
+            "yunnan plague"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zika outbreak",
+          "aliases": [
+            "zika",
+            "zika epidemic",
+            "2015 zika epidemic",
+            "zika virus outbreak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mpox outbreak",
+          "aliases": [
+            "monkeypox",
+            "mpox",
+            "2022 mpox outbreak",
+            "monkeypox outbreak"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Polio epidemics",
+          "aliases": [
+            "polio",
+            "polio epidemic",
+            "1952 polio epidemic",
+            "infantile paralysis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Avian influenza",
+          "aliases": [
+            "bird flu",
+            "h5n1",
+            "h5n1 outbreak",
+            "avian flu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yellow fever epidemics",
+          "aliases": [
+            "yellow fever",
+            "philadelphia yellow fever epidemic",
+            "1793 yellow fever epidemic",
+            "yellow fever epidemic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cocoliztli epidemic",
+          "aliases": [
+            "cocoliztli",
+            "1545 mexican epidemic",
+            "mexican epidemic 1545",
+            "great pestilence of mexico"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Plague of Cyprian",
+          "aliases": [
+            "cyprianic plague",
+            "plague of 249"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Italian plague of 1629",
+          "aliases": [
+            "italian plague",
+            "plague of milan",
+            "1629-1631 italian plague"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Great Plague of Vienna",
+          "aliases": [
+            "vienna plague 1679",
+            "1679 vienna plague"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Great Plague of Marseille",
+          "aliases": [
+            "plague of marseille",
+            "marseille plague 1720",
+            "1720 plague of marseille"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Japanese smallpox epidemic of 735",
+          "aliases": [
+            "735 smallpox epidemic",
+            "japanese smallpox epidemic",
+            "tenpyo smallpox epidemic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Russian plague of 1770",
+          "aliases": [
+            "moscow plague riot",
+            "moscow plague 1770",
+            "plague riot of 1771"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Typhus epidemics",
+          "aliases": [
+            "typhus",
+            "napoleon's retreat typhus",
+            "epidemic typhus",
+            "typhus in 1812"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dengue epidemics",
+          "aliases": [
+            "dengue",
+            "dengue outbreak"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Measles epidemics",
+          "aliases": [
+            "measles",
+            "measles outbreak",
+            "fiji measles epidemic of 1875"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sweating sickness",
+          "aliases": [
+            "english sweat",
+            "sudor anglicus",
+            "the sweat",
+            "english sweating sickness"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Encephalitis lethargica epidemic",
+          "aliases": [
+            "sleepy sickness",
+            "encephalitis lethargica",
+            "von economo disease"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Russian influenza of 1977",
+          "aliases": [
+            "1977 russian flu",
+            "h1n1 1977",
+            "1977 flu pandemic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marburg outbreak",
+          "aliases": [
+            "marburg",
+            "marburg virus outbreak",
+            "1967 marburg outbreak"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-sci-tech-env-infectious-diseases",
+      "event": "pf",
+      "theme": "infectious-diseases",
+      "text": "Name an infectious disease",
+      "answers": [
+        {
+          "text": "COVID-19",
+          "aliases": [
+            "covid",
+            "coronavirus",
+            "sars-cov-2"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Influenza",
+          "aliases": [
+            "flu",
+            "the flu",
+            "seasonal flu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Tuberculosis",
+          "aliases": [
+            "tb",
+            "consumption",
+            "white plague"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Malaria",
+          "aliases": [
+            "plasmodium infection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "HIV/AIDS",
+          "aliases": [
+            "hiv",
+            "aids"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Measles",
+          "aliases": [
+            "rubeola"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ebola",
+          "aliases": [
+            "ebola virus disease",
+            "evd",
+            "ebola hemorrhagic fever"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Smallpox",
+          "aliases": [
+            "variola",
+            "variola major"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Polio",
+          "aliases": [
+            "poliomyelitis",
+            "infantile paralysis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Cholera",
+          "aliases": [
+            "vibrio cholerae infection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Plague",
+          "aliases": [
+            "bubonic plague",
+            "black death",
+            "yersinia pestis infection"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Zika",
+          "aliases": [
+            "zika virus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dengue",
+          "aliases": [
+            "dengue fever",
+            "breakbone fever"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Typhoid",
+          "aliases": [
+            "typhoid fever",
+            "enteric fever"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rabies",
+          "aliases": [
+            "hydrophobia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hepatitis B",
+          "aliases": [
+            "hbv",
+            "hep b"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hepatitis C",
+          "aliases": [
+            "hcv",
+            "hep c"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hepatitis A",
+          "aliases": [
+            "hav",
+            "hep a"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mumps",
+          "aliases": [
+            "epidemic parotitis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rubella",
+          "aliases": [
+            "german measles"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chickenpox",
+          "aliases": [
+            "varicella",
+            "chicken pox"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shingles",
+          "aliases": [
+            "herpes zoster",
+            "zoster"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Whooping cough",
+          "aliases": [
+            "pertussis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Diphtheria",
+          "aliases": [
+            "corynebacterium infection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tetanus",
+          "aliases": [
+            "lockjaw"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anthrax",
+          "aliases": [
+            "bacillus anthracis infection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Syphilis",
+          "aliases": [
+            "treponema pallidum infection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gonorrhea",
+          "aliases": [
+            "gonorrhoea",
+            "the clap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chlamydia",
+          "aliases": [
+            "chlamydia trachomatis infection"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lyme disease",
+          "aliases": [
+            "lyme",
+            "borreliosis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "West Nile virus",
+          "aliases": [
+            "west nile",
+            "wnv",
+            "west nile fever"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yellow fever",
+          "aliases": [
+            "yellow jack"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mpox",
+          "aliases": [
+            "monkeypox"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SARS",
+          "aliases": [
+            "severe acute respiratory syndrome"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "MERS",
+          "aliases": [
+            "middle east respiratory syndrome"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pneumonia",
+          "aliases": [
+            "bacterial pneumonia",
+            "viral pneumonia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Meningitis",
+          "aliases": [
+            "bacterial meningitis",
+            "meningococcal disease"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Leprosy",
+          "aliases": [
+            "hansen's disease",
+            "hansens disease"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Herpes",
+          "aliases": [
+            "hsv",
+            "herpes simplex",
+            "herpes simplex virus"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Human papillomavirus",
+          "aliases": [
+            "hpv",
+            "genital warts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Strep throat",
+          "aliases": [
+            "streptococcal pharyngitis",
+            "group a strep"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Salmonellosis",
+          "aliases": [
+            "salmonella",
+            "salmonella infection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "E. coli infection",
+          "aliases": [
+            "e coli",
+            "e. coli",
+            "escherichia coli infection",
+            "o157:h7"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Listeriosis",
+          "aliases": [
+            "listeria",
+            "listeria infection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Botulism",
+          "aliases": [
+            "clostridium botulinum poisoning"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Legionnaires' disease",
+          "aliases": [
+            "legionnaires disease",
+            "legionellosis",
+            "legionella"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "MRSA",
+          "aliases": [
+            "methicillin-resistant staphylococcus aureus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Clostridioides difficile infection",
+          "aliases": [
+            "c. diff",
+            "c diff",
+            "c. difficile",
+            "clostridium difficile"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Norovirus",
+          "aliases": [
+            "stomach flu",
+            "winter vomiting bug",
+            "norwalk virus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rotavirus",
+          "aliases": [
+            "rotavirus gastroenteritis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Respiratory syncytial virus",
+          "aliases": [
+            "rsv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Infectious mononucleosis",
+          "aliases": [
+            "mono",
+            "mononucleosis",
+            "epstein-barr virus",
+            "ebv",
+            "kissing disease"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cytomegalovirus",
+          "aliases": [
+            "cmv"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marburg virus disease",
+          "aliases": [
+            "marburg",
+            "marburg virus",
+            "marburg hemorrhagic fever"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lassa fever",
+          "aliases": [
+            "lassa",
+            "lassa virus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nipah virus",
+          "aliases": [
+            "nipah",
+            "nipah encephalitis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hantavirus",
+          "aliases": [
+            "hantavirus pulmonary syndrome",
+            "hps"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chikungunya",
+          "aliases": [
+            "chik",
+            "chikungunya fever"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Japanese encephalitis",
+          "aliases": [
+            "japanese b encephalitis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tick-borne encephalitis",
+          "aliases": [
+            "tbe",
+            "european tick-borne encephalitis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rocky Mountain spotted fever",
+          "aliases": [
+            "rmsf",
+            "spotted fever"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Typhus",
+          "aliases": [
+            "epidemic typhus",
+            "louse-borne typhus",
+            "scrub typhus"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Toxoplasmosis",
+          "aliases": [
+            "toxoplasma",
+            "toxoplasma gondii infection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Giardiasis",
+          "aliases": [
+            "giardia",
+            "beaver fever"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Schistosomiasis",
+          "aliases": [
+            "bilharzia",
+            "snail fever"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leishmaniasis",
+          "aliases": [
+            "leishmania",
+            "kala-azar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chagas disease",
+          "aliases": [
+            "chagas",
+            "american trypanosomiasis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "African sleeping sickness",
+          "aliases": [
+            "sleeping sickness",
+            "african trypanosomiasis",
+            "human african trypanosomiasis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hookworm",
+          "aliases": [
+            "hookworm infection",
+            "ancylostomiasis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "River blindness",
+          "aliases": [
+            "onchocerciasis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lymphatic filariasis",
+          "aliases": [
+            "elephantiasis",
+            "filariasis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trachoma",
+          "aliases": [
+            "chlamydia trachomatis eye infection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Scabies",
+          "aliases": [
+            "sarcoptes infestation",
+            "the itch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ringworm",
+          "aliases": [
+            "tinea",
+            "dermatophytosis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Candidiasis",
+          "aliases": [
+            "candida infection",
+            "thrush",
+            "yeast infection"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crimean-Congo hemorrhagic fever",
+          "aliases": [
+            "cchf",
+            "crimean congo hemorrhagic fever",
+            "crimean-congo fever"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rift Valley fever",
+          "aliases": [
+            "rvf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hendra virus",
+          "aliases": [
+            "hendra",
+            "hendra virus infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tularemia",
+          "aliases": [
+            "rabbit fever",
+            "francisella tularensis infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brucellosis",
+          "aliases": [
+            "undulant fever",
+            "malta fever",
+            "mediterranean fever"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Q fever",
+          "aliases": [
+            "coxiella burnetii infection",
+            "query fever"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Psittacosis",
+          "aliases": [
+            "parrot fever",
+            "ornithosis",
+            "chlamydia psittaci infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Babesiosis",
+          "aliases": [
+            "babesia infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ehrlichiosis",
+          "aliases": [
+            "ehrlichia infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Scarlet fever",
+          "aliases": [
+            "scarlatina"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rheumatic fever",
+          "aliases": [
+            "acute rheumatic fever"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Toxic shock syndrome",
+          "aliases": [
+            "tss"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Necrotizing fasciitis",
+          "aliases": [
+            "flesh-eating disease",
+            "flesh eating bacteria",
+            "necrotising fasciitis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Melioidosis",
+          "aliases": [
+            "whitmore's disease",
+            "burkholderia pseudomallei infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Buruli ulcer",
+          "aliases": [
+            "mycobacterium ulcerans infection",
+            "bairnsdale ulcer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yaws",
+          "aliases": [
+            "treponema pertenue infection",
+            "framboesia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Histoplasmosis",
+          "aliases": [
+            "histoplasma infection",
+            "cave disease"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coccidioidomycosis",
+          "aliases": [
+            "valley fever",
+            "san joaquin valley fever"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cryptococcosis",
+          "aliases": [
+            "cryptococcal meningitis",
+            "cryptococcus infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aspergillosis",
+          "aliases": [
+            "aspergillus infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mucormycosis",
+          "aliases": [
+            "black fungus",
+            "zygomycosis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amoebiasis",
+          "aliases": [
+            "amebiasis",
+            "amoebic dysentery",
+            "entamoeba histolytica infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cryptosporidiosis",
+          "aliases": [
+            "cryptosporidium",
+            "crypto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taeniasis",
+          "aliases": [
+            "tapeworm",
+            "tapeworm infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trichinosis",
+          "aliases": [
+            "trichinellosis",
+            "trichinella infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ascariasis",
+          "aliases": [
+            "roundworm infection",
+            "ascaris infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pinworm",
+          "aliases": [
+            "enterobiasis",
+            "pinworm infection"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Roseola",
+          "aliases": [
+            "sixth disease",
+            "roseola infantum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fifth disease",
+          "aliases": [
+            "parvovirus b19",
+            "slapped cheek disease",
+            "erythema infectiosum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hand, foot and mouth disease",
+          "aliases": [
+            "hand foot and mouth",
+            "hfmd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hepatitis E",
+          "aliases": [
+            "hev",
+            "hep e"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hepatitis D",
+          "aliases": [
+            "hdv",
+            "hep d",
+            "delta hepatitis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Guinea worm disease",
+          "aliases": [
+            "dracunculiasis",
+            "guinea worm"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

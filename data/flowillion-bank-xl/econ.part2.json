@@ -1,0 +1,5901 @@
+{
+  "slice": "econ",
+  "prompts": [
+    {
+      "id": "xl-econ-crises",
+      "event": "pf",
+      "theme": "crises",
+      "text": "Name a recession, bubble, panic or financial crisis",
+      "answers": [
+        {
+          "text": "Great Depression",
+          "aliases": [
+            "the great depression",
+            "1930s depression"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Great Recession",
+          "aliases": [
+            "the great recession"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "2008 financial crisis",
+          "aliases": [
+            "global financial crisis",
+            "financial crisis of 2008",
+            "gfc",
+            "subprime crisis",
+            "subprime mortgage crisis",
+            "housing crisis"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Wall Street Crash of 1929",
+          "aliases": [
+            "stock market crash of 1929",
+            "crash of 1929",
+            "black tuesday",
+            "1929 crash"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "COVID-19 recession",
+          "aliases": [
+            "covid recession",
+            "pandemic recession",
+            "2020 recession",
+            "covid crash"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dot-com bubble",
+          "aliases": [
+            "dot com bubble",
+            "dotcom bubble",
+            "dot-com crash",
+            "tech bubble"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tulip mania",
+          "aliases": [
+            "tulipmania",
+            "dutch tulip bubble"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "South Sea Bubble",
+          "aliases": [
+            "south sea company bubble"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Asian financial crisis",
+          "aliases": [
+            "1997 asian financial crisis",
+            "asian crisis",
+            "asian flu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Eurozone debt crisis",
+          "aliases": [
+            "european debt crisis",
+            "european sovereign debt crisis",
+            "euro crisis",
+            "eurozone crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Black Monday 1987",
+          "aliases": [
+            "black monday",
+            "1987 stock market crash",
+            "crash of 1987"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Panic of 1907",
+          "aliases": [
+            "bankers' panic of 1907",
+            "knickerbocker crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Savings and loan crisis",
+          "aliases": [
+            "s&l crisis",
+            "savings and loan debacle"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stagflation of the 1970s",
+          "aliases": [
+            "1970s stagflation",
+            "stagflation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "1973 oil crisis",
+          "aliases": [
+            "oil embargo",
+            "arab oil embargo",
+            "1973 oil embargo",
+            "opec oil embargo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Greek debt crisis",
+          "aliases": [
+            "greek financial crisis",
+            "greek crisis",
+            "grexit crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Weimar hyperinflation",
+          "aliases": [
+            "german hyperinflation",
+            "german hyperinflation of 1923",
+            "1923 hyperinflation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Panic of 1873",
+          "aliases": [
+            "long depression"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1893",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1837",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1857",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1819",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1792",
+          "aliases": [
+            "panic of 1792 bank crisis",
+            "duer panic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Panic of 1901",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Panic of 1884",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Panic of 1796-1797",
+          "aliases": [
+            "panic of 1796",
+            "panic of 1797"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mississippi Bubble",
+          "aliases": [
+            "mississippi company bubble",
+            "mississippi scheme"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mexican peso crisis",
+          "aliases": [
+            "tequila crisis",
+            "1994 mexican peso crisis",
+            "tequila effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Russian financial crisis of 1998",
+          "aliases": [
+            "russian crisis",
+            "1998 russian financial crisis",
+            "ruble crisis of 1998",
+            "russian default 1998"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Long-Term Capital Management collapse",
+          "aliases": [
+            "ltcm",
+            "ltcm collapse",
+            "long term capital management"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Latin American debt crisis",
+          "aliases": [
+            "third world debt crisis",
+            "1980s debt crisis",
+            "lost decade latin america"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Argentine economic crisis of 1998-2002",
+          "aliases": [
+            "argentine crisis",
+            "argentine default",
+            "argentina 2001 crisis",
+            "corralito"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Icelandic financial crisis",
+          "aliases": [
+            "iceland banking crisis",
+            "icelandic banking collapse",
+            "iceland crisis 2008"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Japanese asset price bubble",
+          "aliases": [
+            "japan bubble",
+            "lost decade",
+            "japan lost decade",
+            "japanese bubble economy",
+            "lost decades"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1979 energy crisis",
+          "aliases": [
+            "1979 oil crisis",
+            "second oil shock",
+            "iranian revolution oil shock"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recession of 1937-1938",
+          "aliases": [
+            "roosevelt recession",
+            "recession of 1937"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recession of 1981-1982",
+          "aliases": [
+            "volcker recession",
+            "early 1980s recession",
+            "1982 recession"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Early 1990s recession",
+          "aliases": [
+            "recession of 1990-1991",
+            "1990 recession",
+            "1991 recession"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "2001 recession",
+          "aliases": [
+            "recession of 2001",
+            "9/11 recession"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Depression of 1920-1921",
+          "aliases": [
+            "recession of 1920-1921",
+            "forgotten depression",
+            "post-wwi recession",
+            "1920 depression"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Black Wednesday",
+          "aliases": [
+            "black wednesday 1992",
+            "1992 sterling crisis",
+            "uk erm crisis",
+            "ERM crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zimbabwe hyperinflation",
+          "aliases": [
+            "zimbabwean hyperinflation",
+            "zimbabwe dollar collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Venezuelan economic crisis",
+          "aliases": [
+            "venezuela crisis",
+            "venezuelan hyperinflation",
+            "venezuela hyperinflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Turkish currency and debt crisis of 2018",
+          "aliases": [
+            "turkish lira crisis",
+            "turkey currency crisis",
+            "turkish crisis 2018"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lebanese financial crisis",
+          "aliases": [
+            "lebanon financial crisis",
+            "lebanese banking crisis",
+            "lebanon economic collapse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sri Lankan economic crisis",
+          "aliases": [
+            "sri lanka crisis",
+            "sri lanka default 2022"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Silicon Valley Bank collapse",
+          "aliases": [
+            "svb collapse",
+            "2023 banking crisis",
+            "march 2023 banking crisis",
+            "regional bank crisis of 2023",
+            "svb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Flash crash of 2010",
+          "aliases": [
+            "flash crash",
+            "2010 flash crash"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Credit crunch",
+          "aliases": [
+            "the credit crunch",
+            "2007 credit crunch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cyprus banking crisis",
+          "aliases": [
+            "cyprus bailout",
+            "cyprus financial crisis 2013",
+            "cyprus bank bail-in"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Irish banking crisis",
+          "aliases": [
+            "irish financial crisis",
+            "ireland bank guarantee",
+            "celtic tiger collapse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spanish property bubble",
+          "aliases": [
+            "spanish banking crisis",
+            "spain housing bubble"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Panic of 1914",
+          "aliases": [
+            "1914 stock exchange closure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Credit-Anstalt collapse",
+          "aliases": [
+            "creditanstalt collapse",
+            "creditanstalt",
+            "credit anstalt crisis of 1931",
+            "austrian banking crisis of 1931"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bank holiday of 1933",
+          "aliases": [
+            "banking crisis of 1933",
+            "1933 bank holiday",
+            "bank runs of 1933"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Penn Central bankruptcy",
+          "aliases": [
+            "penn central collapse",
+            "penn central crisis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nifty Fifty crash",
+          "aliases": [
+            "1973-1974 stock market crash",
+            "1973 stock market crash",
+            "1973-74 bear market"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Franklin National Bank collapse",
+          "aliases": [
+            "franklin national failure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Continental Illinois failure",
+          "aliases": [
+            "continental illinois bank failure",
+            "continental illinois"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Herstatt Bank collapse",
+          "aliases": [
+            "herstatt risk",
+            "herstatt bank failure",
+            "bankhaus herstatt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Baring Brothers collapse",
+          "aliases": [
+            "barings collapse",
+            "barings bank collapse",
+            "barings crisis of 1995"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Barings crisis of 1890",
+          "aliases": [
+            "baring crisis of 1890",
+            "baring crisis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Overend Gurney crisis",
+          "aliases": [
+            "panic of 1866",
+            "overend gurney panic",
+            "overend, gurney and company collapse"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Railway Mania",
+          "aliases": [
+            "british railway mania",
+            "railway mania of the 1840s"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gründerkrach",
+          "aliases": [
+            "grunderkrach",
+            "grunderzeit crash",
+            "gründerzeit crash",
+            "vienna crash of 1873"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Florida land boom",
+          "aliases": [
+            "florida land bubble",
+            "1920s florida real estate bubble"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chinese stock market crash of 2015",
+          "aliases": [
+            "china stock crash 2015",
+            "2015 china stock market crash",
+            "2015-2016 chinese stock market turbulence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Evergrande crisis",
+          "aliases": [
+            "evergrande default",
+            "chinese property crisis",
+            "china property crisis",
+            "china real estate crisis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lehman Brothers bankruptcy",
+          "aliases": [
+            "lehman collapse",
+            "lehman brothers collapse",
+            "lehman bankruptcy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bear Stearns collapse",
+          "aliases": [
+            "bear stearns rescue",
+            "bear stearns failure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enron scandal",
+          "aliases": [
+            "enron collapse",
+            "enron bankruptcy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crypto winter",
+          "aliases": [
+            "crypto crash of 2022",
+            "terra luna collapse",
+            "ftx collapse",
+            "2022 crypto crash",
+            "ftx bankruptcy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "2022 inflation surge",
+          "aliases": [
+            "post-covid inflation",
+            "2021-2023 inflation surge",
+            "great inflation of 2021-2023",
+            "post-pandemic inflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Great Inflation",
+          "aliases": [
+            "the great inflation",
+            "great inflation of the 1970s",
+            "1970s inflation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1998 Brazilian currency crisis",
+          "aliases": [
+            "brazilian real crisis 1999",
+            "brazil 1999 devaluation",
+            "brazilian currency crisis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1980s Farm crisis",
+          "aliases": [
+            "farm crisis",
+            "1980s farm crisis",
+            "us farm crisis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sterling crisis of 1976",
+          "aliases": [
+            "imf crisis of 1976",
+            "uk imf bailout 1976",
+            "1976 imf crisis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1956 sterling crisis",
+          "aliases": [
+            "suez crisis run on sterling"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nixon Shock",
+          "aliases": [
+            "nixon shock 1971",
+            "end of bretton woods",
+            "closing of the gold window",
+            "end of gold convertibility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thai baht collapse",
+          "aliases": [
+            "baht crisis",
+            "thai baht devaluation",
+            "1997 thai baht crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panic of 1825",
+          "aliases": [
+            "panic of 1825 england",
+            "1825 banking crisis",
+            "english crisis of 1825"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-market-failures",
+      "event": "pf",
+      "theme": "market-failure",
+      "text": "Name a market failure or cause of market failure",
+      "answers": [
+        {
+          "text": "Externalities",
+          "aliases": [
+            "externality",
+            "spillover effects",
+            "spillovers"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Negative externality",
+          "aliases": [
+            "negative externalities",
+            "pollution",
+            "external costs"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Public goods",
+          "aliases": [
+            "public good"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Monopoly",
+          "aliases": [
+            "market power",
+            "monopoly power"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Information asymmetry",
+          "aliases": [
+            "asymmetric information",
+            "information failure"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Positive externality",
+          "aliases": [
+            "positive externalities",
+            "external benefits"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Free rider problem",
+          "aliases": [
+            "free riding",
+            "free-rider problem",
+            "free rider"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tragedy of the commons",
+          "aliases": [
+            "commons tragedy",
+            "overuse of common resources"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Moral hazard",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Adverse selection",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Natural monopoly",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Common resources",
+          "aliases": [
+            "common pool resources",
+            "common-pool resources"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Principal-agent problem",
+          "aliases": [
+            "principal agent problem",
+            "agency problem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Market for lemons",
+          "aliases": [
+            "lemons problem",
+            "lemon problem",
+            "the market for lemons"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Too big to fail",
+          "aliases": [
+            "tbtf",
+            "systemic risk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Monopsony",
+          "aliases": [
+            "monopsony power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oligopoly collusion",
+          "aliases": [
+            "collusion",
+            "cartel",
+            "price fixing",
+            "oligopoly"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Merit goods",
+          "aliases": [
+            "underprovision of merit goods",
+            "merit good"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Demerit goods",
+          "aliases": [
+            "demerit good",
+            "overconsumption of demerit goods"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Transaction costs",
+          "aliases": [
+            "high transaction costs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Coordination failure",
+          "aliases": [
+            "coordination problem",
+            "coordination failures"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Missing markets",
+          "aliases": [
+            "incomplete markets",
+            "market incompleteness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Imperfect competition",
+          "aliases": [
+            "market imperfections"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Network effects",
+          "aliases": [
+            "network externalities",
+            "lock-in",
+            "winner-take-all markets"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public bads",
+          "aliases": [
+            "public bad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Time inconsistency",
+          "aliases": [
+            "dynamic inconsistency"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prisoner's dilemma",
+          "aliases": [
+            "prisoners dilemma",
+            "prisoner's dilemma problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bounded rationality problems",
+          "aliases": [
+            "irrational behavior",
+            "irrationality",
+            "behavioral failures"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Short-termism",
+          "aliases": [
+            "short termism",
+            "myopia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Information gaps in consumer markets",
+          "aliases": [
+            "consumer ignorance",
+            "imperfect information"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bank runs",
+          "aliases": [
+            "bank run",
+            "financial panic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rent seeking",
+          "aliases": [
+            "rent-seeking",
+            "regulatory capture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barriers to entry",
+          "aliases": [
+            "entry barriers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immobility of factors of production",
+          "aliases": [
+            "factor immobility",
+            "labor immobility"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Overfishing",
+          "aliases": [
+            "overexploitation of fisheries",
+            "fisheries collapse"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Greenhouse gas emissions",
+          "aliases": [
+            "climate change",
+            "carbon emissions",
+            "global warming"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Congestion",
+          "aliases": [
+            "traffic congestion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anticommons problem",
+          "aliases": [
+            "tragedy of the anticommons",
+            "anti-commons"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-welfare-programs",
+      "event": "pf",
+      "theme": "welfare",
+      "text": "Name a US welfare, anti-poverty or social safety net program",
+      "answers": [
+        {
+          "text": "SNAP",
+          "aliases": [
+            "food stamps",
+            "supplemental nutrition assistance program"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicaid",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Social Security",
+          "aliases": [
+            "oasdi"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "TANF",
+          "aliases": [
+            "temporary assistance for needy families",
+            "welfare reform"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicare",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "EITC",
+          "aliases": [
+            "earned income tax credit",
+            "earned income credit"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "WIC",
+          "aliases": [
+            "special supplemental nutrition program for women, infants, and children",
+            "women infants and children"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unemployment insurance",
+          "aliases": [
+            "unemployment benefits",
+            "ui"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SSI",
+          "aliases": [
+            "supplemental security income"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Section 8",
+          "aliases": [
+            "housing choice voucher program",
+            "housing choice vouchers",
+            "section 8 vouchers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Public housing",
+          "aliases": [
+            "hud public housing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National School Lunch Program",
+          "aliases": [
+            "school lunch program",
+            "free and reduced-price lunch",
+            "nslp",
+            "free school lunch"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "CHIP",
+          "aliases": [
+            "children's health insurance program",
+            "childrens health insurance program",
+            "schip"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Head Start",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Child Tax Credit",
+          "aliases": [
+            "ctc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pell Grants",
+          "aliases": [
+            "pell grant"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "LIHEAP",
+          "aliases": [
+            "low income home energy assistance program",
+            "home energy assistance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "School Breakfast Program",
+          "aliases": [
+            "sbp",
+            "free school breakfast"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aid to Families with Dependent Children",
+          "aliases": [
+            "afdc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social Security Disability Insurance",
+          "aliases": [
+            "ssdi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lifeline program",
+          "aliases": [
+            "lifeline",
+            "obama phone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Weatherization Assistance Program",
+          "aliases": [
+            "wap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emergency Food Assistance Program",
+          "aliases": [
+            "tefap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commodity Supplemental Food Program",
+          "aliases": [
+            "csfp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Summer EBT",
+          "aliases": [
+            "sun bucks",
+            "summer ebt program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Summer Food Service Program",
+          "aliases": [
+            "sfsp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Child and Adult Care Food Program",
+          "aliases": [
+            "cacfp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Child Care and Development Block Grant",
+          "aliases": [
+            "ccdbg",
+            "ccdf",
+            "child care and development fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community Development Block Grant",
+          "aliases": [
+            "cdbg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Low-Income Housing Tax Credit",
+          "aliases": [
+            "lihtc",
+            "low income housing tax credit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "HOME Investment Partnerships Program",
+          "aliases": [
+            "home program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Housing First",
+          "aliases": [
+            "housing first program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Job Corps",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Workforce Innovation and Opportunity Act",
+          "aliases": [
+            "wioa",
+            "workforce investment act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trade Adjustment Assistance",
+          "aliases": [
+            "taa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medicare Savings Programs",
+          "aliases": [
+            "medicare savings program",
+            "qmb program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Community Services Block Grant",
+          "aliases": [
+            "csbg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social Services Block Grant",
+          "aliases": [
+            "ssbg",
+            "title xx"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Title IV-E foster care",
+          "aliases": [
+            "foster care maintenance payments",
+            "title iv-e",
+            "adoption assistance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pandemic EBT",
+          "aliases": [
+            "p-ebt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emergency Rental Assistance Program",
+          "aliases": [
+            "era program",
+            "emergency rental assistance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Special Milk Program",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fresh Fruit and Vegetable Program",
+          "aliases": [
+            "ffvp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Senior Farmers' Market Nutrition Program",
+          "aliases": [
+            "sfmnp",
+            "farmers market nutrition program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Food Distribution Program on Indian Reservations",
+          "aliases": [
+            "fdpir"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rural Housing Service section 502 loans",
+          "aliases": [
+            "usda rural housing",
+            "section 502 direct loans"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medicaid expansion",
+          "aliases": [
+            "aca medicaid expansion"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Premium tax credits",
+          "aliases": [
+            "aca subsidies",
+            "obamacare subsidies",
+            "marketplace subsidies",
+            "premium tax credit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Veterans pension",
+          "aliases": [
+            "va pension"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Workers' compensation",
+          "aliases": [
+            "workers comp",
+            "workmen's compensation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic impact payments",
+          "aliases": [
+            "stimulus checks",
+            "stimulus payments",
+            "covid stimulus checks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Expanded Child Tax Credit of 2021",
+          "aliases": [
+            "2021 child tax credit",
+            "american rescue plan child tax credit",
+            "expanded ctc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "SNAP-Ed",
+          "aliases": [
+            "snap ed",
+            "snap nutrition education"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mothers' pensions",
+          "aliases": [
+            "mothers pensions",
+            "mother's aid"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-labor-terms",
+      "event": "pf",
+      "theme": "labor",
+      "text": "Name a labor or employment term, law or policy",
+      "answers": [
+        {
+          "text": "Minimum wage",
+          "aliases": [
+            "wage floor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Labor union",
+          "aliases": [
+            "union",
+            "trade union",
+            "unions"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Collective bargaining",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Strike",
+          "aliases": [
+            "labor strike",
+            "work stoppage"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Right-to-work laws",
+          "aliases": [
+            "right to work",
+            "right-to-work"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Living wage",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Overtime pay",
+          "aliases": [
+            "overtime"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gig economy",
+          "aliases": [
+            "gig work",
+            "gig workers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Independent contractor",
+          "aliases": [
+            "independent contractors",
+            "1099 worker",
+            "contractor classification"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fair Labor Standards Act",
+          "aliases": [
+            "flsa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Labor Relations Act",
+          "aliases": [
+            "nlra",
+            "wagner act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Taft-Hartley Act",
+          "aliases": [
+            "taft hartley",
+            "labor management relations act",
+            "lmra"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "NLRB",
+          "aliases": [
+            "national labor relations board"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "OSHA",
+          "aliases": [
+            "occupational safety and health administration",
+            "workplace safety"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Family and Medical Leave Act",
+          "aliases": [
+            "fmla",
+            "family leave"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paid sick leave",
+          "aliases": [
+            "paid sick days",
+            "sick leave"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Paid family leave",
+          "aliases": [
+            "parental leave",
+            "paid parental leave",
+            "maternity leave"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Non-compete agreement",
+          "aliases": [
+            "noncompete",
+            "non-compete clause",
+            "noncompete agreement",
+            "non compete"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "At-will employment",
+          "aliases": [
+            "employment at will",
+            "at will employment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lockout",
+          "aliases": [
+            "employer lockout"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Automation",
+          "aliases": [
+            "technological unemployment"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Outsourcing",
+          "aliases": [
+            "offshoring"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gender pay gap",
+          "aliases": [
+            "wage gap",
+            "pay gap",
+            "gender wage gap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Equal Pay Act",
+          "aliases": [
+            "equal pay act of 1963"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "PRO Act",
+          "aliases": [
+            "protecting the right to organize act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Norris-LaGuardia Act",
+          "aliases": [
+            "norris laguardia act",
+            "anti-injunction act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Landrum-Griffin Act",
+          "aliases": [
+            "landrum griffin act",
+            "labor-management reporting and disclosure act",
+            "lmrda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Davis-Bacon Act",
+          "aliases": [
+            "davis bacon act",
+            "prevailing wage law",
+            "prevailing wage"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Closed shop",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Union shop",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agency shop",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Open shop",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Picket line",
+          "aliases": [
+            "picketing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wildcat strike",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sympathy strike",
+          "aliases": [
+            "secondary strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "General strike",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Strikebreaker",
+          "aliases": [
+            "scab",
+            "scabs",
+            "replacement workers",
+            "crossing the picket line"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Binding arbitration",
+          "aliases": [
+            "arbitration",
+            "labor arbitration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mediation",
+          "aliases": [
+            "labor mediation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Workers' compensation",
+          "aliases": [
+            "workers comp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employee misclassification",
+          "aliases": [
+            "misclassification",
+            "worker misclassification"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wage theft",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Card check",
+          "aliases": [
+            "card check neutrality",
+            "majority sign-up"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employee Free Choice Act",
+          "aliases": [
+            "efca"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Union certification election",
+          "aliases": [
+            "representation election",
+            "nlrb election",
+            "union election"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Unfair labor practice",
+          "aliases": [
+            "ulp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Union density",
+          "aliases": [
+            "union membership rate",
+            "unionization rate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Job guarantee",
+          "aliases": [
+            "federal job guarantee",
+            "employer of last resort",
+            "green new deal jobs guarantee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Universal basic income",
+          "aliases": [
+            "ubi",
+            "basic income"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Work requirements",
+          "aliases": [
+            "welfare work requirements",
+            "workfare"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Human capital",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Apprenticeship",
+          "aliases": [
+            "apprenticeships",
+            "registered apprenticeship"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reskilling",
+          "aliases": [
+            "upskilling",
+            "retraining",
+            "job retraining"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ESOP",
+          "aliases": [
+            "employee stock ownership plan",
+            "employee ownership"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Profit sharing",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Glass ceiling",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pay equity",
+          "aliases": [
+            "comparable worth",
+            "equal pay for equal work"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Title VII",
+          "aliases": [
+            "civil rights act title vii"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Americans with Disabilities Act",
+          "aliases": [
+            "ada"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Age Discrimination in Employment Act",
+          "aliases": [
+            "adea"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Child labor laws",
+          "aliases": [
+            "child labor",
+            "child labor law"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Efficiency wage",
+          "aliases": [
+            "efficiency wages"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dual labor market",
+          "aliases": [
+            "labor market segmentation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wage compression",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Two-tier wage system",
+          "aliases": [
+            "two tier wages"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wage subsidy",
+          "aliases": [
+            "wage subsidies",
+            "employment subsidy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Furlough",
+          "aliases": [
+            "furloughs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reduction in force",
+          "aliases": [
+            "rif",
+            "layoffs",
+            "layoff",
+            "mass layoffs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Severance pay",
+          "aliases": [
+            "severance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Janus v. AFSCME",
+          "aliases": [
+            "janus",
+            "janus decision"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Humphrey-Hawkins Act",
+          "aliases": [
+            "humphrey hawkins",
+            "full employment and balanced growth act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Employment Act of 1946",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pullman Strike",
+          "aliases": [
+            "pullman strike of 1894"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Haymarket affair",
+          "aliases": [
+            "haymarket riot",
+            "haymarket massacre"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Homestead Strike",
+          "aliases": [
+            "homestead steel strike"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "PATCO strike",
+          "aliases": [
+            "patco",
+            "air traffic controllers strike"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lawrence textile strike",
+          "aliases": [
+            "bread and roses strike",
+            "lawrence strike"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Knights of Labor",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Industrial Workers of the World",
+          "aliases": [
+            "iww",
+            "wobblies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "AFL-CIO",
+          "aliases": [
+            "afl cio",
+            "american federation of labor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Teamsters",
+          "aliases": [
+            "international brotherhood of teamsters"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United Auto Workers",
+          "aliases": [
+            "uaw"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Service Employees International Union",
+          "aliases": [
+            "seiu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yellow-dog contract",
+          "aliases": [
+            "yellow dog contract"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-currencies",
+      "event": "pf",
+      "theme": "currencies",
+      "text": "Name a national currency (as of 2025)",
+      "answers": [
+        {
+          "text": "US dollar",
+          "aliases": [
+            "dollar",
+            "usd",
+            "american dollar",
+            "united states dollar"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Euro",
+          "aliases": [
+            "eur"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "British pound",
+          "aliases": [
+            "pound sterling",
+            "sterling",
+            "gbp",
+            "uk pound"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Japanese yen",
+          "aliases": [
+            "yen",
+            "jpy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Chinese yuan",
+          "aliases": [
+            "yuan",
+            "renminbi",
+            "rmb",
+            "cny"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mexican peso",
+          "aliases": [
+            "mxn"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Indian rupee",
+          "aliases": [
+            "inr"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russian ruble",
+          "aliases": [
+            "ruble",
+            "rouble",
+            "russian rouble",
+            "rub"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Swiss franc",
+          "aliases": [
+            "chf"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Canadian dollar",
+          "aliases": [
+            "cad",
+            "loonie"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Australian dollar",
+          "aliases": [
+            "aud",
+            "aussie dollar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brazilian real",
+          "aliases": [
+            "brl",
+            "real"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "South Korean won",
+          "aliases": [
+            "korean won",
+            "krw"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "South African rand",
+          "aliases": [
+            "rand",
+            "zar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Turkish lira",
+          "aliases": [
+            "try"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Swedish krona",
+          "aliases": [
+            "sek"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Norwegian krone",
+          "aliases": [
+            "nok"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Danish krone",
+          "aliases": [
+            "dkk"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Polish zloty",
+          "aliases": [
+            "zloty",
+            "złoty",
+            "pln"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New Zealand dollar",
+          "aliases": [
+            "nzd",
+            "kiwi dollar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Singapore dollar",
+          "aliases": [
+            "sgd"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hong Kong dollar",
+          "aliases": [
+            "hkd"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Thai baht",
+          "aliases": [
+            "baht",
+            "thb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Saudi riyal",
+          "aliases": [
+            "sar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United Arab Emirates dirham",
+          "aliases": [
+            "uae dirham",
+            "aed",
+            "emirati dirham"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Israeli new shekel",
+          "aliases": [
+            "shekel",
+            "new shekel",
+            "ils",
+            "israeli shekel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Argentine peso",
+          "aliases": [
+            "ars"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Egyptian pound",
+          "aliases": [
+            "egp"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nigerian naira",
+          "aliases": [
+            "naira",
+            "ngn"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Indonesian rupiah",
+          "aliases": [
+            "rupiah",
+            "idr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Malaysian ringgit",
+          "aliases": [
+            "ringgit",
+            "myr"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Philippine peso",
+          "aliases": [
+            "php",
+            "filipino peso"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Vietnamese dong",
+          "aliases": [
+            "dong",
+            "đồng",
+            "vnd"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "New Taiwan dollar",
+          "aliases": [
+            "taiwan dollar",
+            "twd",
+            "taiwanese dollar"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Czech koruna",
+          "aliases": [
+            "czk",
+            "czech crown"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hungarian forint",
+          "aliases": [
+            "forint",
+            "huf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Romanian leu",
+          "aliases": [
+            "ron"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bulgarian lev",
+          "aliases": [
+            "lev",
+            "bgn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ukrainian hryvnia",
+          "aliases": [
+            "hryvnia",
+            "uah",
+            "hryvna"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Icelandic krona",
+          "aliases": [
+            "icelandic króna",
+            "isk",
+            "icelandic krone"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chilean peso",
+          "aliases": [
+            "clp"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Colombian peso",
+          "aliases": [
+            "cop"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peruvian sol",
+          "aliases": [
+            "sol",
+            "nuevo sol",
+            "pen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Uruguayan peso",
+          "aliases": [
+            "uyu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bolivian boliviano",
+          "aliases": [
+            "boliviano",
+            "bob"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paraguayan guarani",
+          "aliases": [
+            "guarani",
+            "guaraní",
+            "pyg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Venezuelan bolivar",
+          "aliases": [
+            "bolivar",
+            "bolívar",
+            "venezuelan bolívar",
+            "ves"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cuban peso",
+          "aliases": [
+            "cup"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dominican peso",
+          "aliases": [
+            "dop"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Costa Rican colon",
+          "aliases": [
+            "colon",
+            "colón",
+            "costa rican colón",
+            "crc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guatemalan quetzal",
+          "aliases": [
+            "quetzal",
+            "gtq"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Honduran lempira",
+          "aliases": [
+            "lempira",
+            "hnl"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nicaraguan cordoba",
+          "aliases": [
+            "cordoba",
+            "córdoba",
+            "nicaraguan córdoba",
+            "nio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Panamanian balboa",
+          "aliases": [
+            "balboa",
+            "pab"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Haitian gourde",
+          "aliases": [
+            "gourde",
+            "htg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jamaican dollar",
+          "aliases": [
+            "jmd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bahamian dollar",
+          "aliases": [
+            "bsd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Barbadian dollar",
+          "aliases": [
+            "bbd",
+            "barbados dollar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trinidad and Tobago dollar",
+          "aliases": [
+            "ttd",
+            "tt dollar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Belize dollar",
+          "aliases": [
+            "bzd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guyanese dollar",
+          "aliases": [
+            "gyd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Surinamese dollar",
+          "aliases": [
+            "srd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eastern Caribbean dollar",
+          "aliases": [
+            "xcd",
+            "ec dollar"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aruban florin",
+          "aliases": [
+            "florin",
+            "awg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bermudian dollar",
+          "aliases": [
+            "bmd",
+            "bermuda dollar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pakistani rupee",
+          "aliases": [
+            "pkr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bangladeshi taka",
+          "aliases": [
+            "taka",
+            "bdt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sri Lankan rupee",
+          "aliases": [
+            "lkr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nepalese rupee",
+          "aliases": [
+            "npr",
+            "nepali rupee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bhutanese ngultrum",
+          "aliases": [
+            "ngultrum",
+            "btn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Maldivian rufiyaa",
+          "aliases": [
+            "rufiyaa",
+            "mvr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Afghan afghani",
+          "aliases": [
+            "afghani",
+            "afn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iranian rial",
+          "aliases": [
+            "irr",
+            "iranian toman",
+            "toman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Iraqi dinar",
+          "aliases": [
+            "iqd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kuwaiti dinar",
+          "aliases": [
+            "kwd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bahraini dinar",
+          "aliases": [
+            "bhd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Omani rial",
+          "aliases": [
+            "omr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Qatari riyal",
+          "aliases": [
+            "qar",
+            "qatari rial"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jordanian dinar",
+          "aliases": [
+            "jod"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lebanese pound",
+          "aliases": [
+            "lbp",
+            "lebanese lira"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Syrian pound",
+          "aliases": [
+            "syp",
+            "syrian lira"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yemeni rial",
+          "aliases": [
+            "yer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Libyan dinar",
+          "aliases": [
+            "lyd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Algerian dinar",
+          "aliases": [
+            "dzd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tunisian dinar",
+          "aliases": [
+            "tnd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moroccan dirham",
+          "aliases": [
+            "mad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sudanese pound",
+          "aliases": [
+            "sdg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "South Sudanese pound",
+          "aliases": [
+            "ssp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethiopian birr",
+          "aliases": [
+            "birr",
+            "etb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eritrean nakfa",
+          "aliases": [
+            "nakfa",
+            "ern"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kenyan shilling",
+          "aliases": [
+            "kes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ugandan shilling",
+          "aliases": [
+            "ugx"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tanzanian shilling",
+          "aliases": [
+            "tzs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Somali shilling",
+          "aliases": [
+            "sos"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rwandan franc",
+          "aliases": [
+            "rwf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Burundian franc",
+          "aliases": [
+            "bif"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congolese franc",
+          "aliases": [
+            "cdf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Djiboutian franc",
+          "aliases": [
+            "djf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Comorian franc",
+          "aliases": [
+            "kmf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Guinean franc",
+          "aliases": [
+            "gnf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "West African CFA franc",
+          "aliases": [
+            "xof",
+            "west african cfa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Central African CFA franc",
+          "aliases": [
+            "xaf",
+            "central african cfa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ghanaian cedi",
+          "aliases": [
+            "cedi",
+            "ghs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gambian dalasi",
+          "aliases": [
+            "dalasi",
+            "gmd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sierra Leonean leone",
+          "aliases": [
+            "leone",
+            "sll",
+            "sle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Liberian dollar",
+          "aliases": [
+            "lrd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cape Verdean escudo",
+          "aliases": [
+            "cve",
+            "escudo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mauritanian ouguiya",
+          "aliases": [
+            "ouguiya",
+            "mru"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Angolan kwanza",
+          "aliases": [
+            "kwanza",
+            "aoa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zambian kwacha",
+          "aliases": [
+            "zmw"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Malawian kwacha",
+          "aliases": [
+            "mwk"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mozambican metical",
+          "aliases": [
+            "metical",
+            "mzn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zimbabwean ZiG",
+          "aliases": [
+            "zig",
+            "zimbabwe gold",
+            "zwg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Botswana pula",
+          "aliases": [
+            "pula",
+            "bwp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Namibian dollar",
+          "aliases": [
+            "nad"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lesotho loti",
+          "aliases": [
+            "loti",
+            "lsl"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Swazi lilangeni",
+          "aliases": [
+            "lilangeni",
+            "szl",
+            "emalangeni"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Malagasy ariary",
+          "aliases": [
+            "ariary",
+            "mga"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mauritian rupee",
+          "aliases": [
+            "mur"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seychellois rupee",
+          "aliases": [
+            "scr"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sao Tome and Principe dobra",
+          "aliases": [
+            "dobra",
+            "são tomé dobra",
+            "stn"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kazakhstani tenge",
+          "aliases": [
+            "tenge",
+            "kzt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Uzbekistani som",
+          "aliases": [
+            "uzs",
+            "uzbek som"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kyrgyzstani som",
+          "aliases": [
+            "kgs",
+            "kyrgyz som"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tajikistani somoni",
+          "aliases": [
+            "somoni",
+            "tjs"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Turkmenistani manat",
+          "aliases": [
+            "tmt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Azerbaijani manat",
+          "aliases": [
+            "manat",
+            "azn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Armenian dram",
+          "aliases": [
+            "dram",
+            "amd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Georgian lari",
+          "aliases": [
+            "lari",
+            "gel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Belarusian ruble",
+          "aliases": [
+            "byn",
+            "belarusian rouble"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Moldovan leu",
+          "aliases": [
+            "mdl"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Serbian dinar",
+          "aliases": [
+            "rsd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bosnia and Herzegovina convertible mark",
+          "aliases": [
+            "convertible mark",
+            "bam",
+            "bosnian mark"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Macedonian denar",
+          "aliases": [
+            "denar",
+            "mkd",
+            "north macedonian denar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Albanian lek",
+          "aliases": [
+            "lek"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mongolian tugrik",
+          "aliases": [
+            "tugrik",
+            "togrog",
+            "mnt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Myanmar kyat",
+          "aliases": [
+            "kyat",
+            "mmk",
+            "burmese kyat"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cambodian riel",
+          "aliases": [
+            "riel",
+            "khr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lao kip",
+          "aliases": [
+            "kip",
+            "lak",
+            "laotian kip"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brunei dollar",
+          "aliases": [
+            "bnd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Macanese pataca",
+          "aliases": [
+            "pataca",
+            "mop",
+            "macau pataca"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "North Korean won",
+          "aliases": [
+            "kpw"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Papua New Guinean kina",
+          "aliases": [
+            "kina",
+            "pgk"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fijian dollar",
+          "aliases": [
+            "fjd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Solomon Islands dollar",
+          "aliases": [
+            "sbd"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Samoan tala",
+          "aliases": [
+            "tala",
+            "wst"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vanuatu vatu",
+          "aliases": [
+            "vatu",
+            "vuv"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tongan paanga",
+          "aliases": [
+            "paanga",
+            "paʻanga",
+            "pa'anga",
+            "top"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-sovereign-wealth",
+      "event": "pf",
+      "theme": "wealth-funds",
+      "text": "Name a sovereign wealth fund or state investment fund",
+      "answers": [
+        {
+          "text": "Government Pension Fund Global",
+          "aliases": [
+            "norway oil fund",
+            "norwegian oil fund",
+            "norway sovereign wealth fund",
+            "norges bank investment management",
+            "nbim",
+            "norwegian government pension fund"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "China Investment Corporation",
+          "aliases": [
+            "cic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Abu Dhabi Investment Authority",
+          "aliases": [
+            "adia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Public Investment Fund",
+          "aliases": [
+            "pif",
+            "saudi public investment fund",
+            "saudi pif"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Alaska Permanent Fund",
+          "aliases": [
+            "alaska permanent fund corporation",
+            "apfc"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "GIC",
+          "aliases": [
+            "gic private limited",
+            "government of singapore investment corporation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Temasek Holdings",
+          "aliases": [
+            "temasek"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Qatar Investment Authority",
+          "aliases": [
+            "qia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kuwait Investment Authority",
+          "aliases": [
+            "kia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "SAFE Investment Company",
+          "aliases": [
+            "state administration of foreign exchange"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mubadala",
+          "aliases": [
+            "mubadala investment company"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hong Kong Exchange Fund",
+          "aliases": [
+            "exchange fund",
+            "hkma exchange fund"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National Social Security Fund of China",
+          "aliases": [
+            "nssf china",
+            "national council for social security fund",
+            "ncssf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Investment Corporation of Dubai",
+          "aliases": [
+            "icd"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ADQ",
+          "aliases": [
+            "abu dhabi developmental holding company"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Libyan Investment Authority",
+          "aliases": [
+            "lia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Khazanah Nasional",
+          "aliases": [
+            "khazanah"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Samruk-Kazyna",
+          "aliases": [
+            "samruk kazyna"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Wealth Fund of Russia",
+          "aliases": [
+            "russian national wealth fund",
+            "nwf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reserve Fund of Russia",
+          "aliases": [
+            "russian reserve fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Future Fund of Australia",
+          "aliases": [
+            "future fund",
+            "australian future fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Zealand Superannuation Fund",
+          "aliases": [
+            "nz super fund",
+            "nzsf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ireland Strategic Investment Fund",
+          "aliases": [
+            "isif"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Alberta Heritage Savings Trust Fund",
+          "aliases": [
+            "alberta heritage fund",
+            "ahstf",
+            "heritage fund alberta"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "State Oil Fund of Azerbaijan",
+          "aliases": [
+            "sofaz",
+            "azerbaijan oil fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Fund of Kazakhstan",
+          "aliases": [
+            "kazakhstan national fund",
+            "national oil fund of kazakhstan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brunei Investment Agency",
+          "aliases": [
+            "bia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Korea Investment Corporation",
+          "aliases": [
+            "kic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oman Investment Authority",
+          "aliases": [
+            "oia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mumtalakat",
+          "aliases": [
+            "bahrain mumtalakat holding company"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pula Fund",
+          "aliases": [
+            "botswana pula fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Economic and Social Stabilization Fund",
+          "aliases": [
+            "chile essf",
+            "chile economic and social stabilization fund",
+            "essf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mexican Petroleum Fund",
+          "aliases": [
+            "fondo mexicano del petroleo",
+            "mexican oil fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heritage and Stabilisation Fund",
+          "aliases": [
+            "trinidad heritage and stabilisation fund",
+            "hsf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nigeria Sovereign Investment Authority",
+          "aliases": [
+            "nsia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Angola Sovereign Wealth Fund",
+          "aliases": [
+            "fundo soberano de angola",
+            "fsdea"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ghana Heritage Fund",
+          "aliases": [
+            "ghana petroleum funds",
+            "ghana stabilisation fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Palestine Investment Fund",
+          "aliases": [
+            "pif palestine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "National Development Fund of Iran",
+          "aliases": [
+            "ndfi",
+            "iran national development fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Timor-Leste Petroleum Fund",
+          "aliases": [
+            "petroleum fund of timor-leste",
+            "timor leste petroleum fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mongolia Fiscal Stability Fund",
+          "aliases": [
+            "fiscal stability fund",
+            "mongolian stabilization fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wyoming Permanent Mineral Trust Fund",
+          "aliases": [
+            "wyoming permanent mineral trust",
+            "wpmtf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "North Dakota Legacy Fund",
+          "aliases": [
+            "legacy fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Texas Permanent School Fund",
+          "aliases": [
+            "permanent school fund texas",
+            "psf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "New Mexico Land Grant Permanent Fund",
+          "aliases": [
+            "new mexico land grant permanent fund",
+            "nm land grant permanent fund"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Turkey Wealth Fund",
+          "aliases": [
+            "turkiye wealth fund",
+            "türkiye varlık fonu",
+            "twf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indonesia Investment Authority",
+          "aliases": [
+            "ina",
+            "lembaga pengelola investasi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Danantara",
+          "aliases": [
+            "danantara indonesia",
+            "daya anagata nusantara"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bpifrance",
+          "aliases": [
+            "bpi france",
+            "banque publique d'investissement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cassa Depositi e Prestiti",
+          "aliases": [
+            "cdp",
+            "cassa depositi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kuwait Fund for Future Generations",
+          "aliases": [
+            "future generations fund",
+            "fgf"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emirates Investment Authority",
+          "aliases": [
+            "eia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Morocco Ithmar Al Mal Fund",
+          "aliases": [
+            "ithmar",
+            "ithmar capital",
+            "fonds mohammed vi pour l'investissement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gabon Sovereign Wealth Fund",
+          "aliases": [
+            "fonds gabonais d'investissements strategiques",
+            "fgis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Revenue Regulation Fund of Algeria",
+          "aliases": [
+            "fonds de regulation des recettes",
+            "frr algeria"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fund for Future Generations of Equatorial Guinea",
+          "aliases": [
+            "fondo para las futuras generaciones"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oman State General Reserve Fund",
+          "aliases": [
+            "sgrf"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-development",
+      "event": "ld",
+      "theme": "development",
+      "text": "Name a development economics concept or policy",
+      "answers": [
+        {
+          "text": "Foreign aid",
+          "aliases": [
+            "aid",
+            "development aid",
+            "official development assistance",
+            "oda"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Microfinance",
+          "aliases": [
+            "microcredit",
+            "microloans",
+            "micro-lending"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sustainable Development Goals",
+          "aliases": [
+            "sdgs",
+            "sdg",
+            "global goals"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Poverty trap",
+          "aliases": [
+            "poverty traps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Resource curse",
+          "aliases": [
+            "paradox of plenty",
+            "natural resource curse"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dutch disease",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brain drain",
+          "aliases": [
+            "human capital flight"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Remittances",
+          "aliases": [
+            "remittance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Foreign direct investment",
+          "aliases": [
+            "fdi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Structural adjustment programs",
+          "aliases": [
+            "structural adjustment",
+            "saps"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Washington Consensus",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Human Development Index",
+          "aliases": [
+            "hdi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Millennium Development Goals",
+          "aliases": [
+            "mdgs",
+            "mdg"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Conditional cash transfers",
+          "aliases": [
+            "conditional cash transfer",
+            "cct",
+            "ccts",
+            "bolsa familia"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Import substitution industrialization",
+          "aliases": [
+            "isi",
+            "import substitution"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Export-led growth",
+          "aliases": [
+            "export oriented growth",
+            "export-oriented industrialization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Informal economy",
+          "aliases": [
+            "informal sector",
+            "shadow economy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Debt relief",
+          "aliases": [
+            "debt forgiveness",
+            "debt cancellation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Capital flight",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Big push",
+          "aliases": [
+            "big push theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rostow's stages of growth",
+          "aliases": [
+            "stages of economic growth",
+            "take-off",
+            "takeoff",
+            "rostow stages"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lewis model",
+          "aliases": [
+            "dual sector model",
+            "lewis dual-sector model",
+            "dual economy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Middle-income trap",
+          "aliases": [
+            "middle income trap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Demographic dividend",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leapfrogging",
+          "aliases": [
+            "technological leapfrogging"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Special economic zones",
+          "aliases": [
+            "sez",
+            "special economic zone",
+            "export processing zones",
+            "epz"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Industrial policy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "East Asian miracle",
+          "aliases": [
+            "asian miracle",
+            "asian tigers",
+            "four asian tigers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Beijing Consensus",
+          "aliases": [
+            "china model",
+            "chinese development model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dependency theory",
+          "aliases": [
+            "dependencia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prebisch-Singer hypothesis",
+          "aliases": [
+            "prebisch singer hypothesis",
+            "prebisch-singer thesis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Land reform",
+          "aliases": [
+            "agrarian reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Green Revolution",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capabilities approach",
+          "aliases": [
+            "capability approach"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Basic needs approach",
+          "aliases": [
+            "basic needs strategy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Absolute poverty",
+          "aliases": [
+            "extreme poverty",
+            "international poverty line"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multidimensional Poverty Index",
+          "aliases": [
+            "mpi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Randomized controlled trials",
+          "aliases": [
+            "rcts",
+            "randomized controlled trial",
+            "rct",
+            "randomista"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heavily Indebted Poor Countries Initiative",
+          "aliases": [
+            "hipc",
+            "hipc initiative"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tied aid",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Debt trap diplomacy",
+          "aliases": [
+            "debt-trap diplomacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Odious debt",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Marshall Plan",
+          "aliases": [
+            "european recovery program"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fragile state",
+          "aliases": [
+            "fragile states",
+            "failed state"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Least developed country",
+          "aliases": [
+            "ldc",
+            "least developed countries"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global South",
+          "aliases": [
+            "third world",
+            "developing world"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mobile money",
+          "aliases": [
+            "m-pesa",
+            "mpesa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Financial inclusion",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Digital divide",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Urbanization",
+          "aliases": [
+            "urbanisation",
+            "rural-urban migration",
+            "rural to urban migration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solow growth model",
+          "aliases": [
+            "solow model",
+            "solow-swan model",
+            "neoclassical growth model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Endogenous growth theory",
+          "aliases": [
+            "endogenous growth",
+            "new growth theory"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Convergence hypothesis",
+          "aliases": [
+            "convergence",
+            "catch-up growth",
+            "catch up growth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commodity dependence",
+          "aliases": [
+            "commodity dependency",
+            "primary commodity dependence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair trade",
+          "aliases": [
+            "fairtrade"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Appropriate technology",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Aid dependency",
+          "aliases": [
+            "aid dependence"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Poverty Reduction Strategy Papers",
+          "aliases": [
+            "prsp",
+            "prsps"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Conditionality",
+          "aliases": [
+            "imf conditionality",
+            "aid conditionality"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sustainable development",
+          "aliases": [
+            "brundtland definition"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gender gap in education",
+          "aliases": [
+            "girls' education",
+            "female education",
+            "education of girls"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "North-South divide",
+          "aliases": [
+            "north south divide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Core-periphery model",
+          "aliases": [
+            "center-periphery",
+            "core and periphery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Backwash effects",
+          "aliases": [
+            "backwash and spread effects",
+            "spread effects"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trickle-down development",
+          "aliases": [
+            "trickle-down effect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cumulative causation",
+          "aliases": [
+            "circular and cumulative causation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Linkages",
+          "aliases": [
+            "backward and forward linkages",
+            "forward linkages",
+            "backward linkages"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Balanced growth versus unbalanced growth",
+          "aliases": [
+            "unbalanced growth",
+            "balanced growth",
+            "unbalanced growth strategy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vicious circle of poverty",
+          "aliases": [
+            "vicious circle",
+            "low-level equilibrium trap"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Critical minimum effort thesis",
+          "aliases": [
+            "critical minimum effort",
+            "leibenstein critical minimum effort"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Millennium Villages Project",
+          "aliases": [
+            "millennium villages"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Graduation approach",
+          "aliases": [
+            "ultra-poor graduation",
+            "brac graduation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "GiveDirectly cash transfers",
+          "aliases": [
+            "givedirectly",
+            "unconditional cash transfers",
+            "unconditional cash transfer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cash transfers to the poor",
+          "aliases": [
+            "social protection",
+            "safety nets"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Property rights titling",
+          "aliases": [
+            "land titling",
+            "titling programs",
+            "formalization of property rights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Extractive institutions",
+          "aliases": [
+            "inclusive institutions",
+            "extractive vs inclusive institutions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reversal of fortune",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chicago Boys",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Shock therapy",
+          "aliases": [
+            "economic shock therapy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gradualism",
+          "aliases": [
+            "gradual reform",
+            "dual-track reform"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Township and village enterprises",
+          "aliases": [
+            "tves",
+            "tve"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Household responsibility system",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Harris-Todaro model",
+          "aliases": [
+            "harris todaro model",
+            "todaro model"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-biases",
+      "event": "pf",
+      "theme": "behavioral-econ",
+      "text": "Name a cognitive bias or behavioral economics concept",
+      "answers": [
+        {
+          "text": "Loss aversion",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Anchoring",
+          "aliases": [
+            "anchoring bias",
+            "anchoring effect"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Confirmation bias",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Sunk cost fallacy",
+          "aliases": [
+            "sunk cost",
+            "sunk cost bias",
+            "sunk cost effect"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Framing effect",
+          "aliases": [
+            "framing",
+            "framing bias"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nudge",
+          "aliases": [
+            "nudge theory",
+            "nudging",
+            "nudges"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Endowment effect",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Status quo bias",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Availability heuristic",
+          "aliases": [
+            "availability bias"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Representativeness heuristic",
+          "aliases": [
+            "representativeness"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Overconfidence bias",
+          "aliases": [
+            "overconfidence",
+            "overconfidence effect"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hyperbolic discounting",
+          "aliases": [
+            "present bias",
+            "temporal discounting",
+            "time inconsistency"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Mental accounting",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Herd behavior",
+          "aliases": [
+            "herding",
+            "herd mentality",
+            "bandwagon effect",
+            "bandwagon bias"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prospect theory",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bounded rationality",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hindsight bias",
+          "aliases": [
+            "knew-it-all-along effect",
+            "i knew it all along"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gambler's fallacy",
+          "aliases": [
+            "gamblers fallacy",
+            "monte carlo fallacy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Optimism bias",
+          "aliases": [
+            "optimistic bias"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dunning-Kruger effect",
+          "aliases": [
+            "dunning kruger",
+            "dunning-kruger"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Default effect",
+          "aliases": [
+            "default bias",
+            "default option",
+            "opt-out defaults"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Planning fallacy",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Decoy effect",
+          "aliases": [
+            "asymmetric dominance effect",
+            "attraction effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Choice architecture",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hot hand fallacy",
+          "aliases": [
+            "hot hand",
+            "hot-hand fallacy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Money illusion",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Disposition effect",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Regret aversion",
+          "aliases": [
+            "anticipated regret",
+            "regret avoidance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ambiguity aversion",
+          "aliases": [
+            "ellsberg paradox",
+            "uncertainty aversion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Certainty effect",
+          "aliases": [
+            "zero-risk bias",
+            "pseudocertainty effect",
+            "pseudocertainty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Allais paradox",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Halo effect",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Survivorship bias",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Base rate neglect",
+          "aliases": [
+            "base rate fallacy",
+            "base-rate neglect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Conjunction fallacy",
+          "aliases": [
+            "linda problem"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Affect heuristic",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Recency bias",
+          "aliases": [
+            "recency effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Home bias",
+          "aliases": [
+            "familiarity bias",
+            "home country bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illusion of control",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cognitive dissonance",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Choice overload",
+          "aliases": [
+            "paradox of choice",
+            "overchoice",
+            "too many choices"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Self-serving bias",
+          "aliases": [
+            "self serving bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fundamental attribution error",
+          "aliases": [
+            "correspondence bias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social proof",
+          "aliases": [
+            "informational social influence"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Authority bias",
+          "aliases": [
+            "deference to authority"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mere exposure effect",
+          "aliases": [
+            "familiarity principle",
+            "exposure effect"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reference dependence",
+          "aliases": [
+            "reference point",
+            "reference-dependent preferences"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Diminishing sensitivity",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Narrow framing",
+          "aliases": [
+            "myopic loss aversion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Projection bias",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peak-end rule",
+          "aliases": [
+            "peak end rule",
+            "duration neglect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Naive diversification",
+          "aliases": [
+            "1/n heuristic",
+            "diversification bias"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "IKEA effect",
+          "aliases": [
+            "ikea bias"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ostrich effect",
+          "aliases": [
+            "information avoidance"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Spotlight effect",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Curse of knowledge",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bias blind spot",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Groupthink",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Scarcity mindset",
+          "aliases": [
+            "scarcity effect",
+            "scarcity bias",
+            "tunneling"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Magical thinking",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Primacy effect",
+          "aliases": [
+            "primacy bias",
+            "serial position effect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anchoring and adjustment",
+          "aliases": [
+            "adjustment heuristic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Isolation effect",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Affinity bias",
+          "aliases": [
+            "in-group bias",
+            "ingroup bias",
+            "similarity bias"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zero-price effect",
+          "aliases": [
+            "power of free",
+            "free effect"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mental shortcuts",
+          "aliases": [
+            "heuristics",
+            "rules of thumb"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Libertarian paternalism",
+          "aliases": [
+            "soft paternalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prosocial preferences",
+          "aliases": [
+            "inequity aversion",
+            "fairness preferences"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ultimatum game",
+          "aliases": [
+            "ultimatum game results"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dictator game",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Winner's curse",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Overjustification effect",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Crowding out of intrinsic motivation",
+          "aliases": [
+            "motivation crowding"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social norms",
+          "aliases": [
+            "descriptive norms",
+            "norm nudges"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Precommitment",
+          "aliases": [
+            "commitment devices",
+            "commitment device",
+            "ulysses contract"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pratfall effect",
+          "aliases": [],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-inequality-measures",
+      "event": "pf",
+      "theme": "inequality",
+      "text": "Name a measure of inequality, poverty or human development",
+      "answers": [
+        {
+          "text": "Gini coefficient",
+          "aliases": [
+            "gini index",
+            "gini"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Poverty line",
+          "aliases": [
+            "federal poverty line",
+            "poverty threshold",
+            "poverty level"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Poverty rate",
+          "aliases": [
+            "headcount ratio",
+            "poverty headcount"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Human Development Index",
+          "aliases": [
+            "hdi"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Lorenz curve",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Median income",
+          "aliases": [
+            "median household income",
+            "median wage"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Top 1 percent income share",
+          "aliases": [
+            "top 1 percent share",
+            "income share of the top 1 percent",
+            "top one percent income share",
+            "top 1% share"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Wealth share of the top 10 percent",
+          "aliases": [
+            "top 10 percent wealth share",
+            "wealth concentration",
+            "wealth share top 10%"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Multidimensional Poverty Index",
+          "aliases": [
+            "mpi",
+            "global mpi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Palma ratio",
+          "aliases": [
+            "palma"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Theil index",
+          "aliases": [
+            "theil",
+            "theil's t"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Atkinson index",
+          "aliases": [
+            "atkinson measure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hoover index",
+          "aliases": [
+            "robin hood index",
+            "pietra index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quintile ratio",
+          "aliases": [
+            "s80/s20",
+            "80/20 ratio",
+            "s80 s20 ratio",
+            "income quintile share ratio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "90/10 ratio",
+          "aliases": [
+            "p90/p10",
+            "p90 p10 ratio",
+            "decile ratio",
+            "90 10 ratio"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Supplemental Poverty Measure",
+          "aliases": [
+            "spm"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Official Poverty Measure",
+          "aliases": [
+            "opm",
+            "census poverty measure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inequality-adjusted Human Development Index",
+          "aliases": [
+            "ihdi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gender Inequality Index",
+          "aliases": [
+            "gii"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gender Development Index",
+          "aliases": [
+            "gdi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Global Gender Gap Index",
+          "aliases": [
+            "gender gap index",
+            "wef gender gap index"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Poverty gap index",
+          "aliases": [
+            "poverty gap",
+            "poverty depth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foster-Greer-Thorbecke index",
+          "aliases": [
+            "fgt index",
+            "fgt",
+            "squared poverty gap",
+            "poverty severity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sen index",
+          "aliases": [
+            "sen poverty index",
+            "sen poverty measure"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Watts index",
+          "aliases": [
+            "watts poverty index"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Generalized entropy index",
+          "aliases": [
+            "generalised entropy index",
+            "entropy index",
+            "mean log deviation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Relative poverty rate",
+          "aliases": [
+            "50 percent of median income poverty rate",
+            "at-risk-of-poverty rate",
+            "arop rate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Extreme poverty line",
+          "aliases": [
+            "international poverty line",
+            "$2.15 a day",
+            "$1.90 a day",
+            "$3 a day"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gender pay gap",
+          "aliases": [
+            "gender wage gap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Racial wealth gap",
+          "aliases": [
+            "black-white wealth gap",
+            "racial wealth divide"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intergenerational earnings elasticity",
+          "aliases": [
+            "intergenerational mobility",
+            "intergenerational elasticity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Great Gatsby Curve",
+          "aliases": [
+            "gatsby curve"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social mobility index",
+          "aliases": [
+            "global social mobility index"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Material deprivation rate",
+          "aliases": [
+            "severe material deprivation",
+            "material deprivation"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Food insecurity rate",
+          "aliases": [
+            "food insecurity",
+            "usda food security measure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Housing cost burden",
+          "aliases": [
+            "cost-burdened households",
+            "rent burden"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Self-sufficiency standard",
+          "aliases": [
+            "living wage calculator",
+            "mit living wage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kuznets ratio",
+          "aliases": [
+            "kuznets curve ratio",
+            "top-to-bottom share ratio"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Human Poverty Index",
+          "aliases": [
+            "hpi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wealth Gini",
+          "aliases": [
+            "wealth gini coefficient",
+            "wealth inequality gini"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Income deciles",
+          "aliases": [
+            "income quintiles",
+            "decile income shares"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-entitlements",
+      "event": "pf",
+      "theme": "entitlements",
+      "text": "Name a US entitlement or social insurance program",
+      "answers": [
+        {
+          "text": "Social Security",
+          "aliases": [
+            "oasdi",
+            "old-age and survivors insurance",
+            "oasi"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicare",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Medicaid",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "SNAP",
+          "aliases": [
+            "food stamps",
+            "supplemental nutrition assistance program"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unemployment insurance",
+          "aliases": [
+            "unemployment benefits",
+            "ui"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social Security Disability Insurance",
+          "aliases": [
+            "ssdi",
+            "disability insurance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Supplemental Security Income",
+          "aliases": [
+            "ssi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Veterans benefits",
+          "aliases": [
+            "va benefits",
+            "va disability compensation",
+            "veterans disability compensation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Earned Income Tax Credit",
+          "aliases": [
+            "eitc"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicare Part A",
+          "aliases": [
+            "hospital insurance",
+            "part a"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicare Part B",
+          "aliases": [
+            "medical insurance",
+            "part b"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicare Part C",
+          "aliases": [
+            "medicare advantage",
+            "part c"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medicare Part D",
+          "aliases": [
+            "prescription drug benefit",
+            "part d"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "CHIP",
+          "aliases": [
+            "children's health insurance program",
+            "schip"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Temporary Assistance for Needy Families",
+          "aliases": [
+            "tanf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Federal Employees Retirement System",
+          "aliases": [
+            "fers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Service Retirement System",
+          "aliases": [
+            "csrs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Military retirement pay",
+          "aliases": [
+            "military pension",
+            "military retirement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Survivors insurance",
+          "aliases": [
+            "social security survivors benefits",
+            "survivor benefits"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Child Tax Credit",
+          "aliases": [
+            "ctc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Child nutrition programs",
+          "aliases": [
+            "national school lunch program",
+            "school lunch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Foster care and adoption assistance",
+          "aliases": [
+            "title iv-e",
+            "foster care payments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pension Benefit Guaranty Corporation",
+          "aliases": [
+            "pbgc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Premium tax credits",
+          "aliases": [
+            "aca premium subsidies",
+            "aca subsidies"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "TRICARE for Life",
+          "aliases": [
+            "tricare"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Farm price supports",
+          "aliases": [
+            "commodity programs",
+            "crop insurance",
+            "agricultural subsidies",
+            "farm subsidies"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Black Lung benefits",
+          "aliases": [
+            "black lung disability trust fund",
+            "black lung program",
+            "federal black lung benefits"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Workers' compensation",
+          "aliases": [
+            "workers comp"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Veterans pension",
+          "aliases": [
+            "va pension",
+            "survivors pension"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pell Grants",
+          "aliases": [
+            "pell grant"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medicare Savings Programs",
+          "aliases": [
+            "medicare savings program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Coal Industry Retiree Health Benefit Act benefits",
+          "aliases": [
+            "coal act benefits"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Radiation Exposure Compensation Program",
+          "aliases": [
+            "reca",
+            "recp",
+            "radiation exposure compensation act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Railroad Retirement",
+          "aliases": [
+            "railroad retirement board",
+            "railroad retirement system",
+            "rrb"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-econ-health-policy",
+      "event": "pf",
+      "theme": "healthcare",
+      "text": "Name a healthcare system model, insurance type or health policy term",
+      "answers": [
+        {
+          "text": "Single-payer healthcare",
+          "aliases": [
+            "single payer",
+            "single-payer",
+            "medicare for all",
+            "national health insurance"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Universal healthcare",
+          "aliases": [
+            "universal health care",
+            "universal coverage",
+            "universal health coverage"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Affordable Care Act",
+          "aliases": [
+            "aca",
+            "obamacare"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Public option",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Private insurance",
+          "aliases": [
+            "private health insurance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Employer-sponsored insurance",
+          "aliases": [
+            "employer sponsored insurance",
+            "employer-provided insurance",
+            "job-based coverage",
+            "employer-based coverage"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Beveridge model",
+          "aliases": [
+            "national health service model",
+            "nhs model"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bismarck model",
+          "aliases": [
+            "social insurance model",
+            "bismarckian model"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Out-of-pocket model",
+          "aliases": [
+            "out of pocket model",
+            "out-of-pocket healthcare"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Socialized medicine",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "HMO",
+          "aliases": [
+            "health maintenance organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "PPO",
+          "aliases": [
+            "preferred provider organization"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Health savings account",
+          "aliases": [
+            "hsa",
+            "health savings accounts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "High-deductible health plan",
+          "aliases": [
+            "hdhp",
+            "high deductible health plan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Individual mandate",
+          "aliases": [
+            "insurance mandate"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicare Advantage",
+          "aliases": [
+            "medicare part c"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medicaid expansion",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pre-existing conditions protections",
+          "aliases": [
+            "pre-existing conditions",
+            "preexisting conditions",
+            "pre existing conditions",
+            "guaranteed issue"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fee-for-service",
+          "aliases": [
+            "fee for service",
+            "ffs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Capitation",
+          "aliases": [
+            "capitated payment",
+            "capitated payments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Value-based care",
+          "aliases": [
+            "value based care",
+            "value-based purchasing",
+            "pay for performance",
+            "pay-for-performance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Accountable care organization",
+          "aliases": [
+            "aco",
+            "accountable care organizations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bundled payments",
+          "aliases": [
+            "bundled payment",
+            "episode-based payment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Managed care",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Point-of-service plan",
+          "aliases": [
+            "pos plan",
+            "point of service"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exclusive provider organization",
+          "aliases": [
+            "epo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Concierge medicine",
+          "aliases": [
+            "boutique medicine",
+            "retainer medicine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Direct primary care",
+          "aliases": [
+            "dpc"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Catastrophic coverage",
+          "aliases": [
+            "catastrophic plan",
+            "catastrophic health plan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employer mandate",
+          "aliases": [
+            "employer shared responsibility"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Community rating",
+          "aliases": [
+            "modified community rating"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Risk adjustment",
+          "aliases": [
+            "risk corridors",
+            "reinsurance"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Medigap",
+          "aliases": [
+            "medicare supplement insurance",
+            "medicare supplement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cost sharing",
+          "aliases": [
+            "copay",
+            "co-pay",
+            "copayment",
+            "coinsurance",
+            "deductible"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Out-of-pocket maximum",
+          "aliases": [
+            "out of pocket maximum",
+            "out-of-pocket max"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prior authorization",
+          "aliases": [
+            "preauthorization",
+            "pre-authorization"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Section 1332 waivers",
+          "aliases": [
+            "1332 waiver",
+            "state innovation waivers",
+            "section 1332 waiver"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Section 1115 waivers",
+          "aliases": [
+            "1115 waiver",
+            "medicaid waivers",
+            "section 1115 waiver"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Certificate of need",
+          "aliases": [
+            "con laws",
+            "certificate of need laws"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medical savings accounts",
+          "aliases": [
+            "msa",
+            "medical savings account"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Flexible spending account",
+          "aliases": [
+            "fsa",
+            "healthcare fsa",
+            "health fsa"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Health reimbursement arrangement",
+          "aliases": [
+            "hra",
+            "ichra",
+            "individual coverage hra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "COBRA coverage",
+          "aliases": [
+            "cobra",
+            "consolidated omnibus budget reconciliation act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "HIPAA",
+          "aliases": [
+            "health insurance portability and accountability act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "EMTALA",
+          "aliases": [
+            "emergency medical treatment and labor act",
+            "emergency room mandate"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hill-Burton Act",
+          "aliases": [
+            "hill burton act",
+            "hill-burton"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cadillac tax",
+          "aliases": [
+            "excise tax on high-cost plans"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medical loss ratio",
+          "aliases": [
+            "mlr",
+            "80/20 rule",
+            "medical loss ratio rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Global budgeting",
+          "aliases": [
+            "global budget",
+            "global budgets",
+            "maryland all-payer model"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Reference pricing",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Drug price negotiation",
+          "aliases": [
+            "medicare drug price negotiation",
+            "medicare negotiation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "340B drug pricing program",
+          "aliases": [
+            "340b",
+            "340b program"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Orphan drug exclusivity",
+          "aliases": [
+            "orphan drug act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hatch-Waxman Act",
+          "aliases": [
+            "hatch waxman",
+            "drug price competition and patent term restoration act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medical tourism",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "Medical malpractice reform",
+          "aliases": [
+            "tort reform",
+            "malpractice reform"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Telehealth",
+          "aliases": [
+            "telemedicine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Health maintenance organization act of 1973",
+          "aliases": [
+            "hmo act",
+            "hmo act of 1973"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sickness funds",
+          "aliases": [
+            "statutory health insurance",
+            "krankenkassen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Social health insurance",
+          "aliases": [
+            "mandatory health insurance",
+            "managed competition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mutuelle",
+          "aliases": [
+            "complementary health insurance"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

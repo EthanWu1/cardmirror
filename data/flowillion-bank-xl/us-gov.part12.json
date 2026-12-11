@@ -1,0 +1,1381 @@
+{
+  "slice": "us-gov",
+  "prompts": [
+    {
+      "id": "xl-us-gov-impeached-officials",
+      "event": "congress",
+      "theme": "congress-history",
+      "text": "Name a federal official impeached by the US House of Representatives (as of 2025)",
+      "answers": [
+        {
+          "text": "Andrew Johnson",
+          "aliases": [
+            "president andrew johnson"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Bill Clinton",
+          "aliases": [
+            "clinton",
+            "william jefferson clinton",
+            "william clinton"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Donald Trump",
+          "aliases": [
+            "trump"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Alejandro Mayorkas",
+          "aliases": [
+            "mayorkas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "William W. Belknap",
+          "aliases": [
+            "william belknap",
+            "belknap"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Samuel Chase",
+          "aliases": [
+            "justice samuel chase"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "William Blount",
+          "aliases": [
+            "blount"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "John Pickering",
+          "aliases": [
+            "pickering"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alcee Hastings",
+          "aliases": [
+            "alcee l. hastings",
+            "hastings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harry Claiborne",
+          "aliases": [
+            "harry e. claiborne",
+            "claiborne"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Walter Nixon",
+          "aliases": [
+            "walter l. nixon",
+            "walter nixon jr"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Porteous",
+          "aliases": [
+            "g. thomas porteous",
+            "porteous"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Samuel Kent",
+          "aliases": [
+            "samuel b. kent",
+            "kent"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Halsted Ritter",
+          "aliases": [
+            "halsted l. ritter",
+            "ritter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harold Louderback",
+          "aliases": [
+            "harold louderback",
+            "louderback"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George W. English",
+          "aliases": [
+            "george english",
+            "english"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robert W. Archbald",
+          "aliases": [
+            "robert archbald",
+            "archbald"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charles Swayne",
+          "aliases": [
+            "swayne"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "James H. Peck",
+          "aliases": [
+            "james peck",
+            "peck"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "West H. Humphreys",
+          "aliases": [
+            "west humphreys",
+            "humphreys"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mark H. Delahay",
+          "aliases": [
+            "mark delahay",
+            "delahay"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-constitution-signers",
+      "event": "congress",
+      "theme": "founding",
+      "text": "Name a person who signed the US Constitution",
+      "answers": [
+        {
+          "text": "George Washington",
+          "aliases": [
+            "washington"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Benjamin Franklin",
+          "aliases": [
+            "franklin",
+            "ben franklin"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "James Madison",
+          "aliases": [
+            "madison"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Alexander Hamilton",
+          "aliases": [
+            "hamilton"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Gouverneur Morris",
+          "aliases": [
+            "gouverneur"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Roger Sherman",
+          "aliases": [
+            "sherman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "James Wilson",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "John Dickinson",
+          "aliases": [
+            "dickinson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Robert Morris",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rufus King",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Rutledge",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Pinckney",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Cotesworth Pinckney",
+          "aliases": [
+            "c. c. pinckney",
+            "cc pinckney"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pierce Butler",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Paterson",
+          "aliases": [
+            "paterson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jonathan Dayton",
+          "aliases": [
+            "dayton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Mifflin",
+          "aliases": [
+            "mifflin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George Read",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Samuel Johnson",
+          "aliases": [
+            "w. s. johnson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Daniel Carroll",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "James McHenry",
+          "aliases": [
+            "mchenry"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Daniel of St. Thomas Jenifer",
+          "aliases": [
+            "daniel jenifer",
+            "jenifer",
+            "daniel of st thomas jenifer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gunning Bedford Jr.",
+          "aliases": [
+            "gunning bedford",
+            "bedford"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Richard Bassett",
+          "aliases": [
+            "bassett"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jacob Broom",
+          "aliases": [
+            "broom"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Langdon",
+          "aliases": [
+            "langdon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nicholas Gilman",
+          "aliases": [
+            "gilman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nathaniel Gorham",
+          "aliases": [
+            "gorham"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Livingston",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "David Brearley",
+          "aliases": [
+            "brearley",
+            "david brearly"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "George Clymer",
+          "aliases": [
+            "clymer"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Thomas FitzSimons",
+          "aliases": [
+            "fitzsimons",
+            "thomas fitzsimmons"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jared Ingersoll",
+          "aliases": [
+            "ingersoll"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Blair",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Blount",
+          "aliases": [
+            "blount"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Richard Dobbs Spaight",
+          "aliases": [
+            "spaight",
+            "richard spaight"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hugh Williamson",
+          "aliases": [],
+          "rarity": "deep"
+        },
+        {
+          "text": "William Few",
+          "aliases": [
+            "few"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Abraham Baldwin",
+          "aliases": [
+            "baldwin"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-us-gov-legal-doctrines",
+      "event": "ld",
+      "theme": "constitutional-law",
+      "text": "Name a legal doctrine, test or standard in US constitutional law",
+      "answers": [
+        {
+          "text": "Judicial review",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Strict scrutiny",
+          "aliases": [
+            "strict scrutiny test"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Stare decisis",
+          "aliases": [
+            "precedent"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Due process",
+          "aliases": [
+            "procedural due process"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Equal protection",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Qualified immunity",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Executive privilege",
+          "aliases": [],
+          "rarity": "common"
+        },
+        {
+          "text": "Intermediate scrutiny",
+          "aliases": [
+            "heightened scrutiny",
+            "intermediate scrutiny test"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rational basis review",
+          "aliases": [
+            "rational basis",
+            "rational basis test"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Substantive due process",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Incorporation doctrine",
+          "aliases": [
+            "selective incorporation",
+            "incorporation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Exclusionary rule",
+          "aliases": [
+            "fruit of the poisonous tree"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Miranda warnings",
+          "aliases": [
+            "miranda rights",
+            "miranda rule"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Major questions doctrine",
+          "aliases": [
+            "mqd"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chevron deference",
+          "aliases": [
+            "chevron doctrine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nondelegation doctrine",
+          "aliases": [
+            "non-delegation doctrine",
+            "intelligible principle"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Political question doctrine",
+          "aliases": [
+            "political question"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Standing",
+          "aliases": [
+            "article iii standing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clear and present danger",
+          "aliases": [
+            "clear and present danger test"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lemon test",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sovereign immunity",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Preemption",
+          "aliases": [
+            "federal preemption"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unitary executive theory",
+          "aliases": [
+            "unitary executive"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Separation of powers",
+          "aliases": [],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brandenburg test",
+          "aliases": [
+            "imminent lawless action",
+            "imminent lawless action test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dormant Commerce Clause",
+          "aliases": [
+            "negative commerce clause"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-commandeering doctrine",
+          "aliases": [
+            "anticommandeering",
+            "anti commandeering"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mootness",
+          "aliases": [
+            "moot",
+            "mootness doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ripeness",
+          "aliases": [
+            "ripeness doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "State action doctrine",
+          "aliases": [
+            "state action"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Good faith exception",
+          "aliases": [
+            "good-faith exception"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plain view doctrine",
+          "aliases": [
+            "plain view"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Terry stop",
+          "aliases": [
+            "stop and frisk",
+            "terry stop and frisk",
+            "reasonable suspicion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Probable cause",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Totality of the circumstances",
+          "aliases": [
+            "totality of circumstances"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Actual malice",
+          "aliases": [
+            "actual malice standard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prior restraint",
+          "aliases": [
+            "prior restraint doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public forum doctrine",
+          "aliases": [
+            "public forum",
+            "forum analysis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Overbreadth doctrine",
+          "aliases": [
+            "overbreadth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Void for vagueness",
+          "aliases": [
+            "vagueness doctrine",
+            "vagueness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Time, place and manner restrictions",
+          "aliases": [
+            "time place and manner",
+            "tpm restrictions",
+            "time place manner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Content neutrality",
+          "aliases": [
+            "content-neutral",
+            "content neutral"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Miller test",
+          "aliases": [
+            "obscenity test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fighting words",
+          "aliases": [
+            "fighting words doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "True threats",
+          "aliases": [
+            "true threat doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Commercial speech doctrine",
+          "aliases": [
+            "central hudson test",
+            "central hudson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Establishment Clause tests",
+          "aliases": [
+            "endorsement test",
+            "coercion test",
+            "history and tradition test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reasonable expectation of privacy",
+          "aliases": [
+            "expectation of privacy",
+            "katz test"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Third-party doctrine",
+          "aliases": [
+            "third party doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Special needs doctrine",
+          "aliases": [
+            "special needs exception",
+            "special needs searches"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Exigent circumstances",
+          "aliases": [
+            "exigency exception",
+            "exigent circumstances exception"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Search incident to arrest",
+          "aliases": [
+            "search incident to lawful arrest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Inevitable discovery",
+          "aliases": [
+            "inevitable discovery doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Independent source doctrine",
+          "aliases": [
+            "independent source"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public safety exception",
+          "aliases": [
+            "quarles exception"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ineffective assistance of counsel",
+          "aliases": [
+            "strickland test",
+            "strickland standard"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Brady material",
+          "aliases": [
+            "brady rule",
+            "brady disclosure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harmless error",
+          "aliases": [
+            "harmless error doctrine"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Double jeopardy dual sovereignty",
+          "aliases": [
+            "dual sovereignty doctrine",
+            "separate sovereigns doctrine",
+            "dual sovereignty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presumption of innocence",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Beyond a reasonable doubt",
+          "aliases": [
+            "reasonable doubt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cruel and unusual evolving standards of decency",
+          "aliases": [
+            "evolving standards of decency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Proportionality review",
+          "aliases": [
+            "proportionality",
+            "eighth amendment proportionality"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Original public meaning",
+          "aliases": [
+            "originalism",
+            "original meaning",
+            "original public meaning originalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Living constitutionalism",
+          "aliases": [
+            "living constitution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Textualism",
+          "aliases": [],
+          "rarity": "rare"
+        },
+        {
+          "text": "Constitutional avoidance",
+          "aliases": [
+            "canon of constitutional avoidance",
+            "avoidance canon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presumption against extraterritoriality",
+          "aliases": [
+            "extraterritoriality presumption"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rule of lenity",
+          "aliases": [
+            "lenity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Auer deference",
+          "aliases": [
+            "seminole rock deference",
+            "kisor deference",
+            "auer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Skidmore deference",
+          "aliases": [
+            "skidmore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Loper Bright",
+          "aliases": [
+            "end of chevron",
+            "loper bright rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Presidential immunity",
+          "aliases": [
+            "absolute immunity",
+            "official acts immunity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Absolute legislative immunity",
+          "aliases": [
+            "legislative immunity",
+            "speech or debate immunity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prosecutorial immunity",
+          "aliases": [
+            "absolute prosecutorial immunity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Eleventh Amendment immunity",
+          "aliases": [
+            "state sovereign immunity",
+            "eleventh amendment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ex parte Young doctrine",
+          "aliases": [
+            "ex parte young exception"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Younger abstention",
+          "aliases": [
+            "abstention",
+            "burford abstention"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rooker-Feldman doctrine",
+          "aliases": [
+            "rooker feldman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Erie doctrine",
+          "aliases": [
+            "erie guess"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adequate and independent state grounds",
+          "aliases": [
+            "independent and adequate state grounds",
+            "adequate and independent state ground doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Case or controversy requirement",
+          "aliases": [
+            "cases and controversies",
+            "case or controversy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Capable of repetition yet evading review",
+          "aliases": [
+            "capable of repetition",
+            "evading review exception"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Voluntary cessation",
+          "aliases": [
+            "voluntary cessation exception"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taxpayer standing",
+          "aliases": [
+            "flast exception",
+            "flast v cohen standing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Third-party standing",
+          "aliases": [
+            "jus tertii",
+            "third party standing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Facial challenge",
+          "aliases": [
+            "facial versus as-applied challenge",
+            "as-applied challenge",
+            "salerno standard"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Severability",
+          "aliases": [
+            "severability doctrine",
+            "severability clause"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fundamental rights analysis",
+          "aliases": [
+            "deeply rooted in history and tradition",
+            "glucksberg test",
+            "deeply rooted"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Suspect classification",
+          "aliases": [
+            "suspect class",
+            "quasi-suspect class",
+            "suspect classifications"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Discriminatory purpose requirement",
+          "aliases": [
+            "discriminatory intent",
+            "washington v davis rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carolene Products footnote four",
+          "aliases": [
+            "footnote four",
+            "discrete and insular minorities"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pickering balancing",
+          "aliases": [
+            "pickering test",
+            "pickering-connick test"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tinker standard",
+          "aliases": [
+            "substantial disruption test",
+            "tinker test"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heckler's veto",
+          "aliases": [
+            "hecklers veto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chilling effect",
+          "aliases": [
+            "chilling effect doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Government speech doctrine",
+          "aliases": [
+            "government speech"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Unconstitutional conditions doctrine",
+          "aliases": [
+            "unconstitutional conditions"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Penn Central test",
+          "aliases": [
+            "regulatory takings test",
+            "penn central balancing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lucas total taking rule",
+          "aliases": [
+            "lucas rule",
+            "categorical taking",
+            "per se taking"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nollan-Dolan test",
+          "aliases": [
+            "nollan dolan",
+            "essential nexus and rough proportionality",
+            "nollan/dolan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Public use doctrine",
+          "aliases": [
+            "public use",
+            "kelo public use"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ex Post Facto doctrine",
+          "aliases": [
+            "ex post facto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Contracts Clause balancing",
+          "aliases": [
+            "blaisdell test",
+            "contract clause test"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pullman abstention",
+          "aliases": [
+            "railroad commission v pullman"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rule of necessity",
+          "aliases": [
+            "doctrine of necessity"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Functionalism versus formalism in separation of powers",
+          "aliases": [
+            "functionalism",
+            "formalism",
+            "functionalist approach",
+            "formalist approach"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Youngstown framework",
+          "aliases": [
+            "jackson concurrence",
+            "jackson's three categories",
+            "youngstown tripartite test",
+            "three categories of presidential power"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Curtiss-Wright doctrine",
+          "aliases": [
+            "sole organ doctrine",
+            "sole organ"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Act of state doctrine",
+          "aliases": [
+            "act of state"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "State secrets privilege",
+          "aliases": [
+            "state secrets doctrine",
+            "state secrets"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Self-executing treaty doctrine",
+          "aliases": [
+            "self-executing treaties",
+            "non-self-executing treaty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Last-in-time rule",
+          "aliases": [
+            "last in time rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Charming Betsy canon",
+          "aliases": [
+            "charming betsy"
+          ],
+          "rarity": "vault"
+        },
+        {
+          "text": "Plenary power doctrine",
+          "aliases": [
+            "plenary power",
+            "immigration plenary power"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal footing doctrine",
+          "aliases": [
+            "equal footing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Guarantee Clause nonjusticiability",
+          "aliases": [
+            "guaranty clause nonjusticiable",
+            "luther v borden doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elrod-Branti rule",
+          "aliases": [
+            "elrod v burns",
+            "patronage dismissal doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bivens remedy",
+          "aliases": [
+            "bivens action",
+            "bivens"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Monell liability",
+          "aliases": [
+            "monell",
+            "municipal liability"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Heck bar",
+          "aliases": [
+            "heck v humphrey",
+            "heck doctrine"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Clearly established law standard",
+          "aliases": [
+            "clearly established law",
+            "clearly established right"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tiers of scrutiny",
+          "aliases": [
+            "levels of scrutiny",
+            "three tiers of scrutiny"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Narrow tailoring",
+          "aliases": [
+            "least restrictive means",
+            "narrowly tailored"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Compelling government interest",
+          "aliases": [
+            "compelling state interest",
+            "compelling interest"
+          ],
+          "rarity": "deep"
+        }
+      ]
+    }
+  ]
+}

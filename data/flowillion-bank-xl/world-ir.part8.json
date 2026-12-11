@@ -1,0 +1,3232 @@
+{
+  "slice": "world-ir",
+  "prompts": [
+    {
+      "id": "xl-world-ir-nobel-peace",
+      "event": "pf",
+      "theme": "people",
+      "text": "Name a Nobel Peace Prize laureate (person or organization)",
+      "answers": [
+        {
+          "text": "Martin Luther King Jr.",
+          "aliases": [
+            "Martin Luther King",
+            "MLK",
+            "Martin Luther King Junior"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nelson Mandela",
+          "aliases": [
+            "Mandela"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mother Teresa",
+          "rarity": "common"
+        },
+        {
+          "text": "Barack Obama",
+          "aliases": [
+            "Obama"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Malala Yousafzai",
+          "aliases": [
+            "Malala"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dalai Lama",
+          "aliases": [
+            "14th Dalai Lama",
+            "Tenzin Gyatso"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mikhail Gorbachev",
+          "aliases": [
+            "Gorbachev"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "International Committee of the Red Cross",
+          "aliases": [
+            "ICRC",
+            "Red Cross"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "United Nations",
+          "aliases": [
+            "UN"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Theodore Roosevelt",
+          "aliases": [
+            "Teddy Roosevelt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Woodrow Wilson",
+          "aliases": [
+            "Wilson"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jimmy Carter",
+          "aliases": [
+            "Carter"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Henry Kissinger",
+          "aliases": [
+            "Kissinger"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Desmond Tutu",
+          "aliases": [
+            "Tutu"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aung San Suu Kyi",
+          "aliases": [
+            "Suu Kyi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lech Wałęsa",
+          "aliases": [
+            "Lech Walesa",
+            "Walesa",
+            "Wałęsa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anwar Sadat",
+          "aliases": [
+            "Sadat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yasser Arafat",
+          "aliases": [
+            "Arafat"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yitzhak Rabin",
+          "aliases": [
+            "Rabin"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Al Gore",
+          "aliases": [
+            "Gore"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kofi Annan",
+          "aliases": [
+            "Annan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Médecins Sans Frontières",
+          "aliases": [
+            "Doctors Without Borders",
+            "MSF",
+            "Medecins Sans Frontieres"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Amnesty International",
+          "aliases": [
+            "Amnesty"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Elie Wiesel",
+          "aliases": [
+            "Wiesel"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Albert Schweitzer",
+          "aliases": [
+            "Schweitzer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shimon Peres",
+          "aliases": [
+            "Peres"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Menachem Begin",
+          "aliases": [
+            "Begin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "F. W. de Klerk",
+          "aliases": [
+            "de Klerk",
+            "FW de Klerk",
+            "Frederik Willem de Klerk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Wangari Maathai",
+          "aliases": [
+            "Maathai"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Muhammad Yunus",
+          "aliases": [
+            "Yunus",
+            "Grameen Bank"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liu Xiaobo",
+          "rarity": "rare"
+        },
+        {
+          "text": "Ellen Johnson Sirleaf",
+          "aliases": [
+            "Sirleaf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Leymah Gbowee",
+          "aliases": [
+            "Gbowee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tawakkol Karman",
+          "aliases": [
+            "Karman"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "European Union",
+          "aliases": [
+            "EU"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "OPCW",
+          "aliases": [
+            "Organisation for the Prohibition of Chemical Weapons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "ICAN",
+          "aliases": [
+            "International Campaign to Abolish Nuclear Weapons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Denis Mukwege",
+          "aliases": [
+            "Mukwege"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nadia Murad",
+          "aliases": [
+            "Murad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abiy Ahmed",
+          "aliases": [
+            "Abiy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "World Food Programme",
+          "aliases": [
+            "WFP"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Maria Ressa",
+          "aliases": [
+            "Ressa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dmitry Muratov",
+          "aliases": [
+            "Muratov"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Narges Mohammadi",
+          "aliases": [
+            "Mohammadi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Andrei Sakharov",
+          "aliases": [
+            "Sakharov",
+            "Andrey Sakharov"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Willy Brandt",
+          "aliases": [
+            "Brandt"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Óscar Arias",
+          "aliases": [
+            "Oscar Arias",
+            "Arias"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rigoberta Menchú",
+          "aliases": [
+            "Rigoberta Menchu",
+            "Menchú"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "José Ramos-Horta",
+          "aliases": [
+            "Jose Ramos-Horta",
+            "Ramos-Horta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kim Dae-jung",
+          "aliases": [
+            "Kim Dae Jung"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Juan Manuel Santos",
+          "aliases": [
+            "Santos"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ralph Bunche",
+          "aliases": [
+            "Bunche"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dag Hammarskjöld",
+          "aliases": [
+            "Dag Hammarskjold",
+            "Hammarskjöld",
+            "Hammarskjold"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lester Pearson",
+          "aliases": [
+            "Lester B. Pearson",
+            "Pearson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George C. Marshall",
+          "aliases": [
+            "George Marshall",
+            "Marshall"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Henri Dunant",
+          "aliases": [
+            "Dunant"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bertha von Suttner",
+          "aliases": [
+            "Suttner"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNHCR",
+          "aliases": [
+            "UN High Commissioner for Refugees",
+            "UN Refugee Agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "UNICEF",
+          "aliases": [
+            "United Nations Children's Fund"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "IAEA",
+          "aliases": [
+            "International Atomic Energy Agency"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mohamed ElBaradei",
+          "aliases": [
+            "ElBaradei"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "IPCC",
+          "aliases": [
+            "Intergovernmental Panel on Climate Change"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jody Williams",
+          "rarity": "rare"
+        },
+        {
+          "text": "International Campaign to Ban Landmines",
+          "aliases": [
+            "ICBL"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kailash Satyarthi",
+          "aliases": [
+            "Satyarthi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Linus Pauling",
+          "aliases": [
+            "Pauling"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Norman Borlaug",
+          "aliases": [
+            "Borlaug"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Le Duc Tho",
+          "aliases": [
+            "Lê Đức Thọ"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cordell Hull",
+          "aliases": [
+            "Hull"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fridtjof Nansen",
+          "aliases": [
+            "Nansen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Frank B. Kellogg",
+          "aliases": [
+            "Frank Kellogg",
+            "Kellogg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aristide Briand",
+          "aliases": [
+            "Briand"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gustav Stresemann",
+          "aliases": [
+            "Stresemann"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jane Addams",
+          "aliases": [
+            "Addams"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Emily Greene Balch",
+          "aliases": [
+            "Emily Balch",
+            "Balch"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carl von Ossietzky",
+          "aliases": [
+            "Ossietzky"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ludwig Quidde",
+          "aliases": [
+            "Quidde"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Philip Noel-Baker",
+          "aliases": [
+            "Noel-Baker",
+            "Philip Noel Baker"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Arthur Henderson",
+          "aliases": [
+            "Henderson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robert Cecil",
+          "aliases": [
+            "Lord Robert Cecil",
+            "Viscount Cecil of Chelwood"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Albert Luthuli",
+          "aliases": [
+            "Luthuli",
+            "Albert Lutuli"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adolfo Pérez Esquivel",
+          "aliases": [
+            "Adolfo Perez Esquivel",
+            "Pérez Esquivel"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "John Hume",
+          "aliases": [
+            "Hume"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "David Trimble",
+          "aliases": [
+            "Trimble"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mairead Corrigan",
+          "aliases": [
+            "Mairead Maguire",
+            "Corrigan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Betty Williams",
+          "rarity": "deep"
+        },
+        {
+          "text": "Seán MacBride",
+          "aliases": [
+            "Sean MacBride",
+            "MacBride"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Alva Myrdal",
+          "aliases": [
+            "Myrdal"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Carlos Belo",
+          "aliases": [
+            "Carlos Filipe Ximenes Belo",
+            "Bishop Belo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joseph Rotblat",
+          "aliases": [
+            "Rotblat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pugwash Conferences on Science and World Affairs",
+          "aliases": [
+            "Pugwash Conferences",
+            "Pugwash"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Elihu Root",
+          "aliases": [
+            "Root"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nicholas Murray Butler",
+          "aliases": [
+            "Butler"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ales Bialiatski",
+          "aliases": [
+            "Ales Bialiatski",
+            "Bialiatski"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Memorial",
+          "aliases": [
+            "Memorial (Russian human rights group)"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Center for Civil Liberties",
+          "rarity": "deep"
+        },
+        {
+          "text": "Nihon Hidankyo",
+          "aliases": [
+            "Hidankyo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nathan Söderblom",
+          "aliases": [
+            "Nathan Soderblom"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-empires",
+      "event": "pf",
+      "theme": "history",
+      "text": "Name an empire from history",
+      "answers": [
+        {
+          "text": "Roman Empire",
+          "aliases": [
+            "Rome",
+            "Roman"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ottoman Empire",
+          "aliases": [
+            "Ottoman",
+            "Ottomans"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "British Empire",
+          "aliases": [
+            "British"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mongol Empire",
+          "aliases": [
+            "Mongols",
+            "Mongol"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Byzantine Empire",
+          "aliases": [
+            "Byzantium",
+            "Eastern Roman Empire",
+            "Byzantine"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Persian Empire",
+          "aliases": [
+            "Achaemenid Empire",
+            "Achaemenid Persian Empire",
+            "Persia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Russian Empire",
+          "aliases": [
+            "Tsarist Russia",
+            "Imperial Russia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Aztec Empire",
+          "aliases": [
+            "Aztecs",
+            "Aztec",
+            "Triple Alliance"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Inca Empire",
+          "aliases": [
+            "Incas",
+            "Inca",
+            "Tawantinsuyu"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Mughal Empire",
+          "aliases": [
+            "Mughal",
+            "Moghul Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Qing Empire",
+          "aliases": [
+            "Qing dynasty",
+            "Qing",
+            "Manchu Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "French colonial empire",
+          "aliases": [
+            "French Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Spanish Empire",
+          "aliases": [
+            "Spanish"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Portuguese Empire",
+          "aliases": [
+            "Portuguese"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Austro-Hungarian Empire",
+          "aliases": [
+            "Austria-Hungary",
+            "Austro-Hungarian",
+            "Habsburg Empire",
+            "Habsburg Monarchy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Holy Roman Empire",
+          "aliases": [
+            "HRE"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Japanese Empire",
+          "aliases": [
+            "Empire of Japan",
+            "Imperial Japan"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "German Empire",
+          "aliases": [
+            "Second Reich",
+            "Kaiserreich",
+            "Imperial Germany"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "First French Empire",
+          "aliases": [
+            "Napoleonic Empire",
+            "Napoleonic France",
+            "French Empire of Napoleon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dutch colonial empire",
+          "aliases": [
+            "Dutch Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Carolingian Empire",
+          "aliases": [
+            "Frankish Empire",
+            "Carolingian"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Alexander's Empire",
+          "aliases": [
+            "Macedonian Empire",
+            "Empire of Alexander the Great"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Maurya Empire",
+          "aliases": [
+            "Mauryan Empire",
+            "Maurya"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gupta Empire",
+          "aliases": [
+            "Gupta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mali Empire",
+          "aliases": [
+            "Empire of Mali"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Songhai Empire",
+          "aliases": [
+            "Songhay Empire",
+            "Songhai"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Khmer Empire",
+          "aliases": [
+            "Angkor Empire",
+            "Khmer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sasanian Empire",
+          "aliases": [
+            "Sassanid Empire",
+            "Sassanian Empire",
+            "Sasanian",
+            "Sassanid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parthian Empire",
+          "aliases": [
+            "Parthia",
+            "Arsacid Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Safavid Empire",
+          "aliases": [
+            "Safavid",
+            "Safavid dynasty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seleucid Empire",
+          "aliases": [
+            "Seleucid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Assyrian Empire",
+          "aliases": [
+            "Neo-Assyrian Empire",
+            "Assyria"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Babylonian Empire",
+          "aliases": [
+            "Neo-Babylonian Empire",
+            "Babylon"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hittite Empire",
+          "aliases": [
+            "Hittites"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Akkadian Empire",
+          "aliases": [
+            "Akkad"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Umayyad Caliphate",
+          "aliases": [
+            "Umayyad Empire",
+            "Umayyads"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Abbasid Caliphate",
+          "aliases": [
+            "Abbasid Empire",
+            "Abbasids"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fatimid Caliphate",
+          "aliases": [
+            "Fatimid Empire",
+            "Fatimids"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Seljuk Empire",
+          "aliases": [
+            "Great Seljuk Empire",
+            "Seljuk",
+            "Seljuks"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timurid Empire",
+          "aliases": [
+            "Timurid dynasty",
+            "Timurids"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Golden Horde",
+          "rarity": "rare"
+        },
+        {
+          "text": "Maratha Empire",
+          "aliases": [
+            "Maratha Confederacy",
+            "Marathas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Swedish Empire",
+          "aliases": [
+            "Sweden's Age of Greatness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ethiopian Empire",
+          "aliases": [
+            "Abyssinia",
+            "Empire of Ethiopia"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aksumite Empire",
+          "aliases": [
+            "Kingdom of Aksum",
+            "Axum",
+            "Aksum",
+            "Axumite Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ghana Empire",
+          "aliases": [
+            "Wagadou Empire",
+            "Wagadu Empire",
+            "Empire of Ghana"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kushan Empire",
+          "aliases": [
+            "Kushan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chola Empire",
+          "aliases": [
+            "Chola dynasty",
+            "Cholas"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Srivijaya Empire",
+          "aliases": [
+            "Srivijaya",
+            "Sriwijaya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Majapahit Empire",
+          "aliases": [
+            "Majapahit"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vijayanagara Empire",
+          "aliases": [
+            "Vijayanagar Empire",
+            "Vijayanagara"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ghaznavid Empire",
+          "aliases": [
+            "Ghaznavids",
+            "Ghaznavid dynasty"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Khwarazmian Empire",
+          "aliases": [
+            "Khwarezmian Empire",
+            "Khwarazm",
+            "Khwarezm"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Latin Empire",
+          "aliases": [
+            "Empire of Romania"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Empire of Trebizond",
+          "aliases": [
+            "Trebizond"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bulgarian Empire",
+          "aliases": [
+            "First Bulgarian Empire",
+            "Second Bulgarian Empire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Serbian Empire",
+          "aliases": [
+            "Dušan's Empire",
+            "Empire of Stefan Dušan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Angevin Empire",
+          "aliases": [
+            "Plantagenet Empire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "North Sea Empire",
+          "aliases": [
+            "Cnut's Empire",
+            "Empire of Cnut",
+            "Anglo-Scandinavian Empire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Oyo Empire",
+          "aliases": [
+            "Old Oyo",
+            "Oyo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ashanti Empire",
+          "aliases": [
+            "Asante Empire",
+            "Ashanti",
+            "Asante"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Benin Empire",
+          "aliases": [
+            "Kingdom of Benin",
+            "Edo Empire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sokoto Caliphate",
+          "aliases": [
+            "Sokoto"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Toucouleur Empire",
+          "aliases": [
+            "Tukulor Empire",
+            "Toucouleur"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wari Empire",
+          "aliases": [
+            "Huari Empire",
+            "Wari"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tiwanaku Empire",
+          "aliases": [
+            "Tiahuanaco",
+            "Tiwanaku"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tarascan Empire",
+          "aliases": [
+            "Purépecha Empire",
+            "Purepecha Empire",
+            "Tarascan State"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kanem-Bornu Empire",
+          "aliases": [
+            "Kanem–Bornu Empire",
+            "Kanem Empire",
+            "Bornu Empire",
+            "Kanem-Bornu"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-colonial-powers",
+      "event": "pf",
+      "theme": "history",
+      "text": "Name a country or state that held overseas colonies",
+      "answers": [
+        {
+          "text": "United Kingdom",
+          "aliases": [
+            "UK",
+            "Britain",
+            "Great Britain",
+            "England"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "France",
+          "rarity": "common"
+        },
+        {
+          "text": "Spain",
+          "rarity": "common"
+        },
+        {
+          "text": "Portugal",
+          "rarity": "common"
+        },
+        {
+          "text": "Netherlands",
+          "aliases": [
+            "Holland",
+            "Dutch Republic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Belgium",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Germany",
+          "aliases": [
+            "German Empire"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Italy",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Russia",
+          "aliases": [
+            "Russian Empire"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States",
+          "aliases": [
+            "US",
+            "USA",
+            "America"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Japan",
+          "aliases": [
+            "Empire of Japan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ottoman Empire",
+          "aliases": [
+            "Ottomans"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Denmark",
+          "aliases": [
+            "Denmark-Norway"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sweden",
+          "rarity": "deep"
+        },
+        {
+          "text": "Austria",
+          "aliases": [
+            "Habsburg Austria",
+            "Habsburg Monarchy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Brandenburg-Prussia",
+          "aliases": [
+            "Prussia",
+            "Brandenburg"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Duchy of Courland",
+          "aliases": [
+            "Courland"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-independence-leaders",
+      "event": "pf",
+      "theme": "people",
+      "text": "Name a leader of an independence or anti-colonial movement",
+      "answers": [
+        {
+          "text": "Mahatma Gandhi",
+          "aliases": [
+            "Gandhi",
+            "Mohandas Gandhi"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jawaharlal Nehru",
+          "aliases": [
+            "Nehru"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nelson Mandela",
+          "aliases": [
+            "Mandela"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ho Chi Minh",
+          "rarity": "common"
+        },
+        {
+          "text": "Simón Bolívar",
+          "aliases": [
+            "Simon Bolivar",
+            "Bolívar",
+            "Bolivar"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Kwame Nkrumah",
+          "aliases": [
+            "Nkrumah"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Muhammad Ali Jinnah",
+          "aliases": [
+            "Jinnah",
+            "Mohammad Ali Jinnah"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sukarno",
+          "aliases": [
+            "Soekarno"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Jomo Kenyatta",
+          "aliases": [
+            "Kenyatta"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Julius Nyerere",
+          "aliases": [
+            "Nyerere"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Patrice Lumumba",
+          "aliases": [
+            "Lumumba"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gamal Abdel Nasser",
+          "aliases": [
+            "Nasser"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Frantz Fanon",
+          "aliases": [
+            "Fanon"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Léopold Sédar Senghor",
+          "aliases": [
+            "Leopold Senghor",
+            "Senghor",
+            "Léopold Senghor"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ahmed Ben Bella",
+          "aliases": [
+            "Ben Bella"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kenneth Kaunda",
+          "aliases": [
+            "Kaunda"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amílcar Cabral",
+          "aliases": [
+            "Amilcar Cabral",
+            "Cabral"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Samora Machel",
+          "aliases": [
+            "Machel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Agostinho Neto",
+          "aliases": [
+            "Neto"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thomas Sankara",
+          "aliases": [
+            "Sankara"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Haile Selassie",
+          "aliases": [
+            "Selassie"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mohammad Mosaddegh",
+          "aliases": [
+            "Mossadegh",
+            "Mosaddegh",
+            "Mohammed Mossadegh"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Habib Bourguiba",
+          "aliases": [
+            "Bourguiba"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mohammed V",
+          "aliases": [
+            "Mohammed V of Morocco"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Toussaint Louverture",
+          "aliases": [
+            "Toussaint L'Ouverture",
+            "Louverture",
+            "Toussaint Louverture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "José Rizal",
+          "aliases": [
+            "Jose Rizal",
+            "Rizal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Emilio Aguinaldo",
+          "aliases": [
+            "Aguinaldo"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aung San",
+          "rarity": "rare"
+        },
+        {
+          "text": "Lee Kuan Yew",
+          "rarity": "rare"
+        },
+        {
+          "text": "Tunku Abdul Rahman",
+          "aliases": [
+            "Tunku",
+            "Abdul Rahman Putra"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "José de San Martín",
+          "aliases": [
+            "Jose de San Martin",
+            "San Martín",
+            "San Martin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ahmed Sékou Touré",
+          "aliases": [
+            "Sekou Toure",
+            "Sékou Touré",
+            "Ahmed Sekou Toure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Félix Houphouët-Boigny",
+          "aliases": [
+            "Felix Houphouet-Boigny",
+            "Houphouët-Boigny",
+            "Houphouet-Boigny"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Michael Collins",
+          "rarity": "rare"
+        },
+        {
+          "text": "Éamon de Valera",
+          "aliases": [
+            "Eamon de Valera",
+            "de Valera"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mustafa Kemal Atatürk",
+          "aliases": [
+            "Ataturk",
+            "Atatürk",
+            "Mustafa Kemal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sheikh Mujibur Rahman",
+          "aliases": [
+            "Mujibur Rahman",
+            "Bangabandhu",
+            "Sheikh Mujib"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Subhas Chandra Bose",
+          "aliases": [
+            "Netaji",
+            "Bose",
+            "Subhash Chandra Bose"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mohammad Hatta",
+          "aliases": [
+            "Hatta"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Norodom Sihanouk",
+          "aliases": [
+            "Sihanouk"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hastings Banda",
+          "aliases": [
+            "Hastings Kamuzu Banda",
+            "Kamuzu Banda"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Modibo Keïta",
+          "aliases": [
+            "Modibo Keita",
+            "Keita"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Seretse Khama",
+          "aliases": [
+            "Khama"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eduardo Mondlane",
+          "aliases": [
+            "Mondlane"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ferhat Abbas",
+          "aliases": [
+            "Abbas Ferhat"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Abd el-Krim",
+          "aliases": [
+            "Abdelkrim",
+            "Abd el-Krim al-Khattabi",
+            "Abdelkrim al-Khattabi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Messali Hadj",
+          "aliases": [
+            "Messali"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sam Nujoma",
+          "aliases": [
+            "Nujoma"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joshua Nkomo",
+          "aliases": [
+            "Nkomo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tom Mboya",
+          "aliases": [
+            "Mboya"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Milton Obote",
+          "aliases": [
+            "Obote"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Omar Mukhtar",
+          "aliases": [
+            "Omar al-Mukhtar",
+            "Umar Mukhtar"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-ww2-battles",
+      "event": "pf",
+      "theme": "history",
+      "text": "Name a major battle, campaign or operation of World War II",
+      "answers": [
+        {
+          "text": "Battle of Stalingrad",
+          "aliases": [
+            "Stalingrad"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "D-Day",
+          "aliases": [
+            "Normandy landings",
+            "Operation Overlord",
+            "Normandy",
+            "Battle of Normandy",
+            "Normandy invasion"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Attack on Pearl Harbor",
+          "aliases": [
+            "Pearl Harbor",
+            "Pearl Harbour"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Britain",
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Midway",
+          "aliases": [
+            "Midway"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of the Bulge",
+          "aliases": [
+            "Ardennes Offensive",
+            "Bulge"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Berlin",
+          "aliases": [
+            "Fall of Berlin",
+            "Berlin Offensive"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Battle of Kursk",
+          "aliases": [
+            "Kursk"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Second Battle of El Alamein",
+          "aliases": [
+            "El Alamein",
+            "Battle of El Alamein"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Iwo Jima",
+          "aliases": [
+            "Iwo Jima"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Okinawa",
+          "aliases": [
+            "Okinawa"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Guadalcanal Campaign",
+          "aliases": [
+            "Guadalcanal",
+            "Battle of Guadalcanal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dunkirk evacuation",
+          "aliases": [
+            "Dunkirk",
+            "Operation Dynamo"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Siege of Leningrad",
+          "aliases": [
+            "Leningrad"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Moscow",
+          "aliases": [
+            "Moscow"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Operation Barbarossa",
+          "aliases": [
+            "Barbarossa",
+            "German invasion of the Soviet Union"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of the Atlantic",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Operation Market Garden",
+          "aliases": [
+            "Market Garden",
+            "Battle of Arnhem",
+            "Arnhem"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of the Coral Sea",
+          "aliases": [
+            "Coral Sea"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Battle of Monte Cassino",
+          "aliases": [
+            "Monte Cassino",
+            "Cassino"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Anzio",
+          "aliases": [
+            "Anzio",
+            "Operation Shingle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Tarawa",
+          "aliases": [
+            "Tarawa"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fall of Singapore",
+          "aliases": [
+            "Battle of Singapore"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Bataan",
+          "aliases": [
+            "Bataan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Leyte Gulf",
+          "aliases": [
+            "Leyte Gulf"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of the Philippine Sea",
+          "aliases": [
+            "Philippine Sea",
+            "Great Marianas Turkey Shoot"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Warsaw Uprising",
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Crete",
+          "aliases": [
+            "Crete",
+            "Operation Mercury"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Operation Torch",
+          "aliases": [
+            "Torch"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Allied invasion of Sicily",
+          "aliases": [
+            "Operation Husky",
+            "Sicily",
+            "Invasion of Sicily"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Salerno landings",
+          "aliases": [
+            "Battle of Salerno",
+            "Operation Avalanche",
+            "Salerno"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dieppe Raid",
+          "aliases": [
+            "Dieppe",
+            "Operation Jubilee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Siege of Tobruk",
+          "aliases": [
+            "Tobruk",
+            "Battle of Tobruk"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Kasserine Pass",
+          "aliases": [
+            "Kasserine Pass"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of France",
+          "aliases": [
+            "Fall of France",
+            "Case Yellow"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Invasion of Poland",
+          "aliases": [
+            "Poland campaign",
+            "September Campaign"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Winter War",
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Imphal",
+          "aliases": [
+            "Imphal"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Kohima",
+          "aliases": [
+            "Kohima"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Battle of Hürtgen Forest",
+          "aliases": [
+            "Hurtgen Forest",
+            "Battle of Hurtgen Forest"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rape of Nanking",
+          "aliases": [
+            "Battle of Nanjing",
+            "Nanjing",
+            "Nanking"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Taierzhuang",
+          "aliases": [
+            "Taierzhuang"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Changsha",
+          "aliases": [
+            "Changsha"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Narvik",
+          "aliases": [
+            "Narvik"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Rzhev battles",
+          "aliases": [
+            "Battles of Rzhev",
+            "Rzhev"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Kharkov",
+          "aliases": [
+            "Battles of Kharkov",
+            "Kharkov",
+            "Battle of Kharkiv"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Remagen",
+          "aliases": [
+            "Remagen",
+            "Ludendorff Bridge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Peleliu",
+          "aliases": [
+            "Peleliu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Saipan",
+          "aliases": [
+            "Saipan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Manila",
+          "aliases": [
+            "Manila 1945",
+            "Liberation of Manila"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Hong Kong",
+          "aliases": [
+            "Fall of Hong Kong"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Cape Matapan",
+          "aliases": [
+            "Cape Matapan",
+            "Matapan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sinking of the Bismarck",
+          "aliases": [
+            "Bismarck",
+            "Battle of the Denmark Strait",
+            "Denmark Strait"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of the River Plate",
+          "aliases": [
+            "River Plate",
+            "Graf Spee"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Chariot",
+          "aliases": [
+            "St Nazaire Raid",
+            "Saint-Nazaire Raid",
+            "Raid on St Nazaire"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Cobra",
+          "aliases": [
+            "Cobra"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bombing of Dresden",
+          "aliases": [
+            "Dresden",
+            "Dresden bombing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Kiev",
+          "aliases": [
+            "Battle of Kyiv",
+            "Battle of Kiev 1941",
+            "Kiev encirclement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Smolensk",
+          "aliases": [
+            "Smolensk"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of the Dnieper",
+          "aliases": [
+            "Dnieper",
+            "Dnieper campaign"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Operation Bagration",
+          "aliases": [
+            "Bagration"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vistula-Oder Offensive",
+          "aliases": [
+            "Vistula–Oder Offensive",
+            "Vistula Oder Offensive"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of the Seelow Heights",
+          "aliases": [
+            "Seelow Heights",
+            "Battle of Seelow Heights"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Battle of Khalkhin Gol",
+          "aliases": [
+            "Khalkhin Gol",
+            "Nomonhan",
+            "Battles of Khalkhin Gol"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-ww2-leaders",
+      "event": "pf",
+      "theme": "history",
+      "text": "Name a head of state or government during World War II",
+      "answers": [
+        {
+          "text": "Adolf Hitler",
+          "aliases": [
+            "Hitler"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Winston Churchill",
+          "aliases": [
+            "Churchill"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Franklin D. Roosevelt",
+          "aliases": [
+            "Franklin Roosevelt",
+            "FDR",
+            "Roosevelt"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Joseph Stalin",
+          "aliases": [
+            "Stalin"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Benito Mussolini",
+          "aliases": [
+            "Mussolini"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Emperor Hirohito",
+          "aliases": [
+            "Hirohito",
+            "Emperor Showa",
+            "Shōwa Emperor"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Harry S. Truman",
+          "aliases": [
+            "Harry Truman",
+            "Truman"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Charles de Gaulle",
+          "aliases": [
+            "de Gaulle"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Chiang Kai-shek",
+          "aliases": [
+            "Chiang",
+            "Jiang Jieshi"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neville Chamberlain",
+          "aliases": [
+            "Chamberlain"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Hideki Tojo",
+          "aliases": [
+            "Tojo",
+            "Tōjō Hideki"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Francisco Franco",
+          "aliases": [
+            "Franco"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clement Attlee",
+          "aliases": [
+            "Attlee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "William Lyon Mackenzie King",
+          "aliases": [
+            "Mackenzie King",
+            "W. L. Mackenzie King"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "John Curtin",
+          "aliases": [
+            "Curtin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Philippe Pétain",
+          "aliases": [
+            "Philippe Petain",
+            "Pétain",
+            "Petain"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Carl Gustaf Mannerheim",
+          "aliases": [
+            "Mannerheim"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Miklós Horthy",
+          "aliases": [
+            "Miklos Horthy",
+            "Horthy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ion Antonescu",
+          "aliases": [
+            "Antonescu"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Josip Broz Tito",
+          "aliases": [
+            "Tito"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Queen Wilhelmina",
+          "aliases": [
+            "Wilhelmina"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Haile Selassie",
+          "aliases": [
+            "Selassie"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jan Smuts",
+          "aliases": [
+            "Smuts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "George VI",
+          "aliases": [
+            "King George VI"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Władysław Sikorski",
+          "aliases": [
+            "Wladyslaw Sikorski",
+            "Sikorski"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Peter Fraser",
+          "aliases": [
+            "Fraser"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Vidkun Quisling",
+          "aliases": [
+            "Quisling"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jozef Tiso",
+          "aliases": [
+            "Tiso",
+            "Jozef Tiso"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ante Pavelić",
+          "aliases": [
+            "Ante Pavelic",
+            "Pavelić",
+            "Pavelic"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Haakon VII",
+          "aliases": [
+            "King Haakon VII",
+            "Haakon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Leopold III",
+          "aliases": [
+            "King Leopold III"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "António de Oliveira Salazar",
+          "aliases": [
+            "Salazar",
+            "Antonio Salazar"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fumimaro Konoe",
+          "aliases": [
+            "Konoe",
+            "Prince Konoe"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kantarō Suzuki",
+          "aliases": [
+            "Kantaro Suzuki",
+            "Suzuki"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Karl Dönitz",
+          "aliases": [
+            "Karl Donitz",
+            "Dönitz",
+            "Donitz"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "İsmet İnönü",
+          "aliases": [
+            "Ismet Inonu",
+            "İnönü",
+            "Inonu"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Éamon de Valera",
+          "aliases": [
+            "Eamon de Valera",
+            "de Valera"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Per Albin Hansson",
+          "aliases": [
+            "Hansson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ioannis Metaxas",
+          "aliases": [
+            "Metaxas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Boris III",
+          "aliases": [
+            "Tsar Boris III",
+            "Boris III of Bulgaria"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-atrocities",
+      "event": "ld",
+      "theme": "history",
+      "text": "Name a genocide, massacre or mass atrocity",
+      "answers": [
+        {
+          "text": "Holocaust",
+          "aliases": [
+            "The Holocaust",
+            "Shoah"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rwandan genocide",
+          "aliases": [
+            "Rwanda genocide",
+            "Genocide against the Tutsi"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Armenian genocide",
+          "rarity": "common"
+        },
+        {
+          "text": "Cambodian genocide",
+          "aliases": [
+            "Khmer Rouge genocide",
+            "Killing Fields",
+            "Khmer Rouge atrocities"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Srebrenica massacre",
+          "aliases": [
+            "Srebrenica",
+            "Srebrenica genocide"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Holodomor",
+          "aliases": [
+            "Ukrainian famine of 1932-33",
+            "Great Famine in Ukraine"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nanjing Massacre",
+          "aliases": [
+            "Rape of Nanking",
+            "Nanking Massacre"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Darfur genocide",
+          "aliases": [
+            "Darfur",
+            "Darfur conflict"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Yazidi genocide",
+          "aliases": [
+            "Yazidi massacre",
+            "Sinjar massacre"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Herero and Nama genocide",
+          "aliases": [
+            "Herero genocide",
+            "Herero and Namaqua genocide",
+            "Namibian genocide"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "My Lai massacre",
+          "aliases": [
+            "My Lai"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anfal campaign",
+          "aliases": [
+            "Al-Anfal campaign",
+            "Anfal",
+            "Kurdish genocide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Halabja chemical attack",
+          "aliases": [
+            "Halabja massacre",
+            "Halabja"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Guatemalan genocide",
+          "aliases": [
+            "Ixil genocide",
+            "Guatemala genocide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "1971 Bangladesh genocide",
+          "aliases": [
+            "Bangladesh genocide",
+            "1971 genocide"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Rohingya genocide",
+          "aliases": [
+            "Rohingya persecution",
+            "Rohingya crisis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Katyn massacre",
+          "aliases": [
+            "Katyn"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sabra and Shatila massacre",
+          "aliases": [
+            "Sabra and Shatila",
+            "Sabra and Chatila"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Unit 731",
+          "aliases": [
+            "Unit 731 experiments"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Amritsar massacre",
+          "aliases": [
+            "Jallianwala Bagh massacre",
+            "Jallianwala Bagh"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sharpeville massacre",
+          "aliases": [
+            "Sharpeville"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bucha massacre",
+          "aliases": [
+            "Bucha"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Babi Yar",
+          "aliases": [
+            "Babyn Yar",
+            "Babi Yar massacre"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lidice massacre",
+          "aliases": [
+            "Lidice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oradour-sur-Glane massacre",
+          "aliases": [
+            "Oradour-sur-Glane",
+            "Oradour"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Trail of Tears",
+          "rarity": "rare"
+        },
+        {
+          "text": "Wounded Knee massacre",
+          "aliases": [
+            "Wounded Knee"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Porajmos",
+          "aliases": [
+            "Romani genocide",
+            "Roma genocide",
+            "Romani Holocaust"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sayfo",
+          "aliases": [
+            "Assyrian genocide",
+            "Seyfo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dersim massacre",
+          "aliases": [
+            "Dersim rebellion",
+            "Dersim",
+            "Tunceli massacre"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Congo Free State atrocities",
+          "aliases": [
+            "Congo Free State",
+            "Leopold II's Congo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1972 Burundi genocide",
+          "aliases": [
+            "Ikiza",
+            "Burundi 1972",
+            "1972 Burundian genocide"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "East Timor massacres",
+          "aliases": [
+            "Santa Cruz massacre",
+            "1999 East Timor crisis",
+            "Indonesian occupation of East Timor"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gukurahundi",
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-world-ir-women-leaders",
+      "event": "pf",
+      "theme": "people",
+      "text": "Name a woman who has served as president or prime minister of a country",
+      "answers": [
+        {
+          "text": "Margaret Thatcher",
+          "aliases": [
+            "Thatcher"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Angela Merkel",
+          "aliases": [
+            "Merkel"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Indira Gandhi",
+          "aliases": [
+            "Indira"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Golda Meir",
+          "aliases": [
+            "Meir"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Benazir Bhutto",
+          "aliases": [
+            "Bhutto"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Theresa May",
+          "aliases": [
+            "May"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Jacinda Ardern",
+          "aliases": [
+            "Ardern"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sirimavo Bandaranaike",
+          "aliases": [
+            "Bandaranaike",
+            "Sirima Bandaranaike"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Corazon Aquino",
+          "aliases": [
+            "Cory Aquino",
+            "Aquino"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Michelle Bachelet",
+          "aliases": [
+            "Bachelet"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Julia Gillard",
+          "aliases": [
+            "Gillard"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Dilma Rousseff",
+          "aliases": [
+            "Rousseff"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ellen Johnson Sirleaf",
+          "aliases": [
+            "Sirleaf"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cristina Fernández de Kirchner",
+          "aliases": [
+            "Cristina Fernandez de Kirchner",
+            "Cristina Kirchner",
+            "Kirchner"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Giorgia Meloni",
+          "aliases": [
+            "Meloni"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sheikh Hasina",
+          "aliases": [
+            "Hasina"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Gro Harlem Brundtland",
+          "aliases": [
+            "Brundtland"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Violeta Chamorro",
+          "aliases": [
+            "Chamorro"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mary Robinson",
+          "aliases": [
+            "Robinson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Isabel Perón",
+          "aliases": [
+            "Isabel Peron",
+            "Isabelita Perón",
+            "Perón"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vigdís Finnbogadóttir",
+          "aliases": [
+            "Vigdis Finnbogadottir",
+            "Finnbogadóttir"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Kim Campbell",
+          "aliases": [
+            "Campbell"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tansu Çiller",
+          "aliases": [
+            "Tansu Ciller",
+            "Çiller",
+            "Ciller"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Édith Cresson",
+          "aliases": [
+            "Edith Cresson",
+            "Cresson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Helen Clark",
+          "aliases": [
+            "Clark"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sanna Marin",
+          "aliases": [
+            "Marin"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mette Frederiksen",
+          "aliases": [
+            "Frederiksen"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Erna Solberg",
+          "aliases": [
+            "Solberg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Park Geun-hye",
+          "aliases": [
+            "Park Geun Hye",
+            "Park"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liz Truss",
+          "aliases": [
+            "Truss",
+            "Elizabeth Truss"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Aung San Suu Kyi",
+          "aliases": [
+            "Suu Kyi"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hanna Suchocka",
+          "aliases": [
+            "Suchocka"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Khaleda Zia",
+          "aliases": [
+            "Zia"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chandrika Kumaratunga",
+          "aliases": [
+            "Kumaratunga"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jenny Shipley",
+          "aliases": [
+            "Shipley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mary McAleese",
+          "aliases": [
+            "McAleese"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Helle Thorning-Schmidt",
+          "aliases": [
+            "Thorning-Schmidt"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jóhanna Sigurðardóttir",
+          "aliases": [
+            "Johanna Sigurdardottir",
+            "Sigurðardóttir"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tarja Halonen",
+          "aliases": [
+            "Halonen"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gloria Macapagal Arroyo",
+          "aliases": [
+            "Gloria Arroyo",
+            "Macapagal Arroyo",
+            "Arroyo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Megawati Sukarnoputri",
+          "aliases": [
+            "Megawati"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yingluck Shinawatra",
+          "aliases": [
+            "Yingluck"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Joyce Banda",
+          "aliases": [
+            "Banda"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Atifete Jahjaga",
+          "aliases": [
+            "Jahjaga"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kolinda Grabar-Kitarović",
+          "aliases": [
+            "Kolinda Grabar-Kitarovic",
+            "Grabar-Kitarović"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dalia Grybauskaitė",
+          "aliases": [
+            "Dalia Grybauskaite",
+            "Grybauskaitė"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Zuzana Čaputová",
+          "aliases": [
+            "Zuzana Caputova",
+            "Čaputová"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Katrín Jakobsdóttir",
+          "aliases": [
+            "Katrin Jakobsdottir",
+            "Jakobsdóttir"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yulia Tymoshenko",
+          "aliases": [
+            "Tymoshenko",
+            "Yuliya Tymoshenko"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Élisabeth Borne",
+          "aliases": [
+            "Elisabeth Borne",
+            "Borne"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sylvie Kinigi",
+          "aliases": [
+            "Kinigi"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}

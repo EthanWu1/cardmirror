@@ -1,0 +1,3952 @@
+{
+  "slice": "history-social",
+  "prompts": [
+    {
+      "id": "xl-history-social-civil-rights-events",
+      "event": "ld",
+      "theme": "civil-rights",
+      "text": "Name an event or campaign of the US civil rights movement",
+      "answers": [
+        {
+          "text": "Montgomery Bus Boycott",
+          "aliases": [
+            "Montgomery boycott",
+            "Montgomery bus strike"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "March on Washington",
+          "aliases": [
+            "March on Washington for Jobs and Freedom",
+            "1963 March on Washington"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Selma to Montgomery marches",
+          "aliases": [
+            "Selma",
+            "Bloody Sunday",
+            "Selma march",
+            "Selma marches"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Greensboro sit-ins",
+          "aliases": [
+            "Greensboro sit in",
+            "Woolworth sit-in",
+            "Greensboro Four",
+            "Woolworth's sit-in"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Freedom Rides",
+          "aliases": [
+            "Freedom Riders",
+            "Freedom Ride"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Birmingham campaign",
+          "aliases": [
+            "Birmingham protests",
+            "Project C",
+            "Birmingham movement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Little Rock Nine integration",
+          "aliases": [
+            "Little Rock Nine",
+            "Little Rock Central High integration",
+            "Little Rock crisis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Murder of Emmett Till",
+          "aliases": [
+            "Emmett Till",
+            "Emmett Till lynching"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Freedom Summer",
+          "aliases": [
+            "Mississippi Freedom Summer",
+            "Mississippi Summer Project"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rosa Parks arrest",
+          "aliases": [
+            "Arrest of Rosa Parks"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ruby Bridges school integration",
+          "aliases": [
+            "Ruby Bridges",
+            "Integration of William Frantz Elementary"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Albany Movement",
+          "aliases": [
+            "Albany Georgia movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Children's Crusade",
+          "aliases": [
+            "Birmingham Children's Crusade"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "16th Street Baptist Church bombing",
+          "aliases": [
+            "Birmingham church bombing",
+            "Sixteenth Street Baptist Church bombing"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Poor People's Campaign",
+          "aliases": [
+            "Poor People's March",
+            "Poor Peoples Campaign"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Memphis sanitation strike",
+          "aliases": [
+            "Memphis sanitation workers strike",
+            "I Am a Man strike"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Assassination of Martin Luther King Jr.",
+          "aliases": [
+            "MLK assassination",
+            "King assassination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Murder of Medgar Evers",
+          "aliases": [
+            "Medgar Evers assassination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Murders of Chaney, Goodman and Schwerner",
+          "aliases": [
+            "Freedom Summer murders",
+            "Mississippi Burning murders",
+            "Neshoba County murders"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Integration of the University of Mississippi",
+          "aliases": [
+            "James Meredith at Ole Miss",
+            "Ole Miss riot of 1962",
+            "Meredith integration of Ole Miss"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Watts riots",
+          "aliases": [
+            "Watts rebellion",
+            "1965 Watts riots"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chicago Freedom Movement",
+          "aliases": [
+            "Chicago open housing movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "St. Augustine movement",
+          "aliases": [
+            "St Augustine movement",
+            "Saint Augustine movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Meredith March Against Fear",
+          "aliases": [
+            "March Against Fear",
+            "James Meredith March"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Orangeburg massacre",
+          "aliases": [
+            "Orangeburg shootings"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mississippi Freedom Democratic Party challenge",
+          "aliases": [
+            "MFDP challenge",
+            "1964 Democratic National Convention challenge",
+            "Atlantic City convention challenge"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1967 Detroit riot",
+          "aliases": [
+            "Detroit rebellion",
+            "12th Street riot",
+            "Detroit riots of 1967"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Claudette Colvin arrest",
+          "aliases": [
+            "Claudette Colvin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Baton Rouge bus boycott",
+          "aliases": [
+            "Baton Rouge boycott"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tallahassee bus boycott",
+          "aliases": [
+            "Tallahassee boycott"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Prayer Pilgrimage for Freedom",
+          "aliases": [
+            "1957 Prayer Pilgrimage",
+            "Prayer Pilgrimage"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "1968 Olympics Black Power salute",
+          "aliases": [
+            "Tommie Smith and John Carlos salute",
+            "Black Power salute"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Journey of Reconciliation",
+          "aliases": [
+            "1947 Journey of Reconciliation"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-scotus-civil-rights-cases",
+      "event": "congress",
+      "theme": "scotus-civil-rights",
+      "text": "Name a Supreme Court case about equal protection or civil rights",
+      "answers": [
+        {
+          "text": "Brown v. Board of Education",
+          "aliases": [
+            "Brown v Board",
+            "Brown",
+            "Brown v. Board"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Plessy v. Ferguson",
+          "aliases": [
+            "Plessy",
+            "Plessy v Ferguson"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dred Scott v. Sandford",
+          "aliases": [
+            "Dred Scott",
+            "Dred Scott v Sandford"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Loving v. Virginia",
+          "aliases": [
+            "Loving",
+            "Loving v Virginia"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Obergefell v. Hodges",
+          "aliases": [
+            "Obergefell",
+            "Obergefell v Hodges"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Korematsu v. United States",
+          "aliases": [
+            "Korematsu",
+            "Korematsu v US"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Regents of the University of California v. Bakke",
+          "aliases": [
+            "Bakke",
+            "UC Regents v Bakke"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Grutter v. Bollinger",
+          "aliases": [
+            "Grutter",
+            "Grutter v Bollinger"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Students for Fair Admissions v. Harvard",
+          "aliases": [
+            "SFFA v Harvard",
+            "SFFA",
+            "Students for Fair Admissions"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Lawrence v. Texas",
+          "aliases": [
+            "Lawrence",
+            "Lawrence v Texas"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bostock v. Clayton County",
+          "aliases": [
+            "Bostock",
+            "Bostock v Clayton County"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Shelby County v. Holder",
+          "aliases": [
+            "Shelby County",
+            "Shelby v Holder"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "United States v. Wong Kim Ark",
+          "aliases": [
+            "Wong Kim Ark"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Brown v. Board of Education II",
+          "aliases": [
+            "Brown II",
+            "Brown v Board II"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bolling v. Sharpe",
+          "aliases": [
+            "Bolling",
+            "Bolling v Sharpe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cooper v. Aaron",
+          "aliases": [
+            "Cooper v Aaron"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Heart of Atlanta Motel v. United States",
+          "aliases": [
+            "Heart of Atlanta",
+            "Heart of Atlanta Motel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Swann v. Charlotte-Mecklenburg Board of Education",
+          "aliases": [
+            "Swann",
+            "Swann v Charlotte-Mecklenburg"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Milliken v. Bradley",
+          "aliases": [
+            "Milliken",
+            "Milliken v Bradley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Griggs v. Duke Power Co.",
+          "aliases": [
+            "Griggs",
+            "Griggs v Duke Power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Shelley v. Kraemer",
+          "aliases": [
+            "Shelley",
+            "Shelley v Kraemer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sweatt v. Painter",
+          "aliases": [
+            "Sweatt",
+            "Sweatt v Painter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gratz v. Bollinger",
+          "aliases": [
+            "Gratz",
+            "Gratz v Bollinger"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fisher v. University of Texas",
+          "aliases": [
+            "Fisher v Texas",
+            "Fisher",
+            "Fisher v UT"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reed v. Reed",
+          "aliases": [
+            "Reed",
+            "Reed v Reed"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bowers v. Hardwick",
+          "aliases": [
+            "Bowers",
+            "Bowers v Hardwick"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "United States v. Windsor",
+          "aliases": [
+            "Windsor",
+            "US v Windsor"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Batson v. Kentucky",
+          "aliases": [
+            "Batson",
+            "Batson v Kentucky"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Plyler v. Doe",
+          "aliases": [
+            "Plyler",
+            "Plyler v Doe"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Katzenbach v. McClung",
+          "aliases": [
+            "McClung",
+            "Katzenbach v McClung",
+            "Ollie's Barbecue case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "South Carolina v. Katzenbach",
+          "aliases": [
+            "South Carolina v Katzenbach"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Green v. County School Board of New Kent County",
+          "aliases": [
+            "Green v New Kent County",
+            "Green v County School Board"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "McLaurin v. Oklahoma State Regents",
+          "aliases": [
+            "McLaurin",
+            "McLaurin v Oklahoma"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hernandez v. Texas",
+          "aliases": [
+            "Hernandez"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Powell v. Alabama",
+          "aliases": [
+            "Powell v Alabama",
+            "Scottsboro case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Strauder v. West Virginia",
+          "aliases": [
+            "Strauder"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Yick Wo v. Hopkins",
+          "aliases": [
+            "Yick Wo",
+            "Yick Wo v Hopkins"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "The Civil Rights Cases",
+          "aliases": [
+            "Civil Rights Cases of 1883",
+            "Civil Rights Cases"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Craig v. Boren",
+          "aliases": [
+            "Craig v Boren"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Frontiero v. Richardson",
+          "aliases": [
+            "Frontiero"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Virginia",
+          "aliases": [
+            "VMI case",
+            "US v Virginia",
+            "Virginia Military Institute case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Parents Involved in Community Schools v. Seattle School District No. 1",
+          "aliases": [
+            "Parents Involved",
+            "Parents Involved v Seattle"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Washington v. Davis",
+          "aliases": [
+            "Washington v Davis"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "McCleskey v. Kemp",
+          "aliases": [
+            "McCleskey"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Adarand Constructors v. Pena",
+          "aliases": [
+            "Adarand",
+            "Adarand v Pena"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ricci v. DeStefano",
+          "aliases": [
+            "Ricci",
+            "Ricci v DeStefano"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Buchanan v. Warley",
+          "aliases": [
+            "Buchanan",
+            "Buchanan v Warley"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hirabayashi v. United States",
+          "aliases": [
+            "Hirabayashi"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ex parte Endo",
+          "aliases": [
+            "Endo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Trump v. Hawaii",
+          "aliases": [
+            "Travel ban case"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "San Antonio Independent School District v. Rodriguez",
+          "aliases": [
+            "Rodriguez",
+            "San Antonio v Rodriguez"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lau v. Nichols",
+          "aliases": [
+            "Lau",
+            "Lau v Nichols"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gong Lum v. Rice",
+          "aliases": [
+            "Gong Lum"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Takao Ozawa v. United States",
+          "aliases": [
+            "Ozawa",
+            "Ozawa v United States"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "United States v. Bhagat Singh Thind",
+          "aliases": [
+            "Thind",
+            "US v Thind"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chae Chan Ping v. United States",
+          "aliases": [
+            "Chinese Exclusion Case",
+            "Chae Chan Ping"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Romer v. Evans",
+          "aliases": [
+            "Romer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Oyama v. California",
+          "aliases": [
+            "Oyama"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-us-civil-rights-laws",
+      "event": "congress",
+      "theme": "civil-rights-law",
+      "text": "Name a US federal law that protects civil rights or bans discrimination",
+      "answers": [
+        {
+          "text": "Civil Rights Act of 1964",
+          "aliases": [
+            "CRA 1964",
+            "Civil Rights Act",
+            "1964 Civil Rights Act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Voting Rights Act of 1965",
+          "aliases": [
+            "VRA",
+            "Voting Rights Act",
+            "1965 Voting Rights Act"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Americans with Disabilities Act",
+          "aliases": [
+            "ADA",
+            "ADA 1990"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Title IX",
+          "aliases": [
+            "Title IX of the Education Amendments of 1972",
+            "Education Amendments of 1972"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fair Housing Act",
+          "aliases": [
+            "Civil Rights Act of 1968",
+            "Title VIII",
+            "Fair Housing Act of 1968"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Equal Pay Act of 1963",
+          "aliases": [
+            "Equal Pay Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Age Discrimination in Employment Act",
+          "aliases": [
+            "ADEA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Rehabilitation Act of 1973",
+          "aliases": [
+            "Rehabilitation Act",
+            "Section 504"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Individuals with Disabilities Education Act",
+          "aliases": [
+            "IDEA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Violence Against Women Act",
+          "aliases": [
+            "VAWA"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Civil Rights Act of 1866",
+          "aliases": [
+            "1866 Civil Rights Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Rights Act of 1875",
+          "aliases": [
+            "1875 Civil Rights Act",
+            "Civil Rights Act of 1875 public accommodations"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Rights Act of 1957",
+          "aliases": [
+            "1957 Civil Rights Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pregnancy Discrimination Act",
+          "aliases": [
+            "PDA",
+            "Pregnancy Discrimination Act of 1978"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Rights Act of 1991",
+          "aliases": [
+            "1991 Civil Rights Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Genetic Information Nondiscrimination Act",
+          "aliases": [
+            "GINA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Lilly Ledbetter Fair Pay Act",
+          "aliases": [
+            "Ledbetter Act",
+            "Ledbetter Fair Pay Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Matthew Shepard and James Byrd Jr. Hate Crimes Prevention Act",
+          "aliases": [
+            "Hate Crimes Prevention Act",
+            "Shepard-Byrd Act",
+            "Matthew Shepard Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Citizenship Act",
+          "aliases": [
+            "Snyder Act",
+            "Indian Citizenship Act of 1924"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian Child Welfare Act",
+          "aliases": [
+            "ICWA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National Voter Registration Act",
+          "aliases": [
+            "NVRA",
+            "Motor Voter Act",
+            "Motor Voter"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civil Liberties Act of 1988",
+          "aliases": [
+            "Japanese American redress act",
+            "Japanese American Redress Act"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Religious Freedom Restoration Act",
+          "aliases": [
+            "RFRA"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Respect for Marriage Act",
+          "aliases": [
+            "Respect for Marriage Act of 2022"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Enforcement Acts",
+          "aliases": [
+            "Ku Klux Klan Act",
+            "Force Acts",
+            "Ku Klux Klan Act of 1871",
+            "Enforcement Act of 1870"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights Act of 1960",
+          "aliases": [
+            "1960 Civil Rights Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights Restoration Act of 1987",
+          "aliases": [
+            "Grove City Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal Employment Opportunity Act of 1972",
+          "aliases": [
+            "EEO Act of 1972"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Education for All Handicapped Children Act",
+          "aliases": [
+            "Public Law 94-142",
+            "EAHCA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Indian Civil Rights Act",
+          "aliases": [
+            "ICRA",
+            "Indian Civil Rights Act of 1968"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "American Indian Religious Freedom Act",
+          "aliases": [
+            "AIRFA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Help America Vote Act",
+          "aliases": [
+            "HAVA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal Credit Opportunity Act",
+          "aliases": [
+            "ECOA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fair Housing Amendments Act of 1988",
+          "aliases": [
+            "Fair Housing Amendments Act"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Community Reinvestment Act",
+          "aliases": [
+            "CRA 1977"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Equal Educational Opportunities Act",
+          "aliases": [
+            "EEOA",
+            "Equal Educational Opportunities Act of 1974"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Uniformed and Overseas Citizens Absentee Voting Act",
+          "aliases": [
+            "UOCAVA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Voting Accessibility for the Elderly and Handicapped Act",
+          "aliases": [
+            "VAEHA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Architectural Barriers Act",
+          "aliases": [
+            "ABA 1968"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Air Carrier Access Act",
+          "aliases": [
+            "ACAA"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Civil Rights of Institutionalized Persons Act",
+          "aliases": [
+            "CRIPA"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-civil-rights-figures",
+      "event": "ld",
+      "theme": "civil-rights",
+      "text": "Name a leader or figure of US civil rights history",
+      "answers": [
+        {
+          "text": "Martin Luther King Jr.",
+          "aliases": [
+            "MLK",
+            "Martin Luther King",
+            "King",
+            "Dr. King"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Rosa Parks",
+          "aliases": [
+            "Parks"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Malcolm X",
+          "aliases": [
+            "Malcolm Little",
+            "El-Hajj Malik El-Shabazz"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Frederick Douglass",
+          "aliases": [
+            "Douglass"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Harriet Tubman",
+          "aliases": [
+            "Tubman"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "W. E. B. Du Bois",
+          "aliases": [
+            "Du Bois",
+            "WEB Du Bois",
+            "DuBois",
+            "W.E.B. Du Bois"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Thurgood Marshall",
+          "aliases": [
+            "Marshall"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "John Lewis",
+          "aliases": [
+            "Congressman John Lewis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Medgar Evers",
+          "aliases": [
+            "Evers"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fannie Lou Hamer",
+          "aliases": [
+            "Hamer"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ella Baker",
+          "aliases": [
+            "Baker"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Bayard Rustin",
+          "aliases": [
+            "Rustin"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "A. Philip Randolph",
+          "aliases": [
+            "Philip Randolph",
+            "Randolph"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Booker T. Washington",
+          "aliases": [
+            "Booker Washington"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stokely Carmichael",
+          "aliases": [
+            "Kwame Ture",
+            "Carmichael"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Angela Davis",
+          "aliases": [
+            "Davis"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ruby Bridges",
+          "aliases": [
+            "Bridges"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sojourner Truth",
+          "aliases": [
+            "Truth"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ida B. Wells",
+          "aliases": [
+            "Ida Wells",
+            "Ida B. Wells-Barnett",
+            "Wells-Barnett"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Cesar Chavez",
+          "aliases": [
+            "Cesar Estrada Chavez",
+            "Chavez"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Marcus Garvey",
+          "aliases": [
+            "Garvey"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Huey P. Newton",
+          "aliases": [
+            "Huey Newton",
+            "Newton"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Bobby Seale",
+          "aliases": [
+            "Seale"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ralph Abernathy",
+          "aliases": [
+            "Abernathy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Andrew Young",
+          "aliases": [
+            "Young"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jesse Jackson",
+          "aliases": [
+            "Jackson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Diane Nash",
+          "aliases": [
+            "Nash"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Farmer",
+          "aliases": [
+            "Farmer"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Roy Wilkins",
+          "aliases": [
+            "Wilkins"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Whitney Young",
+          "aliases": [
+            "Whitney M. Young Jr."
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dorothy Height",
+          "aliases": [
+            "Height"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fred Shuttlesworth",
+          "aliases": [
+            "Shuttlesworth"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Julian Bond",
+          "aliases": [
+            "Bond"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Charles Hamilton Houston",
+          "aliases": [
+            "Charles Houston",
+            "Houston"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Constance Baker Motley",
+          "aliases": [
+            "Motley"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mary McLeod Bethune",
+          "aliases": [
+            "Bethune"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Dolores Huerta",
+          "aliases": [
+            "Huerta"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Daisy Bates",
+          "aliases": [
+            "Bates"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Septima Clark",
+          "aliases": [
+            "Septima Poinsette Clark"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "James Lawson",
+          "aliases": [
+            "Lawson",
+            "Rev. James Lawson"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Vernon Jordan",
+          "aliases": [
+            "Jordan"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Joseph Lowery",
+          "aliases": [
+            "Lowery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hosea Williams",
+          "aliases": [
+            "Williams"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Claudette Colvin",
+          "aliases": [
+            "Colvin"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Jo Ann Robinson",
+          "aliases": [
+            "JoAnn Robinson",
+            "Robinson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "E. D. Nixon",
+          "aliases": [
+            "Edgar Daniel Nixon",
+            "ED Nixon",
+            "Nixon"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gloria Richardson",
+          "aliases": [
+            "Richardson"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Bob Moses",
+          "aliases": [
+            "Robert Parris Moses",
+            "Robert Moses",
+            "Moses"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Robert F. Williams",
+          "aliases": [
+            "Robert Williams"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mary Church Terrell",
+          "aliases": [
+            "Terrell"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "C. T. Vivian",
+          "aliases": [
+            "CT Vivian",
+            "Cordy Tindell Vivian",
+            "Vivian"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Viola Liuzzo",
+          "aliases": [
+            "Liuzzo"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Amzie Moore",
+          "aliases": [
+            "Moore"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Pauli Murray",
+          "aliases": [
+            "Murray",
+            "Anna Pauline Murray"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-social-movements",
+      "event": "pf",
+      "theme": "movements",
+      "text": "Name a social or political movement",
+      "answers": [
+        {
+          "text": "Civil rights movement",
+          "aliases": [
+            "Civil Rights Movement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Women's suffrage movement",
+          "aliases": [
+            "Suffrage movement",
+            "Suffragettes",
+            "Suffragists",
+            "Women's suffrage"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Abolitionist movement",
+          "aliases": [
+            "Abolitionism",
+            "Abolition movement",
+            "Anti-slavery movement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Labor movement",
+          "aliases": [
+            "Labour movement",
+            "Labor union movement",
+            "Trade union movement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Environmental movement",
+          "aliases": [
+            "Environmentalism",
+            "Green movement",
+            "Conservation movement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Black Lives Matter",
+          "aliases": [
+            "BLM",
+            "Black Lives Matter movement"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "MeToo movement",
+          "aliases": [
+            "Me Too",
+            "#MeToo",
+            "MeToo"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "LGBTQ rights movement",
+          "aliases": [
+            "Gay rights movement",
+            "LGBT rights movement",
+            "Gay liberation",
+            "Gay liberation movement",
+            "Queer rights movement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Feminist movement",
+          "aliases": [
+            "Feminism",
+            "Second-wave feminism",
+            "Women's liberation movement",
+            "Women's movement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Temperance movement",
+          "aliases": [
+            "Prohibition movement",
+            "Temperance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Progressive movement",
+          "aliases": [
+            "Progressive Era reform movement",
+            "Progressivism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anti-war movement",
+          "aliases": [
+            "Vietnam anti-war movement",
+            "Antiwar movement",
+            "Peace movement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Occupy Wall Street",
+          "aliases": [
+            "Occupy movement",
+            "Occupy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Tea Party movement",
+          "aliases": [
+            "Tea Party"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Arab Spring",
+          "aliases": [
+            "Arab Spring uprisings"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Black Power movement",
+          "aliases": [
+            "Black Power"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Populist movement",
+          "aliases": [
+            "Populism",
+            "People's Party",
+            "Populist Party"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anti-apartheid movement",
+          "aliases": [
+            "Anti-Apartheid Movement"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fridays for Future",
+          "aliases": [
+            "School strike for climate",
+            "Youth climate strikes"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disability rights movement",
+          "aliases": [
+            "Independent living movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Chicano movement",
+          "aliases": [
+            "El Movimiento",
+            "Chicano Movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "American Indian Movement",
+          "aliases": [
+            "AIM",
+            "Red Power movement",
+            "Red Power"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Free Speech Movement",
+          "aliases": [
+            "Berkeley Free Speech Movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Extinction Rebellion",
+          "aliases": [
+            "XR"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Solidarity movement",
+          "aliases": [
+            "Solidarity",
+            "Solidarnosc",
+            "Solidarność"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indian independence movement",
+          "aliases": [
+            "Quit India movement",
+            "Indian freedom struggle",
+            "Gandhian movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pan-Africanism",
+          "aliases": [
+            "Pan-African movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Zapatista movement",
+          "aliases": [
+            "Zapatistas",
+            "EZLN",
+            "Zapatista Army of National Liberation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-nuclear movement",
+          "aliases": [
+            "Nuclear disarmament movement",
+            "Anti-nuclear weapons movement",
+            "Ban the bomb"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pro-life movement",
+          "aliases": [
+            "Anti-abortion movement",
+            "Right to life movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pro-choice movement",
+          "aliases": [
+            "Abortion rights movement",
+            "Reproductive rights movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Animal rights movement",
+          "aliases": [
+            "Animal liberation movement",
+            "Animal welfare movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Social Gospel movement",
+          "aliases": [
+            "Social Gospel"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Settlement house movement",
+          "aliases": [
+            "Settlement movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Counterculture movement",
+          "aliases": [
+            "Counterculture of the 1960s",
+            "Hippie movement",
+            "Counterculture"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "New Left",
+          "aliases": [
+            "New Left movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sanctuary movement",
+          "aliases": [
+            "Sanctuary Movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Immigrant rights movement",
+          "aliases": [
+            "Immigrants' rights movement",
+            "Dreamers movement",
+            "DREAMers movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fight for $15",
+          "aliases": [
+            "Fight for 15",
+            "Fight for $15 movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "March for Our Lives",
+          "aliases": [
+            "Parkland student movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Umbrella Movement",
+          "aliases": [
+            "Hong Kong Umbrella Movement",
+            "Umbrella Revolution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Yellow vests movement",
+          "aliases": [
+            "Gilets jaunes",
+            "Yellow vest movement",
+            "Yellow Vests"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-globalization movement",
+          "aliases": [
+            "Alter-globalization movement",
+            "Global justice movement",
+            "Battle of Seattle"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Standing Rock protests",
+          "aliases": [
+            "NoDAPL",
+            "Dakota Access Pipeline protests",
+            "Standing Rock"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prison abolition movement",
+          "aliases": [
+            "Prison abolitionism",
+            "Abolition movement for prisons",
+            "Penal abolitionism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Defund the police movement",
+          "aliases": [
+            "Defund the police",
+            "Defund police"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Right-to-die movement",
+          "aliases": [
+            "Death with dignity movement",
+            "Assisted dying movement"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Harm reduction movement",
+          "aliases": [
+            "Harm reduction"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Cooperative movement",
+          "aliases": [
+            "Co-operative movement",
+            "Co-op movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fair trade movement",
+          "aliases": [
+            "Fairtrade movement",
+            "Fair Trade"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chipko movement",
+          "aliases": [
+            "Chipko",
+            "Chipko Andolan"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Narmada Bachao Andolan",
+          "aliases": [
+            "Save the Narmada Movement",
+            "Narmada Bachao"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Landless Workers' Movement",
+          "aliases": [
+            "MST",
+            "Movimento dos Trabalhadores Rurais Sem Terra",
+            "Landless Workers Movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Negritude movement",
+          "aliases": [
+            "Négritude",
+            "Negritude"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dalit movement",
+          "aliases": [
+            "Dalit rights movement",
+            "Ambedkarite movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Chartism",
+          "aliases": [
+            "Chartist movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Luddites",
+          "aliases": [
+            "Luddite movement",
+            "Luddism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Levellers",
+          "aliases": [
+            "Leveller movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Diggers",
+          "aliases": [
+            "True Levellers",
+            "Digger movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Anti-Corn Law League",
+          "aliases": [
+            "Anti-Corn Law movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eight-hour day movement",
+          "aliases": [
+            "Eight hour movement",
+            "8-hour day movement"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Moral Mondays",
+          "aliases": [
+            "Moral Monday movement",
+            "Forward Together Moral Monday"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mothers of the Plaza de Mayo",
+          "aliases": [
+            "Madres de Plaza de Mayo",
+            "Plaza de Mayo Mothers"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-discrimination-types",
+      "event": "pf",
+      "theme": "discrimination",
+      "text": "Name a type or form of discrimination, or a discrimination concept",
+      "answers": [
+        {
+          "text": "Racism",
+          "aliases": [
+            "Racial discrimination",
+            "Race discrimination"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Sexism",
+          "aliases": [
+            "Sex discrimination",
+            "Gender discrimination"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ageism",
+          "aliases": [
+            "Age discrimination"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ableism",
+          "aliases": [
+            "Disability discrimination"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Homophobia",
+          "aliases": [
+            "Sexual orientation discrimination",
+            "Anti-gay discrimination"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Xenophobia",
+          "aliases": [
+            "Fear of foreigners"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Religious discrimination",
+          "aliases": [
+            "Religious bias",
+            "Religious intolerance"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Transphobia",
+          "aliases": [
+            "Gender identity discrimination",
+            "Anti-trans discrimination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Antisemitism",
+          "aliases": [
+            "Anti-Semitism",
+            "Anti-Jewish discrimination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Islamophobia",
+          "aliases": [
+            "Anti-Muslim discrimination",
+            "Anti-Muslim bigotry"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Redlining",
+          "aliases": [
+            "Housing redlining"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Racial profiling",
+          "aliases": [
+            "Ethnic profiling"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Systemic racism",
+          "aliases": [
+            "Institutional racism",
+            "Structural racism",
+            "Systemic discrimination",
+            "Institutional discrimination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Segregation",
+          "aliases": [
+            "Racial segregation",
+            "De jure segregation",
+            "De facto segregation"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disparate impact",
+          "aliases": [
+            "Adverse impact"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Disparate treatment",
+          "aliases": [
+            "Intentional discrimination"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Intersectional discrimination",
+          "aliases": [
+            "Intersectionality",
+            "Intersectional oppression"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Misogyny",
+          "aliases": [
+            "Hatred of women"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Colorism",
+          "aliases": [
+            "Shadeism",
+            "Skin tone discrimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Classism",
+          "aliases": [
+            "Class discrimination",
+            "Socioeconomic discrimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Caste discrimination",
+          "aliases": [
+            "Casteism",
+            "Caste-based discrimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pregnancy discrimination",
+          "aliases": [
+            "Maternity discrimination",
+            "Motherhood penalty"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "National origin discrimination",
+          "aliases": [
+            "Nationality discrimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Apartheid",
+          "aliases": [
+            "Racial apartheid"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jim Crow",
+          "aliases": [
+            "Jim Crow laws",
+            "Jim Crow segregation"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hostile work environment",
+          "aliases": [
+            "Hostile environment harassment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Quid pro quo harassment",
+          "aliases": [
+            "Quid pro quo sexual harassment"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Employment discrimination",
+          "aliases": [
+            "Hiring discrimination",
+            "Workplace discrimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Housing discrimination",
+          "aliases": [
+            "Rental discrimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Environmental racism",
+          "aliases": [
+            "Environmental injustice"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-Asian racism",
+          "aliases": [
+            "Anti-Asian hate",
+            "Sinophobia",
+            "Yellow peril"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-Black racism",
+          "aliases": [
+            "Anti-Blackness"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nativism",
+          "aliases": [
+            "Anti-immigrant discrimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Biphobia",
+          "aliases": [
+            "Anti-bisexual discrimination",
+            "Bi-erasure"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Steering",
+          "aliases": [
+            "Racial steering"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Blockbusting",
+          "aliases": [
+            "Block busting"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Retaliation",
+          "aliases": [
+            "Retaliatory discrimination"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reverse discrimination",
+          "aliases": [
+            "Reverse racism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Indirect discrimination",
+          "aliases": [
+            "Adverse effect discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Direct discrimination",
+          "aliases": [
+            "Overt discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Statistical discrimination",
+          "aliases": [
+            "Statistical profiling"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Linguicism",
+          "aliases": [
+            "Language discrimination",
+            "Linguistic discrimination",
+            "Linguistic racism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Genetic discrimination",
+          "aliases": [
+            "Genetic information discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Familial status discrimination",
+          "aliases": [
+            "Family status discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Marital status discrimination",
+          "aliases": [
+            "Marital discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Veteran status discrimination",
+          "aliases": [
+            "Veteran discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Weight discrimination",
+          "aliases": [
+            "Sizeism",
+            "Weight bias",
+            "Fatphobia",
+            "Size discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Lookism",
+          "aliases": [
+            "Appearance discrimination",
+            "Appearance-based discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ethnocentrism",
+          "aliases": [
+            "Ethnic discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Wage discrimination",
+          "aliases": [
+            "Pay discrimination",
+            "Gender pay gap discrimination"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Taste-based discrimination",
+          "aliases": [
+            "Becker discrimination",
+            "Taste for discrimination",
+            "Preference-based discrimination"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-criminal-justice-reforms",
+      "event": "pf",
+      "theme": "criminal-justice",
+      "text": "Name a criminal justice reform proposal or policy",
+      "answers": [
+        {
+          "text": "Bail reform",
+          "aliases": [
+            "Ending cash bail",
+            "Cash bail elimination",
+            "Abolishing cash bail",
+            "Pretrial reform"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ending the death penalty",
+          "aliases": [
+            "Abolishing the death penalty",
+            "Death penalty abolition",
+            "Capital punishment abolition"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Police body cameras",
+          "aliases": [
+            "Body cameras",
+            "Body-worn cameras"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Eliminating mandatory minimums",
+          "aliases": [
+            "Ending mandatory minimums",
+            "Mandatory minimum reform",
+            "Mandatory minimum repeal"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Qualified immunity reform",
+          "aliases": [
+            "Ending qualified immunity",
+            "Abolishing qualified immunity"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Drug decriminalization",
+          "aliases": [
+            "Decriminalizing drugs",
+            "Decriminalization"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ban the box",
+          "aliases": [
+            "Fair chance hiring",
+            "Fair Chance Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Sentencing reform",
+          "aliases": [
+            "Sentencing guideline reform"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Restorative justice",
+          "aliases": [
+            "Restorative justice programs"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Community policing",
+          "aliases": [
+            "Community-oriented policing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Drug courts",
+          "aliases": [
+            "Drug treatment courts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Expungement",
+          "aliases": [
+            "Record expungement",
+            "Record sealing",
+            "Expunging criminal records"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Clean slate laws",
+          "aliases": [
+            "Clean slate",
+            "Automatic record clearing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ending solitary confinement",
+          "aliases": [
+            "Banning solitary confinement",
+            "Solitary confinement reform"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "First Step Act",
+          "aliases": [
+            "First Step Act of 2018"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ending private prisons",
+          "aliases": [
+            "Banning private prisons",
+            "Abolishing for-profit prisons"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Civilian oversight boards",
+          "aliases": [
+            "Civilian review boards",
+            "Police oversight boards",
+            "Civilian oversight"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Defunding the police",
+          "aliases": [
+            "Defund the police",
+            "Police defunding"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Prison abolition",
+          "aliases": [
+            "Abolishing prisons",
+            "Prison abolitionism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Banning chokeholds",
+          "aliases": [
+            "Chokehold ban",
+            "Ending neck restraints"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ending no-knock warrants",
+          "aliases": [
+            "No-knock warrant ban",
+            "Banning no-knock warrants"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Civil asset forfeiture reform",
+          "aliases": [
+            "Ending civil asset forfeiture",
+            "Asset forfeiture reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Public defender funding",
+          "aliases": [
+            "Indigent defense funding",
+            "Funding public defenders",
+            "Public defense reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Raise the age laws",
+          "aliases": [
+            "Raise the Age",
+            "Juvenile jurisdiction age increase"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ending juvenile life without parole",
+          "aliases": [
+            "Banning juvenile life without parole",
+            "JLWOP ban"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Compassionate release",
+          "aliases": [
+            "Compassionate release expansion"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Parole reform",
+          "aliases": [
+            "Expanding parole"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reentry programs",
+          "aliases": [
+            "Prisoner reentry programs",
+            "Reentry services"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pretrial diversion",
+          "aliases": [
+            "Diversion programs",
+            "Deferred prosecution"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Prison education programs",
+          "aliases": [
+            "Pell grants for prisoners",
+            "Restoring Pell Grants for incarcerated people",
+            "Education in prison"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fair Sentencing Act",
+          "aliases": [
+            "Crack-powder disparity reform",
+            "Ending the crack cocaine sentencing disparity"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Three-strikes repeal",
+          "aliases": [
+            "Repealing three strikes laws",
+            "Ending three strikes"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ending felony disenfranchisement",
+          "aliases": [
+            "Restoring voting rights to felons",
+            "Felon voting rights restoration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fines and fees reform",
+          "aliases": [
+            "Ending debtors prisons",
+            "Ending debt-based incarceration"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mental health courts",
+          "aliases": [
+            "Mental health court"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Crisis intervention teams",
+          "aliases": [
+            "CIT training",
+            "Crisis Intervention Team model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Co-responder programs",
+          "aliases": [
+            "Co-responder model",
+            "Mental health co-responders",
+            "Alternative responder programs"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Veterans treatment courts",
+          "aliases": [
+            "Veterans courts"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jury reform",
+          "aliases": [
+            "Ending peremptory challenges",
+            "Jury diversity reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Good time credits",
+          "aliases": [
+            "Earned time credits",
+            "Earned release credits"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cite and release",
+          "aliases": [
+            "Citation in lieu of arrest"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Truth-in-sentencing repeal",
+          "aliases": [
+            "Repealing truth in sentencing"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Decarceration",
+          "aliases": [
+            "Mass decarceration",
+            "Reducing the prison population"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Justice reinvestment",
+          "aliases": [
+            "Justice Reinvestment Initiative"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-policing-reforms",
+      "event": "pf",
+      "theme": "policing",
+      "text": "Name a policing reform or police accountability measure",
+      "answers": [
+        {
+          "text": "Body-worn cameras",
+          "aliases": [
+            "Body cameras",
+            "Police body cameras",
+            "Bodycams"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Ending qualified immunity",
+          "aliases": [
+            "Qualified immunity reform",
+            "Abolishing qualified immunity"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Civilian review boards",
+          "aliases": [
+            "Civilian oversight boards",
+            "Police oversight boards",
+            "Civilian oversight"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Defunding the police",
+          "aliases": [
+            "Defund the police",
+            "Police defunding"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "De-escalation training",
+          "aliases": [
+            "Deescalation training"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Community policing",
+          "aliases": [
+            "Community-oriented policing",
+            "Neighborhood policing"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Banning chokeholds",
+          "aliases": [
+            "Chokehold ban",
+            "Neck restraint ban"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Ending no-knock warrants",
+          "aliases": [
+            "Banning no-knock warrants",
+            "No-knock warrant ban"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Use-of-force standards",
+          "aliases": [
+            "Use of force policy",
+            "Use-of-force policy reform",
+            "Use of force standards"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Implicit bias training",
+          "aliases": [
+            "Bias training",
+            "Anti-bias training"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Police union reform",
+          "aliases": [
+            "Police union contract reform",
+            "Ending police unions' protections"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "National police misconduct registry",
+          "aliases": [
+            "Decertification database",
+            "National decertification registry",
+            "Police misconduct database"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "George Floyd Justice in Policing Act",
+          "aliases": [
+            "Justice in Policing Act",
+            "George Floyd Act"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federal consent decrees",
+          "aliases": [
+            "Consent decrees",
+            "Pattern-or-practice investigations",
+            "Section 12601 investigations"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Duty to intervene laws",
+          "aliases": [
+            "Duty to intervene",
+            "Duty-to-intervene policy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Demilitarizing police",
+          "aliases": [
+            "Police demilitarization",
+            "Ending the 1033 program",
+            "1033 program reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ending stop-and-frisk",
+          "aliases": [
+            "Stop and frisk reform",
+            "Stop-and-frisk reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ending pretext traffic stops",
+          "aliases": [
+            "Pretextual stop limits",
+            "Banning pretext stops"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Special prosecutors for police killings",
+          "aliases": [
+            "Independent prosecutors for police shootings",
+            "Independent investigation of police shootings"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mental health crisis responders",
+          "aliases": [
+            "Alternative responders",
+            "Non-police crisis response",
+            "CAHOOTS model"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ending civil asset forfeiture",
+          "aliases": [
+            "Civil asset forfeiture reform"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Early intervention systems",
+          "aliases": [
+            "Early warning systems",
+            "Early warning system for officers"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Residency requirements for police",
+          "aliases": [
+            "Police residency requirements"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Civilian complaint review board",
+          "aliases": [
+            "CCRB"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ending the use of tear gas on protesters",
+          "aliases": [
+            "Limiting crowd-control weapons",
+            "Banning tear gas"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Recruitment and diversity reform",
+          "aliases": [
+            "Diversifying police forces",
+            "Police diversity hiring"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Procedural justice training",
+          "aliases": [
+            "Procedural justice"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Mandatory Miranda recording",
+          "aliases": [
+            "Recording interrogations",
+            "Mandatory recording of interrogations"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ending police use of facial recognition",
+          "aliases": [
+            "Facial recognition ban",
+            "Banning facial recognition"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Participatory budgeting for policing",
+          "aliases": [
+            "Participatory budgeting for police",
+            "Community control of police budgets"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-forms-of-government",
+      "event": "ld",
+      "theme": "government",
+      "text": "Name a form or system of government",
+      "answers": [
+        {
+          "text": "Democracy",
+          "aliases": [
+            "Representative democracy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Monarchy",
+          "aliases": [
+            "Absolute monarchy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Republic",
+          "aliases": [
+            "Constitutional republic"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Dictatorship",
+          "aliases": [
+            "Dictatorial rule"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Oligarchy",
+          "aliases": [
+            "Rule by the few"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Theocracy",
+          "aliases": [
+            "Religious rule"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Communism",
+          "aliases": [
+            "Communist state"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Constitutional monarchy",
+          "aliases": [
+            "Parliamentary monarchy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Direct democracy",
+          "aliases": [
+            "Pure democracy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Authoritarianism",
+          "aliases": [
+            "Authoritarian regime",
+            "Authoritarian state"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Totalitarianism",
+          "aliases": [
+            "Totalitarian state"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Aristocracy",
+          "aliases": [
+            "Rule by nobility"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anarchy",
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Federation",
+          "aliases": [
+            "Federal system",
+            "Federalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Parliamentary system",
+          "aliases": [
+            "Parliamentary democracy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Presidential system",
+          "aliases": [
+            "Presidential republic"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Fascism",
+          "aliases": [
+            "Fascist state"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Technocracy",
+          "aliases": [
+            "Rule by experts"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Plutocracy",
+          "aliases": [
+            "Rule by the wealthy"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Kleptocracy",
+          "aliases": [
+            "Rule by thieves"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Unitary state",
+          "aliases": [
+            "Unitary system"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Confederation",
+          "aliases": [
+            "Confederacy",
+            "Confederal system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Semi-presidential system",
+          "aliases": [
+            "Dual executive system",
+            "Semi-presidentialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Meritocracy",
+          "aliases": [
+            "Rule by merit"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Military junta",
+          "aliases": [
+            "Junta",
+            "Military dictatorship",
+            "Stratocracy",
+            "Military rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "One-party state",
+          "aliases": [
+            "Single-party state",
+            "One party system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Liberal democracy",
+          "aliases": [
+            "Constitutional democracy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Illiberal democracy",
+          "aliases": [
+            "Illiberalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Hybrid regime",
+          "aliases": [
+            "Competitive authoritarianism",
+            "Hybrid system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Despotism",
+          "aliases": [
+            "Despotic rule",
+            "Despotic state"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Tyranny",
+          "aliases": [
+            "Tyrannical rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "City-state",
+          "aliases": [
+            "Polis"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Empire",
+          "aliases": [
+            "Imperial rule",
+            "Imperial system"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Caliphate",
+          "aliases": [
+            "Islamic caliphate"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Sultanate",
+          "aliases": [
+            "Sultan's rule"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Socialist state",
+          "aliases": [
+            "Socialist republic"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Timocracy",
+          "aliases": [
+            "Timarchy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Ochlocracy",
+          "aliases": [
+            "Mob rule",
+            "Mobocracy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Gerontocracy",
+          "aliases": [
+            "Rule by elders"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kakistocracy",
+          "aliases": [
+            "Rule by the worst"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Diarchy",
+          "aliases": [
+            "Dyarchy",
+            "Duumvirate",
+            "Dual rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Triumvirate",
+          "aliases": [
+            "Rule by three"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Tetrarchy",
+          "aliases": [
+            "Rule by four"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Regency",
+          "aliases": [
+            "Regent government"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Protectorate",
+          "aliases": [
+            "Protected state"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Dominion",
+          "aliases": [
+            "Commonwealth realm",
+            "British Dominion"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Soviet republic",
+          "aliases": [
+            "Council republic",
+            "Soviet system",
+            "Soviet"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Managed democracy",
+          "aliases": [
+            "Sovereign democracy",
+            "Guided democracy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Electoral authoritarianism",
+          "aliases": [
+            "Electoral autocracy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Hierocracy",
+          "aliases": [
+            "Rule by priests",
+            "Priestly rule"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Sortition",
+          "aliases": [
+            "Demarchy",
+            "Rule by lot",
+            "Government by lottery"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Direct participatory democracy",
+          "aliases": [
+            "Participatory democracy"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Epistocracy",
+          "aliases": [
+            "Rule by the knowledgeable",
+            "Rule by the informed"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    },
+    {
+      "id": "xl-history-social-political-ideologies",
+      "event": "ld",
+      "theme": "ideology",
+      "text": "Name a political ideology or -ism",
+      "answers": [
+        {
+          "text": "Liberalism",
+          "aliases": [
+            "Liberal ideology"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Conservatism",
+          "aliases": [
+            "Conservative ideology"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Socialism",
+          "aliases": [
+            "Socialist ideology"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Communism",
+          "aliases": [
+            "Communist ideology"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Fascism",
+          "aliases": [
+            "Fascist ideology"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Libertarianism",
+          "aliases": [
+            "Libertarian ideology"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Anarchism",
+          "aliases": [
+            "Anarchy"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Nationalism",
+          "aliases": [
+            "Nationalist ideology"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Marxism",
+          "aliases": [
+            "Marxist ideology"
+          ],
+          "rarity": "common"
+        },
+        {
+          "text": "Neoliberalism",
+          "aliases": [
+            "Neoliberal ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social democracy",
+          "aliases": [
+            "Social democratic ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Democratic socialism",
+          "aliases": [
+            "Democratic socialist ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Populism",
+          "aliases": [
+            "Populist ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Progressivism",
+          "aliases": [
+            "Progressive ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Environmentalism",
+          "aliases": [
+            "Green politics",
+            "Green ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Feminism",
+          "aliases": [
+            "Feminist ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Neoconservatism",
+          "aliases": [
+            "Neocon ideology",
+            "Neoconservative ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Classical liberalism",
+          "aliases": [
+            "Classical liberal"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Social liberalism",
+          "aliases": [
+            "Modern liberalism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Nazism",
+          "aliases": [
+            "National Socialism",
+            "Naziism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Maoism",
+          "aliases": [
+            "Mao Zedong Thought"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Leninism",
+          "aliases": [
+            "Marxism-Leninism",
+            "Marxism–Leninism"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Stalinism",
+          "aliases": [
+            "Stalinist ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Trotskyism",
+          "aliases": [
+            "Trotskyist ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Imperialism",
+          "aliases": [
+            "Imperialist ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Isolationism",
+          "aliases": [
+            "Isolationist ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Pacifism",
+          "aliases": [
+            "Pacifist ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Zionism",
+          "aliases": [
+            "Zionist ideology"
+          ],
+          "rarity": "uncommon"
+        },
+        {
+          "text": "Anarcho-capitalism",
+          "aliases": [
+            "Anarchocapitalism",
+            "Ancap"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anarcho-syndicalism",
+          "aliases": [
+            "Anarchosyndicalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Syndicalism",
+          "aliases": [
+            "Revolutionary syndicalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Paleoconservatism",
+          "aliases": [
+            "Paleocons"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Fiscal conservatism",
+          "aliases": [
+            "Fiscal conservative ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Christian democracy",
+          "aliases": [
+            "Christian democratic ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Communitarianism",
+          "aliases": [
+            "Communitarian ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Republicanism",
+          "aliases": [
+            "Civic republicanism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Monarchism",
+          "aliases": [
+            "Monarchist ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Islamism",
+          "aliases": [
+            "Political Islam"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pan-Africanism",
+          "aliases": [
+            "Pan-African ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Pan-Arabism",
+          "aliases": [
+            "Pan-Arab nationalism",
+            "Arab nationalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ba'athism",
+          "aliases": [
+            "Baathism",
+            "Ba'ath ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Peronism",
+          "aliases": [
+            "Justicialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Gaullism",
+          "aliases": [
+            "Gaullist ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Thatcherism",
+          "aliases": [
+            "Thatcherite ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Reaganism",
+          "aliases": [
+            "Reaganomics ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jacksonian democracy",
+          "aliases": [
+            "Jacksonianism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Jeffersonian republicanism",
+          "aliases": [
+            "Jeffersonianism",
+            "Jeffersonian democracy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Mutualism",
+          "aliases": [
+            "Proudhonian mutualism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Corporatism",
+          "aliases": [
+            "Corporatist ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Objectivism",
+          "aliases": [
+            "Randian philosophy"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Ecosocialism",
+          "aliases": [
+            "Eco-socialism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Centrism",
+          "aliases": [
+            "Centrist ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Third Way",
+          "aliases": [
+            "Third Way politics"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Cosmopolitanism",
+          "aliases": [
+            "Cosmopolitan ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Internationalism",
+          "aliases": [
+            "Liberal internationalism"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Multiculturalism",
+          "aliases": [
+            "Multicultural ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Secularism",
+          "aliases": [
+            "Secularist ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Nativism",
+          "aliases": [
+            "Nativist ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Anti-imperialism",
+          "aliases": [
+            "Anti-imperialist ideology"
+          ],
+          "rarity": "rare"
+        },
+        {
+          "text": "Left-libertarianism",
+          "aliases": [
+            "Left libertarianism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Market socialism",
+          "aliases": [
+            "Market socialist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Council communism",
+          "aliases": [
+            "Left communism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Luxemburgism",
+          "aliases": [
+            "Luxemburgist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Eurocommunism",
+          "aliases": [
+            "Eurocommunist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Titoism",
+          "aliases": [
+            "Titoist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Juche",
+          "aliases": [
+            "Juche ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Nasserism",
+          "aliases": [
+            "Nasserist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Kemalism",
+          "aliases": [
+            "Atatürkism",
+            "Kemalist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Fabianism",
+          "aliases": [
+            "Fabian socialism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Distributism",
+          "aliases": [
+            "Distributist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Integralism",
+          "aliases": [
+            "Catholic integralism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Traditionalism",
+          "aliases": [
+            "Traditionalist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Accelerationism",
+          "aliases": [
+            "Accelerationist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Transhumanism",
+          "aliases": [
+            "Transhumanist ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Compassionate conservatism",
+          "aliases": [
+            "Compassionate conservative ideology"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Liberal conservatism",
+          "aliases": [
+            "Conservative liberalism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Owenism",
+          "aliases": [
+            "Owenite socialism"
+          ],
+          "rarity": "deep"
+        },
+        {
+          "text": "Georgism",
+          "aliases": [
+            "Geoism",
+            "Georgist ideology",
+            "Single tax movement"
+          ],
+          "rarity": "vault"
+        }
+      ]
+    }
+  ]
+}
