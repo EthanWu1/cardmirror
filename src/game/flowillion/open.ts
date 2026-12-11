@@ -8,6 +8,6 @@ import { showToast } from '../../editor/toast.js';
 export function openFlowillionLazy(): void {
   void import('./flowillion-ui.js').then(
     (m) => m.openFlowillion(),
-    () => showToast('Flowillion could not load. Try again.'),
+    () => showToast('Debatillion could not load. Try again.'),
   );
 }

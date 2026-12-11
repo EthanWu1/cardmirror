@@ -156,3 +156,12 @@ the full set lives only in a developer's gitignored local clone.
 generated file does embed those glyphs' path data), and the shipped
 application renders from it. The icons are not repackaged as an icon
 library or offered for resale.
+
+## OpenKrillion (Debatillion game)
+
+The Debatillion game's look, ocean scene, sounds and buddy sprites (src/game/flowillion/ocean.ts, sound.ts, flowillion.css, assets/*.svg) are adapted from openkrillion.com-service by the OpenKrillion contributors, MIT License (src/game/flowillion/assets/OPENKRILLION-LICENSE.txt). Used with the Krillion owner's permission.
+
+## VT323
+
+src/game/flowillion/fonts/vt323-latin-400-normal.woff2, SIL Open Font License 1.1 (src/game/flowillion/fonts/VT323-LICENSE.txt).
+

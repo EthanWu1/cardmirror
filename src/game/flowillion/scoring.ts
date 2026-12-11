@@ -60,7 +60,7 @@ export function answersByRarity(prompt: Prompt): { rarity: Rarity; answers: Answ
     .filter((g) => g.answers.length > 0);
 }
 
-export const GAME_NAME = 'Flowillion';
+export const GAME_NAME = 'Debatillion';
 
 /**
  * The spoiler-free share text: the game name, the day number, the score,

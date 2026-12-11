@@ -14,8 +14,8 @@ interface FlowillionCommandSpec {
 
 export const FLOWILLION_COMMANDS: Record<FlowillionCommandId, FlowillionCommandSpec> = {
   flowillion: {
-    label: 'Flowillion (Daily Debate Trivia)',
-    aliases: ['game', 'trivia', 'daily game', 'quiz', 'play', 'debate trivia', 'daily puzzle'],
+    label: 'Debatillion (Daily Debate Trivia)',
+    aliases: ['game', 'trivia', 'flowillion', 'krillion', 'daily game', 'quiz', 'play', 'debate trivia', 'daily puzzle'],
     // G for game. Free in every default keymap (default-keys-unique test).
     key: 'Mod-Alt-g',
   },
