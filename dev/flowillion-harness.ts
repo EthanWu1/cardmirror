@@ -3,11 +3,15 @@
  * Storage is in memory, so every load starts fresh:
  *   ?state=title    the title screen, how-to already seen
  *   ?state=howto    first play: the how-to
- *   ?state=play     today's game, first prompt
- *   ?state=verdict  three prompts in, a Vault Find just revealed
+ *   ?state=play     today's game, third prompt (two answered)
+ *   &typed=text     ...with this typed into the answer box
+ *   ?state=verdict  two prompts in, the third just answered:
+ *   &pick=vault     ...a Vault Find (default); also common, uncommon,
+ *                   rare, deep, or miss for a wrong answer
  *   ?state=results  today's game finished, results showing
- *   &theme=light    light theme instead of dark
- *   &timer=0        stop the clock (for screenshots mid-answer)
+ *   &theme=light    light app theme instead of dark
+ *   &timer=0        stop the clock (for screenshots mid-answer);
+ *                   &timer=N sets an N-second clock instead
  */
 import '../src/editor/style.css';
 import { openFlowillion } from '../src/game/flowillion/flowillion-ui.js';
@@ -39,12 +43,12 @@ function playAhead(picks: readonly (Rarity | '' | 'miss')[]): void {
 
 if (state !== 'howto') store.markHowToSeen();
 if (state === 'results') playAhead(['common', 'vault', '', 'uncommon', 'deep', 'rare', 'miss']);
-if (state === 'verdict') playAhead(['uncommon', 'rare']);
+if (state === 'verdict' || state === 'play') playAhead(['uncommon', 'rare']);
 
 openFlowillion({
   store,
   now,
-  timeLimitMs: params.get('timer') === '0' ? 60 * 60 * 1000 : undefined,
+  timeLimitMs: params.get('timer') === '0' ? 60 * 60 * 1000 : params.get('timer') ? Number(params.get('timer')) * 1000 : undefined,
   copy: async (t) => {
     console.log(t);
     return true;
@@ -54,8 +58,15 @@ openFlowillion({
 const click = (label: string): void =>
   [...document.querySelectorAll<HTMLButtonElement>('.pmd-flow-dialog button')].find((b) => b.textContent === label)?.click();
 if (state === 'howto' || state === 'play' || state === 'verdict') click('Play today');
+const typed = params.get('typed');
+if (state === 'play' && typed) {
+  setTimeout(() => {
+    document.querySelector<HTMLInputElement>('.pmd-flow-input')!.value = typed;
+  }, 10);
+}
 if (state === 'verdict') {
+  const pick = params.get('pick') ?? 'vault';
   const input = document.querySelector<HTMLInputElement>('.pmd-flow-input')!;
-  input.value = prompts[2]!.answers.find((a) => a.rarity === 'vault')!.text;
+  input.value = pick === 'miss' ? 'the wrong thing' : (prompts[2]!.answers.find((a) => a.rarity === pick)?.text ?? '');
   document.querySelector<HTMLFormElement>('.pmd-flow-form')!.requestSubmit();
 }
