@@ -308,7 +308,11 @@ interface ElectronAPI {
   requestCardLibraryPort?: () => void;
   /** Pick zip files or folders for the card library (main forwards the
    *  picked paths to the service). */
-  cardLibraryAdd?: (kind: 'zip' | 'folder') => Promise<{ added: number; errors: string[] }>;
+  cardLibraryAdd?: (kind: 'zip' | 'folder' | 'pack') => Promise<{ added: number; errors: string[] }>;
+  /** Export the library as one pack (main shows the save dialog). */
+  cardLibraryExport?: () => Promise<{ started: boolean; note?: string }>;
+  /** The shared pack built into this copy (size and card count), or null. */
+  cardLibraryBuiltInPack?: () => Promise<{ sizeBytes: number; cards: number } | null>;
   requestDocHostPort?: () => void;
   writeFileAtPath(
     filePath: string,
@@ -1051,10 +1055,26 @@ export class ElectronHost implements Host {
 
   /** Show the zip / folder picker for the card library; null when the
    *  shell has no card library. */
-  async cardLibraryAdd(kind: 'zip' | 'folder'): Promise<{ added: number; errors: string[] } | null> {
+  async cardLibraryAdd(kind: 'zip' | 'folder' | 'pack'): Promise<{ added: number; errors: string[] } | null> {
     const fn = api().cardLibraryAdd;
     if (typeof fn !== 'function') return null;
     return fn(kind);
+  }
+
+  /** Start a library pack export (save dialog in main); null when the
+   *  shell has no card library. */
+  async cardLibraryExport(): Promise<{ started: boolean; note?: string } | null> {
+    const fn = api().cardLibraryExport;
+    if (typeof fn !== 'function') return null;
+    return fn();
+  }
+
+  /** The shared pack built into this copy, or null (also null when the
+   *  shell is too old to say). */
+  async cardLibraryBuiltInPack(): Promise<{ sizeBytes: number; cards: number } | null> {
+    const fn = api().cardLibraryBuiltInPack;
+    if (typeof fn !== 'function') return null;
+    return fn();
   }
 
   async writeFileAtPath(
