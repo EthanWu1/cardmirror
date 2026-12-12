@@ -479,7 +479,6 @@ body.pmd-tabbed .pmd-sr {
   font-weight: 700;
 }
 .pmd-sr-cite-edit,
-.pmd-sr-cite-done,
 .pmd-sr-cite-add,
 .pmd-sr-cite-x {
   border: 1px solid var(--pmd-c-border);
@@ -494,7 +493,6 @@ body.pmd-tabbed .pmd-sr {
   flex: 0 0 auto;
 }
 .pmd-sr-cite-edit:hover,
-.pmd-sr-cite-done:hover,
 .pmd-sr-cite-add:hover,
 .pmd-sr-cite-x:hover {
   background: var(--pmd-c-hover);
@@ -540,9 +538,6 @@ body.pmd-tabbed .pmd-sr {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
   gap: 0.3rem;
   width: 100%;
-}
-.pmd-sr-cite-done {
-  margin-top: 0.5rem;
 }
 .pmd-sr-invalid {
   border-color: var(--pmd-c-danger, #b3261e) !important;

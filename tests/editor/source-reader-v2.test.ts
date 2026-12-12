@@ -451,6 +451,12 @@ describe('the reader panel, second round', () => {
     expect(insertSelection()).toBe('ok');
     expect(q('.pmd-sr-cuts')!.hidden).toBe(false);
     expect(q('.pmd-sr-cuts')!.textContent).toBe('2 cards cut');
+    // Cut in a row, the cards keep their order in the document.
+    const firstBodies: string[] = [];
+    view.state.doc.forEach((n) => {
+      if (n.type.name === 'card') firstBodies.push(n.child(n.childCount - 1).textContent.slice(0, 9));
+    });
+    expect(firstBodies).toEqual(['Operators', 'Regulator']);
     expect(qa('.pmd-sr-para-cut').map((p) => p.dataset['para'])).toEqual(['1', '2']);
     expect(q('.pmd-sr-para[data-para="1"] .pmd-sr-cut')!.textContent).toBe(q('.pmd-sr-para[data-para="1"]')!.textContent);
     q<HTMLButtonElement>('.pmd-sr-cuts')!.click();

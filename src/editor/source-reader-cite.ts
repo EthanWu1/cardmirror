@@ -136,10 +136,7 @@ export function citeLine(deps: CiteLineDeps): { root: HTMLElement; refresh: () =
     row('Title', title);
     row('Outlet', pub);
     row('URL', url);
-    const done = el('button', 'pmd-sr-cite-done', 'Done');
-    done.type = 'button';
-    done.addEventListener('click', () => close(true));
-    form.append(grid, done);
+    form.append(grid);
   };
 
   const open = (): void => {

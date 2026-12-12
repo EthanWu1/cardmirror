@@ -369,7 +369,7 @@ function createPanel(): Panel {
   findBar.setAttribute('role', 'search');
   findBar.hidden = true;
   const findInput = el('input', 'pmd-sr-find-input');
-  findInput.type = 'search';
+  findInput.type = 'text';
   findInput.placeholder = 'Find in the article';
   findInput.setAttribute('aria-label', 'Find in the article');
   const findCount = el('span', 'pmd-sr-find-count');
@@ -1387,12 +1387,34 @@ export function insertSelection(p: Panel | null = panel): InsertResult | 'no-sel
     return 'no-document';
   }
   const plan = planReaderCard(p.paragraphs, r, p.marks, p.mode);
+  return insertPlanned(p, p.meta, view, plan);
+}
+
+/**
+ * Where the next card goes: at the caret, except that while the caret is
+ * still in the card the reader cut last (its tag, typed or not), the next
+ * card goes after that one, so cards cut in a row keep their order.
+ */
+function insertPos(p: Panel, view: EditorView): number {
+  const sel = view.state.selection;
+  const last = p.cuts[p.cuts.length - 1];
+  if (!last || last.view !== view) return sel.head;
+  const $h = sel.$head;
+  for (let d = $h.depth; d > 0; d--) {
+    const n = $h.node(d);
+    if (n.type.name !== 'card') continue;
+    return cardSignature(n) === last.signature ? $h.after(d) : sel.head;
+  }
+  return sel.head;
+}
+
+function insertPlanned(p: Panel, meta: ArticleMeta, view: EditorView, plan: ReturnType<typeof planReaderCard>): InsertResult | 'no-selection' {
   const card = buildPlannedCard(
-    { meta: p.meta, paragraphs: p.paragraphs, marks: p.marks, opts: citeOptions(p.deps.now ?? new Date()), highlightColor: settings.get('lastHighlightColor') || 'yellow' },
+    { meta, paragraphs: p.paragraphs, marks: p.marks, opts: citeOptions(p.deps.now ?? new Date()), highlightColor: settings.get('lastHighlightColor') || 'yellow' },
     plan,
   );
   if (!card) return 'no-selection';
-  const result = insertCardsNear(view, [card], view.state.selection.head);
+  const result = insertCardsNear(view, [card], insertPos(p, view));
   if (result !== 'ok') {
     showToast(NOT_INSERTED[result]);
     return result;
