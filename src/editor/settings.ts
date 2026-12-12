@@ -1683,6 +1683,11 @@ export interface Settings {
    *  page reload to (re)build the editor shell. Comments are
    *  unavailable while this is on. See SPEC-multi-pane.md. */
   multiDocWorkspace: boolean;
+  /** Three-pane only: show the open documents as a tab strip below the
+   *  ribbon, one group of tabs per pane (workspace-tabs.ts). Open and New
+   *  then add a tab to the current pane instead of asking for a slot.
+   *  Off by default. */
+  tabbedWorkspace: boolean;
   /** Which UI shell the web edition uses on this device. `'auto'`
    *  picks the mobile shell on coarse-pointer screens narrower than
    *  1024px (resolved once per load — rotating mid-session doesn't
@@ -2138,6 +2143,7 @@ const DEFAULTS: Settings = {
   googleTranslateApiKey: '',
   prependTranslationMarker: true,
   multiDocWorkspace: false,
+  tabbedWorkspace: false,
   mobileLayout: 'auto',
   multiDocLayoutMode: 'compact',
   openReplacesUntitled: false,
@@ -2405,6 +2411,17 @@ export const SETTING_METADATA: SettingMeta[] = [
     category: 'general',
     section: 'Workspace',
     aliases: ['split view', 'split screen', 'multi pane', 'multi-doc'],
+  },
+  {
+    key: 'tabbedWorkspace',
+    label: 'Show open documents as tabs',
+    description:
+      'Off by default. On, a tab strip below the ribbon lists every open document, grouped by pane: click a tab to show it, × or a middle click to close it, drag to reorder or to move it to another pane, right-click for Close others and Close to the right. Open and New add a tab to the current pane instead of asking which slot.',
+    kind: 'toggle',
+    category: 'general',
+    section: 'Workspace',
+    dependsOn: 'multiDocWorkspace',
+    aliases: ['tabs', 'tab bar', 'tab strip', 'document tabs'],
   },
   {
     key: 'lastWorkspaceEnabled',
@@ -5466,6 +5483,7 @@ function sanitize(s: Settings): Settings {
       typeof s.googleTranslateApiKey === 'string' ? s.googleTranslateApiKey.trim() : '',
     prependTranslationMarker: s.prependTranslationMarker === false ? false : true,
     multiDocWorkspace: !!s.multiDocWorkspace,
+    tabbedWorkspace: s.tabbedWorkspace === true,
     openReplacesUntitled: s.openReplacesUntitled === true,
     mobileLayout:
       s.mobileLayout === 'mobile' || s.mobileLayout === 'desktop'

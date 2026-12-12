@@ -18054,3 +18054,247 @@ body.pmd-multi-doc #collab-chip {
   color: var(--pmd-c-text);
   text-decoration: underline;
 }
+
+/* ---- Tabbed workspace (setting `tabbedWorkspace`) ----
+ * A browser-style tab strip below the ribbon, over the three-pane shell's
+ * slot stacks (workspace-tabs.ts). Everything is gated on body.pmd-tabbed,
+ * which the shell sets only while the strip has tabs to show. */
+
+body.pmd-tabbed {
+  --tab-strip-height: 2rem;
+}
+body.pmd-tabbed.pmd-multi-doc #app {
+  margin-top: calc(var(--ribbon-height) + var(--tab-strip-height));
+  height: calc(100vh - var(--ribbon-height) - var(--tab-strip-height) - var(--status-bar-height));
+}
+body.pmd-tabbed .pmd-multi-nav,
+body.pmd-tabbed .pmd-recovery-sidebar {
+  top: calc(var(--ribbon-height) + var(--tab-strip-height));
+}
+.pmd-tab-strip {
+  position: fixed;
+  top: var(--ribbon-height);
+  left: 0;
+  right: 0;
+  height: var(--tab-strip-height, 2rem);
+  /* Below the ribbon (200) and its menus, above the panes and nav rail. */
+  z-index: 55;
+  display: flex;
+  align-items: stretch;
+  padding: 0 0.3rem;
+  /* The ribbon's chrome, so the strip reads as part of it. */
+  background: var(--pmd-c-surface);
+  border-bottom: 1px solid var(--pmd-c-border-soft);
+  color: var(--pmd-c-text);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  user-select: none;
+  font-family: var(--pmd-ui-font);
+}
+.pmd-tab-strip[hidden] {
+  display: none;
+}
+.pmd-tab-strip::-webkit-scrollbar {
+  display: none;
+}
+.pmd-tab-seg {
+  display: flex;
+  align-items: stretch;
+  gap: 0.12rem;
+  padding: 0.2rem 0.12rem 0;
+  min-width: 0;
+}
+/* With several panes, the focused pane's tabs sit on a soft accent band. */
+.pmd-tab-strip-split .pmd-tab-seg-focused {
+  background: var(--pmd-c-accent-soft);
+  border-radius: 6px 6px 0 0;
+}
+.pmd-tab-seg-badge {
+  align-self: center;
+  flex: 0 0 auto;
+  min-width: 1rem;
+  height: 1rem;
+  margin: 0 0.12rem;
+  border-radius: 3px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1rem;
+  text-align: center;
+  color: var(--pmd-c-text-muted);
+  background: var(--pmd-c-hover);
+}
+.pmd-tab-seg-divider {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 1px;
+  height: 55%;
+  margin: 0 0.25rem;
+  background: var(--pmd-c-border-soft);
+}
+.pmd-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  /* A drag on a tab moves the tab; it must not pan the strip, or a touch
+   * drag is taken over by the browser part way through. */
+  touch-action: none;
+  max-width: 12.5rem;
+  min-width: 4rem;
+  padding: 0 0.3rem 0 0.5rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  /* The active tab's accent line sits in this border, transparent
+   * otherwise, so selecting a tab never shifts its height. */
+  border-top: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1;
+  color: var(--pmd-c-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pmd-tab:hover {
+  background: var(--pmd-c-hover);
+}
+/* The active tab takes the page colour, like a browser tab joined to
+ * the content below it. */
+.pmd-tab-active,
+.pmd-tab-active:hover {
+  background: var(--pmd-c-bg);
+  border-color: var(--pmd-c-border-soft);
+  border-top-color: var(--pmd-c-accent);
+  color: var(--pmd-c-text);
+  font-weight: 600;
+}
+.pmd-tab-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmd-tab-dirty {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pmd-c-accent);
+}
+.pmd-tab-dirty[hidden] {
+  display: none;
+}
+.pmd-tab-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.55;
+}
+.pmd-tab-close:hover {
+  opacity: 1;
+  background: var(--pmd-c-hover-strong);
+}
+.pmd-tab-dragging {
+  opacity: 0.32;
+}
+.pmd-tab-strip-dragging {
+  cursor: grabbing;
+}
+/* The floating copy of a tab that follows the pointer while dragging. */
+.pmd-tab-drag-proxy {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 700;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 13rem;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--pmd-c-border-soft);
+  border-radius: 7px;
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  box-shadow: 0 8px 22px var(--pmd-c-shadow-deep);
+  font-family: var(--pmd-ui-font);
+  font-size: 0.78rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pmd-tab-drag-proxy-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pmd-c-accent);
+}
+.pmd-tab-drag-proxy-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Where a dragged tab will land. */
+.pmd-tab-insert-caret {
+  position: fixed;
+  z-index: 60;
+  width: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+  background: var(--pmd-c-accent);
+}
+.pmd-tab-insert-caret[hidden] {
+  display: none;
+}
+/* Right-click menu on a tab. */
+.pmd-tab-menu {
+  position: fixed;
+  z-index: 600;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: 0.2rem 0;
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  border: 1px solid var(--pmd-c-border-soft);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px var(--pmd-c-shadow);
+  font-family: var(--pmd-ui-font);
+}
+.pmd-tab-menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.3rem 0.75rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.pmd-tab-menu-item:hover:not(:disabled),
+.pmd-tab-menu-item:focus-visible {
+  background: var(--pmd-c-hover);
+}
+.pmd-tab-menu-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pmd-tab {
+    transition: background-color 0.1s ease;
+  }
+  .pmd-tab-insert-caret {
+    transition: left 0.05s ease;
+  }
+}

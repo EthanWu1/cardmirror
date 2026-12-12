@@ -46,9 +46,10 @@ import { getHost, getElectronHost, isSameOpenHandle, type OpenedFile } from './h
 import { isFileOpenInAnotherWindow } from './window-coordination.js';
 import { commentsKey, loadThreads, type Thread } from './comments-plugin.js';
 import { LinkedViews, isFromHost, type ViewPort } from './doc-views.js';
-import { DocumentHost } from './document-host.js';
+import { DocumentHost, type DocIdentity, type DocumentHostDeps } from './document-host.js';
 import { documentIo } from './document-io.js';
 import { learnStore, type ShowInContextRequest } from './learn-store-host.js';
+import { WorkspaceTabStrip, type TabModel } from './workspace-tabs.js';
 import { resolveDescriptor, type AnchorDescriptor } from './learn-anchor.js';
 import { preciseScrollIntoView } from './precise-scroll.js';
 
@@ -189,6 +190,29 @@ function adoptFileForRecord(
   refreshWindowTitle();
 }
 
+/** A pane's DocumentHost, told when a save marks its document clean.
+ *  Every save path (Save, Save As, keep-both, autosave) commits through
+ *  `captureCleanToken`, and the tab strip's unsaved dot must go out with
+ *  it: nothing else repaints the strip after a save. */
+class PaneDocumentHost extends DocumentHost {
+  constructor(
+    private readonly onClean: () => void,
+    identity: DocIdentity,
+    deps: DocumentHostDeps,
+  ) {
+    super(identity, deps);
+  }
+
+  override captureCleanToken(): () => boolean {
+    const commit = super.captureCleanToken();
+    return () => {
+      const cleaned = commit();
+      if (cleaned) this.onClean();
+      return cleaned;
+    };
+  }
+}
+
 /** Push a pane's current filename to main so the Select-Speech-Doc
  *  modal can label it. No-op on web. */
 function pushPaneDocInfo(uid: string, filename: string | null): void {
@@ -223,6 +247,29 @@ function viewNumber(record: DocRecord): number {
 function recordLabel(record: DocRecord): string {
   const n = viewNumber(record);
   return n > 0 ? `${record.host.displayName}:${n}` : record.host.displayName;
+}
+
+/** Each record's key in the tab strip. Not the document's uid: the views
+ *  of a document open in more than one view share it, and each view is a
+ *  tab of its own. */
+const tabKeys = new WeakMap<DocRecord, string>();
+let nextTabKey = 1;
+function tabKey(rec: DocRecord): string {
+  let key = tabKeys.get(rec);
+  if (!key) {
+    key = `tab-${nextTabKey++}`;
+    tabKeys.set(rec, key);
+  }
+  return key;
+}
+
+/** Whether closing `rec` asks the user something (unsaved changes, or a
+ *  co-editing session to keep or end). Such a close needs its pane on
+ *  screen: Save in the prompt goes to the focused document, and a pane
+ *  hidden behind an expanded one cannot take focus. */
+function closePrompts(rec: DocRecord): boolean {
+  const extraView = rec.group !== null && rec.group.records.length > 1;
+  return !extraView && (rec.host.dirty || collabCopresenceFor(rec.host.uid) != null);
 }
 
 /** Repaint the name wherever any view of `record`'s document shows it. */
@@ -1101,6 +1148,9 @@ class Slot {
     this.visibleIndex = Math.min(idx, this.stack.length - 1);
     this.mountVisible();
     this.shell.focusSlot(this);
+    // The slot is still populated, so refreshLayout (which republishes
+    // the workspace snapshot) does not run: publish the smaller set here.
+    this.shell.reportWorkspace();
     return true;
   }
 
@@ -1220,12 +1270,15 @@ class Slot {
     } else {
       setIcon(this.chipStackBtn, 'chevron-down');
     }
+    this.shell.scheduleTabsRefresh();
   }
 
   /** Re-render the chip's filename label from the visible record.
    *  Called after Save-As updates `record.filename` so the chip
    *  reflects the user's chosen name. */
   refreshChipFilename(): void {
+    // Any record's rename shows on its tab, visible or not.
+    this.shell.scheduleTabsRefresh();
     const rec = this.visible;
     if (!rec) return;
     this.chipNameEl.textContent = recordLabel(rec);
@@ -1318,6 +1371,10 @@ class Slot {
       remaining: remainingReadSegment(rec.view.state),
     });
     this.wcEl.textContent = segments.join(' | ');
+    // The heavy-update tick after an edit lands here, which is when a
+    // tab's unsaved dot should light. The strip skips a rebuild whose
+    // model has not changed, so caret moves cost nothing.
+    this.shell.scheduleTabsRefresh();
   }
 
   /** Open a small dropdown over the chip listing every doc in this
@@ -1559,13 +1616,14 @@ class Slot {
   }
 
   /** Close a specific record (not necessarily the visible one).
-   *  Prompts if the record has unsaved changes. */
-  async closeRecord(rec: DocRecord): Promise<void> {
+   *  Prompts if the record has unsaved changes. Resolves whether it
+   *  closed (false: the user cancelled a prompt, or the close failed), so
+   *  a caller closing several can stop at a Cancel. */
+  async closeRecord(rec: DocRecord): Promise<boolean> {
     const idx = this.stack.indexOf(rec);
-    if (idx < 0) return;
+    if (idx < 0) return true;
     if (idx === this.visibleIndex) {
-      await this.closeVisible();
-      return;
+      return this.closeVisible();
     }
     // One of several views of its document: close the view only.
     const extraView = rec.group !== null && rec.group.records.length > 1;
@@ -1574,8 +1632,7 @@ class Slot {
       // asked about, AND so save commands route to it.
       this.showRecord(rec);
       this.shell.focusSlot(this);
-      await this.closeVisible();
-      return;
+      return this.closeVisible();
     }
     // A CLEAN co-edited doc still needs the session-aware close (keep /
     // end / leave) — the raw teardown below would destroy the view out from
@@ -1584,8 +1641,7 @@ class Slot {
     if (!extraView && collabCopresenceFor(rec.host.uid) != null) {
       this.showRecord(rec);
       this.shell.focusSlot(this);
-      await this.closeVisible();
-      return;
+      return this.closeVisible();
     }
     if (rec.heavyUpdateTimer !== null) {
       cancelIdle(rec.heavyUpdateTimer);
@@ -1616,6 +1672,11 @@ class Slot {
     this.stack.splice(idx, 1);
     if (idx < this.visibleIndex) this.visibleIndex--;
     this.refreshChip();
+    // A background close changes no layout, so refreshLayout (which
+    // republishes the workspace snapshot) never runs: without this,
+    // Reopen Last Workspace brought the closed document back.
+    this.shell.reportWorkspace();
+    return true;
   }
 }
 
@@ -1675,6 +1736,71 @@ function closeOpenStackDropdown(): void {
   openStackDropdownEl = null;
 }
 
+interface TabMenuItem {
+  label: string;
+  enabled: boolean;
+  run: () => void;
+}
+/** Teardown of the open tab context menu, when one is open. */
+let tabMenuDispose: (() => void) | null = null;
+function closeTabMenu(): void {
+  const dispose = tabMenuDispose;
+  tabMenuDispose = null;
+  dispose?.();
+}
+
+/** The tab strip's right-click menu at (x, y), kept on screen. Closes on
+ *  a pick, Escape, or a press anywhere else. */
+function showTabMenu(x: number, y: number, items: TabMenuItem[]): void {
+  closeTabMenu();
+  const menu = document.createElement('div');
+  menu.className = 'pmd-tab-menu';
+  menu.setAttribute('role', 'menu');
+  for (const item of items) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pmd-tab-menu-item';
+    btn.setAttribute('role', 'menuitem');
+    btn.textContent = item.label;
+    btn.disabled = !item.enabled;
+    // Keep the keyboard in the document while picking.
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => {
+      closeTabMenu();
+      item.run();
+    });
+    menu.appendChild(btn);
+  }
+  menu.style.left = `${Math.round(x)}px`;
+  menu.style.top = `${Math.round(y)}px`;
+  document.body.appendChild(menu);
+  const r = menu.getBoundingClientRect();
+  if (r.right > window.innerWidth) menu.style.left = `${Math.round(Math.max(0, window.innerWidth - r.width - 8))}px`;
+  if (r.bottom > window.innerHeight) menu.style.top = `${Math.round(Math.max(0, window.innerHeight - r.height - 8))}px`;
+  const onDown = (e: PointerEvent): void => {
+    if (!menu.contains(e.target as Node | null)) closeTabMenu();
+  };
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeTabMenu();
+    }
+  };
+  // Armed after this tick, so the right-click that opened the menu
+  // doesn't close it.
+  const arm = setTimeout(() => {
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey, true);
+  }, 0);
+  tabMenuDispose = () => {
+    clearTimeout(arm);
+    document.removeEventListener('pointerdown', onDown, true);
+    document.removeEventListener('keydown', onKey, true);
+    menu.remove();
+  };
+}
+
 /** Last-applied value of the global `markUnreadAfterMarker` toggle, so the
  *  shell only rebuilds pane decorations when it actually flips. */
 let shellLastMarkUnread = settings.get('markUnreadAfterMarker');
@@ -1720,6 +1846,10 @@ class MultiPaneShell {
    *  when the user presses Ctrl+Tab while the focused slot has
    *  2+ docs. Created in the constructor. */
   private docSwitcher!: DocSwitcherOverlay;
+  /** The tab strip while the `tabbedWorkspace` setting is on, else null. */
+  private tabStrip: WorkspaceTabStrip | null = null;
+  private tabsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastTabbedSetting = settings.get('tabbedWorkspace');
 
   constructor() {
     this.layoutMode = settings.get('multiDocLayoutMode');
@@ -1805,6 +1935,11 @@ class MultiPaneShell {
       for (const id of SLOT_IDS) this.slots[id].setHideButtonVisible(s.showHideSlotButton);
       // Last workspace turned on mid-session: publish the open set now.
       if (s.lastWorkspaceEnabled) this.reportWorkspace();
+      // The tab strip comes and goes with its setting, no reload needed.
+      if (s.tabbedWorkspace !== this.lastTabbedSetting) {
+        this.lastTabbedSetting = s.tabbedWorkspace;
+        this.applyTabbedMode();
+      }
       // Editor spellcheck is served by the viewport-spellcheck plugin
       // (in buildEditorPlugins), which subscribes to `editorSpellcheck`
       // itself — nothing to push to the views here.
@@ -1984,7 +2119,216 @@ class MultiPaneShell {
       }
     });
 
+    this.applyTabbedMode();
+
     // First active slot gets focus by default once a doc lands.
+  }
+
+  // ── Tab strip (setting `tabbedWorkspace`) ──────────────────────────
+  //
+  // A view of the slot stacks as browser-style tabs (workspace-tabs.ts).
+  // The strip owns no state: every change goes through the same Slot
+  // methods the chip, its stack dropdown and Ctrl+Tab use, and the strip
+  // is re-rendered from the slots afterwards.
+
+  /** Mount or remove the strip to match the setting. Idempotent. */
+  private applyTabbedMode(): void {
+    const want = settings.get('tabbedWorkspace');
+    if (want && !this.tabStrip) {
+      const strip = new WorkspaceTabStrip({
+        onSelect: (slotId, key) => this.selectTab(slotId, key),
+        onClose: (slotId, key) => void this.closeTab(slotId, key),
+        onReorderSegment: (slotId, order) => this.reorderTabs(slotId, order),
+        onMoveTabToSegment: (key, from, to, order) => this.moveTabToPane(key, from, to, order),
+        onTabContextMenu: (slotId, key, x, y) => this.openTabMenu(slotId, key, x, y),
+      });
+      this.tabStrip = strip;
+      // Right after the ribbon, so the DOM (and Tab order) follows the
+      // screen; the CSS pins it below the ribbon.
+      const ribbon = document.getElementById('ribbon');
+      if (ribbon?.parentElement) ribbon.parentElement.insertBefore(strip.el, ribbon.nextSibling);
+      else document.body.appendChild(strip.el);
+      this.refreshTabsNow();
+    } else if (!want && this.tabStrip) {
+      if (this.tabsRefreshTimer !== null) clearTimeout(this.tabsRefreshTimer);
+      this.tabsRefreshTimer = null;
+      this.tabStrip.destroy();
+      this.tabStrip = null;
+      closeTabMenu();
+      document.body.classList.remove('pmd-tabbed');
+    }
+  }
+
+  /** True while the strip is on. Opening or creating a document then
+   *  adds a tab to the current pane instead of asking which slot. */
+  private tabbedActive(): boolean {
+    return this.tabStrip !== null;
+  }
+
+  /** The pane a new tab lands in: the focused pane if it holds a
+   *  document, else the first pane that does, else slot 1. */
+  private defaultTabSlot(): SlotId {
+    if (this.focusedSlot && this.focusedSlot.stack.length > 0) return this.focusedSlot.id;
+    return SLOT_IDS.find((id) => this.slots[id].stack.length > 0) ?? 'slot1';
+  }
+
+  /** The strip's model, from live slot state: one segment per populated
+   *  slot, in slot order, one tab per stacked record. */
+  private buildTabModel(): TabModel {
+    const segments = SLOT_IDS.filter((id) => this.slots[id].stack.length > 0).map((id) => {
+      const slot = this.slots[id];
+      return {
+        slotId: id,
+        focused: this.focusedSlot === slot,
+        tabs: slot.stack.map((rec, i) => ({
+          uid: tabKey(rec),
+          filename: recordLabel(rec),
+          dirty: rec.host.dirty,
+          active: i === slot.visibleIndex,
+        })),
+      };
+    });
+    return { segments };
+  }
+
+  private refreshTabsNow(): void {
+    const strip = this.tabStrip;
+    if (!strip) return;
+    const model = this.buildTabModel();
+    // No tabs (the Home screen): no strip, and the panes keep its height.
+    const empty = model.segments.length === 0;
+    strip.el.hidden = empty;
+    document.body.classList.toggle('pmd-tabbed', !empty);
+    strip.render(model);
+  }
+
+  /** Repaint the strip once the current burst of shell changes is done.
+   *  A timer, not requestAnimationFrame: rAF stalls in a minimized window,
+   *  which would leave the strip stale after a background change. */
+  scheduleTabsRefresh(): void {
+    if (!this.tabStrip || this.tabsRefreshTimer !== null) return;
+    this.tabsRefreshTimer = setTimeout(() => {
+      this.tabsRefreshTimer = null;
+      this.refreshTabsNow();
+    }, 0);
+  }
+
+  private tabRecord(slotId: string, key: string): { slot: Slot; rec: DocRecord } | null {
+    const slot = this.slots[slotId as SlotId];
+    const rec = slot?.stack.find((r) => tabKey(r) === key);
+    return slot && rec ? { slot, rec } : null;
+  }
+
+  /** Make `slot` visible and focus it. A pane hidden behind an expanded
+   *  one takes the expansion (as Ctrl+1/2/3 does), instead of the click
+   *  swapping documents in a pane nobody can see. */
+  private surfaceSlot(slot: Slot): void {
+    if (this.expandedSlot && this.expandedSlot !== slot && slot.stack.length > 0) {
+      this.setExpandedSlot(slot);
+    } else {
+      this.focusSlot(slot);
+    }
+  }
+
+  /** A tab was clicked: show its document and focus its pane. */
+  private selectTab(slotId: string, key: string): void {
+    const hit = this.tabRecord(slotId, key);
+    if (!hit) return;
+    hit.slot.showRecord(hit.rec);
+    this.surfaceSlot(hit.slot);
+    hit.rec.view.focus();
+    this.refreshTabsNow();
+  }
+
+  /** × or a middle click: close the document, with the usual prompts. */
+  private async closeTab(slotId: string, key: string): Promise<void> {
+    const hit = this.tabRecord(slotId, key);
+    if (!hit) return;
+    // A close that may prompt (or that shows the next document) needs the
+    // pane on screen: a prompt about a pane hidden behind an expanded one
+    // would route Save to the document the user can see.
+    if (closePrompts(hit.rec)) this.surfaceSlot(hit.slot);
+    await hit.slot.closeRecord(hit.rec);
+    this.refreshTabsNow();
+  }
+
+  /** Close several documents of one pane in order, stopping at the first
+   *  the user keeps (Cancel in a save prompt), so a reflexive answer to
+   *  the next prompt can't throw away work they just chose to keep. */
+  private async closeTabs(slotId: string, records: DocRecord[]): Promise<void> {
+    const slot = this.slots[slotId as SlotId];
+    if (!slot) return;
+    for (const rec of records) {
+      if (!slot.stack.includes(rec)) continue; // already gone
+      if (closePrompts(rec)) this.surfaceSlot(slot);
+      if (!(await slot.closeRecord(rec))) break;
+    }
+    this.refreshTabsNow();
+  }
+
+  /** A drag within one pane's tabs settled: reorder that slot's stack,
+   *  keeping the same document visible. */
+  private reorderTabs(slotId: string, orderedKeys: string[]): void {
+    const slot = this.slots[slotId as SlotId];
+    if (!slot) return;
+    const visible = slot.visible;
+    const byKey = new Map(slot.stack.map((r) => [tabKey(r), r] as const));
+    const next = orderedKeys.map((k) => byKey.get(k)).filter((r): r is DocRecord => !!r);
+    // Only a true permutation of the stack (the stack may have changed
+    // under a long drag).
+    if (next.length === slot.stack.length && new Set(next).size === next.length) {
+      slot.stack = next;
+      if (visible) slot.visibleIndex = next.indexOf(visible);
+      slot.refreshChip();
+    }
+    this.refreshTabsNow();
+  }
+
+  /** A tab was dragged onto another pane's tabs: move the document there
+   *  (its view moves, nothing is rebuilt), in the order it was dropped. */
+  private moveTabToPane(key: string, fromSlotId: string, toSlotId: string, orderedKeys: string[]): void {
+    const from = this.slots[fromSlotId as SlotId];
+    const to = this.slots[toSlotId as SlotId];
+    const rec = from?.stack.find((r) => tabKey(r) === key);
+    if (!from || !to || from === to || !rec) {
+      this.refreshTabsNow();
+      return;
+    }
+    // Moving a background tab: show it first, so the Slot's own
+    // send-to-slot path (releaseVisible) can carry it.
+    if (from.visible !== rec) from.showRecord(rec);
+    if (this.expandedSlot) this.setExpandedSlot(null);
+    const released = from.releaseVisible();
+    if (!released) {
+      this.refreshTabsNow();
+      return;
+    }
+    to.push(released); // appends, shows and focuses it
+    const byKey = new Map(to.stack.map((r) => [tabKey(r), r] as const));
+    const ordered = orderedKeys.map((k) => byKey.get(k)).filter((r): r is DocRecord => !!r);
+    if (ordered.length === to.stack.length && new Set(ordered).size === ordered.length) {
+      to.stack = ordered;
+      to.visibleIndex = ordered.indexOf(released);
+      to.refreshChip();
+    }
+    this.focusSlot(to);
+    released.view.focus();
+    this.refreshTabsNow();
+  }
+
+  /** Right-click on a tab: Close, Close others, Close to the right. */
+  private openTabMenu(slotId: string, key: string, x: number, y: number): void {
+    const hit = this.tabRecord(slotId, key);
+    if (!hit) return;
+    const { slot, rec } = hit;
+    const idx = slot.stack.indexOf(rec);
+    const others = slot.stack.filter((r) => r !== rec);
+    const toRight = slot.stack.slice(idx + 1);
+    showTabMenu(x, y, [
+      { label: 'Close', enabled: true, run: () => void this.closeTab(slotId, key) },
+      { label: 'Close others', enabled: others.length > 0, run: () => void this.closeTabs(slotId, others) },
+      { label: 'Close to the right', enabled: toRight.length > 0, run: () => void this.closeTabs(slotId, toRight) },
+    ]);
   }
 
   private findSlotByView(view: EditorView): Slot | null {
@@ -2034,6 +2378,8 @@ class MultiPaneShell {
       if (!stillTwo) this.clearArrangedSplit();
     }
     this.navRailEl.dataset['active'] = String(active);
+    // Open / close / move / expand: the tab strip's panes changed.
+    this.scheduleTabsRefresh();
     // Active-count change → pane widths change → re-sync.
     this.scheduleSyncAllCardIntrinsicWidths();
     // Every open / close / send-to-slot lands here, so this is the one
@@ -2537,6 +2883,9 @@ class MultiPaneShell {
       s.paneEl.classList.toggle('pmd-pane-focused', s === slot);
     }
     this.focusedSlot = slot;
+    // The strip's focused-pane highlight and active tab follow (Ctrl+1/2/3
+    // and a click on a pane's chrome move no caret).
+    this.scheduleTabsRefresh();
     if (!wasSame) {
       setActiveView(slot.visible?.view ?? null);
       // The shared comments column lives at the shell-row level, not
@@ -3229,7 +3578,9 @@ class MultiPaneShell {
    *  before loading, since the user didn't pre-choose a destination. */
   async onFileOpen(opened: OpenedFile): Promise<void> {
     if (await this.surfaceDuplicateIfOpen(opened)) return;
-    const choice = await this.promptForSlot(opened.name);
+    // With tabs on, Open adds a tab to the current pane, as a browser
+    // does; a second pane is a deliberate move, not a per-open question.
+    const choice = this.tabbedActive() ? this.defaultTabSlot() : await this.promptForSlot(opened.name);
     if (!choice) return;
     await this.loadOpenedIntoSlot(opened, choice);
   }
@@ -3242,7 +3593,9 @@ class MultiPaneShell {
       await this.onFileOpen(files[0]!);
       return;
     }
-    const choice = await this.promptForSlot(`${files.length} files`);
+    const choice = this.tabbedActive()
+      ? this.defaultTabSlot()
+      : await this.promptForSlot(`${files.length} files`);
     if (!choice) return;
     await this.loadBatchIntoSlot(files, choice);
   }
@@ -3597,7 +3950,8 @@ class MultiPaneShell {
   /** Create an empty doc; prompt for slot. Used by the ribbon's
    *  "New doc" button. */
   async createNewDoc(): Promise<void> {
-    const target = await this.promptForSlot('Untitled');
+    // With tabs on, New adds a tab to the current pane (see onFileOpen).
+    const target = this.tabbedActive() ? this.defaultTabSlot() : await this.promptForSlot('Untitled');
     if (!target) return;
     const doc = makeBlankDoc();
     const slot = this.slots[target];
@@ -4280,7 +4634,9 @@ function buildDocRecord(
     },
     host:
       opts.share?.from.host ??
-      new DocumentHost(
+      new PaneDocumentHost(
+        // A save cleared the document: the tab's unsaved dot goes out.
+        () => anchor.record.owner.shell.scheduleTabsRefresh(),
         { uid, filename, handle: opts.handle, format: opts.format, docId: opts.docId ?? null },
         {
           io: documentIo,
