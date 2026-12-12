@@ -71,7 +71,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   for (const c of cores) await c.close().catch(() => {});
-  fs.rmSync(tmp, { recursive: true, force: true });
+  // Windows can briefly hold a just-closed file: retry instead of failing.
+  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 function writeZip(name: string, files: Zippable): string {

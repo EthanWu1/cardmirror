@@ -32,6 +32,7 @@ import {
   type EvidenceSearchRow,
 } from '../../src/editor/file-search.js';
 import { tokenizeQuery } from '../../src/editor/evidence-tier.js';
+import { rowMatchesTokens } from '../../apps/desktop/src/evidence-index/query.js';
 import { makeCorpus, writeCorpus, type FixtureFile } from './_evidence-fixture.js';
 
 let tmp: string;
@@ -643,7 +644,15 @@ function manualSemantic(opts: { wants?: (q: string) => boolean } = {}) {
     };
   };
   /** A semantic-only row: the last row of the first segment. */
-  const someRow = (): SemHit => {
+  /** A row the keywords do not reach (no query word in it), so the fused
+   *  hit is 'only'. Segment order follows load order, which varies by OS. */
+  const someRow = (query = 'climate change'): SemHit => {
+    const words = tokenizeQuery(query);
+    for (const seg of getSegments()) {
+      for (let row = seg.rowCount - 1; row >= 0; row--) {
+        if (!words.some((w) => rowMatchesTokens(seg, row, [w]))) return { seg, row, score: 0.9 };
+      }
+    }
     const seg = getSegments()[0]!;
     return { seg, row: seg.rowCount - 1, score: 0.9 };
   };
