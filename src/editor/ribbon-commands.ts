@@ -57,6 +57,15 @@ import {
   type WindowPlaceRequest,
 } from './window-placement-commands.js';
 import {
+  CARD_FROM_URL_ALIASES,
+  CARD_FROM_URL_COMMAND_IDS,
+  CARD_FROM_URL_DEFAULT_KEYS,
+  CARD_FROM_URL_LABELS,
+  isCardFromUrlCommandId,
+  type CardFromUrlCommandId,
+} from './card-from-url-commands.js';
+import { openCardFromUrl } from './card-from-url-ui.js';
+import {
   isPluginCommandId,
   pluginCommandIds,
   pluginCommandLabel,
@@ -4705,6 +4714,7 @@ export type RibbonCommandId =
   | 'reopenWorkspace'
   | 'arrangeWindows'
   | WindowPlaceCommandId
+  | CardFromUrlCommandId
   | 'toggleCommentsVisible'
   | 'addCommentToSelection'
   | 'addNoteToSelection'
@@ -4997,6 +5007,7 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   'reopenWorkspace',
   'arrangeWindows',
   ...WINDOW_PLACE_COMMAND_IDS,
+  ...CARD_FROM_URL_COMMAND_IDS,
   'toggleCommentsVisible',
   'addCommentToSelection',
   'addNoteToSelection',
@@ -5232,6 +5243,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   reopenWorkspace: 'Reopen Last Workspace',
   arrangeWindows: 'Arrange Windows',
   ...WINDOW_PLACE_LABELS,
+  ...CARD_FROM_URL_LABELS,
   toggleCommentsVisible: 'Show / Hide Comments',
   addCommentToSelection: 'Add Comment to Selection',
   addNoteToSelection: 'Add Note to Selection',
@@ -5471,6 +5483,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   reopenWorkspace: ['restore session', 'reopen session', 'open previous session', 'reopen last session', 'restore workspace', 'reopen documents', 'reopen tabs'],
   arrangeWindows: ['window arranger', 'arrange for speech', 'tile windows', 'speech doc side by side', 'split screen', 'organize windows'],
   ...WINDOW_PLACE_ALIASES,
+  ...CARD_FROM_URL_ALIASES,
   toggleAutosave: ['enable autosave', 'disable autosave', 'turn on autosave', 'turn off autosave'],
   newWindow: ['new view', 'second view', 'split view', 'open another view of this document', 'duplicate window'],
   markActiveAsSpeech: ['toggle speech doc', 'set speech document'],
@@ -5680,6 +5693,7 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   // Move / Snap Window: unbound too — the OS usually owns Win+Arrow and
   // Ctrl+Fn+Arrow, so users pick chords that fit their platform.
   ...WINDOW_PLACE_DEFAULT_KEYS,
+  ...CARD_FROM_URL_DEFAULT_KEYS,
   toggleCommentsVisible: '',
   addCommentToSelection: '',
   addNoteToSelection: 'Mod-Shift-n',
@@ -6351,6 +6365,15 @@ function startSpeechPreset(idx: number): void {
 }
 
 function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
+  // Card from URL / text: opens its dialog over the view it was run in.
+  if (isCardFromUrlCommandId(id)) {
+    return (_state, dispatch, view) => {
+      if (!dispatch) return true;
+      if (!view) return false;
+      openCardFromUrl(view);
+      return true;
+    };
+  }
   // The 23 Move / Snap Window commands share one hook; the table says
   // which request each sends. Resolved here so the switch below stays
   // exhaustive over the hand-written ids.

@@ -2991,7 +2991,7 @@ if (cardMenuBtn) {
   cardMenuBtn.addEventListener('mousedown', (e) => e.preventDefault());
   cardMenuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    // Sections are kept alphabetical by title — Condense, Excerpt,
+    // Sections are kept alphabetical by title — Condense, Create, Excerpt,
     // Highlighting. All items route through `getRibbonCommand` so a
     // user-bound key fires the same code path as clicking the menu.
     openDocMenu(cardMenuBtn, view, [
@@ -3016,6 +3016,10 @@ if (cardMenuBtn) {
           },
           { label: 'Uncondense', commandId: 'uncondense', run: () => runRibbon('uncondense') },
         ],
+      },
+      {
+        title: 'Create',
+        items: [{ label: 'Card from URL / Text…', commandId: 'cardFromUrl', run: () => runRibbon('cardFromUrl') }],
       },
       {
         title: 'Excerpt',

@@ -948,6 +948,13 @@ export interface Settings {
    *  single nearest preceding cite paragraph. Off = every cite under
    *  the source card / run (the Verbatim-style behavior). */
   copyPreviousCiteNearestOnly: boolean;
+  /** Card from URL: the style new cites are written in, picked in the
+   *  dialog. 'classic' (default): "Smith 24 [John Smith, …]";
+   *  'standard': "John Smith ’24. Quals. “Title.” …". */
+  citeStyle: 'classic' | 'standard';
+  /** Card from URL: start the card body with "<<Title>> Title of
+   *  Article." Off by default. */
+  cardFromUrlTitleLine: boolean;
   /** Insert at cursor (receive pill, dropzone shelf, send-to-speech,
    *  quick cards): a card or heading lands at the first valid outline
    *  slot AT OR AFTER the cursor — a hat after the end of the hat section
@@ -1882,6 +1889,8 @@ const DEFAULTS: Settings = {
   navFollowScroll: false,
   dragInteractions: true,
   copyPreviousCiteNearestOnly: true,
+  citeStyle: 'classic',
+  cardFromUrlTitleLine: false,
   insertHeadingsAfterSection: false,
   showOnboardingStarter: true,
   hasSeenUiTour: false,
@@ -3805,6 +3814,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['copy last cite', 'previous cite', 'nearest cite', 'single cite'],
   },
   {
+    key: 'cardFromUrlTitleLine',
+    label: 'Card from URL: title line',
+    description:
+      'Start cards made by Card from URL / Text with “<<Title>> Title of Article.” so the title can be read in round. The same box is in the dialog.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Cites',
+    aliases: ['card from url', 'title line', 'article title', 'cut card'],
+  },
+  {
     key: 'enterAfterPocket',
     label: 'Enter at the end of a structural style creates',
     description:
@@ -5122,6 +5141,8 @@ function sanitize(s: Settings): Settings {
     flashcardDueDot: s.flashcardDueDot === false ? false : true,
     editorSpellcheck: !!s.editorSpellcheck,
     copyPreviousCiteNearestOnly: s.copyPreviousCiteNearestOnly === false ? false : true,
+    citeStyle: s.citeStyle === 'standard' ? 'standard' : 'classic',
+    cardFromUrlTitleLine: s.cardFromUrlTitleLine === true,
     insertHeadingsAfterSection: !!s.insertHeadingsAfterSection,
     smartQuotes: !!s.smartQuotes,
     smartQuoteDatesAsApostrophes:
