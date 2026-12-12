@@ -3962,6 +3962,12 @@ function applyShowDocNameChip(on: boolean): void {
   document.documentElement.classList.toggle('pmd-doc-name-chip-on', on);
 }
 
+/** Apply the `flatRibbon` setting: the `pmd-flat-ribbon` class on
+ *  `<html>` switches style.css to the flat ribbon look. Off by default. */
+function applyFlatRibbon(on: boolean): void {
+  document.documentElement.classList.toggle('pmd-flat-ribbon', on);
+}
+
 /** Apply the `reduceMotion` setting onto the document root as
  *  `data-motion`. CSS rules in `style.css` consume the attribute
  *  and gate animations / transitions. Three states:
@@ -4245,6 +4251,7 @@ function applyPillVisibility(): void {
 settings.subscribe((s) => {
   applyTheme(s.theme, s.themeAppliesToDocument);
   applyShowDocNameChip(s.showDocNameChip);
+  applyFlatRibbon(s.flatRibbon);
   applyIconSet(s.iconSet);
   applyReduceMotion(s.reduceMotion);
   applyColorVision(s.colorVisionFriendly);
@@ -4522,6 +4529,7 @@ initRibbonResizer();
 
 applyTheme(settings.get('theme'), settings.get('themeAppliesToDocument'));
 applyShowDocNameChip(settings.get('showDocNameChip'));
+applyFlatRibbon(settings.get('flatRibbon'));
 applyIconSet(settings.get('iconSet'));
 applyReduceMotion(settings.get('reduceMotion'));
 applyColorVision(settings.get('colorVisionFriendly'));

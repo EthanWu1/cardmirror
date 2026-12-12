@@ -2112,6 +2112,29 @@ html.pmd-numbering-hidden #numbering-panel {
   background: var(--pmd-c-button-active);
 }
 
+/* Flat ribbon buttons (Settings → Appearance → Theme & chrome; off by
+   default). `pmd-flat-ribbon` on <html> comes from applyFlatRibbon in
+   index.ts. Buttons lose their fill and outline until hovered,
+   and the group separators fade to a hairline tinted from the text
+   colour. `:where()` keeps each rule at the specificity of the rule it
+   replaces, so every pressed / active / armed state above (and the
+   style-preview borders below) still wins exactly as before. */
+:where(.pmd-flat-ribbon) #ribbon .ribbon-section:not(.ribbon-center) {
+  /* The group separators only. The ribbon's own bottom edge is on
+     #ribbon, and the doc-name chip's outline is in .ribbon-center;
+     both keep the full-strength border. */
+  --pmd-c-border-soft: color-mix(in srgb, var(--pmd-c-text) 14%, transparent);
+}
+:where(.pmd-flat-ribbon) #ribbon button {
+  background: transparent;
+  border-color: transparent;
+  transition: background-color 120ms ease;
+}
+:where(.pmd-flat-ribbon) #ribbon .ribbon-color-control {
+  background: transparent;
+  border-color: transparent;
+}
+
 /* Style previews — gated on the container's .style-preview class so
    the settings toggle can disable them without removing the buttons. */
 #ribbon .ribbon-formatting-panel.style-preview .formatting-panel-btn {

@@ -637,6 +637,11 @@ export interface Settings {
    *  embedded web edition). Single-doc only; multi-pane shows
    *  per-pane chips regardless of this setting. */
   showDocNameChip: boolean;
+  /** Flat ribbon buttons: no outline, no fill until hovered, and
+   *  fainter group separators. Off by default. Applied as the
+   *  `pmd-flat-ribbon` class on `<html>`; style.css consumes it.
+   *  Display-only. */
+  flatRibbon: boolean;
   /** Whether the ribbon shows a vertically stacked Undo / Redo button
    *  pair at the far left (right of the timer panel when that's on
    *  the left, left of the file buttons). Off by default — undo/redo
@@ -1910,6 +1915,7 @@ const DEFAULTS: Settings = {
   themeAppliesToDocument: false,
   iconSet: 'modern',
   showDocNameChip: false,
+  flatRibbon: false,
   showUndoRedoButtons: false,
   checkForUpdatesOnLaunch: true,
   updateChecksPausedUntil: 0,
@@ -3387,6 +3393,16 @@ export const SETTING_METADATA: SettingMeta[] = [
     kind: 'toggle',
     category: 'appearance',
     section: 'Theme & chrome',
+  },
+  {
+    key: 'flatRibbon',
+    label: 'Flat ribbon buttons',
+    description:
+      'Off by default. When on, ribbon buttons have no outline, and no fill until you point at them, and the lines between button groups are fainter. Pressed and active states still show. Every button stays where it is; only the look changes.',
+    kind: 'toggle',
+    category: 'appearance',
+    section: 'Theme & chrome',
+    aliases: ['flat toolbar', 'borderless buttons', 'ribbon look'],
   },
   {
     key: 'showUndoRedoButtons',
@@ -5012,6 +5028,7 @@ function sanitize(s: Settings): Settings {
     // original emoji/text glyphs (survives upgrades from before this existed).
     iconSet: s.iconSet === 'classic' ? 'classic' : 'modern',
     showDocNameChip: !!s.showDocNameChip,
+    flatRibbon: !!s.flatRibbon,
     showUndoRedoButtons: !!s.showUndoRedoButtons,
     checkForUpdatesOnLaunch: !!s.checkForUpdatesOnLaunch,
     updateChecksPausedUntil:
