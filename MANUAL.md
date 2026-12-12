@@ -1998,7 +1998,7 @@ message and an offer to **watch instead** (join as a spectator); a seat
 opens when someone leaves. Offline edits queue and sync on reconnect
 (a notice appears only after a real offline stretch whose sync actually
 changed the document). You can close the app entirely — the session is
-saved under **Sessions** on the home screen, and rejoining syncs your
+saved under the **Co-editing** tab on the home screen, and rejoining syncs your
 offline changes. If you saved your session copy to disk and later open
 that **file** while the session still exists, CardMirror asks whether to
 **rejoin** (the document reconnects in place) or **leave** (the file
@@ -2012,8 +2012,8 @@ each pane's footer shows its own session's collaborators.
 **Ending or leaving:** run **End or Leave Collaboration Session** — the
 host ends it for everyone, a guest just leaves; either way each person
 keeps their current copy. Closing a co-edited document asks whether to keep
-the session (rejoin later from the Sessions list) or end/leave it now. The
-✕ on a home-screen Sessions row: as host, asks whether to end for everyone
+the session (rejoin later from the home screen's Co-editing tab) or end/leave it now. The
+✕ on a row in the home screen's Co-editing tab: as host, asks whether to end for everyone
 or just forget your copy; as guest, forgets your copy.
 
 **Rejoining:** **Join or Rejoin Collaboration Session** (or **Join session** on the
@@ -2052,7 +2052,7 @@ differences:
   the app already open can join from a link received in a chat. Treat
   the link like the document itself: it carries the session's
   encryption key, and anyone holding it can join. A guest who closes
-  the tab can rejoin later from **Sessions** on the home screen — same
+  the tab can rejoin later from the **Co-editing** tab on the home screen — same
   browser, same profile.
 - **Your account lives in the browser profile.** Card sharing (both
   sending and receiving) and *hosting* sessions on the web need your

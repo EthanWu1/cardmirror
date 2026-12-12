@@ -60,7 +60,7 @@ describe('home-screen number shortcuts', () => {
   });
 
   it('fires the action when the home screen is the active layer', () => {
-    press('1');
+    press('3');
     expect(cb.open).toHaveBeenCalledTimes(1);
   });
 
@@ -72,34 +72,38 @@ describe('home-screen number shortcuts', () => {
     expect(document.body.textContent).not.toContain('CardMirror');
   });
 
-  it('is one simple column: a box, three actions, quiet corner icons; no speech, clean, or learn tiles', () => {
-    expect(document.querySelector('.pmd-home-sidebar')).toBeNull();
+  it('a side list and one sheet: a box, three New tiles; no speech, clean, or learn tiles', () => {
+    expect(document.querySelector('.pmd-home-side')).not.toBeNull();
     expect(document.querySelector('.pmd-home-main .pmd-home-column')).not.toBeNull();
     expect(document.querySelector('.pmd-home-file-search-input')).not.toBeNull();
     // No folder search here (makeCallbacks has no searchFiles): the box filters recents.
     expect(document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')?.placeholder).toBe('Search recent files…');
     expect(document.querySelector('.pmd-home-file-search-icon')).not.toBeNull();
     expect(document.querySelector('.pmd-home-search-status')?.textContent).toBe('');
-    // Three readable sentence-case actions, each with the number key that runs it.
+    // Three New tiles, each with the number key that runs it.
     expect(Array.from(document.querySelectorAll('.pmd-home-action-title')).map((el) => el.textContent)).toEqual([
-      'New document',
-      'New flow',
+      'Document',
+      'Flow',
       'Open…',
     ]);
     expect(Array.from(document.querySelectorAll('.pmd-home-action-key')).map((el) => el.textContent)).toEqual([
-      '2',
-      '4',
       '1',
+      '2',
+      '3',
     ]);
-    expect(document.querySelectorAll('.pmd-home-action .pmd-icon').length).toBe(3);
-    // Quick cards is a corner icon on key 3. No bulkConvert here (the web
-    // edition), so no dead Convert icon.
+    // The side list: Quick cards on key 4. No bulkConvert or Settings here
+    // (the web edition), so no dead Convert or Settings item.
     expect(
-      Array.from(document.querySelectorAll('.pmd-home-tool')).map((el) => [
-        el.getAttribute('aria-label'),
+      Array.from(document.querySelectorAll('.pmd-home-side-item[aria-keyshortcuts]')).map((el) => [
+        el.querySelector('.pmd-home-side-label')!.textContent,
         el.getAttribute('aria-keyshortcuts'),
       ]),
-    ).toEqual([['Quick cards', '3']]);
+    ).toEqual([
+      ['New document', '1'],
+      ['New flow', '2'],
+      ['Open…', '3'],
+      ['Quick cards', '4'],
+    ]);
     expect(document.querySelector('.pmd-home-qc-section')).toBeNull();
     expect(document.querySelector('.pmd-home-learn')).toBeNull();
     expect(document.body.textContent).not.toContain('New speech document');
@@ -121,14 +125,13 @@ describe('home-screen number shortcuts', () => {
     expect(back.textContent).toContain('Back to document');
   });
 
-  it('uses a gray surface with one centered column that the box and lists share', () => {
+  it('uses a gray surface with one white sheet that the box and lists share', () => {
     expect(ruleBody('.pmd-home-screen')).toContain('background: var(--pmd-c-surface);');
-    expect(ruleBody('.pmd-home-main')).toContain('background: var(--pmd-c-surface);');
-    expect(ruleBody('.pmd-home-column')).toContain('width: min(var(--pmd-home-col), 100%);');
-    expect(ruleBody('.pmd-home-search-section')).toContain('width: 100%;');
+    expect(ruleBody('.pmd-home-main')).toContain('background: var(--pmd-home-paper);');
+    expect(ruleBody('.pmd-home-column')).toContain('max-width: var(--pmd-home-col);');
     expect(ruleBody('.pmd-home-file-search-label')).toContain('width: 100%;');
-    // The box is the one element on the page color.
-    expect(ruleBody('.pmd-home-file-search-input')).toContain('background: var(--pmd-c-bg);');
+    // On the sheet the box sits in the recessed track color.
+    expect(ruleBody('.pmd-home-file-search-input')).toContain('background: var(--pmd-home-track);');
     // Recent, the search list and the workspace link all live in the column.
     const column = document.querySelector('.pmd-home-column')!;
     expect(column.querySelector('.pmd-home-recents')).not.toBeNull();
@@ -267,7 +270,7 @@ describe('home-screen number shortcuts', () => {
   it('does NOT fire while a modal overlay is open', () => {
     const token = pushOverlay();
     try {
-      press('1');
+      press('3');
       expect(cb.open).not.toHaveBeenCalled();
     } finally {
       popOverlay(token);
@@ -279,15 +282,15 @@ describe('home-screen number shortcuts', () => {
     input.type = 'text';
     document.body.appendChild(input);
     input.focus();
-    press('1', input);
+    press('3', input);
     expect(cb.open).not.toHaveBeenCalled();
   });
 
   it('resumes firing once the overlay closes', () => {
     const token = pushOverlay();
-    press('1');
+    press('3');
     popOverlay(token);
-    press('1');
+    press('3');
     expect(cb.open).toHaveBeenCalledTimes(1);
   });
 });
@@ -314,34 +317,24 @@ describe('home-screen shortcuts reflow around the gated Compress tile', () => {
     return cb;
   }
 
-  it('key 3 runs Manage quick cards after removing the extra home tiles', () => {
-    // Runners: 1 Open, 2 New, 3 Quick Cards.
-    const cb = mountWith({}); // no bulkCompress supplied
+  it('keys run the actions in the side list order: 1 New document, 2 New flow, 3 Open, 4 Quick cards', () => {
+    const cb = mountWith({});
+    press('1');
+    expect(cb.newDoc).toHaveBeenCalledTimes(1);
+    press('2');
+    expect(cb.newFlow).toHaveBeenCalledTimes(1);
     press('3');
+    expect(cb.open).toHaveBeenCalledTimes(1);
+    press('4');
     expect(cb.manageQuickCards).toHaveBeenCalledTimes(1);
   });
 
-  it('Compress gated ON no longer changes the home shortcut map', () => {
+  it('Compress gated ON does not change the home shortcut map', () => {
     const bulkCompress = vi.fn();
     const cb = mountWith({ bulkCompress });
-    press('3');
+    press('4');
     expect(bulkCompress).not.toHaveBeenCalled();
     expect(cb.manageQuickCards).toHaveBeenCalledTimes(1);
-  });
-
-  it('key 2 runs New after removing New Speech from home', () => {
-    const cb = mountWith({});
-    press('2');
-    expect(cb.newDoc).toHaveBeenCalledTimes(1);
-    expect(cb.manageQuickCards).not.toHaveBeenCalled();
-  });
-
-  it('key 4 runs New flow', () => {
-    const newFlow = vi.fn();
-    const cb = mountWith({ newFlow });
-    press('4');
-    expect(newFlow).toHaveBeenCalledTimes(1);
-    expect(cb.manageQuickCards).not.toHaveBeenCalled();
   });
 
   it('key 5 runs Convert', () => {
@@ -353,22 +346,18 @@ describe('home-screen shortcuts reflow around the gated Compress tile', () => {
   });
 });
 
-describe('Settings corner icon', () => {
-  it('appears after Quick cards and Convert in the corner and runs on key 6', () => {
+describe('Settings in the side list', () => {
+  it('sits at the foot of the side list and runs on key 6', () => {
     document.body.innerHTML = '';
     const openSettings = vi.fn();
     const cb: HomeScreenCallbacks = { newDoc: vi.fn(), newSpeechDoc: vi.fn(), newFlow: vi.fn(), open: vi.fn(), openRecent: vi.fn(), manageQuickCards: vi.fn(), clean: vi.fn(), bulkConvert: vi.fn(), openSettings };
     homeScreen.mount(document.body, cb);
     homeScreen.show();
     try {
-      const tools = Array.from(document.querySelectorAll<HTMLButtonElement>('button.pmd-home-tool'));
-      expect(tools.map((el) => `${el.getAttribute('aria-label')} ${el.getAttribute('aria-keyshortcuts')}`)).toEqual([
-        'Quick cards 3',
-        'Convert files 5',
-        'Settings 6',
-      ]);
-      const tile = tools.at(-1)!;
-      tile.click();
+      const settings = document.querySelector<HTMLButtonElement>('.pmd-home-side-foot .pmd-home-side-item')!;
+      expect(settings.querySelector('.pmd-home-side-label')!.textContent).toBe('Settings');
+      expect(settings.getAttribute('aria-keyshortcuts')).toBe('6');
+      settings.click();
       expect(openSettings).toHaveBeenCalledTimes(1);
       press('6');
       expect(openSettings).toHaveBeenCalledTimes(2);
@@ -385,7 +374,7 @@ describe('Settings corner icon', () => {
     homeScreen.mount(document.body, cb);
     homeScreen.show();
     try {
-      const labels = Array.from(document.querySelectorAll('.pmd-home-tool')).map((el) => el.getAttribute('aria-label'));
+      const labels = Array.from(document.querySelectorAll('.pmd-home-side-label')).map((el) => el.textContent);
       expect(labels).not.toContain('Settings');
       press('6');
     } finally {
@@ -393,3 +382,4 @@ describe('Settings corner icon', () => {
     }
   });
 });
+

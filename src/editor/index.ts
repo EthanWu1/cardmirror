@@ -8510,23 +8510,6 @@ const homeCallbacks: HomeScreenCallbacks = {
           if (multiDocActive) homeScreen.hide();
           void openFileByPath(path, name);
         },
-        // Home preview cards: the start of a recent file, read lazily and
-        // parsed in a small worker (home-thumbnail.ts); home caches it per
-        // file version (path + mtime + size). A file over the cap is skipped
-        // before it is read at all; null is a failed read.
-        previewSource: {
-          stat: async (path: string) => (await getElectronHost()?.statFile(path).catch(() => null)) ?? null,
-          load: async (path: string, stamp: { size: number }, signal: AbortSignal) => {
-            const electron = getElectronHost();
-            if (!electron) return null;
-            const { extractPreviewOffThread } = await import('./home-thumbnail.js');
-            const { OUTLINE_MAX_BYTES } = await import('./home-outline.js');
-            if (stamp.size > OUTLINE_MAX_BYTES) return { kind: 'none' as const };
-            const read = await electron.readOpenableFileAtPath(path).catch(() => null);
-            if (!read || signal.aborted) return null;
-            return extractPreviewOffThread(read.bytes, read.format, signal);
-          },
-        },
         // Ranked by the file-index service (the palette's own ranking,
         // folder priority and exclusions), so the corpus never ships here.
         searchFiles: async (query: string) => {

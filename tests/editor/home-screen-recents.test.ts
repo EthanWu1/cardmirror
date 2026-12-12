@@ -58,8 +58,8 @@ describe('home screen — start row and recents', () => {
   it('the three start actions run New document, New flow and Open', () => {
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('.pmd-home-actions .pmd-home-action')];
     expect(buttons.map((b) => b.querySelector('.pmd-home-action-title')!.textContent)).toEqual([
-      'New document',
-      'New flow',
+      'Document',
+      'Flow',
       'Open…',
     ]);
     buttons[0]!.click();
@@ -257,35 +257,6 @@ describe('home screen — one box for recents and folder files', () => {
     expect(document.querySelector('.pmd-home-search-status')!.textContent).toBe('No matches.');
   });
 
-  it('Down from the empty box steps through the cards into Recent, and Up comes back the same way', () => {
-    localStorage.clear();
-    seed();
-    document.body.innerHTML = '';
-    homeScreen.mount(document.body, makeCallbacks());
-    homeScreen.show();
-    const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
-    const down = (el: Element): void => {
-      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
-    };
-    const up = (el: Element): void => {
-      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
-    };
-    input.focus();
-    down(input);
-    const firstCard = document.querySelector<HTMLButtonElement>('.pmd-home-card')!;
-    expect(document.activeElement).toBe(firstCard);
-    down(firstCard);
-    const rows = [...document.querySelectorAll<HTMLButtonElement>('.pmd-home-recent:not(:disabled)')];
-    expect(document.activeElement).toBe(rows[0]);
-    down(rows[0]!);
-    expect(document.activeElement).toBe(rows[1]);
-    up(rows[1]!);
-    up(rows[0]!);
-    expect(document.activeElement).toBe(firstCard);
-    up(firstCard);
-    expect(document.activeElement).toBe(input);
-  });
-
   it('typing a letter anywhere on home moves focus to the box; digits stay shortcuts', () => {
     localStorage.clear();
     document.body.innerHTML = '';
@@ -293,7 +264,7 @@ describe('home screen — one box for recents and folder files', () => {
     homeScreen.mount(document.body, cb);
     homeScreen.show();
     const input = document.querySelector<HTMLInputElement>('.pmd-home-file-search-input')!;
-    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true }));
     expect(cb.newDoc).toHaveBeenCalledTimes(1);
     expect(document.activeElement).not.toBe(input);
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true }));
