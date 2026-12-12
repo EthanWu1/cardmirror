@@ -247,18 +247,18 @@ function stockIcon(): string {
 function backfileIcon(): string {
   const p = new Px(24, 24);
   // An archive box: lid, body, label, handhold, corner guards.
-  p.fill(rr(2, 4, 21, 9, 1), '#8aa2c8');
-  p.fill(rr(3, 9, 20, 21, 1), '#526c9a');
+  p.fill(rr(2, 4, 21, 9, 1), '#46c8e6');
+  p.fill(rr(3, 9, 20, 21, 1), '#2e87a3');
   p.rect(4, 11, 16, 1, '#1d5d73');
   p.fill(rr(7, 13, 16, 18, 0), '#f4ecd8');
   p.rect(8, 15, 7, 1, '#7a725e');
   p.rect(8, 17, 5, 1, '#7a725e');
   p.rect(8, 13, 8, 1, '#c94a4a');
   p.fill(rr(9, 5, 14, 7, 0), '#12394a');
-  p.rect(10, 6, 4, 1, '#526c9a');
+  p.rect(10, 6, 4, 1, '#2e87a3');
   for (const [x, y] of [[3, 19], [19, 19], [3, 10], [19, 10]] as const) p.rect(x, y, 2, 2, '#ffd166');
   p.rect(2, 8, 20, 1, '#1d5d73');
-  sparkle(p, 20, 3, '#e8f0fa');
+  sparkle(p, 20, 3, '#bff4ff');
   p.outline(INK);
   p.shadow('#0d0b1866');
   return p.toSvg();

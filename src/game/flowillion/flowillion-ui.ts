@@ -71,7 +71,7 @@ const judge = (key: keyof typeof JUDGE): string => {
 /** Each tier's colour, in OpenKrillion's ramp. */
 export const TIER_COLOR: Record<Rarity, string> = {
   common: '#6a84b0',
-  uncommon: '#b0c4e0',
+  uncommon: '#4de3ff',
   rare: '#ff5252',
   deep: '#9d7bff',
   vault: '#ffd166',
