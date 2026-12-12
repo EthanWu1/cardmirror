@@ -102,6 +102,7 @@ import {
 import { resolveMobileLayout } from './mobile-layout.js';
 import { mobilePlugin, setMobileShellActive } from './mobile-plugin.js';
 import { installCardCutterGate, cardCutterActive } from './card-cutter-gate.js';
+import { installSourceReader } from './source-reader-ui.js';
 import { installPluginCommunityGate } from './plugin-community-gate.js';
 import { openCutLaunchSheet } from './card-cutter-ui.js';
 import { setCutterDocIdProvider } from './card-cutter-port.js';
@@ -3019,7 +3020,10 @@ if (cardMenuBtn) {
       },
       {
         title: 'Create',
-        items: [{ label: 'Card from URL / Text…', commandId: 'cardFromUrl', run: () => runRibbon('cardFromUrl') }],
+        items: [
+          { label: 'Card from URL / Text…', commandId: 'cardFromUrl', run: () => runRibbon('cardFromUrl') },
+          { label: 'Read and Cut…', commandId: 'readAndCut', run: () => runRibbon('readAndCut') },
+        ],
       },
       {
         title: 'Excerpt',
@@ -10425,6 +10429,8 @@ if (!BOOT_MOBILE) {
     () => (homeScreen.isVisible() ? null : getActiveView()),
   );
   initPairingWiring();
+  // Read and cut: reader cards go into the focused document (none under home).
+  installSourceReader(() => (homeScreen.isVisible() ? null : getActiveView()));
   // The receive pill lives in the HOME SCREEN'S own dock while home is
   // visible — collab invites join a NEW doc, so seeing/accepting them
   // must not require one open, and the pill's home position should be

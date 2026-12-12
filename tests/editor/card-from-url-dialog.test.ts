@@ -14,6 +14,7 @@ import { settings } from '../../src/editor/settings.js';
 import type { FetchResult } from '../../src/editor/card-resolve.js';
 import { cardCiteOptions, isCardFromUrlOpen, openCardFromUrl } from '../../src/editor/card-from-url-ui.js';
 import { CARD_FROM_URL_LABELS } from '../../src/editor/card-from-url-commands.js';
+import { closeSourceReader, isSourceReaderOpen, sourceReaderState } from '../../src/editor/source-reader-ui.js';
 import { RIBBON_COMMAND_IDS, RIBBON_COMMAND_ALIASES, DEFAULT_RIBBON_KEYS } from '../../src/editor/ribbon-commands.js';
 
 function fakeView(): { view: EditorView; doc: () => PMNode } {
@@ -169,6 +170,23 @@ describe('the Card from URL dialog', () => {
     document.querySelector('.pmd-cfu-dialog')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(isCardFromUrlOpen()).toBe(false);
     expect(doc()).toBe(before);
+  });
+
+  it('Open in reader hands the article, with the cite as edited, to the reader panel', async () => {
+    const { view } = fakeView();
+    openCardFromUrl(view);
+    q<HTMLTextAreaElement>('.pmd-cfu-source')!.value = PASTE;
+    okBtn().click();
+    await flush();
+    q<HTMLInputElement>('.pmd-cfu-title')!.value = 'Harbour Truce';
+    q<HTMLInputElement>('.pmd-cfu-title')!.dispatchEvent(new Event('input'));
+    click('.pmd-cfu-origin .pmd-cfu-reader-btn');
+    await flush();
+    expect(isCardFromUrlOpen()).toBe(false);
+    expect(isSourceReaderOpen()).toBe(true);
+    expect(sourceReaderState()).toBe('article');
+    expect(q('.pmd-sr-title')!.textContent).toBe('Harbour Truce');
+    closeSourceReader({ refocus: false });
   });
 });
 

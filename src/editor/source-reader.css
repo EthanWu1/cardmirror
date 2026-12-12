@@ -1,0 +1,674 @@
+/* Read and cut: the reader panel docked to the right of the editor
+   (source-reader-ui.ts). The document area gives up the panel's width
+   while it is open; the width is a CSS variable the grip drags. */
+
+body.pmd-sr-open:not(.pmd-multi-doc) #app {
+  right: var(--pmd-sr-width, 440px);
+}
+body.pmd-sr-open.pmd-multi-doc #app {
+  margin-right: var(--pmd-sr-width, 440px);
+}
+/* The cloud pills sit at the document's right edge, not over the reader. */
+body.pmd-sr-open .pmd-pill-tray-right {
+  right: calc(var(--pmd-sr-width, 440px) + 0.5rem);
+}
+
+.pmd-sr {
+  position: fixed;
+  top: var(--ribbon-height);
+  right: 0;
+  bottom: var(--status-bar-height);
+  width: var(--pmd-sr-width, 440px);
+  z-index: 190;
+  display: flex;
+  flex-direction: column;
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  border-left: 1px solid var(--pmd-c-border);
+  box-shadow: -2px 0 10px var(--pmd-c-shadow-faint, rgba(0, 0, 0, 0.08));
+  animation: pmd-sr-in 0.16s ease-out;
+}
+@keyframes pmd-sr-in {
+  from { transform: translateX(16px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* The left edge is the resize grip. */
+.pmd-sr-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 2;
+}
+.pmd-sr-grip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.12s;
+}
+.pmd-sr-grip:hover::after,
+.pmd-sr-grip:focus-visible::after,
+.pmd-sr-resizing .pmd-sr-grip::after {
+  background: var(--pmd-c-accent);
+}
+.pmd-sr-grip:focus-visible {
+  outline: none;
+}
+.pmd-sr-resizing,
+.pmd-sr-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+.pmd-sr-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+  border-bottom: 1px solid var(--pmd-c-divider, var(--pmd-c-border));
+  background: var(--pmd-c-surface-alt);
+  color: var(--pmd-c-text);
+  font-size: 0.82rem;
+  flex: 0 0 auto;
+}
+.pmd-sr-heading {
+  flex: 1 1 auto;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.pmd-sr-head-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font: inherit;
+  cursor: pointer;
+}
+.pmd-sr-head-btn:hover {
+  background: var(--pmd-c-hover);
+}
+.pmd-sr-head-btn:focus-visible,
+.pmd-sr-btn:focus-visible,
+.pmd-sr-bar-btn:focus-visible {
+  outline: 2px solid var(--pmd-c-focus, var(--pmd-c-accent));
+  outline-offset: 1px;
+}
+.pmd-sr-close {
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0.1rem 0.45rem;
+}
+.pmd-sr-open-browser[hidden] {
+  display: none;
+}
+
+.pmd-sr-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.pmd-sr-body {
+  padding: 1.1rem 1.4rem 2.5rem;
+}
+
+/* The article: the body font and Normal size from Settings, the
+   editor's zoom and line spacing, a comfortable measure. */
+.pmd-sr-article {
+  max-width: 36em;
+  margin: 0 auto;
+  font-family: var(--pmd-body-font), 'Times New Roman', Times, serif;
+  /* A- / A+ scale the Normal size (remembered). */
+  font-size: calc(var(--pmd-size-normal, 11pt) * var(--pmd-sr-scale, 1));
+  line-height: max(1.45, var(--pmd-line-height, 1.3));
+  zoom: var(--editor-zoom, 1);
+}
+.pmd-sr-title {
+  font-size: 1.45em;
+  line-height: 1.2;
+  font-weight: 700;
+  margin: 0 0 0.45em;
+  color: var(--pmd-c-text-strong, var(--pmd-c-text));
+}
+.pmd-sr-byline,
+.pmd-sr-dateline {
+  margin: 0;
+  font-size: 0.92em;
+  color: var(--pmd-c-text-secondary, var(--pmd-c-text-muted));
+}
+.pmd-sr-byline {
+  font-weight: 600;
+}
+.pmd-sr-dateline {
+  margin-bottom: 0.9em;
+}
+.pmd-sr-note {
+  margin: 0 0 1em;
+  padding: 0.45em 0.7em;
+  border-radius: 4px;
+  background: var(--pmd-c-warning-bg, var(--pmd-c-surface-alt));
+  border: 1px solid var(--pmd-c-warning-border, var(--pmd-c-border));
+  font-family: var(--pmd-ui-font, system-ui), system-ui, sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.pmd-sr-text {
+  border-top: 1px solid var(--pmd-c-divider-faint, var(--pmd-c-border));
+  padding-top: 0.9em;
+}
+.pmd-sr[data-column="wide"] .pmd-sr-article {
+  max-width: none;
+}
+.pmd-sr-para {
+  position: relative;
+  margin: 0 0 0.8em;
+}
+.pmd-sr-para::selection,
+.pmd-sr-para *::selection {
+  background: var(--pmd-c-accent-soft, rgba(27, 94, 168, 0.25));
+  color: inherit;
+}
+.pmd-sr-u {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.14em;
+}
+.pmd-sr-hl {
+  /* The user's highlight color (Settings), set on the panel. */
+  background: var(--pmd-sr-hl-bg, #fff200);
+  color: var(--pmd-sr-hl-fg, #111);
+}
+
+/* Loading and error states. */
+.pmd-sr-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.5rem 0.2rem;
+  color: var(--pmd-c-text-muted);
+  font-size: 0.88rem;
+}
+.pmd-sr-spinner {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 2px solid var(--pmd-c-border);
+  border-top-color: var(--pmd-c-accent);
+  animation: pmd-sr-spin 0.8s linear infinite;
+  flex: 0 0 auto;
+}
+@keyframes pmd-sr-spin {
+  to { transform: rotate(360deg); }
+}
+.pmd-sr-error {
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--pmd-c-border);
+  background: var(--pmd-c-surface-soft, var(--pmd-c-surface-alt));
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.pmd-sr-error-title {
+  margin: 0 0 0.3rem;
+  font-weight: 600;
+  color: var(--pmd-c-text-strong, var(--pmd-c-text));
+}
+.pmd-sr-error-msg {
+  margin: 0 0 0.8rem;
+  color: var(--pmd-c-text-secondary, var(--pmd-c-text));
+}
+.pmd-sr-error-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.pmd-sr-btn {
+  border: 1px solid var(--pmd-c-border);
+  background: var(--pmd-c-surface, var(--pmd-c-bg));
+  color: var(--pmd-c-text);
+  border-radius: 4px;
+  padding: 0.3rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+}
+.pmd-sr-btn:hover {
+  background: var(--pmd-c-hover);
+}
+.pmd-sr-btn-primary {
+  background: var(--pmd-c-accent);
+  border-color: var(--pmd-c-accent);
+  color: var(--pmd-c-text-on-accent, #fff);
+}
+.pmd-sr-btn-primary:hover {
+  background: var(--pmd-c-accent-hover, var(--pmd-c-accent));
+}
+
+/* The floating bar near the selection. */
+.pmd-sr-bar {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--pmd-c-surface);
+  border: 1px solid var(--pmd-c-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.pmd-sr-bar[hidden] {
+  display: none;
+}
+.pmd-sr-bar-btn {
+  border: 0;
+  background: transparent;
+  color: var(--pmd-c-text);
+  border-radius: 5px;
+  padding: 0.3rem 0.6rem;
+  font: inherit;
+  cursor: pointer;
+}
+.pmd-sr-bar-btn:hover {
+  background: var(--pmd-c-hover);
+}
+.pmd-sr-insert {
+  background: var(--pmd-c-accent);
+  color: var(--pmd-c-text-on-accent, #fff);
+  font-weight: 600;
+}
+.pmd-sr-insert:hover {
+  background: var(--pmd-c-accent-hover, var(--pmd-c-accent));
+}
+.pmd-sr-underline {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.pmd-sr-highlight {
+  box-shadow: inset 0 -0.45em 0 rgba(255, 230, 0, 0.55);
+}
+
+.pmd-sr-foot {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.9rem;
+  border-top: 1px solid var(--pmd-c-divider-faint, var(--pmd-c-border));
+  color: var(--pmd-c-text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmd-sr-foot:empty {
+  display: none;
+}
+
+/* Header tools: the cut counter, A- / A+, the column toggle, the menu. */
+.pmd-sr-head-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pmd-sr-head-btn[hidden] {
+  display: none;
+}
+.pmd-sr-size-down,
+.pmd-sr-size-up {
+  padding: 0.2rem 0.35rem;
+  font-weight: 600;
+}
+.pmd-sr-column[aria-pressed="true"] {
+  background: var(--pmd-c-hover);
+}
+.pmd-sr-menu-btn {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.pmd-sr-cuts {
+  border-color: var(--pmd-sr-cut-edge);
+  background: var(--pmd-sr-cut-bg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pmd-sr {
+  --pmd-sr-cut-bg: rgba(46, 140, 87, 0.12);
+  --pmd-sr-cut-edge: rgba(46, 140, 87, 0.55);
+}
+:root[data-theme="dark"] .pmd-sr {
+  --pmd-sr-cut-bg: rgba(90, 200, 140, 0.14);
+  --pmd-sr-cut-edge: rgba(90, 200, 140, 0.6);
+}
+
+.pmd-sr-menu {
+  position: absolute;
+  top: 2.3rem;
+  right: 0.5rem;
+  z-index: 5;
+  min-width: 14rem;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--pmd-c-surface);
+  color: var(--pmd-c-text);
+  border: 1px solid var(--pmd-c-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font-size: 0.82rem;
+}
+.pmd-sr-menu[hidden] {
+  display: none;
+}
+.pmd-sr-menu-item {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 0.35rem 0.6rem 0.35rem 1.6rem;
+  border-radius: 5px;
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+.pmd-sr-menu-item:hover,
+.pmd-sr-menu-item:focus-visible {
+  background: var(--pmd-c-hover);
+  outline: none;
+}
+.pmd-sr-menu-item[aria-checked="true"]::before {
+  content: '✓';
+  position: absolute;
+  left: 0.5rem;
+}
+.pmd-sr-menu-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--pmd-c-divider-faint, var(--pmd-c-border));
+}
+.pmd-sr-menu-label {
+  padding: 0.25rem 0.6rem 0.1rem;
+  color: var(--pmd-c-text-muted);
+  font-size: 0.74rem;
+}
+
+/* Find bar (Ctrl+F in the reader). */
+.pmd-sr-find {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--pmd-c-divider-faint, var(--pmd-c-border));
+  background: var(--pmd-c-surface-soft, var(--pmd-c-bg));
+  font-size: 0.82rem;
+  flex: 0 0 auto;
+}
+.pmd-sr-find[hidden] {
+  display: none;
+}
+.pmd-sr-find-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: 4px;
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  font: inherit;
+}
+.pmd-sr-find-none .pmd-sr-find-input {
+  border-color: var(--pmd-c-danger, #b3261e);
+}
+.pmd-sr-find-count {
+  color: var(--pmd-c-text-muted);
+  white-space: nowrap;
+  min-width: 4.5em;
+  text-align: right;
+}
+.pmd-sr-find-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  font: inherit;
+  cursor: pointer;
+}
+.pmd-sr-find-btn:hover {
+  background: var(--pmd-c-hover);
+}
+::highlight(pmd-sr-find) {
+  background-color: rgba(255, 170, 0, 0.35);
+}
+::highlight(pmd-sr-find-current) {
+  background-color: rgba(255, 140, 0, 0.85);
+  color: #111;
+}
+
+/* The cite line at the top of the article. */
+.pmd-sr-cite {
+  margin: 0 0 1em;
+  padding: 0.5em 0.65em;
+  border: 1px solid var(--pmd-c-divider-faint, var(--pmd-c-border));
+  border-radius: 6px;
+  background: var(--pmd-c-surface-soft, transparent);
+  font-size: 0.88em;
+  line-height: 1.4;
+}
+.pmd-sr-cite-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+.pmd-sr-cite-text {
+  flex: 1 1 auto;
+  margin: 0;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+.pmd-sr-cite-short {
+  font-weight: 700;
+}
+.pmd-sr-cite-edit,
+.pmd-sr-cite-add,
+.pmd-sr-cite-x {
+  border: 1px solid var(--pmd-c-border);
+  background: var(--pmd-c-surface, var(--pmd-c-bg));
+  color: var(--pmd-c-text);
+  border-radius: 4px;
+  padding: 0.1rem 0.5rem;
+  font-family: var(--pmd-ui-font, system-ui), system-ui, sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.pmd-sr-cite-edit:hover,
+.pmd-sr-cite-add:hover,
+.pmd-sr-cite-x:hover {
+  background: var(--pmd-c-hover);
+}
+.pmd-sr-cite-form[hidden] {
+  display: none;
+}
+.pmd-sr-cite-form {
+  margin-top: 0.6em;
+  font-family: var(--pmd-ui-font, system-ui), system-ui, sans-serif;
+  font-size: 0.8rem;
+}
+.pmd-sr-cite-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+}
+.pmd-sr-cite-label {
+  color: var(--pmd-c-text-muted);
+  align-self: start;
+  padding-top: 0.3rem;
+}
+.pmd-sr-cite-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: 4px;
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  font: inherit;
+}
+.pmd-sr-cite-authors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-start;
+}
+.pmd-sr-cite-author {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 0.3rem;
+  width: 100%;
+}
+.pmd-sr-invalid {
+  border-color: var(--pmd-c-danger, #b3261e) !important;
+}
+
+/* Passages already cut: a tint, and a mark in the gutter. */
+.pmd-sr-cut {
+  background: var(--pmd-sr-cut-bg);
+}
+.pmd-sr-cut.pmd-sr-hl {
+  background: var(--pmd-sr-hl-bg, #fff200);
+  box-shadow: 0 0 0 2px var(--pmd-sr-cut-bg);
+}
+.pmd-sr-para-cut::before {
+  content: '';
+  position: absolute;
+  left: -0.75em;
+  top: 0.2em;
+  bottom: 0.2em;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--pmd-sr-cut-edge);
+}
+.pmd-sr-flash {
+  animation: pmd-sr-flash 1.2s ease-out;
+}
+@keyframes pmd-sr-flash {
+  from { outline: 2px solid var(--pmd-sr-cut-edge); outline-offset: 3px; }
+  to { outline: 2px solid transparent; outline-offset: 3px; }
+}
+
+/* Start page: an address, a PDF, pasted text. */
+.pmd-sr-start {
+  max-width: 28rem;
+  margin: 1.5rem auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+.pmd-sr-start-title {
+  margin: 0;
+  font-weight: 600;
+}
+.pmd-sr-start-form {
+  display: flex;
+  gap: 0.4rem;
+}
+.pmd-sr-start-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: 4px;
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  font: inherit;
+}
+.pmd-sr-start-or {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.pmd-sr-start-hint {
+  margin: 0;
+  color: var(--pmd-c-text-muted);
+  font-size: 0.8rem;
+}
+.pmd-sr-start-back {
+  align-self: flex-start;
+}
+.pmd-sr-drop::after {
+  content: 'Drop the PDF to read it';
+  position: absolute;
+  inset: 2.4rem 0.6rem 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--pmd-c-accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pmd-c-bg) 85%, transparent);
+  color: var(--pmd-c-accent);
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Paste text dialog. */
+.pmd-sr-paste-dialog {
+  --pmd-dialog-max-w: 40rem;
+  width: 40rem;
+}
+.pmd-sr-paste-dialog .pmd-text-prompt-detail {
+  margin: 0;
+  color: var(--pmd-c-text-muted);
+  line-height: 1.45;
+}
+textarea.pmd-sr-paste-text {
+  min-height: 10rem;
+  font-size: 0.95rem;
+}
+.pmd-sr-paste-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+}
+.pmd-sr-paste-label {
+  color: var(--pmd-c-text-muted);
+  font-size: 0.85rem;
+}
+.pmd-sr-paste-dialog .pmd-text-prompt-input {
+  font-size: 0.95rem;
+  padding: 0.3rem 0.5rem;
+}
+.pmd-sr-paste-status:empty {
+  display: none;
+}
+.pmd-sr-paste-status {
+  color: var(--pmd-c-danger, #b3261e);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pmd-sr {
+    animation: none;
+  }
+  .pmd-sr-flash {
+    animation: none;
+  }
+  .pmd-sr-grip::after {
+    transition: none;
+  }
+  .pmd-sr-spinner {
+    animation-duration: 2.4s;
+  }
+}

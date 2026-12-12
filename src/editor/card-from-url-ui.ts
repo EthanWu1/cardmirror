@@ -30,6 +30,7 @@ import { ResolveError, resolvePdfBytes, resolveSource, type Fetcher, type Resolv
 import { identifySource } from './source-id.js';
 import { trimQual, type CiteStyle } from './cite-format.js';
 import { omitFigureCaption } from './article-text.js';
+import { openSourceReader } from './source-reader-ui.js';
 import './card-from-url.css';
 
 /** Classic cites: "Smith 24 [… 3-5-2024 …]". */
@@ -127,7 +128,12 @@ export function openCardFromUrl(view: EditorView): void {
   fileInput.accept = 'application/pdf,.pdf';
   fileInput.hidden = true;
   fileInput.setAttribute('aria-label', 'PDF file');
-  fileRow.append(fileBtn, fileInput);
+  // Read and cut: the source in the reader panel beside the document instead.
+  const readerBtn = el('button', 'pmd-cfu-link-btn pmd-cfu-reader-btn', 'Open in reader');
+  readerBtn.type = 'button';
+  readerBtn.title = 'Read the article beside your document and cut cards from it there';
+  readerBtn.hidden = !fetcher;
+  fileRow.append(fileBtn, fileInput, readerBtn);
   sourceStep.append(sourceNote, source, fileRow, status);
 
   // ---- step 2: preview
@@ -298,6 +304,17 @@ export function openCardFromUrl(view: EditorView): void {
   }
 
   fileBtn.addEventListener('click', () => fileInput.click());
+  readerBtn.addEventListener('click', () => {
+    const value = source.value.trim();
+    const kind = identifySource(value).kind;
+    if (!value || kind === 'text' || kind === 'reference') {
+      setStatus('Paste a web address, DOI or paper id to open it in the reader.', 'error');
+      source.focus();
+      return;
+    }
+    close();
+    openSourceReader(view, { source: value }, { fetcher });
+  });
   fileInput.addEventListener('change', () => {
     const f = fileInput.files?.[0];
     fileInput.value = '';
@@ -501,7 +518,20 @@ export function openCardFromUrl(view: EditorView): void {
       });
       originRow.appendChild(pasteBtn);
     }
-    if (!origin.label && !origin.note) originRow.hidden = true;
+    if (article.paragraphs.length > 0) {
+      const readBtn = el('button', 'pmd-cfu-link-btn pmd-cfu-reader-btn', 'Open in reader');
+      readBtn.type = 'button';
+      readBtn.title = 'Read this beside your document and cut cards from it there';
+      readBtn.addEventListener('click', () => {
+        // The cite as edited here (authors, date, title…) goes with it.
+        const f = fields();
+        const edited = { ...article, meta: { authors: f.authors.map((a) => ({ ...a })), date: f.date, title: f.title, publication: f.publication, url: f.url } };
+        close();
+        openSourceReader(view, { article: edited, origin }, { fetcher });
+      });
+      originRow.appendChild(readBtn);
+    }
+    if (!origin.label && !origin.note && article.paragraphs.length === 0) originRow.hidden = true;
 
     previewStep.append(grid, citeHead, citePreview, titleRow, parasHead, originRow, list);
     refresh();

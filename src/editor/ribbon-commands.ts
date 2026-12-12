@@ -65,6 +65,7 @@ import {
   type CardFromUrlCommandId,
 } from './card-from-url-commands.js';
 import { openCardFromUrl } from './card-from-url-ui.js';
+import { promptReadAndCut } from './source-reader-ui.js';
 import {
   isPluginCommandId,
   pluginCommandIds,
@@ -6369,6 +6370,10 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
   if (isCardFromUrlCommandId(id)) {
     return (_state, dispatch, view) => {
       if (!dispatch) return true;
+      if (id === 'readAndCut') {
+        void promptReadAndCut(view ?? null);
+        return true;
+      }
       if (!view) return false;
       openCardFromUrl(view);
       return true;

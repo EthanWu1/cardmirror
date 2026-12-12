@@ -138,6 +138,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'copyCurrentHeading',
       'copyCardsWithMatchingCite',
       'cardFromUrl',
+      'readAndCut',
       'moveContainerUp',
       'moveContainerDown',
       'flipQuoteDirection',
