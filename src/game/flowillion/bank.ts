@@ -39,5 +39,21 @@ export function withAllTiers(p: Prompt): Prompt {
   return { ...p, answers: p.answers.map((a) => (a.rarity === 'vault' ? a : { ...a, rarity: tierOf.get(a)! })) };
 }
 
+/**
+ * Noillitabed (Debatillion backwards): the same prompt with its tiers
+ * turned around. The answers are ranked from most common to rarest (by
+ * tier, then list order, most-said first) and each takes the tier of the
+ * answer in the mirror position, so the single most common answer is the
+ * One in a Debatillion, the next most common are Deep Cuts, and the rarest
+ * answers are Stock. Tier sizes, names and points do not change.
+ */
+export function withReversedTiers(p: Prompt): Prompt {
+  const ranked = p.answers.map((a, i) => ({ a, i })).sort((x, y) => ORDER[x.a.rarity] - ORDER[y.a.rarity] || x.i - y.i);
+  const tiers = ranked.map((r) => r.a.rarity);
+  const next = new Map<Answer, Rarity>();
+  ranked.forEach(({ a }, k) => next.set(a, tiers[tiers.length - 1 - k]!));
+  return { ...p, answers: p.answers.map((a) => ({ ...a, rarity: next.get(a)! })) };
+}
+
 /** The four event files, then the big bank (bank-xl.ts) after them. */
 export const BANK: readonly Prompt[] = [...CORE, ...loadXlPrompts(CORE)].map(withAllTiers);

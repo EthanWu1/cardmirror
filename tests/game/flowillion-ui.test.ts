@@ -222,7 +222,10 @@ describe('Debatillion screen', () => {
     sw.click();
     expect(sw.getAttribute('aria-checked')).toBe('true');
     buttonNamed('PRACTICE ∞')!.click();
+    expect(q('.dbt-hint')!.textContent).toContain('common answers sink deeper');
+    // The most common answer is now the One in a Debatillion.
     answer('alpha answer');
+    expect(q('.dbt-land-tier')!.textContent).toBe('ONE IN A DEBATILLION');
     expect(q('.dbt-hud-score')!.textContent).toBe('100');
     buttonNamed('×')!.click();
     // The daily game is not affected.

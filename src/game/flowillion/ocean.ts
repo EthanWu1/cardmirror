@@ -287,7 +287,7 @@ export class Ocean {
   /** Above the floor: a night reading room. Arched windows with moonlight
    *  falling in, panelled walls, a wall of books, hanging lamps, a clock
    *  that keeps real time, a SILENCE sign, a rug and the reading desk. */
-  private roomCache: { w: number; mobile: boolean; canvas: HTMLCanvasElement } | null = null;
+  private roomCache: { w: number; s: number; canvas: HTMLCanvasElement } | null = null;
 
   /** The reading room. Its still parts are painted once per width into a
    *  cached canvas (they cost hundreds of draw calls); only the clock and
@@ -295,7 +295,9 @@ export class Ocean {
   private readingRoom(w: number, sea: number, mobile: boolean): void {
     const c = this.ctx!;
     const H = 720, base = 700;
-    if (!this.roomCache || this.roomCache.w !== w || this.roomCache.mobile !== mobile) {
+    // Scale the room down on short screens, so the windows and clock are not cut off at the top.
+    const s = mobile ? 0.5 : clamp((this.layout().height / 2 + 90) / 660, 0.5, 1);
+    if (!this.roomCache || this.roomCache.w !== w || this.roomCache.s !== s) {
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(w / 2);
       canvas.height = H / 2;
@@ -305,22 +307,21 @@ export class Ocean {
         cc.scale(0.5, 0.5);
         const real = this.ctx;
         this.ctx = cc;
-        this.roomPart(w, base, mobile, false);
+        this.roomPart(w, base, mobile, false, s);
         this.ctx = real;
       }
-      this.roomCache = { w, mobile, canvas };
+      this.roomCache = { w, s, canvas };
     }
     if (sea - base > 0) {
       c.fillStyle = '#171127';
       c.fillRect(0, 0, w, sea - base + 1);
     }
     c.drawImage(this.roomCache.canvas, 0, sea - base, w, H);
-    this.roomPart(w, sea, mobile, true);
+    this.roomPart(w, sea, mobile, true, s);
   }
 
-  private roomPart(w: number, sea: number, mobile: boolean, live: boolean): void {
+  private roomPart(w: number, sea: number, mobile: boolean, live: boolean, s: number): void {
     const c = this.ctx!, t = this.time;
-    const s = mobile ? 0.5 : 1;
     const wins = Math.max(3, Math.round(w / 480));
     if (!live) {
     const wall = c.createLinearGradient(0, sea - 640, 0, sea);
@@ -469,47 +470,23 @@ export class Ocean {
     c.fillRect(w * 0.5 - 150, sea - 8, 300, 8);
     c.fillStyle = '#c9a85a';
     for (let x = w * 0.5 - 146; x < w * 0.5 + 146; x += 12) c.fillRect(x, sea - 6, 6, 2);
-    this.desk(w * 0.22, sea - 1, w / 288);
     }
+    if (live) this.desk(w * 0.22, sea + 2, Math.max(2, Math.round(4 * s)));
   }
 
-  /** The reading desk: lamp, a stack of cards, a highlighter, an open tub. */
-  private desk(x: number, y: number, s: number): void {
-    const c = this.ctx!, t = this.time;
-    c.save();
-    c.translate(Math.round(x), Math.round(y));
-    c.scale(s, s);
-    const glow = c.createRadialGradient(22, -14, 1, 22, -14, 26);
-    glow.addColorStop(0, `rgba(255,209,102,${0.35 + 0.05 * Math.sin(t * 9)})`); glow.addColorStop(1, 'rgba(255,209,102,0)');
-    c.fillStyle = glow;
-    c.fillRect(-6, -40, 56, 50);
-    c.fillStyle = '#6b4a35';
-    for (const [a, b, w, h] of [[0, -9, 34, 2], [1, -7, 2, 7], [31, -7, 2, 7], [3, -7, 28, 1], [22, -6, 8, 5]] as const) c.fillRect(a, b, w, h);
-    c.fillStyle = '#8a6440';
-    c.fillRect(0, -9, 34, 1);
-    c.fillStyle = '#c9a85a';
-    c.fillRect(25, -4, 2, 1);
-    c.fillStyle = '#f4ecd8';
-    c.fillRect(4, -11, 9, 2);
-    c.fillRect(5, -12, 8, 1);
-    c.fillStyle = '#a89f86';
-    c.fillRect(5, -11, 7, 1);
-    c.fillStyle = '#2b5f73';
-    c.fillRect(-10, -6, 9, 6);
-    c.fillStyle = '#e8dcc0';
-    c.fillRect(-9, -8, 2, 3);
-    c.fillRect(-6, -9, 2, 4);
-    c.fillStyle = '#1a1020';
-    c.fillRect(24, -18, 1, 9);
-    c.fillRect(22, -10, 5, 1);
-    c.fillStyle = '#ff5682';
-    c.fillRect(21, -21, 7, 3);
-    c.fillRect(22, -22, 5, 1);
-    c.fillStyle = '#ffe14d';
-    c.fillRect(15, -11, 4, 2);
-    c.fillStyle = '#ff5d8f';
-    c.fillRect(15, -11, 1, 2);
-    c.restore();
+  /** The reading desk, a pixel sprite drawn at a whole-number scale `k`
+   *  (so it stays crisp), with its lamp's glow flickering over it. */
+  private desk(x: number, y: number, k: number): void {
+    const c = this.ctx!, img = this.sprites.desk;
+    if (!img?.complete || !img.naturalWidth) return;
+    const left = Math.round(x), top = Math.round(y - 40 * k);
+    const flick = 0.3 + 0.05 * Math.sin(this.time * 9);
+    const g = c.createRadialGradient(left + 50 * k, top + 8 * k, 2, left + 50 * k, top + 8 * k, 34 * k);
+    g.addColorStop(0, `rgba(255,209,102,${flick})`); g.addColorStop(1, 'rgba(255,209,102,0)');
+    c.fillStyle = g;
+    c.fillRect(left + 16 * k, top - 26 * k, 68 * k, 68 * k);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(img, left, top, 60 * k, 40 * k);
   }
 
   /** A loose index card: it flips as it drifts, lines on one side,

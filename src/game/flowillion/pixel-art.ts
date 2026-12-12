@@ -114,70 +114,112 @@ function sparkle(p: Px, x: number, y: number, c: string, big = false): void {
   }
 }
 
-interface BuddyColors { cap: string; body: string; label: string; ink: string; sparkle: string }
+interface BuddyColors { cap: string; body: string; label: string; ink: string }
 
 /**
- * The dive buddy: a highlighter with a face, a waving arm, a glowing nib
- * with a drop of ink, and sparkles. The gold one wears a crown.
+ * The dive buddy: a highlighter with a face, a waving arm and a glowing
+ * nib with a drop of ink. The gold one wears a crown. Everything is
+ * placed from `t`, the cap's top row, so both versions share a layout and
+ * the outline always fits inside the 32x32 grid.
  */
 function buddy(col: BuddyColors, crown: boolean): string {
   const p = new Px(32, 32);
-  const oy = crown ? 1 : 0;
-  // Body, then a cap on top, a clip on the cap, and the grip ring between.
-  p.fill(rr(9, 9 + oy, 22, 26, 3), col.body);
-  p.fill(rr(10, 3 + oy, 21, 9 + oy, 2), col.cap);
-  p.rect(22, 4 + oy, 2, 5, shade(col.cap, 0.7));
-  p.rect(22, 4 + oy, 1, 5, shade(col.cap, 1.25));
-  p.rect(10, 9 + oy, 12, 1, shade(col.body, 0.55));
-  p.rect(11, 5 + oy, 1, 3, shade(col.cap, 1.5));
+  const t = 5;
+  // Body, then the cap on top, its clip, and the grip ring between.
+  p.fill(rr(9, t + 6, 22, t + 19, 3), col.body);
+  p.fill(rr(10, t, 21, t + 6, 2), col.cap);
+  p.rect(22, t + 1, 2, 5, shade(col.cap, 0.7));
+  p.rect(22, t + 1, 1, 5, shade(col.cap, 1.25));
+  p.rect(10, t + 6, 12, 1, shade(col.body, 0.55));
+  p.rect(11, t + 2, 1, 3, shade(col.cap, 1.5));
   // A glossy strip down the left of the barrel, a shaded one down the right.
-  p.rect(11, 11 + oy, 1, 12, shade(col.body, 1.5));
-  p.rect(21, 11 + oy, 1, 14, shade(col.body, 0.6));
+  p.rect(11, t + 8, 1, 10, shade(col.body, 1.5));
+  p.rect(21, t + 8, 1, 11, shade(col.body, 0.6));
   // The face: shiny eyes, a smile, blush.
   for (const ex of [12, 17]) {
-    p.rect(ex, 12 + oy, 3, 4, INK);
-    p.set(ex, 12 + oy, '#ffffff');
-    p.set(ex + 1, 12 + oy, '#ffffff');
-    p.set(ex + 2, 15 + oy, '#9fe7ff');
+    p.rect(ex, t + 9, 3, 4, INK);
+    p.set(ex, t + 9, '#ffffff');
+    p.set(ex + 1, t + 9, '#ffffff');
+    p.set(ex + 2, t + 12, '#9fe7ff');
   }
-  p.set(11, 17 + oy, '#ff8aa8');
-  p.set(12, 17 + oy, '#ff8aa8');
-  p.set(19, 17 + oy, '#ff8aa8');
-  p.set(20, 17 + oy, '#ff8aa8');
-  for (const [x, y] of [[14, 17], [15, 18], [16, 18], [17, 17]] as const) p.set(x, y + oy, INK);
+  for (const x of [11, 12, 19, 20]) p.set(x, t + 14, '#ff8aa8');
+  for (const [x, y] of [[14, 14], [15, 15], [16, 15], [17, 14]] as const) p.set(x, t + y, INK);
   // The label band with two lines of text.
-  p.rect(10, 21 + oy, 12, 4, col.label);
-  p.rect(10, 21 + oy, 12, 1, shade(col.label, 1.6));
-  p.rect(12, 22 + oy, 7, 1, shade(col.label, 2.2));
-  p.rect(12, 24 + oy, 5, 1, shade(col.label, 1.6));
+  p.rect(10, t + 16, 12, 4, col.label);
+  p.rect(10, t + 16, 12, 1, shade(col.label, 1.6));
+  p.rect(12, t + 17, 7, 1, shade(col.label, 2.2));
+  p.rect(12, t + 19, 5, 1, shade(col.label, 1.6));
   // Arms: a stub on the left, a waving one on the right, with hands.
-  p.fill(rr(6, 16 + oy, 8, 20 + oy, 1), shade(col.body, 0.9));
-  p.fill(rr(5, 19 + oy, 8, 22 + oy, 1), shade(col.body, 1.15));
-  p.fill(rr(23, 11 + oy, 25, 15 + oy, 1), shade(col.body, 0.9));
-  p.fill(rr(23, 8 + oy, 26, 11 + oy, 1), shade(col.body, 1.15));
+  p.fill(rr(6, t + 11, 8, t + 15, 1), shade(col.body, 0.9));
+  p.fill(rr(5, t + 14, 8, t + 17, 1), shade(col.body, 1.15));
+  p.fill(rr(23, t + 8, 25, t + 12, 1), shade(col.body, 0.9));
+  p.fill(rr(23, t + 5, 26, t + 8, 1), shade(col.body, 1.15));
   // The nib: a tapering tip with a glowing end and a drip.
-  for (let k = 0; k < 4; k++) p.rect(10 + k, 27 + k - 1 + oy, 12 - 2 * k, 1, k < 2 ? shade(col.body, 0.62) : col.ink);
-  p.rect(13, 30 + oy, 6, 1, col.ink);
-  p.rect(14, 30 + oy, 4, 1, shade(col.ink, 1.4));
-  p.set(15, 31 + oy, col.ink);
-  p.set(16, 31 + oy, col.ink);
+  for (let k = 0; k < 4; k++) p.rect(10 + k, t + 20 + k, 12 - 2 * k, 1, k < 2 ? shade(col.body, 0.62) : col.ink);
+  p.rect(13, t + 24, 6, 1, col.ink);
+  p.rect(14, t + 24, 4, 1, shade(col.ink, 1.4));
+  p.rect(15, t + 25, 2, 1, col.ink);
   p.outline(INK);
   if (crown) {
-    p.rect(10, 2, 12, 2, '#ffd166');
-    for (const x of [10, 15, 20]) p.rect(x, 0, 2, 2, '#ffe9a8');
-    p.rect(10, 2, 12, 1, '#fff4c2');
+    p.rect(10, t - 3, 12, 2, '#ffd166');
+    for (const x of [10, 15, 20]) p.rect(x, t - 5, 2, 2, '#ffe9a8');
+    p.rect(10, t - 3, 12, 1, '#fff4c2');
     p.outline(INK);
   }
-  sparkle(p, 3, 5, col.sparkle, true);
-  sparkle(p, 28, 21, col.sparkle);
-  sparkle(p, 29, 4, col.sparkle);
-  p.set(2, 24, col.sparkle);
   return p.toSvg();
 }
 
-export const BUDDY = buddy({ cap: '#ff5d8f', body: '#ffe14d', label: '#2a3b66', ink: '#ffee70', sparkle: '#fff3a8' }, false);
-export const BUDDY_GOLD = buddy({ cap: '#ffcf4a', body: '#ffd166', label: '#7a4a00', ink: '#fff1a8', sparkle: '#ffffff' }, true);
+export const BUDDY = buddy({ cap: '#ff5d8f', body: '#ffe14d', label: '#2a3b66', ink: '#ffee70' }, false);
+export const BUDDY_GOLD = buddy({ cap: '#ffcf4a', body: '#ffd166', label: '#7a4a00', ink: '#fff1a8' }, true);
 
+/** The reading desk (60x40): a lamp, a card stack, an open book, a
+ *  highlighter, an evidence tub beside it and a bank of drawers. Drawn on
+ *  the canvas at a whole-number scale so it stays crisp. */
+function deskSprite(): string {
+  const p = new Px(60, 40);
+  // The tub on the floor to the left of the desk.
+  p.fill(rr(0, 30, 9, 39, 0), '#2e87a3');
+  p.fill(rr(0, 27, 9, 31, 0), '#46c8e6');
+  p.rect(2, 33, 5, 4, '#f4ecd8');
+  p.rect(3, 35, 3, 1, '#7a725e');
+  // The desk: top plank, apron, legs, kneehole, a bank of drawers.
+  p.fill(rr(12, 20, 59, 23, 0), '#8a6440');
+  p.rect(12, 20, 48, 1, '#b08658');
+  p.fill(rr(13, 24, 58, 26, 0), '#5a3d28');
+  p.fill(rr(13, 24, 16, 39, 0), '#6b4a30');
+  p.fill(rr(55, 24, 58, 39, 0), '#6b4a30');
+  p.fill(rr(36, 27, 54, 39, 0), '#6b4a30');
+  for (const y of [28, 32, 36]) {
+    p.rect(38, y, 14, 3, '#7a5536');
+    p.rect(38, y, 14, 1, '#9a7448');
+    p.rect(43, y + 1, 4, 1, '#ffd166');
+  }
+  p.rect(17, 27, 18, 12, '#2a1a10');
+  p.rect(17, 27, 18, 1, '#00000066');
+  // On the desk: a card stack, an open book, a highlighter.
+  p.fill(rr(15, 14, 26, 19, 0), '#e6dcc4');
+  p.fill(rr(16, 10, 27, 15, 0), '#f6eedb');
+  p.rect(18, 12, 7, 1, '#a89f86');
+  p.rect(18, 14, 5, 1, '#a89f86');
+  p.rect(16, 10, 11, 1, '#8fa3c4');
+  p.fill(rr(29, 16, 40, 19, 0), '#f4ecd8');
+  p.rect(34, 16, 1, 4, '#8a6a3a');
+  p.rect(30, 17, 3, 1, '#a89f86');
+  p.rect(36, 17, 3, 1, '#a89f86');
+  p.rect(28, 19, 14, 1, '#7a5536');
+  p.rect(18, 8, 8, 1, '#ffe14d');
+  p.rect(26, 8, 2, 1, '#ff5d8f');
+  // The lamp: base, pole, a pink shade and a warm bulb.
+  p.rect(46, 18, 8, 2, '#3a2618');
+  p.rect(49, 6, 2, 12, '#c9a85a');
+  p.fill((x, y) => y >= 1 && y <= 7 && Math.abs(x - 50) <= 3 + (y - 1) * 1.3, '#ff5d8f');
+  p.rect(48, 2, 3, 1, '#ffd0e0');
+  p.rect(48, 8, 5, 1, '#ffe9a8');
+  p.outline(INK);
+  p.shadow('#0d0b1866');
+  return p.toSvg();
+}
+export const DESK = deskSprite();
 /** A sheet of paper with ruled lines, lit and outlined. */
 function sheet(p: Px, x0: number, y0: number, x1: number, y1: number, paper: string, head: string): void {
   p.fill(rr(x0, y0, x1, y1, 1), paper);
@@ -261,7 +303,7 @@ function deepIcon(): string {
   p.flat((x, y) => Math.abs(x - 13) + Math.abs(y - 11) <= 3, '#5fe3d4');
   p.flat((x, y) => Math.abs(x - 13) + Math.abs(y - 11) <= 1, '#d6fff9');
   p.set(12, 9, '#ffffff');
-  p.rect(13, 21, 2, 3, '#e04a5a');
+  p.rect(13, 21, 2, 2, '#e04a5a');
   p.outline(INK);
   sparkle(p, 21, 2, '#e5d8ff');
   p.shadow('#0d0b1866');

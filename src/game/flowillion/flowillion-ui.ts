@@ -26,10 +26,11 @@ import { dailySetFor, EVENT_MODES, practiceSetFor, type EventMode } from './dail
 import { answersByRarity, bankRarity, maxPoints, scoreAnswer, shareText, totalPoints, type RarityProvider } from './scoring.js';
 import { defaultKeyValue, FlowStore, STORE_KEY } from './store.js';
 import { normalizeAnswer } from './match.js';
-import { EVENT_LABELS, RARITIES, RARITY_INFO, REVERSED_POINTS, type Prompt, type PromptResult, type Rarity } from './types.js';
+import { EVENT_LABELS, RARITIES, RARITY_INFO, type Prompt, type PromptResult, type Rarity } from './types.js';
 import { easeInOut, easeOut, Ocean, type Phase } from './ocean.js';
 import { Sound } from './sound.js';
-import { BUDDY, BUDDY_GOLD, TIER_ICONS } from './pixel-art.js';
+import { BUDDY, BUDDY_GOLD, DESK, TIER_ICONS } from './pixel-art.js';
+import { withReversedTiers } from './bank.js';
 import './flowillion.css';
 
 export const TIME_LIMIT_MS = 25_000;
@@ -38,6 +39,16 @@ const MUTE_KEY = 'cardmirror.debatillion.muted';
 
 const ICONS = TIER_ICONS;
 const KRILL_GOLD = BUDDY_GOLD;
+
+/** What each tier means in Noillitabed practice, where the most common
+ *  answers are the best ones. */
+const REVERSED_BLURB: Record<Rarity, string> = {
+  common: 'Hardly anyone would say that.',
+  uncommon: 'A long way from the usual answer.',
+  rare: 'Somewhere in the middle of the pack.',
+  deep: 'Close to the answer everyone gives.',
+  vault: 'The most common answer there is.',
+};
 
 /** What the judge says, per tier (one picked per answer). */
 const JUDGE: Record<Rarity | 'wrong' | 'timeout' | 'skip', readonly string[]> = {
@@ -307,7 +318,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const promptNumber = el('p', 'dbt-eyebrow dbt-count');
   const promptText = el('h2', 'dbt-prompt');
   promptText.id = 'dbt-prompt-text';
-  promptCard.append(promptNumber, promptText, el('p', 'dbt-hint', '▼ rarer answers sink deeper ▼'));
+  const promptHint = el('p', 'dbt-hint', '▼ rarer answers sink deeper ▼');
+  promptCard.append(promptNumber, promptText, promptHint);
   promptCard.hidden = true;
 
   // Landing
@@ -338,16 +350,17 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   /** Noillitabed (Debatillion backwards) is on: practice dives score with
    *  the points turned upside down. Remembered between sessions. */
   let reversed = readReversed();
-  const pts = (r: Rarity, rev = reversed): number => (rev ? REVERSED_POINTS[r] : RARITY_INFO[r].points);
+  /** What each tier says about itself; Noillitabed practice turns it around. */
+  const blurb = (r: Rarity): string => (reversed ? REVERSED_BLURB[r] : RARITY_INFO[r].blurb);
   const drawLegend = (): void => {
     legend.replaceChildren();
     for (const r of [...RARITIES].reverse()) {
       const li = el('li');
       li.style.setProperty('--line-color', TIER_COLOR[r]);
-      li.append(tierIcon(r), el('b', undefined, `${RARITY_INFO[r].name.toUpperCase()} · ${RARITY_INFO[r].points}`), el('span', undefined, RARITY_INFO[r].blurb));
+      li.append(tierIcon(r), el('b', undefined, `${RARITY_INFO[r].name.toUpperCase()} · ${RARITY_INFO[r].points}`), el('span', undefined, blurb(r)));
       legend.append(li);
     }
-    if (reversed) legend.append(el('li', 'dbt-legend-note', 'Noillitabed practice: the points run backwards (Stock 100 … One in a Debatillion 10).'));
+    if (reversed) legend.append(el('li', 'dbt-legend-note', 'Noillitabed practice: common answers sink deeper. The most common answer is the One in a Debatillion; the rarest are Stock.'));
   };
   drawLegend();
   howTo.append(howSum, howList, legend);
@@ -443,7 +456,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   stage.append(canvas, ...fxLayers, closeBtn, homeBtn, utility, hero, hud, mascot, promptCard, landing, falling, ladder, intro, dock, previewLabel, nextWrap, results);
   screen.append(stage);
 
-  const ocean = new Ocean(canvas, { hero, intro, promptCard, landing, ladder, mascot }, { gold: ICONS.vault, tub: ICONS.uncommon });
+  const ocean = new Ocean(canvas, { hero, intro, promptCard, landing, ladder, mascot }, { gold: ICONS.vault, tub: ICONS.uncommon, desk: DESK });
   // Reachable from dev tools, to look at any depth of the scenery.
   Object.defineProperty(screen, 'debatillionOcean', { value: ocean });
   const sound = new Sound();
@@ -607,7 +620,10 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   };
 
   // ---- one game
-  const play = (prompts: readonly Prompt[], mode: Mode, prior: readonly PromptResult[]): void => {
+  const play = (promptsIn: readonly Prompt[], mode: Mode, prior: readonly PromptResult[]): void => {
+    // Noillitabed practice turns every prompt's tiers around (bank.ts).
+    const flipped = mode.kind === 'practice' && mode.reversed;
+    const prompts = flipped ? promptsIn.map(withReversedTiers) : promptsIn;
     void sound.init();
     store.markHowToSeen();
     const res: PromptResult[] = [...prior];
@@ -640,6 +656,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       updateHud(res, index);
       promptNumber.textContent = `PROMPT ${index + 1} OF ${prompts.length} · ${EVENT_LABELS[prompt.event].toUpperCase()}`;
       promptText.textContent = prompt.text;
+      promptHint.textContent = flipped ? '▼ common answers sink deeper ▼' : '▼ rarer answers sink deeper ▼';
       answerStatus.className = 'dbt-answer-status';
       answerStatus.textContent = '';
       input.value = '';
@@ -699,7 +716,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         if (done) return;
         const raw = input.value.trim();
         if (!raw && !timedOut) return;
-        const r = scoreAnswer(prompt, raw, { provider, timedOut, reversed: mode.kind === 'practice' && mode.reversed });
+        const r = scoreAnswer(prompt, raw, { provider, timedOut });
         if (!r.rarity && !timedOut) {
           // Not on the list: OpenKrillion rejects it and the clock keeps running.
           answerStatus.className = 'dbt-answer-status';
@@ -744,7 +761,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         done = true;
         abandon = () => {};
         stopTimer();
-        const standing = save(index, scoreAnswer(prompt, '', { provider, reversed: mode.kind === 'practice' && mode.reversed }));
+        const standing = save(index, scoreAnswer(prompt, '', { provider }));
         plunge(index, standing, total);
       };
       form.onsubmit = (e) => {
@@ -776,10 +793,10 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         for (const id of RARITIES) {
           const line = el('div', 'dbt-tier-line');
           line.dataset.tier = id;
-          line.dataset.score = String(pts(id, mode.kind === 'practice' && mode.reversed));
+          line.dataset.score = String(RARITY_INFO[id].points);
           line.style.setProperty('--line-color', TIER_COLOR[id]);
           const label = el('span');
-          label.append(tierIcon(id), `${RARITY_INFO[id].name.toUpperCase()} · ${pts(id, mode.kind === 'practice' && mode.reversed)}`);
+          label.append(tierIcon(id), `${RARITY_INFO[id].name.toUpperCase()} · ${RARITY_INFO[id].points}`);
           line.append(label);
           ladder.append(line);
         }
@@ -843,7 +860,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
       const ans = el('h2', 'dbt-land-answer', r.answer ? `“${r.answer}”` : r.guess ? `“${r.guess}”` : '—');
       const pts = el('p', 'dbt-land-points');
       pts.append(el('b', 'dbt-gain', `+${r.points} PTS`), r.points ? ` · sink ${(r.points * 10).toLocaleString('en-US')}m` : '');
-      const quip = judge(tier ?? (r.guess ? 'wrong' : r.timedOut ? 'timeout' : 'skip'));
+      const quip = flipped && tier ? REVERSED_BLURB[tier] : judge(tier ?? (r.guess ? 'wrong' : r.timedOut ? 'timeout' : 'skip'));
       landing.append(icon, tierName, ans, pts, el('p', 'dbt-land-quip', quip));
       if (r.answer && r.guess && r.guess.trim().toLowerCase() !== r.answer.trim().toLowerCase()) {
         landing.append(el('p', 'dbt-typed', `you typed “${r.guess}”`));
@@ -1025,7 +1042,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
           row.style.color = TIER_COLOR[group.rarity];
           const name = el('span', undefined, a.text);
           if (r?.answer === a.text) name.append(el('b', 'dbt-you', 'YOU'));
-          row.append(name, el('span', undefined, `+${pts(group.rarity, mode.kind === 'practice' && mode.reversed)}`));
+          row.append(name, el('span', undefined, `+${RARITY_INFO[group.rarity].points}`));
           list.append(row);
         }
       }

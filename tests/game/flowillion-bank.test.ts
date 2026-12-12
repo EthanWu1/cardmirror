@@ -4,7 +4,7 @@
  * (The other Flowillion tests use fake prompts.)
  */
 import { describe, expect, it } from 'vitest';
-import { BANK } from '../../src/game/flowillion/bank.js';
+import { BANK, withReversedTiers } from '../../src/game/flowillion/bank.js';
 import { CONGRESS_PROMPTS } from '../../src/game/flowillion/bank-congress.js';
 import { LD_PROMPTS } from '../../src/game/flowillion/bank-ld.js';
 import { PF_PROMPTS } from '../../src/game/flowillion/bank-pf.js';
@@ -70,6 +70,19 @@ describe('Flowillion bank', () => {
   it('uses every rarity tier in every prompt', () => {
     const missing = BANK.filter((p) => RARITIES.some((r) => !p.answers.some((a) => a.rarity === r))).map((p) => p.id);
     expect(missing).toEqual([]);
+  });
+
+  it('turns the tiers around for Noillitabed: the most common answer becomes the One in a Debatillion', () => {
+    const p = BANK.find((x) => x.id === 'xl-policy-args-kritik') ?? BANK[0]!;
+    const flipped = withReversedTiers(p);
+    const count = (q: Prompt, r: string): number => q.answers.filter((a) => a.rarity === r).length;
+    for (const r of RARITIES) expect(count(flipped, r), r).toBe(count(p, r));
+    expect(count(flipped, 'vault')).toBe(1);
+    // The first Stock answer (most said) is the new Vault Find; the old one is now Stock.
+    const firstStock = p.answers.find((a) => a.rarity === 'common')!;
+    const oldVault = p.answers.find((a) => a.rarity === 'vault')!;
+    expect(flipped.answers.find((a) => a.text === firstStock.text)!.rarity).toBe('vault');
+    expect(flipped.answers.find((a) => a.text === oldVault.text)!.rarity).toBe('common');
   });
 
   it('keeps the four hand-written event files the same size', () => {
