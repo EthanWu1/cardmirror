@@ -213,6 +213,26 @@ describe('Debatillion screen', () => {
     expect(new FlowStore(kv).day(10)).toBeNull();
   });
 
+  it('scores Noillitabed practice with the points backwards, and only practice', () => {
+    localStorage.removeItem('cardmirror.debatillion.noillitabed');
+    const kv = memory();
+    open({ bank, store: new FlowStore(kv), random: () => 0.5 });
+    const sw = q<HTMLButtonElement>('.dbt-switch')!;
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    sw.click();
+    expect(sw.getAttribute('aria-checked')).toBe('true');
+    buttonNamed('PRACTICE ∞')!.click();
+    answer('alpha answer');
+    expect(q('.dbt-hud-score')!.textContent).toBe('100');
+    buttonNamed('×')!.click();
+    // The daily game is not affected.
+    open({ bank, store: new FlowStore(memory()) });
+    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    answer('alpha answer');
+    expect(q('.dbt-hud-score')!.textContent).toBe('10');
+    localStorage.removeItem('cardmirror.debatillion.noillitabed');
+  });
+
   it('opens every accepted answer under a results row', () => {
     const store = new FlowStore(memory());
     open({ bank, store });

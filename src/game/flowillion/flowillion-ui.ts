@@ -26,7 +26,7 @@ import { dailySetFor, EVENT_MODES, practiceSetFor, type EventMode } from './dail
 import { answersByRarity, bankRarity, maxPoints, scoreAnswer, shareText, totalPoints, type RarityProvider } from './scoring.js';
 import { defaultKeyValue, FlowStore, STORE_KEY } from './store.js';
 import { normalizeAnswer } from './match.js';
-import { EVENT_LABELS, RARITIES, RARITY_INFO, type Prompt, type PromptResult, type Rarity } from './types.js';
+import { EVENT_LABELS, RARITIES, RARITY_INFO, REVERSED_POINTS, type Prompt, type PromptResult, type Rarity } from './types.js';
 import { easeInOut, easeOut, Ocean, type Phase } from './ocean.js';
 import { Sound } from './sound.js';
 import { BUDDY, BUDDY_GOLD, TIER_ICONS } from './pixel-art.js';
@@ -137,6 +137,22 @@ function addReport(r: Report): void {
   }
 }
 
+const REVERSE_KEY = 'cardmirror.debatillion.noillitabed';
+function readReversed(): boolean {
+  try {
+    return localStorage.getItem(REVERSE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function writeReversed(on: boolean): void {
+  try {
+    localStorage.setItem(REVERSE_KEY, on ? '1' : '0');
+  } catch {
+    // Not remembered; the switch still works for this session.
+  }
+}
+
 const EVENT_KEY = 'cardmirror.debatillion.event';
 function readEventMode(): EventMode {
   try {
@@ -154,7 +170,7 @@ function writeEventMode(mode: EventMode): void {
   }
 }
 
-type Mode = { kind: 'daily'; day: number } | { kind: 'practice' };
+type Mode = { kind: 'daily'; day: number } | { kind: 'practice'; reversed: boolean };
 
 let open = false;
 
@@ -257,7 +273,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     word.append(s);
   });
   h1.append(el('span', 'dbt-open-label', 'INTO THE EVIDENCE ARCHIVE'), word);
-  hero.append(h1, el('p', 'dbt-tagline', 'THE DAILY ARCHIVE DIVE'), el('p', 'dbt-subline', `7 prompts · ${Math.round(limit / 1000)} seconds each · rarer answers sink deeper`));
+  hero.append(h1, el('p', 'dbt-tagline', 'THE DAILY DIVE'), el('p', 'dbt-subline', `7 prompts · ${Math.round(limit / 1000)} seconds each · rarer answers sink deeper`));
 
   // HUD
   const hud = el('section', 'dbt-hud');
@@ -319,12 +335,21 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     'one daily dive. practice whenever you like.',
   ]) howList.append(el('li', undefined, line));
   const legend = el('ul', 'dbt-legend');
-  for (const r of [...RARITIES].reverse()) {
-    const li = el('li');
-    li.style.setProperty('--line-color', TIER_COLOR[r]);
-    li.append(tierIcon(r), el('b', undefined, `${RARITY_INFO[r].name.toUpperCase()} · ${RARITY_INFO[r].points}`), el('span', undefined, RARITY_INFO[r].blurb));
-    legend.append(li);
-  }
+  /** Noillitabed (Debatillion backwards) is on: practice dives score with
+   *  the points turned upside down. Remembered between sessions. */
+  let reversed = readReversed();
+  const pts = (r: Rarity, rev = reversed): number => (rev ? REVERSED_POINTS[r] : RARITY_INFO[r].points);
+  const drawLegend = (): void => {
+    legend.replaceChildren();
+    for (const r of [...RARITIES].reverse()) {
+      const li = el('li');
+      li.style.setProperty('--line-color', TIER_COLOR[r]);
+      li.append(tierIcon(r), el('b', undefined, `${RARITY_INFO[r].name.toUpperCase()} · ${RARITY_INFO[r].points}`), el('span', undefined, RARITY_INFO[r].blurb));
+      legend.append(li);
+    }
+    if (reversed) legend.append(el('li', 'dbt-legend-note', 'Noillitabed practice: the points run backwards (Stock 100 … One in a Debatillion 10).'));
+  };
+  drawLegend();
   howTo.append(howSum, howList, legend);
   const startBtn = btn('dbt-begin-btn', '▼ ENTER THE STACKS ▼', () => startDaily());
   const meta = el('div', 'dbt-intro-meta');
@@ -332,6 +357,23 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const status = el('span', 'dbt-status');
   const metaNav = el('nav');
   metaNav.append(btn('dbt-meta-btn', 'PRACTICE ∞', () => startPractice()));
+  const reverseSwitch = el('button', 'dbt-switch');
+  reverseSwitch.type = 'button';
+  reverseSwitch.setAttribute('role', 'switch');
+  reverseSwitch.title = 'Noillitabed: practice with the points backwards, so common answers score the most';
+  const drawSwitch = (): void => {
+    reverseSwitch.setAttribute('aria-checked', String(reversed));
+    reverseSwitch.replaceChildren(el('span', 'dbt-switch-track'), el('span', 'dbt-switch-label', 'NOILLITABED'));
+    reverseSwitch.classList.toggle('dbt-switch-on', reversed);
+  };
+  drawSwitch();
+  reverseSwitch.addEventListener('click', () => {
+    reversed = !reversed;
+    writeReversed(reversed);
+    drawSwitch();
+    drawLegend();
+  });
+  metaNav.append(reverseSwitch);
   meta.append(dayLabel, metaNav);
   const picker = el('div', 'dbt-events');
   picker.setAttribute('role', 'group');
@@ -559,9 +601,8 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     status.textContent = today.results.length ? `${left} of ${today.prompts.length} prompts left today` : '';
     status.hidden = !today.results.length;
     startBtn.textContent = today.done ? 'TODAY’S DIVE ⟲ SEE RESULTS' : today.results.length ? '▼ BACK TO THE STACKS ▼' : '▼ ENTER THE STACKS ▼';
-    if (today.done) status.textContent = 'today’s dive is done · practice is open';
-    status.hidden = !today.results.length;
-    if (!store.seenHowTo) howTo.open = true;
+    if (today.done) status.textContent = '';
+    status.hidden = !status.textContent;
     setTimeout(() => startBtn.focus(), 0);
   };
 
@@ -658,7 +699,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         if (done) return;
         const raw = input.value.trim();
         if (!raw && !timedOut) return;
-        const r = scoreAnswer(prompt, raw, { provider, timedOut });
+        const r = scoreAnswer(prompt, raw, { provider, timedOut, reversed: mode.kind === 'practice' && mode.reversed });
         if (!r.rarity && !timedOut) {
           // Not on the list: OpenKrillion rejects it and the clock keeps running.
           answerStatus.className = 'dbt-answer-status';
@@ -703,7 +744,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         done = true;
         abandon = () => {};
         stopTimer();
-        const standing = save(index, scoreAnswer(prompt, '', { provider }));
+        const standing = save(index, scoreAnswer(prompt, '', { provider, reversed: mode.kind === 'practice' && mode.reversed }));
         plunge(index, standing, total);
       };
       form.onsubmit = (e) => {
@@ -735,10 +776,10 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
         for (const id of RARITIES) {
           const line = el('div', 'dbt-tier-line');
           line.dataset.tier = id;
-          line.dataset.score = String(RARITY_INFO[id].points);
+          line.dataset.score = String(pts(id, mode.kind === 'practice' && mode.reversed));
           line.style.setProperty('--line-color', TIER_COLOR[id]);
           const label = el('span');
-          label.append(tierIcon(id), `${RARITY_INFO[id].name.toUpperCase()} · ${RARITY_INFO[id].points}`);
+          label.append(tierIcon(id), `${RARITY_INFO[id].name.toUpperCase()} · ${pts(id, mode.kind === 'practice' && mode.reversed)}`);
           line.append(label);
           ladder.append(line);
         }
@@ -861,7 +902,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     if (today.done) showResults(today.prompts, today.results, { kind: 'daily', day: today.day });
     else play(today.prompts, { kind: 'daily', day: today.day }, today.results);
   };
-  const startPractice = (): void => play(practiceSetFor(bank, now(), eventMode, deps.random), { kind: 'practice' }, []);
+  const startPractice = (): void => play(practiceSetFor(bank, now(), eventMode, deps.random), { kind: 'practice', reversed }, []);
 
   // ---- results
   const showResults = (prompts: readonly Prompt[], res: readonly PromptResult[], mode: Mode): void => {
@@ -886,7 +927,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
     }
 
     const head = el('header', 'dbt-result-header');
-    head.append(el('span', 'dbt-result-brand', 'DEBATILLION'), el('span', undefined, mode.kind === 'daily' ? `Dive #${mode.day} complete` : 'Practice dive · not saved'));
+    head.append(el('span', 'dbt-result-brand', 'DEBATILLION'), el('span', undefined, mode.kind === 'daily' ? `Dive #${mode.day} complete` : (mode.reversed ? 'Noillitabed practice · not saved' : 'Practice dive · not saved')));
     const score = el('div', 'dbt-result-score');
     score.append(el('strong', 'dbt-score-num', String(total)), el('span', 'dbt-score-of', `-${(total * 10).toLocaleString('en-US')}m`));
 
@@ -984,7 +1025,7 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
           row.style.color = TIER_COLOR[group.rarity];
           const name = el('span', undefined, a.text);
           if (r?.answer === a.text) name.append(el('b', 'dbt-you', 'YOU'));
-          row.append(name, el('span', undefined, `+${RARITY_INFO[group.rarity].points}`));
+          row.append(name, el('span', undefined, `+${pts(group.rarity, mode.kind === 'practice' && mode.reversed)}`));
           list.append(row);
         }
       }

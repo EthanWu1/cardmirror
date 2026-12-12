@@ -697,7 +697,7 @@ export class Ocean {
     const follow = 1 - Math.exp(-2.6 * this.dt);
     this.mx = mix(this.mx * w, target.x, follow) / (w || 1);
     this.my = mix(this.my * h, target.y, follow) / (h || 1);
-    const size = gold ? (l.mobile ? 66 : 88) : 64;
+    const size = gold ? (l.mobile ? 64 : 96) : 64;
     mascot.style.width = `${size}px`;
     mascot.style.height = `${size}px`;
     mascot.style.left = `${this.mx * w - size / 2}px`;

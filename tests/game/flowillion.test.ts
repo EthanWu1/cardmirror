@@ -211,9 +211,9 @@ describe('daily selection', () => {
 describe('scoring', () => {
   it('scores by rarity and gives 0 for wrong, blank or timed-out answers', () => {
     expect(scoreAnswer(kritik, 'cap').points).toBe(10);
-    expect(scoreAnswer(kritik, 'setcol').points).toBe(25);
-    expect(scoreAnswer(kritik, 'afropessimism').points).toBe(50);
-    expect(scoreAnswer(kritik, 'Baudrillard')).toMatchObject({ points: 75, rarity: 'deep', answer: 'Baudrillard' });
+    expect(scoreAnswer(kritik, 'setcol').points).toBe(30);
+    expect(scoreAnswer(kritik, 'afropessimism').points).toBe(60);
+    expect(scoreAnswer(kritik, 'Baudrillard')).toMatchObject({ points: 85, rarity: 'deep', answer: 'Baudrillard' });
     expect(scoreAnswer(kritik, 'dromology')).toMatchObject({ points: 100, rarity: 'vault', answer: 'Virilio' });
     expect(scoreAnswer(kritik, 'nope')).toMatchObject({ points: 0, rarity: null, answer: null });
     expect(scoreAnswer(kritik, '   ')).toMatchObject({ points: 0, guess: '' });
@@ -222,7 +222,7 @@ describe('scoring', () => {
 
   it('takes rarity from the provider', () => {
     const flat: RarityProvider = { rarityOf: () => 'rare' };
-    expect(scoreAnswer(kritik, 'cap', { provider: flat })).toMatchObject({ rarity: 'rare', points: 50 });
+    expect(scoreAnswer(kritik, 'cap', { provider: flat })).toMatchObject({ rarity: 'rare', points: 60 });
   });
 });
 
@@ -340,11 +340,16 @@ describe('shareText', () => {
 });
 
 describe('pixel art', () => {
-  it('keeps every row of each sprite the same width', async () => {
+  it('draws the buddy and one icon per tier as SVG sprites of the right size', async () => {
     const art = await import('../../src/game/flowillion/pixel-art.js');
-    for (const [name, grid] of Object.entries({ HIGHLIGHTER: art.HIGHLIGHTER, CARD: art.CARD, TUB: art.TUB, FOLDER: art.FOLDER, TROPHY: art.TROPHY })) {
-      const widths = new Set(grid.map((r) => r.length));
-      expect(widths.size, name).toBe(1);
+    const view = (url: string): string => /viewBox%3D%22(0%200%20\d+%20\d+)%22/.exec(url)?.[1]?.replace(/%20/g, ' ') ?? '';
+    expect(view(art.BUDDY)).toBe('0 0 32 32');
+    expect(view(art.BUDDY_GOLD)).toBe('0 0 32 32');
+    expect(art.BUDDY).not.toBe(art.BUDDY_GOLD);
+    for (const url of Object.values(art.TIER_ICONS)) {
+      expect(url.startsWith('data:image/svg+xml,')).toBe(true);
+      expect(view(url)).toBe('0 0 24 24');
     }
+    expect(new Set(Object.values(art.TIER_ICONS)).size).toBe(5);
   });
 });

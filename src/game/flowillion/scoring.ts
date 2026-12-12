@@ -9,7 +9,7 @@
  */
 
 import { matchAnswer } from './match.js';
-import { MISS_SQUARE, RARITIES, RARITY_INFO, TOP_RARITY, type Answer, type Prompt, type PromptResult, type Rarity } from './types.js';
+import { MISS_SQUARE, RARITIES, RARITY_INFO, REVERSED_POINTS, TOP_RARITY, type Answer, type Prompt, type PromptResult, type Rarity } from './types.js';
 
 export interface RarityProvider {
   rarityOf(prompt: Prompt, answer: Answer): Rarity;
@@ -20,15 +20,16 @@ export const bankRarity: RarityProvider = {
   rarityOf: (_prompt, answer) => answer.rarity,
 };
 
-export function pointsFor(rarity: Rarity | null): number {
-  return rarity ? RARITY_INFO[rarity].points : 0;
+export function pointsFor(rarity: Rarity | null, reversed = false): number {
+  if (!rarity) return 0;
+  return reversed ? REVERSED_POINTS[rarity] : RARITY_INFO[rarity].points;
 }
 
 /** Score one answer. Blank, wrong and timed-out answers score 0. */
 export function scoreAnswer(
   prompt: Prompt,
   guess: string,
-  opts: { provider?: RarityProvider; timedOut?: boolean } = {},
+  opts: { provider?: RarityProvider; timedOut?: boolean; reversed?: boolean } = {},
 ): PromptResult {
   const provider = opts.provider ?? bankRarity;
   const trimmed = guess.trim();
@@ -39,7 +40,7 @@ export function scoreAnswer(
     guess: trimmed,
     answer: hit ? hit.answer.text : null,
     rarity,
-    points: pointsFor(rarity),
+    points: pointsFor(rarity, opts.reversed),
     ...(opts.timedOut ? { timedOut: true } : {}),
   };
 }

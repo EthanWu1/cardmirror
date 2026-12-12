@@ -47,11 +47,15 @@ export interface RarityInfo {
 export const RARITY_INFO: Record<Rarity, RarityInfo> = {
   // Squares follow the game's colour ramp: grey, green, blue, purple, gold.
   common: { name: 'Stock', blurb: 'On everyone’s flow.', points: 10, square: '⬜' },
-  uncommon: { name: 'Backfile', blurb: 'In last season’s tubs.', points: 25, square: '\u{1F7E9}' },
-  rare: { name: 'Rare', blurb: 'Most of the room misses it.', points: 50, square: '\u{1F7E6}' },
-  deep: { name: 'Deep Cut', blurb: 'Nobody else had it in their tub.', points: 75, square: '\u{1F7EA}' },
+  uncommon: { name: 'Backfile', blurb: 'In last season’s tubs.', points: 30, square: '\u{1F7E9}' },
+  rare: { name: 'Rare', blurb: 'Most of the room misses it.', points: 60, square: '\u{1F7E6}' },
+  deep: { name: 'Deep Cut', blurb: 'Nobody else had it in their tub.', points: 85, square: '\u{1F7EA}' },
   vault: { name: 'One in a Debatillion', blurb: 'The one best answer to the prompt.', points: 100, square: '\u{1F7E8}' },
 };
+
+/** Noillitabed (Debatillion backwards): practice with the points turned
+ *  upside down, so the answer everyone says scores the most. */
+export const REVERSED_POINTS: Record<Rarity, number> = { common: 100, uncommon: 85, rare: 60, deep: 30, vault: 10 };
 
 /** The share-grid square for a wrong, blank or timed-out answer. */
 export const MISS_SQUARE = '⬛';

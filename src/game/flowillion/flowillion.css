@@ -357,3 +357,19 @@
 /* The answer box shows focus with its own border; no second outline. */
 .dbt-screen .dbt-input:focus-visible { outline: none; }
 
+
+/* Sprites are drawn on 24- and 32-pixel grids: keep them at whole multiples. */
+.dbt-legend img, .dbt-tier-line img, .dbt-band-list img { width: 24px; height: 24px; }
+.dbt-dive-dot { width: 24px; height: 24px; }
+.dbt-land-icon { width: 96px; height: 96px; }
+@media (max-width: 699px) { .dbt-land-icon { width: 72px; height: 72px; } .dbt-mascot { width: 64px; height: 64px; } }
+.dbt-legend-note { color: var(--pink); font-size: 14px; letter-spacing: .06em; }
+
+/* The Noillitabed switch, beside PRACTICE. */
+.dbt-switch { display: flex; align-items: center; gap: 8px; background: #0b14244d; border: 1px solid #203755; padding: 5px 10px 3px; color: var(--muted); font-size: 14px; letter-spacing: .14em; }
+.dbt-switch:hover { border-color: var(--cyan); color: var(--cyan); }
+.dbt-switch-track { position: relative; flex: none; width: 28px; height: 14px; background: #172a40; border: 1px solid #35506f; }
+.dbt-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; background: #7d93b8; transition: translate .15s; }
+.dbt-switch-on { border-color: var(--pink); color: var(--pink); }
+.dbt-switch-on .dbt-switch-track { background: #4a1a30; border-color: var(--pink); }
+.dbt-switch-on .dbt-switch-track::after { translate: 14px 0; background: var(--pink); }
