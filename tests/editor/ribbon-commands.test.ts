@@ -786,15 +786,18 @@ describe('global hotkey fallback (focus outside the editor)', () => {
     }
   }
 
+  // "Mod" is Cmd on a Mac and Ctrl elsewhere (Ctrl on a Mac stays "Ctrl").
+  const modDown = /mac/i.test(globalThis.navigator?.platform ?? '') ? { metaKey: true } : { ctrlKey: true };
+
   it('folds shifted letters: a real Shift keydown produces an uppercase key', () => {
     // Bindings are registered lowercase; e.key for Ctrl+Shift+S is 'S'.
-    const s = ribbonKeyStringFor(kbd({ key: 'S', code: 'KeyS', ctrlKey: true, shiftKey: true }));
+    const s = ribbonKeyStringFor(kbd({ key: 'S', code: 'KeyS', ...modDown, shiftKey: true }));
     expect(s).toBe('Mod-Shift-s');
     expect(ribbonCommandForKey(s)).not.toBeNull();
   });
 
   it('folds CapsLock letters on unshifted chords', () => {
-    const s = ribbonKeyStringFor(kbd({ key: 'S', code: 'KeyS', ctrlKey: true }));
+    const s = ribbonKeyStringFor(kbd({ key: 'S', code: 'KeyS', ...modDown }));
     expect(s).toBe('Mod-s');
     expect(ribbonCommandForKey(s)).toBe(ribbonCommandForKey('Mod-s'));
   });
