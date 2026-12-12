@@ -259,11 +259,8 @@ function healCardsIn(frag: Fragment): Fragment {
  */
 export function healTables(doc: PMNode): PMNode {
   function walk(node: PMNode): PMNode | null {
-    if (node.type.name === 'table' && node.childCount === 0) return null;
-    if (
-      (node.type.name === 'table_cell' || node.type.name === 'table_header') &&
-      node.childCount === 0
-    ) {
+    if (isHollowTablePart(node)) {
+      if (node.type.name === 'table') return null;
       return node.type.create(
         node.attrs,
         Fragment.from(schema.nodes['paragraph']!.create()),
@@ -287,6 +284,23 @@ export function healTables(doc: PMNode): PMNode {
       : node;
   }
   return walk(doc) ?? doc;
+}
+
+/** The nodes `healTables` rewrites: an empty table, or an empty cell or
+ *  header. A doc with none of these comes back from `healTables` unchanged
+ *  (the load-time pre-scan relies on this). */
+export function isHollowTablePart(node: PMNode): boolean {
+  if (node.childCount !== 0) return false;
+  const name = node.type.name;
+  return name === 'table' || name === 'table_cell' || name === 'table_header';
+}
+
+/** True when `stripImageVisualMarks` would change this node: an inline
+ *  image carrying a mark outside `IMAGE_ALLOWED_MARKS`. */
+export function imageHasVisualMarks(node: PMNode): boolean {
+  return (
+    node.type.name === 'image' && node.marks.some((m) => !IMAGE_ALLOWED_MARKS.has(m.type.name))
+  );
 }
 
 /** Recursively replace every `transclusion_ref` in a fragment with its content
