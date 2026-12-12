@@ -329,7 +329,7 @@ export class Ocean {
     c.fillRect(0, 0, w, sea + 8);
     // Wallpaper stripes and a moulding.
     for (let x = 0; x < w; x += 36) {
-      c.fillStyle = '#ffffff06';
+      c.fillStyle = '#ffffff03';
       c.fillRect(x, 0, 14, sea - 250 * s);
     }
     c.fillStyle = '#4a3326';
@@ -431,7 +431,7 @@ export class Ocean {
     }
 
     // The long bookshelf along the wall.
-    bookcase(c, 0, sea - 250 * s, w, 250 * s, 7, 0.95);
+    bookcase(c, 0, sea - 250 * s, w, 250 * s, 7, 0.5);
     }
     if (live) {
     // Hanging lamps, swinging a little.
@@ -518,6 +518,7 @@ export class Ocean {
     const c = this.ctx!;
     const flip = Math.cos(this.time * 2.2 + x * 0.03);
     c.save();
+    c.globalAlpha = 0.65;
     c.translate(x, y + Math.sin(this.time * 1.6 + x * 0.02) * 4);
     c.rotate(Math.sin(this.time * 1.3 + x * 0.05) * 0.3 * dir);
     c.scale(s * 1.4, s * 1.4 * Math.max(0.15, Math.abs(flip)));
@@ -594,8 +595,8 @@ export class Ocean {
       c.fillStyle = `rgba(190,224,248,${0.08 + seed(i + 2) * 0.26})`;
       c.fillRect(x, yy, big, big);
     }
-    for (let i = 0; i < (l.mobile ? 14 : 26); i++) {
-      const d = i < (l.mobile ? 5 : 10) ? 75 + seed(i + 7) * 45 : this.cameraDepth + (seed(i + 7) - 0.5) * 400;
+    for (let i = 0; i < (l.mobile ? 6 : 11); i++) {
+      const d = i < (l.mobile ? 2 : 4) ? 75 + seed(i + 7) * 45 : this.cameraDepth + (seed(i + 7) - 0.5) * 400;
       const yy = worldY(d);
       if (yy < sea + 20 || yy < -20 || yy > h + 20) continue;
       const direction = i % 2 ? 1 : -1;

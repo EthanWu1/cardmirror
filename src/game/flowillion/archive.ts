@@ -647,64 +647,27 @@ const VAULT_BANDS: readonly (readonly Prop[])[] = [
 
 // ---- composing the tiles --------------------------------------------
 
+/**
+ * Each zone is a calm field of one colour with a few widely spaced props
+ * standing in the side bands, washed toward the field colour so they read
+ * as muted silhouettes (the way OpenKrillion's rocks and weed do) and the
+ * game's own panels carry the contrast.
+ */
 interface Zone {
   bands: readonly (readonly Prop[])[];
-  wall: (c: Ctx, w: number, y0: number, k: number) => void;
-  /** Colour of the floor beam under each level. */
-  beam: string;
-  tint: string;
-  tintAlpha: number;
+  /** The field colour, and a slightly lighter one for the soft banding. */
+  field: string;
+  lighter: string;
+  /** How strongly the props are washed toward the field colour (0-1). */
+  wash: number;
+  /** A soft light that pools by some of the props. */
+  light: string;
 }
 
-const stripes = (c: Ctx, w: number, y0: number, a: string, b: string): void => {
-  for (let x = 0; x < w; x += 28) {
-    rect(c, x, y0, 14, BAND_H, a);
-    rect(c, x + 14, y0, 14, BAND_H, b);
-  }
-};
-
 const ZONES: readonly Zone[] = [
-  {
-    bands: STACK_BANDS,
-    beam: '#3a2618',
-    tint: '#0e0a1a',
-    tintAlpha: 0.28,
-    wall: (c, w, y0, k) => {
-      stripes(c, w, y0, '#2a2038', '#251c33');
-      rect(c, 0, y0 + BAND_H - 90, w, 90, '#3a2a30');
-      rect(c, 0, y0 + BAND_H - 92, w, 4, '#6b4a30');
-      for (let x = 0; x < w; x += 80) rect(c, x + 6, y0 + BAND_H - 82, 68, 70, '#31242c');
-      void k;
-    },
-  },
-  {
-    bands: FILE_BANDS,
-    beam: '#2a3540',
-    tint: '#050b14',
-    tintAlpha: 0.3,
-    wall: (c, w, y0) => {
-      rect(c, 0, y0, w, BAND_H, '#16222c');
-      for (let y = 0; y < BAND_H; y += 70) rect(c, 0, y0 + y, w, 2, '#0e1820');
-      for (let x = 0; x < w; x += 110) {
-        rect(c, x, y0, 2, BAND_H, '#0e1820');
-        for (let y = 20; y < BAND_H; y += 70) disc(c, x + 8, y0 + y, 2, '#2e4252');
-      }
-    },
-  },
-  {
-    bands: VAULT_BANDS,
-    beam: '#1a2430',
-    tint: '#02060e',
-    tintAlpha: 0.3,
-    wall: (c, w, y0) => {
-      rect(c, 0, y0, w, BAND_H, '#0e1620');
-      for (let x = 0; x < w; x += 140) {
-        rect(c, x, y0, 140, 2, '#2a3a4a');
-        rect(c, x, y0, 2, BAND_H, '#1a2634');
-        for (const [dx, dy] of [[8, 8], [128, 8], [8, BAND_H - 12], [128, BAND_H - 12]] as const) disc(c, x + dx, y0 + dy, 3, '#3a4a5a');
-      }
-    },
-  },
+  { bands: STACK_BANDS, field: '#17132a', lighter: '#1f1a38', wash: 0.62, light: '#ffd16622' },
+  { bands: FILE_BANDS, field: '#0e1a28', lighter: '#14253a', wash: 0.64, light: '#47ced91a' },
+  { bands: VAULT_BANDS, field: '#09111c', lighter: '#101c2c', wash: 0.64, light: '#ffd16622' },
 ];
 
 /** Free band widths on each side for a given screen width. */
@@ -714,37 +677,43 @@ function bands(w: number): { left: number; right: number; mid: number } {
   return { left: side, right: w - side, mid };
 }
 
-function fill(c: Ctx, props: readonly Prop[], x0: number, x1: number, floor: number, seed: number): void {
-  let x = x0 - Math.floor(hash(seed) * 30);
+/** Props with wide gaps, and about a third of the slots left empty. */
+function fill(c: Ctx, props: readonly Prop[], x0: number, x1: number, floor: number, seed: number, light: string): void {
+  let x = x0 + Math.floor(hash(seed) * 80);
   let i = 0;
   while (x < x1) {
     const prop = pick(props, seed * 31 + i * 7 + Math.floor(x));
-    x += prop(c, x, floor, seed * 101 + i) + 6 + Math.floor(hash(seed + i) * 3) * 8;
+    if (hash(seed * 5 + i) < 0.34) {
+      x += 120 + Math.floor(hash(seed + i * 3) * 4) * 40;
+    } else {
+      const used = prop(c, x, floor, seed * 101 + i);
+      if (hash(seed * 9 + i) > 0.6) glow(c, x + used / 2, floor - 140, 130, light);
+      x += used + 90 + Math.floor(hash(seed + i) * 5) * 50;
+    }
     i++;
   }
 }
 
 function paintZone(c: Ctx, w: number, zone: Zone, zoneIndex: number): void {
   const { left, right } = bands(w);
+  // The field: plain, with soft lighter bands (the same colour at both
+  // ends, so the tile repeats without a seam).
+  const g = c.createLinearGradient(0, 0, 0, TILE_H);
+  g.addColorStop(0, zone.field);
+  g.addColorStop(0.5, zone.lighter);
+  g.addColorStop(1, zone.field);
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, TILE_H);
   for (let b = 0; b < TILE_H / BAND_H; b++) {
     const y0 = b * BAND_H, floor = y0 + BAND_H - 16;
     const props = zone.bands[(b + zoneIndex) % zone.bands.length]!;
     const seed = zoneIndex * 40 + b * 9 + 3;
-    zone.wall(c, w, y0, seed);
-    // A dim copy of the level behind the middle, then the lit sides.
-    c.save();
-    c.beginPath();
-    c.rect(0, y0, w, BAND_H);
-    c.clip();
-    c.globalAlpha = 0.2;
-    fill(c, props, -20, w, floor, seed + 500);
-    c.globalAlpha = 1;
     if (left > 90) {
       c.save();
       c.beginPath();
       c.rect(0, y0, left, BAND_H);
       c.clip();
-      fill(c, props, -20, left + 60, floor, seed);
+      fill(c, props, -40, left, floor, seed, zone.light);
       c.restore();
     }
     if (w - right > 90) {
@@ -752,26 +721,19 @@ function paintZone(c: Ctx, w: number, zone: Zone, zoneIndex: number): void {
       c.beginPath();
       c.rect(right, y0, w - right, BAND_H);
       c.clip();
-      fill(c, props, right - 60, w + 40, floor, seed + 77);
+      fill(c, props, right, w + 40, floor, seed + 77, zone.light);
       c.restore();
     }
-    c.restore();
-    // The floor beam under the level, with a shadow below it.
-    rect(c, 0, floor, w, 16, zone.beam);
-    rect(c, 0, floor, w, 2, shade(zone.beam, 2.2));
-    rect(c, 0, floor + 14, w, 2, shade(zone.beam, 0.5));
-    for (let x = 0; x < w; x += 120) rect(c, x, floor + 2, 2, 12, shade(zone.beam, 0.6));
   }
+  // Wash the props toward the field colour, so they sit behind the game.
   c.save();
-  c.globalAlpha = zone.tintAlpha;
-  c.fillStyle = zone.tint;
+  c.globalAlpha = zone.wash;
+  c.fillStyle = zone.field;
   c.fillRect(0, 0, w, TILE_H);
   c.restore();
-  // Dust and loose pages in the air.
-  for (let i = 0; i < 70; i++) rect(c, hash(i + 3 + zoneIndex) * w, hash(i + 77 + zoneIndex) * TILE_H, 2, 2, '#f4ecd822');
-  for (let i = 0; i < 24; i++) rect(c, hash(i + 11 + zoneIndex) * w, hash(i + 41 + zoneIndex) * TILE_H, 12, 8, '#d8cfb414');
+  // A few specks of dust.
+  for (let i = 0; i < 40; i++) rect(c, hash(i + 3 + zoneIndex) * w, hash(i + 77 + zoneIndex) * TILE_H, 2, 2, '#f4ecd81c');
 }
-
 export class Archive {
   private tiles: HTMLCanvasElement[] = [];
   private width = 0;
