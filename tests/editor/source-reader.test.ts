@@ -275,7 +275,7 @@ describe('the reader panel', () => {
     await flush();
     expect(sourceReaderState()).toBe('error');
     expect(q('.pmd-sr-error')!.getAttribute('role')).toBe('alert');
-    expect(q('.pmd-sr-error-msg')!.textContent).toBe('The site refused the request (HTTP 403). Open it in your browser, or paste the text into Card from URL.');
+    expect(q('.pmd-sr-error-msg')!.textContent).toBe('The site refused the request (HTTP 403). Open it in your browser, or copy the text there and use Paste text.');
     q<HTMLButtonElement>('.pmd-sr-error-open')!.click();
     expect(opened).toEqual(['https://lantern.example/paywalled']);
     expect(q('.pmd-sr-error-retry')).not.toBeNull();
@@ -387,9 +387,9 @@ describe('the reader panel', () => {
 
   it('error messages drop the dialog’s paste advice for the reader’s own', () => {
     expect(readerMessage('No article text was found on that page. Copy the article from your browser and paste it here.')).toBe(
-      'No article text was found on that page. Open it in your browser, or paste the text into Card from URL.',
+      'No article text was found on that page. Open it in your browser, or copy the text there and use Paste text.',
     );
-    expect(readerMessage('Could not fetch the page. Paste the article text instead.')).toBe('Could not fetch the page. Open it in your browser, or paste the text into Card from URL.');
+    expect(readerMessage('Could not fetch the page. Paste the article text instead.')).toBe('Could not fetch the page. Open it in your browser, or copy the text there and use Paste text.');
   });
 
   it('Open in browser goes to the paper page for an id', () => {
