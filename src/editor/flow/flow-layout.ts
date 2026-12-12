@@ -90,7 +90,6 @@ export function layoutTree(tree: FlowTree, colCount: number): FlowLayout {
     const entry = tree.get(id);
     const col = colOf.get(id) ?? 0;
     if (!entry || col + 1 >= cols || !colHasEntries[col + 1]) continue;
-    if (entry.status === 'conceded') continue;
     if (tree.childrenOf(id).length > 0) continue;
     unanswered.add(id);
   }

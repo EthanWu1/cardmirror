@@ -305,58 +305,6 @@
   pointer-events: none;
 }
 
-/* Marks: a small tinted tag in the corner (title gives the full word). */
-.cm-flow-cell[data-status]::after {
-  position: absolute;
-  top: calc(var(--cm-flow-mid) - 8.5px * var(--cm-flow-scale));
-  right: calc(8px * var(--cm-flow-scale));
-  --cm-flow-mark: var(--pmd-c-text-secondary);
-  padding: 0 calc(5px * var(--cm-flow-scale));
-  border-radius: 999px;
-  font-size: calc(10.5px * var(--cm-flow-scale));
-  font-weight: 650;
-  font-style: normal;
-  line-height: calc(17px * var(--cm-flow-scale));
-  color: color-mix(in srgb, var(--cm-flow-mark) 85%, var(--pmd-c-text));
-  background: color-mix(in srgb, var(--cm-flow-mark) 14%, var(--cm-flow-paper));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cm-flow-mark) 30%, transparent);
-  pointer-events: none;
-}
-
-.cm-flow-cell[data-status='dropped']::after {
-  content: 'Drop';
-  --cm-flow-mark: var(--pmd-c-warning);
-}
-
-.cm-flow-cell[data-status='conceded']::after {
-  content: 'Conc';
-  --cm-flow-mark: var(--pmd-c-success);
-}
-
-.cm-flow-cell[data-status='extended']::after {
-  content: 'Ext';
-  --cm-flow-mark: var(--pmd-c-accent);
-}
-
-.cm-flow-cell[data-status='turned']::after {
-  content: 'Turn';
-  --cm-flow-mark: var(--pmd-c-comment-thread, var(--pmd-c-accent));
-}
-
-:root[data-theme='dark'] .cm-flow-cell[data-status]::after {
-  color: color-mix(in srgb, var(--cm-flow-mark) 70%, var(--pmd-c-text));
-  background: color-mix(in srgb, var(--cm-flow-mark) 22%, var(--cm-flow-paper));
-}
-
-.cm-flow-cell[data-status] .cm-flow-text {
-  padding-right: calc(var(--cm-flow-pad-x) + 40px * var(--cm-flow-scale));
-}
-
-.cm-flow-cell[data-status='conceded'] .cm-flow-text,
-.cm-flow-cell[data-status='dropped'] .cm-flow-text {
-  opacity: 0.72;
-}
-
 .cm-flow-cell.is-match .cm-flow-text {
   background: color-mix(in srgb, var(--pmd-c-highlight-default, #ff0) 45%, transparent);
 }

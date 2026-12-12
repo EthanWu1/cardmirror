@@ -60,8 +60,6 @@ describe('FlowStore structure', () => {
     expect(store.layout(flowId).unanswered.size).toBe(0);
     store.insertAnswer(flowId, a, 'answer');
     expect([...store.layout(flowId).unanswered]).toEqual([b]);
-    store.toggleStatus(flowId, b, 'conceded');
-    expect(store.layout(flowId).unanswered.size).toBe(0);
   });
 
   it('createAt keeps a new argument on the clicked row without moving others', () => {
@@ -233,12 +231,10 @@ describe('FlowStore sheets and persistence', () => {
     const { store, flowId } = setup();
     const a = store.createAt(flowId, 0, 0, 'A')!;
     const answer = store.insertAnswer(flowId, a, 'answer')!;
-    store.toggleStatus(flowId, answer, 'turned');
     store.toggleBold(flowId, [a]);
     const bytes = serializeFlowFile({ round: store.toRound() });
     const reopened = new FlowStore(parseFlowFile(bytes).round);
     expect(cells(reopened, flowId)).toEqual(['0,0:A', '0,1:answer']);
-    expect(reopened.entry(flowId, answer)!.status).toBe('turned');
     expect(reopened.entry(flowId, a)!.bold).toBe(true);
     // The v1 grid older builds read has the same text.
     const grid = parseFlowFile(bytes).round.flows[0]!.rows;

@@ -143,10 +143,21 @@ describe('file keeps the v1 grid plus round.argumentModel', () => {
     const file = parseFlowFile(fixture('ld-round.cmflow'));
     const saved = withModel(file.round);
     const sheet = saved.argumentModel!.sheets[0]!;
-    sheet.entries[0]!.status = 'extended';
+    sheet.entries[0]!.italic = true;
     const reread = parseFlowFile(serializeFlowFile({ round: saved }));
     const entries = roundEntries(reread.round).get(sheet.flowId)!;
-    expect(entries.find((e) => e.id === sheet.entries[0]!.id)?.status).toBe('extended');
+    expect(entries.find((e) => e.id === sheet.entries[0]!.id)?.italic).toBe(true);
+  });
+
+  it('opens files from builds that had status marks and drops the marks', () => {
+    const file = parseFlowFile(fixture('ld-round.cmflow'));
+    const saved = withModel(file.round);
+    const sheet = saved.argumentModel!.sheets[0]!;
+    (sheet.entries[0] as unknown as Record<string, unknown>).status = 'extended';
+    const reread = parseFlowFile(serializeFlowFile({ round: saved }));
+    const entry = roundEntries(reread.round).get(sheet.flowId)!.find((e) => e.id === sheet.entries[0]!.id)!;
+    expect(entry.text).toBe(sheet.entries[0]!.text);
+    expect('status' in entry).toBe(false);
   });
 
   it('rebuilds from the grid when an older build edited it', () => {

@@ -62,13 +62,9 @@ describe('Flowline-style keys', () => {
     expect(edit('Escape')).toEqual({ kind: 'stopEdit' });
   });
 
-  it('D C E T mark an entry when not editing; Shift types a capital instead', () => {
-    expect(nav('d')).toEqual({ kind: 'mark', status: 'dropped' });
-    expect(nav('c')).toEqual({ kind: 'mark', status: 'conceded' });
-    expect(nav('e')).toEqual({ kind: 'mark', status: 'extended' });
-    expect(nav('t')).toEqual({ kind: 'mark', status: 'turned' });
+  it('D C E T type like any other letter (there are no mark keys)', () => {
+    for (const k of ['d', 'c', 'e', 't']) expect(nav(k)).toEqual({ kind: 'type', text: k });
     expect(nav('D', { shiftKey: true })).toEqual({ kind: 'type', text: 'D' });
-    expect(nav('d', {}, false)).toEqual({ kind: 'type', text: 'd' });
     expect(edit('d')).toBeNull();
   });
 

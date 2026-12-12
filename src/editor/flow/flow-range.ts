@@ -12,7 +12,6 @@
  * - FLOW_CLIP_MIME: the private format, so a Flow-to-Flow paste keeps the
  *   shape and each cell's marks exactly.
  */
-import { isFlowEntryStatus, type FlowEntryStatus } from './flow-schema.js';
 
 export const FLOW_CLIP_MIME = 'application/x-cardmirror-flow+json';
 /** Hard limits on a pasted range: a hostile clipboard cannot make the
@@ -39,7 +38,6 @@ export interface FlowClipCell {
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
-  status?: FlowEntryStatus;
 }
 
 export interface FlowClip {
@@ -159,7 +157,6 @@ export function readClipValue(raw: unknown): FlowClip | null {
       if (rawCell.bold === true) cell.bold = true;
       if (rawCell.italic === true) cell.italic = true;
       if (rawCell.underline === true) cell.underline = true;
-      if (isFlowEntryStatus(rawCell.status)) cell.status = rawCell.status;
       row.push(cell);
     }
     cells.push(row);

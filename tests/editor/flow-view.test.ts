@@ -123,20 +123,16 @@ describe('Flow view', () => {
     expect([...mount.querySelectorAll('.cm-flow-row')]).toEqual(rowsBefore);
   });
 
-  it('marks with D/C/E/T, bolds with Ctrl+B, and undoes with Ctrl+Z', () => {
+  it('D puts no mark on a cell; Ctrl+B bolds and Ctrl+Z undoes', () => {
     open([['A']]);
     grid().focus();
-    key(grid(), 'd');
-    const cell = mount.querySelector<HTMLElement>('.cm-flow-cell.has-entry')!;
-    expect(cell.dataset.mark).toBe('D');
-    expect(cell.title).toBe('Dropped');
     key(grid(), 'b', { ctrlKey: true });
-    expect(mount.querySelector('.cm-flow-cell.has-entry')!.classList.contains('is-bold')).toBe(true);
+    const cell = mount.querySelector<HTMLElement>('.cm-flow-cell.has-entry')!;
+    expect(cell.classList.contains('is-bold')).toBe(true);
+    expect(cell.dataset.mark).toBeUndefined();
+    expect(cell.dataset.status).toBeUndefined();
     key(grid(), 'z', { ctrlKey: true });
-    key(grid(), 'z', { ctrlKey: true });
-    const after = mount.querySelector<HTMLElement>('.cm-flow-cell.has-entry')!;
-    expect(after.dataset.mark).toBeUndefined();
-    expect(after.classList.contains('is-bold')).toBe(false);
+    expect(mount.querySelector('.cm-flow-cell.has-entry')!.classList.contains('is-bold')).toBe(false);
   });
 
   it('Alt+Down moves an argument below its sibling', () => {

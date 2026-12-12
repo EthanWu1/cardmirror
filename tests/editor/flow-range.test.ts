@@ -49,7 +49,7 @@ const sample: FlowClip = {
   shape: 'range',
   cells: [
     [{ text: 'Util is the standard', bold: true }, { text: 'No — rights first' }, null],
-    [null, { text: 'Extinction <outweighs> & "more"', status: 'extended' }, null],
+    [null, { text: 'Extinction <outweighs> & "more"' }, null],
   ],
 };
 
@@ -179,16 +179,15 @@ describe('FlowStore ranges', () => {
 
   it('pasting over entries rewrites their text and marks; undo restores both', () => {
     const { store, flowId } = sampleSheet();
-    const clip: FlowClip = { v: 1, shape: 'range', cells: [[{ text: 'X', italic: true, status: 'dropped' }, { text: 'Y' }]] };
+    const clip: FlowClip = { v: 1, shape: 'range', cells: [[{ text: 'X', italic: true }, { text: 'Y' }]] };
     store.pasteRange(flowId, 2, 0, clip);
     expect(cells(store, flowId)).toContain('2,0:X');
     expect(cells(store, flowId)).toContain('2,1:Y');
     const b = store.layout(flowId).at(2, 0)!;
-    expect(store.entry(flowId, b)).toMatchObject({ italic: true, status: 'dropped' });
+    expect(store.entry(flowId, b)).toMatchObject({ italic: true });
     store.undo();
     expect(cells(store, flowId)).toContain('2,0:B');
     expect(store.entry(flowId, b)!.italic).toBeUndefined();
-    expect(store.entry(flowId, b)!.status).toBeUndefined();
   });
 
   it('columns past the last speech join the last one', () => {

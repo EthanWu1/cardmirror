@@ -13,7 +13,7 @@
  */
 import { commandForKey, type FlowCaretEdges, type FlowCommand } from './flow-keys.js';
 import { revealScrollLeft, stepSheet, tabInkTransform, tabStripEdges } from './flow-tab-strip.js';
-import { FLOW_STATUS_LABEL, type FlowEntry } from './flow-schema.js';
+import type { FlowEntry } from './flow-schema.js';
 import { isStructuredPaste, type FlowFocus, type FlowStore, type FlowStoreEvent } from './flow-store.js';
 import type { FlowLayout } from './flow-layout.js';
 import type { FlowSide } from './flow-types.js';
@@ -67,7 +67,6 @@ const TRAILING_ROWS = 24;
 const OVERSCAN_ROWS = 8;
 const DENSITY_KEY = 'cm-flow-density';
 const ROW_MIN_PX: Record<FlowDensity, number> = { compact: 27, comfortable: 35 };
-const MARK_LETTER: Record<string, string> = { dropped: 'D', conceded: 'C', extended: 'E', turned: 'T' };
 /** Row flag: a new top-level argument starts on this row (a firmer rule). */
 const BAND_START = 1;
 /** How long focus() keeps retrying while the Flow is not yet on screen. */
@@ -565,11 +564,8 @@ export class FlowView {
       }
       case 'entry': {
         if (event.flowId !== this.activeFlowId) return;
-        const before = this.cellByEntry.get(event.entryId)?.dataset.status;
         this.relayout();
         this.repatchVisible();
-        const cell = this.cellByEntry.get(event.entryId);
-        if (cell?.dataset.status && cell.dataset.status !== before) this.popMark(cell);
         return;
       }
       case 'structure':
@@ -727,7 +723,6 @@ export class FlowView {
     for (const [k, what] of [
       ['Enter', 'new argument'],
       ['Tab', 'answer it'],
-      ['D C E T', 'mark'],
     ] as const) {
       const item = el('span', 'cm-flow-empty-key');
       const kbd = el('kbd', '');
@@ -924,15 +919,6 @@ export class FlowView {
     const link = entry ? this.linkShape.get(entry.id) : undefined;
     if (link) cell.dataset.link = link;
     else delete cell.dataset.link;
-    if (entry?.status) {
-      cell.dataset.mark = MARK_LETTER[entry.status] ?? '';
-      cell.dataset.status = entry.status;
-      cell.title = FLOW_STATUS_LABEL[entry.status];
-    } else {
-      delete cell.dataset.mark;
-      delete cell.dataset.status;
-      cell.removeAttribute('title');
-    }
     if (entry) this.patchFindClass(cell, entry);
     else cls.remove('is-match');
   }
@@ -1525,20 +1511,6 @@ export class FlowView {
         });
       }
     }
-  }
-
-  /** A mark (D C E T) pops into its corner. */
-  private popMark(cell: HTMLElement): void {
-    this.play(
-      cell,
-      [
-        { opacity: 0, transform: 'scale(0.4)' },
-        { opacity: 1, transform: 'scale(1.12)', offset: 0.6 },
-        { opacity: 1, transform: 'none' },
-      ],
-      220,
-      { pseudoElement: '::after' },
-    );
   }
 
   /** Put the ring on the active cell. It glides (transform) from the last
@@ -2292,9 +2264,6 @@ export class FlowView {
         this.onEditorInput();
         return;
       }
-      case 'mark':
-        if (entryId) this.store.toggleStatus(flowId, entryId, command.status);
-        return;
       case 'bold':
         if (entryId) this.store.toggleBold(flowId, [entryId]);
         return;

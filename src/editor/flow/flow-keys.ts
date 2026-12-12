@@ -12,7 +12,6 @@
  *   F2 / typing    edit (typing replaces, like a spreadsheet)
  *   Escape         stop editing
  *   Alt+Enter      line break inside an entry
- *   D C E T        dropped / conceded / extended / turned (not editing)
  *   Ctrl+B Z Y     bold, undo, redo (Ctrl+Shift+Z redoes too)
  *   F3             next find match (Shift+F3 previous)
  *   Ctrl+= - 0     zoom the sheet in / out / back to 100%
@@ -21,8 +20,6 @@
  * Ctrl+C / X / V are left to the browser so copy / cut / paste events fire
  * with real clipboard access; the view handles those events.
  */
-import { FLOW_STATUS_BY_KEY, type FlowEntryStatus } from './flow-schema.js';
-
 export type FlowKeyMode = 'nav' | 'edit';
 
 export interface FlowKeyInput {
@@ -46,7 +43,6 @@ export type FlowCommand =
   | { kind: 'type'; text: string }
   | { kind: 'stopEdit' }
   | { kind: 'newline' }
-  | { kind: 'mark'; status: FlowEntryStatus }
   | { kind: 'bold' }
   | { kind: 'undo' }
   | { kind: 'redo' }
@@ -157,9 +153,6 @@ export function commandForKey(input: FlowKeyInput, mode: FlowKeyMode, ctx: FlowK
   }
 
   if (key.length === 1) {
-    // Shift+letter types (a capital), so marks never eat the start of a word.
-    const status = ctx.hasEntry && !shift ? FLOW_STATUS_BY_KEY[lower] : undefined;
-    if (status) return { kind: 'mark', status };
     if (key === ' ' && ctx.hasEntry) return { kind: 'edit' };
     return { kind: 'type', text: key };
   }

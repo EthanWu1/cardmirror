@@ -13,25 +13,6 @@
  * is rebuilt from the grid (flow-migrate.ts), so no text is ever lost.
  */
 
-export type FlowEntryStatus = 'dropped' | 'conceded' | 'extended' | 'turned';
-
-export const FLOW_ENTRY_STATUSES: readonly FlowEntryStatus[] = ['dropped', 'conceded', 'extended', 'turned'];
-
-/** Single-key marks (not editing): D, C, E, T. */
-export const FLOW_STATUS_BY_KEY: Readonly<Record<string, FlowEntryStatus>> = {
-  d: 'dropped',
-  c: 'conceded',
-  e: 'extended',
-  t: 'turned',
-};
-
-export const FLOW_STATUS_LABEL: Readonly<Record<FlowEntryStatus, string>> = {
-  dropped: 'Dropped',
-  conceded: 'Conceded',
-  extended: 'Extended',
-  turned: 'Turned',
-};
-
 export interface FlowEntry {
   id: string;
   /** Column (speech) index in the sheet. */
@@ -42,7 +23,6 @@ export interface FlowEntry {
   order: number;
   text: string;
   bold?: boolean;
-  status?: FlowEntryStatus;
   /** Blank rows kept above this entry's block (preserves a grid's spacing). */
   gapBefore?: number;
   italic?: boolean;
@@ -81,10 +61,6 @@ export function fnv1a(input: string, seed = 0x811c9dc5): string {
   return hash.toString(16).padStart(8, '0');
 }
 
-export function isFlowEntryStatus(value: unknown): value is FlowEntryStatus {
-  return typeof value === 'string' && (FLOW_ENTRY_STATUSES as readonly string[]).includes(value);
-}
-
 /** Validate a stored argument model. Returns null when it is unusable. */
 export function readArgumentModel(raw: unknown): FlowArgumentModel | null {
   if (!isRecord(raw) || raw.v !== 2 || !Array.isArray(raw.sheets)) return null;
@@ -114,7 +90,6 @@ function readEntry(raw: unknown): FlowEntry | null {
     text: typeof raw.text === 'string' ? raw.text : String(raw.text ?? ''),
   };
   if (raw.bold === true) entry.bold = true;
-  if (isFlowEntryStatus(raw.status)) entry.status = raw.status;
   const gap = Number(raw.gapBefore);
   if (Number.isInteger(gap) && gap > 0) entry.gapBefore = Math.min(gap, 10000);
   if (raw.italic === true) entry.italic = true;

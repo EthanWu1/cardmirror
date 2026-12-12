@@ -16,7 +16,7 @@ import type { FlowColumn, FlowRound, FlowSheet, FlowSide } from './flow-types.js
 import { layoutTree, MAX_LAYOUT_ROWS, ownerForPosition, type FlowLayout, type FlowTree } from './flow-layout.js';
 import { MAX_CLIP_ROWS, type CellRect, type FlowClip, type FlowClipCell } from './flow-range.js';
 import { attachModel, EntryTree, gridToModel, hasText, roundEntries } from './flow-migrate.js';
-import { createEntryId, type FlowEntry, type FlowEntryStatus } from './flow-schema.js';
+import { createEntryId, type FlowEntry } from './flow-schema.js';
 
 export type FlowStoreEvent =
   | { type: 'text'; flowId: string; entryId: string }
@@ -616,34 +616,6 @@ export class FlowStore {
     this.touch();
   }
 
-  /** Toggle a status mark (setting the same mark again clears it). */
-  toggleStatus(flowId: string, entryId: string, status: FlowEntryStatus): void {
-    const state = this.state(flowId);
-    const entry = state?.entries.get(entryId);
-    if (!state || !entry) return;
-    const previous = entry.status;
-    const next = previous === status ? undefined : status;
-    const apply = (value: FlowEntryStatus | undefined): void => {
-      if (value) entry.status = value;
-      else delete entry.status;
-      // `conceded` changes the unanswered set.
-      state.layout = null;
-      this.emitEntry(flowId, entryId);
-    };
-    this.sealed = true;
-    apply(next);
-    this.commit({
-      undo: () => apply(previous),
-      redo: () => apply(next),
-      before: 0,
-      after: 0,
-      at: this.now(),
-      focusUndo: { flowId, entryId },
-      focusRedo: { flowId, entryId },
-    });
-    this.touch();
-  }
-
   // ── clipboard ────────────────────────────────────────────────────────
 
   /** An entry and its answers as TSV (its block of the grid). */
@@ -763,7 +735,6 @@ export class FlowStore {
         if (entry.bold) cell.bold = true;
         if (entry.italic) cell.italic = true;
         if (entry.underline) cell.underline = true;
-        if (entry.status) cell.status = entry.status;
         row.push(cell);
       }
       cells.push(row);
@@ -863,8 +834,6 @@ export class FlowStore {
               if (cell.bold) entry.bold = true;
               if (cell.italic) entry.italic = true;
               if (cell.underline) entry.underline = true;
-              if (cell.status) entry.status = cell.status;
-              if (cell.status) state.layout = null;
             }
           }
           if (id) entryIds.push(id);
@@ -879,30 +848,27 @@ export class FlowStore {
     };
   }
 
-  /** Set an entry's marks (bold, italic, underline, status) to a cell's, undoably. */
+  /** Set an entry's marks (bold, italic, underline) to a cell's, undoably. */
   private setStyle(flowId: string, entryId: string, style: Omit<FlowClipCell, 'text'>): void {
     const state = this.state(flowId);
     const entry = state?.entries.get(entryId);
     if (!state || !entry) return;
-    type Marks = Pick<FlowEntry, 'bold' | 'italic' | 'underline' | 'status'>;
+    type Marks = Pick<FlowEntry, 'bold' | 'italic' | 'underline'>;
     const read = (): Marks => ({
       bold: entry.bold,
       italic: entry.italic,
       underline: entry.underline,
-      status: entry.status,
     });
     const previous = read();
     const next: Marks = {
       bold: style.bold || undefined,
       italic: style.italic || undefined,
       underline: style.underline || undefined,
-      status: style.status,
     };
     if (
       Boolean(previous.bold) === Boolean(next.bold) &&
       Boolean(previous.italic) === Boolean(next.italic) &&
-      Boolean(previous.underline) === Boolean(next.underline) &&
-      previous.status === next.status
+      Boolean(previous.underline) === Boolean(next.underline)
     ) {
       return;
     }
@@ -911,8 +877,6 @@ export class FlowStore {
         if (marks[key]) entry[key] = true;
         else delete entry[key];
       }
-      if (marks.status) entry.status = marks.status;
-      else delete entry.status;
       state.layout = null;
       this.emitEntry(flowId, entryId);
     };
