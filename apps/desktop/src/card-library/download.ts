@@ -212,7 +212,7 @@ function checkRedirect(location: string, base: string): string {
   }
   const host = u.hostname.toLowerCase().replace(/\.+$/, '');
   const ipLike = /^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[');
-  if (u.protocol !== 'https:' || u.username || u.password || ipLike || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || !host.includes('.')) {
+  if (u.protocol !== 'https:' || u.username || u.password || u.port || ipLike || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || !host.includes('.')) {
     throw new DownloadError('refused', 'The download server sent CardMirror somewhere it does not download from.');
   }
   return u.toString();
@@ -266,6 +266,9 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       target = origin;
       redirects = 0;
     }
+    // The sign-in token goes only on a request we chose, never on a hop a
+    // server redirected us to (even one back to openCaselist's route).
+    const redirectedHop = viaRedirect;
     viaRedirect = false;
     if (opts.signal?.aborted) throw new DownloadError('cancelled', 'Download cancelled.');
     let got = 0;
@@ -279,7 +282,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       headers['Range'] = `bytes=${got}-`;
       if (etag) headers['If-Range'] = etag;
     }
-    const toApi = isCaselistDownloadUrl(new URL(target));
+    const toApi = !redirectedHop && isCaselistDownloadUrl(new URL(target));
     if (toApi && opts.bearer) headers['Authorization'] = `Bearer ${opts.bearer}`;
     let res: Response;
     try {

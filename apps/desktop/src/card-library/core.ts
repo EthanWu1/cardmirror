@@ -98,7 +98,7 @@ import { FLAG_HIGHLIGHT } from './card-table.js';
 import { SIG_BYTES } from './near-dup.js';
 import { extrasFromJson } from './enrich.js';
 import { DEFAULT_ZIP_LIMITS, ZipFile, readZipDirectory, type ZipLimits } from './zip-reader.js';
-import { DownloadError, checkBulkUrl, downloadResumable, isCaselistDownloadUrl, type FetchLike } from './download.js';
+import { DownloadError, bulkHostAllowed, checkBulkUrl, downloadResumable, isCaselistDownloadUrl, type FetchLike } from './download.js';
 import {
   PACK_EXT,
   PackError,
@@ -1162,6 +1162,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       await downloadResumable({
         url: s.url!,
         ...(bearer ? { bearer } : {}),
+        // A redirect may only go to openCaselist's own hosts or its bucket.
+        allowRedirect: (u) => bulkHostAllowed(u.hostname),
         partPath: partPathOf(s),
         ...(opts.fetch ? { fetch: opts.fetch } : {}),
         ...(opts.sleep ? { sleep: opts.sleep } : {}),

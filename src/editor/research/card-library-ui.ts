@@ -12,7 +12,7 @@
 
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorView } from 'prosemirror-view';
-import { schema } from '../../schema/index.js';
+import { schema, isSafeLinkHref } from '../../schema/index.js';
 import { showToast } from '../toast.js';
 import { settings } from '../settings.js';
 import { CLIPBOARD_BUSY_MESSAGE } from '../clipboard-write.js';
@@ -76,14 +76,18 @@ const INSERT_MESSAGES: Record<InsertResult, string> = {
  * A library card's JSON (from source files or a pack someone else made) as
  * a node safe to insert: it must be a card, every comment mark is dropped
  * (a pack could otherwise tie its text to comment threads in the user's
- * document), and the schema's content and attribute checks run (which
- * nodeFromJSON alone skips). Throws on anything else.
+ * document), a link whose href is not a plain navigable one (javascript:,
+ * data: and the like) is dropped with the text kept, and the schema's
+ * content and attribute checks run (which nodeFromJSON alone skips).
+ * Throws on anything else.
  */
 export function libraryCardNode(json: unknown): PMNode | null {
   const node = schema.nodeFromJSON(json);
   if (node.type.name !== 'card') return null;
   const strip = (n: PMNode): PMNode => {
-    const marks = n.marks.filter((m) => m.type.name !== 'comment_range');
+    const marks = n.marks.filter(
+      (m) => m.type.name !== 'comment_range' && !(m.type.name === 'link' && !isSafeLinkHref(String(m.attrs['href'] ?? ''))),
+    );
     if (n.isText) return n.mark(marks);
     const kids: PMNode[] = [];
     n.forEach((k) => kids.push(strip(k)));

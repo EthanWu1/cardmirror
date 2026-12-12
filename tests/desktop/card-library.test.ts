@@ -30,7 +30,7 @@ import {
   markedPreview,
 } from '../../apps/desktop/src/card-library/extract.js';
 import { createCardLibraryCore, labelForZip, seasonOf, type CardLibraryCore } from '../../apps/desktop/src/card-library/core.js';
-import { checkBulkUrl, downloadResumable, DownloadError, type FetchLike } from '../../apps/desktop/src/card-library/download.js';
+import { bulkHostAllowed, checkBulkUrl, downloadResumable, DownloadError, type FetchLike } from '../../apps/desktop/src/card-library/download.js';
 import { latestAllZip } from '../../src/editor/card-library-protocol.js';
 
 // ── fixtures ────────────────────────────────────────────────────────────
@@ -524,6 +524,45 @@ describe('bulk download: hosts, signed-in route, disk', () => {
         fetch: async () => new Response(null, { status: 302, headers: { Location: 'https://127.0.0.1/x.zip' } }),
       }),
     ).rejects.toMatchObject({ kind: 'refused' });
+  });
+
+  it('never sends the token on a redirected hop, even one back to openCaselist', async () => {
+    const data = new Uint8Array(5).fill(2);
+    const seen: Array<{ url: string; auth?: string }> = [];
+    let first = true;
+    const fetch: FetchLike = async (url, init) => {
+      seen.push({ url, auth: ((init?.headers ?? {}) as Record<string, string>)['Authorization'] });
+      if (first) {
+        first = false;
+        return new Response(null, { status: 302, headers: { Location: API_URL } });
+      }
+      return bodyResponse(data, 200, { 'Content-Length': '5' });
+    };
+    await downloadResumable({ url: API_URL, partPath: path.join(tmp, 'loop.part'), fetch, bearer: 'tok-9', freeBytes: async () => 1e12 });
+    expect(seen[0]!.auth).toBe('Bearer tok-9');
+    expect(seen[1]!.auth).toBeUndefined();
+  });
+
+  it('refuses a redirect with an explicit port, and one the caller does not allow', async () => {
+    await expect(
+      downloadResumable({
+        url: API_URL,
+        partPath: path.join(tmp, 'port.part'),
+        bearer: 't',
+        fetch: async () => new Response(null, { status: 302, headers: { Location: 'https://storage.example.net:8443/x.zip' } }),
+      }),
+    ).rejects.toMatchObject({ kind: 'refused' });
+    await expect(
+      downloadResumable({
+        url: API_URL,
+        partPath: path.join(tmp, 'allow.part'),
+        bearer: 't',
+        allowRedirect: (u) => bulkHostAllowed(u.hostname),
+        fetch: async () => new Response(null, { status: 302, headers: { Location: 'https://evil.example.net/x.zip' } }),
+      }),
+    ).rejects.toMatchObject({ kind: 'refused' });
+    expect(bulkHostAllowed('caselist-files.s3.us-east-005.backblazeb2.com')).toBe(true);
+    expect(bulkHostAllowed('other-bucket.s3.us-east-005.backblazeb2.com')).toBe(false);
   });
 
   it('asks to sign in again on 401', async () => {

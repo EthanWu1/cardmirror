@@ -439,6 +439,26 @@ describe('libraryCardNode', () => {
     expect(node.textContent).toContain('Invented body text');
   });
 
+  it('drops a link with an unsafe href but keeps its text and safe links', () => {
+    const bad = card([schema.marks['link']!.create({ href: 'javascript:alert(1)' })]);
+    const badNode = libraryCardNode(bad.toJSON())!;
+    let links = 0;
+    badNode.descendants((n) => {
+      if (n.marks.some((m) => m.type.name === 'link')) links++;
+      return true;
+    });
+    expect(links).toBe(0);
+    expect(badNode.textContent).toContain('Invented body text');
+
+    const good = card([schema.marks['link']!.create({ href: 'https://example.org/a' })]);
+    const hrefs: string[] = [];
+    libraryCardNode(good.toJSON())!.descendants((n) => {
+      for (const m of n.marks) if (m.type.name === 'link') hrefs.push(String(m.attrs['href']));
+      return true;
+    });
+    expect(hrefs).toEqual(['https://example.org/a']);
+  });
+
   it('refuses anything that is not a card', () => {
     const para = schema.nodes['card_body']!.create(null, schema.text('Loose text'));
     expect(libraryCardNode(para.toJSON())).toBeNull();
