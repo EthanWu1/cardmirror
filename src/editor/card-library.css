@@ -1,0 +1,146 @@
+/* Card library dialog (card-library-ui.ts). Rides the shared route-dialog
+   surface and buttons from style.css; the result rows, the preview and
+   the source list are its own. */
+.pmd-card-library-dialog {
+  width: 48rem;
+  max-width: calc(100vw - 2rem);
+  height: min(44rem, calc(100vh - 2rem));
+  box-sizing: border-box;
+}
+.pmd-card-library-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.pmd-card-library-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+.pmd-card-library-tab {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pmd-c-text-muted);
+  cursor: pointer;
+}
+.pmd-card-library-tab[aria-selected='true'] {
+  background: var(--pmd-c-accent-soft);
+  border-color: var(--pmd-c-accent);
+  color: var(--pmd-c-text);
+}
+.pmd-card-library-results-section,
+.pmd-card-library-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.pmd-card-library-results-section[hidden],
+.pmd-card-library-sources[hidden] {
+  display: none;
+}
+.pmd-card-library-input {
+  font-size: 0.95rem;
+}
+.pmd-card-library-status,
+.pmd-card-library-summary {
+  min-height: 1.2em;
+  color: var(--pmd-c-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.pmd-card-library-status:empty {
+  display: none;
+}
+.pmd-card-library-status-error {
+  color: var(--pmd-c-danger, #b3261e);
+}
+.pmd-card-library-results,
+.pmd-card-library-source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.pmd-card-library-card,
+.pmd-card-library-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--pmd-c-border-soft, var(--pmd-c-border));
+  border-radius: 4px;
+}
+.pmd-card-library-card:focus,
+.pmd-card-library-card:hover {
+  background: var(--pmd-c-surface-soft, var(--pmd-c-surface));
+  outline: none;
+}
+.pmd-card-library-card:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pmd-c-accent);
+}
+.pmd-card-library-tag {
+  font-weight: 700;
+  line-height: 1.35;
+}
+.pmd-card-library-cite {
+  font-size: 0.85rem;
+  line-height: 1.35;
+  margin-top: 0.15rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pmd-card-library-from,
+.pmd-card-library-source-status {
+  font-size: 0.78rem;
+  color: var(--pmd-c-text-muted);
+  margin-top: 0.15rem;
+}
+.pmd-card-library-preview {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--pmd-c-text-secondary, var(--pmd-c-text));
+}
+.pmd-card-library-preview mark {
+  background: #ffff00;
+  color: var(--pmd-c-band-fg-light, #000);
+}
+.pmd-card-library-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: stretch;
+}
+.pmd-card-library-more {
+  align-self: center;
+}
+.pmd-card-library-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.pmd-card-library-sources .pmd-text-prompt-detail {
+  margin: 0;
+  color: var(--pmd-c-text-muted);
+  line-height: 1.45;
+}
+.pmd-card-library-source-label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pmd-card-library-source-error .pmd-card-library-source-status {
+  color: var(--pmd-c-danger, #b3261e);
+}
+.pmd-card-library-source .pmd-card-library-remove {
+  align-self: center;
+}

@@ -24,6 +24,17 @@ buildSync({
   logLevel: 'warning',
 });
 
+// The card library service (utilityProcess entry): reads the user's own
+// Word files with the app's importer from src/, so it is bundled too.
+buildSync({
+  entryPoints: [path.join(__dirname, '..', 'src', 'card-library', 'service.ts')],
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  outfile: path.join(__dirname, '..', 'dist', 'card-library-service.cjs'),
+  logLevel: 'warning',
+});
+
 // The document host (utilityProcess entry): holds documents shown in
 // more than one window. Bundled because it imports the editor's schema
 // and document plugins from src/.

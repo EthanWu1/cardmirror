@@ -67,6 +67,15 @@ import {
 import { openCardFromUrl } from './card-from-url-ui.js';
 import { promptReadAndCut } from './source-reader-ui.js';
 import {
+  CARD_LIBRARY_ALIASES,
+  CARD_LIBRARY_COMMAND_IDS,
+  CARD_LIBRARY_DEFAULT_KEYS,
+  CARD_LIBRARY_LABELS,
+  isCardLibraryCommandId,
+  type CardLibraryCommandId,
+} from './card-library-commands.js';
+import { openCardLibrary } from './card-library-ui.js';
+import {
   isPluginCommandId,
   pluginCommandIds,
   pluginCommandLabel,
@@ -4716,6 +4725,7 @@ export type RibbonCommandId =
   | 'arrangeWindows'
   | WindowPlaceCommandId
   | CardFromUrlCommandId
+  | CardLibraryCommandId
   | 'toggleCommentsVisible'
   | 'addCommentToSelection'
   | 'addNoteToSelection'
@@ -5009,6 +5019,7 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   'arrangeWindows',
   ...WINDOW_PLACE_COMMAND_IDS,
   ...CARD_FROM_URL_COMMAND_IDS,
+  ...CARD_LIBRARY_COMMAND_IDS,
   'toggleCommentsVisible',
   'addCommentToSelection',
   'addNoteToSelection',
@@ -5245,6 +5256,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   arrangeWindows: 'Arrange Windows',
   ...WINDOW_PLACE_LABELS,
   ...CARD_FROM_URL_LABELS,
+  ...CARD_LIBRARY_LABELS,
   toggleCommentsVisible: 'Show / Hide Comments',
   addCommentToSelection: 'Add Comment to Selection',
   addNoteToSelection: 'Add Note to Selection',
@@ -5485,6 +5497,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   arrangeWindows: ['window arranger', 'arrange for speech', 'tile windows', 'speech doc side by side', 'split screen', 'organize windows'],
   ...WINDOW_PLACE_ALIASES,
   ...CARD_FROM_URL_ALIASES,
+  ...CARD_LIBRARY_ALIASES,
   toggleAutosave: ['enable autosave', 'disable autosave', 'turn on autosave', 'turn off autosave'],
   newWindow: ['new view', 'second view', 'split view', 'open another view of this document', 'duplicate window'],
   markActiveAsSpeech: ['toggle speech doc', 'set speech document'],
@@ -5695,6 +5708,7 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   // Ctrl+Fn+Arrow, so users pick chords that fit their platform.
   ...WINDOW_PLACE_DEFAULT_KEYS,
   ...CARD_FROM_URL_DEFAULT_KEYS,
+  ...CARD_LIBRARY_DEFAULT_KEYS,
   toggleCommentsVisible: '',
   addCommentToSelection: '',
   addNoteToSelection: 'Mod-Shift-n',
@@ -6376,6 +6390,15 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
       }
       if (!view) return false;
       openCardFromUrl(view);
+      return true;
+    };
+  }
+  // Card library: opens its dialog over the view it was run in.
+  if (isCardLibraryCommandId(id)) {
+    return (_state, dispatch, view) => {
+      if (!dispatch) return true;
+      if (!view) return false;
+      openCardLibrary(view);
       return true;
     };
   }
