@@ -490,7 +490,10 @@ function ldPersonQual(o: Json, name: string, deref: (v: unknown) => unknown): st
 
 interface LdArticle {
   title: string;
+  /** The page's own name ("name"), when it has one besides the headline. */
+  name: string;
   date: string;
+  modified: string;
   publication: string;
   url: string;
   authors: ArticleAuthor[];
@@ -536,7 +539,9 @@ function readJsonLd(doc: Document): LdArticle | null {
   const mainEntity = deref(art['mainEntityOfPage']);
   return {
     title: str(art['headline']) || str(art['name']),
+    name: str(art['name']),
     date: str(art['datePublished']) || str(art['dateCreated']) || str(art['dateModified']),
+    modified: str(art['dateModified']),
     publication: str(pub),
     url: str(art['url']) || (typeof mainEntity === 'string' ? mainEntity : str((mainEntity as Json | undefined)?.['@id'])),
     authors,
@@ -969,8 +974,15 @@ export function extractMeta(doc: Document, pageUrl: string, now: Date = new Date
   }
 
   // Publication.
-  const siteName = first(metaContent(doc, 'og:site_name', 'application-name', 'twitter:site').filter((s) => !s.startsWith('@')));
   const htmlTitle = ws(doc.querySelector('title')?.textContent);
+  // A "site name" that is the page's own headline (GAO puts the report
+  // title in og:site_name) names no site.
+  const headlines = [...metaContent(doc, 'twitter:title', 'dc.title', 'citation_title'), splitSiteSuffix(htmlTitle, '').title, ws(doc.querySelector('h1')?.textContent)]
+    .map((t) => t.toLowerCase())
+    .filter(Boolean);
+  const siteName = first(
+    metaContent(doc, 'og:site_name', 'application-name', 'twitter:site').filter((s) => !s.startsWith('@') && !(s.length > 30 && headlines.includes(s.toLowerCase()))),
+  );
   const knownOutlet = url || pageUrl ? outletFromUrl(url || pageUrl) : null;
   const named = first([
     ...metaContent(doc, 'citation_journal_title', 'citation_conference_title', 'citation_book_title'),
@@ -990,7 +1002,25 @@ export function extractMeta(doc: Document, pageUrl: string, now: Date = new Date
     htmlTitle,
     ws(doc.querySelector('h1')?.textContent),
   ]);
-  const title = stripSiteSuffix(rawTitle, publication || siteName);
+  let title = stripSiteSuffix(rawTitle, publication || siteName);
+  // "U.S. GAO - Headline": the site's name in front.
+  for (const site of [publication, siteName, splitSiteSuffix(htmlTitle, '').suffix]) {
+    if (!site || !title.toLowerCase().startsWith(site.toLowerCase())) continue;
+    const rest = /^\s*[|–—\-:•·]\s+(.+)$/.exec(title.slice(site.length));
+    if (rest && rest[1]!.length >= 12) {
+      title = ws(rest[1]);
+      break;
+    }
+  }
+
+  // Wikipedia: the article's name (the JSON-LD headline is its one-line
+  // description), the date it was last edited (what a cite of a wiki
+  // page dates), and "Wikipedia" as the outlet, not the foundation.
+  if (/(?:^|\.)wikipedia\.org$/.test(hostOf(url || pageUrl))) {
+    const name = ws(doc.querySelector('#firstHeading')?.textContent) || ld?.name || stripSiteSuffix(htmlTitle, 'Wikipedia');
+    const edited = ld?.modified ? parseLooseDate(ld.modified, nowYear) : null;
+    return { authors: [], date: edited ?? date, title: name || title, publication: 'Wikipedia', url };
+  }
 
   return { authors, date, title, publication, url };
 }
@@ -999,7 +1029,7 @@ export function extractMeta(doc: Document, pageUrl: string, now: Date = new Date
 
 const JUNK_TAGS = 'script, style, noscript, template, iframe, svg, canvas, form, button, input, select, textarea, nav, footer, aside, figure, figcaption, picture, video, audio, dialog, header';
 const JUNK_ROLES = '[role="navigation"], [role="banner"], [role="contentinfo"], [role="complementary"], [role="dialog"], [role="alert"], [role="search"], [hidden], [aria-hidden="true"]';
-const JUNK_CLASS = /(?:^|[\s_-])(?:references|bibliography|footnotes|endnotes|nav|navbar|menu|breadcrumbs?|share|sharing|social|related|recirc|recommend(?:ed|ations)?|more-stories|read-more|newsletter|subscribe|subscription|signup|sign-up|promo|promotion|sponsor(?:ed)?|ads?|advert(?:isement)?s?|ad-slot|adslot|dfp|outbrain|taboola|cookie|consent|gdpr|banner|popup|modal|overlay|comments?|disqus|footer|sidebar|widget|toolbar|caption|credit|byline|author-bio|bio|tags|topics|paywall|meter|print-only|sr-only|visually-hidden|skip|masthead|header)(?:$|[\s_-])/i;
+const JUNK_CLASS = /(?:^|[\s_-])(?:references|bibliography|footnotes|endnotes|nav|navbar|menu|breadcrumbs?|share|sharing|social|related|recirc|recommend(?:ed|ations)?|more-stories|read-more|newsletter|subscribe|subscription|signup|sign-up|promo|promotion|sponsor(?:ed)?|ads?|advert(?:isement)?s?|ad-slot|adslot|dfp|outbrain|taboola|cookie|consent|gdpr|banner|popup|modal|overlay|comments?|disqus|footer|sidebar|widget|toolbar|caption|credit|byline|author-bio|bio|tags|topics|paywall|meter|print-only|sr-only|visually-hidden|skip|masthead|header|embedded-post|hatnote|shortdescription|noprint|navbox|infobox|side-box|mw-editsection|additional-info|thumbcaption|tmulti|gallery|alt-text)(?:$|[\s_-])/i;
 const KEEP_CLASS = /(?:^|[\s_-])(?:article-?body|articlebody|post-?content|entry-?content|story-?body|main-?content|article-?content|post-?body|rich-?text)(?:$|[\s_-])/i;
 
 const BOILERPLATE = [
@@ -1012,9 +1042,20 @@ const BOILERPLATE = [
   /^we use cookies/i,
   /^photo(?:graph)?\s*(?:by|:)/i,
   /^\(?(?:getty images|ap photo|reuters)\)?/i,
+  // Think-tank footers: "More About This Commentary …", funder notes.
+  /^more about this (?:commentary|report|article|publication|post|piece)\b/i,
+  /^more on this (?:story|topic)$/i,
+  /\bis committed to quality, independence,? and impact\b/i,
+  // A recommended post's meta line: "3 days ago · 160 likes · 205 comments".
+  /^\d+\s+(?:minutes?|hours?|days?|weeks?|months?)\s+ago\s*·.*\b(?:likes?|comments?)\b/i,
 ];
 
-const STRONG_JUNK = /references|bibliography|footnotes|endnotes|comment|disqus|related|recirc|recommend|more-stories|newsletter|subscribe|signup|sign-up|cookie|consent|gdpr|share|social|outbrain|taboola|advert|promo|paywall/i;
+/** Headings that end the article: what follows is apparatus, not prose. */
+const END_HEADING = /^(?:see also|references|notes|footnotes|endnotes|citations|sources|bibliography|further reading|external links)$/i;
+/** A heading over a box of links, often mid-article: skipped, not an end. */
+const RELATED_HEADING = /^related(?: (?:articles|reading|content|stories|coverage))?$/i;
+
+const STRONG_JUNK = /references|bibliography|footnotes|endnotes|comment|disqus|related|recirc|recommend|more-stories|newsletter|subscribe|signup|sign-up|cookie|consent|gdpr|share|social|outbrain|taboola|advert|promo|paywall|embedded-post|hatnote|shortdescription|noprint|navbox|infobox|side-box|mw-editsection/i;
 
 function heavyText(el: Element): boolean {
   const ps = Array.from(el.querySelectorAll('p'));
@@ -1045,6 +1086,11 @@ function removeJunk(root: Element): void {
     // An <header> inside the article holds title/byline, never body text; a
     // <figure> wraps images and captions. Both go.
     el.remove();
+  }
+  // Hidden on the page (short descriptions, screen-reader copies): not read.
+  for (const el of Array.from(root.querySelectorAll('[style*="display"]'))) {
+    // Not a hidden body ("Continue reading" text shown on a click).
+    if (/display\s*:\s*none/i.test(el.getAttribute('style') ?? '') && !heavyText(el)) el.remove();
   }
   for (const el of Array.from(root.querySelectorAll('*'))) {
     if (!el.isConnected) continue;
@@ -1120,6 +1166,17 @@ function pickContainer(body: Element): Element {
       bestScore = s;
     }
   }
+  // Each paragraph in its own deep wrapper (BBC: p > grid item > grid >
+  // block): no parent holds more than one, and the "best" is a single
+  // paragraph. Climb to the nearest ancestor that holds most of them.
+  const scored = Array.from(body.querySelectorAll('p')).filter((p) => ws(p.textContent).length >= 25);
+  const held = (el: Element): number => scored.filter((p) => el.contains(p)).length;
+  const holds = held(best);
+  if (scored.length >= 4 && holds >= 1 && holds <= 2) {
+    const want = Math.ceil(scored.length * 0.5);
+    while (best.parentElement && best !== body && held(best) < want) best = best.parentElement;
+    return best.closest('article') ?? best;
+  }
   // Climb while the parent scores nearly as well: the article's text is
   // split across sibling sections (abstract + body sections).
   while (best.parentElement && best !== body) {
@@ -1159,8 +1216,12 @@ export function extractBody(doc: Document): string[] {
   removeJunk(body);
   const container = pickContainer(body);
   const blocks: Element[] = [];
-  for (const el of Array.from(container.querySelectorAll(PARA_SELECTOR))) {
+  for (const el of Array.from(container.querySelectorAll(`${PARA_SELECTOR}, h1, h5, h6`))) {
     const tag = el.tagName;
+    // "See also", "References", "External links": the article has ended.
+    if (/^H[1-6]$/.test(tag) && blocks.length > 0 && END_HEADING.test(ws(el.textContent).replace(/\[edit\]$/i, '').trim())) break;
+    if (/^H[1-6]$/.test(tag) && RELATED_HEADING.test(ws(el.textContent))) continue;
+    if (/^H[156]$/.test(tag)) continue;
     if (tag === 'DIV') {
       // A div counts only when it holds text directly (sites that use
       // <div> as paragraphs), never as a wrapper of other blocks.

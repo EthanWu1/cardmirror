@@ -348,9 +348,18 @@ export async function fetchArticle(
         }
       : {
           'User-Agent': USER_AGENT,
-          Accept: 'text/html,application/xhtml+xml;q=0.9,application/pdf;q=0.8,*/*;q=0.5',
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,application/pdf;q=0.8,*/*;q=0.5',
           'Accept-Language': 'en-US,en;q=0.9',
           'Accept-Encoding': 'gzip, deflate, br',
+          // The headers every browser sends when a page is opened from the
+          // address bar. Without them some news and .gov sites (and
+          // Wikipedia, at times) refuse the request as automated. They say
+          // nothing about the user.
+          'Sec-Fetch-Dest': 'document',
+          'Sec-Fetch-Mode': 'navigate',
+          'Sec-Fetch-Site': 'none',
+          'Sec-Fetch-User': '?1',
+          'Upgrade-Insecure-Requests': '1',
         };
   const race = <T>(p: Promise<T>): Promise<T> =>
     Promise.race([

@@ -127,10 +127,11 @@ body.pmd-tabbed .pmd-sr {
 /* The article: the body font and Normal size from Settings, the
    editor's zoom and line spacing, a comfortable measure. */
 .pmd-sr-article {
-  max-width: 42em;
+  max-width: 36em;
   margin: 0 auto;
   font-family: var(--pmd-body-font), 'Times New Roman', Times, serif;
-  font-size: var(--pmd-size-normal, 11pt);
+  /* A- / A+ scale the Normal size (remembered). */
+  font-size: calc(var(--pmd-size-normal, 11pt) * var(--pmd-sr-scale, 1));
   line-height: max(1.45, var(--pmd-line-height, 1.3));
   zoom: var(--editor-zoom, 1);
 }
@@ -167,7 +168,11 @@ body.pmd-tabbed .pmd-sr {
   border-top: 1px solid var(--pmd-c-divider-faint, var(--pmd-c-border));
   padding-top: 0.9em;
 }
+.pmd-sr[data-column="wide"] .pmd-sr-article {
+  max-width: none;
+}
 .pmd-sr-para {
+  position: relative;
   margin: 0 0 0.8em;
 }
 .pmd-sr-para::selection,
@@ -181,12 +186,9 @@ body.pmd-tabbed .pmd-sr {
   text-underline-offset: 0.14em;
 }
 .pmd-sr-hl {
-  background: #fff200;
-  color: #111;
-}
-:root[data-theme="dark"] .pmd-sr-hl {
-  background: #d9c800;
-  color: #111;
+  /* The user's highlight color (Settings), set on the panel. */
+  background: var(--pmd-sr-hl-bg, #fff200);
+  color: var(--pmd-sr-hl-fg, #111);
 }
 
 /* Loading and error states. */
@@ -313,8 +315,357 @@ body.pmd-tabbed .pmd-sr {
   display: none;
 }
 
+/* Header tools: the cut counter, A- / A+, the column toggle, the menu. */
+.pmd-sr-head-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pmd-sr-head-btn[hidden] {
+  display: none;
+}
+.pmd-sr-size-down,
+.pmd-sr-size-up {
+  padding: 0.2rem 0.35rem;
+  font-weight: 600;
+}
+.pmd-sr-column[aria-pressed="true"] {
+  background: var(--pmd-c-ribbon-hover, var(--pmd-c-hover));
+}
+.pmd-sr-menu-btn {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.pmd-sr-cuts {
+  border-color: var(--pmd-sr-cut-edge);
+  background: var(--pmd-sr-cut-bg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pmd-sr {
+  --pmd-sr-cut-bg: rgba(46, 140, 87, 0.12);
+  --pmd-sr-cut-edge: rgba(46, 140, 87, 0.55);
+}
+:root[data-theme="dark"] .pmd-sr {
+  --pmd-sr-cut-bg: rgba(90, 200, 140, 0.14);
+  --pmd-sr-cut-edge: rgba(90, 200, 140, 0.6);
+}
+
+.pmd-sr-menu {
+  position: absolute;
+  top: 2.3rem;
+  right: 0.5rem;
+  z-index: 5;
+  min-width: 14rem;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--pmd-c-dialog-bg-strong, var(--pmd-c-surface));
+  color: var(--pmd-c-dialog-text, var(--pmd-c-text));
+  border: 1px solid var(--pmd-c-dialog-border, var(--pmd-c-border));
+  box-shadow: var(--pmd-shadow-pop, 0 4px 14px rgba(0, 0, 0, 0.18));
+  font-size: 0.82rem;
+}
+.pmd-sr-menu[hidden] {
+  display: none;
+}
+.pmd-sr-menu-item {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 0.35rem 0.6rem 0.35rem 1.6rem;
+  border-radius: 5px;
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+.pmd-sr-menu-item:hover,
+.pmd-sr-menu-item:focus-visible {
+  background: var(--pmd-c-dialog-hover, var(--pmd-c-hover));
+  outline: none;
+}
+.pmd-sr-menu-item[aria-checked="true"]::before {
+  content: '✓';
+  position: absolute;
+  left: 0.5rem;
+}
+.pmd-sr-menu-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--pmd-c-divider-faint, var(--pmd-c-border));
+}
+.pmd-sr-menu-label {
+  padding: 0.25rem 0.6rem 0.1rem;
+  color: var(--pmd-c-text-muted);
+  font-size: 0.74rem;
+}
+
+/* Find bar (Ctrl+F in the reader). */
+.pmd-sr-find {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--pmd-c-divider-faint, var(--pmd-c-border));
+  background: var(--pmd-c-surface-soft, var(--pmd-c-bg));
+  font-size: 0.82rem;
+  flex: 0 0 auto;
+}
+.pmd-sr-find[hidden] {
+  display: none;
+}
+.pmd-sr-find-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-sm, 4px);
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  font: inherit;
+}
+.pmd-sr-find-none .pmd-sr-find-input {
+  border-color: var(--pmd-c-danger, #b3261e);
+}
+.pmd-sr-find-count {
+  color: var(--pmd-c-text-muted);
+  white-space: nowrap;
+  min-width: 4.5em;
+  text-align: right;
+}
+.pmd-sr-find-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  border-radius: var(--pmd-radius-sm, 4px);
+  padding: 0.1rem 0.4rem;
+  font: inherit;
+  cursor: pointer;
+}
+.pmd-sr-find-btn:hover {
+  background: var(--pmd-c-hover);
+}
+::highlight(pmd-sr-find) {
+  background-color: rgba(255, 170, 0, 0.35);
+}
+::highlight(pmd-sr-find-current) {
+  background-color: rgba(255, 140, 0, 0.85);
+  color: #111;
+}
+
+/* The cite line at the top of the article. */
+.pmd-sr-cite {
+  margin: 0 0 1em;
+  padding: 0.5em 0.65em;
+  border: 1px solid var(--pmd-c-divider-faint, var(--pmd-c-border));
+  border-radius: var(--pmd-radius-md, 6px);
+  background: var(--pmd-c-surface-soft, transparent);
+  font-size: 0.88em;
+  line-height: 1.4;
+}
+.pmd-sr-cite-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+.pmd-sr-cite-text {
+  flex: 1 1 auto;
+  margin: 0;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+.pmd-sr-cite-short {
+  font-weight: 700;
+}
+.pmd-sr-cite-edit,
+.pmd-sr-cite-add,
+.pmd-sr-cite-x {
+  border: 1px solid var(--pmd-c-border);
+  background: var(--pmd-c-surface, var(--pmd-c-bg));
+  color: var(--pmd-c-text);
+  border-radius: var(--pmd-radius-sm, 4px);
+  padding: 0.1rem 0.5rem;
+  font-family: var(--pmd-ui-font, system-ui), system-ui, sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.pmd-sr-cite-edit:hover,
+.pmd-sr-cite-add:hover,
+.pmd-sr-cite-x:hover {
+  background: var(--pmd-c-hover);
+}
+.pmd-sr-cite-form[hidden] {
+  display: none;
+}
+.pmd-sr-cite-form {
+  margin-top: 0.6em;
+  font-family: var(--pmd-ui-font, system-ui), system-ui, sans-serif;
+  font-size: 0.8rem;
+}
+.pmd-sr-cite-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+}
+.pmd-sr-cite-label {
+  color: var(--pmd-c-text-muted);
+  align-self: start;
+  padding-top: 0.3rem;
+}
+.pmd-sr-cite-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-sm, 4px);
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  font: inherit;
+}
+.pmd-sr-cite-authors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-start;
+}
+.pmd-sr-cite-author {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 0.3rem;
+  width: 100%;
+}
+.pmd-sr-invalid {
+  border-color: var(--pmd-c-danger, #b3261e) !important;
+}
+
+/* Passages already cut: a tint, and a mark in the gutter. */
+.pmd-sr-cut {
+  background: var(--pmd-sr-cut-bg);
+}
+.pmd-sr-cut.pmd-sr-hl {
+  background: var(--pmd-sr-hl-bg, #fff200);
+  box-shadow: 0 0 0 2px var(--pmd-sr-cut-bg);
+}
+.pmd-sr-para-cut::before {
+  content: '';
+  position: absolute;
+  left: -0.75em;
+  top: 0.2em;
+  bottom: 0.2em;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--pmd-sr-cut-edge);
+}
+.pmd-sr-flash {
+  animation: pmd-sr-flash 1.2s ease-out;
+}
+@keyframes pmd-sr-flash {
+  from { outline: 2px solid var(--pmd-sr-cut-edge); outline-offset: 3px; }
+  to { outline: 2px solid transparent; outline-offset: 3px; }
+}
+
+/* Start page: an address, a PDF, pasted text. */
+.pmd-sr-start {
+  max-width: 28rem;
+  margin: 1.5rem auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+.pmd-sr-start-title {
+  margin: 0;
+  font-weight: 600;
+}
+.pmd-sr-start-form {
+  display: flex;
+  gap: 0.4rem;
+}
+.pmd-sr-start-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--pmd-c-border);
+  border-radius: var(--pmd-radius-sm, 4px);
+  background: var(--pmd-c-bg);
+  color: var(--pmd-c-text);
+  font: inherit;
+}
+.pmd-sr-start-or {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.pmd-sr-start-hint {
+  margin: 0;
+  color: var(--pmd-c-text-muted);
+  font-size: 0.8rem;
+}
+.pmd-sr-start-back {
+  align-self: flex-start;
+}
+.pmd-sr-drop::after {
+  content: 'Drop the PDF to read it';
+  position: absolute;
+  inset: 2.4rem 0.6rem 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--pmd-c-accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pmd-c-bg) 85%, transparent);
+  color: var(--pmd-c-accent);
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Paste text dialog. */
+.pmd-sr-paste-dialog {
+  --pmd-dialog-max-w: 40rem;
+  width: 40rem;
+}
+.pmd-sr-paste-dialog .pmd-text-prompt-detail {
+  margin: 0;
+  color: var(--pmd-c-dialog-muted);
+  line-height: 1.45;
+}
+textarea.pmd-sr-paste-text {
+  min-height: 10rem;
+  font-size: var(--pmd-fs-md);
+}
+.pmd-sr-paste-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+}
+.pmd-sr-paste-label {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+.pmd-sr-paste-dialog .pmd-text-prompt-input {
+  font-size: var(--pmd-fs-md);
+  padding: 0.3rem 0.5rem;
+}
+.pmd-sr-paste-status:empty {
+  display: none;
+}
+.pmd-sr-paste-status {
+  color: var(--pmd-c-danger, #b3261e);
+  font-size: var(--pmd-fs-sm, 0.85rem);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pmd-sr {
+    animation: none;
+  }
+  .pmd-sr-flash {
     animation: none;
   }
   .pmd-sr-grip::after {

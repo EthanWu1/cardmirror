@@ -56,6 +56,9 @@ describe('fetchArticle', () => {
     for (const c of calls) {
       expect(c.headers['User-Agent']).toBe(USER_AGENT);
       expect(Object.keys(c.headers).map((k) => k.toLowerCase())).not.toContain('cookie');
+      // A browser's navigation headers: some sites refuse a request without them.
+      expect(c.headers['Sec-Fetch-Mode']).toBe('navigate');
+      expect(c.headers['Sec-Fetch-Dest']).toBe('document');
     }
     expect(USER_AGENT).not.toMatch(/cardmirror|electron/i);
   });
