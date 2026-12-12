@@ -27,6 +27,7 @@ import { createCardLibraryCore, parseBuiltInPack, MAX_CARD_JSON_CHARS, type Buil
 import { PackFile, PackWriter, markedFromRuns, runsFromMarked, type PackCardMeta } from '../../apps/desktop/src/card-library/pack.js';
 import { driveConfirmUrl, driveFileId, driveHostAllowed } from '../../apps/desktop/src/card-library/drive.js';
 import { PREVIEW_EMPHASIS, PREVIEW_HIGHLIGHT, PREVIEW_PARAGRAPH, PREVIEW_UNDERLINE, type CardLibraryPreview } from '../../src/editor/card-library-protocol.js';
+import { libraryCardNode } from '../../src/editor/card-library-ui.js';
 
 // ── fixtures ────────────────────────────────────────────────────────────
 
@@ -218,6 +219,30 @@ describe('library pack export and import', () => {
     expect(c.status().cards).toBe(0);
     const own = path.join(tmp, 'c', 'card-library', 'sources', String(s.id), 'source.cmpack');
     expect(fs.existsSync(own)).toBe(false);
+  });
+
+  it('a pack card with a javascript: link inserts without the link', async () => {
+    const file = path.join(tmp, 'links.cmpack');
+    const w = await PackWriter.create(file);
+    const json = cardNode('Linked ferries', HARBOUR).toJSON() as { content: Array<{ content?: Array<{ marks?: unknown[] }> }> };
+    json.content[2]!.content![0]!.marks!.push({ type: 'link', attrs: { href: 'javascript:alert(1)' } });
+    json.content[2]!.content![1]!.marks!.push({ type: 'link', attrs: { href: 'https://example.org/ok' } });
+    await w.add({ t: 'Linked ferries', c: 'Lee 24', s: 'Lee 24', p: HARBOUR, hi: 5, lo: 5, w: 10, tw: 2, m: 5, f: 1, y: 0, o: 'x' }, json, 1);
+    await w.finish();
+    const c = newCore('links');
+    await c.addPaths([file]);
+    await waitFor(c, () => c.status().sources[0]?.status === 'done', 'the import');
+    const q = await c.query('s', { qid: 1, query: 'linked', limit: 5 });
+    const got = await c.card(q.hits[0]!.id);
+    const node = libraryCardNode(got.json)!;
+    const hrefs: string[] = [];
+    node.descendants((n) => {
+      for (const m of n.marks) if (m.type.name === 'link') hrefs.push(String(m.attrs['href']));
+      return true;
+    });
+    expect(hrefs.length).toBeGreaterThan(0);
+    expect(hrefs.every((h) => h === 'https://example.org/ok')).toBe(true);
+    expect(node.textContent).toContain('Harbour towns');
   });
 
   it('does not insert a card past the size cap', async () => {

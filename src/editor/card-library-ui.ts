@@ -20,7 +20,7 @@
 
 import { Fragment, Slice, type Node as PMNode } from 'prosemirror-model';
 import type { EditorView } from 'prosemirror-view';
-import { schema } from '../schema/index.js';
+import { schema, isSafeLinkHref } from '../schema/index.js';
 import { pushOverlay, popOverlay } from './overlay-stack.js';
 import { isBackdropClick } from './backdrop-click.js';
 import { armDialogFocus, captureFocusForDialog, installModalKeys } from './text-prompt.js';
@@ -103,7 +103,11 @@ export function libraryCardNode(json: unknown): PMNode | null {
   const node = schema.nodeFromJSON(json);
   if (node.type.name !== 'card') return null;
   const strip = (n: PMNode): PMNode => {
-    const marks = n.marks.filter((m) => m.type.name !== 'comment_range');
+    // A link whose href is not plainly navigable (javascript:, data: ...)
+    // goes; its text stays.
+    const marks = n.marks.filter(
+      (m) => m.type.name !== 'comment_range' && !(m.type.name === 'link' && !isSafeLinkHref(String(m.attrs['href'] ?? ''))),
+    );
     if (n.isText) return n.mark(marks);
     const kids: PMNode[] = [];
     n.forEach((k) => kids.push(strip(k)));

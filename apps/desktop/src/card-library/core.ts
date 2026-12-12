@@ -745,7 +745,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         await dropReader(s.id);
         if (s.replaces !== undefined) old.push(s.replaces);
         delete s.replaces;
-        if (s.kind === 'pack') old.push(...olderPacks(s));
+        // Only a pack read in full, with cards, replaces an older one.
+        if (s.kind === 'pack' && s.cards > 0 && s.failed === 0) old.push(...olderPacks(s));
       }
       await checkpoint(s);
       return old;
@@ -1132,7 +1133,9 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     if (!id) return { started: false, note: 'The built-in card library link is not a Google Drive file link.' };
     const r = await exclusive(async (): Promise<{ started: boolean; note?: string }> => {
       const mine = sources.filter((s) => s.kind === 'pack' && s.origin === BUILT_IN);
-      if (mine.some((s) => s.status === 'downloading' || s.status === 'checking' || s.status === 'copying')) return { started: false, note: 'Already downloading.' };
+      if (mine.some((s) => s.status === 'downloading' || s.status === 'checking' || s.status === 'copying' || s.status === 'queued' || s.status === 'indexing')) {
+        return { started: false, note: 'The shared card library is already being set up.' };
+      }
       // A failed attempt continues (its partial file is kept).
       let s = mine.find((x) => x.status === 'error' && x.cards === 0);
       const url = driveDownloadUrl(id);
@@ -1198,7 +1201,14 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       htmlMessage: DRIVE_FAILED,
       goneMessage: DRIVE_FAILED,
     });
-    const sha = await fileSha256(partPath(s), signal);
+    let sha: string;
+    try {
+      sha = await fileSha256(partPath(s), signal);
+    } catch (err) {
+      // A cancel or quit while hashing: the download resumes next time.
+      if (signal.aborted) throw new DownloadError('cancelled', 'Cancelled.');
+      throw err;
+    }
     if (sha !== s.expectSha) {
       await fsp.rm(partPath(s), { force: true }).catch(() => {});
       delete s.etag;
@@ -1441,7 +1451,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     } finally {
       // Folder and file readers hold nothing open; a zip stays open while
       // its source is being read.
-      if (s.status === 'done') void dropReader(s.id);
+      if (s.status === 'done' && s.kind !== 'pack' && !exportCtl) void dropReader(s.id);
     }
     if (json == null) return { json: null, error: 'The card is no longer in its Word file. Rebuild the library to read the file again.' };
     if (JSON.stringify(json).length > MAX_CARD_JSON_CHARS) return { json: null, error: 'That card is too large to insert.' };

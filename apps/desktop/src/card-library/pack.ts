@@ -142,7 +142,13 @@ export function reId(json: unknown, mint: () => string, depth = 0): unknown {
 
 /** Marker characters a card's own text must not form: a zero-width space
  *  splits "==", "**", "<u>" and "</u>" so text never reads as a mark. */
-const escapeMarkers = (s: string): string => s.replace(/=(?==)/g, '=​').replace(/\*(?=\*)/g, '*​').replace(/<(\/?u>)/gi, '<​$1');
+const escapeMarkers = (s: string): string =>
+  s
+    .replace(/=(?==)/g, '=\u200b')
+    .replace(/\*(?=\*)/g, '*\u200b')
+    .replace(/<(\/?u>)/gi, '<\u200b$1')
+    // A trailing '=' would merge with a closing '=='.
+    .replace(/=$/, '=\u200b');
 
 /** Preview runs -> the pack's marked preview text. */
 export function markedFromRuns(runs: CardLibraryPreview): string {
@@ -186,7 +192,7 @@ export function runsFromMarked(marked: string): CardLibraryPreview {
     let at = 0;
     const flags = (): number => (hl ? PREVIEW_HIGHLIGHT : 0) | (em ? PREVIEW_EMPHASIS | PREVIEW_UNDERLINE : u ? PREVIEW_UNDERLINE : 0);
     for (let m = re.exec(para); m; m = re.exec(para)) {
-      push(para.slice(at, m.index).replace(/​/g, ''), flags());
+      push(para.slice(at, m.index).replace(/(?<=[=*<])\u200b/g, ''), flags());
       at = m.index + m[0].length;
       if (m[0] === '==') hl = !hl;
       else if (m[0] === '**<u>') em = true;
@@ -194,7 +200,7 @@ export function runsFromMarked(marked: string): CardLibraryPreview {
       else if (m[0] === '<u>') u = true;
       else u = false;
     }
-    push(para.slice(at).replace(/​/g, ''), flags());
+    push(para.slice(at).replace(/(?<=[=*<])\u200b/g, ''), flags());
   });
   return out;
 }
@@ -220,6 +226,8 @@ export function metaOf(c: ExtractedCard, source: string): PackCardMeta {
     f: c.fullCite ? 1 : 0,
     y: 0,
     o: source,
+    // Optional (the fork's version 2 field): highlighted anywhere in the card.
+    hl: c.highlighted ? 1 : 0,
   };
 }
 
@@ -407,9 +415,21 @@ export class PackFile {
 
   /** Chunk `i`'s cards as stored (ids empty). Keeps the last two chunks
    *  read, so Insert from one search reads a chunk once. */
-  async bodyChunk(i: number): Promise<unknown[]> {
+  bodyChunk(i: number): Promise<unknown[]> {
     const hit = this.bodyCache.find((c) => c.chunk === i);
-    if (hit) return hit.cards;
+    if (hit) return Promise.resolve(hit.cards);
+    // Many cards of one chunk asked at once read it once.
+    let p = this.bodyReads.get(i);
+    if (!p) {
+      p = this.readBodyChunk(i).finally(() => this.bodyReads.delete(i));
+      this.bodyReads.set(i, p);
+    }
+    return p;
+  }
+
+  private bodyReads = new Map<number, Promise<unknown[]>>();
+
+  private async readBodyChunk(i: number): Promise<unknown[]> {
     const e = this.byName.get(bodyName(i));
     if (!e) throw new PackError('no such chunk');
     let list: unknown;

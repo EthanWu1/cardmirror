@@ -291,6 +291,28 @@ describe('card library pieces', () => {
     expect(() => libraryCardNode({ type: 'card', content: [{ type: 'paragraph' }] })).toThrow();
   });
 
+  it('libraryCardNode drops a link with an unsafe href but keeps its text and safe links', () => {
+    const withLink = (href: string): unknown => {
+      const json = cardJson('A tag') as { content: Array<{ content?: Array<{ marks?: unknown[] }> }> };
+      json.content[2]!.content![0]!.marks!.push({ type: 'link', attrs: { href } });
+      return json;
+    };
+    const hrefs = (n: PMNode): string[] => {
+      const out: string[] = [];
+      n.descendants((k) => {
+        for (const m of k.marks) if (m.type.name === 'link') out.push(String(m.attrs['href']));
+        return true;
+      });
+      return out;
+    };
+    for (const bad of ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', 'vbscript:x']) {
+      const node = libraryCardNode(withLink(bad))!;
+      expect(hrefs(node), bad).toEqual([]);
+      expect(node.textContent).toContain('A tag');
+    }
+    expect(hrefs(libraryCardNode(withLink('https://example.org/a'))!)).toEqual(['https://example.org/a']);
+  });
+
   it('renderPreview builds text nodes only', () => {
     const p = renderPreview([['<img src=x onerror=alert(1)>', PREVIEW_UNDERLINE]])!;
     expect(p.querySelector('img')).toBeNull();
