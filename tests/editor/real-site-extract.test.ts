@@ -56,4 +56,13 @@ describe('real page structures', () => {
     expect(paragraphs).toHaveLength(3);
     expect(paragraphs.join(' ')).not.toMatch(/bold outline/);
   });
+
+  it('a "Related stories" heading mid-article does not end it; a hidden long body is kept', () => {
+    const para = (n: number): string => `<p>Paragraph ${n} of the story runs long enough to count as real article text for the reader, with a second clause so that four of them pass the length a hidden body needs.</p>`;
+    const html = `<html><head><title>Ferry fares</title></head><body><article><h1>Ferry fares</h1>
+      ${para(1)}${para(2)}<h2>Related stories</h2>${para(3)}${para(4)}
+      <div style="display:none">${para(5)}${para(6)}${para(7)}${para(8)}</div></article></body></html>`;
+    const { paragraphs } = extractArticle(html, 'https://news.example/fares', now);
+    expect(paragraphs.map((p) => p.match(/Paragraph (\d)/)?.[1])).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+  });
 });

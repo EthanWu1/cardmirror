@@ -1051,7 +1051,9 @@ const BOILERPLATE = [
 ];
 
 /** Headings that end the article: what follows is apparatus, not prose. */
-const END_HEADING = /^(?:see also|references|notes|footnotes|endnotes|citations|sources|bibliography|further reading|external links|related (?:articles|reading|content|stories))$/i;
+const END_HEADING = /^(?:see also|references|notes|footnotes|endnotes|citations|sources|bibliography|further reading|external links)$/i;
+/** A heading over a box of links, often mid-article: skipped, not an end. */
+const RELATED_HEADING = /^related(?: (?:articles|reading|content|stories|coverage))?$/i;
 
 const STRONG_JUNK = /references|bibliography|footnotes|endnotes|comment|disqus|related|recirc|recommend|more-stories|newsletter|subscribe|signup|sign-up|cookie|consent|gdpr|share|social|outbrain|taboola|advert|promo|paywall|embedded-post|hatnote|shortdescription|noprint|navbox|infobox|side-box|mw-editsection/i;
 
@@ -1087,7 +1089,8 @@ function removeJunk(root: Element): void {
   }
   // Hidden on the page (short descriptions, screen-reader copies): not read.
   for (const el of Array.from(root.querySelectorAll('[style*="display"]'))) {
-    if (/display\s*:\s*none/i.test(el.getAttribute('style') ?? '')) el.remove();
+    // Not a hidden body ("Continue reading" text shown on a click).
+    if (/display\s*:\s*none/i.test(el.getAttribute('style') ?? '') && !heavyText(el)) el.remove();
   }
   for (const el of Array.from(root.querySelectorAll('*'))) {
     if (!el.isConnected) continue;
@@ -1168,7 +1171,8 @@ function pickContainer(body: Element): Element {
   // paragraph. Climb to the nearest ancestor that holds most of them.
   const scored = Array.from(body.querySelectorAll('p')).filter((p) => ws(p.textContent).length >= 25);
   const held = (el: Element): number => scored.filter((p) => el.contains(p)).length;
-  if (scored.length >= 4 && held(best) <= 2) {
+  const holds = held(best);
+  if (scored.length >= 4 && holds >= 1 && holds <= 2) {
     const want = Math.ceil(scored.length * 0.5);
     while (best.parentElement && best !== body && held(best) < want) best = best.parentElement;
     return best.closest('article') ?? best;
@@ -1216,6 +1220,7 @@ export function extractBody(doc: Document): string[] {
     const tag = el.tagName;
     // "See also", "References", "External links": the article has ended.
     if (/^H[1-6]$/.test(tag) && blocks.length > 0 && END_HEADING.test(ws(el.textContent).replace(/\[edit\]$/i, '').trim())) break;
+    if (/^H[1-6]$/.test(tag) && RELATED_HEADING.test(ws(el.textContent))) continue;
     if (/^H[156]$/.test(tag)) continue;
     if (tag === 'DIV') {
       // A div counts only when it holds text directly (sites that use

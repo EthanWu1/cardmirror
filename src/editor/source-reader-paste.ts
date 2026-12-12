@@ -190,7 +190,8 @@ export function openPasteDialog(onOpen: (article: ResolvedArticle) => void, opts
   area.addEventListener('paste', (e) => {
     const h = e.clipboardData?.getData('text/html') ?? '';
     const t = e.clipboardData?.getData('text/plain') ?? '';
-    if (h && h.length <= MAX_PASTE_HTML && identifySource(t).kind === 'text') {
+    // Only into an empty box: a second paste adds to the text natively.
+    if (h && h.length <= MAX_PASTE_HTML && identifySource(t).kind === 'text' && area.value.trim() === '') {
       // A copied page: keep its HTML for the metadata and the paragraphs.
       e.preventDefault();
       html = h;

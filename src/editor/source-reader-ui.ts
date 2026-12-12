@@ -46,7 +46,7 @@ import { identifySource } from './source-id.js';
 import { citeOptions } from './browser-ext/ext-receive.js';
 import { insertCardsNear, type InsertResult } from './browser-ext/insert-cards.js';
 import { desktopFetcher } from './card-from-url-ui.js';
-import { DEFAULT_RIBBON_KEYS } from './ribbon-commands.js';
+import { DEFAULT_RIBBON_KEYS, ribbonCommandForKey, ribbonKeyStringFor } from './ribbon-commands.js';
 import {
   buildPlannedCard,
   clearMarks,
@@ -548,6 +548,14 @@ function createPanel(): Panel {
   return p;
 }
 
+/** Ribbon commands that act on the app, not the document's text: these
+ *  keys still work while the reader has focus. */
+const APP_LEVEL_COMMANDS = new Set<string>([
+  'newDocument', 'openFile', 'save', 'saveAs', 'toggleAutosave', 'openShortcutsReference', 'newSpeechDocument',
+  'zoomIn', 'zoomOut', 'zoomReset', 'toggleNavPane', 'goHome', 'openQuickCardSearch', 'openEvidenceSearch',
+  'manageQuickCards', 'cycleDocNext', 'cycleDocPrev', 'closeDocOrWindow', 'switchWindow', 'toggleVoice',
+]);
+
 const part = <T extends HTMLElement = HTMLElement>(p: Panel, cls: string): T => p.root.querySelector<T>(`.${cls}`)!;
 
 function onKey(p: Panel, e: KeyboardEvent): void {
@@ -562,7 +570,17 @@ function onKey(p: Panel, e: KeyboardEvent): void {
     return;
   }
   const action = readerActionFor(e);
-  if (!action) return;
+  if (!action) {
+    // Another ribbon key (F7 Tag, F8 Cite, Ctrl+B…) pressed while reading
+    // would edit the document behind the panel at its hidden cursor:
+    // mark it handled so the app's window handler skips it. App-level
+    // commands (save, open, zoom, switch window) still run.
+    if (!inField && (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key))) {
+      const cmd = ribbonCommandForKey(ribbonKeyStringFor(e), settings.get('ribbonKeyOverrides'));
+      if (cmd && !APP_LEVEL_COMMANDS.has(cmd)) e.preventDefault();
+    }
+    return;
+  }
   // In a field (find box, cite fields, the address box) its own select-all
   // and undo apply; only find stays the reader's.
   if (inField && action !== 'find') {
@@ -731,7 +749,7 @@ function resetArticle(p: Panel): void {
 async function load(p: Panel, req: ReaderRequest): Promise<void> {
   const gen = ++p.gen;
   resetArticle(p);
-  p.claimFocus = !('source' in req);
+  p.claimFocus = 'article' in req;
   if ('article' in req) {
     setBrowserUrl(p, req.article.meta.url);
     showArticle(p, req.article, req.origin);
@@ -843,6 +861,8 @@ function showStart(p: Panel, focus: boolean): void {
   const hadArticle = p.state === 'article' && p.meta !== null;
   const saved = hadArticle ? part(p, 'pmd-sr-body').firstElementChild : null;
   const savedState = p.state;
+  // A load still running would replace this page when it lands: drop it.
+  if (savedState === 'loading') p.gen++;
   setState(p, 'empty');
   const box = el('div', 'pmd-sr-start');
   box.append(el('p', 'pmd-sr-start-title', 'Open a source to read beside your document'));
@@ -965,6 +985,8 @@ function showArticle(p: Panel, article: ResolvedArticle, origin: SourceOrigin): 
   part(p, 'pmd-sr-scroll').scrollTop = 0;
   refreshBarTitles(p);
   updateFoot(p);
+  // A find bar left open searches the new text, not the old count.
+  if (!part(p, 'pmd-sr-find').hidden) runFind(p, part<HTMLInputElement>(p, 'pmd-sr-find-input').value, false);
   if (mayTakeFocus(p)) part(p, 'pmd-sr-scroll').focus({ preventScroll: true });
 }
 

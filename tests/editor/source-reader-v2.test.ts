@@ -381,6 +381,15 @@ describe('the reader panel, second round', () => {
     settings.set('lastHighlightColor', was);
   });
 
+  it('other ribbon keys (F8 Cite, F7 Tag) pressed in the reader do not reach the document; Ctrl+S still does', async () => {
+    await openArticle();
+    selectText(0, 0, 0, 7);
+    expect(press('F8').defaultPrevented).toBe(true);
+    expect(press('F7').defaultPrevented).toBe(true);
+    expect(press('s', { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(press('q').defaultPrevented).toBe(false);
+  });
+
   it('Ctrl+A selects all the reader text (and only it)', async () => {
     await openArticle();
     press('a', { ctrlKey: true });
