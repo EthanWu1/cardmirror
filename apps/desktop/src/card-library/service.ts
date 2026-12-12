@@ -7,8 +7,9 @@
  *
  * Paths (Word files, folders and zips the user picked) arrive ONLY from
  * main, on the parent port, after main showed the file dialog: a renderer
- * can search, insert, remove, rebuild and pause, but cannot point the
- * service at a path.
+ * can search, insert, download an openCaselist bulk zip (download.ts checks
+ * the link), remove, rebuild and pause, but cannot point the service at a
+ * path.
  *
  * Env (utilityProcess has no `app`):
  *   CM_CARD_LIBRARY_DATA_DIR  userData
@@ -73,6 +74,17 @@ function wirePort(port: PortLike): void {
         return core.page(session, { qid: Number(a['qid']) || 0, offset: Number(a['offset']) || 0, limit: Number(a['limit']) || 0 });
       case 'card':
         return core.card(Number(a['id']));
+      case 'download':
+        // Only an openCaselist bulk-zip link passes the core's check; the
+        // token (if any) stays in memory for that one download.
+        return core.download({
+          caselist: String(a['caselist'] ?? ''),
+          name: String(a['name'] ?? ''),
+          url: String(a['url'] ?? ''),
+          ...(typeof a['token'] === 'string' && a['token'] ? { token: a['token'] } : {}),
+        });
+      case 'cancelDownload':
+        return core.cancelDownload(Number(a['id']));
       case 'remove':
         return core.remove(Number(a['id']));
       case 'rebuild':

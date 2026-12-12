@@ -8,11 +8,14 @@
  *     lines, and Insert / Copy (the real card, marks kept, read again from
  *     its Word file);
  *   - `mountCardLibrarySources`: what is in the library, with Add Word
- *     files / Add a folder / Add a zip, Pause, Rebuild and Remove.
+ *     files / Add a folder / Add a zip, openCaselist bulk downloads
+ *     (Download / Update / Cancel per caselist, with the user's own
+ *     openCaselist sign-in), Pause, Rebuild and Remove.
  *
  * Desktop only: the library is a local service (apps/desktop/src/
- * card-library/). Nothing goes online. Text from the library is set with
- * textContent, never as HTML.
+ * card-library/). The only thing that goes online is a caselist download
+ * the user starts. Text from the library is set with textContent, never as
+ * HTML.
  */
 
 import { Fragment, Slice, type Node as PMNode } from 'prosemirror-model';
@@ -28,7 +31,10 @@ import { serializeNodesForClipboard } from './clipboard-slice.js';
 import { insertSpeechSlice } from './speech-doc-send.js';
 import { readModePlugin } from './read-mode-plugin.js';
 import { cardLibraryAvailable, getCardLibraryClient, type CardLibraryClient } from './card-library-client.js';
+import { resolveBulkDownload } from './card-library-download.js';
+import { caselistSignOut, isCaselistSignedIn, onCaselistSessionChange } from './caselist/caselist-session.js';
 import {
+  CARD_LIBRARY_CASELISTS,
   PREVIEW_EMPHASIS,
   PREVIEW_HIGHLIGHT,
   PREVIEW_PARAGRAPH,
@@ -54,6 +60,13 @@ export interface CardLibraryUiDeps {
   /** Overrides how a card is copied (tests); resolves true when copied. */
   copy?: (view: EditorView, card: PMNode) => Promise<boolean>;
   debounceMs?: number;
+  /** openCaselist: the session and the bulk-file lookup (tests). */
+  caselist?: {
+    signedIn?: () => boolean;
+    signIn?: () => Promise<boolean>;
+    signOut?: () => void;
+    resolve?: typeof resolveBulkDownload;
+  };
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -160,6 +173,13 @@ const plural = (n: number, one: string, many = `${one}s`): string => `${n.toLoca
 
 export function sourceStatusText(s: CardLibrarySourceInfo, paused: boolean): string {
   if (s.status === 'error') return s.error ? `Error: ${s.error}` : 'Error';
+  if (s.status === 'needs-update') return s.error ?? 'A newer bulk file is out. Press Update.';
+  if (s.status === 'downloading') {
+    const d = s.download;
+    if (d?.waitingMs) return `Waiting to retry (${Math.ceil(d.waitingMs / 1000)} s)…`;
+    if (d && d.total > 0) return `Downloading ${Math.floor((100 * d.got) / d.total)}% (${sizeText(d.got)} of ${sizeText(d.total)})`;
+    return d && d.got > 0 ? `Downloading (${sizeText(d.got)})` : 'Downloading…';
+  }
   if (s.status === 'copying') return 'Copying the zip…';
   const failed = s.filesFailed > 0 ? ` (${plural(s.filesFailed, 'file')} could not be read)` : '';
   if (s.status === 'done') return `${plural(s.cards, 'card')} from ${plural(s.files, 'Word file')}${failed}`;
@@ -170,7 +190,7 @@ export function sourceStatusText(s: CardLibrarySourceInfo, paused: boolean): str
 
 const sizeText = (bytes: number): string => (bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1_000_000).toFixed(bytes < 10_000_000 ? 1 : 0)} MB`);
 
-export const EMPTY_LIBRARY_TEXT = 'Your card library is empty. Add your own Word files, a folder of them or a zip, and their cards can be searched here.';
+export const EMPTY_LIBRARY_TEXT = 'Your card library is empty. Add your own Word files, a folder of them or a zip, or download a caselist from openCaselist, and their cards can be searched here.';
 
 // ── results ────────────────────────────────────────────────────────────
 
@@ -489,21 +509,153 @@ export function mountCardLibrarySources(deps: CardLibraryUiDeps = {}): CardLibra
     pauseBtn,
     rebuildBtn,
   );
-  section.append(note, addRow, summary, list);
+  // openCaselist bulk downloads: one row per caselist.
+  const cl = {
+    signedIn: deps.caselist?.signedIn ?? isCaselistSignedIn,
+    signIn: deps.caselist?.signIn ?? (() => import('./caselist/caselist-signin.js').then((m) => m.promptCaselistSignIn())),
+    signOut: deps.caselist?.signOut ?? caselistSignOut,
+    resolve: deps.caselist?.resolve ?? resolveBulkDownload,
+  };
+  const caselists = el('div', 'pmd-card-library-caselists');
+  const caselistHead = el('div', 'pmd-card-library-caselist-head');
+  const caselistTitle = el('span', 'pmd-card-library-source-label', 'openCaselist bulk downloads');
+  const caselistAccount = el('span', 'pmd-card-library-caselist-account');
+  caselistHead.append(caselistTitle, caselistAccount);
+  const caselistNote = el('div', 'pmd-card-library-source-status');
+  const caselistRows = el('ul', 'pmd-card-library-caselist-list');
+  const caselistMessage = el('div', 'pmd-card-library-caselist-message');
+  caselistMessage.setAttribute('aria-live', 'polite');
+  caselists.append(caselistHead, caselistNote, caselistRows, caselistMessage);
+
+  section.append(note, addRow, caselists, summary, list);
 
   let alive = true;
   let paused = false;
+  let last: CardLibraryStatus | null = null;
+  /** Caselists being looked up on openCaselist right now. */
+  const resolving = new Set<string>();
+  const cancelledLookups = new Set<string>();
+
+  const say = (msg: string, error = false): void => {
+    caselistMessage.textContent = msg;
+    caselistMessage.classList.toggle('pmd-card-library-status-error', error && !!msg);
+  };
+
+  async function downloadCaselist(caselist: string): Promise<void> {
+    if (resolving.has(caselist)) return;
+    if (!cl.signedIn() && !(await cl.signIn())) return;
+    if (!alive) return;
+    resolving.add(caselist);
+    cancelledLookups.delete(caselist);
+    renderCaselists();
+    try {
+      say(`Asking openCaselist for the newest ${caselist} bulk file…`);
+      const r = await cl.resolve(caselist, {
+        onWait: (ms) => say(`openCaselist asked us to slow down. Asking again in ${Math.round(ms / 1000)} s…`),
+        cancelled: () => !alive || cancelledLookups.has(caselist),
+      });
+      if (!r.ok) {
+        if (r.kind !== 'cancelled') say(r.message, true);
+        else say('');
+        return;
+      }
+      const client = await getClient();
+      if (!client) return;
+      const started = await client.download(r.request);
+      say(started.started ? `Downloading ${r.request.name}.` : (started.note ?? ''), false);
+    } catch (err) {
+      say(err instanceof Error ? err.message : String(err), true);
+    } finally {
+      resolving.delete(caselist);
+      cancelledLookups.delete(caselist);
+      refresh();
+    }
+  }
+
+  function renderCaselists(): void {
+    const signedIn = cl.signedIn();
+    caselistAccount.replaceChildren();
+    if (signedIn) {
+      caselistAccount.append(
+        el('span', 'pmd-card-library-source-status', 'Signed in'),
+        btn('pmd-route-cancel pmd-card-library-caselist-signout', 'Sign out', () => {
+          cl.signOut();
+          renderCaselists();
+        }),
+      );
+    } else {
+      caselistAccount.append(
+        btn('pmd-route-cancel pmd-card-library-caselist-signin', 'Sign in…', () => {
+          void cl.signIn().then(() => renderCaselists());
+        }),
+      );
+    }
+    caselistNote.textContent = signedIn
+      ? 'Each caselist’s weekly bulk zip of open-source files, read into the library. One download at a time; Update fetches the newest.'
+      : 'Sign in with your own openCaselist (Tabroom) account to download a caselist’s weekly bulk zip. Your sign-in is used only to ask openCaselist for the file and is forgotten when this window closes.';
+    caselistRows.replaceChildren();
+    for (const c of CARD_LIBRARY_CASELISTS) {
+      const mine = last?.sources.filter((s) => s.kind === 'caselist' && s.caselist === c) ?? [];
+      const active = mine.find((s) => s.status === 'downloading');
+      const failed = mine.find((s) => s.status === 'error' || s.status === 'needs-update');
+      const have = mine.find((s) => s.status === 'done' || s.status === 'indexing' || s.status === 'queued');
+      const li = el('li', 'pmd-card-library-caselist');
+      li.dataset['caselist'] = c;
+      const text = el('div', 'pmd-card-library-source-text');
+      const state = resolving.has(c)
+        ? 'Asking openCaselist…'
+        : active
+          ? sourceStatusText(active, paused)
+          : failed
+            ? sourceStatusText(failed, paused)
+            : have
+              ? `${have.fileName ?? 'Downloaded'} · ${sourceStatusText(have, paused)}`
+              : 'Not downloaded';
+      const stateEl = el('div', 'pmd-card-library-source-status', state);
+      if (!active && !resolving.has(c) && failed) li.classList.add('pmd-card-library-source-error');
+      text.append(el('div', 'pmd-card-library-source-label', c), stateEl);
+      const actions = el('div', 'pmd-card-library-caselist-actions');
+      if (active || resolving.has(c)) {
+        const cancel = btn('pmd-route-cancel pmd-card-library-caselist-cancel', 'Cancel', () => {
+          if (active) void getClient().then((client) => client?.cancelDownload(active.id).then(refresh));
+          else {
+            cancelledLookups.add(c);
+            say('');
+          }
+        });
+        cancel.setAttribute('aria-label', `Cancel the ${c} download`);
+        actions.append(cancel);
+      } else {
+        const label = have || failed ? 'Update' : 'Download';
+        const go = btn(
+          `${have || failed ? 'pmd-route-cancel' : 'pmd-text-prompt-ok'} pmd-card-library-caselist-download`,
+          label,
+          () => void downloadCaselist(c),
+          have ? 'Download the newest bulk file if there is a newer one' : `Download the ${c} bulk file`,
+        );
+        go.setAttribute('aria-label', `${label} ${c}`);
+        actions.append(go);
+      }
+      li.append(text, actions);
+      caselistRows.append(li);
+    }
+  }
 
   function renderSource(s: CardLibrarySourceInfo): HTMLElement {
     const li = el('li', 'pmd-card-library-source');
     const text = el('div', 'pmd-card-library-source-text');
-    const kind = s.kind === 'folder' ? 'Folder' : s.kind === 'zip' ? 'Zip' : 'Files';
+    const kind = s.kind === 'folder' ? 'Folder' : s.kind === 'zip' ? 'Zip' : s.kind === 'caselist' ? 'openCaselist' : 'Files';
     text.append(el('div', 'pmd-card-library-source-label', s.label), el('div', 'pmd-card-library-source-status', `${kind} · ${sourceStatusText(s, paused)}`));
-    if (s.status === 'error') li.classList.add('pmd-card-library-source-error');
+    if (s.status === 'error' || s.status === 'needs-update') li.classList.add('pmd-card-library-source-error');
     const remove = btn('pmd-route-cancel pmd-card-library-remove', 'Remove', () => {
       void showConfirm({
         title: `Remove “${s.label}”?`,
-        message: s.kind === 'zip' ? 'Its cards leave the library and the library’s copy of the zip is deleted. Your original zip is not touched.' : 'Its cards leave the library. Your Word files are not touched.',
+        message:
+          s.kind === 'zip'
+            ? 'Its cards leave the library and the library’s copy of the zip is deleted. Your original zip is not touched.'
+            : s.kind === 'caselist'
+              ? 'Its cards leave the library and the downloaded bulk zip is deleted.'
+              : 'Its cards leave the library. Your Word files are not touched.',
         confirmLabel: 'Remove',
         danger: true,
       }).then((ok) => {
@@ -516,7 +668,9 @@ export function mountCardLibrarySources(deps: CardLibraryUiDeps = {}): CardLibra
   }
 
   function render(st: CardLibraryStatus): void {
+    last = st;
     paused = st.paused;
+    renderCaselists();
     pauseBtn.textContent = st.paused ? 'Resume' : 'Pause';
     pauseBtn.hidden = st.sources.length === 0;
     rebuildBtn.hidden = st.sources.length === 0;
@@ -545,6 +699,10 @@ export function mountCardLibrarySources(deps: CardLibraryUiDeps = {}): CardLibra
       if (alive) render(st);
     });
   });
+  const offSession = onCaselistSessionChange(() => {
+    if (alive) renderCaselists();
+  });
+  renderCaselists();
   refresh();
 
   return {
@@ -553,6 +711,7 @@ export function mountCardLibrarySources(deps: CardLibraryUiDeps = {}): CardLibra
     destroy: () => {
       alive = false;
       unsubscribe();
+      offSession();
       section.remove();
     },
   };

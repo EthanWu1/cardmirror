@@ -11,6 +11,8 @@ import type {
   CardLibraryAddKind,
   CardLibraryAddResult,
   CardLibraryCardResult,
+  CardLibraryDownloadRequest,
+  CardLibraryDownloadResult,
   CardLibraryPageParams,
   CardLibraryQueryParams,
   CardLibraryQueryResult,
@@ -28,6 +30,11 @@ export interface CardLibraryClient {
   pause(paused: boolean): Promise<void>;
   /** Show the picker and add the picks (null: this shell cannot). */
   add(kind: CardLibraryAddKind): Promise<CardLibraryAddResult | null>;
+  /** Download a caselist's bulk zip (resolved with the user's openCaselist
+   *  sign-in, card-library-download.ts) and read it into the library. */
+  download(req: CardLibraryDownloadRequest): Promise<CardLibraryDownloadResult>;
+  /** Stop a download (a source with no cards yet is removed). */
+  cancelDownload(sourceId: number): Promise<void>;
   onChanged(handler: () => void): () => void;
   onStatus(handler: (status: CardLibraryStatus) => void): () => void;
 }
@@ -150,6 +157,8 @@ export function wrapCardLibraryPort(
     rebuild: () => request('rebuild', {}, LONG_TIMEOUT_MS),
     pause: (paused) => request('pause', { paused }, LONG_TIMEOUT_MS),
     add,
+    download: (req) => request('download', req, LONG_TIMEOUT_MS),
+    cancelDownload: (id) => request('cancelDownload', { id }, LONG_TIMEOUT_MS),
     onChanged: (h) => {
       changed.add(h);
       return () => changed.delete(h);

@@ -144,3 +144,94 @@
 .pmd-card-library-source .pmd-card-library-remove {
   align-self: center;
 }
+
+/* openCaselist bulk downloads (Sources tab). */
+.pmd-card-library-caselists {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--pmd-c-border-soft, var(--pmd-c-border));
+  border-radius: 6px;
+}
+.pmd-card-library-caselist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.pmd-card-library-caselist-account {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pmd-card-library-caselist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pmd-card-library-caselist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3rem 0.2rem;
+  border-top: 1px solid var(--pmd-c-border-soft, var(--pmd-c-border));
+}
+.pmd-card-library-caselist .pmd-card-library-source-label {
+  font-family: var(--pmd-font-mono, ui-monospace, monospace);
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.pmd-card-library-caselist-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+.pmd-card-library-caselist-message {
+  min-height: 1.2em;
+  color: var(--pmd-c-text-muted);
+  font-size: 0.85rem;
+}
+.pmd-card-library-caselist-message:empty {
+  display: none;
+}
+
+/* openCaselist sign-in (caselist-signin.ts). */
+.pmd-caselist-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+}
+.pmd-caselist-signin {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.pmd-caselist-label {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.pmd-caselist-status {
+  margin: 0.15rem 0 0;
+  min-height: 1.2em;
+  color: var(--pmd-c-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.pmd-caselist-signin .pmd-caselist-status:empty {
+  display: none;
+}
+.pmd-caselist-status-error {
+  color: var(--pmd-c-danger, #b3261e);
+}
+.pmd-caselist-note {
+  margin: 0;
+  color: var(--pmd-c-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.pmd-caselist-signin-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}

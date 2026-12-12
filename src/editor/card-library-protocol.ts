@@ -4,15 +4,18 @@
  * card-library-ui.ts) share.
  *
  * The library is a local index of the cards in Word files the user adds
- * (single files, a folder, or a zip of files). It starts empty, never goes
- * online, and keeps one row per distinct card body, searched by tag first,
- * then cite. Insert reads the card again from its source file, so the
- * library itself stores no card bodies.
+ * (single files, a folder, or a zip of files) or downloads (an openCaselist
+ * caselist's weekly bulk zip, with the user's own openCaselist sign-in). It
+ * starts empty and keeps one row per distinct card body, searched by tag
+ * first, then cite. Insert reads the card again from its source file, so
+ * the library itself stores no card bodies.
  */
 
-export type CardLibrarySourceKind = 'files' | 'folder' | 'zip';
+export type CardLibrarySourceKind = 'files' | 'folder' | 'zip' | 'caselist';
 
 export type CardLibrarySourceStatus =
+  /** A caselist's bulk zip being downloaded. */
+  | 'downloading'
   /** A picked zip being copied into the library. */
   | 'copying'
   /** Waiting for its turn to be read. */
@@ -20,13 +23,22 @@ export type CardLibrarySourceStatus =
   | 'indexing'
   | 'done'
   /** Failed; `error` says why. */
-  | 'error';
+  | 'error'
+  /** The download link expired or the sign-in is gone: press Update. */
+  | 'needs-update';
 
 export interface CardLibrarySourceInfo {
   id: number;
   kind: CardLibrarySourceKind;
-  /** Folder or zip name, or "3 Word files". */
+  /** Folder or zip name, "3 Word files", or the caselist slug. */
   label: string;
+  /** The openCaselist slug, for caselist sources. */
+  caselist?: string;
+  /** The bulk file a caselist source was made from. */
+  fileName?: string;
+  /** While downloading: bytes so far and expected (0 = unknown), and how
+   *  long it is waiting out a rate limit or a retry pause. */
+  download?: { got: number; total: number; waitingMs?: number };
   status: CardLibrarySourceStatus;
   error?: string;
   /** Word files in the source, and how many are read so far. */
@@ -125,4 +137,64 @@ export type CardLibraryAddKind = 'files' | 'folder' | 'zip';
 export interface CardLibraryAddResult {
   added: number;
   errors: string[];
+}
+
+// ── openCaselist bulk downloads ────────────────────────────────────────
+
+/** The caselists offered for download. */
+export const CARD_LIBRARY_CASELISTS = ['hsld24', 'hsld25', 'hspolicy24', 'hspolicy25', 'ndtceda25'] as const;
+
+/** The newest "-all-" zip among a caselist's bulk downloads (the answer
+ *  of GET /caselists/{c}/downloads), or null. Names carry their date
+ *  ("hspolicy25-all-2026-11-03.zip"), so the newest sorts last. */
+export function latestAllZip(list: unknown, caselist: string): { name: string; url: string } | null {
+  if (!Array.isArray(list)) return null;
+  const all = list
+    .filter(
+      (d): d is { name: string; url: string } =>
+        !!d && typeof (d as { name?: unknown }).name === 'string' && typeof (d as { url?: unknown }).url === 'string',
+    )
+    .filter((d) => /-all-\d{4}-\d{2}-\d{2}\.zip$/i.test(d.name) && d.name.toLowerCase().startsWith(`${caselist}-`))
+    .sort((a, b) => (a.name < b.name ? 1 : a.name > b.name ? -1 : 0));
+  const best = all[0];
+  return best ? { name: best.name, url: bulkFileUrl(best.url) } : null;
+}
+
+/** openCaselist's signed-in file route. */
+export const CASELIST_DOWNLOAD_URL = 'https://api.opencaselist.com/v1/download';
+
+/** A bulk list entry's `url` as something to fetch: a full https link
+ *  stays as it is; a bare path ("weekly/hsld25/…zip") becomes openCaselist's
+ *  signed-in route for that path. The service checks either shape. */
+export function bulkFileUrl(url: string): string {
+  const u = url.trim();
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith('//')) return u;
+  return `${CASELIST_DOWNLOAD_URL}?${new URLSearchParams({ path: u.replace(/^\/+/, '') }).toString()}`;
+}
+
+/** Does this download need the user's openCaselist token (it goes to
+ *  openCaselist's own signed-in route)? */
+export function needsCaselistToken(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname === 'api.opencaselist.com' && u.pathname === '/v1/download';
+  } catch {
+    return false;
+  }
+}
+
+/** The caselist download the renderer resolved with the user's own
+ *  openCaselist session (GET /caselists/{c}/downloads). `token` is set only
+ *  when the file comes through openCaselist's signed-in route; the service
+ *  keeps it in memory for that one download and sends it nowhere else. */
+export interface CardLibraryDownloadRequest {
+  caselist: string;
+  name: string;
+  url: string;
+  token?: string;
+}
+
+export interface CardLibraryDownloadResult {
+  started: boolean;
+  note?: string;
 }

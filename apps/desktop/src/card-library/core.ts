@@ -5,12 +5,17 @@
  *
  *   state.json               sources, progress, paused (written atomically)
  *   sources/<id>/files.json  the Word files of a folder or a pick of files
- *   sources/<id>/source.zip  the library's own copy of an added zip
+ *   sources/<id>/source.zip  the library's own copy of an added zip, or a
+ *                            downloaded caselist bulk zip
+ *   sources/<id>/download.part  a bulk zip still downloading
  *   sources/<id>/cards.json  the cards read from the source so far
  *
  * The library starts empty. A user adds Word files, a folder (read in
  * place) or a zip of Word files (copied in, so it can be moved or deleted
- * afterwards). Nothing here goes online.
+ * afterwards), or downloads an openCaselist caselist's bulk zip. The only
+ * network use is that download (download.ts), one at a time, to a link the
+ * renderer resolved with the user's own openCaselist sign-in; its token is
+ * kept in memory for that download only, never written down.
  *
  * Reading goes one source at a time, one file at a time, with the app's
  * own Word importer, and checkpoints every few files: cards.json first,
@@ -30,6 +35,8 @@ import * as path from 'node:path';
 import type {
   CardLibraryAddResult,
   CardLibraryCardResult,
+  CardLibraryDownloadRequest,
+  CardLibraryDownloadResult,
   CardLibraryHit,
   CardLibraryPageParams,
   CardLibraryPreview,
@@ -42,6 +49,7 @@ import type {
 } from '../../../../src/editor/card-library-protocol.js';
 import { cardJsonAt, extractLibraryCards, type ExtractedCard } from './extract.js';
 import { DEFAULT_ZIP_LIMITS, ZipFile, readZipDirectory, type ZipLimits } from './zip-reader.js';
+import { DownloadError, checkBulkUrl, downloadResumable, isCaselistDownloadUrl, type DownloadProgress, type FetchLike } from './download.js';
 
 export interface CardLibraryCoreOptions {
   /** userData; the library lives in <dataDir>/card-library. */
@@ -59,6 +67,11 @@ export interface CardLibraryCoreOptions {
   /** Word files in one folder, at most. Default 50,000. */
   maxFolderFiles?: number;
   zipLimits?: ZipLimits;
+  /** Transport and pause for bulk downloads (tests). */
+  fetch?: FetchLike;
+  sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
+  /** Free disk bytes (tests). */
+  freeBytes?: (dir: string) => Promise<number>;
 }
 
 export interface CardLibraryCore {
@@ -67,6 +80,10 @@ export interface CardLibraryCore {
   status(): CardLibraryStatus;
   /** Add what the user picked (paths come from main's file dialog only). */
   addPaths(paths: string[]): Promise<CardLibraryAddResult>;
+  /** Download a caselist's bulk zip (resolved by the renderer) and read it. */
+  download(req: CardLibraryDownloadRequest): Promise<CardLibraryDownloadResult>;
+  /** Stop a download; a source with no cards yet is removed. */
+  cancelDownload(sourceId: number): Promise<void>;
   query(session: string, params: CardLibraryQueryParams): Promise<CardLibraryQueryResult>;
   page(session: string, params: CardLibraryPageParams): Promise<CardLibraryQueryResult>;
   /** The card as ProseMirror JSON, read again from its file. */
@@ -103,6 +120,13 @@ interface SourceState {
   cards: number;
   bytes: number;
   addedAt: number;
+  /** Caselist sources: the slug, the bulk file, its link and ETag. */
+  caselist?: string;
+  fileName?: string;
+  url?: string;
+  etag?: string;
+  /** An older copy of the same caselist, removed once this one is read. */
+  replaces?: number;
 }
 
 interface StateFile {
@@ -255,6 +279,19 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   const cardsPath = (s: SourceState): string => path.join(srcDir(s), 'cards.json');
   const filesPath = (s: SourceState): string => path.join(srcDir(s), 'files.json');
   const zipPath = (s: SourceState): string => path.join(srcDir(s), 'source.zip');
+  const partPath = (s: SourceState): string => path.join(srcDir(s), 'download.part');
+  /** Sources read from the library's own zip copy. */
+  const zipBacked = (s: SourceState): boolean => s.kind === 'zip' || s.kind === 'caselist';
+
+  // Bulk downloads, one at a time.
+  const downloadQueue: number[] = [];
+  const downloadAbort = new Map<number, AbortController>();
+  const downloadRuns = new Map<number, Promise<void>>();
+  const downloads = new Map<number, DownloadProgress>();
+  let downloadRunning = false;
+  /** The user's openCaselist token per download, in memory only (never in
+   *  state.json): sent only to openCaselist's own download route. */
+  const tokens = new Map<number, string>();
 
   // ── persistence ─────────────────────────────────────────────────────
 
@@ -306,7 +343,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       }
       s.cards = cards.length;
       srcCards.set(s.id, cards);
-      if (s.kind !== 'zip') {
+      if (!zipBacked(s)) {
         try {
           const names = JSON.parse(await fsp.readFile(filesPath(s), 'utf8')) as unknown;
           if (Array.isArray(names)) srcNames.set(s.id, names.filter((n): n is string => typeof n === 'string'));
@@ -395,6 +432,14 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       id: s.id,
       kind: s.kind,
       label: s.label,
+      ...(s.caselist ? { caselist: s.caselist } : {}),
+      ...(s.fileName ? { fileName: s.fileName } : {}),
+      ...(s.status === 'downloading'
+        ? (() => {
+            const d = downloads.get(s.id);
+            return { download: { got: d?.got ?? 0, total: d?.total ?? 0, ...(d?.waitingMs ? { waitingMs: d.waitingMs } : {}) } };
+          })()
+        : {}),
       status: s.status,
       ...(s.error ? { error: s.error } : {}),
       files: s.files,
@@ -411,7 +456,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     return {
       ready: loaded,
       paused,
-      busy: copying > 0 || running,
+      busy: copying > 0 || running || downloadRunning || downloadQueue.length > 0,
       sources: sources.map(info),
       cards: rows.length,
       unique: groups.size,
@@ -434,7 +479,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   }
 
   function settleIdle(): void {
-    if (copying > 0 || running || (!paused && !closed && nextQueued())) return;
+    if (copying > 0 || running || downloadRunning || downloadQueue.length > 0 || (!paused && !closed && nextQueued())) return;
     for (const w of idleWaiters.splice(0)) w();
   }
 
@@ -472,7 +517,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   }
 
   async function openReader(s: SourceState): Promise<SourceReader> {
-    if (s.kind === 'zip') {
+    if (zipBacked(s)) {
       const zip = await ZipFile.open(zipPath(s), zipLimits);
       srcNames.set(
         s.id,
@@ -609,19 +654,25 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
       emitStatusSoon();
       if (stop) return;
     }
-    await exclusive(async () => {
-      if (!srcById(s.id) || gen !== myGen) return;
+    const replaced = await exclusive(async () => {
+      if (!srcById(s.id) || gen !== myGen) return undefined;
+      let old: number | undefined;
       if (s.next >= s.files) {
         s.status = 'done';
         await dropReader(s.id);
+        old = s.replaces;
+        delete s.replaces;
       }
       await checkpoint(s);
+      return old;
     });
+    // An updated caselist is read in full: its older copy goes.
+    if (replaced !== undefined) await removeNow(replaced);
   }
 
   // ── adding ──────────────────────────────────────────────────────────
 
-  function newSource(fields: Pick<SourceState, 'kind' | 'label' | 'origin' | 'status'>): SourceState {
+  function newSource(fields: Pick<SourceState, 'kind' | 'label' | 'origin' | 'status'> & Partial<SourceState>): SourceState {
     const s: SourceState = { id: nextId++, files: 0, next: 0, failed: 0, cards: 0, bytes: 0, addedAt: Date.now(), ...fields };
     sources.push(s);
     srcCards.set(s.id, []);
@@ -746,10 +797,184 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     return { added: r.added, errors: r.errors };
   }
 
+  // ── downloading (openCaselist bulk zips) ────────────────────────────
+
+  async function download(req: CardLibraryDownloadRequest): Promise<CardLibraryDownloadResult> {
+    await ready;
+    const caselist = String(req?.caselist ?? '');
+    const name = String(req?.name ?? '');
+    const url = String(req?.url ?? '');
+    let checked: URL;
+    try {
+      checked = checkBulkUrl(url, caselist, name);
+    } catch (err) {
+      return { started: false, note: err instanceof Error ? err.message : String(err) };
+    }
+    const token = isCaselistDownloadUrl(checked) && typeof req.token === 'string' && req.token ? req.token : undefined;
+    const r = await exclusive(async (): Promise<CardLibraryDownloadResult & { id?: number }> => {
+      const mine = sources.filter((s) => s.kind === 'caselist' && s.caselist === caselist);
+      if (mine.some((x) => downloadAbort.has(x.id) || downloadQueue.includes(x.id))) return { started: false, note: 'Already downloading.' };
+      const same = mine.find((s) => s.fileName === name && s.status !== 'error' && s.status !== 'needs-update');
+      if (same) return { started: false, note: 'This is already the newest bulk file.' };
+      // An unfinished earlier try for this caselist: reuse it (and its
+      // partial file when it is the same zip).
+      let s = mine.find((x) => (x.status === 'downloading' || x.status === 'error' || x.status === 'needs-update') && x.cards === 0);
+      if (s) {
+        if (s.fileName !== name) {
+          // Another week's file: start over (the partial file and its ETag
+          // belong to the old one). The same file continues where it stopped.
+          await fsp.rm(partPath(s), { force: true }).catch(() => {});
+          delete s.etag;
+        }
+        s.fileName = name;
+        s.url = url;
+        s.status = 'downloading';
+        delete s.error;
+      } else {
+        const old = mine.find((x) => x.status === 'done' || x.status === 'indexing' || x.status === 'queued');
+        s = newSource({
+          kind: 'caselist',
+          label: caselist,
+          origin: '',
+          status: 'downloading',
+          caselist,
+          fileName: name,
+          url,
+          ...(old ? { replaces: old.id } : {}),
+        });
+      }
+      await fsp.mkdir(srcDir(s), { recursive: true });
+      await writeState();
+      if (token) tokens.set(s.id, token);
+      else tokens.delete(s.id);
+      if (!downloadQueue.includes(s.id)) downloadQueue.push(s.id);
+      return { started: true, id: s.id };
+    });
+    if (r.started) {
+      void runDownloads();
+      emitChanged();
+    }
+    return r.note ? { started: r.started, note: r.note } : { started: r.started };
+  }
+
+  async function runDownloads(): Promise<void> {
+    if (downloadRunning) return;
+    downloadRunning = true;
+    try {
+      while (!closed && downloadQueue.length) {
+        const s = srcById(downloadQueue[0]!);
+        if (s && s.status === 'downloading' && s.url) {
+          const run = downloadOne(s);
+          downloadRuns.set(s.id, run);
+          // Off the queue only once it is in flight (status stays busy).
+          downloadQueue.shift();
+          await run.catch(() => {});
+          downloadRuns.delete(s.id);
+        } else downloadQueue.shift();
+      }
+    } finally {
+      downloadRunning = false;
+      emitChanged();
+      settleIdle();
+    }
+  }
+
+  async function downloadOne(s: SourceState): Promise<void> {
+    const ctl = new AbortController();
+    downloadAbort.set(s.id, ctl);
+    downloads.set(s.id, { got: 0, total: 0, waitingMs: 0 });
+    emitStatusSoon();
+    try {
+      const checked = checkBulkUrl(s.url!, s.caselist!, s.fileName!);
+      const bearer = tokens.get(s.id);
+      if (isCaselistDownloadUrl(checked) && !bearer) {
+        // After a restart the token is gone (it is never saved).
+        throw new DownloadError('auth', 'Sign in to openCaselist, then press Update to continue this download.');
+      }
+      await downloadResumable({
+        url: s.url!,
+        ...(bearer ? { bearer } : {}),
+        partPath: partPath(s),
+        ...(opts.fetch ? { fetch: opts.fetch } : {}),
+        ...(opts.sleep ? { sleep: opts.sleep } : {}),
+        ...(opts.freeBytes ? { freeBytes: opts.freeBytes } : {}),
+        signal: ctl.signal,
+        ...(s.etag ? { etag: s.etag } : {}),
+        onEtag: (e) => {
+          s.etag = e;
+        },
+        onProgress: (p) => {
+          downloads.set(s.id, p);
+          emitStatusSoon();
+        },
+      });
+      if (!srcById(s.id) || ctl.signal.aborted) return;
+      // A bulk zip that is not a readable zip of Word files is not kept.
+      let ok = true;
+      try {
+        const dir = await readZipDirectory(partPath(s), zipLimits);
+        if (dir.entries.length === 0) ok = false;
+      } catch {
+        ok = false;
+      }
+      if (!ok) {
+        await fsp.rm(partPath(s), { force: true }).catch(() => {});
+        throw new DownloadError('refused', 'The downloaded file was damaged or held no Word files. Press Update to download it again.');
+      }
+      await fsp.rename(partPath(s), zipPath(s));
+      const size = (await fsp.stat(zipPath(s))).size;
+      await exclusive(async () => {
+        if (!srcById(s.id)) return;
+        s.bytes = size;
+        s.status = 'queued';
+        delete s.error;
+        diskAt = 0;
+        await writeState();
+      });
+    } catch (err) {
+      await exclusive(async () => {
+        if (!srcById(s.id)) return;
+        if (err instanceof DownloadError && err.kind === 'cancelled') return;
+        s.status = err instanceof DownloadError && (err.kind === 'gone' || err.kind === 'auth') ? 'needs-update' : 'error';
+        s.error = err instanceof Error ? err.message : String(err);
+        await writeState();
+      }).catch(() => {});
+    } finally {
+      downloadAbort.delete(s.id);
+      downloads.delete(s.id);
+      tokens.delete(s.id);
+      emitChanged();
+      wake();
+    }
+  }
+
+  async function cancelDownload(id: number): Promise<void> {
+    await ready;
+    const s = srcById(id);
+    if (!s || s.kind !== 'caselist') return;
+    if (s.cards === 0 && s.status !== 'done') {
+      await removeNow(id);
+      return;
+    }
+    downloadAbort.get(id)?.abort();
+    await downloadRuns.get(id)?.catch(() => {});
+  }
+
   // ── remove, rebuild, pause ──────────────────────────────────────────
 
   async function remove(id: number): Promise<void> {
     await ready;
+    await removeNow(id);
+  }
+
+  async function removeNow(id: number): Promise<void> {
+    // A download in flight stops first (its file is closed before the
+    // source's folder is deleted).
+    downloadAbort.get(id)?.abort();
+    const qi = downloadQueue.indexOf(id);
+    if (qi >= 0) downloadQueue.splice(qi, 1);
+    tokens.delete(id);
+    await downloadRuns.get(id)?.catch(() => {});
     await exclusive(async () => {
       const s = srcById(id);
       if (!s) return;
@@ -771,7 +996,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     await exclusive(async () => {
       for (const s of sources) {
         await dropReader(s.id);
-        if (s.status === 'copying') continue;
+        if (s.status === 'copying' || s.status === 'downloading') continue;
         if (s.kind === 'folder') {
           try {
             const files = await listFolder(s.origin);
@@ -785,7 +1010,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
             continue;
           }
         }
-        if (s.kind === 'zip' && !fs.existsSync(zipPath(s))) continue;
+        if (zipBacked(s) && !fs.existsSync(zipPath(s))) continue;
         s.status = 'queued';
         delete s.error;
         s.next = 0;
@@ -967,6 +1192,9 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
 
   async function close(): Promise<void> {
     closed = true;
+    // A download stops; its partial file stays for the next start.
+    for (const c of downloadAbort.values()) c.abort();
+    await Promise.all([...downloadRuns.values()].map((r) => r.catch(() => {})));
     await lock.catch(() => {});
     for (const id of [...readers.keys()]) await dropReader(id);
   }
@@ -975,9 +1203,22 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     await fsp.mkdir(sourcesDir, { recursive: true });
     await load();
     // Zip entry names are known once the zip is opened.
-    for (const s of sources) if (s.kind === 'zip' && s.status !== 'error' && s.status !== 'copying') void namesOfZip(s);
+    for (const s of sources) if (zipBacked(s) && fs.existsSync(zipPath(s)) && s.status !== 'copying') void namesOfZip(s);
+    // A download cut off by a quit continues (or asks for Update when it
+    // needs the openCaselist sign-in, which is never saved).
+    for (const s of sources) if (s.status === 'downloading' && s.url) downloadQueue.push(s.id);
+    void runDownloads();
     wake();
   })();
+  // An update that finished just before a quit: drop the copy it replaces.
+  void ready.then(async () => {
+    for (const s of [...sources]) {
+      if (s.status !== 'done' || s.replaces === undefined) continue;
+      const old = s.replaces;
+      delete s.replaces;
+      await removeNow(old);
+    }
+  });
 
   /** A zip source's entry names (for "where it came from"), read once. */
   async function namesOfZip(s: SourceState): Promise<void> {
@@ -996,6 +1237,8 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     ready,
     status,
     addPaths,
+    download,
+    cancelDownload,
     query,
     page,
     card,
