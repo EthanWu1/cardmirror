@@ -1961,13 +1961,15 @@ html.pmd-numbering-hidden #numbering-panel {
   position: fixed;
   z-index: 1000;
   background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border);
-  box-shadow: 0 2px 8px var(--pmd-c-shadow);
-  border-radius: 3px;
-  padding: 2px;
+  border: 1px solid var(--pmd-c-border-soft);
+  box-shadow: 0 6px 18px var(--pmd-c-shadow-soft), 0 1px 3px var(--pmd-c-shadow-faint);
+  border-radius: 6px;
+  padding: 4px;
   user-select: none;
   max-height: 18rem;
   overflow-y: auto;
+  transform-origin: 50% 0;
+  animation: pmd-menu-unfold 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .pmd-font-size-picker button {
   display: block;
@@ -1975,6 +1977,7 @@ html.pmd-numbering-hidden #numbering-panel {
   padding: 0.2rem 0.8rem;
   background: transparent;
   border: none;
+  border-radius: 4px;
   cursor: pointer;
   font-family: inherit;
   font-size: 0.85rem;
@@ -2045,11 +2048,13 @@ html.pmd-numbering-hidden #numbering-panel {
   position: fixed;
   z-index: 1000;
   background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border);
-  box-shadow: 0 2px 8px var(--pmd-c-shadow);
-  padding: 4px;
-  border-radius: 3px;
+  border: 1px solid var(--pmd-c-border-soft);
+  box-shadow: 0 6px 18px var(--pmd-c-shadow-soft), 0 1px 3px var(--pmd-c-shadow-faint);
+  padding: 6px;
+  border-radius: 6px;
   user-select: none;
+  transform-origin: 50% 0;
+  animation: pmd-menu-unfold 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .pmd-color-picker-grid {
   display: grid;
@@ -7523,25 +7528,37 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   transform: translateY(0.125em);
 }
 
+/* Ribbon dropdowns (Doc / Card / Table here; the font-size and color
+   pickers share the same surface, radius, shadow and unfold). Rows are
+   rounded and inset from the menu edge so the hover reads as a chip,
+   section heads are quiet sentence case, and the menu unfolds from its
+   button in 140 ms. The global reduce-motion rules flatten the unfold. */
 .pmd-doc-menu {
   position: fixed;
   z-index: 1000;
   background: var(--pmd-c-bg);
-  border: 1px solid var(--pmd-c-border);
-  box-shadow: 0 2px 8px var(--pmd-c-shadow);
-  border-radius: 3px;
-  padding: 4px 0;
+  border: 1px solid var(--pmd-c-border-soft);
+  box-shadow: 0 6px 18px var(--pmd-c-shadow-soft), 0 1px 3px var(--pmd-c-shadow-faint);
+  border-radius: 6px;
+  padding: 4px;
   min-width: 12rem;
   user-select: none;
   font-family: var(--pmd-ui-font);
+  transform-origin: 12px 0;
+  animation: pmd-menu-unfold 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes pmd-menu-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
 }
 
 .pmd-doc-menu-section-title {
-  padding: 0.25rem 0.75rem;
-  font-size: 0.7rem;
+  padding: 0.4rem 0.6rem 0.2rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--pmd-c-text-muted);
 }
 
@@ -7551,10 +7568,11 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   text-align: left;
   background: transparent;
   border: none;
+  border-radius: 4px;
   cursor: pointer;
   font-family: inherit;
   font-size: 0.85rem;
-  padding: 0.3rem 0.75rem;
+  padding: 0.3rem 0.6rem;
   color: var(--pmd-c-text);
 }
 
@@ -7562,10 +7580,16 @@ html.pmd-nav-flat .pmd-nav-type-analytic:hover .pmd-nav-label {
   background: var(--pmd-c-button-hover);
 }
 
+.pmd-doc-menu-item:focus-visible {
+  background: var(--pmd-c-button-hover);
+  outline: 2px solid var(--pmd-c-focus);
+  outline-offset: -2px;
+}
+
 .pmd-doc-menu-separator {
   height: 1px;
   background: var(--pmd-c-divider);
-  margin: 0.25rem 0;
+  margin: 4px 6px;
 }
 
 /* Heading-mode setting: radio rows. Long option labels wrap on
