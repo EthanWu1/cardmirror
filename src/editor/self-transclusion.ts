@@ -15,7 +15,7 @@
  */
 
 import { Fragment, Slice, type Node as PMNode, type NodeType, type Schema } from 'prosemirror-model';
-import { extractSection, rewriteHeadingIdsInFragment, isTransclusionNode } from './transclusion.js';
+import { extractSectionWithSpan, rewriteHeadingIdsInFragment, isTransclusionNode } from './transclusion.js';
 
 export const SELF_REF_NODE = 'self_ref';
 
@@ -41,6 +41,10 @@ export interface Projection {
   missing: boolean;
   /** A nested self-ref pointed back through the chain (a cycle) and was dropped. */
   cycle: boolean;
+  /** Where the source section sits in the doc, heading included (absent when
+   *  missing). Nested views' sources aren't folded in: each nested self_ref
+   *  is a real node in the doc with its own projection. */
+  source?: { from: number; to: number };
 }
 
 /**
@@ -87,17 +91,17 @@ function resolveMemo(
   const cached = memo.get(headingId);
   if (cached) return cached;
 
-  const section = extractSection(doc, headingId);
-  if (!section) {
+  const found = extractSectionWithSpan(doc, headingId);
+  if (!found) {
     const miss: Projection = { content: Fragment.empty, missing: true, cycle: false };
     memo.set(headingId, miss);
     return miss;
   }
   onStack.add(headingId);
   const state = { cycle: false };
-  const content = inlineNestedRefs(doc, section.content, onStack, memo, state);
+  const content = inlineNestedRefs(doc, found.section.content, onStack, memo, state);
   onStack.delete(headingId);
-  const result: Projection = { content, missing: false, cycle: state.cycle };
+  const result: Projection = { content, missing: false, cycle: state.cycle, source: found.span };
   memo.set(headingId, result);
   return result;
 }
