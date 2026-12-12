@@ -218,6 +218,8 @@ function memFile(): CardFile & { data: string | null } {
 
 const fakeSafe = (available = true): SafeStorageLike => ({
   isEncryptionAvailable: () => available,
+  // A real key store, so the Linux weak-store guard passes on Linux CI too.
+  getSelectedStorageBackend: () => 'gnome_libsecret',
   encryptString: (s) => Buffer.from(`enc:${Buffer.from(s).toString('hex')}`),
   decryptString: (b) => Buffer.from(b.toString().replace(/^enc:/, ''), 'hex').toString(),
 });
