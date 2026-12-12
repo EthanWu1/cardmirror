@@ -94,6 +94,16 @@ in [`src/editor/fonts/Apache-2.0.txt`](./src/editor/fonts/Apache-2.0.txt)
 
 ---
 
+## PDF text (PDF.js)
+
+Card from URL reads the text of PDF articles with **PDF.js**
+(`pdfjs-dist`, © Mozilla and individual contributors), bundled into the
+renderer and loaded only when a PDF is opened. PDF.js is used under the
+**Apache License 2.0** (<https://github.com/mozilla/pdf.js>); the license
+text is in [`src/editor/fonts/Apache-2.0.txt`](./src/editor/fonts/Apache-2.0.txt).
+
+---
+
 ## Untitled UI Icons
 
 The application's interface icons (toolbar, banners, dialogs, status

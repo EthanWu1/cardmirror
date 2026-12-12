@@ -1,0 +1,36 @@
+<?xml version="1.0" ?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2024//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_240101.dtd">
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">36000001</PMID>
+      <Article PubModel="Print-Electronic">
+        <Journal>
+          <JournalIssue CitedMedium="Internet">
+            <Volume>12</Volume>
+            <PubDate><Year>2022</Year><Month>Nov</Month><Day>20</Day></PubDate>
+          </JournalIssue>
+          <Title>The Lancet Global Health</Title>
+        </Journal>
+        <ArticleTitle>Pandemic preparedness after COVID-19.</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Preparedness funding fell after 2021.</AbstractText>
+          <AbstractText Label="FINDINGS">Countries that kept funding fared better.</AbstractText>
+        </Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y"><LastName>Okafor</LastName><ForeName>Grace</ForeName><Initials>G</Initials>
+            <AffiliationInfo><Affiliation>Department of Epidemiology, Johns Hopkins University, Baltimore, MD, USA.</Affiliation></AffiliationInfo>
+          </Author>
+          <Author ValidYN="Y"><LastName>Ruiz</LastName><ForeName>Mateo</ForeName><Initials>M</Initials></Author>
+        </AuthorList>
+      </Article>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">36000001</ArticleId>
+        <ArticleId IdType="doi">10.5555/oa.2022.7</ArticleId>
+        <ArticleId IdType="pmc">PMC9000001</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>

@@ -198,6 +198,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
    *  Main filters to http(s) + mailto so file:// URLs can't escape. */
   openExternal: (url: string) => ipcRenderer.invoke('host:open-external', url),
 
+  /** Card from URL: fetch one public page, PDF or scholarly API answer
+   *  through the main process's checked fetcher (article-fetch.ts). No
+   *  cookies, no credentials. Absent in Lite (the handler is not there). */
+  fetchArticle: (url: string, mode?: 'page' | 'api') => ipcRenderer.invoke('host:fetch-article', url, mode),
+
   /** Open the native directory-picker dialog. Used by the
    *  settings UI for the "default folder" rows. Returns the
    *  chosen absolute path or null if the user cancelled. */
