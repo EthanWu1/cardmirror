@@ -65,7 +65,7 @@ describe('Debatillion screen', () => {
     expect(phase()).toBe('intro');
     expect(q('.dbt-hero-word')!.textContent).toBe('DEBATILLION');
     expect(q('.dbt-legend')!.textContent).toContain('ONE IN A DEBATILLION');
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    buttonNamed('ALL ABOARD ▶')!.click();
 
     expect(phase()).toBe('answering');
     expect(q('.dbt-prompt')!.textContent).toMatch(/^Fake /);
@@ -79,13 +79,13 @@ describe('Debatillion screen', () => {
     expect(q('.dbt-landing')!.textContent).toContain('Omega answer');
     expect(q('.dbt-land-tier')!.textContent).toBe('ONE IN A DEBATILLION');
     expect(q('.dbt-hud-score')!.textContent).toBe('100');
-    expect(q('.dbt-depth')!.textContent).toBe('1,000m');
+    expect(q('.dbt-depth')!.textContent).toBe('LOCALS');
     for (let i = 1; i < 7; i++) {
-      buttonNamed('DESCEND ▼')!.click();
+      buttonNamed('NEXT STOP ▶')!.click();
       if (i % 2) answer('alpha answer');
       else vi.advanceTimersByTime(2100);
     }
-    buttonNamed('SURFACE ▲')!.click();
+    buttonNamed('END OF THE RIDE ■')!.click();
     expect(phase()).toBe('done');
     expect(q('.dbt-score-num')!.textContent).toBe(String(100 + 3 * 10));
     expect(document.querySelectorAll('.dbt-review-toggle')).toHaveLength(7);
@@ -105,7 +105,7 @@ describe('Debatillion screen', () => {
   it('rejects an answer that is not on the list and lets the player try again', () => {
     const store = new FlowStore(memory());
     open({ bank, store });
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    buttonNamed('ALL ABOARD ▶')!.click();
     answer('wrong');
     expect(phase()).toBe('answering');
     expect(q('.dbt-answer-status')!.textContent).toContain('isn’t on the list');
@@ -118,7 +118,7 @@ describe('Debatillion screen', () => {
   it('lets a player report a rejected answer that should count', () => {
     localStorage.removeItem('cardmirror.debatillion.reports');
     open({ bank, store: new FlowStore(memory()) });
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    buttonNamed('ALL ABOARD ▶')!.click();
     answer('zzzz');
     q<HTMLButtonElement>('.dbt-flag')!.click();
     expect(q('.dbt-flag-done')).not.toBeNull();
@@ -132,7 +132,7 @@ describe('Debatillion screen', () => {
     vi.setSystemTime(NOW());
     const kv = memory();
     open({ bank, store: new FlowStore(kv), previewMs: 3000, timeLimitMs: 2000 });
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    buttonNamed('ALL ABOARD ▶')!.click();
     expect(phase()).toBe('preview');
     expect(q('.dbt-preview-label')!.textContent).toContain('the clock starts in 3');
     vi.advanceTimersByTime(3100);
@@ -147,7 +147,7 @@ describe('Debatillion screen', () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW());
     open({ bank, store: new FlowStore(memory()), timeLimitMs: 2000 });
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    buttonNamed('ALL ABOARD ▶')!.click();
     q<HTMLInputElement>('.dbt-input')!.value = 'alpha answer';
     vi.advanceTimersByTime(2100);
     expect(q('.dbt-land-tier')!.textContent).toBe('STOCK');
@@ -156,13 +156,13 @@ describe('Debatillion screen', () => {
   it('counts a prompt left on screen by a reload as a miss on reopen', () => {
     const kv = memory();
     open({ bank, store: new FlowStore(kv) });
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    buttonNamed('ALL ABOARD ▶')!.click();
     const first = q('.dbt-prompt')!.textContent;
     document.body.replaceChildren();
     _resetFlowillionForTests();
     open({ bank, store: new FlowStore(kv) });
     expect(q('.dbt-status')!.textContent).toContain('6 of 7 prompts left');
-    buttonNamed('▼ BACK TO THE STACKS ▼')!.click();
+    buttonNamed('BACK ON BOARD ▶')!.click();
     expect(q('.dbt-prompt')!.textContent).not.toBe(first);
     expect(q('.dbt-count')!.textContent).toMatch(/^PROMPT 2 OF 7/);
     expect(new FlowStore(kv).day(10)!.results[0]).toMatchObject({ points: 0, timedOut: true });
@@ -177,22 +177,22 @@ describe('Debatillion screen', () => {
     expect(q('.dbt-day')!.textContent).toBe('PRACTICE');
     answer('alpha answer');
     for (let i = 1; i < 7; i++) {
-      buttonNamed('DESCEND ▼')!.click();
+      buttonNamed('NEXT STOP ▶')!.click();
       answer('alpha answer');
     }
-    buttonNamed('SURFACE ▲')!.click();
+    buttonNamed('END OF THE RIDE ■')!.click();
     expect(q('.dbt-result-header')!.textContent).toContain('not saved');
     expect(new FlowStore(kv).day(10)).toBeNull();
     // markHowToSeen is the only write.
     expect(JSON.parse(kv.getItem('cardmirror.flowillion.v1')!).days).toEqual(JSON.parse(before ?? '{"days":{}}').days);
-    buttonNamed('BACK TO THE READING ROOM ▲')!.click();
+    buttonNamed('BACK TO THE PLATFORM ◀')!.click();
     expect(phase()).toBe('intro');
   });
 
   it('ignores Escape, and closing with × mid-prompt counts that prompt as a miss', () => {
     const kv = memory();
     open({ bank, store: new FlowStore(kv) });
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    buttonNamed('ALL ABOARD ▶')!.click();
     q<HTMLInputElement>('.dbt-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(phase()).toBe('answering');
     buttonNamed('×')!.click();
@@ -205,8 +205,8 @@ describe('Debatillion screen', () => {
     const storeFor = (m: string): FlowStore => new FlowStore(kv, m === 'all' ? 'cardmirror.flowillion.v1' : `cardmirror.flowillion.v1.${m}`);
     open({ bank, storeFor });
     [...document.querySelectorAll<HTMLButtonElement>('.dbt-event-btn')].find((b) => b.textContent === 'LD')!.click();
-    expect(q('.dbt-day')!.textContent).toBe('LD DIVE #10');
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    expect(q('.dbt-day')!.textContent).toBe('LD TRAIN #10');
+    buttonNamed('ALL ABOARD ▶')!.click();
     expect(q('.dbt-count')!.textContent).toContain('· LD');
     answer('alpha answer');
     expect(new FlowStore(kv, 'cardmirror.flowillion.v1.ld').day(10)!.results).toHaveLength(1);
@@ -222,7 +222,7 @@ describe('Debatillion screen', () => {
     sw.click();
     expect(sw.getAttribute('aria-checked')).toBe('true');
     buttonNamed('PRACTICE ∞')!.click();
-    expect(q('.dbt-hint')!.textContent).toContain('common answers sink deeper');
+    expect(q('.dbt-hint')!.textContent).toContain('common answers ride further');
     // The most common answer is now the One in a Debatillion.
     answer('alpha answer');
     expect(q('.dbt-land-tier')!.textContent).toBe('ONE IN A DEBATILLION');
@@ -230,7 +230,7 @@ describe('Debatillion screen', () => {
     buttonNamed('×')!.click();
     // The daily game is not affected.
     open({ bank, store: new FlowStore(memory()) });
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    buttonNamed('ALL ABOARD ▶')!.click();
     answer('alpha answer');
     expect(q('.dbt-hud-score')!.textContent).toBe('10');
     localStorage.removeItem('cardmirror.debatillion.noillitabed');
@@ -239,12 +239,12 @@ describe('Debatillion screen', () => {
   it('opens every accepted answer under a results row', () => {
     const store = new FlowStore(memory());
     open({ bank, store });
-    buttonNamed('▼ ENTER THE STACKS ▼')!.click();
+    buttonNamed('ALL ABOARD ▶')!.click();
     for (let i = 0; i < 7; i++) {
-      if (i) buttonNamed('DESCEND ▼')!.click();
+      if (i) buttonNamed('NEXT STOP ▶')!.click();
       answer('alpha answer');
     }
-    buttonNamed('SURFACE ▲')!.click();
+    buttonNamed('END OF THE RIDE ■')!.click();
     const toggle = q<HTMLButtonElement>('.dbt-review-toggle')!;
     toggle.click();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
